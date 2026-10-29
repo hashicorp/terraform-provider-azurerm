@@ -36,7 +36,7 @@ func (r Registration) WebsiteCategories() []string {
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		redhat_openshift_cluster.Resource{},
-	}
+		RedHatHcpOpenShiftCluster{},
 }
 
 func (r Registration) DataSources() []sdk.DataSource {
@@ -62,5 +62,6 @@ func (r Registration) EphemeralResources() []func() ephemeral.EphemeralResource 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		redhat_openshift_cluster.ListResource{},
+		RedHatHcpOpenShiftClusterListResource{},
 	}
 }
