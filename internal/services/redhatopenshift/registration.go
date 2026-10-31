@@ -37,6 +37,8 @@ func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		redhat_openshift_cluster.Resource{},
 		RedHatHcpOpenShiftCluster{},
+		RedHatHcpOpenShiftNodePool{},
+	}
 }
 
 func (r Registration) DataSources() []sdk.DataSource {
