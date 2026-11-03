@@ -65,5 +65,10 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		redhat_openshift_cluster.ListResource{},
 		RedHatHcpOpenShiftClusterListResource{},
+<<<<<<< HEAD
+=======
+		RedHatHcpOpenShiftNodePoolListResource{},
+		RedHatOpenShiftClusterListResource{},
+>>>>>>> 47fb15c856 (Add node pool list resource)
 	}
 }
