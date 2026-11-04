@@ -37,6 +37,7 @@ func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		redhat_openshift_cluster.Resource{},
 		RedHatHcpOpenShiftCluster{},
+		RedHatHcpOpenShiftExternalAuth{},
 		RedHatHcpOpenShiftNodePool{},
 	}
 }
@@ -65,10 +66,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		redhat_openshift_cluster.ListResource{},
 		RedHatHcpOpenShiftClusterListResource{},
-<<<<<<< HEAD
-=======
+		RedHatHcpOpenShiftExternalAuthListResource{},
 		RedHatHcpOpenShiftNodePoolListResource{},
-		RedHatOpenShiftClusterListResource{},
->>>>>>> 47fb15c856 (Add node pool list resource)
 	}
 }
