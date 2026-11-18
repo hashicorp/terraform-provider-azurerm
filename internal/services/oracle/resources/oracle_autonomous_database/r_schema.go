@@ -7,13 +7,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	args := map[string]*pluginsdk.Schema{
 		"location": commonschema.Location(),
 
 		"name": {
@@ -124,10 +125,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Required:     true,
 						ValidateFunc: validation.IntBetween(90, 2558),
 					},
-					"enabled": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
-					},
 				},
 			},
 		},
@@ -189,6 +186,14 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 	}
+	if !features.SixPointOh() {
+		args["long_term_backup_schedule"].Elem.(*pluginsdk.Resource).Schema["enabled"] = &pluginsdk.Schema{
+			Type:       pluginsdk.TypeBool,
+			Required:   true,
+			Deprecated: "`enabled` will be removed in v6.0 of the AzureRM Provider. The presence of the `long_term_backup_schedule` block will enable the schedule; remove the block to disable it.",
+		}
+	}
+	return args
 }
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {

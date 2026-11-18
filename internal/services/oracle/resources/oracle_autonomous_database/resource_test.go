@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_autonomous_database"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -97,11 +98,32 @@ func TestAccAdbsRegularResource_updateBackupSchedule(t *testing.T) {
 			Config: r.updateBackupSchedule(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("long_term_backup_schedule.0.enabled").HasValue("false"),
 			),
 		},
-		// Disabling deletes the remote schedule, so import cannot recover the disabled block.
-		data.ImportStep("admin_password", "long_term_backup_schedule"),
+		data.ImportStep("admin_password"),
+	})
+}
+
+func TestAccAdbsRegularResource_removeBackupSchedule(t *testing.T) {
+	if !features.SixPointOh() {
+		t.Skip("Removing the backup schedule block disables the schedule in v6.0 and later")
+	}
+	data := acceptance.BuildTestData(t, oracle_autonomous_database.Resource{}.ResourceType(), "test")
+	r := AdbsRegularResource{}
+	enabled := r.updateBackupSchedule(data)
+	disabled := r.backupSchedule(data, "")
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{Config: enabled, Check: acceptance.ComposeTestCheckFunc(check.That(data.ResourceName).ExistsInAzure(r))},
+		data.ImportStep("admin_password"),
+		{Config: disabled, Check: acceptance.ComposeTestCheckFunc(
+			check.That(data.ResourceName).ExistsInAzure(r),
+			check.That(data.ResourceName).Key("long_term_backup_schedule.#").HasValue("0"),
+		)},
+		data.ImportStep("admin_password"),
+		// A further refresh and plan must not attempt to recreate the removed schedule.
+		{Config: disabled, PlanOnly: true},
+		{Config: enabled, Check: acceptance.ComposeTestCheckFunc(check.That(data.ResourceName).ExistsInAzure(r))},
+		data.ImportStep("admin_password"),
 	})
 }
 
@@ -190,6 +212,10 @@ resource "azurerm_oracle_autonomous_database" "test" {
 
 func (a AdbsRegularResource) complete(data acceptance.TestData) string {
 	timeOfBackup := time.Now().UTC().Add(72 * time.Hour).Format(time.RFC3339)
+	enabled := ""
+	if !features.SixPointOh() {
+		enabled = "enabled = true"
+	}
 
 	return fmt.Sprintf(`
 
@@ -226,10 +252,10 @@ resource "azurerm_oracle_autonomous_database" "test" {
     repeat_cadence           = "Monthly"
     time_of_backup           = "%[4]s"
     retention_period_in_days = 200
-    enabled                  = true
+    %[5]s
   }
 }
-`, a.template(data), data.RandomInteger, data.Locations.Primary, timeOfBackup)
+`, a.template(data), data.RandomInteger, data.Locations.Primary, timeOfBackup, enabled)
 }
 
 func (a AdbsRegularResource) update(data acceptance.TestData) string {
@@ -268,7 +294,22 @@ resource "azurerm_oracle_autonomous_database" "test" {
 
 func (a AdbsRegularResource) updateBackupSchedule(data acceptance.TestData) string {
 	timeOfBackup := time.Now().UTC().Add(72 * time.Hour).Format(time.RFC3339)
+	enabled := ""
+	if !features.SixPointOh() {
+		enabled = "enabled = true"
+	}
+	schedule := fmt.Sprintf(`
+ long_term_backup_schedule {
+  repeat_cadence = "Weekly"
+  time_of_backup = "%s"
+  retention_period_in_days = 198
+  %s
+ }
+`, timeOfBackup, enabled)
+	return a.backupSchedule(data, schedule)
+}
 
+func (a AdbsRegularResource) backupSchedule(data acceptance.TestData, schedule string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -297,14 +338,9 @@ resource "azurerm_oracle_autonomous_database" "test" {
   national_character_set           = "AL16UTF16"
   subnet_id                        = azurerm_subnet.test.id
   virtual_network_id               = azurerm_virtual_network.test.id
-  long_term_backup_schedule {
-    repeat_cadence           = "Weekly"
-    time_of_backup           = "%[4]s"
-    retention_period_in_days = 198
-    enabled                  = false
-  }
+  %[4]s
 }
-`, a.template(data), data.RandomInteger, data.Locations.Primary, timeOfBackup)
+`, a.template(data), data.RandomInteger, data.Locations.Primary, schedule)
 }
 
 func (a AdbsRegularResource) requiresImport(data acceptance.TestData) string {

@@ -106,7 +106,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 			}
 
-			// Step 2: Handle backup schedule update separately
+			// The backup schedule is configured through a separate PATCH after creation.
+			// Removing the block in v6.0 must send isDisabled=true rather than omit the property.
 			if needsBackupScheduleUpdate {
 				backupUpdate := autonomousdatabases.AutonomousDatabaseUpdate{
 					Properties: &autonomousdatabases.AutonomousDatabaseUpdateProperties{

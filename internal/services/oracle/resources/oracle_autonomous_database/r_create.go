@@ -12,8 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/helpers"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -111,15 +111,23 @@ func expandAdbsCustomerContacts(customerContactsList []string) []autonomousdatab
 	return customerContacts
 }
 
-func expandLongTermBackupSchedule(input []helpers.LongTermBackUpScheduleDetails) *autonomousdatabases.LongTermBackUpScheduleDetails {
+func expandLongTermBackupSchedule(input []LongTermBackupScheduleModel) *autonomousdatabases.LongTermBackUpScheduleDetails {
 	if len(input) == 0 {
+		if features.SixPointOh() {
+			// The API deletes schedules through an explicit disable request; omitting the property leaves it unchanged.
+			return &autonomousdatabases.LongTermBackUpScheduleDetails{IsDisabled: pointer.To(true)}
+		}
 		return nil
 	}
 	schedule := input[0]
+	disabled := false
+	if !features.SixPointOh() {
+		disabled = !schedule.Enabled
+	}
 	return &autonomousdatabases.LongTermBackUpScheduleDetails{
 		RepeatCadence:         pointer.ToEnum[autonomousdatabases.RepeatCadenceType](schedule.RepeatCadence),
 		TimeOfBackup:          pointer.To(schedule.TimeOfBackup),
 		RetentionPeriodInDays: pointer.To(schedule.RetentionPeriodInDays),
-		IsDisabled:            pointer.To(!schedule.Enabled),
+		IsDisabled:            pointer.To(disabled),
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/helpers"
 )
@@ -63,20 +64,7 @@ func (Resource) Read() sdk.ResourceFunc {
 				state.SubnetId = pointer.From(props.SubnetId)
 				state.Tags = pointer.From(result.Model.Tags)
 				state.VnetId = pointer.From(props.VnetId)
-				state.LongTermBackUpSchedule = helpers.FlattenLongTermBackUpScheduleDetails(props.LongTermBackupSchedule)
-				if props.LongTermBackupSchedule == nil {
-					var previous struct {
-						LongTermBackUpSchedule []helpers.LongTermBackUpScheduleDetails `tfschema:"long_term_backup_schedule"`
-					}
-					if err := metadata.Decode(&previous); err != nil {
-						return fmt.Errorf("decoding previous long-term backup schedule: %+v", err)
-					}
-					// Disabling deletes the remote schedule. Retain the disabled block so
-					// refresh does not plan another deletion, while still detecting a missing enabled schedule.
-					if len(previous.LongTermBackUpSchedule) == 1 && !previous.LongTermBackUpSchedule[0].Enabled {
-						state.LongTermBackUpSchedule = previous.LongTermBackUpSchedule
-					}
-				}
+				state.LongTermBackUpSchedule = flattenLongTermBackupSchedule(props.LongTermBackupSchedule)
 				state.AllowedIps = pointer.From(props.WhitelistedIPs)
 				state.Ocid = pointer.From(props.Ocid)
 			}
@@ -95,4 +83,17 @@ func (r Resource) hasGeneralUpdates(metadata sdk.ResourceMetaData) bool {
 		"auto_scaling_for_storage_enabled",
 		"allowed_ips",
 	)
+}
+
+func flattenLongTermBackupSchedule(input *autonomousdatabases.LongTermBackUpScheduleDetails) []LongTermBackupScheduleModel {
+	output := make([]LongTermBackupScheduleModel, 0)
+	if input == nil || (features.SixPointOh() && pointer.From(input.IsDisabled)) {
+		return output
+	}
+	return append(output, LongTermBackupScheduleModel{
+		RepeatCadence:         pointer.FromEnum(input.RepeatCadence),
+		TimeOfBackup:          pointer.From(input.TimeOfBackup),
+		RetentionPeriodInDays: pointer.From(input.RetentionPeriodInDays),
+		Enabled:               !pointer.From(input.IsDisabled),
+	})
 }

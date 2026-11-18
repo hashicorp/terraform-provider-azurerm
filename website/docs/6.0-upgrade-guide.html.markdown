@@ -99,6 +99,11 @@ Please follow the format in the example below for listing breaking changes in re
 * The `auxiliary_mode` no longer accepts the `None` value.
 * The `auxiliary_sku` no longer accepts the `None` value.
 
+### `azurerm_oracle_autonomous_database`
+
+* The `enabled` property has been removed from the `long_term_backup_schedule` block. Remove `enabled = true` from existing schedule blocks. To disable a schedule, remove the entire `long_term_backup_schedule` block; configurations that previously used `enabled = false` must remove the block.
+* Remove any `lifecycle.ignore_changes` entry for `long_term_backup_schedule` so that adding, changing, or removing the block can manage the remote schedule.
+
 ### `azurerm_storage_account`
 
 * The `account_kind` property no longer accepts the `BlobStorage` and `Storage` values.

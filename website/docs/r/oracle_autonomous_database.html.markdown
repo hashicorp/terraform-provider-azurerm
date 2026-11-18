@@ -111,6 +111,16 @@ A `long_term_backup_schedule` block supports the following:
 
 * `enabled` - (Required) A boolean value that indicates whether the long term backup schedule is enabled. 
 
+~> **Note:** Setting `enabled` to `false` deletes the remote schedule, which can cause a persistent diff when Azure omits the schedule from its response. Apply the disable operation first, then add `long_term_backup_schedule` to the resource's `lifecycle.ignore_changes` to suppress subsequent diffs:
+
+```hcl
+lifecycle {
+  ignore_changes = [long_term_backup_schedule]
+}
+```
+
+Remove this lifecycle entry before making further changes to the backup schedule.
+
 ## Attributes Reference
 
 In addition to the Arguments listed above - the following Attributes are exported:
