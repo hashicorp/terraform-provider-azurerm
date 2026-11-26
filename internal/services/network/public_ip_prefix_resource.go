@@ -32,7 +32,7 @@ import (
 //go:generate go run ../../tools/generator-tests resourceidentity
 
 func resourcePublicIpPrefix() *pluginsdk.Resource {
-	return &pluginsdk.Resource{
+	r := &pluginsdk.Resource{
 		Create:   resourcePublicIpPrefixCreate,
 		Read:     resourcePublicIpPrefixRead,
 		Update:   resourcePublicIpPrefixUpdate,
@@ -69,7 +69,7 @@ func resourcePublicIpPrefix() *pluginsdk.Resource {
 				ValidateFunc: customipprefixes.ValidateCustomIPPrefixID,
 			},
 
-			"edge_zone": publicIpPrefixEdgeZoneSchema(),
+			"edge_zone": commonschema.EdgeZoneOptionalForceNew(),
 
 			"sku": {
 				Type:         pluginsdk.TypeString,
@@ -123,25 +123,32 @@ func resourcePublicIpPrefix() *pluginsdk.Resource {
 			}),
 		),
 	}
-}
-
-func publicIpPrefixEdgeZoneSchema() *pluginsdk.Schema {
-	s := commonschema.EdgeZoneOptionalForceNew()
 
 	if !features.SixPointOh() {
 		// A recreated Public IP Prefix is allocated a different IP range, so to avoid unexpectedly replacing an existing
 		// Public IP Prefix which is already within an Edge Zone (e.g. one which has been imported), omitting `edge_zone`
 		// from the configuration is ignored rather than forcing a new resource. Changing between Edge Zones still forces a new resource.
-		s.DiffSuppressFunc = func(k, old, new string, d *pluginsdk.ResourceData) bool {
-			if old != "" && new == "" {
-				return true
-			}
+		r.Schema["edge_zone"] = &pluginsdk.Schema{
+			Description:  "The Edge Zone within the Azure Region to deploy to.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ForceNew:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
+			StateFunc:    edgezones.StateFunc,
+			DiffSuppressFunc: func(k, old, new string, d *pluginsdk.ResourceData) bool {
+				if old != "" && new == "" && d != nil {
+					rawConfig := d.GetRawConfig()
+					if !rawConfig.IsNull() && rawConfig.IsKnown() && rawConfig.Type().IsObjectType() && rawConfig.Type().HasAttribute("edge_zone") && rawConfig.GetAttr("edge_zone").IsNull() {
+						return true
+					}
+				}
 
-			return edgezones.DiffSuppressFunc(k, old, new, d)
+				return edgezones.DiffSuppressFunc(k, old, new, d)
+			},
 		}
 	}
 
-	return s
+	return r
 }
 
 func resourcePublicIpPrefixCreate(d *pluginsdk.ResourceData, meta any) error {
