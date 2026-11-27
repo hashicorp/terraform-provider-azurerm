@@ -652,7 +652,20 @@ An `application_stack` block supports the following:
 
 * `node_version` - (Optional) The version of Node to use. Possible values include `12`, `14`, `16`, `18`, `20`, `22` and `24`.
 
-* `powershell_core_version` - (Optional) The version of PowerShell Core to use. Possibles values are `7` , `7.2`, `7.4` and `7.6`.
+* `powershell_core_version` - (Optional) The version of PowerShell Core to use. Possible values are `7`, `7.2`, `7.4` and `7.6`.
+
+~> **Note:** `7` selects PowerShell 7.0. PowerShell 7.0, 7.2 and 7.4 are deprecated; use `powershell_core_version = "7.6"` on a supported hosting plan. The provider continues to accept retired versions and warns when a configured version has reached end of life, including when planning new slots.
+
+| PowerShell version | End-of-life date |
+| --- | --- |
+| 7.0 (`7`, deprecated) | December 03 2022 |
+| 7.2 (deprecated) | November 08 2024 |
+| 7.4 (deprecated) | November 10 2026 |
+| 7.6 (recommended) | November 14 2028 |
+
+Per the [Azure Functions language support policy](https://learn.microsoft.com/azure/azure-functions/language-support-policy), apps using retired versions keep running and can still be created and deployed, but receive no security patches, bug fixes, new features or performance improvements. Microsoft requires an upgrade before providing support, and Azure may limit scaling, in some cases to a single instance. See the [language version upgrade guidance](https://aka.ms/FunctionsStackUpgrade).
+
+~> **Note:** PowerShell on Linux Consumption has no supported version because [PowerShell 7.6 is not offered on that plan](https://learn.microsoft.com/azure/azure-functions/functions-reference-powershell#powershell-versions). Microsoft states that [Linux Consumption is not getting new language versions and retires on September 30, 2028](https://learn.microsoft.com/azure/azure-functions/migrate-version-3-version-4). Migrate those apps to Flex Consumption using [`azurerm_function_app_flex_consumption`](function_app_flex_consumption.html). Flex is not a drop-in replacement: [PowerShell managed dependencies (`requirements.psd1`) are not supported](https://learn.microsoft.com/azure/azure-functions/functions-reference-powershell#dependency-management-considerations), so bundle required modules with the app and review the [migration guidance](https://learn.microsoft.com/azure/azure-functions/migration/migrate-plan-consumption-to-flex).
 
 * `python_version` - (Optional) The version of Python to use. Possible values are `3.14`, `3.13`, `3.12`, `3.11`, `3.10`, `3.9`, `3.8` and `3.7`.
 

@@ -91,3 +91,33 @@ func TestMergeUserAppSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestFunctionAppPowerShellReadRetiredVersions(t *testing.T) {
+	for _, version := range []string{"7", "7.2", "7.4"} {
+		t.Run(version, func(t *testing.T) {
+			linux, err := helpers.FlattenSiteConfigLinuxFunctionApp(&webapps.SiteConfig{
+				LinuxFxVersion: pointer.To("POWERSHELL|" + version),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(linux.ApplicationStack) != 1 || linux.ApplicationStack[0].PowerShellCoreVersion != version {
+				t.Fatalf("expected Linux read to preserve %q, got %#v", version, linux.ApplicationStack)
+			}
+
+			apiVersion := version
+			if version == "7" {
+				apiVersion = "~7"
+			}
+			windows, err := helpers.FlattenSiteConfigWindowsFunctionApp(&webapps.SiteConfig{
+				PowerShellVersion: pointer.To(apiVersion),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(windows.ApplicationStack) != 1 || windows.ApplicationStack[0].PowerShellCoreVersion != version {
+				t.Fatalf("expected Windows read to preserve %q, got %#v", version, windows.ApplicationStack)
+			}
+		})
+	}
+}
