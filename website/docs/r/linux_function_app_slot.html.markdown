@@ -663,6 +663,8 @@ An `application_stack` block supports the following:
 | 7.4 (deprecated) | November 10 2026 |
 | 7.6 (recommended) | November 14 2028 |
 
+The provider also warns from six months before a version's end of life.
+
 Per the [Azure Functions language support policy](https://learn.microsoft.com/azure/azure-functions/language-support-policy), apps using retired versions keep running and can still be created and deployed, but receive no security patches, bug fixes, new features or performance improvements. Microsoft requires an upgrade before providing support, and Azure may limit scaling, in some cases to a single instance. See the [language version upgrade guidance](https://aka.ms/FunctionsStackUpgrade).
 
 ~> **Note:** PowerShell on Linux Consumption has no supported version because [PowerShell 7.6 is not offered on that plan](https://learn.microsoft.com/azure/azure-functions/functions-reference-powershell#powershell-versions). Microsoft states that [Linux Consumption is not getting new language versions and retires on September 30, 2028](https://learn.microsoft.com/azure/azure-functions/migrate-version-3-version-4). Migrate those apps to Flex Consumption using [`azurerm_function_app_flex_consumption`](function_app_flex_consumption.html). Flex is not a drop-in replacement: [PowerShell managed dependencies (`requirements.psd1`) are not supported](https://learn.microsoft.com/azure/azure-functions/functions-reference-powershell#dependency-management-considerations), so bundle required modules with the app and review the [migration guidance](https://learn.microsoft.com/azure/azure-functions/migration/migrate-plan-consumption-to-flex).

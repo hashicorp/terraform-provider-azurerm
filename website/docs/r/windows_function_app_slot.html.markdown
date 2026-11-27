@@ -656,6 +656,8 @@ An `application_stack` block supports the following:
 | 7.4 (deprecated) | November 10 2026 |
 | 7.6 (recommended) | November 14 2028 |
 
+The provider also warns from six months before a version's end of life.
+
 Per the [Azure Functions language support policy](https://learn.microsoft.com/azure/azure-functions/language-support-policy), apps using retired versions keep running and can still be created and deployed, but receive no security patches, bug fixes, new features or performance improvements. Microsoft requires an upgrade before providing support, and Azure may limit scaling, in some cases to a single instance. See the [language version upgrade guidance](https://aka.ms/FunctionsStackUpgrade).
 
 * `use_custom_runtime` - (Optional) Does the Function App use a custom Application Stack?

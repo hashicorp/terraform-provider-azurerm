@@ -41,11 +41,23 @@ func powerShellVersionEndOfLife(includeLinuxConsumptionNote bool, now func() tim
 
 		today := now().UTC()
 		// Az.Functions treats equality with the end-of-life timestamp as retired.
-		if endOfLife.After(today) {
-			return nil, nil
+		retired := !endOfLife.After(today)
+		var message string
+		if retired {
+			message = fmt.Sprintf("PowerShell %s has reached end-of-life on %s and is no longer supported. Learn more: https://aka.ms/FunctionsStackUpgrade.", runtimeVersion, endOfLife.Format("January 02 2006"))
+		} else {
+			sixMonthsFromToday := today.AddDate(0, 6, 0)
+			// .NET AddMonths clamps to the last day of the target month;
+			// Go AddDate instead rolls overflowing days into the following month.
+			if sixMonthsFromToday.Day() != today.Day() {
+				sixMonthsFromToday = sixMonthsFromToday.AddDate(0, 0, -sixMonthsFromToday.Day())
+			}
+			if !endOfLife.Before(sixMonthsFromToday) {
+				return nil, nil
+			}
+			message = fmt.Sprintf("PowerShell %s will reach end-of-life on %s and will no longer be supported. Learn more: https://aka.ms/FunctionsStackUpgrade.", runtimeVersion, endOfLife.Format("January 02 2006"))
 		}
 
-		message := fmt.Sprintf("PowerShell %s has reached end-of-life on %s and is no longer supported. Learn more: https://aka.ms/FunctionsStackUpgrade.", runtimeVersion, endOfLife.Format("January 02 2006"))
 		current := version.Must(version.NewVersion(runtimeVersion))
 		newest := current
 		recommended := ""
@@ -59,7 +71,7 @@ func powerShellVersionEndOfLife(includeLinuxConsumptionNote bool, now func() tim
 		if recommended != "" {
 			message = fmt.Sprintf("Use PowerShell %s as %s", recommended, message)
 		}
-		if includeLinuxConsumptionNote {
+		if includeLinuxConsumptionNote && retired {
 			message += " PowerShell 7.6 isn't available on Linux Consumption plans; migrate those apps to Flex Consumption."
 		}
 		return []string{message}, nil

@@ -96,6 +96,8 @@ The following arguments are supported:
 | 7.4 (deprecated) | November 10 2026 |
 | 7.6 (recommended) | November 14 2028 |
 
+The provider also warns from six months before a version's end of life.
+
 Per the [Azure Functions language support policy](https://learn.microsoft.com/azure/azure-functions/language-support-policy), apps using retired versions keep running and can still be created and deployed, but receive no security patches, bug fixes, new features or performance improvements. Microsoft requires an upgrade before providing support, and Azure may limit scaling, in some cases to a single instance. See the [language version upgrade guidance](https://aka.ms/FunctionsStackUpgrade).
 
 ~> **Note:** Flex Consumption [does not support PowerShell managed dependencies (`requirements.psd1`)](https://learn.microsoft.com/azure/azure-functions/functions-reference-powershell#dependency-management-considerations). Bundle required modules with the app. Flex is not a drop-in replacement for Linux Consumption; review the [migration guidance](https://learn.microsoft.com/azure/azure-functions/migration/migrate-plan-consumption-to-flex).

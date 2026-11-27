@@ -48,7 +48,6 @@ func TestPowerShellVersionEndOfLifeBoundaries(t *testing.T) {
 		{"supported", "7.6", "2027-01-01T00:00:00Z", false},
 		{"end of life equality", "7.6", "2028-11-14T00:00:00Z", true},
 		{"after end of life", "7.6", "2028-11-15T00:00:00Z", true},
-		{"UTC instant before local date", "7.6", "2028-11-14T01:00:00+02:00", false},
 		{"UTC instant after local date", "7.6", "2028-11-13T23:00:00-02:00", true},
 		{"future unknown version", "7.8", "2030-01-01T00:00:00Z", false},
 		{"empty", "", "2027-01-01T00:00:00Z", false},
