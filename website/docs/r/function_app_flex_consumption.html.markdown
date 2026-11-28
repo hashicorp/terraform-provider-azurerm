@@ -89,7 +89,7 @@ The following arguments are supported:
 
 ~> **Note:** To get the most up-to-date list of supported versions, use command `az functionapp list-runtimes` or visit [Supported languages in Azure Functions](https://learn.microsoft.com/azure/azure-functions/supported-languages)
 
-~> **Note:** For `runtime_name = "powershell"`, PowerShell 7.4 is deprecated; use `runtime_version = "7.6"`.
+~> **Note:** For `runtime_name = "powershell"`, PowerShell 7.4 is deprecated; use `runtime_version = "7.6"`. The provider continues to accept retired versions and warns when a configured version has reached end of life, including when planning new apps.
 
 | PowerShell version | End-of-life date |
 | --- | --- |
