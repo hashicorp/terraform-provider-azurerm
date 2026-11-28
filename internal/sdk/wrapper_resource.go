@@ -149,6 +149,10 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 		}
 	}
 
+	if v, ok := rw.resource.(ResourceWithConfigValidation); ok {
+		resource.ValidateRawResourceConfigFuncs = v.ValidateRawResourceConfig()
+	}
+
 	if v, ok := rw.resource.(ResourceWithDeprecationAndNoReplacement); ok {
 		resource.DeprecationMessage = v.DeprecationMessage()
 	}
