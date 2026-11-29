@@ -5,7 +5,7 @@ package static_web_app
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"strings"
 	"time"
 
@@ -20,6 +20,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Static Web App.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,26 +32,30 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"configuration_file_changes_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether changes to the configuration file should be permitted.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"preview_environments_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether Preview (Staging) environments are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether public network access should be enabled for the Static Web App.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"sku_tier": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(resourceproviders.SkuNameFree),
+			Description: "The SKU tier of the Static Web App.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(resourceproviders.SkuNameFree),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(resourceproviders.SkuNameStandard),
 				string(resourceproviders.SkuNameFree),
@@ -58,9 +63,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sku_size": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(resourceproviders.SkuNameFree),
+			Description: "The SKU size of the Static Web App.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(resourceproviders.SkuNameFree),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(resourceproviders.SkuNameStandard),
 				string(resourceproviders.SkuNameFree),
@@ -68,8 +74,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"app_settings": {
-			Type:     pluginsdk.TypeMap,
-			Optional: true,
+			Description: "A key-value pair of App Settings.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -80,6 +87,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"identity": commonschema.SystemOrUserAssignedIdentityOptional(),
 
 		"repository_url": {
+			Description:  "Repository URL to use for the Static Web App.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsURLWithHTTPorHTTPS,
@@ -87,6 +95,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"repository_token": {
+			Description:  "Repository Token with `admin` privileges to use for the Static Web App.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -95,6 +104,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"repository_branch": {
+			Description:  "Repository branch to use for the Static Web App.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -108,9 +118,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"api_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The API key of this Static Web App, which is used for later interacting with this Static Web App from other clients, e.g. GitHub Action.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"default_host_name": {
@@ -132,11 +143,11 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			if strings.EqualFold(skuTier, string(resourceproviders.SkuNameFree)) && strings.EqualFold(skuSize, string(resourceproviders.SkuNameFree)) {
 				basicAuth, authOk := rd.GetOk("basic_auth")
 				if authOk && len(basicAuth.([]any)) > 0 {
-					return fmt.Errorf("basic_auth cannot be used with the Free tier of Static Web Apps")
+					return errors.New("basic_auth cannot be used with the Free tier of Static Web Apps")
 				}
 				ident, identOk := rd.GetOk("identity")
 				if identOk && len(ident.([]any)) > 0 {
-					return fmt.Errorf("identities cannot be used with the Free tier of Static Web Apps")
+					return errors.New("identities cannot be used with the Free tier of Static Web Apps")
 				}
 			}
 
