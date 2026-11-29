@@ -6,6 +6,7 @@ package cosmosdb_account
 import (
 	"errors"
 	"fmt"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -102,6 +103,13 @@ func expandAzureRmCosmosDBAccountCapabilities(d *pluginsdk.ResourceData) *[]cosm
 }
 
 func expandAzureRmCosmosDBAccountVirtualNetworkRules(d *pluginsdk.ResourceData) *[]cosmosdb.VirtualNetworkRule {
+	if !features.SixPointOh() && !pluginsdk.IsExplicitlyNullInConfig(d, "virtual_network_rule") {
+		return expandAzureRmCosmosDBAccountLegacyVirtualNetworkRules(d)
+	}
+	return expandAzureRmCosmosDBAccountVirtualNetworkSubnetIds(d)
+}
+
+func expandAzureRmCosmosDBAccountLegacyVirtualNetworkRules(d *pluginsdk.ResourceData) *[]cosmosdb.VirtualNetworkRule {
 	virtualNetworkRules := d.Get("virtual_network_rule").(*pluginsdk.Set).List()
 
 	s := make([]cosmosdb.VirtualNetworkRule, len(virtualNetworkRules))
@@ -111,6 +119,28 @@ func expandAzureRmCosmosDBAccountVirtualNetworkRules(d *pluginsdk.ResourceData) 
 			Id:                               pointer.To(m["id"].(string)),
 			IgnoreMissingVNetServiceEndpoint: pointer.To(m["ignore_missing_vnet_service_endpoint"].(bool)),
 		}
+	}
+
+	return &s
+}
+
+func expandAzureRmCosmosDBAccountVirtualNetworkSubnetIds(d *pluginsdk.ResourceData) *[]cosmosdb.VirtualNetworkRule {
+	subnetIds := d.Get("virtual_network_subnet_ids").(*pluginsdk.Set).List()
+	subnetIdsIgnoreMissingVnetServiceEndpoint := d.Get("virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint").(*pluginsdk.Set).List()
+
+	s := make([]cosmosdb.VirtualNetworkRule, 0)
+	for _, id := range subnetIds {
+		s = append(s, cosmosdb.VirtualNetworkRule{
+			Id:                               pointer.To(id.(string)),
+			IgnoreMissingVNetServiceEndpoint: pointer.To(false),
+		})
+	}
+
+	for _, id := range subnetIdsIgnoreMissingVnetServiceEndpoint {
+		s = append(s, cosmosdb.VirtualNetworkRule{
+			Id:                               pointer.To(id.(string)),
+			IgnoreMissingVNetServiceEndpoint: pointer.To(true),
+		})
 	}
 
 	return &s
