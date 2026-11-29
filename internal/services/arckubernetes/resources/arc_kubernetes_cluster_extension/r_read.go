@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package arc_kubernetes_cluster_extension
@@ -38,7 +38,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			clusterId, err := connectedclusters.ParseConnectedClusterID(id.Scope)
 			if err != nil {
-				return fmt.Errorf("parsing %q as a Connected Cluster ID: %+v", id.Scope, err)
+				return err
 			}
 
 			state := ArcKubernetesClusterExtensionModel{

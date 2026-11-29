@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package extended_location_custom_location_test
@@ -10,6 +10,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"math/rand"
 	"testing"
@@ -39,6 +40,18 @@ func (r ExtendedLocationCustomLocationResource) Exists(ctx context.Context, clie
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 	return pointer.To(true), nil
+}
+
+func TestAccExtendedLocationCustomLocation_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_extended_location_custom_location", "test")
+	r := ExtendedLocationCustomLocationResource{}
+	credential, privateKey, publicKey := r.getCredentials(t)
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data, credential, privateKey, publicKey),
+		},
+	}, "")
 }
 
 func TestAccExtendedLocationCustomLocation_basic(t *testing.T) {
@@ -294,7 +307,7 @@ resource "azurerm_arc_kubernetes_cluster_extension" "test" {
 func (r ExtendedLocationCustomLocationResource) generateKey() (string, string, error) {
 	privateKey, err := rsa.GenerateKey(cryptoRand.Reader, 4096)
 	if err != nil {
-		return "", "", fmt.Errorf("failed to generate RSA key")
+		return "", "", errors.New("failed to generate RSA key")
 	}
 
 	privateKeyBytes := x509.MarshalPKCS1PrivateKey(privateKey)
@@ -305,7 +318,7 @@ func (r ExtendedLocationCustomLocationResource) generateKey() (string, string, e
 
 	privatePem := pem.EncodeToMemory(privateKeyBlock)
 	if privatePem == nil {
-		return "", "", fmt.Errorf("failed to encode pem")
+		return "", "", errors.New("failed to encode pem")
 	}
 
 	return string(privatePem), base64.StdEncoding.EncodeToString(x509.MarshalPKCS1PublicKey(&privateKey.PublicKey)), nil

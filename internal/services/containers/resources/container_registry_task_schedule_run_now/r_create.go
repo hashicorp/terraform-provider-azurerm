@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package container_registry_task_schedule_run_now
@@ -6,6 +6,7 @@ package container_registry_task_schedule_run_now
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -77,7 +78,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			runName := pointer.From(scheduleResp.Model.Name)
 			if runName == "" {
-				return fmt.Errorf("unexpected nil scheduled run name")
+				return errors.New("unexpected nil scheduled run name")
 			}
 
 			runId := runs.NewRunID(registryId.SubscriptionId, registryId.ResourceGroupName, registryId.RegistryName, runName)

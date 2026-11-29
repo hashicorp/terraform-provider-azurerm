@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_cloud_elasticsearch_test
@@ -17,11 +17,21 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ElasticsearchResource struct{}
+type ElasticCloudElasticsearchResource struct{}
+
+func TestAccElasticsearch_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
+	r := ElasticCloudElasticsearchResource{}
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccElasticsearch_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
-	r := ElasticsearchResource{}
+	r := ElasticCloudElasticsearchResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -41,7 +51,7 @@ func TestAccElasticsearch_basic(t *testing.T) {
 
 func TestAccElasticsearch_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
-	r := ElasticsearchResource{}
+	r := ElasticCloudElasticsearchResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -55,7 +65,7 @@ func TestAccElasticsearch_requiresImport(t *testing.T) {
 
 func TestAccElasticsearch_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
-	r := ElasticsearchResource{}
+	r := ElasticCloudElasticsearchResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -69,7 +79,7 @@ func TestAccElasticsearch_complete(t *testing.T) {
 
 func TestAccElasticsearch_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
-	r := ElasticsearchResource{}
+	r := ElasticCloudElasticsearchResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -97,7 +107,7 @@ func TestAccElasticsearch_update(t *testing.T) {
 
 func TestAccElasticsearch_logs(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
-	r := ElasticsearchResource{}
+	r := ElasticCloudElasticsearchResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			// this proves that we don't need to destroy the `logs` block separately
@@ -112,7 +122,7 @@ func TestAccElasticsearch_logs(t *testing.T) {
 
 func TestAccElasticsearch_logsUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
-	r := ElasticsearchResource{}
+	r := ElasticCloudElasticsearchResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			// create with it
@@ -141,7 +151,7 @@ func TestAccElasticsearch_logsUpdate(t *testing.T) {
 	})
 }
 
-func (r ElasticsearchResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ElasticCloudElasticsearchResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := monitorsresource.ParseMonitorID(state.ID)
 	if err != nil {
 		return nil, err
@@ -157,7 +167,7 @@ func (r ElasticsearchResource) Exists(ctx context.Context, client *clients.Clien
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ElasticsearchResource) basic(data acceptance.TestData) string {
+func (r ElasticCloudElasticsearchResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -182,7 +192,7 @@ resource "azurerm_elastic_cloud_elasticsearch" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ElasticsearchResource) requiresImport(data acceptance.TestData) string {
+func (r ElasticCloudElasticsearchResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -196,7 +206,7 @@ resource "azurerm_elastic_cloud_elasticsearch" "import" {
 `, r.basic(data))
 }
 
-func (r ElasticsearchResource) update(data acceptance.TestData) string {
+func (r ElasticCloudElasticsearchResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -221,7 +231,7 @@ resource "azurerm_elastic_cloud_elasticsearch" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ElasticsearchResource) complete(data acceptance.TestData) string {
+func (r ElasticCloudElasticsearchResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -247,7 +257,7 @@ resource "azurerm_elastic_cloud_elasticsearch" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ElasticsearchResource) logs(data acceptance.TestData) string {
+func (r ElasticCloudElasticsearchResource) logs(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -281,7 +291,7 @@ resource "azurerm_elastic_cloud_elasticsearch" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ElasticsearchResource) logsUpdated(data acceptance.TestData) string {
+func (r ElasticCloudElasticsearchResource) logsUpdated(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

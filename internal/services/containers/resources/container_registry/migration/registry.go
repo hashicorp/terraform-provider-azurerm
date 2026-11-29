@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package migration
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -60,7 +61,7 @@ func (RegistryV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 
 		if storageAccountId == "" {
-			return rawState, fmt.Errorf("unable to determine storage account ID")
+			return rawState, errors.New("unable to determine storage account ID")
 		}
 
 		return rawState, nil

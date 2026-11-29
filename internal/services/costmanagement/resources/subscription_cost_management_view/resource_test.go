@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package subscription_cost_management_view_test
@@ -16,11 +16,22 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SubscriptionCostManagementView struct{}
+type SubscriptionCostManagementViewResource struct{}
+
+func TestAccSubscriptionCostManagementView_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_subscription_cost_management_view", "test")
+	r := SubscriptionCostManagementViewResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccSubscriptionCostManagementView_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_subscription_cost_management_view", "test")
-	r := SubscriptionCostManagementView{}
+	r := SubscriptionCostManagementViewResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +46,7 @@ func TestAccSubscriptionCostManagementView_basic(t *testing.T) {
 
 func TestAccSubscriptionCostManagementView_table(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_subscription_cost_management_view", "test")
-	r := SubscriptionCostManagementView{}
+	r := SubscriptionCostManagementViewResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +61,7 @@ func TestAccSubscriptionCostManagementView_table(t *testing.T) {
 
 func TestAccSubscriptionCostManagementView_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_subscription_cost_management_view", "test")
-	r := SubscriptionCostManagementView{}
+	r := SubscriptionCostManagementViewResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -79,7 +90,7 @@ func TestAccSubscriptionCostManagementView_update(t *testing.T) {
 
 func TestAccSubscriptionCostManagementView_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_subscription_cost_management_view", "test")
-	r := SubscriptionCostManagementView{}
+	r := SubscriptionCostManagementViewResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -95,7 +106,7 @@ func TestAccSubscriptionCostManagementView_requiresImport(t *testing.T) {
 	})
 }
 
-func (t SubscriptionCostManagementView) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t SubscriptionCostManagementViewResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := viewoperationgroup.ParseScopedViewID(state.ID)
 	if err != nil {
 		return nil, err
@@ -109,7 +120,7 @@ func (t SubscriptionCostManagementView) Exists(ctx context.Context, clients *cli
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (SubscriptionCostManagementView) basic(data acceptance.TestData) string {
+func (SubscriptionCostManagementViewResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -166,7 +177,7 @@ resource "azurerm_subscription_cost_management_view" "test" {
 `, data.RandomString, data.RandomString)
 }
 
-func (SubscriptionCostManagementView) update(data acceptance.TestData) string {
+func (SubscriptionCostManagementViewResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -215,8 +226,8 @@ resource "azurerm_subscription_cost_management_view" "test" {
 `, data.RandomString, data.RandomString)
 }
 
-func (SubscriptionCostManagementView) requiresImport(data acceptance.TestData) string {
-	template := SubscriptionCostManagementView{}.basic(data)
+func (SubscriptionCostManagementViewResource) requiresImport(data acceptance.TestData) string {
+	template := SubscriptionCostManagementViewResource{}.basic(data)
 	return fmt.Sprintf(`
 %s
 
@@ -270,7 +281,7 @@ resource "azurerm_subscription_cost_management_view" "import" {
 `, template)
 }
 
-func (SubscriptionCostManagementView) table(data acceptance.TestData) string {
+func (SubscriptionCostManagementViewResource) table(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

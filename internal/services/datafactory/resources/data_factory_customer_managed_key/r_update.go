@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_customer_managed_key
@@ -50,7 +50,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("customer_managed_key_id") {
 				keyVaultKey, err := keyvault.ParseNestedItemID(customerManagedKey.CustomerManagedKeyID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
 				if err != nil {
-					return fmt.Errorf("could not parse Key Vault Key ID: %+v", err)
+					return err
 				}
 				encryption.VaultBaseURL = keyVaultKey.KeyVaultBaseURL
 				encryption.KeyName = keyVaultKey.Name

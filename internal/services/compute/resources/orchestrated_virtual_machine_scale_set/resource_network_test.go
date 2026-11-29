@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package orchestrated_virtual_machine_scale_set_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"testing"
@@ -396,7 +397,7 @@ func (OrchestratedVirtualMachineScaleSetResource) hasLoadBalancer(ctx context.Co
 		}
 	}
 
-	return fmt.Errorf("load balancer configuration was missing")
+	return errors.New("load balancer configuration was missing")
 }
 
 func (OrchestratedVirtualMachineScaleSetResource) multipleNetworkProfiles(data acceptance.TestData) string {

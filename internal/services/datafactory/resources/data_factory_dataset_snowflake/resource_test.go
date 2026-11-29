@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_dataset_snowflake_test
@@ -16,11 +16,22 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type DatasetSnowflakeResource struct{}
+type DataFactoryDatasetSnowflakeResource struct{}
+
+func TestAccDataFactoryDatasetSnowflake_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_snowflake", "test")
+	r := DataFactoryDatasetSnowflakeResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryDatasetSnowflake_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_snowflake", "test")
-	r := DatasetSnowflakeResource{}
+	r := DataFactoryDatasetSnowflakeResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +46,7 @@ func TestAccDataFactoryDatasetSnowflake_basic(t *testing.T) {
 
 func TestAccDataFactoryDatasetSnowflake_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_snowflake", "test")
-	r := DatasetSnowflakeResource{}
+	r := DataFactoryDatasetSnowflakeResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -64,7 +75,7 @@ func TestAccDataFactoryDatasetSnowflake_update(t *testing.T) {
 	})
 }
 
-func (t DatasetSnowflakeResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryDatasetSnowflakeResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DataSetID(state.ID)
 	if err != nil {
 		return nil, err
@@ -78,7 +89,7 @@ func (t DatasetSnowflakeResource) Exists(ctx context.Context, clients *clients.C
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (DatasetSnowflakeResource) basic(data acceptance.TestData) string {
+func (DataFactoryDatasetSnowflakeResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -131,7 +142,7 @@ resource "azurerm_data_factory_dataset_snowflake" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetSnowflakeResource) update1(data acceptance.TestData) string {
+func (DataFactoryDatasetSnowflakeResource) update1(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -202,7 +213,7 @@ resource "azurerm_data_factory_dataset_snowflake" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetSnowflakeResource) update2(data acceptance.TestData) string {
+func (DataFactoryDatasetSnowflakeResource) update2(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

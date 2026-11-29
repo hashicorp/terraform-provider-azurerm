@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventhub_namespace_customer_managed_key
@@ -73,7 +73,7 @@ func resourceEventHubNamespaceCustomerManagedKeyCreateUpdate(d *pluginsdk.Resour
 		for item := range namespace.Identity.IdentityIds {
 			parentEhnUaiId, err := commonids.ParseUserAssignedIdentityIDInsensitively(item)
 			if err != nil {
-				return fmt.Errorf("parsing %q as a User Assigned Identity ID: %+v", item, err)
+				return err
 			}
 			if resourceids.Match(parentEhnUaiId, userAssignedIdentityId) {
 				isIdentityAssignedToParent = true

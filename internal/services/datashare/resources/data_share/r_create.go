@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_share
@@ -33,7 +33,7 @@ func resourceDataShareCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	id := share.NewShareID(subscriptionId, accountId.ResourceGroupName, accountId.AccountName, name)
-	if d.IsNewResource() {
+	if d.IsNewResource() && !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
