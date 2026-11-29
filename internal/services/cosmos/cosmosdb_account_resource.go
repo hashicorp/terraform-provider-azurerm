@@ -466,21 +466,21 @@ func resourceCosmosDbAccount() *pluginsdk.Resource {
 			"virtual_network_subnet_ids": {
 				Type:     pluginsdk.TypeSet,
 				Optional: true,
+				Set:      pluginsdk.HashStringInsensitively,
 				Elem: &pluginsdk.Schema{
 					Type:         pluginsdk.TypeString,
 					ValidateFunc: commonids.ValidateSubnetID,
 				},
-				Set: pluginsdk.HashStringInsensitively,
 			},
 
 			"virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint": {
 				Type:     pluginsdk.TypeSet,
 				Optional: true,
+				Set:      pluginsdk.HashStringInsensitively,
 				Elem: &pluginsdk.Schema{
 					Type:         pluginsdk.TypeString,
 					ValidateFunc: commonids.ValidateSubnetID,
 				},
-				Set: pluginsdk.HashStringInsensitively,
 			},
 
 			"access_key_metadata_writes_enabled": {
@@ -802,27 +802,29 @@ func resourceCosmosDbAccount() *pluginsdk.Resource {
 	}
 	if !features.SixPointOh() {
 		resource.Schema["virtual_network_subnet_ids"] = &pluginsdk.Schema{
-			Type:          pluginsdk.TypeSet,
-			Optional:      true,
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			// Note: O+C because of temporary schema migration
 			Computed:      true,
+			Set:           resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 			ConflictsWith: []string{"virtual_network_rule"},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: azure.ValidateResourceID,
 			},
-			Set: resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 		}
 
 		resource.Schema["virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint"] = &pluginsdk.Schema{
-			Type:          pluginsdk.TypeSet,
-			Optional:      true,
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			// Note: O+C because of temporary schema migration
 			Computed:      true,
+			Set:           resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 			ConflictsWith: []string{"virtual_network_rule"},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: azure.ValidateResourceID,
 			},
-			Set: resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 		}
 
 		resource.Schema["virtual_network_rule"] = &pluginsdk.Schema{
@@ -830,7 +832,9 @@ func resourceCosmosDbAccount() *pluginsdk.Resource {
 			Type:       pluginsdk.TypeSet,
 			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 			Optional:   true,
-			Computed:   true,
+			// Note: O+C because of temporary schema migration
+			Computed: true,
+			Set:      resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 			ConflictsWith: []string{
 				"virtual_network_subnet_ids",
 				"virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint",
@@ -849,7 +853,6 @@ func resourceCosmosDbAccount() *pluginsdk.Resource {
 					},
 				},
 			},
-			Set: resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 		}
 	}
 
