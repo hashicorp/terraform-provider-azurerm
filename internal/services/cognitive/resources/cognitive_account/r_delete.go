@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cognitive_account
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -67,7 +68,7 @@ func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 	if subnetId != nil {
 		deadline, ok := ctx.Deadline()
 		if !ok {
-			return fmt.Errorf("internal-error: context had no deadline")
+			return errors.New("internal-error: context had no deadline")
 		}
 
 		subnetClient := meta.(*clients.Client).Network.Subnets

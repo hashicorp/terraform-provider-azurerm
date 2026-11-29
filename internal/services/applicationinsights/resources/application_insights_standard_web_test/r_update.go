@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_standard_web_test
@@ -76,7 +76,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				model.Tags = make(map[string]string)
 			}
 			t := model.Tags
-			t[fmt.Sprintf("hidden-link:%s", appInsightsId.ID())] = "Resource"
+			t["hidden-link:"+appInsightsId.ID()] = "Resource"
 			existing.Model.Tags = pointer.To(t)
 
 			if _, err := client.WebTestsCreateOrUpdate(ctx, *id, *existing.Model); err != nil {

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_web_test
@@ -83,7 +83,7 @@ func resourceApplicationInsightsWebTestsUpdate(d *pluginsdk.ResourceData, meta a
 		}
 
 		t := d.Get("tags").(map[string]any)
-		tagKey := fmt.Sprintf("hidden-link:%s", appInsightsId.ID())
+		tagKey := "hidden-link:" + appInsightsId.ID()
 		t[tagKey] = "Resource"
 		webTest.Tags = tags.Expand(t)
 	}

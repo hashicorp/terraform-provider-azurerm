@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -42,7 +43,7 @@ func resourceApplicationInsightsUpdate(d *pluginsdk.ResourceData, meta any) erro
 
 	oldWorkspaceId, newWorkspaceId := d.GetChange("workspace_id")
 	if oldWorkspaceId.(string) != "" && newWorkspaceId.(string) == "" {
-		return fmt.Errorf("`workspace_id` cannot be removed after set. If `workspace_id` is not specified but you encounter a diff, this might indicate a Microsoft initiated automatic migration from classic resources to workspace-based resources. If this is the case, please update `workspace_id` in your config file to the new value")
+		return errors.New("`workspace_id` cannot be removed after set. If `workspace_id` is not specified but you encounter a diff, this might indicate a Microsoft initiated automatic migration from classic resources to workspace-based resources. If this is the case, please update `workspace_id` in your config file to the new value")
 	}
 
 	if d.HasChange("sampling_percentage") {
