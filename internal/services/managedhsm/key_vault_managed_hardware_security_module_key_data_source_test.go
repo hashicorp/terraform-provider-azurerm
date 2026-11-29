@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package managedhsm_test
@@ -37,5 +37,5 @@ data "azurerm_key_vault_managed_hardware_security_module_key" "test" {
   managed_hsm_id = azurerm_key_vault_managed_hardware_security_module.test.id
   name           = azurerm_key_vault_managed_hardware_security_module_key.test.name
 }
-`, KeyVaultMHSMKeyTestResource{}.basic(data))
+`, KeyVaultManagedHardwareSecurityModuleKeyResource{}.basic(data))
 }

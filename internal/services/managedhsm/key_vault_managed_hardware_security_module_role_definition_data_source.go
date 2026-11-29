@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package managedhsm
@@ -44,8 +44,8 @@ func (k KeyvaultMHSMRoleDefinitionDataSource) Arguments() map[string]*pluginsdk.
 
 		"managed_hsm_id": {
 			Type:         pluginsdk.TypeString,
-			ValidateFunc: managedhsms.ValidateManagedHSMID,
 			Required:     true,
+			ValidateFunc: managedhsms.ValidateManagedHSMID,
 		},
 	}
 }
@@ -122,7 +122,7 @@ func (k KeyvaultMHSMRoleDefinitionDataSource) Attributes() map[string]*pluginsdk
 	}
 }
 
-func (k KeyvaultMHSMRoleDefinitionDataSource) ModelObject() interface{} {
+func (k KeyvaultMHSMRoleDefinitionDataSource) ModelObject() any {
 	return &KeyVaultMHSMRoleDefinitionDataSourceModel{}
 }
 
@@ -180,7 +180,7 @@ func (k KeyvaultMHSMRoleDefinitionDataSource) Read() sdk.ResourceFunc {
 			if v := pointer.From(result.ID); v != "" {
 				roleID, err := roledefinitions.ParseScopedRoleDefinitionIDInsensitively(v)
 				if err != nil {
-					return fmt.Errorf("paring role definition id %q: %v", v, err)
+					return err
 				}
 				config.ResourceManagerId = roleID.ID()
 			}

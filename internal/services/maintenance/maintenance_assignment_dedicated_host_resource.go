@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package maintenance
@@ -43,7 +43,7 @@ func resourceArmMaintenanceAssignmentDedicatedHost() *pluginsdk.Resource {
 			}
 
 			if _, err := commonids.ParseDedicatedHostID(parsed.Scope); err != nil {
-				return fmt.Errorf("parsing %q as a Dedicated Host ID: %+v", parsed.Scope, err)
+				return err
 			}
 
 			return nil
@@ -77,7 +77,7 @@ func resourceArmMaintenanceAssignmentDedicatedHost() *pluginsdk.Resource {
 	}
 }
 
-func resourceArmMaintenanceAssignmentDedicatedHostCreate(d *pluginsdk.ResourceData, meta interface{}) error {
+func resourceArmMaintenanceAssignmentDedicatedHostCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := meta.(*clients.Client).Maintenance.ConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
 	defer cancel()
@@ -135,7 +135,7 @@ func resourceArmMaintenanceAssignmentDedicatedHostCreate(d *pluginsdk.ResourceDa
 	return resourceArmMaintenanceAssignmentDedicatedHostRead(d, meta)
 }
 
-func resourceArmMaintenanceAssignmentDedicatedHostRead(d *pluginsdk.ResourceData, meta interface{}) error {
+func resourceArmMaintenanceAssignmentDedicatedHostRead(d *pluginsdk.ResourceData, meta any) error {
 	client := meta.(*clients.Client).Maintenance.ConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
 	defer cancel()
@@ -157,7 +157,7 @@ func resourceArmMaintenanceAssignmentDedicatedHostRead(d *pluginsdk.ResourceData
 
 	dedicatedHostId, err := commonids.ParseDedicatedHostID(id.Scope)
 	if err != nil {
-		return fmt.Errorf("parsing %q as a dedicated host id: %+v", id.Scope, err)
+		return err
 	}
 	d.Set("dedicated_host_id", dedicatedHostId.ID())
 
@@ -174,7 +174,7 @@ func resourceArmMaintenanceAssignmentDedicatedHostRead(d *pluginsdk.ResourceData
 			if props.MaintenanceConfigurationId != nil {
 				parsedId, err := maintenanceconfigurations.ParseMaintenanceConfigurationIDInsensitively(*props.MaintenanceConfigurationId)
 				if err != nil {
-					return fmt.Errorf("parsing %q: %+v", *props.MaintenanceConfigurationId, err)
+					return err
 				}
 				maintenanceConfigurationId = parsedId.ID()
 			}
@@ -185,7 +185,7 @@ func resourceArmMaintenanceAssignmentDedicatedHostRead(d *pluginsdk.ResourceData
 	return nil
 }
 
-func resourceArmMaintenanceAssignmentDedicatedHostDelete(d *pluginsdk.ResourceData, meta interface{}) error {
+func resourceArmMaintenanceAssignmentDedicatedHostDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := meta.(*clients.Client).Maintenance.ConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
 	defer cancel()

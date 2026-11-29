@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package machinelearning_test
@@ -16,11 +16,11 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type WorkspaceNetworkOutboundPrivateEndpointResource struct{}
+type MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource struct{}
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_onlyApprovedOutbound(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
-	r := WorkspaceNetworkOutboundPrivateEndpointResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +36,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_onlyAppro
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_internetOutbound(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
-	r := WorkspaceNetworkOutboundPrivateEndpointResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -52,7 +52,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_internetO
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_keyVault(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
-	r := WorkspaceNetworkOutboundPrivateEndpointResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -68,7 +68,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_keyVault(
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_workspace(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
-	r := WorkspaceNetworkOutboundPrivateEndpointResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -82,9 +82,25 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_workspace
 	})
 }
 
+func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_cognitiveAccount(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.withCognitiveAccount(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("service_resource_id").Exists(),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_redis(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
-	r := WorkspaceNetworkOutboundPrivateEndpointResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -100,7 +116,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_redis(t *
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint", "test")
-	r := WorkspaceNetworkOutboundPrivateEndpointResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -113,7 +129,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRulePrivateEndpoint_requiresI
 	})
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managednetwork.ParseOutboundRuleID(state.ID)
 	if err != nil {
 		return nil, err
@@ -127,7 +143,7 @@ func (r WorkspaceNetworkOutboundPrivateEndpointResource) Exists(ctx context.Cont
 	return pointer.To(resp.Model.Properties != nil), nil
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) template(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "current" {}
 
@@ -179,7 +195,7 @@ resource "azurerm_storage_account" "test" {
 }`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomIntOfLength(14))
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) onlyApprovedOutbound(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) onlyApprovedOutbound(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -229,7 +245,7 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_private_endpo
 `, template, data.RandomInteger, data.RandomString)
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) internetOutbound(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) internetOutbound(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -279,7 +295,7 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_private_endpo
 `, template, data.RandomInteger, data.RandomStringOfLength(6))
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) withKeyVault(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) withKeyVault(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -348,7 +364,7 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_private_endpo
 `, template, data.RandomInteger, data.RandomStringOfLength(6))
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) withWorkspace(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) withWorkspace(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -403,7 +419,53 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_private_endpo
 `, template, data.RandomInteger, data.RandomStringOfLength(6))
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) withRedis(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) withCognitiveAccount(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {
+    key_vault {
+      purge_soft_delete_on_destroy       = false
+      purge_soft_deleted_keys_on_destroy = false
+    }
+  }
+}
+
+%[1]s
+
+resource "azurerm_machine_learning_workspace" "test" {
+  name                    = "acctest-MLW-%[2]d"
+  location                = azurerm_resource_group.test.location
+  resource_group_name     = azurerm_resource_group.test.name
+  application_insights_id = azurerm_application_insights.test.id
+  key_vault_id            = azurerm_key_vault.test.id
+  storage_account_id      = azurerm_storage_account.test.id
+
+  managed_network {
+    isolation_mode = "AllowOnlyApprovedOutbound"
+  }
+  identity {
+    type = "SystemAssigned"
+  }
+}
+
+resource "azurerm_cognitive_account" "test" {
+  name                = "acctestcogaccount-%[3]s"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  kind                = "OpenAI"
+  sku_name            = "S0"
+}
+
+resource "azurerm_machine_learning_workspace_network_outbound_rule_private_endpoint" "test" {
+  name                = "acctest-CSA-outboundrule-%[3]s"
+  workspace_id        = azurerm_machine_learning_workspace.test.id
+  service_resource_id = azurerm_cognitive_account.test.id
+  sub_resource_target = "account"
+}
+`, r.template(data), data.RandomInteger, data.RandomStringOfLength(6))
+}
+
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) withRedis(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -468,7 +530,7 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_private_endpo
 `, template, data.RandomInteger, data.RandomStringOfLength(6))
 }
 
-func (r WorkspaceNetworkOutboundPrivateEndpointResource) requiresImport(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRulePrivateEndpointResource) requiresImport(data acceptance.TestData) string {
 	template := r.onlyApprovedOutbound(data)
 	return fmt.Sprintf(`
 %s
