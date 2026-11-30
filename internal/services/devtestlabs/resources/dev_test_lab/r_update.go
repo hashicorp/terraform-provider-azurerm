@@ -23,7 +23,7 @@ import (
 func resourceDevTestLabCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := devtestlabsClient.From(meta).LabsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := labs.NewLabID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

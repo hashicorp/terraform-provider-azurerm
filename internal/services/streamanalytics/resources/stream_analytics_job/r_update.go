@@ -23,7 +23,7 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 	client := streamanalyticsClient.From(meta).JobsClient
 	transformationsClient := streamanalyticsClient.From(meta).TransformationsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := streamingjobs.ParseStreamingJobID(d.Id())

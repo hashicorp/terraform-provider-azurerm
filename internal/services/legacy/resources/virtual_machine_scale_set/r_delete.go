@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceVirtualMachineScaleSetDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := computeClient.From(meta).VirtualMachineScaleSetsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(d.Id())

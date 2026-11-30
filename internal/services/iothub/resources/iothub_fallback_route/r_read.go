@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -16,7 +15,7 @@ import (
 
 func resourceIotHubFallbackRouteRead(d *pluginsdk.ResourceData, meta any) error {
 	client := iothubClient.From(meta).ResourceClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.FallbackRouteID(d.Id())

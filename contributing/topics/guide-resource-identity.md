@@ -163,7 +163,7 @@ To add Resource Identity to an untyped resource, follow the steps below.
     ```go
     func resourceExampleCreate(d *pluginsdk.ResourceData, meta any) error {
         client := exampleClient.From(meta).ExampleClient
-        ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+        ctx, cancel := timeouts.ForCreate(meta, d)
         defer cancel()
 
         id := examplepackage.NewExampleResourceID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -191,7 +191,7 @@ To add Resource Identity to an untyped resource, follow the steps below.
     ```go
         func resourceExampleRead(d *pluginsdk.ResourceData, meta any) error {
             client := exampleClient.From(meta).ExampleClient
-            ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+            ctx, cancel := timeouts.ForRead(meta, d)
             defer cancel()
 
             id, err := examplepackage.ParseExampleResourceID(d.Id())

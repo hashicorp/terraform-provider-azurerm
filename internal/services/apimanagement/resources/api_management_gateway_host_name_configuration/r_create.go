@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/gatewayhostnameconfiguration"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +19,7 @@ import (
 
 func resourceApiManagementGatewayHostNameConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementClient.From(meta).GatewayHostNameConfigurationClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	apimId, err := apimanagementservice.ParseServiceID(d.Get("api_management_id").(string))

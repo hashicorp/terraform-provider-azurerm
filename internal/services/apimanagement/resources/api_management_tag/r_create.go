@@ -20,7 +20,7 @@ import (
 func resourceApiManagementTagCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := apimanagementClient.From(meta).TagClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	apiManagementId, err := apimanagementservice.ParseServiceID(d.Get("api_management_id").(string))

@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	tagsSdk "github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
@@ -21,7 +20,7 @@ import (
 
 func resourceSubscriptionUpdate(d *pluginsdk.ResourceData, meta any) error {
 	aliasClient := client.From(meta).AliasClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := subscriptions.ParseAliasID(d.Id())

@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	dnsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +16,7 @@ import (
 
 func resourceDnsNsRecordUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := dnsClient.From(meta).RecordSets
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := recordsets.ParseRecordTypeID(d.Id())

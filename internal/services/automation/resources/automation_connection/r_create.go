@@ -24,7 +24,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 	client := automationClient.From(meta).Connection
 	subscriptionId := account.From(meta).SubscriptionId
 	connectionTypeClient := automationClient.From(meta).ConnectionType
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := connection.NewConnectionID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))

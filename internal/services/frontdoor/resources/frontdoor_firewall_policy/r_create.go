@@ -23,7 +23,7 @@ import (
 func resourceFrontDoorFirewallPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := frontdoorClient.From(meta).FrontDoorsPolicyClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

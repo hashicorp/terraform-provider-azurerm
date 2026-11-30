@@ -34,7 +34,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageClient2.From(meta).ResourceManager
 	client := storageClient.StorageAccounts
 	keyVaultClient := keyvaultClient.From(meta)
-	ctx, cancel := timeouts.ForCreate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewStorageAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

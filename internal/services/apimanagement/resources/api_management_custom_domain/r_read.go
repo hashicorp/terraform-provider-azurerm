@@ -22,7 +22,7 @@ import (
 func apiManagementCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementClient.From(meta).ServiceClient
 	environment := account.From(meta).Environment
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	apimHostNameSuffix, ok := environment.ApiManagement.DomainSuffix()

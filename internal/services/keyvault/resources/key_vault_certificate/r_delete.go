@@ -23,7 +23,7 @@ func resourceKeyVaultCertificateDelete(d *pluginsdk.ResourceData, meta any) erro
 	keyVaultsClient := keyvaultClient.From(meta)
 	client := keyvaultClient.From(meta).ManagementClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)

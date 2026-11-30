@@ -82,7 +82,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceNetAppPoolRead(d *pluginsdk.ResourceData, meta any) error {
 	client := netappClient.From(meta).PoolClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	subscriptionId := account.From(meta).SubscriptionId

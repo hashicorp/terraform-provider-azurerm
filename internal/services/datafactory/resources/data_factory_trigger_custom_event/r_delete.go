@@ -6,7 +6,6 @@ package data_factory_trigger_custom_event
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,7 +14,7 @@ import (
 
 func resourceDataFactoryTriggerCustomEventDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := datafactoryClient.From(meta).TriggersClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id, err := parse.TriggerID(d.Id())

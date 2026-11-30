@@ -22,7 +22,7 @@ import (
 func resourceCustomProviderCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := customprovidersClient.From(meta).CustomProviderClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	location := location.Normalize(d.Get("location").(string))

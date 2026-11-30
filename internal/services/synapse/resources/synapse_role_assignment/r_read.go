@@ -23,7 +23,7 @@ import (
 
 func resourceSynapseRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 	synapseClient := synapseClient2.From(meta)
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	env := account.From(meta).Environment

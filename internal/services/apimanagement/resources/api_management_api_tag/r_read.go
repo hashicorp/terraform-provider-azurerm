@@ -19,7 +19,7 @@ import (
 func resourceApiManagementApiTagRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := apimanagementClient.From(meta).ApiTagClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := apitag.ParseApiTagID(d.Id())

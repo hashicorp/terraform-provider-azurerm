@@ -126,7 +126,7 @@ func EventHubNamespaceDataSourceRead(d *pluginsdk.ResourceData, meta any) error 
 	client := eventhubClient.From(meta).NamespacesClient
 	authorizationRulesClient := eventhubClient.From(meta).NamespaceAuthorizationRulesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := namespaces.NewNamespaceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

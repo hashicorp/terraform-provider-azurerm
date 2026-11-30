@@ -395,7 +395,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceMonitorActionGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	client := monitorClient.From(meta).ActionGroupsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resourceGroup := d.Get("resource_group_name").(string)

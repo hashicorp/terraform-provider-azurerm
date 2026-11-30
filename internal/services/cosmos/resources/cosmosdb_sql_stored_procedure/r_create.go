@@ -21,7 +21,7 @@ import (
 func resourceCosmosDbSQLStoredProcedureCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cosmosClient.From(meta).CosmosDBClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := cosmosdb.NewStoredProcedureID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("container_name").(string), d.Get("name").(string))

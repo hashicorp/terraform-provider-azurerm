@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/customproviders/2018-09-01-preview/customresourceprovider"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	customprovidersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/customproviders/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceCustomProviderDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := customprovidersClient.From(meta).CustomProviderClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := customresourceprovider.ParseResourceProviderID(d.Id())

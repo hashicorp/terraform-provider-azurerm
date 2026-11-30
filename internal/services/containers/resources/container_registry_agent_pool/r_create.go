@@ -23,7 +23,7 @@ import (
 func resourceContainerRegistryAgentPoolCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := containersClient.From(meta).ContainerRegistryClient_v2019_06_01_preview.AgentPools
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := agentpools.NewAgentPoolID(subscriptionId, d.Get("resource_group_name").(string), d.Get("container_registry_name").(string), d.Get("name").(string))

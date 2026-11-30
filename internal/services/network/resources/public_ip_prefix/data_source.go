@@ -87,7 +87,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourcePublicIpPrefixRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).PublicIPPrefixes
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := publicipprefixes.NewPublicIPPrefixID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

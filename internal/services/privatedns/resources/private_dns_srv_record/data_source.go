@@ -94,7 +94,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourcePrivateDnsSrvRecordRead(d *pluginsdk.ResourceData, meta any) error {
 	recordSetsClient := client.From(meta).RecordSetsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 	subscriptionId := account.From(meta).SubscriptionId
 

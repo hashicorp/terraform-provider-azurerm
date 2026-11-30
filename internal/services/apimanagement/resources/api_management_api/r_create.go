@@ -23,7 +23,7 @@ import (
 func resourceApiManagementApiCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementClient.From(meta).ApiClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	revision := d.Get("revision").(string)

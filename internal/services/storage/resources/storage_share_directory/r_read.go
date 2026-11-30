@@ -20,7 +20,7 @@ import (
 func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageClient2.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := directories.ParseDirectoryID(d.Id(), storageClient.StorageDomainSuffix)

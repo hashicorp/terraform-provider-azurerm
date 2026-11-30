@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/connection"
 	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func ImportAutomationConnection(connectionType string) pluginsdk.ImporterFunc {
@@ -20,7 +19,7 @@ func ImportAutomationConnection(connectionType string) pluginsdk.ImporterFunc {
 			return []*pluginsdk.ResourceData{}, err
 		}
 
-		ctx, cancel := timeouts.ForRead(ctx, d)
+		ctx, cancel := context.WithTimeout(ctx, d.Timeout(pluginsdk.TimeoutRead))
 		defer cancel()
 
 		client := automationClient.From(meta).Connection

@@ -21,7 +21,7 @@ import (
 func resourceDataFactoryLinkedServiceAzureSearchRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datafactoryClient.From(meta).LinkedServiceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.LinkedServiceID(d.Id())

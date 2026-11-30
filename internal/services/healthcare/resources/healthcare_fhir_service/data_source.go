@@ -160,7 +160,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceHealthcareApisFhirServiceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := healthcareClient.From(meta).HealthcareWorkspaceFhirServiceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("workspace_id").(string))

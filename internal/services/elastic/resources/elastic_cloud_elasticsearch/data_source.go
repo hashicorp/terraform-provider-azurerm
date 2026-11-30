@@ -152,7 +152,7 @@ func dataSourceElasticsearchRead(d *schema.ResourceData, meta any) error {
 	client := elasticClient.From(meta).MonitorClient
 	logsClient := elasticClient.From(meta).TagRuleClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := monitorsresource.NewMonitorID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

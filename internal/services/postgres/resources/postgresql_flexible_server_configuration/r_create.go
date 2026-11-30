@@ -21,7 +21,7 @@ import (
 func resourceFlexibleServerConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := postgresClient.From(meta).FlexibleServersConfigurationsClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	serverId, err := servers.ParseFlexibleServerID(d.Get("server_id").(string))

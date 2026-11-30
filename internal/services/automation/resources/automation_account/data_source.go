@@ -150,7 +150,7 @@ func dataSourceAutomationAccountRead(d *pluginsdk.ResourceData, meta any) error 
 	client := automationClient.From(meta).AutomationAccount
 	subscriptionId := account.From(meta).SubscriptionId
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := automationaccount.NewAutomationAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

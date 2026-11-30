@@ -98,7 +98,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceLogAnalyticsWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := loganalyticsClient.From(meta).SharedKeyWorkspacesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

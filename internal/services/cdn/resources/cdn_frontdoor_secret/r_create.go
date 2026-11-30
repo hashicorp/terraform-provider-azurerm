@@ -27,7 +27,7 @@ import (
 func resourceCdnFrontDoorSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnClient.From(meta).FrontDoorSecretsClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	profile, err := profiles.ParseProfileID(d.Get("cdn_frontdoor_profile_id").(string))

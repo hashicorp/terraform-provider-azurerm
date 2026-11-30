@@ -23,7 +23,7 @@ import (
 
 func resourceSynapseLinkedServiceRead(d *pluginsdk.ResourceData, meta any) error {
 	synapseClient := synapseClient2.From(meta)
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 	environment := account.From(meta).Environment
 	synapseDomainSuffix, ok := environment.Synapse.DomainSuffix()

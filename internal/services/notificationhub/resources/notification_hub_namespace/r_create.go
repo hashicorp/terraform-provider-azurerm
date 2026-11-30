@@ -27,7 +27,7 @@ import (
 func resourceNotificationHubNamespaceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := notificationhubClient.From(meta).NamespacesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := namespaces.NewNamespaceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

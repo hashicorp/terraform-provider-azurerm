@@ -21,7 +21,7 @@ import (
 func resourceNetworkSecurityRuleCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).SecurityRules
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := securityrules.NewSecurityRuleID(subscriptionId, d.Get("resource_group_name").(string), d.Get("network_security_group_name").(string), d.Get("name").(string))

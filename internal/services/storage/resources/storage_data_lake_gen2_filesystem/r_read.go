@@ -21,7 +21,7 @@ import (
 func resourceStorageDataLakeGen2FileSystemRead(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := client.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := filesystems.ParseFileSystemID(d.Id(), storageClient.StorageDomainSuffix)

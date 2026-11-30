@@ -130,7 +130,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceSharedImageVersionsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := computeClient.From(meta).GalleryImageVersionsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := galleryimageversions.NewGalleryImageID(subscriptionId, d.Get("resource_group_name").(string), d.Get("gallery_name").(string), d.Get("image_name").(string))

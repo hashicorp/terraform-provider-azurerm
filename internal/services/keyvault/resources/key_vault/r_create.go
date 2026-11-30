@@ -34,7 +34,7 @@ func resourceKeyVaultCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := keyvaultClient.From(meta).VaultsClient
 	deletedVaultsClient := keyvaultClient.From(meta).DeletedVaultsClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewKeyVaultID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

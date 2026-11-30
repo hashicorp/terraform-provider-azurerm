@@ -22,7 +22,7 @@ import (
 func resourcePrivateDnsTxtRecordCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := privatednsClient.From(meta).RecordSetsClient
 
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	privateDNSZoneID, err := privatezones.ParsePrivateDnsZoneID(d.Get("private_dns_zone_id").(string))

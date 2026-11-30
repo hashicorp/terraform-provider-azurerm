@@ -67,7 +67,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceDatabaseMigrationProjectRead(d *pluginsdk.ResourceData, meta any) error {
 	client := databasemigrationClient.From(meta).ProjectsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := projectresource.NewProjectID(subscriptionId, d.Get("resource_group_name").(string), d.Get("service_name").(string), d.Get("name").(string))

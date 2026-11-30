@@ -64,7 +64,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceDataShareDatasetKustoDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datashareClient.From(meta).DataSetClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	shareId, err := share.ParseShareID(d.Get("share_id").(string))

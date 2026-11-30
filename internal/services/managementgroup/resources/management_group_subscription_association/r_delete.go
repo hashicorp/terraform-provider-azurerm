@@ -11,7 +11,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	managementgroupClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +18,7 @@ import (
 
 func resourceManagementGroupSubscriptionAssociationDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := managementgroupClient.From(meta).GroupsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := managementgroups.ParseSubscriptionID(d.Id())

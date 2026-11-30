@@ -132,7 +132,7 @@ func resourceManagedApplicationDefinition() *pluginsdk.Resource {
 func resourceManagedApplicationDefinitionCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsClient.From(meta).ApplicationDefinitionClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := applicationdefinitions.NewApplicationDefinitionID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -184,7 +184,7 @@ func resourceManagedApplicationDefinitionCreate(d *pluginsdk.ResourceData, meta 
 
 func resourceManagedApplicationDefinitionUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsClient.From(meta).ApplicationDefinitionClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := applicationdefinitions.ParseApplicationDefinitionID(d.Id())
@@ -253,7 +253,7 @@ func resourceManagedApplicationDefinitionUpdate(d *pluginsdk.ResourceData, meta 
 
 func resourceManagedApplicationDefinitionRead(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsClient.From(meta).ApplicationDefinitionClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := applicationdefinitions.ParseApplicationDefinitionID(d.Id())
@@ -308,7 +308,7 @@ func resourceManagedApplicationDefinitionRead(d *pluginsdk.ResourceData, meta an
 
 func resourceManagedApplicationDefinitionDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsClient.From(meta).ApplicationDefinitionClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := applicationdefinitions.ParseApplicationDefinitionID(d.Id())

@@ -63,7 +63,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceApiManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementClient.From(meta).GroupClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resourceGroup := d.Get("resource_group_name").(string)

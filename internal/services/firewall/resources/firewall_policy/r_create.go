@@ -25,7 +25,7 @@ import (
 func resourceFirewallPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).FirewallPolicies
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := firewallpolicies.NewFirewallPolicyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

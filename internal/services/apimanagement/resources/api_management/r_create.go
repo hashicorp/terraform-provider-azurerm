@@ -38,7 +38,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	deletedServicesClient := apimanagementClient.From(meta).DeletedServicesClient
 	productsClient := apimanagementClient.From(meta).ProductsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	sku := expandAzureRmApiManagementSkuName(d.Get("sku_name").(string))

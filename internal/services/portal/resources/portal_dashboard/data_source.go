@@ -65,7 +65,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourcePortalDashboardRead(d *pluginsdk.ResourceData, meta any) error {
 	client := portalClient.From(meta).DashboardsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	displayName := d.Get("display_name")

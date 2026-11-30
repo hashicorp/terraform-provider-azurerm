@@ -15,7 +15,7 @@ import (
 
 func resourceSynapseLinkedServiceDelete(d *pluginsdk.ResourceData, meta any) error {
 	synapseClient := synapseClient2.From(meta)
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	environment := account.From(meta).Environment
 	synapseDomainSuffix, ok := environment.Synapse.DomainSuffix()

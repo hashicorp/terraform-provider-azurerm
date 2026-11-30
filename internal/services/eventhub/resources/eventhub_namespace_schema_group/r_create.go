@@ -20,7 +20,7 @@ import (
 func resourceEventHubNamespaceSchemaRegistryCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubClient.From(meta).SchemaRegistryClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	namespaceId, err := namespaces.ParseNamespaceID(d.Get("namespace_id").(string))

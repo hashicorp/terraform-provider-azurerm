@@ -30,7 +30,7 @@ func resourceAppServiceManagedCertificateCreate(d *pluginsdk.ResourceData, meta 
 	appServiceClient := webClient.From(meta).WebAppsClient
 	subscriptionID := account.From(meta).SubscriptionId
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	chbID, err := webapps.ParseHostNameBindingID(d.Get("custom_hostname_binding_id").(string))

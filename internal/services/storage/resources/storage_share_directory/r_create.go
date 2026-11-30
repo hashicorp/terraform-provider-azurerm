@@ -28,7 +28,7 @@ import (
 func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageClient2.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	directoryName := d.Get("name").(string)

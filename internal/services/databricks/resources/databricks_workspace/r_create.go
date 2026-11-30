@@ -34,7 +34,7 @@ func resourceDatabricksWorkspaceCreate(d *pluginsdk.ResourceData, meta any) erro
 	lbClient := loadbalancerClient.From(meta).LoadBalancersClient
 	subnetsClient := networkClient.From(meta).Subnets
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := workspaces.NewWorkspaceID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

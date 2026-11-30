@@ -20,7 +20,7 @@ import (
 func resourceSentinelAutomationRuleCreateOrUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := sentinelClient.From(meta).AutomationRulesClient
 	tenantId := account.From(meta).TenantId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

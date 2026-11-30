@@ -93,7 +93,7 @@ func dataSourceMsSqlServerRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	restorableDroppedDatabasesClient := mssqlClient.From(meta).RestorableDroppedDatabasesClient
 	vaClient := mssqlClient.From(meta).SqlVulnerabilityAssessmentSettingsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewSqlServerID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

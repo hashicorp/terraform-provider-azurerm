@@ -48,7 +48,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceSubscriptionTemplateDeploymentRead(d *schema.ResourceData, meta any) error {
 	client := resourceClient.From(meta).LegacyDeploymentsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := deployments.NewProviderDeploymentID(subscriptionId, d.Get("name").(string))

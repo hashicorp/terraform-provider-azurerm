@@ -94,7 +94,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceCdnFrontDoorSecretRead(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnClient.From(meta).FrontDoorSecretsClient
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := secrets.NewSecretID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("profile_name").(string), d.Get("name").(string))

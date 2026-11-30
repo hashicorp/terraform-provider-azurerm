@@ -16,7 +16,7 @@ import (
 func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := client.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	rmId, err := tables.ParseTableID(d.Id())

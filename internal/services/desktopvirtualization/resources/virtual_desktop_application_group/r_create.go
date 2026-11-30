@@ -31,7 +31,7 @@ func resourceVirtualDesktopApplicationGroupCreateUpdate(d *pluginsdk.ResourceDat
 	locks.ByName(name, applicationGroupType)
 	defer locks.UnlockByName(name, applicationGroupType)
 
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := applicationgroup.NewApplicationGroupID(subscriptionId, resourceGroup, name)

@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storagequeues"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -54,7 +53,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 	queueClient := client.From(meta).ResourceManager.StorageQueues
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	queueName := d.Get("name").(string)

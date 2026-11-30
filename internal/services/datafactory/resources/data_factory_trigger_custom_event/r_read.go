@@ -20,7 +20,7 @@ import (
 func resourceDataFactoryTriggerCustomEventRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datafactoryClient.From(meta).TriggersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.TriggerID(d.Id())

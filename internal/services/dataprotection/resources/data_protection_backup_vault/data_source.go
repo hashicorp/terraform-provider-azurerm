@@ -67,7 +67,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceDataProtectionBackupVaultRead(d *pluginsdk.ResourceData, meta any) error {
 	client := dataprotectionClient.From(meta).BackupVaultClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 

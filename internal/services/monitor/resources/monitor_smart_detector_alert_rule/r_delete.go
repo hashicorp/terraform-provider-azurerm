@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/alertsmanagement/2019-06-01/smartdetectoralertrules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceMonitorSmartDetectorAlertRuleDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := monitorClient.From(meta).SmartDetectorAlertRulesClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := smartdetectoralertrules.ParseSmartDetectorAlertRuleID(d.Id())

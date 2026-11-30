@@ -70,7 +70,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) error {
 	client := computeClient.From(meta).MarketplaceAgreementsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	// The Resource ID for this is the Plan ID, however we have to retrieve information about the signed plan

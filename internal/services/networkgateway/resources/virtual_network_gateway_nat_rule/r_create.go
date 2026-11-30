@@ -22,7 +22,7 @@ import (
 func resourceVirtualNetworkGatewayNatRuleCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := networkgatewayClient.From(meta).NetworkGateways
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	vnetGatewayId, err := virtualnetworkgateways.ParseVirtualNetworkGatewayID(d.Get("virtual_network_gateway_id").(string))

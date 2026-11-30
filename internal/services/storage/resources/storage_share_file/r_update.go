@@ -19,7 +19,7 @@ import (
 func resourceStorageShareFileUpdate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageClient2.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := files.ParseFileID(d.Id(), storageClient.StorageDomainSuffix)

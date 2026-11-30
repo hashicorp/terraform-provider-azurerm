@@ -25,7 +25,7 @@ import (
 func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := client.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	filesystemName := d.Get("name").(string)

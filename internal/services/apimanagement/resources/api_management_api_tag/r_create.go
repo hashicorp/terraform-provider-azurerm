@@ -22,7 +22,7 @@ func resourceApiManagementApiTagCreate(d *pluginsdk.ResourceData, meta any) erro
 	subscriptionId := account.From(meta).SubscriptionId
 	tagClient := apimanagementClient.From(meta).TagClient
 	client := apimanagementClient.From(meta).ApiTagClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	apiId, err := api.ParseApiID(d.Get("api_id").(string))

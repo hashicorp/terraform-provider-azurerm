@@ -22,7 +22,7 @@ import (
 func resourceAutomationScheduleUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := automationClient.From(meta).Schedule
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id := schedule.NewScheduleID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))

@@ -22,7 +22,7 @@ func resourceKustoClusterCustomerManagedKeyRead(d *pluginsdk.ResourceData, meta 
 	clusterClient := client.From(meta).ClustersClient
 	keyVaultsClient := keyvaultClient.From(meta)
 	env := account.From(meta).Environment
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseKustoClusterID(d.Id())

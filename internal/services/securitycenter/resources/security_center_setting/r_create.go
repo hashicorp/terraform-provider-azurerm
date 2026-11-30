@@ -18,7 +18,7 @@ import (
 func resourceSecurityCenterSettingUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := securitycenterClient.From(meta).SettingClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	settingName := d.Get("setting_name").(string)

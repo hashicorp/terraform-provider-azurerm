@@ -32,7 +32,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 	client := containersClient.From(meta).KubernetesClustersClient
 	keyVaultsClient := keyvaultClient.From(meta)
 	env := containersClient.From(meta).Environment
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewKubernetesClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

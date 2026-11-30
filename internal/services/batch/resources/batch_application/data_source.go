@@ -66,7 +66,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceBatchApplicationRead(d *pluginsdk.ResourceData, meta any) error {
 	client := batchClient.From(meta).ApplicationClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	subscriptionId := account.From(meta).SubscriptionId

@@ -95,7 +95,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceRouteTableRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).RouteTables
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := routetables.NewRouteTableID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

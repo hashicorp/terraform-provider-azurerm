@@ -23,7 +23,7 @@ import (
 func resourceApiConnectionCreate(d *schema.ResourceData, meta any) error {
 	client := connectionsClient.From(meta).ConnectionsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := connections.NewConnectionID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

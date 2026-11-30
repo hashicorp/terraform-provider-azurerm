@@ -27,7 +27,7 @@ import (
 func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementClient.From(meta).ServiceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	sku := expandAzureRmApiManagementSkuName(d.Get("sku_name").(string))

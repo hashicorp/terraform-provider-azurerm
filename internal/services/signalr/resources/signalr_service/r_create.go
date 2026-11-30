@@ -26,7 +26,7 @@ import (
 func resourceArmSignalRServiceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := signalrClient.From(meta).SignalRClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	location := location.Normalize(d.Get("location").(string))

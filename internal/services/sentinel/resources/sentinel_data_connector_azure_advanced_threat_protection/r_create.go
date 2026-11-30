@@ -19,7 +19,7 @@ import (
 
 func resourceSentinelDataConnectorAzureAdvancedThreatProtectionCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := sentinelClient.From(meta).DataConnectorsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("log_analytics_workspace_id").(string))

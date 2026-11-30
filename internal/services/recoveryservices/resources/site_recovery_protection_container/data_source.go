@@ -58,7 +58,7 @@ func dataSourceSiteRecoveryProtectionContainerRead(d *pluginsdk.ResourceData, me
 	id := replicationprotectioncontainers.NewReplicationProtectionContainerID(subscriptionId, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string), d.Get("recovery_fabric_name").(string), d.Get("name").(string))
 
 	client := recoveryservicesClient.From(meta).ProtectionContainerClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resp, err := client.Get(ctx, id)

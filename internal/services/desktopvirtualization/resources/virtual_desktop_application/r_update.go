@@ -29,7 +29,7 @@ func resourceVirtualDesktopApplicationCreateUpdate(d *pluginsdk.ResourceData, me
 	locks.ByName(id.ApplicationName, applicationType)
 	defer locks.UnlockByName(id.ApplicationName, applicationType)
 
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	if d.IsNewResource() {

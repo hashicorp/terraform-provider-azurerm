@@ -94,7 +94,7 @@ func dataSourcePublicIPSchema() map[string]*pluginsdk.Schema {
 func dataSourcePublicIPsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).PublicIPAddresses
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resourceGroupId := commonids.NewResourceGroupID(subscriptionId, d.Get("resource_group_name").(string))

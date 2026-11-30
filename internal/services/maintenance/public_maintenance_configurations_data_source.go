@@ -116,7 +116,7 @@ func dataSourcePublicMaintenanceConfigurations() *pluginsdk.Resource {
 func dataSourcePublicMaintenanceConfigurationsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := maintenanceClient.From(meta).PublicConfigurationsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	subId := commonids.NewSubscriptionID(subscriptionId)

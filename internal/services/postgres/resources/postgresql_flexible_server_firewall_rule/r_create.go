@@ -21,7 +21,7 @@ import (
 func resourcePostgresqlFlexibleServerFirewallRuleCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := postgresClient.From(meta).FlexibleServerFirewallRuleClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	serverId, err := firewallrules.ParseFlexibleServerID(d.Get("server_id").(string))

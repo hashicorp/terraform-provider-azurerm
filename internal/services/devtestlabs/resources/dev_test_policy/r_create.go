@@ -21,7 +21,7 @@ import (
 func resourceArmDevTestPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := devtestlabsClient.From(meta).PoliciesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := policies.NewPolicyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("lab_name").(string), d.Get("policy_set_name").(string), d.Get("name").(string))

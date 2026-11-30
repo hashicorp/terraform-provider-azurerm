@@ -83,7 +83,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceAppServiceCertificateRead(d *pluginsdk.ResourceData, meta any) error {
 	client := webClient.From(meta).CertificatesClient
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := certificates.NewCertificateID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

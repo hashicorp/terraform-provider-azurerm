@@ -32,7 +32,7 @@ func resourceMsSqlServerCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	connectionClient := mssqlClient.From(meta).ServerConnectionPoliciesClient
 	vaClient := mssqlClient.From(meta).SqlVulnerabilityAssessmentSettingsClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewSqlServerID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

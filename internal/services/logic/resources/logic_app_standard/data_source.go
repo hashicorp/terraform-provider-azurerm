@@ -236,7 +236,7 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 	client := appserviceClient.From(meta).WebAppsClient
 	subscriptionId := account.From(meta).SubscriptionId
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewAppServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

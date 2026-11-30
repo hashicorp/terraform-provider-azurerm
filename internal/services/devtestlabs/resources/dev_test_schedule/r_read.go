@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/schedules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	devtestlabsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
@@ -20,7 +19,7 @@ import (
 
 func resourceDevTestLabSchedulesRead(d *pluginsdk.ResourceData, meta any) error {
 	client := devtestlabsClient.From(meta).LabSchedulesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := schedules.ParseLabScheduleID(d.Id())

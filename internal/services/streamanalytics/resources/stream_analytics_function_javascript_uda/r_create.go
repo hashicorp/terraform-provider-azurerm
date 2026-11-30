@@ -21,7 +21,7 @@ import (
 func resourceStreamAnalyticsFunctionUDACreate(d *pluginsdk.ResourceData, meta any) error {
 	client := streamanalyticsClient.From(meta).FunctionsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	jobId, err := streamingjobs.ParseStreamingJobID(d.Get("stream_analytics_job_id").(string))
