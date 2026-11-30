@@ -26,6 +26,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_output_function"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Output Function."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return outputs.ValidateOutputID
 }
