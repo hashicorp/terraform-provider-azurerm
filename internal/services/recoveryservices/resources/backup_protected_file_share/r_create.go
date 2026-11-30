@@ -46,7 +46,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 	// get storage account name from id
 	parsedStorageAccountID, err := commonids.ParseStorageAccountID(storageAccountID)
 	if err != nil {
-		return fmt.Errorf("[ERROR] Unable to parse source_storage_account_id '%s': %+v", storageAccountID, err)
+		return err
 	}
 
 	containerName := fmt.Sprintf("StorageContainer;storage;%s;%s", parsedStorageAccountID.ResourceGroupName, parsedStorageAccountID.StorageAccountName)
@@ -87,7 +87,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 	operationID := parsedLocation.Path["operationResults"]
 
 	// `inquire` API is an async operation and the results should be tracked using location header or Azure-async-url.
-	//  The Azure-AsyncOperation is not included in swagger, so call location (https://docs.microsoft.com/rest/api/backup/protection-container-operation-results/get)
+	//  The Azure-AsyncOperation is not included in swagger, so call location (https://learn.microsoft.com/rest/api/backup/protection-container-operation-results/get)
 	//  to wait the operation successfully completes.
 	state := &pluginsdk.StateChangeConf{
 		MinTimeout: 10 * time.Second,

@@ -62,7 +62,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if respPolicyId := pointer.From(prop.PolicyId); respPolicyId != "" {
 					parsedPolicyId, err := replicationpolicies.ParseReplicationPolicyIDInsensitively(respPolicyId)
 					if err != nil {
-						return fmt.Errorf("parse %q: %+v", respPolicyId, err)
+						return err
 					}
 					policyId = parsedPolicyId.ID()
 				}
@@ -151,20 +151,22 @@ func resourceSiteRecoveryVMWareReplicatedVMManagedDiskSchema() *pluginsdk.Resour
 	return &pluginsdk.Resource{
 		Schema: map[string]*pluginsdk.Schema{
 			"disk_id": {
+				Description:  "The ID of the disk to be replicated.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"target_disk_type": {
+				Description:  "The disk type of the disk to be created when a failover is done.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringInSlice(replicationprotecteditems.PossibleValuesForDiskAccountType(), false),
 			},
 
-			"target_disk_encryption_set_id": commonschema.ResourceIDReferenceOptional(&commonids.DiskEncryptionSetId{}),
+			"target_disk_encryption_set_id": commonschema.ResourceIDReferenceOptional(&commonids.DiskEncryptionSetId{}, "Disk Encryption Set"),
 
-			"log_storage_account_id": commonschema.ResourceIDReferenceOptional(&commonids.StorageAccountId{}),
+			"log_storage_account_id": commonschema.ResourceIDReferenceOptional(&commonids.StorageAccountId{}, "Storage Account"),
 		},
 	}
 }
@@ -173,32 +175,37 @@ func resourceSiteRecoveryVMWareReplicatedVMNetworkInterfaceSchema() *pluginsdk.R
 	return &pluginsdk.Resource{
 		Schema: map[string]*pluginsdk.Schema{
 			"source_mac_address": {
+				Description:  "Mac address of the network interface of source VM.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[a-fA-F0-9]{2}(:[a-fA-F0-9]{2}){5}$`), "The `source_mac_address` must be in format `00:00:00:00:00:00`"),
 			},
 
 			"target_static_ip": {
+				Description:  "Static IP to assign when a failover is done.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.IsIPv4Address,
 			},
 
 			"target_subnet_name": {
+				Description:  "Name of the subnet to use when a failover is done.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"test_subnet_name": {
+				Description:  "Name of the subnet to use when a test failover is done.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"is_primary": {
-				Type:     pluginsdk.TypeBool,
-				Required: true,
+				Description: "Whether this `network_interface` is primary for the replicated VM.",
+				Type:        pluginsdk.TypeBool,
+				Required:    true,
 			},
 		},
 	}
@@ -207,7 +214,7 @@ func resourceSiteRecoveryVMWareReplicatedVMNetworkInterfaceSchema() *pluginsdk.R
 func fetchSiteRecoveryContainerId(ctx context.Context, containerClient *replicationprotectioncontainers.ReplicationProtectionContainersClient, vaultId string) (string, error) {
 	vId, err := replicationprotectioncontainers.ParseVaultID(vaultId)
 	if err != nil {
-		return "", fmt.Errorf("parse %s: %+v", vaultId, err)
+		return "", err
 	}
 
 	resp, err := containerClient.ListComplete(ctx, *vId)
@@ -221,7 +228,7 @@ func fetchSiteRecoveryContainerId(ctx context.Context, containerClient *replicat
 
 	parsedID, err := replicationprotectioncontainers.ParseReplicationProtectionContainerIDInsensitively(*resp.Items[0].Id)
 	if err != nil {
-		return "", fmt.Errorf("parse %s: %+v", *resp.Items[0].Id, err)
+		return "", err
 	}
 
 	return parsedID.ID(), nil
@@ -230,7 +237,7 @@ func fetchSiteRecoveryContainerId(ctx context.Context, containerClient *replicat
 func fetchRunAsAccountsIdBySite(ctx context.Context, runAsAccountClient *runasaccounts.RunAsAccountsClient, siteId string, displayName string, applianceName string) (string, error) {
 	parsedSiteId, err := runasaccounts.ParseVMwareSiteIDInsensitively(siteId)
 	if err != nil {
-		return "", fmt.Errorf("parse %s: %+v", siteId, err)
+		return "", err
 	}
 
 	hackedClient := azuresdkhacks.RunAsAccountsClient{Client: runAsAccountClient.Client}
@@ -297,7 +304,7 @@ func fetchProcessServerIdByName(ctx context.Context, fabricClient *replicationfa
 func fetchDiscoveryMachineIdBySite(ctx context.Context, machinesClient *machines.MachinesClient, siteId string, machineName string) (string, error) {
 	parsedSiteId, err := machines.ParseVMwareSiteIDInsensitively(siteId)
 	if err != nil {
-		return "", fmt.Errorf("parse %s: %+v", siteId, err)
+		return "", err
 	}
 
 	hackedClient := azuresdkhacks.MachinesClient{Client: machinesClient.Client}
@@ -317,7 +324,7 @@ func fetchDiscoveryMachineIdBySite(ctx context.Context, machinesClient *machines
 			if strings.EqualFold(*machine.Properties.DisplayName, machineName) {
 				parsedMachineId, err := commonids.ParseVMwareSiteMachineIDInsensitively(*machine.Id)
 				if err != nil {
-					return "", fmt.Errorf("parse %s: %+v", *machine.Id, err)
+					return "", err
 				}
 				return parsedMachineId.ID(), nil
 			}
@@ -330,7 +337,7 @@ func fetchDiscoveryMachineIdBySite(ctx context.Context, machinesClient *machines
 func fetchCredentialByRunAsAccountId(ctx context.Context, client *runasaccounts.RunAsAccountsClient, id string) (string, error) {
 	parsedRunAsAccountId, err := commonids.ParseVMwareSiteRunAsAccountIDInsensitively(id)
 	if err != nil {
-		return "", fmt.Errorf("parse %s: %+v", id, err)
+		return "", err
 	}
 
 	resp, err := client.GetRunAsAccount(ctx, *parsedRunAsAccountId)

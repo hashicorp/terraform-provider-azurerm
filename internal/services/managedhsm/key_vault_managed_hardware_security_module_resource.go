@@ -141,9 +141,9 @@ func resourceKeyVaultManagedHardwareSecurityModule() *pluginsdk.Resource {
 
 			"security_domain_key_vault_certificate_ids": {
 				Type:         pluginsdk.TypeList,
+				Optional:     true,
 				MinItems:     3,
 				MaxItems:     10,
-				Optional:     true,
 				RequiredWith: []string{"security_domain_quorum"},
 				Elem: &pluginsdk.Schema{
 					Type:         pluginsdk.TypeString,
@@ -154,8 +154,8 @@ func resourceKeyVaultManagedHardwareSecurityModule() *pluginsdk.Resource {
 			"security_domain_quorum": {
 				Type:         pluginsdk.TypeInt,
 				Optional:     true,
-				RequiredWith: []string{"security_domain_key_vault_certificate_ids"},
 				ValidateFunc: validation.IntBetween(2, 10),
+				RequiredWith: []string{"security_domain_key_vault_certificate_ids"},
 			},
 
 			"security_domain_encrypted_data": {
@@ -471,7 +471,7 @@ func securityDomainDownload(ctx context.Context, sdClient *kv74.HSMSecurityDomai
 
 		keyID, err := keyvault.ParseNestedItemID(certIDStr, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)
 		if err != nil {
-			return "", fmt.Errorf("parsing %q: %+v", certIDStr, err)
+			return "", err
 		}
 		certRes, err := certificatesClient.Clone(keyID.KeyVaultBaseURL).GetCertificate(ctx, certificates.NewCertificateversionID(keyID.KeyVaultBaseURL, keyID.Name, keyID.Version))
 		if err != nil {

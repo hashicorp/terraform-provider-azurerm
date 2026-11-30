@@ -5,6 +5,7 @@ package windows_web_app_slot
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -55,13 +56,13 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if webAppSlot.ServicePlanID != "" {
 				newServicePlanId, err := commonids.ParseAppServicePlanID(webAppSlot.ServicePlanID)
 				if err != nil {
-					return fmt.Errorf("parsing service_plan_id for %s: %+v", id, err)
+					return err
 				}
 				// we only set `service_plan_id` when it differs from the parent `service_plan_id` which is causing issues
 				// https://github.com/hashicorp/terraform-provider-azurerm/issues/21024
 				// we'll error here if the `service_plan_id` equals the parent `service_plan_id`
 				if strings.EqualFold(newServicePlanId.ID(), servicePlanId.ID()) {
-					return fmt.Errorf("`service_plan_id` should only be specified when it differs from the `service_plan_id` of the associated Web App")
+					return errors.New("`service_plan_id` should only be specified when it differs from the `service_plan_id` of the associated Web App")
 				}
 				differentServicePlanToParent = true
 				servicePlanId = newServicePlanId

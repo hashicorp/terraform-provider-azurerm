@@ -4,6 +4,7 @@
 package key_vault_certificate
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -43,7 +44,7 @@ func expandKeyVaultCertificatePolicy(d *pluginsdk.ResourceData) (*certificates.C
 
 	if keyType == string(certificates.JsonWebKeyTypeEC) || keyType == string(certificates.JsonWebKeyTypeECNegativeHSM) {
 		if curve == "" {
-			return nil, fmt.Errorf("`curve` is required when creating an EC key")
+			return nil, errors.New("`curve` is required when creating an EC key")
 		}
 		// determine key_size if not specified
 		if keySize == 0 {
@@ -58,7 +59,7 @@ func expandKeyVaultCertificatePolicy(d *pluginsdk.ResourceData) (*certificates.C
 		}
 	} else if keyType == string(certificates.JsonWebKeyTypeRSA) || keyType == string(certificates.JsonWebKeyTypeRSANegativeHSM) {
 		if keySize == 0 {
-			return nil, fmt.Errorf("`key_size` is required when creating an RSA key")
+			return nil, errors.New("`key_size` is required when creating an RSA key")
 		}
 	}
 
