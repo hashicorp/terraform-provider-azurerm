@@ -39,7 +39,7 @@ func resourceDataFactoryLinkedServiceKeyVaultCreateUpdate(d *pluginsdk.ResourceD
 	if keyVaultIdRaw != "" {
 		keyVaultId, err := commonids.ParseKeyVaultID(keyVaultIdRaw)
 		if err != nil {
-			return fmt.Errorf("parsing Key Vault ID %q: %+v", keyVaultIdRaw, err)
+			return err
 		}
 
 		keyVaultBaseUri, err = keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)

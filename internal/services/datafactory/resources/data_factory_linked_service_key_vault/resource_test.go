@@ -75,7 +75,7 @@ func TestAccDataFactoryLinkedServiceKeyVault_update(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceKeyVault_withDynamicExpression(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_key_vault", "test")
-	r := LinkedServiceKeyVaultResource{}
+	r := DataFactoryLinkedServiceKeyVaultResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -235,7 +235,7 @@ resource "azurerm_data_factory_linked_service_key_vault" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceKeyVaultResource) dynamicExpressionInKeyVaultBaseUrl(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceKeyVaultResource) dynamicExpressionInKeyVaultBaseUrl(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
