@@ -33,6 +33,7 @@ type KubernetesFleetManagerDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Kubernetes Fleet Manager.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -44,56 +45,56 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"hub_profile": {
+			Type:     pluginsdk.TypeList,
 			Computed: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"agent_profile": {
+						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"subnet_id": {
-									Computed: true,
 									Type:     pluginsdk.TypeString,
+									Computed: true,
 								},
 								"virtual_machine_size": {
-									Computed: true,
 									Type:     pluginsdk.TypeString,
+									Computed: true,
 								},
 							},
 						},
-						Type: pluginsdk.TypeList,
 					},
 					"api_server_access_profile": {
+						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"private_cluster_enabled": {
-									Computed: true,
 									Type:     pluginsdk.TypeBool,
+									Computed: true,
 								},
 							},
 						},
-						Type: pluginsdk.TypeList,
 					},
 					"dns_prefix": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"fqdn": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"kubernetes_version": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"portal_fqdn": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 				},
 			},
-			Type: pluginsdk.TypeList,
 		},
 		"location": commonschema.LocationComputed(),
 		"tags":     commonschema.TagsDataSource(),
@@ -106,6 +107,10 @@ func (DataSource) ModelObject() any {
 
 func (DataSource) ResourceType() string {
 	return "azurerm_kubernetes_fleet_manager"
+}
+
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Kubernetes Fleet Manager."
 }
 
 func (DataSource) Read() sdk.ResourceFunc {

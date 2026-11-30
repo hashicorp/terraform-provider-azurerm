@@ -20,90 +20,91 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"location": commonschema.Location(),
 		"name": {
-			ForceNew: true,
-			Required: true,
-			Type:     pluginsdk.TypeString,
+			Description: "The name of this Kubernetes Fleet Manager.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 		"resource_group_name": commonschema.ResourceGroupName(),
 		"hub_profile": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			ForceNew: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"agent_profile": {
+						Type:     pluginsdk.TypeList,
 						Optional: true,
 						// NOTE: O+C - populated by the API when the service creates default hub agent settings.
 						Computed: true,
+						ForceNew: true,
+						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"subnet_id": {
+									Type:     pluginsdk.TypeString,
 									Optional: true,
 									// NOTE: O+C - populated by the API on read/import when the service returns the configured subnet.
 									Computed:     true,
 									ForceNew:     true,
-									Type:         pluginsdk.TypeString,
 									ValidateFunc: commonids.ValidateSubnetID,
 									AtLeastOneOf: []string{"hub_profile.0.agent_profile.0.subnet_id", "hub_profile.0.agent_profile.0.virtual_machine_size"},
 								},
 								"virtual_machine_size": {
+									Type:     pluginsdk.TypeString,
 									Optional: true,
 									// NOTE: O+C - populated by the API on read/import when the service returns the configured VM size.
 									Computed:     true,
 									ForceNew:     true,
-									Type:         pluginsdk.TypeString,
 									ValidateFunc: validation.StringIsNotEmpty,
 									AtLeastOneOf: []string{"hub_profile.0.agent_profile.0.subnet_id", "hub_profile.0.agent_profile.0.virtual_machine_size"},
 								},
 							},
 						},
-						ForceNew: true,
-						MaxItems: 1,
-						Type:     pluginsdk.TypeList,
 					},
 					"api_server_access_profile": {
+						Type:     pluginsdk.TypeList,
 						Optional: true,
 						// NOTE: O+C - populated by the API when the service returns the effective hub API server access settings.
 						Computed: true,
+						ForceNew: true,
+						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"private_cluster_enabled": {
+									Type:     pluginsdk.TypeBool,
 									Required: true,
 									ForceNew: true,
-									Type:     pluginsdk.TypeBool,
 								},
 							},
 						},
-						ForceNew: true,
-						MaxItems: 1,
-						Type:     pluginsdk.TypeList,
 					},
 					"dns_prefix": {
+						Type:     pluginsdk.TypeString,
 						Optional: true,
 						// NOTE: O+C - preserves the DNS prefix returned by Azure during import.
 						Computed: true,
 						ForceNew: true,
-						Type:     pluginsdk.TypeString,
 						ValidateFunc: validation.All(
 							validation.StringLenBetween(1, 54),
 							validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9]$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,52}[a-zA-Z0-9]$`), "must match the pattern ^[a-zA-Z0-9]$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,52}[a-zA-Z0-9]$"),
 						),
 					},
 					"fqdn": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"kubernetes_version": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"portal_fqdn": {
-						Computed: true,
 						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 				},
 			},
-			ForceNew: true,
-			MaxItems: 1,
-			Optional: true,
-			Type:     pluginsdk.TypeList,
 		},
 		"tags": commonschema.Tags(),
 	}
