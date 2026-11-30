@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	preflightclient "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/client"
@@ -25,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight/testdata"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
 	"golang.org/x/oauth2"
 )
 
@@ -87,6 +87,17 @@ func TestAccPreflight_validateResource(t *testing.T) {
 			}
 		})
 	}
+}
+
+// preflightMeta is what this test hands to the validation: the shared stand-in, plus the preflight client the validation asks for.
+type preflightMeta struct {
+	sdktest.ClientProvider
+
+	preflight *preflightclient.Client
+}
+
+func (m preflightMeta) PreflightClient() *preflightclient.Client {
+	return m.preflight
 }
 
 type stubAuthorizer struct{}
@@ -157,8 +168,8 @@ func TestValidateResource_extractsErrorBody(t *testing.T) {
 	preflightClient.Client.SetAuthorizer(stubAuthorizer{})
 
 	metadata := sdk.ResourceMetaData{
-		Client: &clients.Client{
-			Preflight: &preflightclient.Client{
+		Client: preflightMeta{
+			preflight: &preflightclient.Client{
 				PreflightClient: preflightClient,
 			},
 		},
