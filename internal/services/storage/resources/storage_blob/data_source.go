@@ -172,7 +172,7 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	contentType, _, _ := strings.Cut(props.ContentType, ";")
 	if typ, subtyp, ok := strings.Cut(strings.TrimSpace(contentType), "/"); ok {
 		if subtypes, ok := HumanReadableContentTypes[strings.ToLower(typ)]; ok {
-			if slices.Contains(subtypes, strings.ToLower(subtyp)) || len(subtypes) == 0 {
+			if props.AccessTier != blobs.Archive && (slices.Contains(subtypes, strings.ToLower(subtyp)) || len(subtypes) == 0) {
 				// Populate the human readable content.
 				resp, err := blobsClient.Get(ctx, containerName, name, blobs.GetInput{})
 				if err != nil {
