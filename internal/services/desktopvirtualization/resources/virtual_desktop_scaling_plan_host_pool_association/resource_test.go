@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -55,13 +56,13 @@ func TestAccVirtualDesktopScalingPlanAssociation_requiresImport(t *testing.T) {
 	})
 }
 
-func (VirtualDesktopScalingPlanHostPoolAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualDesktopScalingPlanHostPoolAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ScalingPlanHostPoolAssociationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DesktopVirtualization.ScalingPlansClient.Get(ctx, id.ScalingPlan)
+	resp, err := desktopvirtualizationclient.From(clients).ScalingPlansClient.Get(ctx, id.ScalingPlan)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

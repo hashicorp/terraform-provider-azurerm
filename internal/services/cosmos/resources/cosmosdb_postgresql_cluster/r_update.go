@@ -12,13 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresqlhsc/2022-11-08/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 3 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Cosmos.ClustersClient
+			client := cosmosclient.From(metadata.Client).ClustersClient
 
 			id, err := clusters.ParseServerGroupsv2ID(metadata.ResourceData.Id())
 			if err != nil {

@@ -14,16 +14,19 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/chaosstudio/2023-11-01/capabilities"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/chaosstudio/2023-11-01/capabilitytypes"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ChaosStudio.V20231101.Capabilities
-			capabilityTypesClient := metadata.Client.ChaosStudio.V20231101.CapabilityTypes
-			targetsClient := metadata.Client.ChaosStudio.V20231101.Targets
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := chaosstudioclient.From(metadata.Client).V20231101.Capabilities
+			capabilityTypesClient := chaosstudioclient.From(metadata.Client).V20231101.CapabilityTypes
+			targetsClient := chaosstudioclient.From(metadata.Client).V20231101.Targets
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config ChaosStudioCapabilityResourceSchema
 
@@ -69,7 +72,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := commonids.NewChaosStudioCapabilityID(targetId.Scope, targetId.TargetName, config.CapabilityType)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {

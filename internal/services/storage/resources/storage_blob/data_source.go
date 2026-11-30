@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageBlobRead,
+		Description: "Use this data source to access information about an existing Storage Blob.",
+		Read:        dataSourceStorageBlobRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,53 +30,63 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Blob.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"storage_container_id": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The ID of the Storage Container where the Blob exists.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The type of the storage blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"access_tier": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The access tier of the storage blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"content_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The content type of the storage blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"content_md5": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The MD5 sum of the blob contents.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"cache_control": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The cache control directive that is set on the blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"encryption_scope": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The encryption scope for this blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"source_uri": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The source URI used to copy the blob, if it was created from another blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URL of the storage blob.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"metadata": helpers.MetaDataComputedSchema(),
@@ -84,16 +95,16 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 	var err error
 
 	containerIdStr := d.Get("storage_container_id").(string)
@@ -117,7 +128,7 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("building Blobs Client: %v", err)
 	}
 
-	blobEndpoint, err := account.DataPlaneEndpoint(client.EndpointTypeBlob)
+	blobEndpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 	if err != nil {
 		return fmt.Errorf("retrieving the blob data plane endpoint: %v", err)
 	}

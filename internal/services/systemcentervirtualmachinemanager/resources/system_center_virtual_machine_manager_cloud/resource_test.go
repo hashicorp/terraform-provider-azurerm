@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/systemcentervirtualmachinemanager/2023-10-07/clouds"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	systemcentervirtualmachinemanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -118,13 +119,13 @@ func testAccSystemCenterVirtualMachineManagerCloud_update(t *testing.T) {
 	})
 }
 
-func (r SystemCenterVirtualMachineManagerCloudResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SystemCenterVirtualMachineManagerCloudResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := clouds.ParseCloudID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.SystemCenterVirtualMachineManager.Clouds.Get(ctx, *id)
+	resp, err := systemcentervirtualmachinemanagerclient.From(clients).Clouds.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ddosprotectionplans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -103,13 +104,13 @@ func testAccNetworkDDoSProtectionPlan_withTags(t *testing.T) {
 	})
 }
 
-func (t NetworkDdosProtectionPlanResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t NetworkDdosProtectionPlanResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := ddosprotectionplans.ParseDdosProtectionPlanID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.DdosProtectionPlans.Get(ctx, *id)
+	resp, err := networkclient.From(clients).DdosProtectionPlans.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -117,13 +118,13 @@ func (t NetworkDdosProtectionPlanResource) Exists(ctx context.Context, clients *
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (NetworkDdosProtectionPlanResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (NetworkDdosProtectionPlanResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := ddosprotectionplans.ParseDdosProtectionPlanID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Network.DdosProtectionPlans.DeleteThenPoll(ctx, *id); err != nil {
+	if err := networkclient.From(client).DdosProtectionPlans.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
