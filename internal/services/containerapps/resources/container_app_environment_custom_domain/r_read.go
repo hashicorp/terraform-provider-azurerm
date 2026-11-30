@@ -15,13 +15,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.ManagedEnvironmentClient
+			client := containerappsclient.From(metadata.Client).ManagedEnvironmentClient
 			id, err := managedenvironments.ParseManagedEnvironmentID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -77,7 +78,7 @@ func findLogAnalyticsWorkspaceSecret(ctx context.Context, client *workspaces.Wor
 		if law.Properties != nil && law.Properties.CustomerId != nil && *law.Properties.CustomerId == targetCustomerId && law.Id != nil {
 			id, err := workspaces.ParseWorkspaceIDInsensitively(*law.Id)
 			if err != nil {
-				return "", fmt.Errorf("parsing ID or %s: %+v", *law.Id, err)
+				return "", err
 			}
 			keys, err := client.SharedKeysGetSharedKeys(ctx, *id)
 			if err != nil {
