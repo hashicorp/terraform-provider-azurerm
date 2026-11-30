@@ -4,6 +4,7 @@
 package orchestrated_virtual_machine_scale_set
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -86,6 +87,11 @@ func resourceOrchestratedVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, m
 			if err := d.Set("automatic_instance_repair", helpers.FlattenVirtualMachineScaleSetAutomaticRepairsPolicy(props.AutomaticRepairsPolicy)); err != nil {
 				return fmt.Errorf("setting `automatic_instance_repair`: %w", err)
 			}
+
+			automaticZoneRebalancingEnabled, resilientVMCreationEnabled, resilientVMDeletionEnabled := helpers.FlattenVirtualMachineScaleSetResiliency(props.ResiliencyPolicy)
+			d.Set("automatic_zone_rebalancing_enabled", automaticZoneRebalancingEnabled)
+			d.Set("resilient_virtual_machine_creation_enabled", resilientVMCreationEnabled)
+			d.Set("resilient_virtual_machine_deletion_enabled", resilientVMDeletionEnabled)
 
 			d.Set("platform_fault_domain_count", props.PlatformFaultDomainCount)
 			proximityPlacementGroupId := ""
@@ -267,13 +273,13 @@ func flattenOrchestratedVirtualMachineScaleSetSku(input *virtualmachinescalesets
 		if strings.HasPrefix(strings.ToLower(*input.Name), "standard") || *input.Name == SkuNameMix {
 			skuName = *input.Name
 		} else {
-			skuName = fmt.Sprintf("Standard_%s", *input.Name)
+			skuName = "Standard_" + *input.Name
 		}
 
 		return &skuName, nil
 	}
 
-	return nil, fmt.Errorf("sku struct `name` is nil")
+	return nil, errors.New("sku struct `name` is nil")
 }
 
 const (

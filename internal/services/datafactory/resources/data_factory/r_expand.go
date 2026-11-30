@@ -5,6 +5,7 @@ package data_factory
 
 import (
 	"encoding/json"
+  "errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -24,7 +25,7 @@ func expandDataFactoryGlobalParameters(input []any) (*map[string]factories.Globa
 
 		name := v["name"].(string)
 		if _, ok := v[name]; ok {
-			return nil, fmt.Errorf("duplicate parameter name")
+			return nil, errors.New("duplicate parameter name")
 		}
 
 		result[name] = factories.GlobalParameterSpecification{
@@ -53,6 +54,7 @@ func expandGitHubRepoConfiguration(input []any) *factories.FactoryGitHubConfigur
 		CollaborationBranch: item["branch_name"].(string),
 		DisablePublish:      pointer.To(!item["publishing_enabled"].(bool)),
 		HostName:            pointer.To(item["git_url"].(string)),
+		LastCommitId:        pointer.ToOrNil(item["last_commit_id"].(string)),
 		RepositoryName:      item["repository_name"].(string),
 		RootFolder:          item["root_folder"].(string),
 	}
