@@ -5,7 +5,7 @@ package discovery_bookshelf
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"regexp"
 	"strings"
 	"time"
@@ -181,5 +181,5 @@ func validateDiscoveryBookshelfCustomerManagedKeyIdentity(diff *pluginsdk.Resour
 		}
 	}
 
-	return fmt.Errorf("`customer_managed_key.0.user_assigned_identity_id` must be one of the identities specified in `workload_identity_ids`")
+	return errors.New("`customer_managed_key.0.user_assigned_identity_id` must be one of the identities specified in `workload_identity_ids`")
 }

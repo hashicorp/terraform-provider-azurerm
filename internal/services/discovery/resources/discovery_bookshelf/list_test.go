@@ -22,7 +22,7 @@ func TestAccDiscoveryBookshelf_list(t *testing.T) {
 	listResourceAddress := "azurerm_discovery_bookshelf.list"
 
 	expectedIdentity := map[string]knownvalue.Check{
-		"name":                knownvalue.StringExact(fmt.Sprintf("acctest-%s", data.RandomString)),
+		"name":                knownvalue.StringExact("acctest-" + data.RandomString),
 		"resource_group_name": knownvalue.StringExact(fmt.Sprintf("acctestrg-%d", data.RandomInteger)),
 		"subscription_id":     knownvalue.StringExact(data.Subscriptions.Primary),
 	}
