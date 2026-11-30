@@ -5,6 +5,7 @@ package linux_web_app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -26,6 +27,10 @@ var _ sdk.ResourceWithStateMigration = Resource{}
 
 func (r Resource) ResourceType() string {
 	return "azurerm_linux_web_app"
+}
+
+func (r Resource) Description() string {
+	return "Manages a Linux Web App."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
@@ -59,7 +64,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return fmt.Errorf("reading Service Plan for Linux %s: %+v", id, err)
 		}
 		if !strings.Contains(strings.ToLower(*sp.Model.Kind), "linux") {
-			return fmt.Errorf("specified Service Plan is not a Linux plan")
+			return errors.New("specified Service Plan is not a Linux plan")
 		}
 
 		return nil
