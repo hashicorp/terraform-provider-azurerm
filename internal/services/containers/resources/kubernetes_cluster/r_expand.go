@@ -5,6 +5,7 @@ package kubernetes_cluster
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -15,8 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/edgezones"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-05-01/maintenanceconfigurations"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-05-01/managedclusters"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -211,7 +212,7 @@ func expandKubernetesClusterNetworkProfile(input []any, d *pluginsdk.ResourceDat
 	networkPlugin := config["network_plugin"].(string)
 	networkMode := config["network_mode"].(string)
 	if networkPlugin != "azure" && networkMode != "" {
-		return nil, fmt.Errorf("`network_mode` cannot be set if `network_plugin` is not `azure`")
+		return nil, errors.New("`network_mode` cannot be set if `network_plugin` is not `azure`")
 	}
 	networkPolicy := config["network_policy"].(string)
 	loadBalancerProfileRaw := config["load_balancer_profile"].([]any)
@@ -376,7 +377,7 @@ func expandIPVersions(input []any) (*[]managedclusters.IPFamily, error) {
 	}
 
 	if len(ipv) == 1 && ipv[0] == managedclusters.IPFamilyIPvSix {
-		return nil, fmt.Errorf("`ip_versions` must be `IPv4` or `IPv4` and `IPv6`. `IPv6` alone is not supported")
+		return nil, errors.New("`ip_versions` must be `IPv4` or `IPv4` and `IPv6`. `IPv6` alone is not supported")
 	}
 
 	return &ipv, nil
@@ -455,7 +456,7 @@ func expandKubernetesClusterAutoScalerProfile(input []any) *managedclusters.Mana
 	ignoreDaemonsetsUtilization := config["ignore_daemonsets_utilization_enabled"].(bool)
 	maxGracefulTerminationSec := config["max_graceful_termination_sec"].(string)
 	maxNodeProvisionTime := config["max_node_provisioning_time"].(string)
-	maxUnreadyNodes := fmt.Sprint(config["max_unready_nodes"].(int))
+	maxUnreadyNodes := strconv.Itoa(config["max_unready_nodes"].(int))
 	maxUnreadyPercentage := fmt.Sprint(config["max_unready_percentage"].(float64))
 	newPodScaleUpDelay := config["new_pod_scale_up_delay"].(string)
 	scaleDownDelayAfterAdd := config["scale_down_delay_after_add"].(string)
@@ -511,20 +512,27 @@ func expandKubernetesClusterAzureKeyVaultKms(ctx context.Context, keyVaultsClien
 		KeyVaultNetworkAccess: &kvAccess,
 	}
 
-	// Set Key vault Resource ID in case public access is disabled
-	if kvAccess == managedclusters.KeyVaultNetworkAccessTypesPrivate {
-		subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
+	keyVaultKeyId, err := keyvault.ParseNestedItemID(*azureKeyVaultKms.KeyId, keyvault.VersionTypeAny, keyvault.NestedItemTypeKey)
+	if err != nil {
+		return nil, err
+	}
 
-		keyVaultKeyId, err := keyvault.ParseNestedItemID(*azureKeyVaultKms.KeyId, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
-		if err != nil {
-			return nil, err
-		}
-		keyVaultID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, keyVaultKeyId.KeyVaultBaseURL)
-		if err != nil {
-			return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", keyVaultKeyId.KeyVaultBaseURL, err)
+	// KMS V1/V2 require KV ARM ID on Private types - versioned KVK ID
+	// New KMS (CMK) requires KV ARM ID on all types - versionless KVK ID
+	if kvAccess == managedclusters.KeyVaultNetworkAccessTypesPrivate || keyVaultKeyId.Version == "" {
+		keyVaultID := raw["key_vault_id"].(string)
+		if keyVaultID == "" {
+			kvID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, commonids.NewSubscriptionID(subscriptionId), keyVaultKeyId.KeyVaultBaseURL)
+			if err != nil {
+				return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", keyVaultKeyId.KeyVaultBaseURL, err)
+			}
+
+			if kvID != nil {
+				keyVaultID = *kvID
+			}
 		}
 
-		azureKeyVaultKms.KeyVaultResourceId = keyVaultID
+		azureKeyVaultKms.KeyVaultResourceId = &keyVaultID
 	}
 
 	return azureKeyVaultKms, nil
@@ -799,7 +807,7 @@ func expandKubernetesClusterAzureMonitorProfile(input []any) *managedclusters.Ma
 
 func expandKubernetesClusterMetricsProfile(input bool, skuTier string) (*managedclusters.ManagedClusterMetricsProfile, error) {
 	if input && skuTier != "Standard" && skuTier != "Premium" {
-		return nil, fmt.Errorf("`sku_tier` must be either `Standard` or `Premium` when cost analysis is enabled")
+		return nil, errors.New("`sku_tier` must be either `Standard` or `Premium` when cost analysis is enabled")
 	}
 	return &managedclusters.ManagedClusterMetricsProfile{
 		CostAnalysis: &managedclusters.ManagedClusterCostAnalysis{
