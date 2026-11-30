@@ -76,6 +76,8 @@ The following arguments are supported:
 
 -> **Note:** Setting `short_term_retention_immutability_locked` to `false` does not disable default backup immutability. More information on can be found in the [Microsoft documentation](https://learn.microsoft.com/azure/azure-sql/automatic-backup-immutability).
 
+-> **Note:** Backup immutability requires the managed instance's `database_format` to be `AlwaysUpToDate` or `SQLServer2025`. It is not supported with `SQLServer2022`. See the [Microsoft documentation](https://learn.microsoft.com/azure/azure-sql/automatic-backup-immutability#limitations).
+
 * `point_in_time_restore` - (Optional) A `point_in_time_restore` block as defined below. Changing this forces a new resource to be created. Conflicts with `recover_database_id`.
 
 * `recover_database_id` - (Optional) The ID of the Recoverable Managed Database from which to perform a cross-region / recovery restore. Changing this forces a new resource to be created. Conflicts with `point_in_time_restore`.

@@ -321,7 +321,7 @@ resource "azurerm_mssql_managed_database" "test" {
   short_term_retention_days                = %[4]d
   short_term_retention_immutability_locked = %[3]t
 }
-`, MsSqlManagedInstanceResource{}.basic(data), data.RandomInteger, locked, retentionDays)
+`, MsSqlManagedInstanceResource{}.basicWithDatabaseFormat(data, "AlwaysUpToDate"), data.RandomInteger, locked, retentionDays)
 }
 
 func (r MssqlManagedDatabaseResource) withPartialRetentionPolicies(data acceptance.TestData, retention string) string {
