@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package manageddevopspools
@@ -361,7 +361,7 @@ func (ManagedDevOpsPoolDataSource) Read() sdk.ResourceFunc {
 				if props := model.Properties; props != nil {
 					devCenterProjectId, err := projects.ParseProjectID(props.DevCenterProjectResourceId)
 					if err != nil {
-						return fmt.Errorf("parsing `dev_center_project_id`: %+v", err)
+						return err
 					}
 
 					state.DevCenterProjectId = devCenterProjectId.ID()

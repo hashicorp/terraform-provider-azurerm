@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package machinelearning_test
@@ -39,5 +39,5 @@ data "azurerm_machine_learning_workspace" "test" {
   name                = azurerm_machine_learning_workspace.test.name
   resource_group_name = azurerm_machine_learning_workspace.test.resource_group_name
 }
-`, WorkspaceResource{}.complete(data))
+`, MachineLearningWorkspaceResource{}.complete(data))
 }
