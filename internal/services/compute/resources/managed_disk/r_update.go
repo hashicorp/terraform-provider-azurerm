@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -242,7 +243,7 @@ func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
 		locks.ByName(virtualMachineId.VirtualMachineName, helpers.VirtualMachineResourceName)
 		defer locks.UnlockByName(virtualMachineId.VirtualMachineName, helpers.VirtualMachineResourceName)
 
-		if err = helpers.ResourceManagedDiskUpdateWithVmShutDown(ctx, meta, id, virtualMachineId, diskUpdate, shouldDetach); err != nil {
+		if err = helpers.ResourceManagedDiskUpdateWithVmShutDown(ctx, meta.(sdk.ClientProvider), id, virtualMachineId, diskUpdate, shouldDetach); err != nil {
 			return err
 		}
 	} else { // otherwise, just update it

@@ -1,9 +1,9 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-// Unit and benchmark tests verifying that per-service Provider interface client resolution
-// preserves exact client pointers with zero heap allocations and negligible (~1-2 ns) overhead.
-package sdk_test
+// These check that a resource asking for a client, the account or the features gets back the very one the provider built, and how long that takes.
+// They sit here, not in internal/sdk, so that testing internal/sdk does not have to build every service's client.
+package clients_test
 
 import (
 	"testing"

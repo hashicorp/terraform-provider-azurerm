@@ -64,7 +64,7 @@ func (Resource) Read() sdk.ResourceFunc {
 	}
 }
 
-func findVolumesUsingSnapshotPolicy(ctx context.Context, client any, snapshotPolicyId snapshotpolicies.SnapshotPolicyId) ([]string, error) {
+func findVolumesUsingSnapshotPolicy(ctx context.Context, client sdk.ClientProvider, snapshotPolicyId snapshotpolicies.SnapshotPolicyId) ([]string, error) {
 	volumeIds := make([]string, 0)
 	poolClient := netappClient.From(client).PoolClient
 	accountId := capacitypools.NewNetAppAccountID(snapshotPolicyId.SubscriptionId, snapshotPolicyId.ResourceGroupName, snapshotPolicyId.NetAppAccountName)

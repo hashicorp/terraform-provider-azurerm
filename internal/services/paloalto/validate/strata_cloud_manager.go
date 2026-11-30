@@ -10,10 +10,11 @@ import (
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	paloaltoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 )
 
-func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client any, subscriptionId string, tenantName string) error {
+func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.ClientProvider, subscriptionId string, tenantName string) error {
 	if strings.TrimSpace(tenantName) == "" {
 		return errors.New("strata cloud manager tenant name cannot be empty")
 	}

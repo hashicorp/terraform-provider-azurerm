@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -39,5 +40,5 @@ func resourceLinuxVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error 
 		return fmt.Errorf("retrieving Linux %s: %+v", id, err)
 	}
 
-	return resourceLinuxVirtualMachineFlatten(ctx, meta, d, id, resp.Model, true)
+	return resourceLinuxVirtualMachineFlatten(ctx, meta.(sdk.ClientProvider), d, id, resp.Model, true)
 }

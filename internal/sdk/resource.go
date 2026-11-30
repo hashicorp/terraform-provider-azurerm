@@ -194,8 +194,8 @@ type ResourceFunc struct {
 }
 
 type ResourceMetaData struct {
-	// Client holds the provider ClientProvider (implemented by *clients.Client) without coupling
-	// internal/sdk's export data to all 135 service client packages.
+	// Client is the provider's client, handed to a service's `client.From` to get that service's clients. It is an interface, not
+	// *clients.Client, so that internal/sdk does not have to import every service's client.
 	Client ClientProvider
 
 	// Logger provides a logger for debug purposes

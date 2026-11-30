@@ -59,9 +59,13 @@ func (r *EphemeralResourceMetadata) Defaults(req ephemeral.ConfigureRequest, res
 	}
 
 	r.Client = c
-	if acc := c.ClientAccount(); acc != nil {
-		r.SubscriptionId = acc.SubscriptionId
+	acc := c.ClientAccount()
+	if acc == nil {
+		resp.Diagnostics.AddError("Client Provider Data Error", "the provider has no account details")
+		return
 	}
+
+	r.SubscriptionId = acc.SubscriptionId
 	r.Features = c.UserFeatures()
 }
 

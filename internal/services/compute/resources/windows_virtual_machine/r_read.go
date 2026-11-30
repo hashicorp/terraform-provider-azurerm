@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -39,5 +40,5 @@ func resourceWindowsVirtualMachineRead(d *pluginsdk.ResourceData, meta any) erro
 		return fmt.Errorf("retrieving Windows %s: %+v", id, err)
 	}
 
-	return resourceWindowsVirtualMachineFlatten(ctx, meta, d, id, resp.Model, true)
+	return resourceWindowsVirtualMachineFlatten(ctx, meta.(sdk.ClientProvider), d, id, resp.Model, true)
 }
