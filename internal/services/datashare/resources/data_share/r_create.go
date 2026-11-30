@@ -14,16 +14,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/share"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/synchronizationsetting"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataShare.SharesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	syncClient := meta.(*clients.Client).DataShare.SynchronizationClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := datashareClient.From(meta).SharesClient
+	subscriptionId := clientsAccount.From(meta).SubscriptionId
+	syncClient := datashareClient.From(meta).SynchronizationClient
+	ctx, cancel := timeouts.ForCreateUpdate(clientsAccount.StopContext(meta), d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -33,7 +35,7 @@ func resourceDataShareCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	id := share.NewShareID(subscriptionId, accountId.ResourceGroupName, accountId.AccountName, name)
-	if d.IsNewResource() && !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if d.IsNewResource() && !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
