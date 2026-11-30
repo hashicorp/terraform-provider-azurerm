@@ -13,6 +13,7 @@ import (
 func (s Resource) Arguments() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Application Performance Monitoring resource for Application Insights.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"spring_cloud_service_id": {
+			Description:  "The ID of the Spring Cloud Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,33 +29,39 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"globally_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether the Spring Cloud Application Performance Monitoring resource for Application Insights is enabled globally.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"connection_string": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The instrumentation key used to push data to Application Insights.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"role_name": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The cloud role name used to label the component on the application map.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"role_instance": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The cloud role instance.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"sampling_requests_per_second": {
+			Description:  "The number of requests per second for the rate-limited sampling.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntAtLeast(0),
 		},
 
 		"sampling_percentage": {
+			Description:  "The percentage for fixed-percentage sampling.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(0, 100),

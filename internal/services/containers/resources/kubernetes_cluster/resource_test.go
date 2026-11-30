@@ -18,8 +18,11 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -28,7 +31,7 @@ type KubernetesClusterResource struct{}
 func TestAccKubernetesCluster_hostEncryption(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -106,7 +109,7 @@ func TestAccKubernetesCluster_dedicatedHost(t *testing.T) {
 func TestAccKubernetesCluster_runCommand(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -129,7 +132,7 @@ func TestAccKubernetesCluster_runCommand(t *testing.T) {
 func TestAccKubernetesCluster_keyVaultKMSv2(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	lastDefault, _ := version.NewVersion("1.37")
 	if oldest, _ := version.NewVersion(meta.OldestKubernetesVersionAlias); oldest.GreaterThanOrEqual(lastDefault) {
@@ -157,7 +160,7 @@ func TestAccKubernetesCluster_keyVaultKMSv2(t *testing.T) {
 func TestAccKubernetesCluster_keyVaultKMSCMK(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -180,7 +183,7 @@ func TestAccKubernetesCluster_keyVaultKMSCMK(t *testing.T) {
 func TestAccKubernetesCluster_keyVaultKMSCMKCrossSubscription(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTestAdditionalCLIOptions(t, r, []acceptance.TestStep{
 		{
@@ -194,7 +197,7 @@ func TestAccKubernetesCluster_keyVaultKMSCMKCrossSubscription(t *testing.T) {
 				}
 
 				// To properly test `key_vault_id` functionality we need to purge its entry from the cache
-				client.KeyVault.Purge(commonids.NewKeyVaultID(data.Subscriptions.Secondary, fmt.Sprintf("acctestRG-aks-alt-%d", data.RandomInteger), fmt.Sprintf("acctest%d", data.RandomInteger)[:24]))
+				keyvaultclient.From(client).Purge(commonids.NewKeyVaultID(data.Subscriptions.Secondary, fmt.Sprintf("acctestRG-aks-alt-%d", data.RandomInteger), fmt.Sprintf("acctest%d", data.RandomInteger)[:24]))
 			},
 			Config: r.azureKeyVaultKmsCrossSubscription(data, meta.CurrentKubernetesVersion, true, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -220,7 +223,7 @@ func TestAccKubernetesCluster_keyVaultKMSCMKCrossSubscription(t *testing.T) {
 func TestAccKubernetesCluster_storageProfile(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -235,7 +238,7 @@ func TestAccKubernetesCluster_storageProfile(t *testing.T) {
 func TestAccKubernetesCluster_workloadAutoscalerProfileKedaToggle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -260,7 +263,7 @@ func TestAccKubernetesCluster_workloadAutoscalerProfileKedaToggle(t *testing.T) 
 func TestAccKubernetesCluster_imageCleanerSecurityProfileToggle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -284,7 +287,7 @@ func TestAccKubernetesCluster_imageCleanerSecurityProfileToggle(t *testing.T) {
 func TestAccKubernetesCluster_workloadAutoscalerProfileVerticalPodAutoscalerToggle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -350,7 +353,7 @@ func TestAccKubernetesCluster_nodeProvisioningProfileUpdate(t *testing.T) {
 func TestAccKubernetesCluster_edgeZone(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -455,13 +458,13 @@ func TestAccKubernetesCluster_upgradeOverrideSetting(t *testing.T) {
 	})
 }
 
-func (t KubernetesClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t KubernetesClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseKubernetesClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Containers.KubernetesClustersClient.Get(ctx, *id)
+	resp, err := containersclient.From(clients).KubernetesClustersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Kubernetes Cluster (%s): %+v", id.String(), err)
 	}
@@ -470,7 +473,7 @@ func (t KubernetesClusterResource) Exists(ctx context.Context, clients *clients.
 }
 
 func (KubernetesClusterResource) updateDefaultNodePoolAgentCount(nodeCount int) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		if _, ok := ctx.Deadline(); !ok {
 			var cancel context.CancelFunc
 			ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
@@ -481,8 +484,8 @@ func (KubernetesClusterResource) updateDefaultNodePoolAgentCount(nodeCount int) 
 		clusterName := state.Attributes["name"]
 		resourceGroup := state.Attributes["resource_group_name"]
 
-		agentPoolId := agentpools.NewAgentPoolID(clients.Account.SubscriptionId, resourceGroup, clusterName, nodePoolName)
-		nodePool, err := clients.Containers.AgentPoolsClient.Get(ctx, agentPoolId)
+		agentPoolId := agentpools.NewAgentPoolID(account.From(clients).SubscriptionId, resourceGroup, clusterName, nodePoolName)
+		nodePool, err := containersclient.From(clients).AgentPoolsClient.Get(ctx, agentPoolId)
 		if err != nil {
 			return fmt.Errorf("Bad: Get on agentPoolsClient: %+v", err)
 		}
@@ -497,7 +500,7 @@ func (KubernetesClusterResource) updateDefaultNodePoolAgentCount(nodeCount int) 
 
 		nodePool.Model.Properties.Count = pointer.To(int64(nodeCount))
 
-		if err = clients.Containers.AgentPoolsClient.CreateOrUpdateThenPoll(ctx, agentPoolId, *nodePool.Model, agentpools.DefaultCreateOrUpdateOperationOptions()); err != nil {
+		if err = containersclient.From(clients).AgentPoolsClient.CreateOrUpdateThenPoll(ctx, agentPoolId, *nodePool.Model, agentpools.DefaultCreateOrUpdateOperationOptions()); err != nil {
 			return fmt.Errorf("Bad: updating node pool %q: %+v", nodePoolName, err)
 		}
 
@@ -511,7 +514,7 @@ func TestAccKubernetesCluster_dnsPrefix(t *testing.T) {
 	dnsPrefix := fmt.Sprintf("1stCluster%d", data.RandomInteger)
 
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -741,7 +744,7 @@ resource "azurerm_subnet_route_table_association" "node_subnet" {
 }
 
 func (r KubernetesClusterResource) networkProfileWithOutboundType(data acceptance.TestData, outboundType string) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 %s
 

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -1087,13 +1088,13 @@ VALUES
 }`, data.RandomInteger, data.RandomInteger)
 }
 
-func (r PolicySetDefinitionResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PolicySetDefinitionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := policysetdefinitions.ParseProviderPolicySetDefinitionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Policy.PolicySetDefinitionsClient.Get(ctx, *id, policysetdefinitions.DefaultGetOperationOptions())
+	resp, err := policyclient.From(client).PolicySetDefinitionsClient.Get(ctx, *id, policysetdefinitions.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

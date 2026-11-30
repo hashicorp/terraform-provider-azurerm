@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -220,13 +221,13 @@ func TestAccAzureRMLoadBalancerRule_gatewayLBRuleMultiple(t *testing.T) {
 	})
 }
 
-func (r LbRuleResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r LbRuleResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := loadbalancers.ParseLoadBalancerLoadBalancingRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	rule, err := client.LoadBalancers.LoadBalancersClient.LoadBalancerLoadBalancingRulesGet(ctx, *id)
+	rule, err := loadbalancerclient.From(client).LoadBalancersClient.LoadBalancerLoadBalancingRulesGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(rule.HttpResponse) {
 			return pointer.To(false), nil
@@ -238,13 +239,13 @@ func (r LbRuleResource) Exists(ctx context.Context, client *clients.Client, stat
 	return pointer.To(rule.Model != nil && rule.Model.Id != nil), nil
 }
 
-func (r LbRuleResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r LbRuleResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := loadbalancers.ParseLoadBalancingRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: id.SubscriptionId, ResourceGroupName: id.ResourceGroupName, LoadBalancerName: id.LoadBalancerName}
-	loadBalancer, err := client.LoadBalancers.LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
+	loadBalancer, err := loadbalancerclient.From(client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", plbId, err)
 	}
@@ -267,7 +268,7 @@ func (r LbRuleResource) Destroy(ctx context.Context, client *clients.Client, sta
 	}
 	loadBalancer.Model.Properties.LoadBalancingRules = &rules
 
-	if err = client.LoadBalancers.LoadBalancersClient.CreateOrUpdateThenPoll(ctx, plbId, *loadBalancer.Model); err != nil {
+	if err = loadbalancerclient.From(client).LoadBalancersClient.CreateOrUpdateThenPoll(ctx, plbId, *loadBalancer.Model); err != nil {
 		return nil, fmt.Errorf("updating %s: %+v", *id, err)
 	}
 

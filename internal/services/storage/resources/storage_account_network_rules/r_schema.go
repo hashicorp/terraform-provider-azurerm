@@ -16,6 +16,7 @@ func storageAccountNetworkRulesSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		// lintignore: S013
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,8 +24,9 @@ func storageAccountNetworkRulesSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"bypass": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
+			Description: "Whether traffic is bypassed for Logging/Metrics/AzureServices.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
 			// Note: O+C because this defaults to storageaccounts.BypassAzureServices in the API, but schema does not support defaults for lists/sets.
 			Computed: true,
 			Set:      pluginsdk.HashString,
@@ -35,9 +37,10 @@ func storageAccountNetworkRulesSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"ip_rules": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
-			Set:      pluginsdk.HashString,
+			Description: "List of public IP or IP ranges in CIDR Format. Only IPv4 addresses are allowed. Private IP address ranges (as defined in [RFC 1918](https://tools.ietf.org/html/rfc1918#section-3)) are not allowed.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
+			Set:         pluginsdk.HashString,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validate.StorageAccountIpRule,
@@ -45,9 +48,10 @@ func storageAccountNetworkRulesSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_network_subnet_ids": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
-			Set:      pluginsdk.HashString,
+			Description: "A list of Virtual Network subnet IDs to secure the Storage Account.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
+			Set:         pluginsdk.HashString,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: azure.ValidateResourceID,
@@ -55,6 +59,7 @@ func storageAccountNetworkRulesSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"default_action": {
+			Description:  "The default action of allow or deny when no other rules match.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(storageaccounts.PossibleValuesForDefaultAction(), false),
@@ -66,12 +71,14 @@ func storageAccountNetworkRulesSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"endpoint_resource_id": {
+						Description:  "The resource ID of the resource access rule to be granted access.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: azure.ValidateResourceID,
 					},
 
 					"endpoint_tenant_id": {
+						Description:  "The tenant ID of the resource of the resource access rule to be granted access.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation

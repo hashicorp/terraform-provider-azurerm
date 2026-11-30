@@ -134,6 +134,8 @@ linters:
           AZG010:
             ignore:
               - '^v\d{4}_\d{2}_\d{2}' # versioned SDK packages (v2021_03_01) keep their descriptive alias
+            allow-pattern:
+              - '^[a-z0-9]+client$' # a service's client package is always imported as <service>client, so every file reads the same
           AZS004:
             # exact-match only: report hand-written lists that exactly match the enum (a pure
             # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone

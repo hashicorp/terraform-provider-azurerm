@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVmwareClusterCreate,
-		Read:   resourceVmwareClusterRead,
-		Update: resourceVmwareClusterUpdate,
-		Delete: resourceVmwareClusterDelete,
+		Description: "Manages an Azure VMware Solution Cluster.",
+		Create:      resourceVmwareClusterCreate,
+		Read:        resourceVmwareClusterRead,
+		Update:      resourceVmwareClusterUpdate,
+		Delete:      resourceVmwareClusterDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(5 * time.Hour),

@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapsePrivateLinkHubCreate,
-		Read:   resourceSynapsePrivateLinkHubRead,
-		Update: resourceSynapsePrivateLinkHubUpdate,
-		Delete: resourceSynapsePrivateLinkHubDelete,
+		Description: "Manages a Synapse Private Link Hub.",
+		Create:      resourceSynapsePrivateLinkHubCreate,
+		Read:        resourceSynapsePrivateLinkHubRead,
+		Update:      resourceSynapsePrivateLinkHubUpdate,
+		Delete:      resourceSynapsePrivateLinkHubDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
