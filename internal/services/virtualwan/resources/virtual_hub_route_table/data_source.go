@@ -18,7 +18,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVirtualHubRouteTableRead,
+		Description: "Uses this data source to access information about an existing Virtual Hub Route Table.",
+		Read:        dataSourceVirtualHubRouteTableRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,6 +27,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Virtual Hub Route Table.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.HubRouteTableName,
@@ -40,13 +42,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"virtual_hub_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual Hub within which this Route Table is created.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"labels": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
+				Description: "List of labels associated with this Route Table.",
+				Type:        pluginsdk.TypeSet,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -58,31 +62,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name which is used for this route.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"destinations": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of destination addresses for this route.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"destinations_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of destinations.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"next_hop": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The next hop's resource ID.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"next_hop_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of next hop.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},

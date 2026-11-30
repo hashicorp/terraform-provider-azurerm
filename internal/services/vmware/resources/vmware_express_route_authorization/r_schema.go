@@ -12,6 +12,7 @@ import (
 func vmwareExpressRouteAuthorizationSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Azure VMware Solution ExpressRoute Circuit Authorization.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func vmwareExpressRouteAuthorizationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"private_cloud_id": {
+			Description:  "The ID of the Azure VMware Solution Private Cloud in which to create this Azure VMware Solution ExpressRoute Circuit Authorization.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,14 +28,16 @@ func vmwareExpressRouteAuthorizationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"express_route_authorization_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Azure VMware Solution ExpressRoute Circuit Authorization.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"express_route_authorization_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The key of the Azure VMware Solution ExpressRoute Circuit Authorization.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 	}
 }

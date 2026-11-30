@@ -19,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmTrafficManagerProfileRead,
+		Description: "Use this data source to access information about an existing Traffic Manager Profile.",
+		Read:        dataSourceArmTrafficManagerProfileRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,6 +28,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Traffic Manager Profile.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -35,23 +37,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"profile_status": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The status of the profile.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"traffic_routing_method": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The algorithm used to route traffic.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"maximum_return": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The amount of endpoints to return for DNS queries to this Profile.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"dns_config": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "This block specifies the DNS configuration of the Profile.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"relative_name": {
@@ -67,8 +73,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"monitor_config": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "This block specifies the Endpoint monitoring configuration for the Profile.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"expected_status_code_ranges": {
@@ -85,12 +92,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The name of the custom header.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"value": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The value of custom header. Applicable for HTTP and HTTPS protocol.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
@@ -130,13 +139,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"fqdn": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The FQDN of the created Profile.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"traffic_view_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Optional: true,
+				Description: "Whether Traffic View is enabled for the Traffic Manager Profile.",
+				Type:        pluginsdk.TypeBool,
+				Optional:    true,
 			},
 
 			"tags": commonschema.Tags(),

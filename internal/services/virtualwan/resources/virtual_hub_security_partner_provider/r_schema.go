@@ -14,9 +14,10 @@ import (
 func virtualHubSecurityPartnerProviderSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Security Partner Provider.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"resource_group_name": commonschema.ResourceGroupName(),
@@ -24,6 +25,7 @@ func virtualHubSecurityPartnerProviderSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"security_provider_name": {
+			Description:  "The security provider name.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,6 +33,7 @@ func virtualHubSecurityPartnerProviderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub within which this Security Partner Provider should be created.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,

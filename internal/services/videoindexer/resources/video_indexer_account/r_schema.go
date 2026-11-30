@@ -16,6 +16,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Video Indexer Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,12 +34,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"storage_account_id": {
+						Description:  "The ID of the Storage Account to be associated with the Video Indexer Account.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
 						ValidateFunc: commonids.ValidateStorageAccountID,
 					},
 					"user_assigned_identity_id": {
+						Description:  "The reference to the User Assigned Identity to use to access the Storage Account.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: commonids.ValidateUserAssignedIdentityID,
@@ -50,6 +53,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"identity": commonschema.SystemAssignedUserAssignedIdentityRequired(),
 
 		"public_network_access": {
+			Description:  "The public network access for the Video Indexer Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(accounts.PublicNetworkAccessEnabled),
