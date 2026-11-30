@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabricmanaged/client"
+	servicefabricmanagedclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabricmanaged/client"
 )
 
 func (k Resource) Create() sdk.ResourceFunc {
@@ -27,8 +27,8 @@ func (k Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			clusterClient := client.From(metadata.Client).ManagedClusterClient
-			nodeTypeClient := client.From(metadata.Client).NodeTypeClient
+			clusterClient := servicefabricmanagedclient.From(metadata.Client).ManagedClusterClient
+			nodeTypeClient := servicefabricmanagedclient.From(metadata.Client).NodeTypeClient
 
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 

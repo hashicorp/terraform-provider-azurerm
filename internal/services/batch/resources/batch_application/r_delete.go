@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/application"
-	batchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBatchApplicationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := batchClient.From(meta).ApplicationClient
+	client := batchclient.From(meta).ApplicationClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

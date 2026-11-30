@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datadog/2025-06-11/datadogmonitorresources"
-	datadogClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
+	datadogclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatadogMonitorDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datadogClient.From(meta).DatadogMonitorResources
+	client := datadogclient.From(meta).DatadogMonitorResources
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

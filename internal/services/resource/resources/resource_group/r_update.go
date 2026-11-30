@@ -9,13 +9,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceResourceGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := resourceClient.From(meta).ResourceGroupsClient
+	client := resourceclient.From(meta).ResourceGroupsClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

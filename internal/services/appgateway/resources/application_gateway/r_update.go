@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	appgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
+	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationGatewayUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := appgatewayClient.From(meta).ApplicationGateways
+	client := appgatewayclient.From(meta).ApplicationGateways
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

@@ -9,13 +9,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2015-10-31/webhook"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationWebhookRead(d *pluginsdk.ResourceData, meta any) error {
-	client := automationClient.From(meta).WebhookClient
+	client := automationclient.From(meta).WebhookClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

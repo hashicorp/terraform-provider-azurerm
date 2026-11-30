@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualMachineScaleSetExtensionCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachineScaleSetExtensionsClient
+	client := computeclient.From(meta).VirtualMachineScaleSetExtensionsClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

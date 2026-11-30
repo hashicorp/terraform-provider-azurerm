@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualHubRouteTableRouteCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := virtualwanClient.From(meta).VirtualWANs
+	client := virtualwanclient.From(meta).VirtualWANs
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

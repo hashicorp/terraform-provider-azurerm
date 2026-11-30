@@ -8,15 +8,15 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protectioncontainers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBackupProtectionContainerStorageAccountDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := recoveryservicesClient.From(meta).BackupProtectionContainersClient
-	opClient := recoveryservicesClient.From(meta).BackupOperationStatusesClient
+	client := recoveryservicesclient.From(meta).BackupProtectionContainersClient
+	opClient := recoveryservicesclient.From(meta).BackupOperationStatusesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

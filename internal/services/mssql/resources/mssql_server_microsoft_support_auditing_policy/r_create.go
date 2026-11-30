@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlServerMicrosoftSupportAuditingPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).ServerDevOpsAuditSettingsClient
+	client := mssqlclient.From(meta).ServerDevOpsAuditSettingsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

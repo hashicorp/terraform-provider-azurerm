@@ -21,9 +21,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/fileservices"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccountmigrations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -44,11 +44,11 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 		return nil
 	}
 
-	storageClient := storageClient2.From(meta).ResourceManager
+	storageClient := storageclient.From(meta).ResourceManager
 	client := storageClient.StorageAccounts
-	storageDomainSuffix, ok := clientsAccount.From(meta).Environment.Storage.DomainSuffix()
+	storageDomainSuffix, ok := clientsaccount.From(meta).Environment.Storage.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine Storage domain suffix for environment %q", clientsAccount.From(meta).Environment.Name)
+		return fmt.Errorf("could not determine Storage domain suffix for environment %q", clientsaccount.From(meta).Environment.Name)
 	}
 
 	listKeysOpts := storageaccounts.DefaultListKeysOperationOptions()

@@ -18,14 +18,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/legacy/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualMachineCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
+	client := computeclient.From(meta).VirtualMachinesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

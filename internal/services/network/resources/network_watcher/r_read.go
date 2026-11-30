@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkwatchers"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetworkWatcherRead(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).NetworkWatchers
+	client := networkclient.From(meta).NetworkWatchers
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

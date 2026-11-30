@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageBlobInventoryPolicyDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).ResourceManager.BlobInventoryPolicies
+	client := storageclient.From(meta).ResourceManager.BlobInventoryPolicies
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

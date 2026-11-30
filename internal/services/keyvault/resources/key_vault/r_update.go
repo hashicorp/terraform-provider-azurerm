@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/vaults"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +20,7 @@ import (
 )
 
 func resourceKeyVaultUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := keyvaultClient.From(meta).VaultsClient
+	client := keyvaultclient.From(meta).VaultsClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

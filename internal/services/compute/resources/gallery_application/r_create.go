@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := computeClient.From(metadata.Client).GalleryApplicationsClient
+			client := computeclient.From(metadata.Client).GalleryApplicationsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			galleryId, err := commonids.ParseSharedImageGalleryID(state.GalleryId)

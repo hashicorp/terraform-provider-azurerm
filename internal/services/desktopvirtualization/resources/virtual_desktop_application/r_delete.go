@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/application"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	desktopvirtualizationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualDesktopApplicationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := desktopvirtualizationClient.From(meta).ApplicationsClient
+	client := desktopvirtualizationclient.From(meta).ApplicationsClient
 
 	id, err := application.ParseApplicationID(d.Id())
 	if err != nil {

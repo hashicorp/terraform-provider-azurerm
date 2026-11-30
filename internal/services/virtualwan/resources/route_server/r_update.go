@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceRouteServerUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := virtualwanClient.From(meta).VirtualWANs
+	client := virtualwanclient.From(meta).VirtualWANs
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

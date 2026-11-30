@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/authorizationrulesnamespaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceAuthorizationRuleDelete(d *pluginsdk.ResourceData, meta any) error {
-	eventhubClient := client.From(meta).NamespaceAuthorizationRulesClient
+	eventhubClient := eventhubclient.From(meta).NamespaceAuthorizationRulesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

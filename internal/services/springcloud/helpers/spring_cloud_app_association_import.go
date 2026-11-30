@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -27,7 +27,7 @@ func ImportSpringCloudAppAssociation(resourceType string) pluginsdk.ImporterFunc
 			return []*pluginsdk.ResourceData{}, err
 		}
 
-		client := springcloudClient.From(meta).BindingsClient
+		client := springcloudclient.From(meta).BindingsClient
 		resp, err := client.Get(ctx, id.ResourceGroupName, id.SpringName, id.AppName, id.BindingName)
 		if err != nil {
 			return []*pluginsdk.ResourceData{}, fmt.Errorf("retrieving %s: %+v", id, err)

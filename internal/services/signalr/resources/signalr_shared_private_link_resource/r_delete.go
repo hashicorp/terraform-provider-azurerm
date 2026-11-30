@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/signalr/2024-03-01/signalr"
-	signalrClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSignalrSharedPrivateLinkDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := signalrClient.From(meta).SignalRClient
+	client := signalrclient.From(meta).SignalRClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

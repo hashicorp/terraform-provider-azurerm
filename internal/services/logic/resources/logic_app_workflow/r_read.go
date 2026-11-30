@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflows"
-	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogicAppWorkflowRead(d *pluginsdk.ResourceData, meta any) error {
-	client := logicClient.From(meta).WorkflowClient
+	client := logicclient.From(meta).WorkflowClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

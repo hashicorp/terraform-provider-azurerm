@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cognitiveClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 )
 
 func (c Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := cognitiveClient.From(metadata.Client).RaiBlocklistsClient
+			client := cognitiveclient.From(metadata.Client).RaiBlocklistsClient
 
 			var model cognitiveRaiBlocklistModel
 			if err := metadata.Decode(&model); err != nil {

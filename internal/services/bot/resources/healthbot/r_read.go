@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthbot/2025-05-25/healthbots"
-	botClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHealthbotServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := botClient.From(meta).HealthBotClient.HealthBots
+	client := botclient.From(meta).HealthBotClient.HealthBots
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

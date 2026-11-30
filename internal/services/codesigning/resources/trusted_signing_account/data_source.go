@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/codesigning/2025-10-13/codesigningaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	codesigningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
+	codesigningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -89,7 +89,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := codesigningClient.From(metadata.Client).Client.CodeSigningAccounts
+			client := codesigningclient.From(metadata.Client).Client.CodeSigningAccounts
 
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 

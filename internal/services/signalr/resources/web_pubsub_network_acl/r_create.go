@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	signalrClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWebPubsubNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := signalrClient.From(meta).WebPubSubClient.WebPubSub
+	client := signalrclient.From(meta).WebPubSubClient.WebPubSub
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

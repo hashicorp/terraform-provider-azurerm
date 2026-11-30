@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRoutePortAuthorizationCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := expressrouteClient.From(meta).ExpressRoutePortAuthorizations
+	client := expressrouteclient.From(meta).ExpressRoutePortAuthorizations
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()

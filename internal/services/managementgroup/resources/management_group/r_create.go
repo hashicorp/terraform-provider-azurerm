@@ -20,14 +20,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managementgroupClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := managementgroupClient.From(meta).GroupsClient
+	client := managementgroupclient.From(meta).GroupsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 	armTenantID := account.From(meta).TenantId

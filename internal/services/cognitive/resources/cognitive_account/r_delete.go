@@ -13,15 +13,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
-	accountsClient := client.From(meta).AccountsClient
-	deletedAccountsClient := client.From(meta).AccountsClient
+	accountsClient := cognitiveclient.From(meta).AccountsClient
+	deletedAccountsClient := cognitiveclient.From(meta).AccountsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
@@ -73,7 +73,7 @@ func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 			return errors.New("internal-error: context had no deadline")
 		}
 
-		subnetClient := networkClient.From(meta).Subnets
+		subnetClient := networkclient.From(meta).Subnets
 		log.Printf("[DEBUG] Waiting for Service Association Links to be removed from subnet %s", subnetId.ID())
 
 		stateConf := &pluginsdk.StateChangeConf{

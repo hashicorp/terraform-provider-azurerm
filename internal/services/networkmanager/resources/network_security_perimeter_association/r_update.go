@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecurityperimeterassociations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -19,7 +19,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := networkmanagerClient.From(metadata.Client).NetworkSecurityPerimeterAssociationsClient
+			client := networkmanagerclient.From(metadata.Client).NetworkSecurityPerimeterAssociationsClient
 
 			id, err := networksecurityperimeterassociations.ParseResourceAssociationID(metadata.ResourceData.Id())
 			if err != nil {

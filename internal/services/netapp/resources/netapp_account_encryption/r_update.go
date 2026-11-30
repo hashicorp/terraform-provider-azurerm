@@ -14,8 +14,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
-	netappClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 )
 
@@ -23,8 +23,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := netappClient.From(metadata.Client).AccountClient
-			keyVaultsClient := keyvaultClient.From(metadata.Client)
+			client := netappclient.From(metadata.Client).AccountClient
+			keyVaultsClient := keyvaultclient.From(metadata.Client)
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
 
 			id, err := netappaccounts.ParseNetAppAccountID(metadata.ResourceData.Id())

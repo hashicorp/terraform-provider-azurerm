@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	searchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
+	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := searchClient.From(metadata.Client).SearchSharedPrivateLinkResourceClient
+			client := searchclient.From(metadata.Client).SearchSharedPrivateLinkResourceClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			searchServiceId, err := services.ParseSearchServiceID(model.SearchServiceId)

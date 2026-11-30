@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/parse"
 )
 
@@ -26,7 +26,7 @@ func (p Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			privateEndpointClient := client.From(metadata.Client).PrivateEndpoints
+			privateEndpointClient := networkclient.From(metadata.Client).PrivateEndpoints
 			privateEndpointId, err := privateendpoints.ParsePrivateEndpointID(state.PrivateEndpointId)
 			if err != nil {
 				return err
@@ -35,7 +35,7 @@ func (p Resource) Create() sdk.ResourceFunc {
 			locks.ByName(privateEndpointId.PrivateEndpointName, "azurerm_private_endpoint")
 			defer locks.UnlockByName(privateEndpointId.PrivateEndpointName, "azurerm_private_endpoint")
 
-			ASGClient := client.From(metadata.Client).ApplicationSecurityGroups
+			ASGClient := networkclient.From(metadata.Client).ApplicationSecurityGroups
 			ASGId, err := applicationsecuritygroups.ParseApplicationSecurityGroupID(state.ApplicationSecurityGroupId)
 			if err != nil {
 				return err

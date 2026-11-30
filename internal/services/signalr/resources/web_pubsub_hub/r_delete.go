@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/webpubsub/2024-03-01/webpubsub"
-	signalrClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWebPubSubHubDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := signalrClient.From(meta).WebPubSubClient.WebPubSub
+	client := signalrclient.From(meta).WebPubSubClient.WebPubSub
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

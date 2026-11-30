@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/communication/2026-03-18/communicationservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	communicationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -117,7 +117,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := communicationClient.From(metadata.Client).ServiceClient
+			client := communicationclient.From(metadata.Client).ServiceClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state CommunicationServiceDataSourceModel

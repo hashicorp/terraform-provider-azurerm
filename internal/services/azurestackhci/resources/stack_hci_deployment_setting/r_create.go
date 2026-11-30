@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/deploymentsettings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	azurestackhciClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 6 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := azurestackhciClient.From(metadata.Client).DeploymentSettings
+			client := azurestackhciclient.From(metadata.Client).DeploymentSettings
 
 			var config StackHCIDeploymentSettingModel
 			if err := metadata.Decode(&config); err != nil {

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).Factories
+	client := datafactoryclient.From(meta).Factories
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

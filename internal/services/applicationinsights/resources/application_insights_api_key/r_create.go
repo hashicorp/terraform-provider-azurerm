@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/componentapikeysapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	applicationinsightsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsAPIKeyCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := applicationinsightsClient.From(meta).APIKeysClient
+	client := applicationinsightsclient.From(meta).APIKeysClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

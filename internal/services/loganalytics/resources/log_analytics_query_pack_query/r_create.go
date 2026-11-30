@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	loganalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := loganalyticsClient.From(metadata.Client).QueryPackQueriesClient
+			client := loganalyticsclient.From(metadata.Client).QueryPackQueriesClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			queryPackId, _ := querypackqueries.ParseQueryPackID(model.QueryPackId)

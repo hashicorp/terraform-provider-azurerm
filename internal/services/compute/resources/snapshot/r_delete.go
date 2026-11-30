@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/snapshots"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSnapshotDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).SnapshotsClient
+	client := computeclient.From(meta).SnapshotsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

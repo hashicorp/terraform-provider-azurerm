@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/webhooks"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerRegistryWebhookDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := containersClient.From(meta).ContainerRegistryClient.WebHooks
+	client := containersclient.From(meta).ContainerRegistryClient.WebHooks
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

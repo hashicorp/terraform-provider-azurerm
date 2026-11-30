@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	mysqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -198,7 +198,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceMysqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := mysqlClient.From(meta).FlexibleServers.Servers
+	client := mysqlclient.From(meta).FlexibleServers.Servers
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/snapshotpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/volumes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	netappClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,7 +25,7 @@ func (Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := netappClient.From(metadata.Client).SnapshotPoliciesClient
+			client := netappclient.From(metadata.Client).SnapshotPoliciesClient
 
 			id, err := snapshotpolicies.ParseSnapshotPolicyID(metadata.ResourceData.Id())
 			if err != nil {
@@ -66,7 +66,7 @@ func (Resource) Read() sdk.ResourceFunc {
 
 func findVolumesUsingSnapshotPolicy(ctx context.Context, client sdk.ClientProvider, snapshotPolicyId snapshotpolicies.SnapshotPolicyId) ([]string, error) {
 	volumeIds := make([]string, 0)
-	poolClient := netappClient.From(client).PoolClient
+	poolClient := netappclient.From(client).PoolClient
 	accountId := capacitypools.NewNetAppAccountID(snapshotPolicyId.SubscriptionId, snapshotPolicyId.ResourceGroupName, snapshotPolicyId.NetAppAccountName)
 
 	poolsResult, err := poolClient.PoolsList(ctx, accountId)
@@ -75,7 +75,7 @@ func findVolumesUsingSnapshotPolicy(ctx context.Context, client sdk.ClientProvid
 	}
 
 	if model := poolsResult.Model; model != nil {
-		volumeClient := netappClient.From(client).VolumeClient
+		volumeClient := netappclient.From(client).VolumeClient
 
 		for _, pool := range *model {
 			if pool.Name == nil {

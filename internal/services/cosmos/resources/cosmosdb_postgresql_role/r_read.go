@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresqlhsc/2022-11-08/roles"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := cosmosClient.From(metadata.Client).RolesClient
+			client := cosmosclient.From(metadata.Client).RolesClient
 
 			id, err := roles.ParseRoleID(metadata.ResourceData.Id())
 			if err != nil {

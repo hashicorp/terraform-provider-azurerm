@@ -14,15 +14,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rulesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 )
 
 func (c Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 4 * time.Hour,
 		Func: func(ctx context.Context, rmd sdk.ResourceMetaData) error {
-			client := cdnClient.From(rmd.Client).FrontDoorRulesClient
-			ruleSetsClient := cdnClient.From(rmd.Client).FrontDoorRuleSetsClient
+			client := cdnclient.From(rmd.Client).FrontDoorRulesClient
+			ruleSetsClient := cdnclient.From(rmd.Client).FrontDoorRuleSetsClient
 
 			config := CdnFrontDoorRuleResourceModel{}
 			if err := rmd.Decode(&config); err != nil {

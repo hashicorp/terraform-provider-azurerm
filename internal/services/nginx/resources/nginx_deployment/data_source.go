@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	nginxClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -274,7 +274,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := nginxClient.From(metadata.Client).NginxDeployment
+			client := nginxclient.From(metadata.Client).NginxDeployment
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			var model DeploymentDataSourceModel
 			if err := metadata.Decode(&model); err != nil {

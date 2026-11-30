@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2022-04-01/workbooksapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	applicationinsightsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := applicationinsightsClient.From(metadata.Client).WorkbookClient
+			client := applicationinsightsclient.From(metadata.Client).WorkbookClient
 
 			id, err := workbooksapis.ParseWorkbookID(metadata.ResourceData.Id())
 			if err != nil {

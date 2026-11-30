@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/raiblocklists"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cognitiveClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 )
 
 func (c Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := cognitiveClient.From(metadata.Client).RaiBlocklistsClient
+			client := cognitiveclient.From(metadata.Client).RaiBlocklistsClient
 
 			id, err := raiblocklists.ParseRaiBlocklistID(metadata.ResourceData.Id())
 			if err != nil {

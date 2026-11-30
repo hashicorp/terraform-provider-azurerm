@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -62,7 +62,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
+	storageClient := storageclient.From(meta)
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -72,7 +72,7 @@ func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error
 	var tableName string
 	var accountName string
 	var storageTableIdFmtd string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 	var err error
 
 	tableIdRaw, ok := d.GetOk("storage_table_id")
@@ -103,7 +103,7 @@ func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error
 		return fmt.Errorf("building Table Entity Client for %s: %+v", account.StorageAccountId, err)
 	}
 
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeTable)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeTable)
 	if err != nil {
 		return fmt.Errorf("retrieving the table data plane endpoint: %v", err)
 	}

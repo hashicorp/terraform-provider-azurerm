@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/authorizationruleseventhubs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/eventhubs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -84,8 +84,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func EventHubAuthorizationRuleDataSourceRead(d *pluginsdk.ResourceData, meta any) error {
-	eventHubsClient := client.From(meta).EventHubsClient
-	rulesClient := client.From(meta).EventHubAuthorizationRulesClient
+	eventHubsClient := eventhubclient.From(meta).EventHubsClient
+	rulesClient := eventhubclient.From(meta).EventHubAuthorizationRulesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/digitaltwins/2023-01-31/endpoints"
-	digitaltwinsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
+	digitaltwinsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDigitalTwinsEndpointServiceBusDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := digitaltwinsClient.From(meta).EndpointClient
+	client := digitaltwinsclient.From(meta).EndpointClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/scopeconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -24,7 +24,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := networkmanagerClient.From(metadata.Client).ScopeConnections
+			client := networkmanagerclient.From(metadata.Client).ScopeConnections
 			networkManagerId, err := scopeconnections.ParseNetworkManagerID(model.NetworkManagerId)
 			if err != nil {
 				return err

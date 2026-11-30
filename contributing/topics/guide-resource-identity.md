@@ -48,7 +48,7 @@ To add Resource Identity to a typed resource, we will need to implement the `sdk
         return sdk.ResourceFunc{
             Timeout: 30 * time.Minute,
             Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-                client := exampleClient.From(metadata.Client).ExampleClient
+                client := exampleclient.From(metadata.Client).ExampleClient
 
                 id := examplepackage.NewExampleResourceID(account.From(metadata.Client).SubscriptionId, model.ResourceGroupName, model.Name)
 
@@ -75,7 +75,7 @@ To add Resource Identity to a typed resource, we will need to implement the `sdk
         return sdk.ResourceFunc{
             Timeout: 5 * time.Minute,
             Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-                client := exampleClient.From(metadata.Client).ExampleClient
+                client := exampleclient.From(metadata.Client).ExampleClient
                 id, err := examplepackage.ParseExampleResourceID(metadata.ResourceData.Id())
                 if err != nil {
                     return err
@@ -162,7 +162,7 @@ To add Resource Identity to an untyped resource, follow the steps below.
 
     ```go
     func resourceExampleCreate(d *pluginsdk.ResourceData, meta any) error {
-        client := exampleClient.From(meta).ExampleClient
+        client := exampleclient.From(meta).ExampleClient
         ctx, cancel := timeouts.ForCreate(meta, d)
         defer cancel()
 
@@ -190,7 +190,7 @@ To add Resource Identity to an untyped resource, follow the steps below.
 
     ```go
         func resourceExampleRead(d *pluginsdk.ResourceData, meta any) error {
-            client := exampleClient.From(meta).ExampleClient
+            client := exampleclient.From(meta).ExampleClient
             ctx, cancel := timeouts.ForRead(meta, d)
             defer cancel()
 
@@ -277,7 +277,7 @@ import (
     "time"
 
     "github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	exampleClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/example/client"
+	exampleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/example/client"
 )
 
 // A basic example where the tool infers everything
@@ -304,7 +304,7 @@ func (r ExampleResource) Read() sdk.ResourceFunc {
     return sdk.ResourceFunc{
         Timeout: 5 * time.Minute,
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := exampleClient.From(metadata.Client).ExampleClient
+            client := exampleclient.From(metadata.Client).ExampleClient
             id, err := examplepackage.ParseExampleResourceID(metadata.ResourceData.Id())
             if err != nil {
                 return err

@@ -9,13 +9,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/managedservices/2022-10-01/registrationdefinitions"
-	lighthouseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
+	lighthouseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLighthouseDefinitionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := lighthouseClient.From(meta).DefinitionsClient
+	client := lighthouseclient.From(meta).DefinitionsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

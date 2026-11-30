@@ -16,13 +16,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	iotcentralClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIotCentralAppCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := iotcentralClient.From(meta).AppsClient
+	client := iotcentralclient.From(meta).AppsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRouteGatewayCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := virtualwanClient.From(meta).ExpressRouteGateways
-	connectionsClient := virtualwanClient.From(meta).ExpressRouteConnections
+	client := virtualwanclient.From(meta).ExpressRouteGateways
+	connectionsClient := virtualwanclient.From(meta).ExpressRouteConnections
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

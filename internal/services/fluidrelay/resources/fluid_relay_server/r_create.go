@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	fluidrelayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fluidrelay/client"
+	fluidrelayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fluidrelay/client"
 )
 
 func (s Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) (err error) {
-			client := fluidrelayClient.From(metadata.Client).FluidRelayServers
+			client := fluidrelayclient.From(metadata.Client).FluidRelayServers
 
 			var model ServerModel
 			if err = metadata.Decode(&model); err != nil {

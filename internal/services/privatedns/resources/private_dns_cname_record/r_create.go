@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatezones"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	privatednsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
+	privatednsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePrivateDnsCNameRecordCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := privatednsClient.From(meta).RecordSetsClient
+	client := privatednsclient.From(meta).RecordSetsClient
 
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

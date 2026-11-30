@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/updateruns"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containersClient.From(metadata.Client).FleetUpdateRunsClient
+			client := containersclient.From(metadata.Client).FleetUpdateRunsClient
 
 			var config KubernetesFleetUpdateRunResourceSchema
 			if err := metadata.Decode(&config); err != nil {

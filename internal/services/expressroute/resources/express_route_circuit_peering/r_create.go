@@ -18,13 +18,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRouteCircuitPeeringCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := expressrouteClient.From(meta).ExpressRouteCircuitPeerings
+	client := expressrouteclient.From(meta).ExpressRouteCircuitPeerings
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
@@ -52,7 +52,7 @@ func resourceExpressRouteCircuitPeeringCreate(d *pluginsdk.ResourceData, meta an
 
 	routeFilterId := d.Get("route_filter_id").(string)
 
-	circuitConnClient := expressrouteClient.From(meta).ExpressRouteCircuitConnections
+	circuitConnClient := expressrouteclient.From(meta).ExpressRouteCircuitConnections
 	circuitConnectionId := commonids.NewExpressRouteCircuitPeeringID(id.SubscriptionId, id.ResourceGroupName, id.CircuitName, id.PeeringName)
 	connResp, err := circuitConnClient.List(ctx, circuitConnectionId)
 	if err != nil && !response.WasNotFound(connResp.HttpResponse) {

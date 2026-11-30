@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,7 +19,7 @@ import (
 )
 
 func resourceVirtualNetworkDnsServersCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).VirtualNetworks
+	client := networkclient.From(meta).VirtualNetworks
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

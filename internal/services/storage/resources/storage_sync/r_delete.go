@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagesync/2020-03-01/storagesyncservicesresource"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageSyncDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).SyncServiceClient
+	client := storageclient.From(meta).SyncServiceClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

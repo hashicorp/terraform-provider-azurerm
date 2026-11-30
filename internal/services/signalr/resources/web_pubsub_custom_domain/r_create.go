@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	signalrClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if err := metadata.Decode(&customDomainWebPubsubModel); err != nil {
 				return err
 			}
-			client := signalrClient.From(metadata.Client).WebPubSubClient.WebPubSub
+			client := signalrclient.From(metadata.Client).WebPubSubClient.WebPubSub
 
 			webPubsubId, err := webpubsub.ParseWebPubSubIDInsensitively(metadata.ResourceData.Get("web_pubsub_id").(string))
 			if err != nil {

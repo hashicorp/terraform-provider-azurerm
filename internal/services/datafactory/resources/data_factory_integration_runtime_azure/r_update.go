@@ -12,16 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/integrationruntimeenableinteractivequery"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/integrationruntimes"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryIntegrationRuntimeAzureUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).IntegrationRuntimesClient
-	disableInteractiveQueryClient := datafactoryClient.From(meta).IntegrationRuntimeDisableInteractiveQueryClient
-	enableInteractiveQueryClient := datafactoryClient.From(meta).IntegrationRuntimeEnableInteractiveQueryClient
+	client := datafactoryclient.From(meta).IntegrationRuntimesClient
+	disableInteractiveQueryClient := datafactoryclient.From(meta).IntegrationRuntimeDisableInteractiveQueryClient
+	enableInteractiveQueryClient := datafactoryclient.From(meta).IntegrationRuntimeEnableInteractiveQueryClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()

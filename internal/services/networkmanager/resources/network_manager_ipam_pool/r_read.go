@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipampools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := networkmanagerClient.From(metadata.Client).IPamPools
+			client := networkmanagerclient.From(metadata.Client).IPamPools
 
 			id, err := ipampools.ParseIPamPoolID(metadata.ResourceData.Id())
 			if err != nil {

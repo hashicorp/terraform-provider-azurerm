@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -41,7 +41,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceResourceGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := resourceClient.From(meta).ResourceGroupsClient
+	client := resourceclient.From(meta).ResourceGroupsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -16,7 +16,7 @@ import (
 )
 
 func resourceDataFactoryLinkedServiceSFTPUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServiceClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

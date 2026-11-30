@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/dedicatedhosts"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDedicatedHostRead(d *pluginsdk.ResourceData, meta any) error {
-	hostsClient := client.From(meta).DedicatedHostsClient
+	hostsClient := computeclient.From(meta).DedicatedHostsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

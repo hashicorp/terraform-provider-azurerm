@@ -18,15 +18,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	dnsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := dnsClient.From(metadata.Client).Zones
-			recordSetsClient := dnsClient.From(metadata.Client).RecordSets
+			client := dnsclient.From(metadata.Client).Zones
+			recordSetsClient := dnsclient.From(metadata.Client).RecordSets
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model DnsZoneResourceModel

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/vmware/2022-05-01/privateclouds"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	vmwareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
+	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -171,7 +171,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVmwarePrivateCloudRead(d *pluginsdk.ResourceData, meta any) error {
-	client := vmwareClient.From(meta).PrivateCloudClient
+	client := vmwareclient.From(meta).PrivateCloudClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

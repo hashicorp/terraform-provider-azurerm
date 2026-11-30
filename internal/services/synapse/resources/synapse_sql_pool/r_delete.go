@@ -6,14 +6,14 @@ package synapse_sql_pool
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseSqlPoolDelete(d *pluginsdk.ResourceData, meta any) error {
-	sqlClient := client.From(meta).SqlPoolClient
+	sqlClient := synapseclient.From(meta).SqlPoolClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

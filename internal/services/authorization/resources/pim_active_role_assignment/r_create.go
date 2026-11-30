@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,8 +24,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			schedulesClient := client.From(metadata.Client).RoleAssignmentSchedulesClient
-			requestsClient := client.From(metadata.Client).RoleAssignmentScheduleRequestClient
+			schedulesClient := authorizationclient.From(metadata.Client).RoleAssignmentSchedulesClient
+			requestsClient := authorizationclient.From(metadata.Client).RoleAssignmentScheduleRequestClient
 
 			var config PimActiveRoleAssignmentModel
 			if err := metadata.Decode(&config); err != nil {

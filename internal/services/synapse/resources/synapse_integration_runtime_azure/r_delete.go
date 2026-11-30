@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/integrationruntimes"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseIntegrationRuntimeAzureDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).IntegrationRuntimesClient
+	client := synapseclient.From(meta).IntegrationRuntimesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

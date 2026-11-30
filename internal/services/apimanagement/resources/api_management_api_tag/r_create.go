@@ -13,15 +13,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementApiTagCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	tagClient := apimanagementClient.From(meta).TagClient
-	client := apimanagementClient.From(meta).ApiTagClient
+	tagClient := apimanagementclient.From(meta).TagClient
+	client := apimanagementclient.From(meta).ApiTagClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

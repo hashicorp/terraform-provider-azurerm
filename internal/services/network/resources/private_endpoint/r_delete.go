@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privateendpoints"
 	sdkclient "github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePrivateEndpointDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).PrivateEndpoints
-	dnsZoneGroupsClient := networkClient.From(meta).PrivateDnsZoneGroups
+	client := networkclient.From(meta).PrivateEndpoints
+	dnsZoneGroupsClient := networkclient.From(meta).PrivateDnsZoneGroups
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

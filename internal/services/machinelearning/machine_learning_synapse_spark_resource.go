@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -92,7 +92,7 @@ func resourceSynapseSpark() *pluginsdk.Resource {
 }
 
 func resourceSynapseSparkCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
@@ -138,7 +138,7 @@ func resourceSynapseSparkCreate(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceSynapseSparkRead(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -185,7 +185,7 @@ func resourceSynapseSparkRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceSynapseSparkDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())

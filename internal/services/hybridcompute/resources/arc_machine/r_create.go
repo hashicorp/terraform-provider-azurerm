@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	hybridcomputeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -24,7 +24,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			subscriptionId := account.From(metadata.Client).SubscriptionId
-			client := hybridcomputeClient.From(metadata.Client).HybridComputeClient_v2024_07_10.Machines
+			client := hybridcomputeclient.From(metadata.Client).HybridComputeClient_v2024_07_10.Machines
 
 			var model ArcMachineResourceModel
 			if err := metadata.Decode(&model); err != nil {

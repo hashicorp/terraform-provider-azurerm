@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	nginxClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
 
 func (m Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := nginxClient.From(metadata.Client).NginxConfiguration
+			client := nginxclient.From(metadata.Client).NginxConfiguration
 
 			var model ConfigurationModel
 			if err := metadata.Decode(&model); err != nil {

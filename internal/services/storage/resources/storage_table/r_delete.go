@@ -8,14 +8,14 @@ import (
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageTableDelete(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := storageClient2.From(meta)
+	storageClient := storageclient.From(meta)
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
@@ -24,9 +24,9 @@ func resourceStorageTableDelete(d *pluginsdk.ResourceData, meta any) error {
 		return err
 	}
 
-	var account *storageClient2.AccountDetails
-	if storageClient2.From(meta).StorageUseAzureAD {
-		account = &storageClient2.AccountDetails{
+	var account *storageclient.AccountDetails
+	if storageclient.From(meta).StorageUseAzureAD {
+		account = &storageclient.AccountDetails{
 			StorageAccountId: commonids.NewStorageAccountID(rmId.SubscriptionId, rmId.ResourceGroup, rmId.StorageAccountName),
 		}
 	} else {

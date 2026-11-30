@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/resourceguardresources"
-	dataprotectionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataProtectionResourceGuardDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := dataprotectionClient.From(meta).ResourceGuardClient
+	client := dataprotectionclient.From(meta).ResourceGuardClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

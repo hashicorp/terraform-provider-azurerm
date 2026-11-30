@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/bigdatapools"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseSparkPoolDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).SparkPoolClient
+	client := synapseclient.From(meta).SparkPoolClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -304,7 +304,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					if err != nil {
 						return err
 					}
-					clusterClient := client.From(metadata.Client).Client
+					clusterClient := managedredisclient.From(metadata.Client).Client
 					if !isSkuAllowedForScaling(ctx, clusterClient, clusterId, model.SkuName) {
 						metadata.ResourceDiff.ForceNew("sku_name")
 					}

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/vaults"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -190,7 +190,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
-	client := keyvaultClient.From(meta).VaultsClient
+	client := keyvaultclient.From(meta).VaultsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -225,7 +225,7 @@ func dataSourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
 
 		d.Set("vault_uri", props.VaultUri)
 		if props.VaultUri != nil {
-			keyvaultClient.From(meta).AddToCache(id, *props.VaultUri)
+			keyvaultclient.From(meta).AddToCache(id, *props.VaultUri)
 		}
 
 		skuName := ""

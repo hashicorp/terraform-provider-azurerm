@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	paloaltoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/schema"
 )
 
@@ -25,7 +25,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 3 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := paloaltoClient.From(metadata.Client).FirewallResources
+			client := paloaltoclient.From(metadata.Client).FirewallResources
 
 			var model NextGenerationFirewallVHubStrataCloudManagerModel
 

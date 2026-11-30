@@ -18,14 +18,14 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := keyvaultClient.From(meta)
+	keyVaultsClient := keyvaultclient.From(meta)
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -40,7 +40,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, *keyVaultId, err)
 	}
 
-	client := keyvaultClient.From(meta).DataPlaneKeyVaultClient.Secrets.Clone(*keyVaultBaseUrl)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Secrets.Clone(*keyVaultBaseUrl)
 	secretId := secrets.NewSecretID(*keyVaultBaseUrl, name)
 	secretVersionId := secrets.NewSecretversionID(secretId.BaseURI, secretId.SecretName, "")
 
@@ -91,7 +91,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 		// In the case that the Secret already exists in a Soft Deleted / Recoverable state we check if `recover_soft_deleted_key_vaults` is set
 		// and attempt recovery where appropriate
 		if features.From(meta).KeyVault.RecoverSoftDeletedSecrets && response.WasConflict(resp.HttpResponse) {
-			deletedSecretsClient := keyvaultClient.From(meta).DataPlaneKeyVaultClient.DeletedSecrets.Clone(*keyVaultBaseUrl)
+			deletedSecretsClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.DeletedSecrets.Clone(*keyVaultBaseUrl)
 			deletedSecretId := deletedsecrets.NewDeletedsecretID(*keyVaultBaseUrl, name)
 			recoveredSecret, err := deletedSecretsClient.RecoverDeletedSecret(ctx, deletedSecretId)
 			if err != nil {

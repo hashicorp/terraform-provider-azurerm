@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-12-01/subscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	subscriptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -44,7 +44,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceExtendedLocationsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := subscriptionClient.From(meta).SubscriptionsClient
+	client := subscriptionclient.From(meta).SubscriptionsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

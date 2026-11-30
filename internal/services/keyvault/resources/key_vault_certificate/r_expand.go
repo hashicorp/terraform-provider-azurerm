@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -179,8 +179,8 @@ func expandKeyVaultCertificate(v any) KeyVaultCertificateImportParameters {
 }
 
 func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.CertificateBundle, error) {
-	keyVaultsClient := keyvaultClient.From(meta)
-	client := keyvaultClient.From(meta).ManagementClient
+	keyVaultsClient := keyvaultclient.From(meta)
+	client := keyvaultclient.From(meta).ManagementClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

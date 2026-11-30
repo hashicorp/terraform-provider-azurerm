@@ -9,13 +9,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ddosprotectionplans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetworkDDoSProtectionPlanUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).DdosProtectionPlans
+	client := networkclient.From(meta).DdosProtectionPlans
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/iotcentral/2021-11-01-preview/apps"
-	iotcentralClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIotCentralAppDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := iotcentralClient.From(meta).AppsClient
+	client := iotcentralclient.From(meta).AppsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

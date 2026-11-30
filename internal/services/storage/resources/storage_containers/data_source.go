@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/blobservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/accounts"
@@ -98,7 +98,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			blobServicesClient := client.From(metadata.Client).ResourceManager.BlobServices
+			blobServicesClient := storageclient.From(metadata.Client).ResourceManager.BlobServices
 
 			var plan storageContainersDataSourceModel
 			if err := metadata.Decode(&plan); err != nil {
@@ -110,7 +110,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			account, err := client.From(metadata.Client).GetAccount(ctx, *id)
+			account, err := storageclient.From(metadata.Client).GetAccount(ctx, *id)
 			if err != nil {
 				return fmt.Errorf("retrieving Storage Account %q: %v", id.StorageAccountName, err)
 			}
@@ -119,13 +119,13 @@ func (r DataSource) Read() sdk.ResourceFunc {
 			}
 
 			// Determine the blob endpoint, so we can build a data plane ID
-			endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeBlob)
+			endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 			if err != nil {
 				return fmt.Errorf("determining Blob endpoint: %v", err)
 			}
 
 			// Parse the blob endpoint as a data plane account ID
-			accountId, err := accounts.ParseAccountID(*endpoint, client.From(metadata.Client).StorageDomainSuffix)
+			accountId, err := accounts.ParseAccountID(*endpoint, storageclient.From(metadata.Client).StorageDomainSuffix)
 			if err != nil {
 				return err
 			}

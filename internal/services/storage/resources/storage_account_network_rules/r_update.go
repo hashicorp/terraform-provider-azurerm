@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +19,7 @@ import (
 
 func resourceStorageAccountNetworkRulesUpdate(d *pluginsdk.ResourceData, meta any) error {
 	tenantId := account.From(meta).TenantId
-	client := storageClient.From(meta).ResourceManager.StorageAccounts
+	client := storageclient.From(meta).ResourceManager.StorageAccounts
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

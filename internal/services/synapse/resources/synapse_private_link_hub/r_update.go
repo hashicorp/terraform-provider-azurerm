@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,7 +15,7 @@ import (
 )
 
 func resourceSynapsePrivateLinkHubUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).PrivateLinkHubsClient
+	client := synapseclient.From(meta).PrivateLinkHubsClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

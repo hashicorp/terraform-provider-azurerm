@@ -21,15 +21,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
-	subscriptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
-	aliasClient := subscriptionClient.From(meta).AliasClient
-	client := subscriptionClient.From(meta).SubscriptionsClient
+	aliasClient := subscriptionclient.From(meta).AliasClient
+	client := subscriptionclient.From(meta).SubscriptionsClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -143,7 +143,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("tags") {
-		tagsClient := resourceClient.From(meta).TagsClient
+		tagsClient := resourceclient.From(meta).TagsClient
 		t := tags.Expand(d.Get("tags").(map[string]any))
 		scope := commonids.NewScopeID(commonids.NewSubscriptionID(*alias.Model.Properties.SubscriptionId).ID())
 		tagsResource := tagsSdk.TagsResource{

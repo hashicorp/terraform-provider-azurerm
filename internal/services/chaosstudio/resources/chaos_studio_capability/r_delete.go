@@ -10,13 +10,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	chaosstudioClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
+	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := chaosstudioClient.From(metadata.Client).V20231101.Capabilities
+			client := chaosstudioclient.From(metadata.Client).V20231101.Capabilities
 
 			id, err := commonids.ParseChaosStudioCapabilityID(metadata.ResourceData.Id())
 			if err != nil {

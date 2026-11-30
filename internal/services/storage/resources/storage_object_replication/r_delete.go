@@ -6,14 +6,14 @@ package storage_object_replication
 import (
 	"fmt"
 
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageObjectReplicationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).ResourceManager.ObjectReplicationPolicyOperationGroup
+	client := storageclient.From(meta).ResourceManager.ObjectReplicationPolicyOperationGroup
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubAuthorizationRuleCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	eventhubsClient := client.From(meta).EventHubsClient
-	authorizationRulesClient := client.From(meta).EventHubAuthorizationRulesClient
+	eventhubsClient := eventhubclient.From(meta).EventHubsClient
+	authorizationRulesClient := eventhubclient.From(meta).EventHubAuthorizationRulesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

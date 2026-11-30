@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 )
 
 func (s Resource) Create() sdk.ResourceFunc {
@@ -26,9 +26,9 @@ func (s Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := recoveryservicesClient.From(metadata.Client).NetworkMappingClient
-			fabricClient := recoveryservicesClient.From(metadata.Client).FabricClient
-			networksClient := recoveryservicesClient.From(metadata.Client).ReplicationNetworksClient
+			client := recoveryservicesclient.From(metadata.Client).NetworkMappingClient
+			fabricClient := recoveryservicesclient.From(metadata.Client).FabricClient
+			networksClient := recoveryservicesclient.From(metadata.Client).ReplicationNetworksClient
 
 			vaultId, err := replicationnetworkmappings.ParseVaultID(plan.VaultId)
 			if err != nil {

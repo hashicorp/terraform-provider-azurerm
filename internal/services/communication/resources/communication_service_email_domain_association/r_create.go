@@ -17,15 +17,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	communicationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := communicationClient.From(metadata.Client).ServiceClient
-			domainClient := communicationClient.From(metadata.Client).DomainClient
+			client := communicationclient.From(metadata.Client).ServiceClient
+			domainClient := communicationclient.From(metadata.Client).DomainClient
 
 			var model EmailDomainAssociationResourceModel
 

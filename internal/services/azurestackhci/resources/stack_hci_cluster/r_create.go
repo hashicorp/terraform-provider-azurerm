@@ -17,14 +17,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	automanageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
-	azurestackhciClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmStackHCIClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := azurestackhciClient.From(meta).Clusters
+	client := azurestackhciclient.From(meta).Clusters
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
@@ -70,8 +70,8 @@ func resourceArmStackHCIClusterCreate(d *pluginsdk.ResourceData, meta any) error
 	d.SetId(id.ID())
 
 	if v, ok := d.GetOk("automanage_configuration_id"); ok {
-		configurationProfilesClient := automanageClient.From(meta).ConfigurationProfilesClient
-		hciAssignmentsClient := automanageClient.From(meta).ConfigurationProfileHCIAssignmentsClient
+		configurationProfilesClient := automanageclient.From(meta).ConfigurationProfilesClient
+		hciAssignmentsClient := automanageclient.From(meta).ConfigurationProfileHCIAssignmentsClient
 
 		configurationProfileId, err := configurationprofiles.ParseConfigurationProfileID(v.(string))
 		if err != nil {

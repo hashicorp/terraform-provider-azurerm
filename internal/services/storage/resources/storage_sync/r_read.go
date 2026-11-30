@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagesync/2020-03-01/storagesyncservicesresource"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageSyncRead(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).SyncServiceClient
-	registeredServerClient := storageClient.From(meta).SyncRegisteredServerClient
+	client := storageclient.From(meta).SyncServiceClient
+	registeredServerClient := storageclient.From(meta).SyncRegisteredServerClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

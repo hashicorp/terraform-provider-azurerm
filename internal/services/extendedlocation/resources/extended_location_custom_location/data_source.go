@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	extendedlocationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
+	extendedlocationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -129,7 +129,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			subscriptionId := account.From(metadata.Client).SubscriptionId
-			client := extendedlocationClient.From(metadata.Client).CustomLocationsClient
+			client := extendedlocationclient.From(metadata.Client).CustomLocationsClient
 
 			var model ExtendedLocationCustomLocationResourceModel
 			if err := metadata.Decode(&model); err != nil {

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/metadata"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -26,7 +26,7 @@ func (a Resource) Create() sdk.ResourceFunc {
 			if err := meta.Decode(&plan); err != nil {
 				return fmt.Errorf("decoding %+v", err)
 			}
-			client := sentinelClient.From(meta.Client).MetadataClient
+			client := sentinelclient.From(meta.Client).MetadataClient
 
 			parsedWorkspaceId, err := workspaces.ParseWorkspaceID(plan.WorkspaceId)
 			if err != nil {

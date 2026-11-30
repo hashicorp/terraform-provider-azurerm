@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := monitorClient.From(metadata.Client).DataCollectionEndpointsClient
+			client := monitorclient.From(metadata.Client).DataCollectionEndpointsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := datacollectionendpoints.NewDataCollectionEndpointID(subscriptionId, state.ResourceGroupName, state.Name)

@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementPolicyFragmentCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := apimanagementClient.From(meta).PolicyFragmentClient
+	client := apimanagementclient.From(meta).PolicyFragmentClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

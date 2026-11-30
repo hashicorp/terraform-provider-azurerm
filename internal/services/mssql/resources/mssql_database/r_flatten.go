@@ -18,18 +18,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/geobackuppolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMssqlDatabaseSetFlatten(d *pluginsdk.ResourceData, id *commonids.SqlDatabaseId, model *databases.Database, metaClient sdk.ClientProvider) error {
-	securityAlertPoliciesClient := client.From(metaClient).DatabaseSecurityAlertPoliciesClient
+	securityAlertPoliciesClient := mssqlclient.From(metaClient).DatabaseSecurityAlertPoliciesClient
 
-	longTermRetentionClient := client.From(metaClient).LongTermRetentionPoliciesClient
-	shortTermRetentionClient := client.From(metaClient).BackupShortTermRetentionPoliciesClient
-	geoBackupPoliciesClient := client.From(metaClient).GeoBackupPoliciesClient
-	transparentEncryptionClient := client.From(metaClient).TransparentDataEncryptionsClient
+	longTermRetentionClient := mssqlclient.From(metaClient).LongTermRetentionPoliciesClient
+	shortTermRetentionClient := mssqlclient.From(metaClient).BackupShortTermRetentionPoliciesClient
+	geoBackupPoliciesClient := mssqlclient.From(metaClient).GeoBackupPoliciesClient
+	transparentEncryptionClient := mssqlclient.From(metaClient).TransparentDataEncryptionsClient
 	ctx, cancel := timeouts.ForRead(metaClient, d)
 	defer cancel()
 

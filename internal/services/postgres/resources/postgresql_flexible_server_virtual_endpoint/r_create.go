@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	postgresClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := postgresClient.From(metadata.Client).VirtualEndpointClient
+			client := postgresclient.From(metadata.Client).VirtualEndpointClient
 
 			sourceServerId, err := servers.ParseFlexibleServerID(virtualEndpoint.SourceServerId)
 			if err != nil {

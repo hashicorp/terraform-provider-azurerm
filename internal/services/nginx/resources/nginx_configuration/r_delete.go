@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxconfiguration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	nginxClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
 
 func (m Resource) Delete() sdk.ResourceFunc {
@@ -22,7 +22,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			client := nginxClient.From(meta.Client).NginxConfiguration
+			client := nginxclient.From(meta.Client).NginxConfiguration
 
 			if err := client.ConfigurationsDeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %v", id, err)

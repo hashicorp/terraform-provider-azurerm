@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -131,10 +131,10 @@ func (k DataSource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			storageClient := client.From(metadata.Client)
+			storageClient := storageclient.From(metadata.Client)
 
 			var accountName string
-			var account *client.AccountDetails
+			var account *storageclient.AccountDetails
 			var err error
 
 			storageAccountId, err := commonids.ParseStorageAccountID(model.StorageAccountId)
@@ -152,7 +152,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			}
 
 			// Determine the table endpoint, so we can build a data plane ID
-			endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeTable)
+			endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeTable)
 			if err != nil {
 				return fmt.Errorf("determining Table endpoint: %v", err)
 			}

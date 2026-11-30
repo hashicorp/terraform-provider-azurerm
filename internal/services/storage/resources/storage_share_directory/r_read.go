@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"log"
 
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,8 +18,8 @@ import (
 )
 
 func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := storageClient2.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -39,7 +39,7 @@ func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) erro
 	}
 
 	// Determine the file endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(storageClient2.EndpointTypeFile)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeFile)
 	if err != nil {
 		return fmt.Errorf("determining File endpoint: %v", err)
 	}

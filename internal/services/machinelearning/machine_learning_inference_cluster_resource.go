@@ -21,8 +21,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -137,8 +137,8 @@ func resourceAksInferenceCluster() *pluginsdk.Resource {
 }
 
 func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
-	aksClient := containersClient.From(meta).KubernetesClustersClient
+	client := machinelearningclient.From(meta).MachineLearningComputes
+	aksClient := containersclient.From(meta).KubernetesClustersClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -203,7 +203,7 @@ func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) erro
 }
 
 func resourceAksInferenceClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -263,7 +263,7 @@ func resourceAksInferenceClusterRead(d *pluginsdk.ResourceData, meta any) error 
 }
 
 func resourceAksInferenceClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())

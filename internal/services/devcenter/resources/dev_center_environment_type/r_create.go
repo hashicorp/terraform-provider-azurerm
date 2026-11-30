@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	devcenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := devcenterClient.From(metadata.Client).V20250201.EnvironmentTypes
+			client := devcenterclient.From(metadata.Client).V20250201.EnvironmentTypes
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model DevCenterEnvironmentTypeResourceModel

@@ -11,13 +11,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/eventhubsclusters"
-	eventhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := eventhubClient.From(meta).ClusterClient
+	client := eventhubclient.From(meta).ClusterClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := eventhubsclusters.ParseClusterID(d.Id())

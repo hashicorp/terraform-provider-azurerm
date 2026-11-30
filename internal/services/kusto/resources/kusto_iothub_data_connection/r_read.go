@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/dataconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoIotHubDataConnectionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := kustoClient.From(meta).DataConnectionsClient
+	client := kustoclient.From(meta).DataConnectionsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

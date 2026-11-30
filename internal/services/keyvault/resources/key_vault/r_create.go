@@ -23,7 +23,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -32,8 +32,8 @@ import (
 
 func resourceKeyVaultCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	client := keyvaultClient.From(meta).VaultsClient
-	deletedVaultsClient := keyvaultClient.From(meta).DeletedVaultsClient
+	client := keyvaultclient.From(meta).VaultsClient
+	deletedVaultsClient := keyvaultclient.From(meta).DeletedVaultsClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -179,7 +179,7 @@ func resourceKeyVaultCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("retrieving %s: `properties.VaultUri` was nil", id)
 	}
 
-	keyvaultClient.From(meta).AddToCache(id, vaultUri)
+	keyvaultclient.From(meta).AddToCache(id, vaultUri)
 
 	// When Public Network Access is Enabled (i.e. it's Public) we can hit the Data Plane API until
 	// we get a valid response repeatedly - ensuring that the API is fully online before proceeding.

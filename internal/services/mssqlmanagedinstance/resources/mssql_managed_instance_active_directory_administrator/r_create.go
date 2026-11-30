@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceazureadonlyauthentications"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mssqlmanagedinstanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/parse"
 )
 
@@ -22,8 +22,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := mssqlmanagedinstanceClient.From(metadata.Client).ManagedInstanceAdministratorsClient
-			aadAuthOnlyClient := mssqlmanagedinstanceClient.From(metadata.Client).ManagedInstanceAzureADOnlyAuthenticationsClient
+			client := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceAdministratorsClient
+			aadAuthOnlyClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceAzureADOnlyAuthenticationsClient
 
 			var model MsSqlManagedInstanceActiveDirectoryAdministratorModel
 			if err := metadata.Decode(&model); err != nil {

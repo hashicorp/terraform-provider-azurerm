@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managedhsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/validate"
@@ -112,7 +112,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneRoleAssignmentsClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneRoleAssignmentsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
 				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
@@ -131,7 +131,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Create() sdk.ResourceFunc {
 				if err != nil {
 					return err
 				}
-				baseUri, err := managedhsmClient.From(metadata.Client).BaseUriForManagedHSM(ctx, *managedHsmId)
+				baseUri, err := managedhsmclient.From(metadata.Client).BaseUriForManagedHSM(ctx, *managedHsmId)
 				if err != nil {
 					return fmt.Errorf("determining the Data Plane Endpoint for %s: %+v", *managedHsmId, err)
 				}
@@ -183,7 +183,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneRoleAssignmentsClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneRoleAssignmentsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
 				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
@@ -195,7 +195,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Read() sdk.ResourceFunc {
 			}
 
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
-			resourceManagerId, err := managedhsmClient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseURI(), domainSuffix)
+			resourceManagerId, err := managedhsmclient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseURI(), domainSuffix)
 			if err != nil {
 				return fmt.Errorf("determining Resource Manager ID for %q: %+v", id, err)
 			}
@@ -241,7 +241,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneRoleAssignmentsClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneRoleAssignmentsClient
 
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
@@ -254,7 +254,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Delete() sdk.ResourceFunc {
 			}
 
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
-			managedHsmId, err := managedhsmClient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseURI(), domainSuffix)
+			managedHsmId, err := managedhsmclient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseURI(), domainSuffix)
 			if err != nil {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}

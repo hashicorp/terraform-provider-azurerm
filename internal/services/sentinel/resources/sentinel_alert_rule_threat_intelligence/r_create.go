@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 )
 
 func (a Resource) Create() sdk.ResourceFunc {
@@ -28,8 +28,8 @@ func (a Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := sentinelClient.From(metadata.Client).AlertRulesClient
-			alertRuleTemplatesClient := sentinelClient.From(metadata.Client).AlertRuleTemplatesClient
+			client := sentinelclient.From(metadata.Client).AlertRulesClient
+			alertRuleTemplatesClient := sentinelclient.From(metadata.Client).AlertRuleTemplatesClient
 
 			workspaceID, err := workspaces.ParseWorkspaceID(config.WorkspaceId)
 			if err != nil {

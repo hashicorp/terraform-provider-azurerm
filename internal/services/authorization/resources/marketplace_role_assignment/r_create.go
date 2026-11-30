@@ -19,10 +19,10 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
-	subscriptionClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -30,9 +30,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			roleAssignmentsClient := client.From(metadata.Client).ScopedRoleAssignmentsClient
-			roleDefinitionsClient := client.From(metadata.Client).ScopedRoleDefinitionsClient
-			subscriptionClient := subscriptionClient2.From(metadata.Client).SubscriptionsClient
+			roleAssignmentsClient := authorizationclient.From(metadata.Client).ScopedRoleAssignmentsClient
+			roleDefinitionsClient := authorizationclient.From(metadata.Client).ScopedRoleDefinitionsClient
+			subscriptionClient := subscriptionclient.From(metadata.Client).SubscriptionsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config RoleAssignmentModel

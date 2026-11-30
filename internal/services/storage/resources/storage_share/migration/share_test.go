@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 )
 
 func TestShareV0ToV1(t *testing.T) {
@@ -73,7 +73,7 @@ func TestShareV1ToV2(t *testing.T) {
 					Environment: *cloud,
 				},
 			},
-			storage: &client.Client{
+			storage: &storageclient.Client{
 				StorageDomainSuffix: *storageSuffix,
 			},
 		}
@@ -103,9 +103,9 @@ func TestShareV1ToV2(t *testing.T) {
 type storageMeta struct {
 	sdktest.ClientProvider
 
-	storage *client.Client
+	storage *storageclient.Client
 }
 
-func (m storageMeta) StorageClient() *client.Client {
+func (m storageMeta) StorageClient() *storageclient.Client {
 	return m.storage
 }

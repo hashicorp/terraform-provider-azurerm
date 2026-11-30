@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/blueprints/2018-11-01-preview/assignment"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	blueprintsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
+	blueprintsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBlueprintAssignmentCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := blueprintsClient.From(meta).AssignmentsClient
+	client := blueprintsclient.From(meta).AssignmentsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	consumptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
+	consumptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/helpers"
 )
 
@@ -22,7 +22,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := consumptionClient.From(metadata.Client).BudgetsClient
+			client := consumptionclient.From(metadata.Client).BudgetsClient
 
 			var config ResourceGroupConsumptionBudgetModel
 			if err := metadata.Decode(&config); err != nil {

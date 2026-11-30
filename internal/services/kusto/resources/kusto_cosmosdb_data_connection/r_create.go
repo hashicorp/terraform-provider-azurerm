@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/dataconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -30,7 +30,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %s: %+v", r.ResourceType(), err)
 			}
 
-			client := kustoClient.From(metadata.Client).DataConnectionsClient
+			client := kustoclient.From(metadata.Client).DataConnectionsClient
 
 			cosmosDbContainerId, err := cosmosdb.ParseContainerID(model.CosmosDbContainerId)
 			if err != nil {

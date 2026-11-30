@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/serviceendpointpolicies"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubnetServiceEndpointStoragePolicyUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).ServiceEndpointPolicies
+	client := networkclient.From(meta).ServiceEndpointPolicies
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

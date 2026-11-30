@@ -21,9 +21,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2023-09-01/networkinterfaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2023-09-01/vmsspublicipaddresses"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -146,12 +146,12 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachineScaleSetsClient
-	instancesClient := computeClient.From(meta).VirtualMachineScaleSetVMsClient
-	virtualMachinesClient := computeClient.From(meta).VirtualMachinesClient
-	networkInterfacesClient := networkClient.From(meta).NetworkInterfacesClient
-	publicIPAddressesClient := networkClient.From(meta).PublicIPAddresses
-	vmssPublicIpAddressesClient := networkClient.From(meta).VMSSPublicIPAddressesClient
+	client := computeclient.From(meta).VirtualMachineScaleSetsClient
+	instancesClient := computeclient.From(meta).VirtualMachineScaleSetVMsClient
+	virtualMachinesClient := computeclient.From(meta).VirtualMachinesClient
+	networkInterfacesClient := networkclient.From(meta).NetworkInterfacesClient
+	publicIPAddressesClient := networkclient.From(meta).PublicIPAddresses
+	vmssPublicIpAddressesClient := networkclient.From(meta).VMSSPublicIPAddressesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
