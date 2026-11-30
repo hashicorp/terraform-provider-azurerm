@@ -18,7 +18,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/registrymanagement"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -309,8 +312,8 @@ func (r MachineLearningRegistryResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.RegistryManagement
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := machinelearningClient.From(metadata.Client).RegistryManagement
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model MachineLearningRegistryModel
 			if err := metadata.Decode(&model); err != nil {
@@ -319,7 +322,7 @@ func (r MachineLearningRegistryResource) Create() sdk.ResourceFunc {
 
 			id := registrymanagement.NewRegistryID(subscriptionId, model.ResourceGroupName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.RegistriesGet(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -363,7 +366,7 @@ func (r MachineLearningRegistryResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.RegistryManagement
+			client := machinelearningClient.From(metadata.Client).RegistryManagement
 
 			id, err := registrymanagement.ParseRegistryID(metadata.ResourceData.Id())
 			if err != nil {
@@ -443,7 +446,7 @@ func (r MachineLearningRegistryResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.RegistryManagement
+			client := machinelearningClient.From(metadata.Client).RegistryManagement
 
 			var model MachineLearningRegistryModel
 			id, err := registrymanagement.ParseRegistryID(metadata.ResourceData.Id())
@@ -549,7 +552,7 @@ func (r MachineLearningRegistryResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.RegistryManagement
+			client := machinelearningClient.From(metadata.Client).RegistryManagement
 
 			id, err := registrymanagement.ParseRegistryID(metadata.ResourceData.Id())
 			if err != nil {
