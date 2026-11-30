@@ -14,6 +14,7 @@ import (
 func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Spring Cloud Deployment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud Application in which to create the Deployment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,14 +30,16 @@ func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"environment_variables": {
-			Type:     pluginsdk.TypeMap,
-			Optional: true,
+			Description: "The environment variables of the Spring Cloud Deployment as a map of key-value pairs.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"instance_count": {
+			Description:  "The required instance count of the Spring Cloud Deployment.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
@@ -43,8 +47,9 @@ func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"jvm_options": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The jvm option of the Spring Cloud Deployment.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"quota": {
@@ -55,8 +60,9 @@ func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The required CPU of the Spring Cloud Deployment.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						// Note: O+C The value returned in GET will be recalculated by the service if the deprecated "cpu" is honoured, so make this property as Computed.
 						Computed: true,
 						// NOTE: we're intentionally not validating this field since additional values are possible when enabled by the service team
@@ -64,8 +70,9 @@ func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"memory": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The required memory size of the Spring Cloud Deployment.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						// Note: O+C The value returned in GET will be recalculated by the service if the deprecated "memory_in_gb" is honoured, so make this property as Computed.
 						Computed: true,
 						// NOTE: we're intentionally not validating this field since additional values are possible when enabled by the service team
@@ -76,9 +83,10 @@ func resourceSprintCloudJavaDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"runtime_version": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  appplatform.SupportedRuntimeValueJava8,
+			Description: "The runtime version of the Spring Cloud Deployment.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     appplatform.SupportedRuntimeValueJava8,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(appplatform.SupportedRuntimeValueJava8),
 				string(appplatform.SupportedRuntimeValueJava11),

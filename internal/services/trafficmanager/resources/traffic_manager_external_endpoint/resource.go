@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceExternalEndpointCreate,
-		Read:   resourceExternalEndpointRead,
-		Update: resourceExternalEndpointUpdate,
-		Delete: resourceExternalEndpointDelete,
+		Description: "Manages an External Endpoint within a Traffic Manager Profile.",
+		Create:      resourceExternalEndpointCreate,
+		Read:        resourceExternalEndpointRead,
+		Update:      resourceExternalEndpointUpdate,
+		Delete:      resourceExternalEndpointDelete,
 		Importer: schema.ValidateResourceIDPriorToImport(func(id string) error {
 			endpointType, err := trafficmanagers.ParseEndpointTypeID(id)
 			if err != nil {

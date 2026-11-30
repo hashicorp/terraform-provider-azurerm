@@ -15,6 +15,7 @@ import (
 func routeServerSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Route Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,6 +27,7 @@ func routeServerSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"sku": {
+			Description:  "The SKU of the Route Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,6 +35,7 @@ func routeServerSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"public_ip_address_id": {
+			Description:  "The ID of the Public IP Address. This option is required since September 1st 2021.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -40,6 +43,7 @@ func routeServerSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"subnet_id": {
+			Description:  "The ID of the Subnet that the Route Server will reside.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -47,12 +51,14 @@ func routeServerSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"branch_to_branch_traffic_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable route exchange between Azure Route Server and the gateway(s).",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"hub_routing_preference": {
+			Description:  "The hub routing preference.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(virtualwans.HubRoutingPreferenceExpressRoute),

@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/azureadadministrators"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -72,7 +73,7 @@ func TestAccMySQLFlexibleServerAdministrator_update(t *testing.T) {
 	})
 }
 
-func (r MysqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MysqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.FlexibleServerAzureActiveDirectoryAdministratorID(state.ID)
 	if err != nil {
 		return nil, err
@@ -80,7 +81,7 @@ func (r MysqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx cont
 
 	flexibleServerId := azureadadministrators.NewFlexibleServerID(id.SubscriptionId, id.ResourceGroup, id.FlexibleServerName)
 
-	client := clients.MySQL.AzureADAdministratorsClient
+	client := mysqlclient.From(clients).AzureADAdministratorsClient
 	resp, err := client.Get(ctx, flexibleServerId)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {

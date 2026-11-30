@@ -12,6 +12,7 @@ import (
 func storageSyncGroupSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Storage Sync Group.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func storageSyncGroupSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_sync_id": {
+			Description:  "The resource ID of the Storage Sync where this Storage Sync Group is.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

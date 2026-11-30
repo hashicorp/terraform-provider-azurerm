@@ -18,7 +18,8 @@ import (
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -187,7 +188,7 @@ func TestAccStorageAccountCustomerManagedKey_userAssignedIdentityWithFederatedId
 	})
 }
 
-func (r StorageAccountCustomerManagedKeyResource) accountHasDefaultSettings(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (r StorageAccountCustomerManagedKeyResource) accountHasDefaultSettings(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
@@ -196,7 +197,7 @@ func (r StorageAccountCustomerManagedKeyResource) accountHasDefaultSettings(ctx 
 		return err
 	}
 
-	resp, err := client.Storage.ResourceManager.StorageAccounts.GetProperties(ctx, *accountId, storageaccounts.DefaultGetPropertiesOperationOptions())
+	resp, err := storageclient.From(client).ResourceManager.StorageAccounts.GetProperties(ctx, *accountId, storageaccounts.DefaultGetPropertiesOperationOptions())
 	if err != nil {
 		return fmt.Errorf("Bad: Get on storageServiceClient: %+v", err)
 	}
@@ -229,13 +230,13 @@ func (r StorageAccountCustomerManagedKeyResource) accountHasDefaultSettings(ctx 
 	return nil
 }
 
-func (r StorageAccountCustomerManagedKeyResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r StorageAccountCustomerManagedKeyResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	accountId, err := commonids.ParseStorageAccountID(state.Attributes["storage_account_id"])
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Storage.ResourceManager.StorageAccounts.GetProperties(ctx, *accountId, storageaccounts.DefaultGetPropertiesOperationOptions())
+	resp, err := storageclient.From(client).ResourceManager.StorageAccounts.GetProperties(ctx, *accountId, storageaccounts.DefaultGetPropertiesOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

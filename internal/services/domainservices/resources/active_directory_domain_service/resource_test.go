@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/aad/2021-05-01/domainservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	domainservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -162,7 +163,7 @@ func TestAccActiveDirectoryDomainService_updateWithDatasource(t *testing.T) {
 	})
 }
 
-func (ActiveDirectoryDomainServiceResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ActiveDirectoryDomainServiceResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DomainServiceID(state.ID)
 	if err != nil {
 		return nil, err
@@ -170,7 +171,7 @@ func (ActiveDirectoryDomainServiceResource) Exists(ctx context.Context, client *
 
 	idsdk := domainservices.NewDomainServiceID(id.SubscriptionId, id.ResourceGroup, id.Name)
 
-	resp, err := client.DomainServices.DomainServicesClient.Get(ctx, idsdk)
+	resp, err := domainservicesclient.From(client).DomainServicesClient.Get(ctx, idsdk)
 	if err != nil {
 		return nil, fmt.Errorf("reading DomainService: %+v", err)
 	}
@@ -178,7 +179,7 @@ func (ActiveDirectoryDomainServiceResource) Exists(ctx context.Context, client *
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
-func (ActiveDirectoryDomainServiceReplicaSetResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ActiveDirectoryDomainServiceReplicaSetResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DomainServiceReplicaSetID(state.ID)
 	if err != nil {
 		return nil, err
@@ -186,7 +187,7 @@ func (ActiveDirectoryDomainServiceReplicaSetResource) Exists(ctx context.Context
 
 	idsdk := domainservices.NewDomainServiceID(id.SubscriptionId, id.ResourceGroup, id.DomainServiceName)
 
-	resp, err := client.DomainServices.DomainServicesClient.Get(ctx, idsdk)
+	resp, err := domainservicesclient.From(client).DomainServicesClient.Get(ctx, idsdk)
 	if err != nil {
 		return nil, fmt.Errorf("reading DomainService: %+v", err)
 	}
