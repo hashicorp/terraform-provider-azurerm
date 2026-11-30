@@ -184,6 +184,10 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 				return nil
 			},
+			pluginsdk.ForceNewIfChange("network_profile.0.nat_gateway_profile.0.sku", func(ctx context.Context, old, new, meta any) bool {
+				return old == string(managedclusters.ManagedClusterNATGatewaySkuStandardVTwo) &&
+					new == string(managedclusters.ManagedClusterNATGatewaySkuStandard)
+			}),
 		),
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),
