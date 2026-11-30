@@ -72,16 +72,16 @@ Things worth noting here:
 
 - The call to `o.Configure` configures the authorization token which should be used for this SDK Client - in most cases `ResourceManager` is the authorizer you want to use.
 
-At this point, this SDK Client should be usable within the Data Sources via the generated `From` helper in the service's `client` package (aliased as `{service}client` to avoid shadowing the local `client` variable):
+At this point, this SDK Client should be usable within the Data Sources via the generated `From` helper in the service's `client` package (aliased as `{service}Client` to avoid shadowing the local `client` variable):
 
 ```go
-client := {service}client.From(metadata.Client).{ClientField}
+client := {service}Client.From(metadata.Client).{ClientField}
 ```
 
 For example, in this case:
 
 ```go
-client := resourceclient.From(metadata.Client).ResourceGroupsClient
+client := resourceClient.From(metadata.Client).ResourceGroupsClient
 ```
 
 ### Step 3: Define the Resource ID
@@ -191,12 +191,12 @@ func (ResourceGroupExampleDataSource) Read() sdk.ResourceFunc {
 
 		// the Func returns a function which retrieves the current state of the Resource Group into the state
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := resourceclient.From(metadata.Client).ResourceGroupsClient
+			client := resourceClient.From(metadata.Client).ResourceGroupsClient
 
 			// retrieve the Name for this Resource Group from the Terraform Config
 			// and then create a Resource ID for this Resource Group
 			// using the Subscription ID & name
-			subscriptionId := metadata.Account.SubscriptionId
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			// declare a variable called state which we use to decode and encode values into
 			// this simultaneously gets values that have been set in the config for us
@@ -273,7 +273,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -316,8 +316,8 @@ func (d ResourceGroupExampleDataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := resourceclient.From(metadata.Client).ResourceGroupsClient
-			subscriptionId := metadata.Account.SubscriptionId
+			client := resourceClient.From(metadata.Client).ResourceGroupsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ResourceGroupExampleDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

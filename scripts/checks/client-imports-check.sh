@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # Ensures internal/sdk and production resource packages under internal/services do not
-# re-introduce direct imports of the monolithic internal/clients package (which pulls all
-# 135 service clients and >1,500 Azure SDK packages into every subpackage compile unit).
+# re-introduce direct imports of the monolithic internal/clients package (which pulls every
+# service's client and the Azure SDK packages behind them into every subpackage compile unit).
 
 set -euo pipefail
 

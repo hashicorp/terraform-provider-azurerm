@@ -3,13 +3,12 @@
 
 // generator-client-providers generates lightweight per-service client Provider interfaces
 // and From(meta any) accessors in internal/services/*/client/provider_gen.go (plus
-// internal/preflight/client and internal/clients/graph), and their corresponding getter
-// methods and compile-time interface checks in internal/clients/provider_gen.go.
+// internal/preflight/client), and their corresponding getter methods and compile-time
+// interface checks in internal/clients/provider_gen.go.
 package main
 
 import (
 	"bytes"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"go/ast"
@@ -25,22 +24,21 @@ import (
 const modulePrefix = "github.com/hashicorp/terraform-provider-azurerm/"
 
 type FieldMapping struct {
-	FieldName        string `json:"field_name"`
-	GetterName       string `json:"getter_name"`
-	InterfaceName    string `json:"interface_name"`
-	HelperFuncName   string `json:"helper_func_name"`
-	TargetImportPath string `json:"target_import_path"`
-	TargetPkgName    string `json:"target_pkg_name"`
-	ClientsTypeExpr  string `json:"clients_type_expr"`
-	ClientsTypePkg   string `json:"clients_type_pkg"`
-	LocalTypeExpr    string `json:"local_type_expr"`
-	ExternalTypeImp  string `json:"external_type_imp,omitempty"`
-	ExternalTypeName string `json:"external_type_name,omitempty"`
+	FieldName        string
+	GetterName       string
+	InterfaceName    string
+	HelperFuncName   string
+	TargetImportPath string
+	TargetPkgName    string
+	ClientsTypeExpr  string
+	ClientsTypePkg   string
+	LocalTypeExpr    string
+	ExternalTypeImp  string
+	ExternalTypeName string
 }
 
 func main() {
 	repoRootFlag := flag.String("repo-root", "", "path to repository root (auto-detected if empty)")
-	dumpJSONFlag := flag.String("dump-json", "", "optional path to write field mappings JSON")
 
 	flag.Parse()
 
@@ -54,27 +52,16 @@ func main() {
 		}
 	}
 
-	mappings, clientsImps, err := extractMappings(repoRoot)
+	mappings, err := extractMappings(repoRoot)
 	if err != nil {
 		fatalf("extracting client mappings: %v", err)
-	}
-
-	if *dumpJSONFlag != "" {
-		data, err := json.MarshalIndent(mappings, "", "  ")
-		if err != nil {
-			fatalf("marshaling json: %v", err)
-		}
-
-		if err := os.WriteFile(*dumpJSONFlag, data, 0o644); err != nil {
-			fatalf("writing json: %v", err)
-		}
 	}
 
 	if err := writeServiceProviders(repoRoot, mappings); err != nil {
 		fatalf("writing service provider_gen.go files: %v", err)
 	}
 
-	if err := writeClientsProviderGen(repoRoot, mappings, clientsImps); err != nil {
+	if err := writeClientsProviderGen(repoRoot, mappings); err != nil {
 		fatalf("writing internal/clients/provider_gen.go: %v", err)
 	}
 }
@@ -106,7 +93,7 @@ func detectRepoRoot() (string, error) {
 	}
 }
 
-func extractMappings(repoRoot string) ([]FieldMapping, map[string]string, error) {
+func extractMappings(repoRoot string) ([]FieldMapping, error) {
 	clientsDir := filepath.Join(repoRoot, "internal", "clients")
 	fset := token.NewFileSet()
 
@@ -126,7 +113,7 @@ func extractMappings(repoRoot string) ([]FieldMapping, map[string]string, error)
 	for _, fname := range []string{"client.go", "client_gen.go"} {
 		f, err := parser.ParseFile(fset, filepath.Join(clientsDir, fname), nil, 0)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 
 		fileImports := make(map[string]string)
@@ -248,7 +235,7 @@ func extractMappings(repoRoot string) ([]FieldMapping, map[string]string, error)
 			if bImp, ok := buildPkgByField[rf.fieldName]; ok && strings.HasPrefix(bImp, modulePrefix) {
 				targetImp = bImp
 			} else {
-				return nil, nil, fmt.Errorf("cannot determine local client package for field %s (type pkg %s)", rf.fieldName, typeImp)
+				return nil, fmt.Errorf("cannot determine local client package for field %s (type pkg %s)", rf.fieldName, typeImp)
 			}
 		}
 
@@ -265,7 +252,7 @@ func extractMappings(repoRoot string) ([]FieldMapping, map[string]string, error)
 
 		pkgName, err := readPackageName(filepath.Join(repoRoot, filepath.FromSlash(relDir)))
 		if err != nil {
-			return nil, nil, fmt.Errorf("reading package name for %s: %w", relDir, err)
+			return nil, fmt.Errorf("reading package name for %s: %w", relDir, err)
 		}
 
 		ptrPrefix := ""
@@ -313,7 +300,7 @@ func extractMappings(repoRoot string) ([]FieldMapping, map[string]string, error)
 		return mappings[i].FieldName < mappings[j].FieldName
 	})
 
-	return mappings, allImports, nil
+	return mappings, nil
 }
 
 func readPackageName(dir string) (string, error) {
@@ -400,7 +387,7 @@ func writeServiceProviders(repoRoot string, mappings []FieldMapping) error {
 	return nil
 }
 
-func writeClientsProviderGen(repoRoot string, mappings []FieldMapping, _ map[string]string) error {
+func writeClientsProviderGen(repoRoot string, mappings []FieldMapping) error {
 	outPath := filepath.Join(repoRoot, "internal", "clients", "provider_gen.go")
 
 	// Build deterministic unique aliases for all needed imports in internal/clients/provider_gen.go

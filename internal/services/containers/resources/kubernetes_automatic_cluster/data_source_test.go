@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/aks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 )
 
 type KubernetesAutomaticClusterDataSource struct{}
@@ -47,7 +47,7 @@ func TestAccDataSourceKubernetesAutomaticCluster_basic(t *testing.T) {
 func TestAccDataSourceKubernetesAutomaticCluster_serviceMesh(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_kubernetes_automatic_cluster", "test")
 	r := KubernetesAutomaticClusterDataSource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{

@@ -334,7 +334,7 @@ func defaultFeaturesList() types.List {
     }
     ```
 
-   *(For typed resources, read `metadata.Features.KeyVault...` directly instead of `features.From(meta)`.)*
+   *(For typed resources, use `features.From(metadata.Client)` instead of `features.From(meta)`.)*
 
 2. Update the resource tests (in this case `internal/services/keyvault/resources/key_vault/resource_test.go`) to test the new feature.
 

@@ -50,7 +50,7 @@ func resourceCdnFrontDoorSecretCreate(d *pluginsdk.ResourceData, meta any) error
 		}
 	}
 
-	secretParams, err := expandCdnFrontDoorSecretParameters(ctx, d.Get("secret").([]any), meta)
+	secretParams, err := expandCdnFrontDoorSecretParameters(ctx, d.Get("secret").([]any), meta.(sdk.ClientProvider))
 	if err != nil {
 		return fmt.Errorf("expanding `secret`: %+v", err)
 	}
@@ -69,7 +69,7 @@ func resourceCdnFrontDoorSecretCreate(d *pluginsdk.ResourceData, meta any) error
 	return resourceCdnFrontDoorSecretRead(d, meta)
 }
 
-func expandCdnFrontDoorSecretParameters(ctx context.Context, input []any, clients any) (secrets.SecretParameters, error) {
+func expandCdnFrontDoorSecretParameters(ctx context.Context, input []any, clients sdk.ClientProvider) (secrets.SecretParameters, error) {
 	v := input[0].(map[string]any)
 
 	cc := v["customer_certificate"].([]any)

@@ -10,9 +10,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 )
 
-// ClientProvider decouples internal/sdk and resource subpackages from importing
-// the monolithic internal/clients package (which transitively imports all 135
-// service clients and >1,500 Azure SDK packages).
+// ClientProvider is what the provider hands to every resource: its account, its stop context and its features. It is an interface so that
+// internal/sdk and the resources do not have to import internal/clients, which would pull every service's client into each of them.
 type ClientProvider interface {
 	ClientAccount() *account.ResourceManagerAccount
 	ClientStopContext() context.Context

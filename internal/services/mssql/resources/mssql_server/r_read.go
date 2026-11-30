@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -39,7 +40,7 @@ func resourceMsSqlServerRead(d *pluginsdk.ResourceData, meta any) error {
 
 		return fmt.Errorf("retrieving SQL Server %s: %v", id, err)
 	}
-	return resourceMssqlServerSetFlatten(ctx, d, id, resp.Model, meta)
+	return resourceMssqlServerSetFlatten(ctx, d, id, resp.Model, meta.(sdk.ClientProvider))
 }
 
 func msSqlMinimumTLSVersionDiff(ctx context.Context, d *pluginsdk.ResourceDiff, _ any) (err error) {
