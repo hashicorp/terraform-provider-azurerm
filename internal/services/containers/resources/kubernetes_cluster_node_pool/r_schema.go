@@ -66,6 +66,8 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: capacityreservationgroups.ValidateCapacityReservationGroupID,
 		},
 
+		"dranet_mode": helpers.SchemaNodePoolDranetMode(),
+
 		"eviction_policy": {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,

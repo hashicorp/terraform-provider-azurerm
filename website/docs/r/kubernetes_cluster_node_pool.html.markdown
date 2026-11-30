@@ -82,6 +82,10 @@ The following arguments are supported:
 
 * `node_public_ip_enabled` - (Optional) Should each node have a Public IP Address? Changing this property requires specifying `temporary_name_for_rotation`.
 
+* `dranet_mode` - (Optional) Specifies whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. When omitted, the existing mode is preserved. Set this to `Unmanaged` to disable managed DRANET.
+
+-> **Note:** See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
+
 * `eviction_policy` - (Optional) The Eviction Policy which should be used for Virtual Machines within the Virtual Machine Scale Set powering this Node Pool. Possible values are `Deallocate` and `Delete`. Changing this forces a new resource to be created.
 
 ~> **Note:** An Eviction Policy can only be configured when `priority` is set to `Spot` and will default to `Delete` unless otherwise specified.
@@ -231,8 +235,6 @@ A `node_network_profile` block supports the following:
 * `allowed_host_ports` - (Optional) One or more `allowed_host_ports` blocks as defined below.
 
 * `application_security_group_ids` - (Optional) A list of Application Security Group IDs which should be associated with this Node Pool.
-
-* `dranet_mode` - (Optional) Specifies whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. Defaults to `Unmanaged`. See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
 
 * `node_public_ip_tags` - (Optional) Specifies a mapping of tags to the instance-level public IPs. Changing this forces a new resource to be created.
 

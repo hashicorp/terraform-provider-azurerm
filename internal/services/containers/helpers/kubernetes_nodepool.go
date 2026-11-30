@@ -76,6 +76,8 @@ func SchemaDefaultNodePool() *pluginsdk.Schema {
 						ValidateFunc: capacityreservationgroups.ValidateCapacityReservationGroupID,
 					},
 
+					"dranet_mode": SchemaNodePoolDranetMode(),
+
 					"kubelet_config": SchemaNodePoolKubeletConfig(),
 
 					"linux_os_config": SchemaNodePoolLinuxOSConfig(),
@@ -621,6 +623,17 @@ func SchemaNodePoolSysctlConfig() *pluginsdk.Schema {
 	}
 }
 
+func SchemaNodePoolDranetMode() *pluginsdk.Schema {
+	return &pluginsdk.Schema{
+		Description: "Specifies whether AKS manages DRANET for this Node Pool.",
+		Type:        pluginsdk.TypeString,
+		Optional:    true,
+		// NOTE: O+C Omitting the mode must preserve the current AKS setting, including pools enabled outside Terraform.
+		Computed:     true,
+		ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForDRANETMode(), false),
+	}
+}
+
 func SchemaNodePoolNetworkProfile() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
@@ -661,14 +674,6 @@ func SchemaNodePoolNetworkProfile() *pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: applicationsecuritygroups.ValidateApplicationSecurityGroupID,
 					},
-				},
-
-				"dranet_mode": {
-					Description:  "Specifies whether AKS manages DRANET for this Node Pool.",
-					Type:         pluginsdk.TypeString,
-					Optional:     true,
-					Default:      string(agentpools.DRANETModeUnmanaged),
-					ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForDRANETMode(), false),
 				},
 
 				"node_public_ip_tags": {
@@ -1066,6 +1071,15 @@ func ExpandDefaultNodePool(d *pluginsdk.ResourceData) (*[]managedclusters.Manage
 		profile.NetworkProfile = ExpandClusterPoolNetworkProfile(networkProfile)
 	}
 
+	if dranetMode := raw["dranet_mode"].(string); dranetMode != "" {
+		if profile.NetworkProfile == nil {
+			profile.NetworkProfile = &managedclusters.AgentPoolNetworkProfile{}
+		}
+		profile.NetworkProfile.Dranet = &managedclusters.DRANETProfile{
+			Mode: pointer.ToEnum[managedclusters.DRANETMode](dranetMode),
+		}
+	}
+
 	if securityProfile := raw["security"].([]any); len(securityProfile) > 0 {
 		profile.SecurityProfile = expandManagedClusterAgentPoolSecurityProfile(securityProfile)
 	}
@@ -1384,11 +1398,17 @@ func FlattenDefaultNodePool(input *[]managedclusters.ManagedClusterAgentPoolProf
 		return nil, err
 	}
 
-	networkProfile := FlattenClusterPoolNetworkProfile(agentPool.NetworkProfile, len(d.Get("default_node_pool.0.node_network_profile").([]any)) > 0)
+	dranetMode := ""
+	if agentPool.NetworkProfile != nil && agentPool.NetworkProfile.Dranet != nil {
+		dranetMode = pointer.FromEnum(agentPool.NetworkProfile.Dranet.Mode)
+	}
+
+	networkProfile := FlattenClusterPoolNetworkProfile(agentPool.NetworkProfile)
 	securityProfile := flattenManagedClusterAgentPoolSecurityProfile(agentPool.SecurityProfile)
 
 	out := map[string]any{
 		"auto_scaling_enabled":          enableAutoScaling,
+		"dranet_mode":                   dranetMode,
 		"fips_enabled":                  enableFIPS,
 		"gpu_instance":                  gpuInstanceProfile,
 		"gpu_driver":                    gpuDriver,
@@ -1836,10 +1856,7 @@ func ExpandClusterPoolNetworkProfile(input []any) *managedclusters.AgentPoolNetw
 	return &managedclusters.AgentPoolNetworkProfile{
 		AllowedHostPorts:          ExpandClusterPoolNetworkProfileAllowedHostPorts(v["allowed_host_ports"].([]any)),
 		ApplicationSecurityGroups: pluginsdk.ExpandStringSlice(v["application_security_group_ids"].([]any)),
-		Dranet: &managedclusters.DRANETProfile{
-			Mode: pointer.ToEnum[managedclusters.DRANETMode](v["dranet_mode"].(string)),
-		},
-		NodePublicIPTags: ExpandClusterPoolNetworkProfileNodePublicIPTags(v["node_public_ip_tags"].(map[string]any)),
+		NodePublicIPTags:          ExpandClusterPoolNetworkProfileNodePublicIPTags(v["node_public_ip_tags"].(map[string]any)),
 	}
 }
 
@@ -1914,22 +1931,14 @@ func flattenManagedClusterAgentPoolSecurityProfile(input *managedclusters.AgentP
 	}
 }
 
-func FlattenClusterPoolNetworkProfile(input *managedclusters.AgentPoolNetworkProfile, hasExistingBlock bool) []any {
-	if input == nil {
-		input = &managedclusters.AgentPoolNetworkProfile{}
-	}
-	dranetMode := string(managedclusters.DRANETModeUnmanaged)
-	if input.Dranet != nil && input.Dranet.Mode != nil {
-		dranetMode = pointer.FromEnum(input.Dranet.Mode)
-	}
-	if !hasExistingBlock && dranetMode == string(managedclusters.DRANETModeUnmanaged) && input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
+func FlattenClusterPoolNetworkProfile(input *managedclusters.AgentPoolNetworkProfile) []any {
+	if input == nil || input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
 		return []any{}
 	}
 	return []any{
 		map[string]any{
 			"allowed_host_ports":             FlattenClusterPoolNetworkProfileAllowedHostPorts(input.AllowedHostPorts),
 			"application_security_group_ids": pluginsdk.FlattenSlice(input.ApplicationSecurityGroups),
-			"dranet_mode":                    dranetMode,
 			"node_public_ip_tags":            FlattenClusterPoolNetworkProfileNodePublicIPTags(input.NodePublicIPTags),
 		},
 	}
