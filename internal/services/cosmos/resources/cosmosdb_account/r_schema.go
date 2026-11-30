@@ -646,7 +646,6 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		}
 
 		schema["virtual_network_rule"] = &pluginsdk.Schema{
-			Deprecated: "`virtual_network_rule` has been deprecated in favour of `virtual_network_subnet_ids` and `virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint` and will be removed in v6.0 of the AzureRM Provider.",
 			Type:       pluginsdk.TypeSet,
 			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 			Optional:   true,
@@ -671,6 +670,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 					},
 				},
 			},
+			Deprecated: "`virtual_network_rule` has been deprecated in favour of `virtual_network_subnet_ids` and `virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint` and will be removed in v6.0 of the AzureRM Provider.",
 		}
 	}
 
