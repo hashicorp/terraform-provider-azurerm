@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesetextensions"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
@@ -23,7 +22,7 @@ import (
 
 func resourceVirtualMachineScaleSetExtensionCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := computeclient.From(meta).VirtualMachineScaleSetExtensionsClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	virtualMachineScaleSetId, err := commonids.ParseVirtualMachineScaleSetID(d.Get("virtual_machine_scale_set_id").(string))

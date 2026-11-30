@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/integrationaccountbatchconfigurations"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +16,7 @@ import (
 
 func resourceLogicAppIntegrationAccountBatchConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
 	client := logicclient.From(meta).IntegrationAccountBatchConfigurationClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := integrationaccountbatchconfigurations.ParseBatchConfigurationID(d.Id())

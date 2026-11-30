@@ -652,7 +652,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceStorageAccountRead(d *pluginsdk.ResourceData, meta any) error {
 	client := storageclient.From(meta).ResourceManager.StorageAccounts
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	storageDomainSuffix, ok := account.From(meta).Environment.Storage.DomainSuffix()

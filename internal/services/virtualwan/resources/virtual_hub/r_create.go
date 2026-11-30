@@ -26,7 +26,7 @@ import (
 func resourceVirtualHubCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := virtualwanclient.From(meta).VirtualWANs
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	if _, ok := ctx.Deadline(); !ok {

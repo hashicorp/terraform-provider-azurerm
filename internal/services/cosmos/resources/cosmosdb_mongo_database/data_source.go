@@ -52,7 +52,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceCosmosDbMongoDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
 	client := cosmosclient.From(meta).CosmosDBClient
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := cosmosdb.NewMongodbDatabaseID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("name").(string))

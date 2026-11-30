@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	appplatform_rm "github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,7 +17,7 @@ import (
 
 func resourceSpringCloudAppUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := springcloudclient.From(meta).AppsClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	// the ID is parsed insensitively to preserve the behaviour of the legacy parser this replaced -

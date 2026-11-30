@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/databases"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -16,7 +15,7 @@ import (
 
 func resourcePostgresqlFlexibleServerDatabaseDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := postgresclient.From(meta).FlexibleServerDatabaseClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := databases.ParseDatabaseID(d.Id())

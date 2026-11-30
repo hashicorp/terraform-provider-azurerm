@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagesync/2020-03-01/storagesyncservicesresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagesync/2020-03-01/syncgroupresource"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -46,7 +45,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceStorageSyncGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	client := storageclient.From(meta).SyncGroupsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	serviceId, err := syncgroupresource.ParseStorageSyncServiceID(d.Get("storage_sync_id").(string))

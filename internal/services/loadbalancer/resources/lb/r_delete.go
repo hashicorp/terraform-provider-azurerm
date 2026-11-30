@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceArmLoadBalancerDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := loadbalancerclient.From(meta).LoadBalancersClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := loadbalancers.ParseLoadBalancerID(d.Id())

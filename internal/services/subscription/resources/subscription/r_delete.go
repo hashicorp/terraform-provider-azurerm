@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
@@ -29,7 +28,7 @@ import (
 func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 	aliasClient := subscriptionclient.From(meta).AliasClient
 	client := subscriptionclient.From(meta).SubscriptionsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := subscriptions.ParseAliasID(d.Id())

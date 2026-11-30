@@ -19,7 +19,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionDelete(d *pluginsdk.
 	keyVaultsClient := keyvaultclient.From(meta)
 	client := keyvaultclient.From(meta).ManagementClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.SasDefinitionID(d.Id())

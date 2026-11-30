@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -42,8 +44,8 @@ func testAccKeyVaultManagedHardwareSecurityModuleRoleDefinition_basic(t *testing
 }
 
 // real test nested in TestAccKeyVaultManagedHardwareSecurityModule, only provide Exists logic here
-func (r KeyVaultManagedHardwareSecurityModuleRoleDefinitionResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	domainSuffix, ok := client.Account.Environment.ManagedHSM.DomainSuffix()
+func (r KeyVaultManagedHardwareSecurityModuleRoleDefinitionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	domainSuffix, ok := account.From(client).Environment.ManagedHSM.DomainSuffix()
 	if !ok {
 		return nil, errors.New("this Environment doesn't specify the Domain Suffix for Managed HSM")
 	}
@@ -52,7 +54,7 @@ func (r KeyVaultManagedHardwareSecurityModuleRoleDefinitionResource) Exists(ctx 
 		return nil, err
 	}
 
-	resp, err := client.ManagedHSMs.DataPlaneRoleDefinitionsClient.Get(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName)
+	resp, err := managedhsmclient.From(client).DataPlaneRoleDefinitionsClient.Get(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Type %s: %+v", id, err)
 	}

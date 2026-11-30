@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/analyticsitemsapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/parse"
@@ -21,7 +20,7 @@ import (
 
 func resourceApplicationInsightsAnalyticsItemCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := applicationinsightsclient.From(meta).AnalyticsItemsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	appInsightsId, err := componentsapis.ParseComponentID(d.Get("application_insights_id").(string))

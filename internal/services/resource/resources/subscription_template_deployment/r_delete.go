@@ -8,7 +8,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/deployments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +15,7 @@ import (
 
 func subscriptionTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := resourceclient.From(meta).LegacyDeploymentsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := deployments.ParseProviderDeploymentID(d.Id())

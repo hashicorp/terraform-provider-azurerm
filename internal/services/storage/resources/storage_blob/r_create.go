@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
@@ -21,7 +20,7 @@ import (
 
 func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageclient.From(meta)
-	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	mgParse "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	mgValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
@@ -58,7 +57,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceManagementGroupTemplateDeploymentRead(d *schema.ResourceData, meta any) error {
 	client := resourceclient.From(meta).LegacyDeploymentsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	managementGroupId := d.Get("management_group_id").(string)

@@ -94,7 +94,7 @@ func dataSourceDataShareRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datashareclient.From(meta).SharesClient
 	subscriptionId := clientsaccount.From(meta).SubscriptionId
 	syncClient := datashareclient.From(meta).SynchronizationClient
-	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

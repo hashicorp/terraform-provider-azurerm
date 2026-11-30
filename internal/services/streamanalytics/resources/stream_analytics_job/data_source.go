@@ -125,7 +125,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceStreamAnalyticsJobRead(d *pluginsdk.ResourceData, meta any) error {
 	client := streamanalyticsclient.From(meta).JobsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := streamingjobs.NewStreamingJobID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

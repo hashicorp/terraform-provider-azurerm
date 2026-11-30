@@ -19,7 +19,7 @@ import (
 func resourceMsSqlManagedInstanceSecurityAlertPolicyCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlmanagedinstanceclient.From(meta).ManagedInstanceServerSecurityAlertPoliciesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	alertPolicy := expandManagedServerSecurityAlertPolicy(d)

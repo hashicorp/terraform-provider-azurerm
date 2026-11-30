@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/managedservices/2022-10-01/registrationdefinitions"
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	lighthouseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
@@ -21,7 +20,7 @@ import (
 
 func resourceLighthouseDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := lighthouseclient.From(meta).DefinitionsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	lighthouseDefinitionID := d.Get("lighthouse_definition_id").(string)

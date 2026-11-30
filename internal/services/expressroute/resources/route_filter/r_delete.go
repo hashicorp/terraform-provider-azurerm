@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routefilters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceRouteFilterDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := expressrouteclient.From(meta).RouteFilters
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := routefilters.ParseRouteFilterID(d.Id())

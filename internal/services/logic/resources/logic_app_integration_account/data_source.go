@@ -52,7 +52,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceLogicAppIntegrationAccountRead(d *pluginsdk.ResourceData, meta any) error {
 	client := logicclient.From(meta).IntegrationAccountClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := integrationaccounts.NewIntegrationAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

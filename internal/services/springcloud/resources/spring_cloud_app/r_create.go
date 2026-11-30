@@ -23,7 +23,7 @@ func resourceSpringCloudAppCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := springcloudclient.From(meta).AppsClient
 	servicesClient := springcloudclient.From(meta).ServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := appplatform_rm.NewAppID(subscriptionId, d.Get("resource_group_name").(string), d.Get("service_name").(string), d.Get("name").(string))

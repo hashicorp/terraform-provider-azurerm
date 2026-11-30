@@ -137,7 +137,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceAdvisorRecommendationsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := advisorclient.From(meta).RecommendationsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewSubscriptionID(account.From(meta).SubscriptionId)

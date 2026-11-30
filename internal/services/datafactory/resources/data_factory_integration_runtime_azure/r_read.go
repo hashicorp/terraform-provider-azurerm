@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/integrationruntimes"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +18,7 @@ import (
 
 func resourceDataFactoryIntegrationRuntimeAzureRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datafactoryclient.From(meta).IntegrationRuntimesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := integrationruntimes.ParseIntegrationRuntimeID(d.Id())

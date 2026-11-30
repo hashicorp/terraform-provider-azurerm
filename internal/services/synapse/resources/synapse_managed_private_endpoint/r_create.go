@@ -25,7 +25,7 @@ import (
 func resourceSynapseManagedPrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 	workspaceClient := synapseclient.From(meta).WorkspacesClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("synapse_workspace_id").(string))

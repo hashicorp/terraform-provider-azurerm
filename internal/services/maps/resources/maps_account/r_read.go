@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maps/2023-06-01/accounts"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	mapsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +19,7 @@ import (
 
 func resourceMapsAccountRead(d *pluginsdk.ResourceData, meta any) error {
 	client := mapsclient.From(meta).AccountsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := accounts.ParseAccountID(d.Id())

@@ -165,7 +165,7 @@ func resourceManagedApplicationSchema() map[string]*pluginsdk.Schema {
 func resourceManagedApplicationCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsclient.From(meta).ApplicationClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := applications.NewApplicationID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -227,7 +227,7 @@ func resourceManagedApplicationCreate(d *pluginsdk.ResourceData, meta any) error
 
 func resourceManagedApplicationUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsclient.From(meta).ApplicationClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := applications.ParseApplicationID(d.Id())
@@ -273,7 +273,7 @@ func resourceManagedApplicationUpdate(d *pluginsdk.ResourceData, meta any) error
 
 func resourceManagedApplicationRead(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsclient.From(meta).ApplicationClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := applications.ParseApplicationID(d.Id())
@@ -346,7 +346,7 @@ func resourceManagedApplicationRead(d *pluginsdk.ResourceData, meta any) error {
 
 func resourceManagedApplicationDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := managedapplicationsclient.From(meta).ApplicationClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := applications.ParseApplicationID(d.Id())

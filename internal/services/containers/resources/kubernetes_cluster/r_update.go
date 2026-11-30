@@ -18,7 +18,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
@@ -32,7 +31,7 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 	clusterClient := containersClient.KubernetesClustersClient
 	keyVaultsClient := keyvaultclient.From(meta)
 	env := containersClient.Environment
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseKubernetesClusterID(d.Id())

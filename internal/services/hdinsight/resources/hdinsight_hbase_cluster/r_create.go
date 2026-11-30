@@ -28,7 +28,7 @@ func resourceHDInsightHBaseClusterCreate(d *pluginsdk.ResourceData, meta any) er
 	client := hdinsightclient.From(meta).Clusters
 	subscriptionId := account.From(meta).SubscriptionId
 	extensionsClient := hdinsightclient.From(meta).Extensions
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewHDInsightClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

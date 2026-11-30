@@ -21,7 +21,7 @@ import (
 func resourceVPNGatewayNatRuleCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := virtualwanclient.From(meta).VirtualWANs
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	vpnGatewayId, err := virtualwans.ParseVpnGatewayID(d.Get("vpn_gateway_id").(string))

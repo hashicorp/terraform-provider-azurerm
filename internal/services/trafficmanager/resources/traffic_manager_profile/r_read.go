@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/profiles"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	trafficmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +15,7 @@ import (
 
 func resourceArmTrafficManagerProfileRead(d *pluginsdk.ResourceData, meta any) error {
 	client := trafficmanagerclient.From(meta).ProfilesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := profiles.ParseTrafficManagerProfileID(d.Id())

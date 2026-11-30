@@ -87,7 +87,7 @@ func EventHubAuthorizationRuleDataSourceRead(d *pluginsdk.ResourceData, meta any
 	eventHubsClient := eventhubclient.From(meta).EventHubsClient
 	rulesClient := eventhubclient.From(meta).EventHubAuthorizationRulesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

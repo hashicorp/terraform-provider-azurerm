@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -112,7 +111,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceArmLoadBalancerRuleRead(d *pluginsdk.ResourceData, meta any) error {
 	client := loadbalancerclient.From(meta).LoadBalancersClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

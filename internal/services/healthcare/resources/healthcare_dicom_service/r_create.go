@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/dicomservices"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
@@ -24,7 +23,7 @@ import (
 
 func resourceHealthcareApisDicomServiceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := healthcareclient.From(meta).HealthcareWorkspaceDicomServiceClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspace, err := workspaces.ParseWorkspaceID(d.Get("workspace_id").(string))

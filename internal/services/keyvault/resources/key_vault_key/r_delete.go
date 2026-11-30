@@ -22,7 +22,7 @@ import (
 func resourceKeyVaultKeyDelete(d *pluginsdk.ResourceData, meta any) error {
 	keyVaultsClient := keyvaultclient.From(meta)
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)

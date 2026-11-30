@@ -18,7 +18,7 @@ import (
 )
 
 func resourceSynapseManagedPrivateEndpointRead(d *pluginsdk.ResourceData, meta any) error {
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.ManagedPrivateEndpointID(d.Id())

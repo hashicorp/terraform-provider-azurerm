@@ -26,7 +26,7 @@ func resourceSiteRecoveryReplicationPolicyCreate(d *pluginsdk.ResourceData, meta
 	name := d.Get("name").(string)
 
 	client := recoveryservicesclient.From(meta).ReplicationPoliciesClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := replicationpolicies.NewReplicationPolicyID(subscriptionId, resGroup, vaultName, name)

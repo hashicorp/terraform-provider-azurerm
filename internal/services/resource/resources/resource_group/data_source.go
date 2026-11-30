@@ -42,7 +42,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceResourceGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	client := resourceclient.From(meta).ResourceGroupsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewResourceGroupID(account.From(meta).SubscriptionId, d.Get("name").(string))

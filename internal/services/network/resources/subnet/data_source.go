@@ -112,7 +112,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceSubnetRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).Subnets
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewSubnetID(subscriptionId, d.Get("resource_group_name").(string), d.Get("virtual_network_name").(string), d.Get("name").(string))

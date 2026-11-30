@@ -8,7 +8,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/signalr/2024-03-01/signalr"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
@@ -18,7 +17,7 @@ import (
 
 func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := signalrclient.From(meta).SignalRClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id, err := signalr.ParseSignalRID(d.Get("signalr_service_id").(string))

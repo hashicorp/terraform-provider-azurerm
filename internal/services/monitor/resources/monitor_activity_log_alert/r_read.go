@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2020-10-01/activitylogalertsapis"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +16,7 @@ import (
 
 func resourceMonitorActivityLogAlertRead(d *pluginsdk.ResourceData, meta any) error {
 	client := monitorclient.From(meta).ActivityLogAlertsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := activitylogalertsapis.ParseActivityLogAlertID(d.Id())

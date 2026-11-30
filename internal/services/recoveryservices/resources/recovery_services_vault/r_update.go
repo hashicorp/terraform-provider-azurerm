@@ -20,7 +20,7 @@ import (
 func resourceRecoveryServicesVaultUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := recoveryservicesclient.From(meta).VaultsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id := vaults.NewVaultID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

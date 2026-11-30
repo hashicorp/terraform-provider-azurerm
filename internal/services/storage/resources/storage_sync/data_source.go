@@ -55,7 +55,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceStorageSyncRead(d *pluginsdk.ResourceData, meta any) error {
 	client := storageclient.From(meta).SyncServiceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := storagesyncservicesresource.NewStorageSyncServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

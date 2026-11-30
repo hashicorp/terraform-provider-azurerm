@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobagents"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +15,7 @@ import (
 
 func resourceMsSqlJobAgentRead(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlclient.From(meta).JobAgentsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := jobagents.ParseJobAgentID(d.Id())

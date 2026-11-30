@@ -143,7 +143,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceServiceBusQueueRead(d *pluginsdk.ResourceData, meta any) error {
 	client := servicebusclient.From(meta).QueuesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 

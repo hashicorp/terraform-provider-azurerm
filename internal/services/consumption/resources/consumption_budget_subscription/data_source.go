@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/consumption/2019-10-01/budgets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	consumptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/validate"
@@ -248,7 +247,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func resourceArmConsumptionBudgetSubscriptionDataSourceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := consumptionclient.From(meta).BudgetsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := budgets.NewScopedBudgetID(d.Get("subscription_id").(string), d.Get("name").(string))

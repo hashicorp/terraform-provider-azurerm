@@ -59,7 +59,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceEventHubRead(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubclient.From(meta).EventHubsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := eventhubs.NewEventhubID(subscriptionId, d.Get("resource_group_name").(string), d.Get("namespace_name").(string), d.Get("name").(string))

@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/profiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/trafficmanagers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	trafficmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,7 +17,7 @@ import (
 
 func resourceAzureEndpointUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := trafficmanagerclient.From(meta).EndpointsClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	profileId, err := profiles.ParseTrafficManagerProfileID(d.Get("profile_id").(string))

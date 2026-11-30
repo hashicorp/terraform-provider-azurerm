@@ -65,7 +65,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceCdnFrontDoorEndpointRead(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnclient.From(meta).AFDEndpointsClient
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := afdendpoints.NewAfdEndpointID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("profile_name").(string), d.Get("name").(string))

@@ -20,7 +20,7 @@ import (
 func resourceApiManagementProductTagCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementclient.From(meta).ProductTagClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := producttag.NewProductTagID(subscriptionId, d.Get("resource_group_name").(string), d.Get("api_management_name").(string), d.Get("api_management_product_id").(string), d.Get("name").(string))

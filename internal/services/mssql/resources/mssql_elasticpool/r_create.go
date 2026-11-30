@@ -25,7 +25,7 @@ import (
 func resourceMsSqlElasticPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlclient.From(meta).ElasticPoolsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := commonids.NewSqlElasticPoolID(subscriptionId, d.Get("resource_group_name").(string), d.Get("server_name").(string), d.Get("name").(string))

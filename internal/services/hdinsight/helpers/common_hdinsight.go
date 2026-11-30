@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/clusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/extensions"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -29,7 +28,7 @@ func HdinsightClusterUpdate(clusterKind string, readFunc pluginsdk.ReadFunc) plu
 		client := hdinsightclient.From(meta).Clusters
 		extensionsClient := hdinsightclient.From(meta).Extensions
 		applicationsClient := hdinsightclient.From(meta).Applications
-		ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+		ctx, cancel := timeouts.ForUpdate(meta, d)
 		defer cancel()
 
 		id, err := commonids.ParseHDInsightClusterID(d.Id())
@@ -155,7 +154,7 @@ func HdinsightClusterUpdate(clusterKind string, readFunc pluginsdk.ReadFunc) plu
 func HdinsightClusterDelete(clusterKind string) pluginsdk.DeleteFunc {
 	return func(d *pluginsdk.ResourceData, meta any) error {
 		client := hdinsightclient.From(meta).Clusters
-		ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+		ctx, cancel := timeouts.ForDelete(meta, d)
 		defer cancel()
 
 		id, err := commonids.ParseHDInsightClusterID(d.Id())

@@ -33,7 +33,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceBackupPolicyVmRead(d *pluginsdk.ResourceData, meta any) error {
 	client := recoveryservicesclient.From(meta).ProtectionPoliciesClient
 	subscriptionid := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := protectionpolicies.NewBackupPolicyID(subscriptionid, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string), d.Get("name").(string))

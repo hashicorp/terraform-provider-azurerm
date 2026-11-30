@@ -28,7 +28,7 @@ import (
 func resourceSubnetCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).Subnets
 	vnetClient := networkclient.From(meta).VirtualNetworks
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewSubnetID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("virtual_network_name").(string), d.Get("name").(string))

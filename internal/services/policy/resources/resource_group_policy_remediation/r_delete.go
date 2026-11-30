@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/policyinsights/2021-10-01/remediations"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -17,7 +16,7 @@ import (
 
 func resourceResourceGroupPolicyRemediationDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := policyclient.From(meta).RemediationsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := remediations.ParseProviderRemediationID(d.Id())

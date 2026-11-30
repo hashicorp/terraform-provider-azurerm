@@ -22,7 +22,7 @@ import (
 func resourceVirtualMachinePacketCaptureCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).PacketCaptures
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	watcherId, err := networkwatchers.ParseNetworkWatcherID(d.Get("network_watcher_id").(string))

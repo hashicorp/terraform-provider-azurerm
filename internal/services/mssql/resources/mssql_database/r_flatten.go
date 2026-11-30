@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databasesecurityalertpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/geobackuppolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -31,7 +30,7 @@ func resourceMssqlDatabaseSetFlatten(d *pluginsdk.ResourceData, id *commonids.Sq
 	shortTermRetentionClient := mssqlclient.From(metaClient).BackupShortTermRetentionPoliciesClient
 	geoBackupPoliciesClient := mssqlclient.From(metaClient).GeoBackupPoliciesClient
 	transparentEncryptionClient := mssqlclient.From(metaClient).TransparentDataEncryptionsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(metaClient), d)
+	ctx, cancel := timeouts.ForRead(metaClient, d)
 	defer cancel()
 
 	geoBackupPolicy := true

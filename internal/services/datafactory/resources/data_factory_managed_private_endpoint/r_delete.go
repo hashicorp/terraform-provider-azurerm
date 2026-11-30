@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/managedprivateendpoints"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceDataFactoryManagedPrivateEndpointDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := datafactoryclient.From(meta).ManagedPrivateEndpoints
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := managedprivateendpoints.ParseManagedPrivateEndpointID(d.Id())

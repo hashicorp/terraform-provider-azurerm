@@ -847,7 +847,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceKubernetesClusterRead(d *pluginsdk.ResourceData, meta any) error {
 	client := containersclient.From(meta).KubernetesClustersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewKubernetesClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

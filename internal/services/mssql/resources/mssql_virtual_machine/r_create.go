@@ -15,7 +15,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sqlvirtualmachine/2023-10-01/sqlvirtualmachinegroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sqlvirtualmachine/2023-10-01/sqlvirtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
@@ -27,7 +26,7 @@ import (
 func resourceMsSqlVirtualMachineCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlclient.From(meta).VirtualMachinesClient
 	vmclient := computeclient.From(meta).VirtualMachinesClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	vmId, err := virtualmachines.ParseVirtualMachineID(d.Get("virtual_machine_id").(string))

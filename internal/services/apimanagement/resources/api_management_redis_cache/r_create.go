@@ -22,7 +22,7 @@ import (
 func resourceApiManagementRedisCacheCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := apimanagementclient.From(meta).CacheClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	resourceManagerEndpoint, ok := account.From(meta).Environment.ResourceManager.Endpoint()

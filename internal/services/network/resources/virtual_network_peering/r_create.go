@@ -25,7 +25,7 @@ import (
 func resourceVirtualNetworkPeeringCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).VirtualNetworkPeerings
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := virtualnetworkpeerings.NewVirtualNetworkPeeringID(subscriptionId, d.Get("resource_group_name").(string), d.Get("virtual_network_name").(string), d.Get("name").(string))

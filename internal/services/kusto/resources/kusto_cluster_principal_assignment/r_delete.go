@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/clusterprincipalassignments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceKustoClusterPrincipalAssignmentDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := kustoclient.From(meta).ClusterPrincipalAssignmentsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := clusterprincipalassignments.ParsePrincipalAssignmentID(d.Id())

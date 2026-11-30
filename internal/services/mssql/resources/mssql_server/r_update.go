@@ -20,7 +20,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentssettings"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/go-cty/cty"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -33,7 +32,7 @@ func resourceMsSqlServerUpdate(d *pluginsdk.ResourceData, meta any) error {
 	adminClient := mssqlclient.From(meta).ServerAzureADAdministratorsClient
 	aadOnlyAuthenticationsClient := mssqlclient.From(meta).ServerAzureADOnlyAuthenticationsClient
 	vaClient := mssqlclient.From(meta).SqlVulnerabilityAssessmentSettingsClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseSqlServerID(d.Id())

@@ -24,7 +24,7 @@ import (
 func resourceArmLoadBalancerNatPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := loadbalancerclient.From(meta).LoadBalancersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	loadBalancerId, err := loadbalancers.ParseLoadBalancerID(d.Get("loadbalancer_id").(string))

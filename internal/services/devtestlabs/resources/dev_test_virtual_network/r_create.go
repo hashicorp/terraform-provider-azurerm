@@ -22,7 +22,7 @@ import (
 func resourceArmDevTestVirtualNetworkCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := devtestlabsclient.From(meta).VirtualNetworksClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := virtualnetworks.NewVirtualNetworkID(subscriptionId, d.Get("resource_group_name").(string), d.Get("lab_name").(string), d.Get("name").(string))

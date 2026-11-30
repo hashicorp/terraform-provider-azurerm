@@ -71,7 +71,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceKubernetesServiceVersionsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := containersclient.From(meta).ServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := containerservices.NewLocationID(subscriptionId, location.Normalize(d.Get("location").(string)))

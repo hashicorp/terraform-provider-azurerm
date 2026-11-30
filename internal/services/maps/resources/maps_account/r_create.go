@@ -27,7 +27,7 @@ import (
 func resourceMapsAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := mapsclient.From(meta).AccountsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := accounts.NewAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

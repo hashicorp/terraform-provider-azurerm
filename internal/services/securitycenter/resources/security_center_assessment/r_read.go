@@ -20,7 +20,7 @@ import (
 func resourceSecurityCenterAssessmentRead(d *pluginsdk.ResourceData, meta any) error {
 	client := securitycenterclient.From(meta).AssessmentsClient
 	subscriptionID := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.AssessmentID(d.Id())

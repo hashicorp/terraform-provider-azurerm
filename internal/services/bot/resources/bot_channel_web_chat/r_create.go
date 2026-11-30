@@ -22,7 +22,7 @@ import (
 func resourceBotChannelWebChatCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := botclient.From(meta).ChannelClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewBotServiceChannelID(subscriptionId, d.Get("resource_group_name").(string), d.Get("bot_name").(string), string(botservice.ChannelNameWebChatChannel))

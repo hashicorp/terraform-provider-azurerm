@@ -22,7 +22,7 @@ import (
 func resourcePostgresqlFlexibleServerDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := postgresclient.From(meta).FlexibleServerDatabaseClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	serverId, err := databases.ParseFlexibleServerID(d.Get("server_id").(string))

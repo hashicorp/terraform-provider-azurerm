@@ -16,7 +16,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/customdomains"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/endpoints"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -26,7 +25,7 @@ import (
 func resourceArmCdnEndpointCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnclient.From(meta).CustomDomainsClient
 	keyVaultsClient := keyvaultclient.From(meta)
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := customdomains.ParseEndpointCustomDomainID(d.Id())

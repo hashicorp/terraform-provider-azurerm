@@ -15,7 +15,7 @@ import (
 
 func resourceSynapseRoleAssignmentDelete(d *pluginsdk.ResourceData, meta any) error {
 	synapseClient := synapseclient.From(meta)
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	env := account.From(meta).Environment
 	synapseDomainSuffix, ok := env.Synapse.DomainSuffix()

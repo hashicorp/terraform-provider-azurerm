@@ -123,7 +123,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceArmPostgresqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := postgresclient.From(meta).FlexibleServersClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

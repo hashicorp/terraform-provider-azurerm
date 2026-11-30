@@ -18,7 +18,7 @@ import (
 func resourceEventHubUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubclient.From(meta).EventHubsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id, err := eventhubs.ParseEventhubID(d.Id())

@@ -29,7 +29,7 @@ func resourceHealthcareApisMedTechServiceRead(d *pluginsdk.ResourceData, meta an
 	if !ok {
 		return errors.New("unable to retrieve the Domain Suffix for ServiceBus, this is not configured for this Cloud Environment")
 	}
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := iotconnectors.ParseIotConnectorID(d.Id())

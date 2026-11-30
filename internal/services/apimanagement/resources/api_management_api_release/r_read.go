@@ -20,7 +20,7 @@ import (
 func resourceApiManagementApiReleaseRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := apimanagementclient.From(meta).ApiReleasesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := apirelease.ParseReleaseID(d.Id())

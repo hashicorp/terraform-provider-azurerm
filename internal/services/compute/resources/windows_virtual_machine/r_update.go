@@ -25,7 +25,7 @@ import (
 
 func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := computeclient.From(meta).VirtualMachinesClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := virtualmachines.ParseVirtualMachineID(d.Id())

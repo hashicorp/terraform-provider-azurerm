@@ -23,7 +23,7 @@ import (
 func resourceAppConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := appconfigurationclient.From(meta).ConfigurationStoresClient
 	deletedConfigurationStoresClient := appconfigurationclient.From(meta).DeletedConfigurationStoresClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 

@@ -30,7 +30,7 @@ func resourceSiteRecoveryNetworkMappingCreate(d *pluginsdk.ResourceData, meta an
 	name := d.Get("name").(string)
 
 	client := recoveryservicesclient.From(meta).NetworkMappingClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	// get network name from id

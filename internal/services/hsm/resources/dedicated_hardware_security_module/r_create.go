@@ -24,7 +24,7 @@ import (
 func resourceDedicatedHardwareSecurityModuleCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := hsmclient.From(meta).DedicatedHsmClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := dedicatedhsms.NewDedicatedHSMID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -23,7 +23,7 @@ import (
 func resourceAppServiceCertificateOrderCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := webclient.From(meta).AppServiceCertificateOrdersClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := appservicecertificateorders.NewCertificateOrderID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

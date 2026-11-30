@@ -257,7 +257,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceApiManagementRead(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementclient.From(meta).ServiceClient
 	tenantAccessClient := apimanagementclient.From(meta).TenantAccessClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

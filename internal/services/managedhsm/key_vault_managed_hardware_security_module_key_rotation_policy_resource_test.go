@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -41,18 +43,18 @@ func testAccMHSMKeyRotationPolicy_all(t *testing.T) {
 	})
 }
 
-func (r KeyVaultManagedHardwareSecurityModuleKeyRotationPolicyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	domainSuffix, ok := clients.Account.Environment.ManagedHSM.DomainSuffix()
+func (r KeyVaultManagedHardwareSecurityModuleKeyRotationPolicyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	domainSuffix, ok := account.From(clients).Environment.ManagedHSM.DomainSuffix()
 	if !ok {
-		return nil, fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", clients.Account.Environment.Name)
+		return nil, fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(clients).Environment.Name)
 	}
 	id, err := parse.ManagedHSMDataPlaneVersionlessKeyID(state.ID, domainSuffix)
 	if err != nil {
 		return nil, err
 	}
 
-	subscriptionId := commonids.NewSubscriptionID(clients.Account.SubscriptionId)
-	resourceManagerId, err := clients.ManagedHSMs.ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
+	subscriptionId := commonids.NewSubscriptionID(account.From(clients).SubscriptionId)
+	resourceManagerId, err := managedhsmclient.From(clients).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
 	if err != nil {
 		return nil, fmt.Errorf("determining Resource Manager ID for %q: %+v", id, err)
 	}
@@ -60,7 +62,7 @@ func (r KeyVaultManagedHardwareSecurityModuleKeyRotationPolicyResource) Exists(c
 		return nil, fmt.Errorf("unable to determine the Resource Manager ID for %s", id)
 	}
 
-	resp, err := clients.ManagedHSMs.DataPlaneKeysClient.GetKeyRotationPolicy(ctx, id.BaseUri(), id.KeyName)
+	resp, err := managedhsmclient.From(clients).DataPlaneKeysClient.GetKeyRotationPolicy(ctx, id.BaseUri(), id.KeyName)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}

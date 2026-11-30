@@ -17,7 +17,7 @@ import (
 func resourceStorageDataLakeGen2PathDelete(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageclient.From(meta)
 	subscriptionId := clientsaccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForDelete(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := paths.ParsePathID(d.Id(), storageClient.StorageDomainSuffix)

@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datadog/2025-06-11/tagrules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	datadogclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceDatadogTagRulesUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := datadogclient.From(meta).TagRules
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := tagrules.ParseTagRuleID(d.Id())

@@ -153,7 +153,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceImagesRead(d *pluginsdk.ResourceData, meta any) error {
 	client := computeclient.From(meta).ImagesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	filterTags := tags.Expand(d.Get("tags_filter").(map[string]any))

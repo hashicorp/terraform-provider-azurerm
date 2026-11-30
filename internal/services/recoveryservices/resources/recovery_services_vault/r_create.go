@@ -25,7 +25,7 @@ func resourceRecoveryServicesVaultCreate(d *pluginsdk.ResourceData, meta any) er
 	client := recoveryservicesclient.From(meta).VaultsClient
 	settingsClient := recoveryservicesclient.From(meta).VaultsSettingsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := vaults.NewVaultID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

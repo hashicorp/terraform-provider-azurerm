@@ -21,7 +21,7 @@ import (
 func resourceApiManagementApiOperationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementclient.From(meta).ApiOperationsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := apioperation.NewOperationID(subscriptionId, d.Get("resource_group_name").(string), d.Get("api_management_name").(string), d.Get("api_name").(string), d.Get("operation_id").(string))

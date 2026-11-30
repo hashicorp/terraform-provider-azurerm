@@ -23,7 +23,7 @@ import (
 func resourceDatabricksVirtualNetworkPeeringCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := databricksclient.From(meta).VnetPeeringClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	var id vnetpeering.VirtualNetworkPeeringId

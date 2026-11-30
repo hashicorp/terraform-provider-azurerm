@@ -200,7 +200,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceMysqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) error {
 	client := mysqlclient.From(meta).FlexibleServers.Servers
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := servers.NewFlexibleServerID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

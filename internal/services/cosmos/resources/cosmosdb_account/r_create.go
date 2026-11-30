@@ -27,7 +27,7 @@ import (
 func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cosmosclient.From(meta).CosmosDBClient
 
-	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := cosmosdb.NewDatabaseAccountID(clientsaccount.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

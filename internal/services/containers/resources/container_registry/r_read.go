@@ -15,7 +15,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/replications"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -24,7 +23,7 @@ import (
 func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 	client := containersclient.From(meta).ContainerRegistryClient.Registries
 	replicationClient := containersclient.From(meta).ContainerRegistryClient.Replications
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := registries.ParseRegistryID(d.Id())
@@ -155,7 +154,7 @@ func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 
 func applyContainerRegistrySku(d *pluginsdk.ResourceData, meta any, sku string, id registries.RegistryId) error {
 	client := containersclient.From(meta).ContainerRegistryClient.Registries
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	parameters := registries.RegistryUpdateParameters{

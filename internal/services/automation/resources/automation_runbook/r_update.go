@@ -24,7 +24,7 @@ func resourceAutomationRunbookCreateUpdate(d *pluginsdk.ResourceData, meta any) 
 	autoCli := automationclient.From(meta)
 	client := autoCli.Runbook
 	jsClient := autoCli.JobSchedule
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	subscriptionID := account.From(meta).SubscriptionId

@@ -25,7 +25,7 @@ import (
 
 func resourceResourceGroupCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := resourceclient.From(meta).ResourceGroupsClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewResourceGroupID(account.From(meta).SubscriptionId, d.Get("name").(string))

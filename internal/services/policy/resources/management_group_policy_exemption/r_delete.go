@@ -6,7 +6,6 @@ package management_group_policy_exemption
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	managementGroupParse "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
@@ -16,7 +15,7 @@ import (
 
 func resourceManagementGroupPolicyExemptionDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := policyclient.From(meta).ExemptionsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.ResourcePolicyExemptionID(d.Id())

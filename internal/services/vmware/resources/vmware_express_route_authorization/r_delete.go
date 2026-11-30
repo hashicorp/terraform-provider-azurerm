@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/vmware/2022-05-01/authorizations"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceVmwareExpressRouteAuthorizationDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := vmwareclient.From(meta).AuthorizationClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := authorizations.ParseAuthorizationID(d.Id())

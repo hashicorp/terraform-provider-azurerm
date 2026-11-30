@@ -24,7 +24,7 @@ import (
 func resourcePurviewAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := purviewclient.From(meta).AccountsClient
 	subscriptionId := clientsaccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := account.NewAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

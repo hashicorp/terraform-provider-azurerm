@@ -24,7 +24,7 @@ import (
 
 func resourceNetworkProfileCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).NetworkProfiles
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 

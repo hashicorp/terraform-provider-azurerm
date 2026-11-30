@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maps/2023-06-01/accounts"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	mapsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceMapsAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := mapsclient.From(meta).AccountsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := accounts.ParseAccountID(d.Id())

@@ -23,7 +23,7 @@ import (
 func resourceSecurityCenterSubscriptionPricingCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := securitycenterclient.From(meta).PricingClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 	id := pricings.NewPricingID(subscriptionId, d.Get("resource_type").(string))
 

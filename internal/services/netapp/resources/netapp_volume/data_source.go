@@ -237,7 +237,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceNetAppVolumeRead(d *pluginsdk.ResourceData, meta any) error {
 	client := netappclient.From(meta).VolumeClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := volumes.NewVolumeID(subscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("pool_name").(string), d.Get("name").(string))

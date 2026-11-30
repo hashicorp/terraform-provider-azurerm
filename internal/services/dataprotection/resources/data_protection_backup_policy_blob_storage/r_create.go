@@ -20,7 +20,7 @@ import (
 func resourceDataProtectionBackupPolicyBlobStorageCreate(d *schema.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := dataprotectionclient.From(meta).BackupPolicyClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

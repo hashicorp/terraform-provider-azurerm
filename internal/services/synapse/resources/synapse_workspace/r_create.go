@@ -24,7 +24,7 @@ func resourceSynapseWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := synapseclient.From(meta).WorkspaceClient
 	subscriptionId := account.From(meta).SubscriptionId
 	identitySQLControlClient := synapseclient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := workspaces.NewWorkspaceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

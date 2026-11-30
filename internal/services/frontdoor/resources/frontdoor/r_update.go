@@ -18,7 +18,7 @@ import (
 
 func resourceFrontDoorUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := frontdoorclient.From(meta).FrontDoorsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

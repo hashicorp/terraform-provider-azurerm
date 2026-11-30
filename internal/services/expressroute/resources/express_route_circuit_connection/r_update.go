@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuitconnections"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuits"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +19,7 @@ import (
 func resourceExpressRouteCircuitConnectionUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := expressrouteclient.From(meta).ExpressRouteCircuitConnections
 	circuitClient := expressrouteclient.From(meta).ExpressRouteCircuits
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := expressroutecircuitconnections.ParsePeeringConnectionID(d.Id())

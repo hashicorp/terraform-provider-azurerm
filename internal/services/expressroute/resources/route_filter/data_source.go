@@ -84,7 +84,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceRouteFilterRead(d *pluginsdk.ResourceData, meta any) error {
 	client := expressrouteclient.From(meta).RouteFilters
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := routefilters.NewRouteFilterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

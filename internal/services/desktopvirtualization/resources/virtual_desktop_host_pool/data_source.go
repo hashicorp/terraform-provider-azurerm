@@ -155,7 +155,7 @@ func dataSourceVirtualDesktopHostPoolRead(d *pluginsdk.ResourceData, meta any) e
 	client := desktopvirtualizationclient.From(meta).HostPoolsClient
 	subscriptionId := account.From(meta).SubscriptionId
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := hostpool.NewHostPoolID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

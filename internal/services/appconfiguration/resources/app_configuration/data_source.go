@@ -257,7 +257,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceAppConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
 	client := appconfigurationclient.From(meta).ConfigurationStoresClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

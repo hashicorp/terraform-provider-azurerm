@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/Azure/azure-sdk-for-go/services/preview/resources/mgmt/2021-06-01-preview/policy" //nolint:staticcheck
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -112,7 +111,7 @@ func PolicyDefinitionDataSourceSchema() map[string]*pluginsdk.Schema {
 func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, meta any) error {
 	return func(d *pluginsdk.ResourceData, meta any) error {
 		client := policyclient.From(meta).DefinitionsClient
-		ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+		ctx, cancel := timeouts.ForRead(meta, d)
 		defer cancel()
 
 		displayName := d.Get("display_name").(string)

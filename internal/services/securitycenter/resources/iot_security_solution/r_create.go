@@ -24,7 +24,7 @@ import (
 func resourceIotSecuritySolutionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := securitycenterclient.From(meta).IotSecuritySolutionClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

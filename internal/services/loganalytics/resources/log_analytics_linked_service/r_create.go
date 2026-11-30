@@ -22,7 +22,7 @@ import (
 func resourceLogAnalyticsLinkedServiceCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := loganalyticsclient.From(meta).LinkedServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	var workspaceId string

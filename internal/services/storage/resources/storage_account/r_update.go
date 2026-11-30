@@ -30,7 +30,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageclient.From(meta).ResourceManager
 	client := storageClient.StorageAccounts
 	keyVaultClient := keyvaultclient.From(meta)
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseStorageAccountID(d.Id())

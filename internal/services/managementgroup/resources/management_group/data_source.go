@@ -92,7 +92,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	client := managementgroupclient.From(meta).GroupsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	groupName := ""

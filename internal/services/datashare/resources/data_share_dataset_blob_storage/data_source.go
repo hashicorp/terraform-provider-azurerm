@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/dataset"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/share"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -95,7 +94,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceDataShareDatasetBlobStorageRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datashareclient.From(meta).DataSetClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	shareId, err := share.ParseShareID(d.Get("data_share_id").(string))

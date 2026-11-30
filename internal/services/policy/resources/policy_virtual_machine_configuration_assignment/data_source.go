@@ -84,7 +84,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourcePolicyVirtualMachineConfigurationAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := policyclient.From(meta).GuestConfigurationAssignmentsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resourceGroup := d.Get("resource_group_name").(string)

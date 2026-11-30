@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +19,7 @@ import (
 func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageclient.From(meta)
 
-	ctx, cancel := timeouts.ForUpdate(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := entities.ParseEntityID(d.Id(), storageClient.StorageDomainSuffix)

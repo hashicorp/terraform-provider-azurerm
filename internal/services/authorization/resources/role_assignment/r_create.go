@@ -28,7 +28,7 @@ func resourceArmRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error 
 	roleDefinitionsClient := authorizationclient.From(meta).ScopedRoleDefinitionsClient
 	subscriptionClient := subscriptionclient.From(meta).SubscriptionsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

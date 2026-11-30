@@ -22,7 +22,7 @@ import (
 func resourceStorageAccountNetworkRulesCreate(d *pluginsdk.ResourceData, meta any) error {
 	tenantId := account.From(meta).TenantId
 	client := storageclient.From(meta).ResourceManager.StorageAccounts
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseStorageAccountID(d.Get("storage_account_id").(string))

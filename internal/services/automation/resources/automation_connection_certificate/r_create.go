@@ -20,7 +20,7 @@ import (
 func resourceAutomationConnectionCertificateCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := automationclient.From(meta).Connection
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := connection.NewConnectionID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))

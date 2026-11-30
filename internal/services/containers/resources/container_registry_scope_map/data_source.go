@@ -59,7 +59,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceContainerRegistryScopeMapRead(d *pluginsdk.ResourceData, meta any) error {
 	client := containersclient.From(meta).ContainerRegistryClient.ScopeMaps
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := scopemaps.NewScopeMapID(subscriptionId, d.Get("resource_group_name").(string), d.Get("container_registry_name").(string), d.Get("name").(string))

@@ -158,7 +158,7 @@ func FormatAutomationVariableValue(d *pluginsdk.ResourceData, varType string) (s
 func ResourceAutomationVariableCreate(d *pluginsdk.ResourceData, meta any, varType string) error {
 	client := automationclient.From(meta).Variable
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	varTypeLower := strings.ToLower(varType)
@@ -205,7 +205,7 @@ func ResourceAutomationVariableCreate(d *pluginsdk.ResourceData, meta any, varTy
 
 func ResourceAutomationVariableUpdate(d *pluginsdk.ResourceData, meta any, varType string) error {
 	client := automationclient.From(meta).Variable
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := variable.ParseVariableID(d.Id())
@@ -263,7 +263,7 @@ func ResourceAutomationVariableUpdate(d *pluginsdk.ResourceData, meta any, varTy
 
 func ResourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType string) error {
 	client := automationclient.From(meta).Variable
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := variable.ParseVariableID(d.Id())
@@ -312,7 +312,7 @@ func ResourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType
 func DataSourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType string) error {
 	client := automationclient.From(meta).Variable
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := variable.NewVariableID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))
@@ -358,7 +358,7 @@ func DataSourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varTy
 
 func ResourceAutomationVariableDelete(d *pluginsdk.ResourceData, meta any, varType string) error {
 	client := automationclient.From(meta).Variable
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := variable.ParseVariableID(d.Id())

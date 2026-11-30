@@ -31,7 +31,7 @@ func resourceAppConfigurationCreate(d *pluginsdk.ResourceData, meta any) error {
 	deletedConfigurationStoresClient := appconfigurationclient.From(meta).DeletedConfigurationStoresClient
 
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

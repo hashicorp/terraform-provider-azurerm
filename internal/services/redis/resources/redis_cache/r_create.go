@@ -34,7 +34,7 @@ func resourceRedisCacheCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := redisclient.From(meta).RedisResourcesClient
 	patchClient := redisclient.From(meta).PatchSchedulesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := redisresources.NewRediID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

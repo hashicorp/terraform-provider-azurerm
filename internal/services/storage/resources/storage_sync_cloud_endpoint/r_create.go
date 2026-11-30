@@ -21,7 +21,7 @@ import (
 
 func resourceStorageSyncCloudEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := storageclient.From(meta).SyncCloudEndpointsClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	groupId, err := syncgroupresource.ParseSyncGroupID(d.Get("storage_sync_group_id").(string))

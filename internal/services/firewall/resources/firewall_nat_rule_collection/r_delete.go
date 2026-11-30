@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall/parse"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
@@ -18,7 +17,7 @@ import (
 
 func resourceFirewallNatRuleCollectionDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).AzureFirewalls
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.FirewallNatRuleCollectionID(d.Id())

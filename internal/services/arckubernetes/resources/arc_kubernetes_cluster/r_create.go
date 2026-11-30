@@ -23,7 +23,7 @@ import (
 func resourceArcKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := arckubernetesclient.From(meta).ArcKubernetesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := connectedclusters.NewConnectedClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

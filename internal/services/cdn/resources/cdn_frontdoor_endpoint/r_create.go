@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdendpoints"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/profiles"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
@@ -23,7 +22,7 @@ import (
 func resourceCdnFrontDoorEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnclient.From(meta).AFDEndpointsClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	profileId, err := profiles.ParseProfileID(d.Get("cdn_frontdoor_profile_id").(string))

@@ -22,7 +22,7 @@ func resourceMonitorActionGroupCreateUpdate(d *pluginsdk.ResourceData, meta any)
 	tenantId := account.From(meta).TenantId
 	subscriptionId := account.From(meta).SubscriptionId
 	location := location.Normalize(d.Get("location").(string))
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := actiongroupsapis.NewActionGroupID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

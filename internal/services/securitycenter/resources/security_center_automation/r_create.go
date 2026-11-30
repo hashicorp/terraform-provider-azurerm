@@ -22,7 +22,7 @@ import (
 func resourceSecurityCenterAutomationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := securitycenterclient.From(meta).AutomationsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := automations.NewAutomationID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -23,7 +23,7 @@ import (
 func resourceAutomationJobScheduleCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := automationclient.From(meta).JobSchedule
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	resourceGroup := d.Get("resource_group_name").(string)

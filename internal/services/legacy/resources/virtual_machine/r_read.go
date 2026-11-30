@@ -20,7 +20,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipaddresses"
-	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
@@ -31,7 +30,7 @@ import (
 
 func resourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
 	client := computeclient.From(meta).VirtualMachinesClient
-	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := virtualmachines.ParseVirtualMachineID(d.Id())
@@ -209,7 +208,7 @@ func resourceVirtualMachineDeleteManagedDisk(d *pluginsdk.ResourceData, disk *vi
 	managedDiskID := *disk.Id
 
 	client := computeclient.From(meta).DisksClient
-	ctx, cancel := timeouts.ForDelete(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseManagedDiskIDInsensitively(managedDiskID)
@@ -288,7 +287,7 @@ func resourceVirtualMachineStorageImageReferenceHash(v any) int {
 
 func resourceVirtualMachineGetManagedDiskInfo(d *pluginsdk.ResourceData, disk *virtualmachines.ManagedDiskParameters, meta any) (*disks.Disk, error) {
 	client := computeclient.From(meta).DisksClient
-	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	if disk == nil || disk.Id == nil {

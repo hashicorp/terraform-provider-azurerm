@@ -25,7 +25,7 @@ import (
 func resourceAutomationScheduleCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := automationclient.From(meta).Schedule
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := schedule.NewScheduleID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))

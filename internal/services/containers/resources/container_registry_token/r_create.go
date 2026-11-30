@@ -22,7 +22,7 @@ import (
 func resourceContainerRegistryTokenCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := containersclient.From(meta).ContainerRegistryClient.Tokens
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := tokens.NewTokenID(subscriptionId, d.Get("resource_group_name").(string), d.Get("container_registry_name").(string), d.Get("name").(string))

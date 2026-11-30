@@ -23,7 +23,7 @@ import (
 func resourceCassandraClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cosmosclient.From(meta).ManagedCassandraClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	resourceGroupName := d.Get("resource_group_name").(string)

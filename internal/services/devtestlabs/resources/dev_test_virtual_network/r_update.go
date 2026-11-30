@@ -18,7 +18,7 @@ import (
 func resourceArmDevTestVirtualNetworkUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := devtestlabsclient.From(meta).VirtualNetworksClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := virtualnetworks.ParseVirtualNetworkID(d.Id())

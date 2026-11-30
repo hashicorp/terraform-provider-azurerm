@@ -23,7 +23,7 @@ import (
 func resourceRouteCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).Routes
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	addressPrefix := d.Get("address_prefix").(string)

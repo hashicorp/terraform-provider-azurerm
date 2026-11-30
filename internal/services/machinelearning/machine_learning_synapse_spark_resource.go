@@ -94,7 +94,7 @@ func resourceSynapseSpark() *pluginsdk.Resource {
 func resourceSynapseSparkCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).MachineLearningComputes
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceID, _ := workspaces.ParseWorkspaceID(d.Get("machine_learning_workspace_id").(string))
@@ -140,7 +140,7 @@ func resourceSynapseSparkCreate(d *pluginsdk.ResourceData, meta any) error {
 func resourceSynapseSparkRead(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).MachineLearningComputes
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
@@ -186,7 +186,7 @@ func resourceSynapseSparkRead(d *pluginsdk.ResourceData, meta any) error {
 
 func resourceSynapseSparkDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
 	if err != nil {

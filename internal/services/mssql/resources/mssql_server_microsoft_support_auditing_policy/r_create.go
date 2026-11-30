@@ -22,7 +22,7 @@ import (
 func resourceMsSqlServerMicrosoftSupportAuditingPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlclient.From(meta).ServerDevOpsAuditSettingsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	serverId, err := commonids.ParseSqlServerID(d.Get("server_id").(string))

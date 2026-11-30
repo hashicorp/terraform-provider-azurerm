@@ -261,7 +261,7 @@ func dataSourceActiveDirectoryDomainServiceReplicaSetSchema() map[string]*plugin
 func dataSourceActiveDirectoryDomainServiceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := domainservicesclient.From(meta).DomainServicesClient
 	subscrptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

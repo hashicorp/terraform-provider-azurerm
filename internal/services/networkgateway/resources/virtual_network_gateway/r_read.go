@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkgateways"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -22,7 +21,7 @@ import (
 
 func resourceVirtualNetworkGatewayRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkgatewayclient.From(meta).VirtualNetworkGateways
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := virtualnetworkgateways.ParseVirtualNetworkGatewayID(d.Id())

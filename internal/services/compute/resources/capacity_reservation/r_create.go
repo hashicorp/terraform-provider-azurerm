@@ -25,7 +25,7 @@ func resourceCapacityReservationCreate(d *pluginsdk.ResourceData, meta any) erro
 	client := computeclient.From(meta).CapacityReservationsClient
 	groupsClient := computeclient.From(meta).CapacityReservationGroupsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	capacityReservationGroupId, err := capacityreservationgroups.ParseCapacityReservationGroupID(d.Get("capacity_reservation_group_id").(string))

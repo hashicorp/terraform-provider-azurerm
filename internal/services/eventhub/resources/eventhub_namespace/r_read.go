@@ -20,7 +20,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/authorizationrulesnamespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/networkrulesets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -30,7 +29,7 @@ func resourceEventHubNamespaceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubclient.From(meta).NamespacesClient
 	authorizationKeysClient := eventhubclient.From(meta).NamespaceAuthorizationRulesClient
 	ruleSetsClient := eventhubclient.From(meta).NetworkRuleSetsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := namespaces.ParseNamespaceID(d.Id())

@@ -5,7 +5,6 @@ package dev_test_global_vm_shutdown_schedule
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/globalschedules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	devtestlabsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -13,7 +12,7 @@ import (
 
 func resourceDevTestGlobalVMShutdownScheduleDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := devtestlabsclient.From(meta).GlobalLabSchedulesClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := globalschedules.ParseScheduleID(d.Id())

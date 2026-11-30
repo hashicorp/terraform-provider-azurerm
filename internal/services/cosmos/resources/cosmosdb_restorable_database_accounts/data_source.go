@@ -108,7 +108,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceCosmosDbRestorableDatabaseAccountsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := cosmosclient.From(meta).RestorablesClient
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	locationName := d.Get("location").(string)

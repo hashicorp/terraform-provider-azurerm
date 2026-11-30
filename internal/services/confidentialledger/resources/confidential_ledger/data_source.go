@@ -110,7 +110,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceConfidentialLedgerRead(d *pluginsdk.ResourceData, meta any) error {
 	client := confidentialledgerclient.From(meta).ConfidentialLedgerClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := confidentialledger.NewLedgerID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

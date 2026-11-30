@@ -21,7 +21,7 @@ import (
 func resourceContainerRegistryScopeMapCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := containersclient.From(meta).ContainerRegistryClient.ScopeMaps
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := scopemaps.NewScopeMapID(subscriptionId, d.Get("resource_group_name").(string), d.Get("container_registry_name").(string), d.Get("name").(string))

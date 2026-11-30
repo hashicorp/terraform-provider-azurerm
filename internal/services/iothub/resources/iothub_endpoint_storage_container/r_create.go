@@ -24,7 +24,7 @@ import (
 func resourceIotHubEndpointStorageContainerCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := iothubclient.From(meta).ResourceClient
 	subscriptionId := iothubclient.From(meta).ResourceClient.SubscriptionID
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 	subscriptionID := account.From(meta).SubscriptionId
 

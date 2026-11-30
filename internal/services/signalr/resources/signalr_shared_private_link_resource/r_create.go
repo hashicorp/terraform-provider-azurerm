@@ -21,7 +21,7 @@ import (
 func resourceSignalRSharedPrivateLinkCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := signalrclient.From(meta).SignalRClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	signalrID, err := signalr.ParseSignalRID(d.Get("signalr_service_id").(string))

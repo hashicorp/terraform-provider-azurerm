@@ -19,7 +19,7 @@ import (
 func resourceApiManagementProductGroupCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementclient.From(meta).ProductGroupsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := productgroup.NewProductGroupID(subscriptionId, d.Get("resource_group_name").(string), d.Get("api_management_name").(string), d.Get("product_id").(string), d.Get("group_name").(string))

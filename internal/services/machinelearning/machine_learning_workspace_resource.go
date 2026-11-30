@@ -288,7 +288,7 @@ func resourceMachineLearningWorkspace() *pluginsdk.Resource {
 func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).Workspaces
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := workspaces.NewWorkspaceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -399,7 +399,7 @@ func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any)
 
 func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).Workspaces
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -526,7 +526,7 @@ func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any)
 
 func resourceMachineLearningWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).Workspaces
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -615,7 +615,7 @@ func resourceMachineLearningWorkspaceRead(d *pluginsdk.ResourceData, meta any) e
 
 func resourceMachineLearningWorkspaceDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningclient.From(meta).Workspaces
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())

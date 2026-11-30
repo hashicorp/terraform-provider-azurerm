@@ -22,7 +22,7 @@ import (
 func resourceIotHubRouteCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := iothubclient.From(meta).ResourceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := parse.NewRouteID(subscriptionId, d.Get("resource_group_name").(string), d.Get("iothub_name").(string), d.Get("name").(string))

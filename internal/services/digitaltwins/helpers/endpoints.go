@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/digitaltwins/2023-01-31/endpoints"
 	digitaltwinsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func ValidateEndpointType(validate func(input endpoints.DigitalTwinsEndpointResourceProperties) error) pluginsdk.ImporterFunc {
@@ -21,7 +20,7 @@ func ValidateEndpointType(validate func(input endpoints.DigitalTwinsEndpointReso
 		}
 
 		client := digitaltwinsclient.From(meta).EndpointClient
-		ctx, cancel := timeouts.ForRead(ctxIn, d)
+		ctx, cancel := context.WithTimeout(ctxIn, d.Timeout(pluginsdk.TimeoutRead))
 		defer cancel()
 
 		resp, err := client.DigitalTwinsEndpointGet(ctx, *id)

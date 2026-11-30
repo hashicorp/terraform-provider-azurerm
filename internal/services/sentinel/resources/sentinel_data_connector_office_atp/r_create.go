@@ -19,7 +19,7 @@ import (
 
 func resourceSentinelDataConnectorOfficeATPCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := sentinelclient.From(meta).DataConnectorsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("log_analytics_workspace_id").(string))

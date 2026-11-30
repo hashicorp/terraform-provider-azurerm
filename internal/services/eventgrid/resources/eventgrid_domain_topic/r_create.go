@@ -20,7 +20,7 @@ import (
 func resourceEventGridDomainTopicCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := eventgridclient.From(meta).DomainTopics
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := domaintopics.NewDomainTopicID(subscriptionId, d.Get("resource_group_name").(string), d.Get("domain_name").(string), d.Get("name").(string))

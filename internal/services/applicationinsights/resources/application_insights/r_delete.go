@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/alertsmanagement/2019-06-01/smartdetectoralertrules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
@@ -20,7 +19,7 @@ import (
 func resourceApplicationInsightsDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := applicationinsightsclient.From(meta).ComponentsClient
 	ruleClient := monitorclient.From(meta).SmartDetectorAlertRulesClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := componentsapis.ParseComponentID(d.Id())

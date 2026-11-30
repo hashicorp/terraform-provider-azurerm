@@ -48,7 +48,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceDataShareAccountRead(d *pluginsdk.ResourceData, meta any) error {
 	client := datashareclient.From(meta).AccountClient
 	subscriptionId := clientsaccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := account.NewAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

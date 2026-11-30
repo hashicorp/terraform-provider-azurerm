@@ -21,7 +21,7 @@ import (
 func resourceIotHubConsumerGroupCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := iothubclient.From(meta).ResourceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := parse.NewConsumerGroupID(subscriptionId, d.Get("resource_group_name").(string), d.Get("iothub_name").(string), d.Get("eventhub_endpoint_name").(string), d.Get("name").(string))

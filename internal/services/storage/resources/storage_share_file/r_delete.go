@@ -16,7 +16,7 @@ import (
 func resourceStorageShareFileDelete(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageclient.From(meta)
 	subscriptionId := clientsaccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForDelete(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := files.ParseFileID(d.Id(), storageClient.StorageDomainSuffix)

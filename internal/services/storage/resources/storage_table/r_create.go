@@ -20,7 +20,7 @@ import (
 func resourceStorageTableCreate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := storageclient.From(meta)
 	subscriptionId := clientsaccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	tableName := d.Get("name").(string)

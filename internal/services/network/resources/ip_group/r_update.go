@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/firewallpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
@@ -21,7 +20,7 @@ import (
 
 func resourceIpGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).IPGroups
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	for _, fw := range d.Get("firewall_ids").([]any) {

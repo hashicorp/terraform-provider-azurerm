@@ -146,7 +146,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceImageRead(d *pluginsdk.ResourceData, meta any) error {
 	client := computeclient.From(meta).ImagesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	nameRegex, nameRegexOk := d.GetOk("name_regex")

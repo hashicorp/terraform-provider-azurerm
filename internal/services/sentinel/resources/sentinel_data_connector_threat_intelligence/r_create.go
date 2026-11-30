@@ -22,7 +22,7 @@ import (
 func resourceSentinelDataConnectorThreatIntelligenceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := sentinelclient.From(meta).DataConnectorsClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("log_analytics_workspace_id").(string))

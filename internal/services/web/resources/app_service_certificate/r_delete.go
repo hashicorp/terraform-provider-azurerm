@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/certificates"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceAppServiceCertificateDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := webclient.From(meta).CertificatesClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := certificates.ParseCertificateID(d.Id())

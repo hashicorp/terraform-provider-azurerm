@@ -21,7 +21,7 @@ import (
 func resourceAutomationWebhookCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := automationclient.From(meta).WebhookClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := webhook.NewWebHookID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))

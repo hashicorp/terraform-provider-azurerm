@@ -21,7 +21,7 @@ import (
 func resourceBackupProtectionPolicyVMCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := recoveryservicesclient.From(meta).ProtectionPoliciesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := protectionpolicies.NewBackupPolicyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string), d.Get("name").(string))

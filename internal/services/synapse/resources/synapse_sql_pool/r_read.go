@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
@@ -25,7 +24,7 @@ func resourceSynapseSqlPoolRead(d *pluginsdk.ResourceData, meta any) error {
 	sqlClient := synapseclient.From(meta).SqlPoolClient
 	sqlPTDEClient := synapseclient.From(meta).SqlPoolTransparentDataEncryptionClient
 	geoBackUpClient := synapseclient.From(meta).SqlPoolGeoBackupPoliciesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.SqlPoolID(d.Id())

@@ -24,7 +24,7 @@ func resourceBackupProtectionContainerStorageAccountCreate(d *pluginsdk.Resource
 	client := recoveryservicesclient.From(meta).BackupProtectionContainersClient
 	opStatusClient := recoveryservicesclient.From(meta).BackupOperationStatusesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	storageAccountID := d.Get("storage_account_id").(string)

@@ -26,7 +26,7 @@ func resourceRecoveryServicesBackupProtectedVMCreate(d *pluginsdk.ResourceData, 
 	client := recoveryservicesclient.From(meta).ProtectedItemsClient
 	vaultClient := recoveryservicesclient.From(meta).VaultsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	resourceGroup := d.Get("resource_group_name").(string)

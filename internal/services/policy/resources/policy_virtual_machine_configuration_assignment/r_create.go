@@ -23,7 +23,7 @@ import (
 func resourcePolicyVirtualMachineConfigurationAssignmentCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := policyclient.From(meta).GuestConfigurationAssignmentsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	vmId, err := commonids.ParseVirtualMachineID(d.Get("virtual_machine_id").(string))

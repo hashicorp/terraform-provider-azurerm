@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/namespaces"
 	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterResource() *pluginsdk.Resource {
@@ -36,7 +35,7 @@ func RegisterResource() *pluginsdk.Resource {
 			client := eventhubclient.From(meta).NamespacesClient
 
 			var cancel context.CancelFunc
-			ctx, cancel = timeouts.ForRead(ctx, d)
+			ctx, cancel = context.WithTimeout(ctx, d.Timeout(pluginsdk.TimeoutRead))
 			defer cancel()
 
 			id, err := namespaces.ParseNamespaceID(d.Id())

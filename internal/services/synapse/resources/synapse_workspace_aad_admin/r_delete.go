@@ -9,7 +9,6 @@ import (
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +19,7 @@ func resourceSynapseWorkspaceAADAdminDelete(d *pluginsdk.ResourceData, meta any)
 	client := synapseclient.From(meta).WorkspaceAadAdminsClient
 	workspaceClient := synapseclient.From(meta).WorkspaceClient
 	azureADOnlyAuthenticationsClient := synapseclient.From(meta).WorkspaceAzureADOnlyAuthenticationsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.WorkspaceAADAdminID(d.Id())

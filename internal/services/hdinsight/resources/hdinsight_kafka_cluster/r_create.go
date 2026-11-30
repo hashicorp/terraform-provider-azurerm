@@ -29,7 +29,7 @@ func resourceHDInsightKafkaClusterCreate(d *pluginsdk.ResourceData, meta any) er
 	extensionsClient := hdinsightclient.From(meta).Extensions
 
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewHDInsightClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

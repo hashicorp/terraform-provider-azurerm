@@ -26,7 +26,7 @@ import (
 func resourceNetworkDDoSProtectionPlanCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkclient.From(meta).DdosProtectionPlans
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	vnetsToLock, err := expandNetworkDDoSProtectionPlanVnetIDs(d.Get("virtual_network_ids").([]any))

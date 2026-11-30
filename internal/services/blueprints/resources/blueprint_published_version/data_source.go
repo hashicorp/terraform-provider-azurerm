@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/blueprints/2018-11-01-preview/publishedblueprint"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	blueprintsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -93,7 +92,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceBlueprintPublishedVersionRead(d *pluginsdk.ResourceData, meta any) error {
 	client := blueprintsclient.From(meta).PublishedBlueprintsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := publishedblueprint.NewScopedVersionID(d.Get("scope_id").(string), d.Get("blueprint_name").(string), d.Get("version").(string))

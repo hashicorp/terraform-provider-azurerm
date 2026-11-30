@@ -69,7 +69,7 @@ func dataSourceSharedImageGalleryRead(d *pluginsdk.ResourceData, meta any) error
 	client := computeclient.From(meta).GalleriesClient
 	imagesClient := computeclient.From(meta).GalleryImagesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewSharedImageGalleryID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

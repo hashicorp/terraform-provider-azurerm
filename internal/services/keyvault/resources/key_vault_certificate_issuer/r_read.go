@@ -22,7 +22,7 @@ func resourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) 
 	client := keyvaultclient.From(meta).ManagementClient
 	keyVaultsClient := keyvaultclient.From(meta)
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.IssuerID(d.Id())

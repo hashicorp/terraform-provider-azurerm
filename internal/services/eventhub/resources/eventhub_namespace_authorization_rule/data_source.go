@@ -109,7 +109,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func EventHubNamespaceDataSourceAuthorizationRuleRead(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubclient.From(meta).NamespaceAuthorizationRulesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := authorizationrulesnamespaces.NewAuthorizationRuleID(subscriptionId, d.Get("resource_group_name").(string), d.Get("namespace_name").(string), d.Get("name").(string))

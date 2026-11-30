@@ -23,7 +23,7 @@ func resourceSecurityCenterContactCreateUpdate(d *pluginsdk.ResourceData, meta a
 	// TODO: split this Create/Update
 	client := securitycenterclient.From(meta).ContactsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := parse.NewContactID(subscriptionId, d.Get("name").(string))

@@ -109,7 +109,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceLogicAppWorkflowRead(d *pluginsdk.ResourceData, meta any) error {
 	client := logicclient.From(meta).WorkflowClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := workflows.NewWorkflowID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
