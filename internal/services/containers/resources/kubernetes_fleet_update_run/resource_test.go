@@ -176,12 +176,12 @@ func (r KubernetesFleetUpdateRunResource) controlPlaneOnly(data acceptance.TestD
 %s
 
 resource "azurerm_kubernetes_fleet_update_run" "test" {
-  name                       = "acctestfus-%[2]d"
+  name                        = "acctestfus-%[2]d"
   kubernetes_fleet_manager_id = azurerm_kubernetes_fleet_manager.test.id
 
   managed_cluster_update {
     upgrade {
-      type               = "ControlPlaneOnly"
+      type = "ControlPlaneOnly"
       %[3]s
     }
   }
