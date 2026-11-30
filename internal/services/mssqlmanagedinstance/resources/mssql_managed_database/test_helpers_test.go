@@ -18,7 +18,7 @@ func (r MsSqlManagedInstanceResource) basic(data acceptance.TestData) string {
 func (r MsSqlManagedInstanceResource) basicWithDatabaseFormat(data acceptance.TestData, databaseFormat string) string {
 	databaseFormatConfig := ""
 	if databaseFormat != "" {
-		databaseFormatConfig = fmt.Sprintf("  database_format = %q\n", databaseFormat)
+		databaseFormatConfig = fmt.Sprintf("  database_format = %q", databaseFormat)
 	}
 
 	return fmt.Sprintf(`
@@ -42,7 +42,7 @@ resource "azurerm_mssql_managed_instance" "test" {
   resource_group_name = azurerm_resource_group.test.name
   location            = azurerm_resource_group.test.location
 
-%[3]s  
+%[3]s
   license_type       = "BasePrice"
   sku_name           = "GP_Gen5"
   storage_size_in_gb = 32
