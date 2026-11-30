@@ -206,7 +206,7 @@ func (a DataSource) Read() sdk.ResourceFunc {
 							return nil, "fail", fmt.Errorf("loading Role Definition List: %+v", err)
 						}
 						if roleDefinitions.Model == nil {
-							return nil, "fail", fmt.Errorf("loading Role Definition List: model was nil")
+							return nil, "fail", errors.New("loading Role Definition List: model was nil")
 						}
 						if len(*roleDefinitions.Model) != 1 {
 							return nil, "retryableerror", nil
