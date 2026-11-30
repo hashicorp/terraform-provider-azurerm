@@ -66,8 +66,7 @@ func findMatchingPackages(mode, rootPath, runExpr string) ([]string, error) {
 
 		re, err := regexp.Compile(parts[0])
 		if err != nil {
-			// Let `go test` itself report invalid -run syntax on the root package without linking subpackages.
-			return []string{formatRelPkg(cleanRoot)}, nil
+			return []string{formatRelPkg(cleanRoot)}, nil //nolint:nilerr // intentional: fall back to root pkg so go test reports invalid -run via teamcity-test-reporter
 		}
 
 		topRe = re
