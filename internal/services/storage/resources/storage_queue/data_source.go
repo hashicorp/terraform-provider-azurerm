@@ -20,7 +20,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageQueueRead,
+		Description: "Use this data source to access information about an existing Storage Queue.",
+		Read:        dataSourceStorageQueueRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,11 +29,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Queue.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"storage_account_id": {
+				Description:  "The ID of the Storage Account where the Queue exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: commonids.ValidateStorageAccountID,
@@ -41,8 +44,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"metadata": helpers.MetaDataComputedSchema(),
 
 			"url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The data plane URL of the Storage Queue in the format of `<storage queue endpoint>/<queue name>`. E.g. `https://example.queue.core.windows.net/queue1`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}

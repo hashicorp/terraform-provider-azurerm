@@ -44,12 +44,14 @@ type AccessPolicyModel struct {
 func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Table.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.StorageTableName,
 		},
 
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account where the Table exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateStorageAccountID,
@@ -60,8 +62,9 @@ func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"acl": {
-			Type:     pluginsdk.TypeSet,
-			Computed: true,
+			Description: "A mapping of ACLs for this Table.",
+			Type:        pluginsdk.TypeSet,
+			Computed:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
@@ -93,13 +96,15 @@ func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Storage Table.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"resource_manager_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Resource Manager ID of this Storage Table.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -110,6 +115,10 @@ func (k DataSource) ModelObject() any {
 
 func (k DataSource) ResourceType() string {
 	return "azurerm_storage_table"
+}
+
+func (k DataSource) Description() string {
+	return "Use this data source to access information about an existing Storage Table."
 }
 
 func (k DataSource) Read() sdk.ResourceFunc {

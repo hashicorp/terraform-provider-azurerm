@@ -26,6 +26,7 @@ type AccountStaticWebsiteDataSourceModel struct {
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account where the Static Website exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateStorageAccountID,
@@ -36,13 +37,15 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"error_404_document": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The absolute path to a custom webpage that is used when a request is made which does not correspond to an existing file.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"index_document": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The webpage that Azure Storage serves for requests to the root of a website or any subfolder.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -53,6 +56,10 @@ func (d DataSource) ModelObject() any {
 
 func (d DataSource) ResourceType() string {
 	return "azurerm_storage_account_static_website"
+}
+
+func (d DataSource) Description() string {
+	return "Use this data source to access information about an existing Static Website of an Azure Storage Account."
 }
 
 func (d DataSource) Read() sdk.ResourceFunc {

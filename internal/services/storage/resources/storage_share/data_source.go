@@ -19,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageShareRead,
+		Description: "Use this data source to access information about an existing File Share.",
+		Read:        dataSourceStorageShareRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,11 +28,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the share.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"storage_account_id": {
+				Description:  "The ID of the Storage Account in which the share exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: commonids.ValidateStorageAccountID,
@@ -45,8 +48,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID which should be used for this Shared Identifier.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"access_policy": {
 							Type:     pluginsdk.TypeList,
@@ -54,16 +58,19 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"start": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The time at which this Access Policy is valid from.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"expiry": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The time at which this Access Policy is valid until.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"permissions": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The permissions which should be associated with this Shared Identifier.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
@@ -73,13 +80,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"quota": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The quota of the File Share in GB.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"rbac_scope_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID that is supposed to be used as the `scope` of an `azurerm_role_assignment` for this File Share.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}

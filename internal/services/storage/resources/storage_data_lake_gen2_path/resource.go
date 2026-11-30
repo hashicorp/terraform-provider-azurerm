@@ -16,10 +16,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageDataLakeGen2PathCreate,
-		Read:   resourceStorageDataLakeGen2PathRead,
-		Update: resourceStorageDataLakeGen2PathUpdate,
-		Delete: resourceStorageDataLakeGen2PathDelete,
+		Description: "Manages a Data Lake Gen2 Path in a File System within an Azure Storage Account.",
+		Create:      resourceStorageDataLakeGen2PathCreate,
+		Read:        resourceStorageDataLakeGen2PathRead,
+		Update:      resourceStorageDataLakeGen2PathUpdate,
+		Delete:      resourceStorageDataLakeGen2PathDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceIdThen(func(id, storageDomainSuffix string) error {
 			_, err := paths.ParsePathID(id, storageDomainSuffix)

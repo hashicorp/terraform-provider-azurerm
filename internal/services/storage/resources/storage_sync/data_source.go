@@ -21,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageSyncRead,
+		Description: "Use this data source to access information about an existing Storage Sync.",
+		Read:        dataSourceStorageSyncRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,6 +30,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Storage Sync.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.StorageSyncName,
@@ -39,8 +41,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"incoming_traffic_policy": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Incoming traffic policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
