@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/backuppolicies"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,6 +26,10 @@ var _ sdk.DataSource = DataSource{}
 
 func (r DataSource) ResourceType() string {
 	return "azurerm_netapp_backup_policy"
+}
+
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing NetApp Backup Vault."
 }
 
 func (r DataSource) ModelObject() any {
@@ -37,15 +43,17 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the NetApp Backup Policy.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"account_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the NetApp Account in which the NetApp Policy exists.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 	}
 }
@@ -57,23 +65,27 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"tags": commonschema.TagsDataSource(),
 
 		"daily_backups_to_keep": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The number of daily backups to keep.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"weekly_backups_to_keep": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The number of weekly backups to keep.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"monthly_backups_to_keep": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The number of monthly backups to keep.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the Backup Policy is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 	}
 }
@@ -82,14 +94,14 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetApp.BackupPolicyClient
+			client := netappclient.From(metadata.Client).BackupPolicyClient
 
 			var state models.NetAppBackupPolicyModel
 			if err := metadata.Decode(&state); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			backupPolicyID := backuppolicies.NewBackupPolicyID(metadata.Client.Account.SubscriptionId, state.ResourceGroupName, state.AccountName, state.Name)
+			backupPolicyID := backuppolicies.NewBackupPolicyID(account.From(metadata.Client).SubscriptionId, state.ResourceGroupName, state.AccountName, state.Name)
 
 			existing, err := client.Get(ctx, backupPolicyID)
 			if err != nil {

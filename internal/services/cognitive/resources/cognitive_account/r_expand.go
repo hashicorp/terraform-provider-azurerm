@@ -4,6 +4,8 @@
 package cognitive_account
 
 import (
+	"errors"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
@@ -77,30 +79,44 @@ func expandCognitiveAccountAPIProperties(d *pluginsdk.ResourceData) *cognitivese
 	if kind == "QnAMaker" {
 		if v, ok := d.GetOk("qna_runtime_endpoint"); ok {
 			props.QnaRuntimeEndpoint = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("the QnAMaker runtime endpoint `qna_runtime_endpoint` is required when kind is set to `QnAMaker`")
 		}
 	}
 
 	if kind == "TextAnalytics" {
 		if v, ok := d.GetOk("custom_question_answering_search_service_id"); ok {
 			props.QnaAzureSearchEndpointId = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("the Search Service ID `custom_question_answering_search_service_id` can only be set when kind is set to `TextAnalytics`")
 		}
 		if v, ok := d.GetOk("custom_question_answering_search_service_key"); ok {
 			props.QnaAzureSearchEndpointKey = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("the Search Service Key `custom_question_answering_search_service_key` can only be set when kind is set to `TextAnalytics`")
 		}
 	}
 
 	if kind == "MetricsAdvisor" {
 		if v, ok := d.GetOk("metrics_advisor_aad_client_id"); ok {
 			props.AadClientId = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("metrics_advisor_aad_client_id can only used set when kind is set to `MetricsAdvisor`")
 		}
 		if v, ok := d.GetOk("metrics_advisor_aad_tenant_id"); ok {
 			props.AadTenantId = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("metrics_advisor_aad_tenant_id can only used set when kind is set to `MetricsAdvisor`")
 		}
 		if v, ok := d.GetOk("metrics_advisor_super_user_name"); ok {
 			props.SuperUser = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("metrics_advisor_super_user_name can only used set when kind is set to `MetricsAdvisor`")
 		}
 		if v, ok := d.GetOk("metrics_advisor_website_name"); ok {
 			props.WebsiteName = pointer.To(v.(string))
+		} else {
+			return nil, errors.New("metrics_advisor_website_name can only used set when kind is set to `MetricsAdvisor`")
 		}
 	}
 
