@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkgatewayconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -299,13 +300,13 @@ func TestAccVirtualNetworkGatewayConnection_ingressNatRules(t *testing.T) {
 	})
 }
 
-func (t VirtualNetworkGatewayConnectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualNetworkGatewayConnectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualnetworkgatewayconnections.ParseConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetworkGateway.VirtualNetworkGatewayConnections.Get(ctx, *id)
+	resp, err := networkgatewayclient.From(clients).VirtualNetworkGatewayConnections.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

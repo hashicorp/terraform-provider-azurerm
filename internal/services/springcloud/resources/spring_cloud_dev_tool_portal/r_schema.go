@@ -13,6 +13,7 @@ import (
 func (s Resource) Arguments() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Dev Tool Portal.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"spring_cloud_service_id": {
+			Description:  "The ID of the Spring Cloud Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,20 +29,23 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"application_accelerator_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "Whether the Accelerator plugin should be enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 		},
 
 		"application_live_view_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
+			Description: "Whether the Application Live View should be enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether public network access is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"sso": {
@@ -50,26 +55,30 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_id": {
+						Description:  "The public identifier for the application.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"client_secret": {
+						Description:  "The secret known only to the application and the authorization server.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"metadata_url": {
+						Description:  "The URI of a JSON file with generic OIDC provider configuration.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"scope": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of specific actions applications can be allowed to do on a user's behalf.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,

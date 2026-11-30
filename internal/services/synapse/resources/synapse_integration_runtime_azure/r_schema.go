@@ -16,9 +16,10 @@ import (
 func synapseIntegrationRuntimeAzureSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Synapse Azure Integration Runtime.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^([a-zA-Z0-9](-|-?[a-zA-Z0-9]+)+[a-zA-Z0-9])$`),
 				`Invalid name for Azure Integration Runtime: minimum 3 characters, must start and end with a number or a letter, may only consist of letters, numbers and dashes and no consecutive dashes.`,
@@ -26,6 +27,7 @@ func synapseIntegrationRuntimeAzureSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"synapse_workspace_id": {
+			Description:  "The Synapse Workspace ID in which to associate the Integration Runtime with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,9 +35,10 @@ func synapseIntegrationRuntimeAzureSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"location": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Azure Region where the Synapse Azure Integration Runtime should exist. Use `AutoResolve` to create an auto-resolve integration runtime.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.Any(
 				location.EnhancedValidate,
 				validation.StringInSlice([]string{"AutoResolve"}, false),
@@ -45,6 +48,7 @@ func synapseIntegrationRuntimeAzureSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"compute_type": {
+			Description:  "Compute type of the cluster which will execute data flow job.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(synapse.DataFlowComputeTypeGeneral),
@@ -52,24 +56,27 @@ func synapseIntegrationRuntimeAzureSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"core_count": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
-			Default:  8,
+			Description: "Core count of the cluster which will execute data flow job.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			Default:     8,
 			ValidateFunc: validation.IntInSlice([]int{
 				8, 16, 32, 48, 80, 144, 272,
 			}),
 		},
 
 		"description": {
+			Description:  "Integration runtime description.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"time_to_live_min": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
-			Default:  0,
+			Description: "Time to live (in minutes) setting of the cluster which will execute data flow job.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			Default:     0,
 		},
 	}
 }

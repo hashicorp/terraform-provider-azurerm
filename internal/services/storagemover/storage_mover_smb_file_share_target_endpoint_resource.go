@@ -15,8 +15,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagemover/2025-07-01/endpoints"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagemover/2025-07-01/storagemovers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -113,14 +115,14 @@ func (r StorageMoverSmbFileShareTargetEndpointResource) Create() sdk.ResourceFun
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := metadata.Client.StorageMover.EndpointsClient
+			client := storagemoverclient.From(metadata.Client).EndpointsClient
 			storageMoverId, err := storagemovers.ParseStorageMoverID(model.StorageMoverId)
 			if err != nil {
 				return err
 			}
 
 			id := endpoints.NewEndpointID(storageMoverId.SubscriptionId, storageMoverId.ResourceGroupName, storageMoverId.StorageMoverName, model.Name)
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for existing %s: %+v", id, err)
@@ -162,7 +164,7 @@ func (r StorageMoverSmbFileShareTargetEndpointResource) Update() sdk.ResourceFun
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.StorageMover.EndpointsClient
+			client := storagemoverclient.From(metadata.Client).EndpointsClient
 
 			id, err := endpoints.ParseEndpointID(metadata.ResourceData.Id())
 			if err != nil {
@@ -204,7 +206,7 @@ func (r StorageMoverSmbFileShareTargetEndpointResource) Read() sdk.ResourceFunc 
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.StorageMover.EndpointsClient
+			client := storagemoverclient.From(metadata.Client).EndpointsClient
 
 			id, err := endpoints.ParseEndpointID(metadata.ResourceData.Id())
 			if err != nil {
@@ -258,7 +260,7 @@ func (r StorageMoverSmbFileShareTargetEndpointResource) Delete() sdk.ResourceFun
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.StorageMover.EndpointsClient
+			client := storagemoverclient.From(metadata.Client).EndpointsClient
 
 			id, err := endpoints.ParseEndpointID(metadata.ResourceData.Id())
 			if err != nil {

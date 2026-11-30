@@ -17,10 +17,11 @@ var storageAccountResourceName = "azurerm_storage_account"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageAccountNetworkRulesCreate,
-		Read:   resourceStorageAccountNetworkRulesRead,
-		Update: resourceStorageAccountNetworkRulesUpdate,
-		Delete: resourceStorageAccountNetworkRulesDelete,
+		Description: "Manages network rules inside of an Azure Storage Account.",
+		Create:      resourceStorageAccountNetworkRulesCreate,
+		Read:        resourceStorageAccountNetworkRulesRead,
+		Update:      resourceStorageAccountNetworkRulesUpdate,
+		Delete:      resourceStorageAccountNetworkRulesDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageAccountId{}, pluginsdk.ResourceTypeForIdentityVirtual),
 

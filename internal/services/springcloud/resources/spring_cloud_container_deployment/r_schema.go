@@ -13,6 +13,7 @@ import (
 func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Container Deployment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,18 +29,21 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"image": {
+			Description:  "Container image of the custom container. This should be in the form of `<repository>:<tag>` without the server name of the registry.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"server": {
+			Description:  "The name of the registry that contains the container image.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"addon_json": {
+			Description:      "A JSON object that contains the addon configurations of the Spring Cloud Container Deployment.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			Computed:         true, // azignore:AZS007 - pre-existing violation
@@ -47,9 +52,10 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"application_performance_monitoring_ids": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MinItems: 1,
+			Description: "A list of Spring Cloud Application Performance Monitoring IDs.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MinItems:    1,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: appplatform.ValidateApmID,
@@ -57,8 +63,9 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"arguments": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "The arguments to the entrypoint. The docker image's `CMD` is used if not specified.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -66,8 +73,9 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"commands": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "The entrypoint array. It will not be executed within a shell. The docker image's `ENTRYPOINT` is used if not specified.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -75,8 +83,9 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"environment_variables": {
-			Type:     pluginsdk.TypeMap,
-			Optional: true,
+			Description: "The environment variables of the Spring Cloud Deployment as a map of key-value pairs.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -84,6 +93,7 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"instance_count": {
+			Description:  "The required instance count of the Spring Cloud Deployment.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
@@ -91,8 +101,9 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"language_framework": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The language framework of the container image.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"springboot",
 			}, false),
@@ -106,17 +117,19 @@ func springCloudContainerDeploymentSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Computed: true, // azignore:AZS007 - pre-existing violation
+						Description: "The required CPU of the Spring Cloud Deployment.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Computed:    true, // azignore:AZS007 - pre-existing violation
 						// NOTE: we're intentionally not validating this field since additional values are possible when enabled by the service team
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"memory": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Computed: true, // azignore:AZS007 - pre-existing violation
+						Description: "The required memory size of the Spring Cloud Deployment.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Computed:    true, // azignore:AZS007 - pre-existing violation
 						// NOTE: we're intentionally not validating this field since additional values are possible when enabled by the service team
 						ValidateFunc: validation.StringIsNotEmpty,
 					},

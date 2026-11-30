@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -99,13 +100,13 @@ func TestAccStorageAccountStaticWebsiteResource_withIndex(t *testing.T) {
 	})
 }
 
-func (r StorageAccountStaticWebsiteResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r StorageAccountStaticWebsiteResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseStorageAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	accountDetails, err := client.Storage.GetAccount(ctx, *id)
+	accountDetails, err := storageclient.From(client).GetAccount(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -113,7 +114,7 @@ func (r StorageAccountStaticWebsiteResource) Exists(ctx context.Context, client 
 		return nil, fmt.Errorf("unable to locate %s", *id)
 	}
 
-	accountsClient, err := client.Storage.AccountsDataPlaneClient(ctx, *accountDetails, client.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+	accountsClient, err := storageclient.From(client).AccountsDataPlaneClient(ctx, *accountDetails, storageclient.From(client).DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
 		return nil, fmt.Errorf("building Accounts Data Plane Client for %s: %+v", *id, err)
 	}

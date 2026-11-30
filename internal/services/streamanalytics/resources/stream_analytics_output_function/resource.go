@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/outputs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/resources/stream_analytics_output_function/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -25,6 +26,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_output_function"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Output Function."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return outputs.ValidateOutputID
 }
@@ -36,7 +41,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return err
 		}
 
-		client := metadata.Client.StreamAnalytics.OutputsClient
+		client := streamanalyticsclient.From(metadata.Client).OutputsClient
 		resp, err := client.Get(ctx, *id)
 		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
 			return fmt.Errorf("reading %s: %+v", *id, err)

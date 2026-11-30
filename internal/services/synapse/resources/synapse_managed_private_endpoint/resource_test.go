@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/synapse/2021-06-01-preview/managedprivateendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/resources/synapse_managed_private_endpoint"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -50,18 +52,18 @@ func TestAccSynapseManagedPrivateEndpoint_requiresImport(t *testing.T) {
 	})
 }
 
-func (r SynapseManagedPrivateEndpointResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SynapseManagedPrivateEndpointResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ManagedPrivateEndpointID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	baseURI, err := synapse_managed_private_endpoint.NewSynapseWorkspaceBaseURI(client.Account.Environment, id.WorkspaceName)
+	baseURI, err := synapse_managed_private_endpoint.NewSynapseWorkspaceBaseURI(account.From(client).Environment, id.WorkspaceName)
 	if err != nil {
 		return nil, err
 	}
 
-	managedPrivateEndpointsClient := client.Synapse.ManagedPrivateEndpointsClient.Clone(baseURI)
+	managedPrivateEndpointsClient := synapseclient.From(client).ManagedPrivateEndpointsClient.Clone(baseURI)
 	dataPlaneID := managedprivateendpoints.NewManagedPrivateEndpointID(baseURI, id.ManagedVirtualNetworkName, id.Name)
 
 	resp, err := managedPrivateEndpointsClient.Get(ctx, dataPlaneID)

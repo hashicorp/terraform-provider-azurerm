@@ -9,7 +9,8 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -97,23 +98,22 @@ func (TableV2ToV3) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 
 		// Fallback: If resource_manager_id is missing, look up the account to get the Resource Group
-		client := meta.(*clients.Client)
-		storageClient := client.Storage
-		subscriptionId := client.Account.SubscriptionId
+		storageClient := storageclient.From(meta)
+		subscriptionId := account.From(meta).SubscriptionId
 
-		account, err := storageClient.FindAccount(ctx, subscriptionId, accountName)
+		acc, err := storageClient.FindAccount(ctx, subscriptionId, accountName)
 		if err != nil {
 			return nil, fmt.Errorf("retrieving Account %q for Table %q: %v", accountName, tableName, err)
 		}
-		if account == nil {
+		if acc == nil {
 			return nil, fmt.Errorf("locating Storage Account %q", accountName)
 		}
 
-		newID := parse.NewStorageTableResourceManagerID(subscriptionId, account.StorageAccountId.ResourceGroupName, accountName, "default", tableName).ID()
+		newID := parse.NewStorageTableResourceManagerID(subscriptionId, acc.StorageAccountId.ResourceGroupName, accountName, "default", tableName).ID()
 		log.Printf("[DEBUG] Updating ID from %q to Management Plane ID %q", rawState["id"], newID)
 
 		rawState["id"] = newID
-		rawState["storage_account_id"] = commonids.NewStorageAccountID(subscriptionId, account.StorageAccountId.ResourceGroupName, accountName).ID()
+		rawState["storage_account_id"] = commonids.NewStorageAccountID(subscriptionId, acc.StorageAccountId.ResourceGroupName, accountName).ID()
 		delete(rawState, "storage_account_name")
 		return rawState, nil
 	}

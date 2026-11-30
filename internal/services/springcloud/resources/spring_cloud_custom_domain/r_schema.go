@@ -13,6 +13,7 @@ import (
 func springCloudCustomDomainSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Spring Cloud Custom Domain.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func springCloudCustomDomainSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The resource ID of the Spring Cloud Application.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +29,7 @@ func springCloudCustomDomainSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"certificate_name": {
+			Description:  "The name of the Spring Cloud Certificate that binds to the Spring Cloud Custom Domain.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -34,6 +37,7 @@ func springCloudCustomDomainSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"thumbprint": {
+			Description:  "The thumbprint of the Spring Cloud Certificate that binds to the Spring Cloud Custom Domain.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,

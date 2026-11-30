@@ -18,7 +18,9 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/resources/marketplace_role_assignment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -187,7 +189,7 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipalGroup(t *testing.T) {
 	})
 }
 
-func (r MarketplaceRoleAssignmentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MarketplaceRoleAssignmentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ScopedRoleAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
@@ -198,7 +200,7 @@ func (r MarketplaceRoleAssignmentResource) Exists(ctx context.Context, client *c
 		options.TenantId = &id.TenantId
 	}
 
-	resp, err := client.Authorization.ScopedRoleAssignmentsClient.GetById(ctx, commonids.NewScopeID(id.ID()), options)
+	resp, err := authorizationclient.From(client).ScopedRoleAssignmentsClient.GetById(ctx, commonids.NewScopeID(id.ID()), options)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -400,10 +402,10 @@ func (r MarketplaceRoleAssignmentResource) deleteAssignedRole(t *testing.T, role
 			t.Fatalf("building client: %+v", err)
 		}
 
-		ctx, cancel := context.WithDeadline(clientManager.StopContext, time.Now().Add(30*time.Minute))
+		ctx, cancel := context.WithDeadline(account.StopContext(clientManager), time.Now().Add(30*time.Minute))
 		defer cancel()
 
-		roleDefinitionsClient := clientManager.Authorization.ScopedRoleDefinitionsClient
+		roleDefinitionsClient := authorizationclient.From(clientManager).ScopedRoleDefinitionsClient
 		roleDefinitions, err := roleDefinitionsClient.List(ctx, commonids.NewScopeID(marketplace_role_assignment.MarketplaceScope), roledefinitions.ListOperationOptions{Filter: pointer.To(fmt.Sprintf("roleName eq '%s'", roleName))})
 		if err != nil {
 			t.Fatalf("loading Role Definition List: %+v", err)
@@ -413,7 +415,7 @@ func (r MarketplaceRoleAssignmentResource) deleteAssignedRole(t *testing.T, role
 			t.Fatalf("loading Role Definition List: failed to find role '%s'", roleName)
 		}
 
-		roleAssignmentsClient := clientManager.Authorization.ScopedRoleAssignmentsClient
+		roleAssignmentsClient := authorizationclient.From(clientManager).ScopedRoleAssignmentsClient
 		roleAssignments, err := roleAssignmentsClient.ListForScope(ctx, commonids.NewScopeID(marketplace_role_assignment.MarketplaceScope), roleassignments.DefaultListForScopeOperationOptions())
 		if err != nil {
 			t.Fatalf("loading Role Assignment List: %+v", err)

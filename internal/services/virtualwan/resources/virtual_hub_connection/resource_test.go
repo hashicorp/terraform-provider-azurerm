@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -303,13 +304,13 @@ func TestAccVirtualHubConnection_routeMapAndStaticVnetPropagateStaticRoutes(t *t
 	})
 }
 
-func (t VirtualHubConnectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualHubConnectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualwans.ParseHubVirtualNetworkConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.VirtualWan.VirtualWANs.HubVirtualNetworkConnectionsGet(ctx, *id)
+	resp, err := virtualwanclient.From(clients).VirtualWANs.HubVirtualNetworkConnectionsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -318,10 +319,10 @@ func (t VirtualHubConnectionResource) Exists(ctx context.Context, clients *clien
 }
 
 func checkVirtualHubConnectionDoesNotExist(id virtualwans.HubVirtualNetworkConnectionId) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
-		if resp, err := clients.VirtualWan.VirtualWANs.HubVirtualNetworkConnectionsGet(ctx2, id); err != nil {
+		if resp, err := virtualwanclient.From(clients).VirtualWANs.HubVirtualNetworkConnectionsGet(ctx2, id); err != nil {
 			if response.WasNotFound(resp.HttpResponse) {
 				return nil
 			}
