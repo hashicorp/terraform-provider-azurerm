@@ -169,7 +169,8 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("content_type", props.ContentType)
 	d.Set("cache_control", props.CacheControl)
 
-	if typ, subtyp, ok := strings.Cut(props.ContentType, "/"); ok {
+	contentType, _, _ := strings.Cut(props.ContentType, ";")
+	if typ, subtyp, ok := strings.Cut(strings.TrimSpace(contentType), "/"); ok {
 		if subtypes, ok := HumanReadableContentTypes[strings.ToLower(typ)]; ok {
 			if slices.Contains(subtypes, strings.ToLower(subtyp)) || len(subtypes) == 0 {
 				// Populate the human readable content.
