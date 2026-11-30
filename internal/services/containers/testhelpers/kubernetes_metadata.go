@@ -1,8 +1,9 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-// Package aks looks up what the Kubernetes acceptance tests need from Azure, such as the versions a location supports. Only tests may import it.
-package aks
+// Package testhelpers holds what the container acceptance tests share, such as looking up the Kubernetes versions a location supports.
+// Only test files may import it: it builds a full test client, which resources must not pull in.
+package testhelpers
 
 import (
 	"context"

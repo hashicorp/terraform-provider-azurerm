@@ -16,10 +16,10 @@ import (
 	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/aks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -28,7 +28,7 @@ type KubernetesClusterResource struct{}
 func TestAccKubernetesCluster_hostEncryption(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -106,7 +106,7 @@ func TestAccKubernetesCluster_dedicatedHost(t *testing.T) {
 func TestAccKubernetesCluster_runCommand(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -129,7 +129,7 @@ func TestAccKubernetesCluster_runCommand(t *testing.T) {
 func TestAccKubernetesCluster_keyVaultKMSv2(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	lastDefault, _ := version.NewVersion("1.37")
 	if oldest, _ := version.NewVersion(meta.OldestKubernetesVersionAlias); oldest.GreaterThanOrEqual(lastDefault) {
@@ -157,7 +157,7 @@ func TestAccKubernetesCluster_keyVaultKMSv2(t *testing.T) {
 func TestAccKubernetesCluster_keyVaultKMSCMK(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -180,7 +180,7 @@ func TestAccKubernetesCluster_keyVaultKMSCMK(t *testing.T) {
 func TestAccKubernetesCluster_keyVaultKMSCMKCrossSubscription(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTestAdditionalCLIOptions(t, r, []acceptance.TestStep{
 		{
@@ -220,7 +220,7 @@ func TestAccKubernetesCluster_keyVaultKMSCMKCrossSubscription(t *testing.T) {
 func TestAccKubernetesCluster_storageProfile(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -235,7 +235,7 @@ func TestAccKubernetesCluster_storageProfile(t *testing.T) {
 func TestAccKubernetesCluster_workloadAutoscalerProfileKedaToggle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -260,7 +260,7 @@ func TestAccKubernetesCluster_workloadAutoscalerProfileKedaToggle(t *testing.T) 
 func TestAccKubernetesCluster_imageCleanerSecurityProfileToggle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -284,7 +284,7 @@ func TestAccKubernetesCluster_imageCleanerSecurityProfileToggle(t *testing.T) {
 func TestAccKubernetesCluster_workloadAutoscalerProfileVerticalPodAutoscalerToggle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -350,7 +350,7 @@ func TestAccKubernetesCluster_nodeProvisioningProfileUpdate(t *testing.T) {
 func TestAccKubernetesCluster_edgeZone(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -511,7 +511,7 @@ func TestAccKubernetesCluster_dnsPrefix(t *testing.T) {
 	dnsPrefix := fmt.Sprintf("1stCluster%d", data.RandomInteger)
 
 	r := KubernetesClusterResource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -741,7 +741,7 @@ resource "azurerm_subnet_route_table_association" "node_subnet" {
 }
 
 func (r KubernetesClusterResource) networkProfileWithOutboundType(data acceptance.TestData, outboundType string) string {
-	meta, _ := aks.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 %s
 

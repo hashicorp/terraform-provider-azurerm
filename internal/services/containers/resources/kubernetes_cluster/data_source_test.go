@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/aks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 )
 
 type KubernetesClusterDataSource struct{}
@@ -569,7 +569,7 @@ func TestAccDataSourceKubernetesCluster_serviceMesh(t *testing.T) {
 func TestAccDataSourceKubernetesCluster_serviceMeshCertificateAuthority(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterDataSource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{
@@ -591,7 +591,7 @@ func TestAccDataSourceKubernetesCluster_serviceMeshCertificateAuthority(t *testi
 func TestAccDataSourceKubernetesCluster_serviceMeshRevisions(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterDataSource{}
-	meta := aks.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 	olderRev := meta.PreviousMeshRevision
 	newerRev := meta.LatestMeshRevision
 

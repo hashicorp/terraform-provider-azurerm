@@ -58,9 +58,13 @@ func (r *ResourceMetadata) Defaults(req resource.ConfigureRequest, resp *resourc
 	}
 
 	r.Client = c
-	if acc := c.ClientAccount(); acc != nil {
-		r.SubscriptionId = acc.SubscriptionId
+	acc := c.ClientAccount()
+	if acc == nil {
+		resp.Diagnostics.AddError("Client Provider Data Error", "the provider has no account details")
+		return
 	}
+
+	r.SubscriptionId = acc.SubscriptionId
 	r.Features = c.UserFeatures()
 
 	r.TimeoutCreate = 30 * time.Minute
@@ -82,9 +86,13 @@ func (r *ResourceMetadata) DefaultsDataSource(req datasource.ConfigureRequest, r
 	}
 
 	r.Client = c
-	if acc := c.ClientAccount(); acc != nil {
-		r.SubscriptionId = acc.SubscriptionId
+	acc := c.ClientAccount()
+	if acc == nil {
+		resp.Diagnostics.AddError("Client Provider Data Error", "the provider has no account details")
+		return
 	}
+
+	r.SubscriptionId = acc.SubscriptionId
 	r.Features = c.UserFeatures()
 
 	r.TimeoutRead = 5 * time.Minute

@@ -35,8 +35,12 @@ func (a *ActionMetadata) Defaults(_ context.Context, request action.ConfigureReq
 	}
 
 	a.Client = c
-	if acc := c.ClientAccount(); acc != nil {
-		a.SubscriptionId = acc.SubscriptionId
+	acc := c.ClientAccount()
+	if acc == nil {
+		response.Diagnostics.AddError("Client Provider Data Error", "the provider has no account details")
+		return
 	}
+
+	a.SubscriptionId = acc.SubscriptionId
 	a.Features = c.UserFeatures()
 }
