@@ -445,7 +445,7 @@ func flattenAgentPoolNetworkProfile(input *agentpools.AgentPoolNetworkProfile, h
 	}
 	dranetMode := string(agentpools.DRANETModeUnmanaged)
 	if input.Dranet != nil && input.Dranet.Mode != nil {
-		dranetMode = string(*input.Dranet.Mode)
+		dranetMode = pointer.FromEnum(input.Dranet.Mode)
 	}
 	if !hasExistingBlock && dranetMode == string(agentpools.DRANETModeUnmanaged) && input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
 		return []any{}

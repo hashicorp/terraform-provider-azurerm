@@ -1100,7 +1100,7 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.dranet(data, meta.CurrentKubernetesVersionAlias, true, `dranet_mode = "Managed"`),
+			Config: r.dranetWithMode(data, meta.CurrentKubernetesVersionAlias, "Managed"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_network_profile.0.dranet_mode").HasValue("Managed"),
@@ -1109,7 +1109,7 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 		data.ImportStep(),
 
 		{
-			Config: r.dranet(data, meta.CurrentKubernetesVersionAlias, true, `dranet_mode = "Unmanaged"`),
+			Config: r.dranetWithMode(data, meta.CurrentKubernetesVersionAlias, "Unmanaged"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_network_profile.0.dranet_mode").HasValue("Unmanaged"),
@@ -1118,7 +1118,7 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 		data.ImportBlockWithIDStep(true),
 
 		{
-			Config: r.dranet(data, meta.CurrentKubernetesVersionAlias, true, `dranet_mode = "Managed"`),
+			Config: r.dranetWithMode(data, meta.CurrentKubernetesVersionAlias, "Managed"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_network_profile.0.dranet_mode").HasValue("Managed"),
@@ -1127,7 +1127,7 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 		data.ImportStep(),
 
 		{
-			Config: r.dranet(data, meta.CurrentKubernetesVersionAlias, true, ""),
+			Config: r.dranetWithoutMode(data, meta.CurrentKubernetesVersionAlias),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_network_profile.0.dranet_mode").HasValue("Unmanaged"),
@@ -1136,7 +1136,7 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 		data.ImportBlockWithIDStep(true),
 
 		{
-			Config: r.dranet(data, meta.CurrentKubernetesVersionAlias, true, `dranet_mode = "Managed"`),
+			Config: r.dranetWithMode(data, meta.CurrentKubernetesVersionAlias, "Managed"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_network_profile.0.dranet_mode").HasValue("Managed"),
@@ -1145,7 +1145,7 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 		data.ImportStep(),
 
 		{
-			Config: r.dranet(data, meta.CurrentKubernetesVersionAlias, false, ""),
+			Config: r.dranetWithoutNetworkProfile(data, meta.CurrentKubernetesVersionAlias),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_network_profile.#").HasValue("0"),
@@ -1153,6 +1153,17 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 		},
 		data.ImportStep(),
 	})
+}
+
+func TestAccKubernetesCluster_defaultNodePoolDranetUpgrade(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
+	r := KubernetesClusterResource{}
+
+	config := r.clusterPoolNetworkProfileComplete(data)
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{Config: config},
+		{Config: config, RefreshState: true},
+	}, "")
 }
 
 func TestAccKubernetesCluster_clusterPoolNetworkProfileComplete(t *testing.T) {
@@ -4976,15 +4987,25 @@ resource "azurerm_kubernetes_cluster" "test" {
  `, data.Locations.Primary, data.RandomInteger)
 }
 
-func (KubernetesClusterResource) dranet(data acceptance.TestData, kubernetesVersion string, includeNetworkProfile bool, settings string) string {
-	networkProfile := ""
-	if includeNetworkProfile {
-		networkProfile = fmt.Sprintf(`
+func (r KubernetesClusterResource) dranetWithMode(data acceptance.TestData, kubernetesVersion, mode string) string {
+	return r.dranetConfig(data, kubernetesVersion, fmt.Sprintf(`
 node_network_profile {
-%s
+  dranet_mode = %q
 }
-`, settings)
-	}
+`, mode))
+}
+
+func (r KubernetesClusterResource) dranetWithoutMode(data acceptance.TestData, kubernetesVersion string) string {
+	return r.dranetConfig(data, kubernetesVersion, `
+node_network_profile {}
+`)
+}
+
+func (r KubernetesClusterResource) dranetWithoutNetworkProfile(data acceptance.TestData, kubernetesVersion string) string {
+	return r.dranetConfig(data, kubernetesVersion, "")
+}
+
+func (KubernetesClusterResource) dranetConfig(data acceptance.TestData, kubernetesVersion, networkProfile string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

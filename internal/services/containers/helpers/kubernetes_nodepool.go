@@ -664,6 +664,7 @@ func SchemaNodePoolNetworkProfile() *pluginsdk.Schema {
 				},
 
 				"dranet_mode": {
+					Description:  "Specifies whether AKS manages DRANET for this Node Pool.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					Default:      string(agentpools.DRANETModeUnmanaged),
@@ -1919,7 +1920,7 @@ func FlattenClusterPoolNetworkProfile(input *managedclusters.AgentPoolNetworkPro
 	}
 	dranetMode := string(managedclusters.DRANETModeUnmanaged)
 	if input.Dranet != nil && input.Dranet.Mode != nil {
-		dranetMode = string(*input.Dranet.Mode)
+		dranetMode = pointer.FromEnum(input.Dranet.Mode)
 	}
 	if !hasExistingBlock && dranetMode == string(managedclusters.DRANETModeUnmanaged) && input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
 		return []any{}
