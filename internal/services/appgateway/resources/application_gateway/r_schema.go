@@ -1103,7 +1103,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"force_firewall_policy_association": {
-			Description: "Wheter the Firewall Policy is associated with the Application Gateway.",
+			Description: "Whether the Firewall Policy is associated with the Application Gateway.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 		},
