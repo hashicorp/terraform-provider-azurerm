@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVmwarePrivateCloudCreate,
-		Read:   resourceVmwarePrivateCloudRead,
-		Update: resourceVmwarePrivateCloudUpdate,
-		Delete: resourceVmwarePrivateCloudDelete,
+		Description: "Manages an Azure VMware Solution Private Cloud.",
+		Create:      resourceVmwarePrivateCloudCreate,
+		Read:        resourceVmwarePrivateCloudRead,
+		Update:      resourceVmwarePrivateCloudUpdate,
+		Delete:      resourceVmwarePrivateCloudDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(10 * time.Hour),

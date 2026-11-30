@@ -14,6 +14,7 @@ import (
 func storageSyncSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Storage Sync.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,6 +26,7 @@ func storageSyncSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"incoming_traffic_policy": {
+			Description:  "Incoming traffic policy.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(storagesyncservicesresource.IncomingTrafficPolicyAllowAllTraffic),
@@ -32,8 +34,9 @@ func storageSyncSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"registered_servers": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of registered servers owned by this Storage Sync.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

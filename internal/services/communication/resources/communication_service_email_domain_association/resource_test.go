@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/communication/2026-03-18/domains"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -60,13 +61,13 @@ func TestAccCommunicationServiceEmailDomainAssociationResource_requiresImport(t 
 	})
 }
 
-func (r CommunicationServiceEmailDomainAssociationResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CommunicationServiceEmailDomainAssociationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &communicationservices.CommunicationServiceId{}, &domains.DomainId{})
 	if err != nil {
 		return pointer.To(false), fmt.Errorf("parsing ID: %w", err)
 	}
 
-	serviceClient := client.Communication.ServiceClient
+	serviceClient := communicationclient.From(client).ServiceClient
 	existingCommunicationService, err := serviceClient.Get(ctx, *id.First)
 	if err != nil && !response.WasNotFound(existingCommunicationService.HttpResponse) {
 		return pointer.To(false), fmt.Errorf("checking for the presence of existing %s: %+v", id.First, err)

@@ -16,10 +16,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageBlobCreate,
-		Read:   resourceStorageBlobRead,
-		Update: resourceStorageBlobUpdate,
-		Delete: resourceStorageBlobDelete,
+		Description: "Manages a Blob within a Storage Container.",
+		Create:      resourceStorageBlobCreate,
+		Read:        resourceStorageBlobRead,
+		Update:      resourceStorageBlobUpdate,
+		Delete:      resourceStorageBlobDelete,
 
 		SchemaVersion: 1,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{

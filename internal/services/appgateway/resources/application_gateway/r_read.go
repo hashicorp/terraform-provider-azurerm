@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -23,8 +23,8 @@ import (
 )
 
 func resourceApplicationGatewayRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppGateway.ApplicationGateways
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := appgatewayclient.From(meta).ApplicationGateways
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := applicationgateways.ParseApplicationGatewayID(d.Id())

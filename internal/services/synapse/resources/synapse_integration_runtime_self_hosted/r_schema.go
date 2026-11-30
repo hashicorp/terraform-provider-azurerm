@@ -14,9 +14,10 @@ import (
 func synapseIntegrationRuntimeSelfHostedSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Synapse Self-hosted Integration Runtime.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`),
 				`Invalid name for Self-Hosted Integration Runtime: minimum 3 characters, must start and end with a number or a letter, may only consist of letters, numbers and dashes and no consecutive dashes.`,
@@ -24,6 +25,7 @@ func synapseIntegrationRuntimeSelfHostedSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"synapse_workspace_id": {
+			Description:  "The Synapse Workspace ID in which to associate the Integration Runtime with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,19 +33,22 @@ func synapseIntegrationRuntimeSelfHostedSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
+			Description:  "Integration runtime description.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"authorization_key_primary": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The primary integration runtime authentication key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"authorization_key_secondary": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The secondary integration runtime authentication key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

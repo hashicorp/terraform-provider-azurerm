@@ -16,12 +16,14 @@ import (
 func RegisterResource() *pluginsdk.Resource {
 	schema := map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name (or path) of the File that should be created within this File Share.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"storage_share_url": {
+			Description:  "The Storage Share URL in which this file will be placed into.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		"path": {
+			Description:  "The Storage Share directory that you would like the file placed into.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -37,18 +40,21 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		"content_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "application/octet-stream",
+			Description: "The content type of the share file.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "application/octet-stream",
 		},
 
 		"content_encoding": {
+			Description:  "Which content encodings have been applied to the file.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"content_md5": {
+			Description:  "The MD5 sum of the file contents.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -56,12 +62,14 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		"content_disposition": {
+			Description:  "Sets the file's Content-Disposition header.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"source": {
+			Description:   "An absolute path to a file on the local system.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ForceNew:      true,
@@ -70,6 +78,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		"source_content": {
+			Description:   "The content for this file specified inline.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			ForceNew:      true,
@@ -78,17 +87,19 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		"content_length": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The length in bytes of the file content.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"metadata": helpers.MetaDataSchema(),
 	}
 	return &pluginsdk.Resource{
-		Create: resourceStorageShareFileCreate,
-		Read:   resourceStorageShareFileRead,
-		Update: resourceStorageShareFileUpdate,
-		Delete: resourceStorageShareFileDelete,
+		Description: "Manages a File within an Azure Storage File Share.",
+		Create:      resourceStorageShareFileCreate,
+		Read:        resourceStorageShareFileRead,
+		Update:      resourceStorageShareFileUpdate,
+		Delete:      resourceStorageShareFileDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceId(func(id, storageDomainSuffix string) error {
 			_, err := files.ParseFileID(id, storageDomainSuffix)

@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -50,7 +51,7 @@ func (StorageMoverNfsFileShareTargetEndpointListResource) ListResourceConfigSche
 }
 
 func (StorageMoverNfsFileShareTargetEndpointListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.StorageMover.EndpointsClient
+	client := storagemoverclient.From(metadata.Client).EndpointsClient
 
 	var data StorageMoverNfsFileShareTargetEndpointListModel
 	diags := request.Config.Get(ctx, &data)
