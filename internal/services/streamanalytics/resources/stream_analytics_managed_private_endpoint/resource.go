@@ -18,6 +18,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_managed_private_endpoint"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Managed Private Endpoint."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return privateendpoints.ValidatePrivateEndpointID
 }
