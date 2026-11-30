@@ -21,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceExtendedLocationsRead,
+		Description: "This data source returns the available Extended Locations for a specific Azure Region.",
+		Read:        dataSourceExtendedLocationsRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,8 +32,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationWithoutForceNew(),
 
 			"extended_locations": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "The available extended locations for the Azure Location.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},

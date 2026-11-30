@@ -40,6 +40,10 @@ func (l DataSource) ResourceType() string {
 	return "azurerm_system_center_virtual_machine_manager_inventory_items"
 }
 
+func (l DataSource) Description() string {
+	return "Use this data source to access information about existing System Center Virtual Machine Manager Inventory Items."
+}
+
 func (l DataSource) ModelObject() any {
 	return &SystemCenterVirtualMachineManagerInventoryItemsDataSourceModel{}
 }
@@ -47,6 +51,7 @@ func (l DataSource) ModelObject() any {
 func (l DataSource) Arguments() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"inventory_type": {
+			Description:  "The inventory type of the System Center Virtual Machine Manager Inventory Item.",
 			Type:         schema.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(inventoryitems.PossibleValuesForInventoryType(), false),
@@ -64,18 +69,21 @@ func (l DataSource) Attributes() map[string]*schema.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the System Center Virtual Machine Manager Inventory Item.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The name of the System Center Virtual Machine Manager Inventory Item.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"uuid": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The UUID of the System Center Virtual Machine Manager Inventory Item that is assigned by System Center Virtual Machine Manager.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
