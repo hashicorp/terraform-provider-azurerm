@@ -20,7 +20,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageEncryptionScopeRead,
+		Description: "Use this data source to access information about an existing Storage Encryption Scope.",
+		Read:        dataSourceStorageEncryptionScopeRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,25 +29,29 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Storage Encryption Scope.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.StorageEncryptionScopeName,
 			},
 
 			"storage_account_id": {
+				Description:  "The ID of the Storage Account where this Storage Encryption Scope exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: commonids.ValidateStorageAccountID,
 			},
 
 			"source": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The source of the Storage Encryption Scope.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"key_vault_key_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Key Vault Key.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}

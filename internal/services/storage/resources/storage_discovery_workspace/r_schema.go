@@ -21,6 +21,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Discovery workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -39,15 +40,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"display_name": {
+						Description:  "The display name for this scope. Cannot start or end with a number, space, or hyphen, and cannot contain consecutive hyphens or spaces.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.StorageDiscoveryScopeDisplayName(),
 					},
 
 					"resource_types": {
-						Type:     pluginsdk.TypeSet,
-						Required: true,
-						MinItems: 1,
+						Description: "A set of Azure resource type strings to include in this scope.",
+						Type:        pluginsdk.TypeSet,
+						Required:    true,
+						MinItems:    1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 							ValidateFunc: validation.StringInSlice(
@@ -58,8 +61,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"tag_keys_only": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A set of tag keys used to filter resources. Resources with any of these tag keys will be included.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -67,8 +71,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"tags": {
-						Type:     pluginsdk.TypeMap,
-						Optional: true,
+						Description: "A map of tag key-value pairs that resources must have to be included in this scope.",
+						Type:        pluginsdk.TypeMap,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -78,11 +83,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"workspace_roots": {
-			Type:     pluginsdk.TypeSet,
-			Required: true,
-			ForceNew: true,
-			MinItems: 1,
-			MaxItems: 100,
+			Description: "A set of top-level Azure resource identifiers (Subscription IDs or Resource Group IDs) where Storage Discovery initiates its scan for Storage Accounts. You cannot specify both a subscription and its child Resource Group.",
+			Type:        pluginsdk.TypeSet,
+			Required:    true,
+			ForceNew:    true,
+			MinItems:    1,
+			MaxItems:    100,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.Any(commonids.ValidateSubscriptionID, commonids.ValidateResourceGroupID),
@@ -90,15 +96,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
+			Description:  "A description for the Discovery workspace resource.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringLenBetween(0, 1024),
 		},
 
 		"sku": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(storagediscoveryworkspaces.StorageDiscoverySkuStandard),
+			Description: "The Storage Discovery pricing plan.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(storagediscoveryworkspaces.StorageDiscoverySkuStandard),
 			ValidateFunc: validation.StringInSlice(
 				storagediscoveryworkspaces.PossibleValuesForStorageDiscoverySku(),
 				false,

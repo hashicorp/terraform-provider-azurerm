@@ -41,20 +41,23 @@ type TableEntityDataSourceModel struct {
 func (k DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_table_id": {
+			Description:  "The Storage Table ID where the entities exist.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: tables.ValidateTableID,
 		},
 
 		"filter": {
+			Description:  "The filter used to retrieve the entities.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"select": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "A list of properties to select from the returned Storage Table Entities.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -70,18 +73,21 @@ func (k DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"partition_key": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "Partition Key of the Entity.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"row_key": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "Row Key of the Entity.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"properties": {
-						Type:     pluginsdk.TypeMap,
-						Computed: true,
+						Description: "A map of any additional properties in key-value format.",
+						Type:        pluginsdk.TypeMap,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -98,6 +104,10 @@ func (k DataSource) ModelObject() any {
 
 func (k DataSource) ResourceType() string {
 	return "azurerm_storage_table_entities"
+}
+
+func (k DataSource) Description() string {
+	return "Use this data source to access information about an existing Storage Table Entity."
 }
 
 func (k DataSource) Read() sdk.ResourceFunc {
