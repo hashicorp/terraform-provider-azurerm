@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	databasemigrationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
+	databasemigrationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabaseMigrationServiceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := databasemigrationClient.From(meta).ServicesClient
+	client := databasemigrationclient.From(meta).ServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

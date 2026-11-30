@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	servicefabricClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabric/client"
+	servicefabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabric/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceFabricClusterCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := servicefabricClient.From(meta).ClustersClient
+	client := servicefabricclient.From(meta).ClustersClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()

@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCassandraClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosClient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).ManagedCassandraClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

@@ -16,25 +16,25 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
-	tenantId := clientsAccount.From(meta).TenantId
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	storageUtils := storageClient2.From(meta)
-	storageClient := storageClient2.From(meta).ResourceManager
+	tenantId := clientsaccount.From(meta).TenantId
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	storageUtils := storageclient.From(meta)
+	storageClient := storageclient.From(meta).ResourceManager
 	client := storageClient.StorageAccounts
-	keyVaultClient := keyvaultClient.From(meta)
-	ctx, cancel := timeouts.ForCreate(clientsAccount.StopContext(meta), d)
+	keyVaultClient := keyvaultclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id := commonids.NewStorageAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

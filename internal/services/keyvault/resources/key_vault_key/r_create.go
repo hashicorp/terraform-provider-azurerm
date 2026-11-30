@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -26,7 +26,7 @@ import (
 )
 
 func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := keyvaultClient.From(meta)
+	keyVaultsClient := keyvaultclient.From(meta)
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -40,7 +40,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 	if err != nil {
 		return fmt.Errorf("looking up Key %q vault url from id %q: %+v", name, *keyVaultId, err)
 	}
-	client := keyvaultClient.From(meta).DataPlaneKeyVaultClient.Keys.Clone(*keyVaultBaseUri)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Keys.Clone(*keyVaultBaseUri)
 	keyId := keys.NewKeyID(*keyVaultBaseUri, name)
 	keyVersionId := keys.NewKeyversionID(keyId.BaseURI, keyId.KeyName, "")
 
@@ -99,7 +99,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if resp, err := client.CreateKey(ctx, keyId, parameters); err != nil {
 		if features.From(meta).KeyVault.RecoverSoftDeletedKeys && response.WasConflict(resp.HttpResponse) {
-			deletedKeysClient := keyvaultClient.From(meta).DataPlaneKeyVaultClient.DeletedKeys.Clone(*keyVaultBaseUri)
+			deletedKeysClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.DeletedKeys.Clone(*keyVaultBaseUri)
 			deletedKeyId := deletedkeys.NewDeletedkeyID(*keyVaultBaseUri, name)
 			recoveredKey, err := deletedKeysClient.RecoverDeletedKey(ctx, deletedKeyId)
 			if err != nil {

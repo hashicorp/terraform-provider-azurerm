@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	legacyTables "github.com/jackofallops/giovanni/storage/2023-11-03/table/tables"
 )
@@ -59,8 +59,8 @@ func (StorageTableEntityV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 			return rawState, nil
 		}
 
-		client := storageClient.From(meta)
-		subscriptionID := clientsAccount.From(meta).SubscriptionId
+		client := storageclient.From(meta)
+		subscriptionID := clientsaccount.From(meta).SubscriptionId
 
 		legacyStorageTableID, err := legacyTables.ParseTableID(rawStorageTableID, client.StorageDomainSuffix)
 		if err != nil {

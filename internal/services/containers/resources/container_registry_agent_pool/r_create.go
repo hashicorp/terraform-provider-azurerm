@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerRegistryAgentPoolCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := containersClient.From(meta).ContainerRegistryClient_v2019_06_01_preview.AgentPools
+	client := containersclient.From(meta).ContainerRegistryClient_v2019_06_01_preview.AgentPools
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	appplatform_rm "github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -22,13 +22,13 @@ import (
 )
 
 func resourceSpringCloudServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := springcloudClient.From(meta).ServicesClient
-	configServersClient := springcloudClient.From(meta).ConfigServersClient
-	monitoringSettingsClient := springcloudClient.From(meta).MonitoringSettingsClient
-	serviceRegistryClient := springcloudClient.From(meta).ServiceRegistryClient
-	agentPoolClient := springcloudClient.From(meta).BuildServiceAgentPoolClient
-	buildServiceClient := springcloudClient.From(meta).BuildServiceClient
-	containerRegistryClient := springcloudClient.From(meta).ContainerRegistryClient
+	client := springcloudclient.From(meta).ServicesClient
+	configServersClient := springcloudclient.From(meta).ConfigServersClient
+	monitoringSettingsClient := springcloudclient.From(meta).MonitoringSettingsClient
+	serviceRegistryClient := springcloudclient.From(meta).ServiceRegistryClient
+	agentPoolClient := springcloudclient.From(meta).BuildServiceAgentPoolClient
+	buildServiceClient := springcloudclient.From(meta).BuildServiceClient
+	containerRegistryClient := springcloudclient.From(meta).ContainerRegistryClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

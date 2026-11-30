@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,8 +21,8 @@ import (
 )
 
 func resourceKeyVaultCertificateCreate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := keyvaultClient.From(meta)
-	client := keyvaultClient.From(meta).ManagementClient
+	keyVaultsClient := keyvaultclient.From(meta)
+	client := keyvaultclient.From(meta).ManagementClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

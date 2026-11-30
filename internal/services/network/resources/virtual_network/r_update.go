@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualNetworkUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).VirtualNetworks
+	client := networkclient.From(meta).VirtualNetworks
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -179,7 +179,7 @@ func resourceVirtualNetworkUpdate(d *pluginsdk.ResourceData, meta any) error {
 	stateConf := &pluginsdk.StateChangeConf{
 		Pending:    []string{string(virtualnetworks.ProvisioningStateUpdating)},
 		Target:     []string{string(virtualnetworks.ProvisioningStateSucceeded)},
-		Refresh:    helpers.VirtualNetworkProvisioningStateRefreshFunc(ctx, networkClient.From(meta).VirtualNetworks, *id),
+		Refresh:    helpers.VirtualNetworkProvisioningStateRefreshFunc(ctx, networkclient.From(meta).VirtualNetworks, *id),
 		MinTimeout: 1 * time.Minute,
 		Timeout:    time.Until(timeout),
 	}

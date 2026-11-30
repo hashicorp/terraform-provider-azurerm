@@ -7,15 +7,15 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/purview/2021-12-01/account"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	purviewClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/purview/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	purviewclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/purview/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePurviewAccountDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := purviewClient.From(meta).AccountsClient
-	ctx, cancel := timeouts.ForDelete(clientsAccount.StopContext(meta), d)
+	client := purviewclient.From(meta).AccountsClient
+	ctx, cancel := timeouts.ForDelete(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := account.ParseAccountID(d.Id())

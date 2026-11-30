@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -61,7 +61,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceKustoClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := kustoClient.From(meta).ClustersClient
+	client := kustoclient.From(meta).ClustersClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

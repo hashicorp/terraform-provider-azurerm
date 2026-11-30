@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServicePublicCertificateRead(d *pluginsdk.ResourceData, meta any) error {
-	client := appserviceClient.From(meta).WebAppsClient
+	client := appserviceclient.From(meta).WebAppsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

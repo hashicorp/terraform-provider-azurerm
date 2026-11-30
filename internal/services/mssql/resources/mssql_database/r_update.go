@@ -27,23 +27,23 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).DatabasesClient
-	serversClient := mssqlClient.From(meta).ServersClient
-	securityAlertPoliciesClient := mssqlClient.From(meta).DatabaseSecurityAlertPoliciesClient
-	longTermRetentionClient := mssqlClient.From(meta).LongTermRetentionPoliciesClient
-	shortTermRetentionClient := mssqlClient.From(meta).BackupShortTermRetentionPoliciesClient
-	elasticPoolClient := mssqlClient.From(meta).ElasticPoolsClient
-	geoBackupPoliciesClient := mssqlClient.From(meta).GeoBackupPoliciesClient
-	replicationLinksClient := mssqlClient.From(meta).ReplicationLinksClient
-	resourcesClient := resourceClient.From(meta).ResourcesClient
-	transparentEncryptionClient := mssqlClient.From(meta).TransparentDataEncryptionsClient
+	client := mssqlclient.From(meta).DatabasesClient
+	serversClient := mssqlclient.From(meta).ServersClient
+	securityAlertPoliciesClient := mssqlclient.From(meta).DatabaseSecurityAlertPoliciesClient
+	longTermRetentionClient := mssqlclient.From(meta).LongTermRetentionPoliciesClient
+	shortTermRetentionClient := mssqlclient.From(meta).BackupShortTermRetentionPoliciesClient
+	elasticPoolClient := mssqlclient.From(meta).ElasticPoolsClient
+	geoBackupPoliciesClient := mssqlclient.From(meta).GeoBackupPoliciesClient
+	replicationLinksClient := mssqlclient.From(meta).ReplicationLinksClient
+	resourcesClient := resourceclient.From(meta).ResourcesClient
+	transparentEncryptionClient := mssqlclient.From(meta).TransparentDataEncryptionsClient
 
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()

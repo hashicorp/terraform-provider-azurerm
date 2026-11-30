@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressrouteports"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRoutePortAuthorizationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := expressrouteClient.From(meta).ExpressRoutePortAuthorizations
+	client := expressrouteclient.From(meta).ExpressRoutePortAuthorizations
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

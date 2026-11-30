@@ -20,13 +20,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSharedImageVersionCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).GalleryImageVersionsClient
+	client := computeclient.From(meta).GalleryImageVersionsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLinuxVirtualMachineScaleSetUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachineScaleSetsClient
+	client := computeclient.From(meta).VirtualMachineScaleSetsClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -380,7 +380,7 @@ func resourceLinuxVirtualMachineScaleSetUpdate(d *pluginsdk.ResourceData, meta a
 		CanReimageOnManualUpgrade:    features.From(meta).VirtualMachineScaleSet.ReimageOnManualUpgrade,
 		CanRollInstancesWhenRequired: features.From(meta).VirtualMachineScaleSet.RollInstancesWhenRequired,
 		UpdateInstances:              updateInstances,
-		Client:                       computeClient.From(meta),
+		Client:                       computeclient.From(meta),
 		Existing:                     *existing.Model,
 		ID:                           id,
 		OSType:                       virtualmachinescalesets.OperatingSystemTypesLinux,

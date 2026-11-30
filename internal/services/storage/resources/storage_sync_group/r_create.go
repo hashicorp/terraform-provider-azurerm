@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageSyncGroupCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).SyncGroupsClient
+	client := storageclient.From(meta).SyncGroupsClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -23,7 +23,7 @@ import (
 )
 
 func resourceSynapseManagedPrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
-	workspaceClient := synapseClient.From(meta).WorkspacesClient
+	workspaceClient := synapseclient.From(meta).WorkspacesClient
 
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
@@ -52,7 +52,7 @@ func resourceSynapseManagedPrivateEndpointCreate(d *pluginsdk.ResourceData, meta
 	id := parse.NewManagedPrivateEndpointID(workspaceId.SubscriptionId, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, virtualNetworkName, d.Get("name").(string))
 
 	dataPlaneID := managedprivateendpoints.NewManagedPrivateEndpointID(baseURI, id.ManagedVirtualNetworkName, id.Name)
-	client := synapseClient.From(meta).ManagedPrivateEndpointsClient.Clone(dataPlaneID.BaseURI)
+	client := synapseclient.From(meta).ManagedPrivateEndpointsClient.Clone(dataPlaneID.BaseURI)
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, dataPlaneID)

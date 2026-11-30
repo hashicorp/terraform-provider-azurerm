@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -21,7 +21,7 @@ import (
 )
 
 func apiManagementCustomDomainCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := apimanagementClient.From(meta).ServiceClient
+	client := apimanagementclient.From(meta).ServiceClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

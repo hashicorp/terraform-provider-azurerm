@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/advisor/2023-01-01/getrecommendations"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	advisorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/advisor/client"
+	advisorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/advisor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -136,7 +136,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceAdvisorRecommendationsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := advisorClient.From(meta).RecommendationsClient
+	client := advisorclient.From(meta).RecommendationsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	batchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -831,7 +831,7 @@ func batchPoolDataContainerRegistry() map[string]*schema.Schema {
 }
 
 func dataSourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
-	client := batchClient.From(meta).PoolClient
+	client := batchclient.From(meta).PoolClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

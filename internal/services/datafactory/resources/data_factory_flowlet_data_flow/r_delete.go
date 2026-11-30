@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/dataflows"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryFlowletDataFlowDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).DataFlowClient
+	client := datafactoryclient.From(meta).DataFlowClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

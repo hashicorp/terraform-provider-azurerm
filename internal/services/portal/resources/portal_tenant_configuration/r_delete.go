@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	portalClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
+	portalclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePortalTenantConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := portalClient.From(meta).TenantConfigurationsClient
+	client := portalclient.From(meta).TenantConfigurationsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

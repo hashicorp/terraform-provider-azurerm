@@ -19,18 +19,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	containersClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	containersClient := containersClient2.From(meta)
+	containersClient := containersclient.From(meta)
 	nodePoolsClient := containersClient.AgentPoolsClient
 	clusterClient := containersClient.KubernetesClustersClient
-	keyVaultsClient := keyvaultClient.From(meta)
+	keyVaultsClient := keyvaultclient.From(meta)
 	env := containersClient.Environment
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
@@ -765,7 +765,7 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if d.HasChange("maintenance_window") {
-		client := containersClient2.From(meta).MaintenanceConfigurationsClient
+		client := containersclient.From(meta).MaintenanceConfigurationsClient
 		maintenanceWindowProperties := expandKubernetesClusterMaintenanceConfigurationDefault(d.Get("maintenance_window").([]any))
 		maintenanceId := maintenanceconfigurations.NewMaintenanceConfigurationID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName, "default")
 		if maintenanceWindowProperties != nil {
@@ -783,7 +783,7 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if d.HasChange("maintenance_window_auto_upgrade") {
-		client := containersClient2.From(meta).MaintenanceConfigurationsClient
+		client := containersclient.From(meta).MaintenanceConfigurationsClient
 		maintenanceId := maintenanceconfigurations.NewMaintenanceConfigurationID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName, "aksManagedAutoUpgradeSchedule")
 		existing, err := client.Get(ctx, maintenanceId)
 		if err != nil && !response.WasNotFound(existing.HttpResponse) {
@@ -809,7 +809,7 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if d.HasChange("maintenance_window_node_os") {
-		client := containersClient2.From(meta).MaintenanceConfigurationsClient
+		client := containersclient.From(meta).MaintenanceConfigurationsClient
 		maintenanceId := maintenanceconfigurations.NewMaintenanceConfigurationID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName, "aksManagedNodeOSUpgradeSchedule")
 		existing, err := client.Get(ctx, maintenanceId)
 		if err != nil && !response.WasNotFound(existing.HttpResponse) {

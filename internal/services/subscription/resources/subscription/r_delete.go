@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	subscriptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -27,8 +27,8 @@ import (
 // Note Cancelling a Subscription leaves it in one of several states, `Disabled` for a Subscription with no Resources or
 // Alias assignments, `Warned` for Cancelled with "something" associated with it.
 func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
-	aliasClient := subscriptionClient.From(meta).AliasClient
-	client := subscriptionClient.From(meta).SubscriptionsClient
+	aliasClient := subscriptionclient.From(meta).AliasClient
+	client := subscriptionclient.From(meta).SubscriptionsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

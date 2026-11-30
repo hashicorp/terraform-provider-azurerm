@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
-	policyClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagementGroupPolicyRemediationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := policyClient.From(meta).RemediationsClient
+	client := policyclient.From(meta).RemediationsClient
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
 

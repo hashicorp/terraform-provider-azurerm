@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseSQLPoolWorkloadGroupDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).SQLPoolWorkloadGroupClient
+	client := synapseclient.From(meta).SQLPoolWorkloadGroupClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

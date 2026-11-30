@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuits"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -144,7 +144,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceExpressRouteCircuitRead(d *pluginsdk.ResourceData, meta any) error {
-	client := expressrouteClient.From(meta).ExpressRouteCircuits
+	client := expressrouteclient.From(meta).ExpressRouteCircuits
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

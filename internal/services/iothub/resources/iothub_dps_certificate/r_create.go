@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIotHubDPSCertificateCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := iothubClient.From(meta).DPSCertificateClient
+	client := iothubclient.From(meta).DPSCertificateClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()

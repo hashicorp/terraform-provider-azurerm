@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := monitorClient.From(metadata.Client).AlertPrometheusRuleGroupClient
+			client := monitorclient.From(metadata.Client).AlertPrometheusRuleGroupClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := prometheusrulegroupresources.NewPrometheusRuleGroupID(subscriptionId, model.ResourceGroupName, model.Name)
 

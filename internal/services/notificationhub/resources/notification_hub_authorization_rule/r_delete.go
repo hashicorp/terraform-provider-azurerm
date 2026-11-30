@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/notificationhubs/2023-09-01/hubs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	notificationhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/notificationhub/client"
+	notificationhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/notificationhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNotificationHubAuthorizationRuleDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := notificationhubClient.From(meta).HubsClient
+	client := notificationhubclient.From(meta).HubsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

@@ -7,16 +7,16 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(clientsAccount.StopContext(meta), d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForUpdate(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	rmId, err := tables.ParseTableID(d.Id())

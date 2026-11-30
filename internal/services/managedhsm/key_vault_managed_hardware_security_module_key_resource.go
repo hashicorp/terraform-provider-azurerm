@@ -23,7 +23,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managedhsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/validate"
@@ -189,7 +189,7 @@ func (r KeyVaultMHSMKeyResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneKeysClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
 				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
@@ -204,7 +204,7 @@ func (r KeyVaultMHSMKeyResource) Create() sdk.ResourceFunc {
 			if err != nil {
 				return err
 			}
-			baseUri, err := managedhsmClient.From(metadata.Client).BaseUriForManagedHSM(ctx, *managedHsmId)
+			baseUri, err := managedhsmclient.From(metadata.Client).BaseUriForManagedHSM(ctx, *managedHsmId)
 			if err != nil {
 				return fmt.Errorf("determining the Data Plane Endpoint for %s: %+v", *managedHsmId, err)
 			}
@@ -305,7 +305,7 @@ func (r KeyVaultMHSMKeyResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneKeysClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
 				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
@@ -319,7 +319,7 @@ func (r KeyVaultMHSMKeyResource) Read() sdk.ResourceFunc {
 			}
 
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
-			resourceManagerId, err := managedhsmClient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
+			resourceManagerId, err := managedhsmclient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
 			if err != nil {
 				return fmt.Errorf("determining Resource Manager ID for %q: %+v", id, err)
 			}
@@ -371,7 +371,7 @@ func (r KeyVaultMHSMKeyResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneRoleAssignmentsClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneRoleAssignmentsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
 				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
@@ -388,7 +388,7 @@ func (r KeyVaultMHSMKeyResource) Update() sdk.ResourceFunc {
 			}
 
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
-			resourceManagerId, err := managedhsmClient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
+			resourceManagerId, err := managedhsmclient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
 			if err != nil {
 				return fmt.Errorf("determining Resource Manager ID for %q: %+v", id, err)
 			}
@@ -424,7 +424,7 @@ func (r KeyVaultMHSMKeyResource) Update() sdk.ResourceFunc {
 			// may be routed to a stale replica, so we poll until the read-back `updated` timestamp matches
 			// the write response to ensure consistency before the framework performs its read
 			if resp.Attributes != nil && resp.Attributes.Updated != nil {
-				pollerType := custompollers.NewKeyUpdatePoller(managedhsmClient.From(metadata.Client).DataPlaneKeysClient, id.BaseUri(), config.Name, *resp.Attributes.Updated)
+				pollerType := custompollers.NewKeyUpdatePoller(managedhsmclient.From(metadata.Client).DataPlaneKeysClient, id.BaseUri(), config.Name, *resp.Attributes.Updated)
 				poller := pollers.NewPoller(pollerType, 5*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 				if err := poller.PollUntilDone(ctx); err != nil {
 					return fmt.Errorf("waiting for key %q update to propagate: %+v", config.Name, err)
@@ -467,8 +467,8 @@ func (r KeyVaultMHSMKeyResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneKeysClient
-			hsmClient := managedhsmClient.From(metadata.Client).ManagedHsmClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
+			hsmClient := managedhsmclient.From(metadata.Client).ManagedHsmClient
 
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
@@ -481,7 +481,7 @@ func (r KeyVaultMHSMKeyResource) Delete() sdk.ResourceFunc {
 			}
 
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
-			resourceManagerId, err := managedhsmClient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
+			resourceManagerId, err := managedhsmclient.From(metadata.Client).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
 			if err != nil {
 				return fmt.Errorf("determining Resource Manager ID for %q: %+v", id, err)
 			}

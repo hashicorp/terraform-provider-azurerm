@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/dataset"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareDataSetDataLakeGen2Delete(d *pluginsdk.ResourceData, meta any) error {
-	client := datashareClient.From(meta).DataSetClient
+	client := datashareclient.From(meta).DataSetClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotectioncontainermappings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 )
 
 func (h Resource) Create() sdk.ResourceFunc {
@@ -30,10 +30,10 @@ func (h Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := recoveryservicesClient.From(metadata.Client).ContainerMappingClient
+			client := recoveryservicesclient.From(metadata.Client).ContainerMappingClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
-			containerId, err := fetchHyperVReplicationPolicyAssociationContainerNameByHostName(ctx, recoveryservicesClient.From(metadata.Client).ProtectionContainerClient, *parsedFabricId)
+			containerId, err := fetchHyperVReplicationPolicyAssociationContainerNameByHostName(ctx, recoveryservicesclient.From(metadata.Client).ProtectionContainerClient, *parsedFabricId)
 			if err != nil {
 				return fmt.Errorf("fetching container id: %+v", err)
 			}

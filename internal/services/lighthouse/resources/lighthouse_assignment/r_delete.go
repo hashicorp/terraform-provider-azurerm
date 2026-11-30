@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/managedservices/2022-10-01/registrationassignments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
-	lighthouseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
+	lighthouseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLighthouseAssignmentDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := lighthouseClient.From(meta).AssignmentsClient
+	client := lighthouseclient.From(meta).AssignmentsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

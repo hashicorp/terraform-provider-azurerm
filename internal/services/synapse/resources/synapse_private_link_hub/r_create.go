@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -21,7 +21,7 @@ import (
 )
 
 func resourceSynapsePrivateLinkHubCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).PrivateLinkHubsClient
+	client := synapseclient.From(meta).PrivateLinkHubsClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

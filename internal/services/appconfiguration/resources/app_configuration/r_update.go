@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/configurationstores"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/replicas"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	appconfigurationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := appconfigurationClient.From(meta).ConfigurationStoresClient
+	client := appconfigurationclient.From(meta).ConfigurationStoresClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -135,8 +135,8 @@ func resourceAppConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("replica") {
-		replicaClient := appconfigurationClient.From(meta).ReplicasClient
-		operationsClient := appconfigurationClient.From(meta).OperationsClient
+		replicaClient := appconfigurationclient.From(meta).ReplicasClient
+		operationsClient := appconfigurationclient.From(meta).OperationsClient
 
 		// check if a replica has been removed from config and if so, delete it
 		deleteReplicaIds := make([]replicas.ReplicaId, 0)

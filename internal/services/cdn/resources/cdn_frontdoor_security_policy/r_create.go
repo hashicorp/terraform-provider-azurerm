@@ -16,13 +16,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontdoorSecurityPolicyCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).FrontDoorSecurityPoliciesClient
+	client := cdnclient.From(meta).FrontDoorSecurityPoliciesClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -48,7 +48,7 @@ func resourceCdnFrontdoorSecurityPolicyCreate(d *pluginsdk.ResourceData, meta an
 		}
 	}
 
-	profileClient := cdnClient.From(meta).FrontDoorProfilesClient
+	profileClient := cdnclient.From(meta).FrontDoorProfilesClient
 	resp, err := profileClient.Get(ctx, pointer.From(profileId))
 	if err != nil {
 		return fmt.Errorf("unable to retrieve the 'sku_name' from the CDN FrontDoor Profile(Name: %q)': %+v", profileId.ProfileName, err)

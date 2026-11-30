@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubscriptionUpdate(d *pluginsdk.ResourceData, meta any) error {
-	aliasClient := client.From(meta).AliasClient
+	aliasClient := subscriptionclient.From(meta).AliasClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -51,7 +51,7 @@ func resourceSubscriptionUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("tags") {
-		tagsClient := resourceClient.From(meta).TagsClient
+		tagsClient := resourceclient.From(meta).TagsClient
 		t := tags.Expand(d.Get("tags").(map[string]any))
 		scope := commonids.NewScopeID(subscriptionId.ID())
 		tagsResource := tagsSdk.TagsResource{

@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	appgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
+	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWebApplicationFirewallPolicyCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := appgatewayClient.From(meta).WebApplicationFirewallPolicies
+	client := appgatewayclient.From(meta).WebApplicationFirewallPolicies
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

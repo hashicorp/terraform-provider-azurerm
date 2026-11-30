@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuitconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRouteCircuitConnectionDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := expressrouteClient.From(meta).ExpressRouteCircuitConnections
+	client := expressrouteclient.From(meta).ExpressRouteCircuitConnections
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

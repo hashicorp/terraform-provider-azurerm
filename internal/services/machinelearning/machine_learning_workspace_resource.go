@@ -23,7 +23,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -286,7 +286,7 @@ func resourceMachineLearningWorkspace() *pluginsdk.Resource {
 }
 
 func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).Workspaces
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
@@ -398,7 +398,7 @@ func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any)
 }
 
 func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).Workspaces
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -525,7 +525,7 @@ func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any)
 }
 
 func resourceMachineLearningWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).Workspaces
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -614,7 +614,7 @@ func resourceMachineLearningWorkspaceRead(d *pluginsdk.ResourceData, meta any) e
 }
 
 func resourceMachineLearningWorkspaceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).Workspaces
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

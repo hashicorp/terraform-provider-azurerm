@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2025-07-25/openshiftclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	redhatopenshiftClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
@@ -22,7 +22,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			client := redhatopenshiftClient.From(metadata.Client).OpenShiftClustersClient
+			client := redhatopenshiftclient.From(metadata.Client).OpenShiftClustersClient
 
 			if err := client.DeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %+v", *id, err)

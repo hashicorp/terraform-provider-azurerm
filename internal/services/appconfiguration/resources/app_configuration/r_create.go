@@ -21,14 +21,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appconfigurationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppConfigurationCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := appconfigurationClient.From(meta).ConfigurationStoresClient
-	deletedConfigurationStoresClient := appconfigurationClient.From(meta).DeletedConfigurationStoresClient
+	client := appconfigurationclient.From(meta).ConfigurationStoresClient
+	deletedConfigurationStoresClient := appconfigurationclient.From(meta).DeletedConfigurationStoresClient
 
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
@@ -124,14 +124,14 @@ func resourceAppConfigurationCreate(d *pluginsdk.ResourceData, meta any) error {
 	if resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.Endpoint == nil {
 		return fmt.Errorf("retrieving %s: `model.properties.Endpoint` was nil", resourceId)
 	}
-	appconfigurationClient.From(meta).AddToCache(resourceId, *resp.Model.Properties.Endpoint)
+	appconfigurationclient.From(meta).AddToCache(resourceId, *resp.Model.Properties.Endpoint)
 
 	expandedReplicas, err := expandAppConfigurationReplicas(d.Get("replica").(*pluginsdk.Set).List(), name, location)
 	if err != nil {
 		return fmt.Errorf("expanding `replica`: %+v", err)
 	}
 
-	replicaClient := appconfigurationClient.From(meta).ReplicasClient
+	replicaClient := appconfigurationclient.From(meta).ReplicasClient
 	for _, replica := range *expandedReplicas {
 		replicaId := replicas.NewReplicaID(resourceId.SubscriptionId, resourceId.ResourceGroupName, resourceId.ConfigurationStoreName, *replica.Name)
 

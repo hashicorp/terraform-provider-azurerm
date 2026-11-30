@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobcredentials"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlJobCredentialDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).JobCredentialsClient
+	client := mssqlclient.From(meta).JobCredentialsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

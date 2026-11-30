@@ -11,8 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/fileshares"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,8 +22,8 @@ import (
 )
 
 func resourceStorageShareRead(d *pluginsdk.ResourceData, meta any) error {
-	sharesClient := client.From(meta).ResourceManager.FileShares
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	sharesClient := storageclient.From(meta).ResourceManager.FileShares
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := fileshares.ParseShareID(d.Id())
@@ -60,19 +60,19 @@ func resourceStorageShareRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// TODO - The following section for `url` will need to be updated to go-azure-sdk when the Giovanni Deprecation process has been completed
-	account, err := client.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
+	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
 		return fmt.Errorf("retrieving Account for Share %q: %v", id, err)
 	}
 
 	// Determine the file endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeFile)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeFile)
 	if err != nil {
 		return fmt.Errorf("determining File endpoint: %v", err)
 	}
 
 	// Parse the file endpoint as a data plane account ID
-	accountId, err := accounts.ParseAccountID(*endpoint, client.From(meta).StorageDomainSuffix)
+	accountId, err := accounts.ParseAccountID(*endpoint, storageclient.From(meta).StorageDomainSuffix)
 	if err != nil {
 		return err
 	}

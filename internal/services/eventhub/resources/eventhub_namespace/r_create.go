@@ -20,13 +20,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	eventhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := eventhubClient.From(meta).NamespacesClient
+	client := eventhubclient.From(meta).NamespacesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
@@ -122,7 +122,7 @@ func resourceEventHubNamespaceCreate(d *pluginsdk.ResourceData, meta any) error 
 			return errors.New("the value of public network access of namespace should be the same as of the network rulesets")
 		}
 
-		ruleSetsClient := eventhubClient.From(meta).NetworkRuleSetsClient
+		ruleSetsClient := eventhubclient.From(meta).NetworkRuleSetsClient
 		namespaceId := networkrulesets.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
 		if _, err := ruleSetsClient.NamespacesCreateOrUpdateNetworkRuleSet(ctx, namespaceId, rulesets); err != nil {
 			return fmt.Errorf("setting network ruleset properties for %s: %+v", id, err)

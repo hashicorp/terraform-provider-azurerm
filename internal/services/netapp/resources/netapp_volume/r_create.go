@@ -18,14 +18,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	netappClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetAppVolumeCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := netappClient.From(meta).VolumeClient
+	client := netappclient.From(meta).VolumeClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
@@ -142,7 +142,7 @@ func resourceNetAppVolumeCreate(d *pluginsdk.ResourceData, meta any) error {
 			return err
 		}
 
-		snapshotClient := netappClient.From(meta).SnapshotClient
+		snapshotClient := netappclient.From(meta).SnapshotClient
 		snapshotResponse, err := snapshotClient.Get(ctx, *parsedSnapshotResourceID)
 		if err != nil {
 			return fmt.Errorf("getting snapshot from %s: %+v", id, err)

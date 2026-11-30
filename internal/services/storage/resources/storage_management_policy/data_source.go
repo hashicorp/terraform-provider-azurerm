@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -253,7 +253,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageManagementPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).ResourceManager.ManagementPolicies
+	client := storageclient.From(meta).ResourceManager.ManagementPolicies
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2022-12-01/iotconnectors"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	healthcareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -77,7 +77,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceHealthcareIotConnectorRead(d *pluginsdk.ResourceData, meta any) error {
-	client := healthcareClient.From(meta).HealthcareWorkspaceIotConnectorsClient
+	client := healthcareclient.From(meta).HealthcareWorkspaceIotConnectorsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	domainSuffix, ok := account.From(meta).Environment.ServiceBus.DomainSuffix()
 	if !ok {

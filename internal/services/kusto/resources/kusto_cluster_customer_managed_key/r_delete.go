@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoClusterCustomerManagedKeyDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := kustoClient.From(meta).ClustersClient
+	client := kustoclient.From(meta).ClustersClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobagents"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlJobAgentUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).JobAgentsClient
+	client := mssqlclient.From(meta).JobAgentsClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 

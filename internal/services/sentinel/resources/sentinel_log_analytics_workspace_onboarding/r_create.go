@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := sentinelClient.From(metadata.Client).OnboardingStatesClient
+			client := sentinelclient.From(metadata.Client).OnboardingStatesClient
 			// the service only support `default` state
 			var id sentinelonboardingstates.OnboardingStateId
 			parsedWorkspaceId, err := workspaces.ParseWorkspaceID(model.WorkspaceId)

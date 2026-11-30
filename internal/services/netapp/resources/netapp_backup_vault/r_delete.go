@@ -14,15 +14,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/backupvaults"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			vaultClient := client.From(metadata.Client).BackupVaultsClient
-			backupClient := client.From(metadata.Client).BackupClient
+			vaultClient := netappclient.From(metadata.Client).BackupVaultsClient
+			backupClient := netappclient.From(metadata.Client).BackupClient
 
 			id, err := backupvaults.ParseBackupVaultID(metadata.ResourceData.Id())
 			if err != nil {

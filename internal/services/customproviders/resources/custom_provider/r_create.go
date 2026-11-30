@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	customprovidersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/customproviders/client"
+	customprovidersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/customproviders/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCustomProviderCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := customprovidersClient.From(meta).CustomProviderClient
+	client := customprovidersclient.From(meta).CustomProviderClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()

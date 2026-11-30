@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -87,7 +87,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceDnsCaaRecordRead(d *pluginsdk.ResourceData, meta any) error {
-	recordSetsClient := client.From(meta).RecordSets
+	recordSetsClient := dnsclient.From(meta).RecordSets
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 	subscriptionId := account.From(meta).SubscriptionId

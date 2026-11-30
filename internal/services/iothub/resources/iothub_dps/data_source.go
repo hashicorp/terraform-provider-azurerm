@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -70,7 +70,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceIotHubDPSRead(d *pluginsdk.ResourceData, meta any) error {
-	client := iothubClient.From(meta).DPSResourceClient
+	client := iothubclient.From(meta).DPSResourceClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

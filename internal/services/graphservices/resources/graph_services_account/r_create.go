@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	graphservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/graphservices/client"
+	graphservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/graphservices/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := graphservicesClient.From(metadata.Client).V20230413.Graphservicesprods
+			client := graphservicesclient.From(metadata.Client).V20230413.Graphservicesprods
 
 			var config AccountResourceSchema
 			if err := metadata.Decode(&config); err != nil {

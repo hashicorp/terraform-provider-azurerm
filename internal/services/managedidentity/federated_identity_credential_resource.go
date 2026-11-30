@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managedidentityClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedidentity/client"
+	managedidentityclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedidentity/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -99,7 +99,7 @@ func (r FederatedIdentityCredentialResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedidentityClient.From(metadata.Client).V20241130.FederatedIdentityCredentials
+			client := managedidentityclient.From(metadata.Client).V20241130.FederatedIdentityCredentials
 
 			var config FederatedIdentityCredentialResourceSchema
 			if err := metadata.Decode(&config); err != nil {
@@ -159,7 +159,7 @@ func (r FederatedIdentityCredentialResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedidentityClient.From(metadata.Client).V20241130.FederatedIdentityCredentials
+			client := managedidentityclient.From(metadata.Client).V20241130.FederatedIdentityCredentials
 
 			id, err := federatedidentitycredentials.ParseFederatedIdentityCredentialID(metadata.ResourceData.Id())
 			if err != nil {
@@ -202,7 +202,7 @@ func (r FederatedIdentityCredentialResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, rmd sdk.ResourceMetaData) error {
-			client := managedidentityClient.From(rmd.Client).V20241130.FederatedIdentityCredentials
+			client := managedidentityclient.From(rmd.Client).V20241130.FederatedIdentityCredentials
 
 			var config FederatedIdentityCredentialResourceSchema
 			if err := rmd.Decode(&config); err != nil {
@@ -257,7 +257,7 @@ func (r FederatedIdentityCredentialResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedidentityClient.From(metadata.Client).V20241130.FederatedIdentityCredentials
+			client := managedidentityclient.From(metadata.Client).V20241130.FederatedIdentityCredentials
 
 			var config FederatedIdentityCredentialResourceSchema
 			if err := metadata.Decode(&config); err != nil {

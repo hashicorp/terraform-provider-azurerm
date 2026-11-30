@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2019-06-01/agentregistrationinformation"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/automationaccount"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationAccountRead(d *pluginsdk.ResourceData, meta any) error {
-	client := automationClient.From(meta).AutomationAccount
-	registrationClient := automationClient.From(meta).AgentRegistrationInfoClient
+	client := automationclient.From(meta).AutomationAccount
+	registrationClient := automationclient.From(meta).AgentRegistrationInfoClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

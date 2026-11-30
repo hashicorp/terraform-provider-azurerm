@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentssettings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -89,10 +89,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceMsSqlServerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).ServersClient
+	client := mssqlclient.From(meta).ServersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	restorableDroppedDatabasesClient := mssqlClient.From(meta).RestorableDroppedDatabasesClient
-	vaClient := mssqlClient.From(meta).SqlVulnerabilityAssessmentSettingsClient
+	restorableDroppedDatabasesClient := mssqlclient.From(meta).RestorableDroppedDatabasesClient
+	vaClient := mssqlclient.From(meta).SqlVulnerabilityAssessmentSettingsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

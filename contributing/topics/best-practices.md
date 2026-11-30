@@ -404,7 +404,7 @@ Code under `internal/sdk`, `internal/preflight`, and `internal/services/*` must 
 
 Instead:
 
-- **Service clients:** Use the generated `From(...)` helper in the service's `client` package (e.g. `computeClient.From(metadata.Client)` for typed resources, or `computeClient.From(meta)` for untyped resources).
+- **Service clients:** Use the generated `From(...)` helper in the service's `client` package (e.g. `computeclient.From(metadata.Client)` for typed resources, or `computeclient.From(meta)` for untyped resources).
 - **Account & StopContext:** Use `account.From(metadata.Client)` in typed resources, or `account.From(meta)` / `account.StopContext(meta)` in untyped resources, both from `internal/clients/account`.
 - **Features:** Use `features.From(metadata.Client)` in typed resources, or `features.From(meta)` in untyped resources, both from `internal/features`.
 

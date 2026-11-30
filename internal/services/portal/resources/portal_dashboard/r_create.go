@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	portalClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
+	portalclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePortalDashboardCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := portalClient.From(meta).DashboardsClient
+	client := portalclient.From(meta).DashboardsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()

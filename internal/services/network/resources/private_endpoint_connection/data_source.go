@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privateendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -91,9 +91,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePrivateEndpointConnectionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).PrivateEndpoints
+	client := networkclient.From(meta).PrivateEndpoints
 	subscriptionId := account.From(meta).SubscriptionId
-	nicsClient := networkClient.From(meta).NetworkInterfaces
+	nicsClient := networkclient.From(meta).NetworkInterfaces
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

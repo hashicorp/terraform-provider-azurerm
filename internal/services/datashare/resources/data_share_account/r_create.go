@@ -13,18 +13,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/account"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareAccountCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := datashareClient.From(meta).AccountClient
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(clientsAccount.StopContext(meta), d)
+	client := datashareclient.From(meta).AccountClient
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id := account.NewAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

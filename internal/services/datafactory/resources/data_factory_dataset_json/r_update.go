@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,8 +22,8 @@ import (
 )
 
 func resourceDataFactoryDatasetJSONCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).DatasetClient
-	subscriptionId := datafactoryClient.From(meta).DatasetClient.SubscriptionID
+	client := datafactoryclient.From(meta).DatasetClient
+	subscriptionId := datafactoryclient.From(meta).DatasetClient.SubscriptionID
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
 

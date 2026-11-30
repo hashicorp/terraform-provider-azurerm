@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	servicebusClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceBusQueueCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := servicebusClient.From(meta).QueuesClient
-	namespaceClient := servicebusClient.From(meta).NamespacesClient
+	client := servicebusclient.From(meta).QueuesClient
+	namespaceClient := servicebusclient.From(meta).NamespacesClient
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -134,7 +134,7 @@ func resourceServiceBusQueueCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	// We need to retrieve the namespace because Premium namespace works differently from Basic and Standard,
 	// so it needs different rules applied to it.
-	namespacesClient := servicebusClient.From(meta).NamespacesClient
+	namespacesClient := servicebusclient.From(meta).NamespacesClient
 	namespace, err := namespacesClient.Get(ctx, *namespaceId)
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", *namespaceId, err)

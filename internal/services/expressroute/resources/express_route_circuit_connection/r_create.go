@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRouteCircuitConnectionCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := expressrouteClient.From(meta).ExpressRouteCircuitConnections
-	circuitClient := expressrouteClient.From(meta).ExpressRouteCircuits
+	client := expressrouteclient.From(meta).ExpressRouteCircuitConnections
+	circuitClient := expressrouteclient.From(meta).ExpressRouteCircuits
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

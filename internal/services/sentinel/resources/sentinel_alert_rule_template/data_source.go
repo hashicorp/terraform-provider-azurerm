@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/alertruletemplates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -169,7 +169,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSentinelAlertRuleTemplateRead(d *pluginsdk.ResourceData, meta any) error {
-	client := sentinelClient.From(meta).AlertRuleTemplatesClient
+	client := sentinelclient.From(meta).AlertRuleTemplatesClient
 
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

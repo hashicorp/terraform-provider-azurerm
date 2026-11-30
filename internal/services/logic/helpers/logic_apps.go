@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -33,7 +33,7 @@ func ResourceLogicAppTriggerUpdate(d *pluginsdk.ResourceData, meta any, workflow
 }
 
 func ResourceLogicAppComponentUpdate(d *pluginsdk.ResourceData, meta any, kind string, propertyName string, workflowId workflows.WorkflowId, resourceId string, name string, vals map[string]any, resourceName string) error {
-	client := logicClient.From(meta).WorkflowClient
+	client := logicclient.From(meta).WorkflowClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -116,7 +116,7 @@ func ResourceLogicAppTriggerRemove(d *pluginsdk.ResourceData, meta any, id workf
 }
 
 func ResourceLogicAppComponentRemove(d *pluginsdk.ResourceData, meta any, kind, propertyName string, id workflows.WorkflowId, name string) error {
-	client := logicClient.From(meta).WorkflowClient
+	client := logicclient.From(meta).WorkflowClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 
@@ -222,7 +222,7 @@ func IsCallbackType(tType string) bool {
 }
 
 func RetreiveLogicAppTriggerCallbackUrl(d *pluginsdk.ResourceData, meta any, id workflowtriggers.TriggerId) (*string, error) {
-	client := logicClient.From(meta)
+	client := logicclient.From(meta)
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -245,7 +245,7 @@ func RetreiveLogicAppTriggerCallbackUrl(d *pluginsdk.ResourceData, meta any, id 
 }
 
 func RetrieveLogicAppComponent(d *pluginsdk.ResourceData, meta any, kind, propertyName string, id workflows.WorkflowId, name string) (*map[string]any, *workflows.Workflow, error) {
-	client := logicClient.From(meta).WorkflowClient
+	client := logicclient.From(meta).WorkflowClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

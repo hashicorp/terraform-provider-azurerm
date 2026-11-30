@@ -9,13 +9,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/connection"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationConnectionClassicCertificateDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := automationClient.From(meta).Connection
+	client := automationclient.From(meta).Connection
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

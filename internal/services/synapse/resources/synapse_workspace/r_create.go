@@ -14,16 +14,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).WorkspaceClient
+	client := synapseclient.From(meta).WorkspaceClient
 	subscriptionId := account.From(meta).SubscriptionId
-	identitySQLControlClient := synapseClient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
+	identitySQLControlClient := synapseclient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

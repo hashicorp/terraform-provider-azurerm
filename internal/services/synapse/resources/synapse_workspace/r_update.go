@@ -10,16 +10,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).WorkspaceClient
-	azureADOnlyAuthenticationsClient := synapseClient.From(meta).WorkspaceAzureADOnlyAuthenticationsClient
-	identitySQLControlClient := synapseClient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
+	client := synapseclient.From(meta).WorkspaceClient
+	azureADOnlyAuthenticationsClient := synapseclient.From(meta).WorkspaceAzureADOnlyAuthenticationsClient
+	identitySQLControlClient := synapseclient.From(meta).WorkspaceManagedIdentitySQLControlSettingsClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 

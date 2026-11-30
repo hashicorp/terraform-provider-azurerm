@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/configurationstores"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/replicas"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	appconfigurationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -255,7 +255,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceAppConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := appconfigurationClient.From(meta).ConfigurationStoresClient
+	client := appconfigurationclient.From(meta).ConfigurationStoresClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
@@ -318,7 +318,7 @@ func dataSourceAppConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
-		replicasClient := appconfigurationClient.From(meta).ReplicasClient
+		replicasClient := appconfigurationclient.From(meta).ReplicasClient
 		resp, err := replicasClient.ListByConfigurationStoreComplete(ctx, replicas.NewConfigurationStoreID(id.SubscriptionId, id.ResourceGroupName, id.ConfigurationStoreName))
 		if err != nil {
 			return fmt.Errorf("retrieving replicas for %s: %+v", id, err)

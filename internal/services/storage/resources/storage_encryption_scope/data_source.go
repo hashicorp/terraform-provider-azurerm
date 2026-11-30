@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/encryptionscopes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -58,7 +58,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageEncryptionScopeRead(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).ResourceManager.EncryptionScopes
+	client := storageclient.From(meta).ResourceManager.EncryptionScopes
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

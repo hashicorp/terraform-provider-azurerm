@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSentinelAutomationRuleCreateOrUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := sentinelClient.From(meta).AutomationRulesClient
+	client := sentinelclient.From(meta).AutomationRulesClient
 	tenantId := account.From(meta).TenantId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()

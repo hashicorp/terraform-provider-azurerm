@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -32,7 +32,7 @@ func resourceSiteRecoveryReplicatedItemRead(d *pluginsdk.ResourceData, meta any)
 		return err
 	}
 
-	client := recoveryservicesClient.From(meta).ReplicationProtectedItemsClient
+	client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
@@ -249,7 +249,7 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 			return nil, "", err
 		}
 
-		client := recoveryservicesClient.From(meta).ReplicationProtectedItemsClient
+		client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
 		ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 		defer cancel()

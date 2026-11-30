@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	arckubernetesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
+	arckubernetesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := arckubernetesClient.From(metadata.Client).ExtensionsClient
+			client := arckubernetesclient.From(metadata.Client).ExtensionsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			clusterID, err := connectedclusters.ParseConnectedClusterID(model.ClusterID)
 			if err != nil {

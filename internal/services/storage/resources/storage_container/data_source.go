@@ -9,8 +9,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -82,8 +82,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
-	containerClient := client.From(meta).ResourceManager.BlobContainers
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	containerClient := storageclient.From(meta).ResourceManager.BlobContainers
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	containerName := d.Get("name").(string)
@@ -117,19 +117,19 @@ func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	account, err := client.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
+	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
 		return fmt.Errorf("retrieving Account for Container %q: %v", id, err)
 	}
 
 	// Determine the blob endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeBlob)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 	if err != nil {
 		return fmt.Errorf("determining Blob endpoint: %v", err)
 	}
 
 	// Parse the blob endpoint as a data plane account ID
-	accountDpId, err := accounts.ParseAccountID(*endpoint, client.From(meta).StorageDomainSuffix)
+	accountDpId, err := accounts.ParseAccountID(*endpoint, storageclient.From(meta).StorageDomainSuffix)
 	if err != nil {
 		return err
 	}

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2016-06-01/managedapis"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	connectionsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
+	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -45,7 +45,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceManagedApiRead(d *schema.ResourceData, meta any) error {
-	client := connectionsClient.From(meta).ManagedApisClient
+	client := connectionsclient.From(meta).ManagedApisClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

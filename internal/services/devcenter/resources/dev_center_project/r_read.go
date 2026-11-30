@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/devcenters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	devcenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := devcenterClient.From(metadata.Client).V20250201.Projects
+			client := devcenterclient.From(metadata.Client).V20250201.Projects
 			schema := DevCenterProjectResourceSchema{}
 
 			id, err := projects.ParseProjectID(metadata.ResourceData.Id())

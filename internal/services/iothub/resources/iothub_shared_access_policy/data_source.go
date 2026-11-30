@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -78,8 +78,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := iothubClient.From(meta).ResourceClient
-	subscriptionId := iothubClient.From(meta).ResourceClient.SubscriptionID
+	client := iothubclient.From(meta).ResourceClient
+	subscriptionId := iothubclient.From(meta).ResourceClient.SubscriptionID
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

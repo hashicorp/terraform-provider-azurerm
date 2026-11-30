@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
-	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServiceVirtualNetworkSwiftConnectionDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := webClient.From(meta).WebAppsClient
+	client := webclient.From(meta).WebAppsClient
 
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()

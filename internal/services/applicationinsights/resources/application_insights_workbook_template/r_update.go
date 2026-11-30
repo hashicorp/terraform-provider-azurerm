@@ -11,14 +11,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-11-20/workbooktemplatesapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	applicationinsightsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := applicationinsightsClient.From(metadata.Client).WorkbookTemplateClient
+			client := applicationinsightsclient.From(metadata.Client).WorkbookTemplateClient
 
 			id, err := workbooktemplatesapis.ParseWorkbookTemplateID(metadata.ResourceData.Id())
 			if err != nil {

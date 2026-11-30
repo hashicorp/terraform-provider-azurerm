@@ -10,9 +10,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,9 +21,9 @@ import (
 )
 
 func resourceStorageDataLakeGen2PathCreate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(clientsAccount.StopContext(meta), d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	filesystemName := d.Get("filesystem_name").(string)
@@ -51,7 +51,7 @@ func resourceStorageDataLakeGen2PathCreate(d *pluginsdk.ResourceData, meta any) 
 	}
 
 	// Determine the dfs endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeDfs)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeDfs)
 	if err != nil {
 		return fmt.Errorf("determining Data Lake Gen2 Filesystems endpoint: %v", err)
 	}

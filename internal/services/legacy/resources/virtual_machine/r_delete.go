@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
+	client := computeclient.From(meta).VirtualMachinesClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 
@@ -53,7 +53,7 @@ func resourceVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) error {
 	deleteDataDisks := d.Get("delete_data_disks_on_termination").(bool)
 
 	if deleteOsDisk || deleteDataDisks {
-		storageClient := storageClient2.From(meta)
+		storageClient := storageclient.From(meta)
 
 		model := virtualMachine.Model
 		if model == nil {

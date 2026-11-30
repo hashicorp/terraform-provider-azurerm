@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridkubernetes/2024-01-01/connectedclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	arckubernetesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
+	arckubernetesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArcKubernetesClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := arckubernetesClient.From(meta).ArcKubernetesClient
+	client := arckubernetesclient.From(meta).ArcKubernetesClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 )
 
 func (s Resource) Create() sdk.ResourceFunc {
@@ -28,9 +28,9 @@ func (s Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := recoveryservicesClient.From(metadata.Client).ContainerMappingClient
-			containerClient := recoveryservicesClient.From(metadata.Client).ProtectionContainerClient
-			settingsClient := recoveryservicesClient.From(metadata.Client).VaultsSettingsClient
+			client := recoveryservicesclient.From(metadata.Client).ContainerMappingClient
+			containerClient := recoveryservicesclient.From(metadata.Client).ProtectionContainerClient
+			settingsClient := recoveryservicesclient.From(metadata.Client).VaultsSettingsClient
 
 			if err = validateReplicationPolicyAssociationVaultConfig(ctx, settingsClient, model.RecoveryVaultId); err != nil {
 				return fmt.Errorf("validating %s: %+v", model.RecoveryVaultId, err)

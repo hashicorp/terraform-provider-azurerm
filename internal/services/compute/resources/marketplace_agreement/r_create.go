@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).MarketplaceAgreementsClient
+	client := computeclient.From(meta).MarketplaceAgreementsClient
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()

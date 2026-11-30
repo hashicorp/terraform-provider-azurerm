@@ -17,15 +17,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/customdomains"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/endpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmCdnEndpointCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).CustomDomainsClient
-	keyVaultsClient := keyvaultClient.From(meta)
+	client := cdnclient.From(meta).CustomDomainsClient
+	keyVaultsClient := keyvaultclient.From(meta)
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -102,7 +102,7 @@ func flattenArmCdnEndpointCustomDomainCdnManagedHttpsSettings(input cdn.ManagedH
 	}
 }
 
-func flattenArmCdnEndpointCustomDomainUserManagedHttpsSettings(ctx context.Context, input cdn.UserManagedHTTPSParameters, keyVaultsClient *keyvaultClient.Client, isVersioned bool) ([]any, error) {
+func flattenArmCdnEndpointCustomDomainUserManagedHttpsSettings(ctx context.Context, input cdn.UserManagedHTTPSParameters, keyVaultsClient *keyvaultclient.Client, isVersioned bool) ([]any, error) {
 	params := input.CertificateSourceParameters
 	if params == nil {
 		return nil, errors.New("unexpected nil Certificate Source Parameters from API")

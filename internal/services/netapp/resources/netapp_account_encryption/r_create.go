@@ -19,8 +19,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	keyVaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
-	netappClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 )
 
@@ -28,8 +28,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 90 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := netappClient.From(metadata.Client).AccountClient
-			keyVaultsClient := keyVaultClient.From(metadata.Client)
+			client := netappclient.From(metadata.Client).AccountClient
+			keyVaultsClient := keyvaultclient.From(metadata.Client)
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
 
 			var model models.NetAppAccountEncryption
@@ -86,7 +86,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	}
 }
 
-func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyVaultClient.Client, subscriptionID commonids.SubscriptionId, model *models.NetAppAccountEncryption) (*netappaccounts.AccountEncryption, error) {
+func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyvaultclient.Client, subscriptionID commonids.SubscriptionId, model *models.NetAppAccountEncryption) (*netappaccounts.AccountEncryption, error) {
 	encryptionProperty := netappaccounts.AccountEncryption{
 		KeySource: pointer.To(netappaccounts.KeySourceMicrosoftPointNetApp),
 	}

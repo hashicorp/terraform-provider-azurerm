@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redis/2024-11-01/linkedserver"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
-	redisClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
+	redisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceRedisLinkedServerDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := redisClient.From(meta).LinkedServerClient
+	client := redisclient.From(meta).LinkedServerClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

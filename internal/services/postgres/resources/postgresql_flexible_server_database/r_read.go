@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/databases"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	postgresClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePostgresqlFlexibleServerDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	client := postgresClient.From(meta).FlexibleServerDatabaseClient
+	client := postgresclient.From(meta).FlexibleServerDatabaseClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

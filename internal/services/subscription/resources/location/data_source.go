@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-12-01/subscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	subscriptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -86,7 +86,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := subscriptionClient.From(metadata.Client).SubscriptionsClient
+			client := subscriptionclient.From(metadata.Client).SubscriptionsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := commonids.NewSubscriptionID(subscriptionId)

@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/custompoller"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -27,7 +27,7 @@ import (
 )
 
 func resourceLinuxVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
+	client := computeclient.From(meta).VirtualMachinesClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 
@@ -65,7 +65,7 @@ func resourceLinuxVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) erro
 
 	deleteOSDisk := features.From(meta).VirtualMachine.DeleteOSDiskOnDeletion
 	if deleteOSDisk {
-		disksClient := computeClient.From(meta).DisksClient
+		disksClient := computeclient.From(meta).DisksClient
 		managedDiskId := ""
 		if props := existing.Model.Properties; props != nil && props.StorageProfile != nil && props.StorageProfile.OsDisk != nil {
 			if disk := props.StorageProfile.OsDisk.ManagedDisk; disk != nil && disk.Id != nil {
@@ -88,7 +88,7 @@ func resourceLinuxVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) erro
 	} else {
 		log.Printf("[DEBUG] Skipping Deleting OS Disk from Linux %s", id)
 		// Wait for the Disk to be no longer `Attached` so we know it's released and free to be attached to any subsequent VM etc
-		disksClient := computeClient.From(meta).DisksClient
+		disksClient := computeclient.From(meta).DisksClient
 		managedDiskId := ""
 		if props := existing.Model.Properties; props != nil && props.StorageProfile != nil && props.StorageProfile.OsDisk != nil {
 			if disk := props.StorageProfile.OsDisk.ManagedDisk; disk != nil && disk.Id != nil {

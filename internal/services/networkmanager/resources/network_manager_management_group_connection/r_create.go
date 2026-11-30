@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
-	networkmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -25,7 +25,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := networkmanagerClient.From(metadata.Client).NetworkManagerConnections
+			client := networkmanagerclient.From(metadata.Client).NetworkManagerConnections
 			managementGroupId, err := parse.ManagementGroupID(model.ManagementGroupId)
 			if err != nil {
 				return err

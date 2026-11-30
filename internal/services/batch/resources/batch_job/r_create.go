@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	batchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/parse"
 )
 
@@ -32,11 +32,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			endpoint, err := r.GetEndpoint(ctx, batchClient.From(metadata.Client).AccountClient, batchaccount.NewBatchAccountID(poolId.SubscriptionId, poolId.ResourceGroupName, poolId.BatchAccountName))
+			endpoint, err := r.GetEndpoint(ctx, batchclient.From(metadata.Client).AccountClient, batchaccount.NewBatchAccountID(poolId.SubscriptionId, poolId.ResourceGroupName, poolId.BatchAccountName))
 			if err != nil {
 				return err
 			}
-			client := batchClient.From(metadata.Client).JobsClient.Clone(endpoint)
+			client := batchclient.From(metadata.Client).JobsClient.Clone(endpoint)
 
 			id := parse.NewJobID(poolId.SubscriptionId, poolId.ResourceGroupName, poolId.BatchAccountName, poolId.PoolName, model.Name)
 

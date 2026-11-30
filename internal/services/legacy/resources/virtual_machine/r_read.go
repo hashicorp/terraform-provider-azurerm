@@ -20,18 +20,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipaddresses"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
-	intStor "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/blobs"
 )
 
 func resourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	client := computeclient.From(meta).VirtualMachinesClient
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := virtualmachines.ParseVirtualMachineID(d.Id())
@@ -164,7 +164,7 @@ func resourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
 	return nil
 }
 
-func resourceVirtualMachineDeleteVhd(ctx context.Context, storageClient *intStor.Client, subscriptionId string, vhd *virtualmachines.VirtualHardDisk) error {
+func resourceVirtualMachineDeleteVhd(ctx context.Context, storageClient *storageclient.Client, subscriptionId string, vhd *virtualmachines.VirtualHardDisk) error {
 	if vhd == nil {
 		return errors.New("`vhd` was nil`")
 	}
@@ -208,8 +208,8 @@ func resourceVirtualMachineDeleteManagedDisk(d *pluginsdk.ResourceData, disk *vi
 	}
 	managedDiskID := *disk.Id
 
-	client := computeClient.From(meta).DisksClient
-	ctx, cancel := timeouts.ForDelete(clientsAccount.StopContext(meta), d)
+	client := computeclient.From(meta).DisksClient
+	ctx, cancel := timeouts.ForDelete(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := commonids.ParseManagedDiskIDInsensitively(managedDiskID)
@@ -287,8 +287,8 @@ func resourceVirtualMachineStorageImageReferenceHash(v any) int {
 }
 
 func resourceVirtualMachineGetManagedDiskInfo(d *pluginsdk.ResourceData, disk *virtualmachines.ManagedDiskParameters, meta any) (*disks.Disk, error) {
-	client := computeClient.From(meta).DisksClient
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	client := computeclient.From(meta).DisksClient
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	if disk == nil || disk.Id == nil {
@@ -310,8 +310,8 @@ func resourceVirtualMachineGetManagedDiskInfo(d *pluginsdk.ResourceData, disk *v
 }
 
 func determineVirtualMachineIPAddress(ctx context.Context, meta any, props *virtualmachines.VirtualMachineProperties) (string, error) {
-	nicClient := networkClient.From(meta).NetworkInterfaces
-	pipClient := networkClient.From(meta).PublicIPAddresses
+	nicClient := networkclient.From(meta).NetworkInterfaces
+	pipClient := networkclient.From(meta).PublicIPAddresses
 
 	if props == nil {
 		return "", nil

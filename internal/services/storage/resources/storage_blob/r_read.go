@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,9 +19,9 @@ import (
 )
 
 func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := blobs.ParseBlobID(d.Id(), storageClient.StorageDomainSuffix)
@@ -31,7 +31,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 
 	containerIdStr := d.Get("storage_container_id").(string)
 	if containerIdStr == "" { // this may be missing at import time

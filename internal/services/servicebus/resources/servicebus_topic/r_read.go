@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/topics"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	servicebusClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceBusTopicRead(d *pluginsdk.ResourceData, meta any) error {
-	client := servicebusClient.From(meta).TopicsClient
+	client := servicebusclient.From(meta).TopicsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -65,7 +65,7 @@ func resourceServiceBusTopicRead(d *pluginsdk.ResourceData, meta any) error {
 				// if the topic is in a premium namespace and partitioning is enabled then the
 				// max size returned by the API will be 16 times greater than the value set
 				if partitioning := props.EnablePartitioning; partitioning != nil && *partitioning {
-					namespacesClient := servicebusClient.From(meta).NamespacesClient
+					namespacesClient := servicebusclient.From(meta).NamespacesClient
 					namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
 					namespaceResp, err := namespacesClient.Get(ctx, namespaceId)
 					if err != nil {

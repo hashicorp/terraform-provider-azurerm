@@ -19,15 +19,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServiceManagedCertificateCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := webClient.From(meta).CertificatesClient
-	appServiceClient := webClient.From(meta).WebAppsClient
+	client := webclient.From(meta).CertificatesClient
+	appServiceClient := webclient.From(meta).WebAppsClient
 	subscriptionID := account.From(meta).SubscriptionId
 
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)

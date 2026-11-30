@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	dynatraceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dynatrace/client"
+	dynatraceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dynatrace/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := dynatraceClient.From(metadata.Client).MonitorsClient
+			client := dynatraceclient.From(metadata.Client).MonitorsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model MonitorsResourceModel

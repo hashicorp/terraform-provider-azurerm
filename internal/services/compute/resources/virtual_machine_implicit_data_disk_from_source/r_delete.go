@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 )
@@ -23,7 +23,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := computeClient.From(metadata.Client).VirtualMachinesClient
+			client := computeclient.From(metadata.Client).VirtualMachinesClient
 
 			id, err := parse.DataDiskID(metadata.ResourceData.Id())
 			if err != nil {
@@ -71,7 +71,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 						// delete the data disk which was created by Azure Service when creating this resource
 						detachDataDisk := features.From(metadata.Client).VirtualMachine.DetachImplicitDataDiskOnDeletion
 						if !detachDataDisk && toBeDeletedDisk != nil && toBeDeletedDisk.ManagedDisk != nil && toBeDeletedDisk.ManagedDisk.Id != nil {
-							diskClient := computeClient.From(metadata.Client).DisksClient
+							diskClient := computeclient.From(metadata.Client).DisksClient
 							diskId, err := commonids.ParseManagedDiskID(*toBeDeletedDisk.ManagedDisk.Id)
 							if err != nil {
 								return err

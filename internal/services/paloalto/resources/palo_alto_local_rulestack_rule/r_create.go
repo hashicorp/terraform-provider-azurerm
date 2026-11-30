@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	paloaltoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/schema"
 )
 
@@ -27,8 +27,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := paloaltoClient.From(metadata.Client).LocalRulesResources
-			rulestackClient := paloaltoClient.From(metadata.Client).LocalRulestackResources
+			client := paloaltoclient.From(metadata.Client).LocalRulesResources
+			rulestackClient := paloaltoclient.From(metadata.Client).LocalRulestackResources
 
 			model := LocalRuleModel{}
 

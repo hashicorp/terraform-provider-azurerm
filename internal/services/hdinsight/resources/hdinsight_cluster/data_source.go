@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/configurations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -137,9 +137,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceHDInsightClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	clustersClient := client.From(meta).Clusters
+	clustersClient := hdinsightclient.From(meta).Clusters
 	subscriptionId := account.From(meta).SubscriptionId
-	configurationsClient := client.From(meta).Configurations
+	configurationsClient := hdinsightclient.From(meta).Configurations
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 

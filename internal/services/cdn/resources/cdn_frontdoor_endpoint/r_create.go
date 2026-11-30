@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontDoorEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).AFDEndpointsClient
+	client := cdnclient.From(meta).AFDEndpointsClient
 
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

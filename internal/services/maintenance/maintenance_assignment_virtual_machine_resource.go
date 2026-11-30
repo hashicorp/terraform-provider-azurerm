@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	maintenanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -76,7 +76,7 @@ func resourceArmMaintenanceAssignmentVirtualMachine() *pluginsdk.Resource {
 }
 
 func resourceArmMaintenanceAssignmentVirtualMachineCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationAssignmentsClient
+	client := maintenanceclient.From(meta).ConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -134,7 +134,7 @@ func resourceArmMaintenanceAssignmentVirtualMachineCreate(d *pluginsdk.ResourceD
 }
 
 func resourceArmMaintenanceAssignmentVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationAssignmentsClient
+	client := maintenanceclient.From(meta).ConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -183,7 +183,7 @@ func resourceArmMaintenanceAssignmentVirtualMachineRead(d *pluginsdk.ResourceDat
 }
 
 func resourceArmMaintenanceAssignmentVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationAssignmentsClient
+	client := maintenanceclient.From(meta).ConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

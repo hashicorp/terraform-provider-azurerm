@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	appconfigurationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := appconfigurationClient.From(meta).ConfigurationStoresClient
-	deletedConfigurationStoresClient := appconfigurationClient.From(meta).DeletedConfigurationStoresClient
+	client := appconfigurationclient.From(meta).ConfigurationStoresClient
+	deletedConfigurationStoresClient := appconfigurationclient.From(meta).DeletedConfigurationStoresClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
@@ -94,14 +94,14 @@ func resourceAppConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		// retry checkNameAvailability until the name is released by purged app configuration, see https://github.com/Azure/AppConfiguration/issues/677
-		operationsClient := appconfigurationClient.From(meta).OperationsClient
+		operationsClient := appconfigurationclient.From(meta).OperationsClient
 		if err = resourceConfigurationStoreWaitForNameAvailable(ctx, operationsClient, *id); err != nil {
 			return err
 		}
 		log.Printf("[DEBUG] Purged AppConfiguration %q.", id.ConfigurationStoreName)
 	}
 
-	appconfigurationClient.From(meta).RemoveFromCache(*id)
+	appconfigurationclient.From(meta).RemoveFromCache(*id)
 
 	return nil
 }

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/localnetworkgateways"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	networkgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -91,7 +91,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceLocalNetworkGatewayRead(d *pluginsdk.ResourceData, meta any) error {
-	client := networkgatewayClient.From(meta).LocalNetworkGateways
+	client := networkgatewayclient.From(meta).LocalNetworkGateways
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -25,7 +25,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := appserviceClient.From(metadata.Client).WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			appSourceControl, err := client.GetSourceControlSlot(ctx, *id)
 			if err != nil || appSourceControl.Model == nil || appSourceControl.Model.Properties == nil {

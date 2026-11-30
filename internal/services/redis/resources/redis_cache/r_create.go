@@ -25,14 +25,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
-	redisClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
+	redisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceRedisCacheCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := redisClient.From(meta).RedisResourcesClient
-	patchClient := redisClient.From(meta).PatchSchedulesClient
+	client := redisclient.From(meta).RedisResourcesClient
+	patchClient := redisclient.From(meta).PatchSchedulesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

@@ -21,18 +21,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlServerUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).ServersClient
-	connectionClient := mssqlClient.From(meta).ServerConnectionPoliciesClient
-	adminClient := mssqlClient.From(meta).ServerAzureADAdministratorsClient
-	aadOnlyAuthenticationsClient := mssqlClient.From(meta).ServerAzureADOnlyAuthenticationsClient
-	vaClient := mssqlClient.From(meta).SqlVulnerabilityAssessmentSettingsClient
+	client := mssqlclient.From(meta).ServersClient
+	connectionClient := mssqlclient.From(meta).ServerConnectionPoliciesClient
+	adminClient := mssqlclient.From(meta).ServerAzureADAdministratorsClient
+	aadOnlyAuthenticationsClient := mssqlclient.From(meta).ServerAzureADOnlyAuthenticationsClient
+	vaClient := mssqlclient.From(meta).SqlVulnerabilityAssessmentSettingsClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 

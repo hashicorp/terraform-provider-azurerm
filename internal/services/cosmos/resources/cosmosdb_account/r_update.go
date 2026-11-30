@@ -15,17 +15,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosClient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).CosmosDBClient
 
-	ctx, cancel := timeouts.ForUpdate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := cosmosdb.ParseDatabaseAccountID(d.Id())

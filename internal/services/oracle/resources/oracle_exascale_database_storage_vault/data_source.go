@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/exascaledbstoragevaults"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	oracleClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -161,7 +161,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := oracleClient.From(metadata.Client).OracleClient.ExascaleDbStorageVaults
+			client := oracleclient.From(metadata.Client).OracleClient.ExascaleDbStorageVaults
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ExascaleDatabaseStorageVaultDataModel

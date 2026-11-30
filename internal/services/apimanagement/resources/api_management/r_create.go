@@ -27,16 +27,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := apimanagementClient.From(meta).ServiceClient
-	apiClient := apimanagementClient.From(meta).ApiClient
-	deletedServicesClient := apimanagementClient.From(meta).DeletedServicesClient
-	productsClient := apimanagementClient.From(meta).ProductsClient
+	client := apimanagementclient.From(meta).ServiceClient
+	apiClient := apimanagementclient.From(meta).ApiClient
+	deletedServicesClient := apimanagementclient.From(meta).DeletedServicesClient
+	productsClient := apimanagementclient.From(meta).ProductsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
@@ -267,7 +267,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") {
 		signInSettingServiceId := signinsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 		signInSettings := expandApiManagementSignInSettings(signInSettingsRaw)
-		signInClient := apimanagementClient.From(meta).SignInClient
+		signInClient := apimanagementclient.From(meta).SignInClient
 		if _, err := signInClient.CreateOrUpdate(ctx, signInSettingServiceId, signInSettings, signinsettings.CreateOrUpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" setting Sign In settings for %s: %+v", id, err)
 		}
@@ -280,7 +280,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") {
 		signUpSettingServiceId := signupsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 		signUpSettings := expandApiManagementSignUpSettings(signUpSettingsRaw)
-		signUpClient := apimanagementClient.From(meta).SignUpClient
+		signUpClient := apimanagementclient.From(meta).SignUpClient
 		if _, err := signUpClient.CreateOrUpdate(ctx, signUpSettingServiceId, signUpSettings, signupsettings.CreateOrUpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" setting Sign Up settings for %s: %+v", id, err)
 		}
@@ -293,7 +293,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") && len(delegationSettingsRaw) > 0 {
 		delegationSettingServiceId := delegationsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 		delegationSettings := expandApiManagementDelegationSettings(delegationSettingsRaw)
-		delegationClient := apimanagementClient.From(meta).DelegationSettingsClient
+		delegationClient := apimanagementclient.From(meta).DelegationSettingsClient
 		if _, err := delegationClient.CreateOrUpdate(ctx, delegationSettingServiceId, delegationSettings, delegationsettings.CreateOrUpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" setting Delegation settings for %s: %+v", id, err)
 		}
@@ -307,7 +307,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 		tenantAccessServiceId := tenantaccess.NewAccessID(subscriptionId, id.ResourceGroupName, id.ServiceName, "access")
 		tenantAccessInformationParametersRaw := d.Get("tenant_access").([]any)
 		tenantAccessInformationParameters := expandApiManagementTenantAccessSettings(tenantAccessInformationParametersRaw)
-		tenantAccessClient := apimanagementClient.From(meta).TenantAccessClient
+		tenantAccessClient := apimanagementclient.From(meta).TenantAccessClient
 		if _, err := tenantAccessClient.Update(ctx, tenantAccessServiceId, tenantAccessInformationParameters, tenantaccess.UpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" updating tenant access settings for %s: %+v", id, err)
 		}

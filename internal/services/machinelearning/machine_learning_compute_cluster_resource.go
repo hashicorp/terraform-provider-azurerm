@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -167,8 +167,8 @@ func resourceComputeCluster() *pluginsdk.Resource {
 }
 
 func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	mlWorkspacesClient := machinelearningClient.From(meta).Workspaces
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	mlWorkspacesClient := machinelearningclient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -264,7 +264,7 @@ func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -334,7 +334,7 @@ func resourceComputeClusterRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -379,7 +379,7 @@ func resourceComputeClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

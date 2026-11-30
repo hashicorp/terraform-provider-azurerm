@@ -22,16 +22,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlServerCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).ServersClient
+	client := mssqlclient.From(meta).ServersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	connectionClient := mssqlClient.From(meta).ServerConnectionPoliciesClient
-	vaClient := mssqlClient.From(meta).SqlVulnerabilityAssessmentSettingsClient
+	connectionClient := mssqlclient.From(meta).ServerConnectionPoliciesClient
+	vaClient := mssqlclient.From(meta).SqlVulnerabilityAssessmentSettingsClient
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
 

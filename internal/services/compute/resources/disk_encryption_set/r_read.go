@@ -18,15 +18,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/diskencryptionsets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
-	managedhsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDiskEncryptionSetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).DiskEncryptionSetsClient
+	client := computeclient.From(meta).DiskEncryptionSetsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -95,8 +95,8 @@ func resourceDiskEncryptionSetRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func getKeyURL(ctx context.Context, id *keyvault.NestedItemID, rotationToLatestKeyVersionEnabled bool, meta any) (string, error) {
-	keyVaultClient := keyvaultClient.From(meta).ManagementClient
-	managedHSMClient := managedhsmClient.From(meta).DataPlaneKeysClient
+	keyVaultClient := keyvaultclient.From(meta).ManagementClient
+	managedHSMClient := managedhsmclient.From(meta).DataPlaneKeysClient
 
 	keyURL := ""
 

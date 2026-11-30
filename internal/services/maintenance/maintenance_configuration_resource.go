@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	maintenanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -240,7 +240,7 @@ func resourceMaintenanceConfiguration() *pluginsdk.Resource {
 }
 
 func resourceMaintenanceConfigurationCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationsClient
+	client := maintenanceclient.From(meta).ConfigurationsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
@@ -304,7 +304,7 @@ func resourceMaintenanceConfigurationCreate(d *pluginsdk.ResourceData, meta any)
 }
 
 func resourceMaintenanceConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationsClient
+	client := maintenanceclient.From(meta).ConfigurationsClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -362,7 +362,7 @@ func resourceMaintenanceConfigurationUpdate(d *pluginsdk.ResourceData, meta any)
 }
 
 func resourceMaintenanceConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationsClient
+	client := maintenanceclient.From(meta).ConfigurationsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -413,7 +413,7 @@ func resourceMaintenanceConfigurationRead(d *pluginsdk.ResourceData, meta any) e
 }
 
 func resourceMaintenanceConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).ConfigurationsClient
+	client := maintenanceclient.From(meta).ConfigurationsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

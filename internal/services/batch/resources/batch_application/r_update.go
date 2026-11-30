@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/application"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	batchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBatchApplicationUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := batchClient.From(meta).ApplicationClient
+	client := batchclient.From(meta).ApplicationClient
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 

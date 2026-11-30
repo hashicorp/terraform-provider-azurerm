@@ -15,18 +15,18 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
-	subscriptionClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error {
-	roleAssignmentsClient := client.From(meta).ScopedRoleAssignmentsClient
-	roleDefinitionsClient := client.From(meta).ScopedRoleDefinitionsClient
-	subscriptionClient := subscriptionClient2.From(meta).SubscriptionsClient
+	roleAssignmentsClient := authorizationclient.From(meta).ScopedRoleAssignmentsClient
+	roleDefinitionsClient := authorizationclient.From(meta).ScopedRoleDefinitionsClient
+	subscriptionClient := subscriptionclient.From(meta).SubscriptionsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

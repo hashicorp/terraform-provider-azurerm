@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -233,7 +233,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
-	client := appserviceClient.From(meta).WebAppsClient
+	client := appserviceclient.From(meta).WebAppsClient
 	subscriptionId := account.From(meta).SubscriptionId
 
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)

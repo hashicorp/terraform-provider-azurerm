@@ -6,17 +6,17 @@ package storage_share_directory
 import (
 	"fmt"
 
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/file/directories"
 )
 
 func resourceStorageShareDirectoryDelete(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := storageClient2.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForDelete(clientsAccount.StopContext(meta), d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForDelete(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := directories.ParseDirectoryID(d.Id(), storageClient.StorageDomainSuffix)

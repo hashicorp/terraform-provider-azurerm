@@ -14,8 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2025-04-01/fluxconfiguration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/containers"
 )
 
@@ -32,7 +32,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := containersClient.From(metadata.Client).KubernetesFluxConfigurationClient
+			client := containersclient.From(metadata.Client).KubernetesFluxConfigurationClient
 			clusterID, err := commonids.ParseKubernetesClusterID(model.ClusterID)
 			if err != nil {
 				return err
@@ -74,7 +74,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				properties.Properties.Bucket, properties.Properties.ConfigurationProtectedSettings = expandBucketDefinitionModel(model.Bucket)
 			} else if _, exists = metadata.ResourceData.GetOk("blob_storage"); exists {
 				properties.Properties.SourceKind = pointer.To(fluxconfiguration.SourceKindTypeAzureBlob)
-				azureBlob, err := expandAzureBlobDefinitionModel(model.BlobStorage, storageClient.From(metadata.Client).StorageDomainSuffix)
+				azureBlob, err := expandAzureBlobDefinitionModel(model.BlobStorage, storageclient.From(metadata.Client).StorageDomainSuffix)
 				if err != nil {
 					return fmt.Errorf("expanding `blob_storage`: %+v", err)
 				}

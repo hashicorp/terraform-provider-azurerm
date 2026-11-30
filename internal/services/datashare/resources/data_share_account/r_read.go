@@ -12,15 +12,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/account"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareAccountRead(d *pluginsdk.ResourceData, meta any) error {
-	client := datashareClient.From(meta).AccountClient
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	client := datashareclient.From(meta).AccountClient
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := account.ParseAccountID(d.Id())

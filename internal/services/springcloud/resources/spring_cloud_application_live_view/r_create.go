@@ -13,7 +13,7 @@ import (
 	appplatform_rm "github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/jackofallops/kermit/sdk/appplatform/2023-05-01-preview/appplatform"
 )
 
@@ -26,7 +26,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := springcloudClient.From(metadata.Client).ApplicationLiveViewsClient
+			client := springcloudclient.From(metadata.Client).ApplicationLiveViewsClient
 			// the ID is parsed insensitively to preserve the behaviour of the legacy parser this replaced -
 			// we are ok with this remaining insensitive as Azure Spring Apps is deprecated and will be removed
 			springId, err := commonids.ParseSpringCloudServiceIDInsensitively(model.SpringCloudServiceId)

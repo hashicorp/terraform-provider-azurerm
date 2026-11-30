@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagemover/2025-07-01/storagemovers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	storagemoverClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := storagemoverClient.From(metadata.Client).StorageMoversClient
+			client := storagemoverclient.From(metadata.Client).StorageMoversClient
 
 			id, err := storagemovers.ParseStorageMoverID(metadata.ResourceData.Id())
 			if err != nil {

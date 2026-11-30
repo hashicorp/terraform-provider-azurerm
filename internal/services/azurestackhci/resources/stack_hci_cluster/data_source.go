@@ -20,8 +20,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	automanageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
-	azurestackhciClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -119,9 +119,9 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := azurestackhciClient.From(metadata.Client).Clusters
+			client := azurestackhciclient.From(metadata.Client).Clusters
 			subscriptionId := account.From(metadata.Client).SubscriptionId
-			hciAssignmentClient := automanageClient.From(metadata.Client).ConfigurationProfileHCIAssignmentsClient
+			hciAssignmentClient := automanageclient.From(metadata.Client).ConfigurationProfileHCIAssignmentsClient
 
 			var cluster StackHCIClusterDataSourceModel
 			if err := metadata.Decode(&cluster); err != nil {

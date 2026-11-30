@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	maintenanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -114,7 +114,7 @@ func dataSourcePublicMaintenanceConfigurations() *pluginsdk.Resource {
 }
 
 func dataSourcePublicMaintenanceConfigurationsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := maintenanceClient.From(meta).PublicConfigurationsClient
+	client := maintenanceclient.From(meta).PublicConfigurationsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()

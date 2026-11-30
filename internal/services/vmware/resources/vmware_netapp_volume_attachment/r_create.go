@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	vmwareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
+	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := vmwareClient.From(metadata.Client).DataStoreClient
+			client := vmwareclient.From(metadata.Client).DataStoreClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			vmWareClusterId, err := clusters.ParseClusterID(state.VmwareClusterId)

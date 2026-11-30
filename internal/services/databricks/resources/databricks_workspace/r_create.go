@@ -21,18 +21,18 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	databricksClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
-	loadbalancerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabricksWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := databricksClient.From(meta).WorkspacesClient
-	acClient := databricksClient.From(meta).AccessConnectorClient
-	lbClient := loadbalancerClient.From(meta).LoadBalancersClient
-	subnetsClient := networkClient.From(meta).Subnets
+	client := databricksclient.From(meta).WorkspacesClient
+	acClient := databricksclient.From(meta).AccessConnectorClient
+	lbClient := loadbalancerclient.From(meta).LoadBalancersClient
+	subnetsClient := networkclient.From(meta).Subnets
 
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

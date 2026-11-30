@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/configurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	postgresClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceFlexibleServerConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := postgresClient.From(meta).FlexibleServersConfigurationsClient
+	client := postgresclient.From(meta).FlexibleServersConfigurationsClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -28,7 +28,7 @@ func resourceFlexibleServerConfigurationRead(d *pluginsdk.ResourceData, meta any
 
 	// if the server has already been deleted, we need also mark it as gone
 	serverID := servers.NewFlexibleServerID(id.SubscriptionId, id.ResourceGroupName, id.FlexibleServerName)
-	if exists, _ := postgresClient.From(meta).FlexibleServersClient.Get(ctx, serverID); response.WasNotFound(exists.HttpResponse) {
+	if exists, _ := postgresclient.From(meta).FlexibleServersClient.Get(ctx, serverID); response.WasNotFound(exists.HttpResponse) {
 		log.Printf("[WARN] server %s was not found, removing from state", serverID)
 		d.SetId("")
 		return nil

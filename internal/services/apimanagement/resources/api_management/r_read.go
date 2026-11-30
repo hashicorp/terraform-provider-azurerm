@@ -22,17 +22,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/tenantaccess"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := apimanagementClient.From(meta).ServiceClient
-	signInClient := apimanagementClient.From(meta).SignInClient
-	signUpClient := apimanagementClient.From(meta).SignUpClient
-	delegationClient := apimanagementClient.From(meta).DelegationSettingsClient
-	tenantAccessClient := apimanagementClient.From(meta).TenantAccessClient
+	client := apimanagementclient.From(meta).ServiceClient
+	signInClient := apimanagementclient.From(meta).SignInClient
+	signUpClient := apimanagementclient.From(meta).SignUpClient
+	delegationClient := apimanagementclient.From(meta).DelegationSettingsClient
+	tenantAccessClient := apimanagementclient.From(meta).TenantAccessClient
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -52,7 +52,7 @@ func resourceApiManagementServiceRead(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	policyServiceId := policy.NewServiceID(id.SubscriptionId, id.ResourceGroupName, id.ServiceName)
-	policyClient := apimanagementClient.From(meta).PolicyClient
+	policyClient := apimanagementclient.From(meta).PolicyClient
 	policy, err := policyClient.Get(ctx, policyServiceId, policy.GetOperationOptions{Format: pointer.To(policy.PolicyExportFormatXml)})
 	if err != nil {
 		if !response.WasNotFound(policy.HttpResponse) {

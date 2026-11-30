@@ -10,8 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,8 +19,8 @@ import (
 )
 
 func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
-	ctx, cancel := timeouts.ForUpdate(clientsAccount.StopContext(meta), d)
+	storageClient := storageclient.From(meta)
+	ctx, cancel := timeouts.ForUpdate(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := blobs.ParseBlobID(d.Id(), storageClient.StorageDomainSuffix)
@@ -30,7 +30,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 
 	containerId, err := commonids.ParseStorageContainerID(d.Get("storage_container_id").(string))
 	if err != nil {

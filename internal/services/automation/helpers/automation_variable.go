@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -156,7 +156,7 @@ func FormatAutomationVariableValue(d *pluginsdk.ResourceData, varType string) (s
 }
 
 func ResourceAutomationVariableCreate(d *pluginsdk.ResourceData, meta any, varType string) error {
-	client := automationClient.From(meta).Variable
+	client := automationclient.From(meta).Variable
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()
@@ -204,7 +204,7 @@ func ResourceAutomationVariableCreate(d *pluginsdk.ResourceData, meta any, varTy
 }
 
 func ResourceAutomationVariableUpdate(d *pluginsdk.ResourceData, meta any, varType string) error {
-	client := automationClient.From(meta).Variable
+	client := automationclient.From(meta).Variable
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -262,7 +262,7 @@ func ResourceAutomationVariableUpdate(d *pluginsdk.ResourceData, meta any, varTy
 }
 
 func ResourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType string) error {
-	client := automationClient.From(meta).Variable
+	client := automationclient.From(meta).Variable
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
 
@@ -310,7 +310,7 @@ func ResourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType
 }
 
 func DataSourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType string) error {
-	client := automationClient.From(meta).Variable
+	client := automationclient.From(meta).Variable
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
@@ -357,7 +357,7 @@ func DataSourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varTy
 }
 
 func ResourceAutomationVariableDelete(d *pluginsdk.ResourceData, meta any, varType string) error {
-	client := automationClient.From(meta).Variable
+	client := automationclient.From(meta).Variable
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 

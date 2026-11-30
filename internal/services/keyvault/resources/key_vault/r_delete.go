@@ -14,15 +14,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := keyvaultClient.From(meta).VaultsClient
-	deletedVaultsClient := keyvaultClient.From(meta).DeletedVaultsClient
+	client := keyvaultclient.From(meta).VaultsClient
+	deletedVaultsClient := keyvaultclient.From(meta).DeletedVaultsClient
 	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
 	defer cancel()
 
@@ -111,7 +111,7 @@ func resourceKeyVaultDelete(d *pluginsdk.ResourceData, meta any) error {
 		log.Printf("[DEBUG] Purged KeyVault %q.", id.VaultName)
 	}
 
-	keyvaultClient.From(meta).Purge(*id)
+	keyvaultclient.From(meta).Purge(*id)
 
 	return nil
 }

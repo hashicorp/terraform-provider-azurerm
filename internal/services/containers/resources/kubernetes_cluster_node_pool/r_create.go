@@ -20,20 +20,20 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any) error {
-	containersClient := client.From(meta)
+	containersClient := containersclient.From(meta)
 	clustersClient := containersClient.KubernetesClustersClient
 	poolsClient := containersClient.AgentPoolsClient
-	subnetClient := networkClient.From(meta).Subnets
-	vnetClient := networkClient.From(meta).VirtualNetworks
+	subnetClient := networkclient.From(meta).Subnets
+	vnetClient := networkclient.From(meta).VirtualNetworks
 
 	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
 	defer cancel()

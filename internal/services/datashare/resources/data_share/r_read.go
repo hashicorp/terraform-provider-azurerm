@@ -12,17 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/account"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/share"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/synchronizationsetting"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareRead(d *pluginsdk.ResourceData, meta any) error {
-	client := datashareClient.From(meta).SharesClient
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	syncClient := datashareClient.From(meta).SynchronizationClient
-	ctx, cancel := timeouts.ForRead(clientsAccount.StopContext(meta), d)
+	client := datashareclient.From(meta).SharesClient
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	syncClient := datashareclient.From(meta).SynchronizationClient
+	ctx, cancel := timeouts.ForRead(clientsaccount.StopContext(meta), d)
 	defer cancel()
 
 	id, err := share.ParseShareID(d.Id())

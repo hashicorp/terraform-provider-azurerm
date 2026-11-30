@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressrouteconnections"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutegateways"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExpressRouteGatewayUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := virtualwanClient.From(meta).ExpressRouteGateways
-	connectionsClient := virtualwanClient.From(meta).ExpressRouteConnections
+	client := virtualwanclient.From(meta).ExpressRouteGateways
+	connectionsClient := virtualwanclient.From(meta).ExpressRouteConnections
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 

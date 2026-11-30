@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	servicebusClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceBusSubscriptionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := servicebusClient.From(meta).SubscriptionsClient
+	client := servicebusclient.From(meta).SubscriptionsClient
 	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -112,7 +112,7 @@ func resourceServiceBusSubscriptionCreateUpdate(d *pluginsdk.ResourceData, meta 
 	}
 
 	if d.IsNewResource() && features.From(meta).ServiceBus.AutoDeleteSubscriptionDefaultRule {
-		rulesClient := servicebusClient.From(meta).SubscriptionRulesClient
+		rulesClient := servicebusclient.From(meta).SubscriptionRulesClient
 		defaultRuleId := rules.NewRuleID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, id.TopicName, id.SubscriptionName, "$Default")
 
 		if resp, err := rulesClient.Delete(ctx, defaultRuleId); err != nil {

@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentssettings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceData, id *commonids.SqlServerId, model *servers.Server, metaClient sdk.ClientProvider) error {
-	connectionClient := client.From(metaClient).ServerConnectionPoliciesClient
-	restorableDroppedDatabasesClient := client.From(metaClient).RestorableDroppedDatabasesClient
-	vaClient := client.From(metaClient).SqlVulnerabilityAssessmentSettingsClient
+	connectionClient := mssqlclient.From(metaClient).ServerConnectionPoliciesClient
+	restorableDroppedDatabasesClient := mssqlclient.From(metaClient).RestorableDroppedDatabasesClient
+	vaClient := mssqlclient.From(metaClient).SqlVulnerabilityAssessmentSettingsClient
 
 	d.Set("name", id.ServerName)
 	d.Set("resource_group_name", id.ResourceGroupName)

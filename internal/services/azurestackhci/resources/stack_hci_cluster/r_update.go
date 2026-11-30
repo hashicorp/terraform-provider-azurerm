@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	automanageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
-	azurestackhciClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmStackHCIClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := azurestackhciClient.From(meta).Clusters
+	client := azurestackhciclient.From(meta).Clusters
 	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
 	defer cancel()
 
@@ -44,8 +44,8 @@ func resourceArmStackHCIClusterUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if d.HasChange("automanage_configuration_id") {
-		hciAssignmentClient := automanageClient.From(meta).ConfigurationProfileHCIAssignmentsClient
-		configurationProfilesClient := automanageClient.From(meta).ConfigurationProfilesClient
+		hciAssignmentClient := automanageclient.From(meta).ConfigurationProfileHCIAssignmentsClient
+		configurationProfilesClient := automanageclient.From(meta).ConfigurationProfilesClient
 		hciAssignmentId := configurationprofilehciassignments.NewConfigurationProfileAssignmentID(id.SubscriptionId, id.ResourceGroupName, id.ClusterName, "default")
 
 		if v, ok := d.GetOk("automanage_configuration_id"); ok {

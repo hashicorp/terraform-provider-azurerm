@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -32,8 +32,8 @@ func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, resp
 }
 
 func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	namespacesClient := client.From(metadata.Client).NamespacesClient
-	namespaceAuthClient := client.From(metadata.Client).NamespacesAuthClient
+	namespacesClient := servicebusclient.From(metadata.Client).NamespacesClient
+	namespaceAuthClient := servicebusclient.From(metadata.Client).NamespacesAuthClient
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)

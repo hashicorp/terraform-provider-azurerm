@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	systemcentervirtualmachinemanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
+	systemcentervirtualmachinemanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -24,7 +24,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Timeout: 180 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			subscriptionId := account.From(metadata.Client).SubscriptionId
-			client := systemcentervirtualmachinemanagerClient.From(metadata.Client).VMmServers
+			client := systemcentervirtualmachinemanagerclient.From(metadata.Client).VMmServers
 
 			var model SystemCenterVirtualMachineManagerServerModel
 			if err := metadata.Decode(&model); err != nil {

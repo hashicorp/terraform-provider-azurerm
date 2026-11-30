@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	databricksClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -260,7 +260,7 @@ func flattenWorkspaceCustomParametersForDataSource(input *workspaces.WorkspaceCu
 }
 
 func dataSourceDatabricksWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := databricksClient.From(meta).WorkspacesClient
+	client := databricksclient.From(meta).WorkspacesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
 	defer cancel()
