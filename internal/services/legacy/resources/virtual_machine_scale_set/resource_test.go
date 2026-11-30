@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -776,7 +777,7 @@ func TestAccVirtualMachineScaleSet_importBasic_managedDisk_withZones(t *testing.
 	})
 }
 
-func (VirtualMachineScaleSetResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualMachineScaleSetResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return nil, err
@@ -784,14 +785,14 @@ func (VirtualMachineScaleSetResource) Destroy(ctx context.Context, client *clien
 
 	opts := virtualmachinescalesets.DefaultDeleteOperationOptions()
 	opts.ForceDeletion = nil
-	if err := client.Compute.VirtualMachineScaleSetsClient.DeleteThenPoll(ctx, *id, opts); err != nil {
+	if err := computeclient.From(client).VirtualMachineScaleSetsClient.DeleteThenPoll(ctx, *id, opts); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
 	return pointer.To(true), nil
 }
 
-func (VirtualMachineScaleSetResource) hasLoadBalancer(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (VirtualMachineScaleSetResource) hasLoadBalancer(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return err
@@ -802,7 +803,7 @@ func (VirtualMachineScaleSetResource) hasLoadBalancer(ctx context.Context, clien
 
 	opts := virtualmachinescalesets.DefaultGetOperationOptions()
 	opts.Expand = pointer.To(virtualmachinescalesets.ExpandTypesForGetVMScaleSetsUserData)
-	read, err := client.Compute.VirtualMachineScaleSetsClient.Get(ctx2, *id, opts)
+	read, err := computeclient.From(client).VirtualMachineScaleSetsClient.Get(ctx2, *id, opts)
 	if err != nil {
 		return err
 	}
@@ -836,7 +837,7 @@ func (VirtualMachineScaleSetResource) hasLoadBalancer(ctx context.Context, clien
 	return errors.New("load balancer configuration was missing")
 }
 
-func (VirtualMachineScaleSetResource) hasApplicationGateway(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (VirtualMachineScaleSetResource) hasApplicationGateway(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return err
@@ -846,7 +847,7 @@ func (VirtualMachineScaleSetResource) hasApplicationGateway(ctx context.Context,
 	defer cancel()
 	opts := virtualmachinescalesets.DefaultGetOperationOptions()
 	opts.Expand = pointer.To(virtualmachinescalesets.ExpandTypesForGetVMScaleSetsUserData)
-	read, err := client.Compute.VirtualMachineScaleSetsClient.Get(ctx2, *id, opts)
+	read, err := computeclient.From(client).VirtualMachineScaleSetsClient.Get(ctx2, *id, opts)
 	if err != nil {
 		return err
 	}
@@ -880,7 +881,7 @@ func (VirtualMachineScaleSetResource) hasApplicationGateway(ctx context.Context,
 	return errors.New("application gateway configuration was missing")
 }
 
-func (t VirtualMachineScaleSetResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualMachineScaleSetResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return nil, err
@@ -888,7 +889,7 @@ func (t VirtualMachineScaleSetResource) Exists(ctx context.Context, clients *cli
 
 	opts := virtualmachinescalesets.DefaultGetOperationOptions()
 	opts.Expand = pointer.To(virtualmachinescalesets.ExpandTypesForGetVMScaleSetsUserData)
-	resp, err := clients.Compute.VirtualMachineScaleSetsClient.Get(ctx, *id, opts)
+	resp, err := computeclient.From(clients).VirtualMachineScaleSetsClient.Get(ctx, *id, opts)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

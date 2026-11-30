@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseSQLPoolWorkloadGroupCreateUpdate,
-		Read:   resourceSynapseSQLPoolWorkloadGroupRead,
-		Update: resourceSynapseSQLPoolWorkloadGroupCreateUpdate,
-		Delete: resourceSynapseSQLPoolWorkloadGroupDelete,
+		Description: "Manages a Synapse SQL Pool Workload Group.",
+		Create:      resourceSynapseSQLPoolWorkloadGroupCreateUpdate,
+		Read:        resourceSynapseSQLPoolWorkloadGroupRead,
+		Update:      resourceSynapseSQLPoolWorkloadGroupCreateUpdate,
+		Delete:      resourceSynapseSQLPoolWorkloadGroupDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

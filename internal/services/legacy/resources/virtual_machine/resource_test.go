@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -102,13 +103,13 @@ func TestAccVirtualMachine_withPPG(t *testing.T) {
 	})
 }
 
-func (VirtualMachineResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualMachineResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.VirtualMachinesClient.Get(ctx, *id, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).VirtualMachinesClient.Get(ctx, *id, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -117,7 +118,7 @@ func (VirtualMachineResource) Exists(ctx context.Context, clients *clients.Clien
 }
 
 func (VirtualMachineResource) managedDiskDelete(diskId *string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := commonids.ParseManagedDiskID(*diskId)
 		if err != nil {
 			return err
@@ -125,7 +126,7 @@ func (VirtualMachineResource) managedDiskDelete(diskId *string) acceptance.Clien
 
 		ctx2, cancel := context.WithTimeout(ctx, 10*time.Minute)
 		defer cancel()
-		disk, err := clients.Compute.DisksClient.Get(ctx2, *id)
+		disk, err := computeclient.From(clients).DisksClient.Get(ctx2, *id)
 		if err != nil {
 			if response.WasNotFound(disk.HttpResponse) {
 				return fmt.Errorf("disk %s does not exist", *id)
@@ -133,7 +134,7 @@ func (VirtualMachineResource) managedDiskDelete(diskId *string) acceptance.Clien
 			return err
 		}
 
-		if err := clients.Compute.DisksClient.DeleteThenPoll(ctx2, *id); err != nil {
+		if err := computeclient.From(clients).DisksClient.DeleteThenPoll(ctx2, *id); err != nil {
 			return fmt.Errorf("deleting disk %s: %+v", id, err)
 		}
 
@@ -142,7 +143,7 @@ func (VirtualMachineResource) managedDiskDelete(diskId *string) acceptance.Clien
 }
 
 func (VirtualMachineResource) managedDiskExists(diskId *string, shouldExist bool) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := commonids.ParseManagedDiskID(*diskId)
 		if err != nil {
 			return err
@@ -150,7 +151,7 @@ func (VirtualMachineResource) managedDiskExists(diskId *string, shouldExist bool
 
 		ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
-		disk, err := clients.Compute.DisksClient.Get(ctx2, *id)
+		disk, err := computeclient.From(clients).DisksClient.Get(ctx2, *id)
 		if err != nil {
 			if response.WasNotFound(disk.HttpResponse) {
 				if !shouldExist {
@@ -171,7 +172,7 @@ func (VirtualMachineResource) managedDiskExists(diskId *string, shouldExist bool
 }
 
 func (VirtualMachineResource) findManagedDiskID(field string, managedDiskID *string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 		if err != nil {
 			return err
@@ -179,7 +180,7 @@ func (VirtualMachineResource) findManagedDiskID(field string, managedDiskID *str
 
 		ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
-		virtualMachine, err := clients.Compute.VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
+		virtualMachine, err := computeclient.From(clients).VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
 		if err != nil {
 			return err
 		}
@@ -221,7 +222,7 @@ func (VirtualMachineResource) findManagedDiskID(field string, managedDiskID *str
 	}
 }
 
-func (VirtualMachineResource) deallocate(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (VirtualMachineResource) deallocate(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -231,14 +232,14 @@ func (VirtualMachineResource) deallocate(ctx context.Context, client *clients.Cl
 	defer cancel()
 	opts := virtualmachines.DefaultDeallocateOperationOptions()
 	opts.Hibernate = pointer.To(false)
-	if err := client.Compute.VirtualMachinesClient.DeallocateThenPoll(ctx2, *id, opts); err != nil {
+	if err := computeclient.From(client).VirtualMachinesClient.DeallocateThenPoll(ctx2, *id, opts); err != nil {
 		return fmt.Errorf("failed stopping %s: %+v", id, err)
 	}
 
 	return nil
 }
 
-func (VirtualMachineResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualMachineResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return nil, err
@@ -247,7 +248,7 @@ func (VirtualMachineResource) Destroy(ctx context.Context, client *clients.Clien
 	// this is a preview feature we don't want to use right now
 	opts := virtualmachines.DefaultDeleteOperationOptions()
 	opts.ForceDeletion = nil
-	if err := client.Compute.VirtualMachinesClient.DeleteThenPoll(ctx, *id, opts); err != nil {
+	if err := computeclient.From(client).VirtualMachinesClient.DeleteThenPoll(ctx, *id, opts); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
