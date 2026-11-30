@@ -126,8 +126,8 @@ linters:
             - AZS022 # TODO 6.0 - enable and fix the schema: strings that only take Enabled/Disabled, On/Off or true/false should be booleans
             - AZS023 # TODO 6.0 - enable and fix the schema: property names should not start with is_
             - AZP008 # error message wording (backticks not %q, %+v for errors, no contractions) - new in v0.19.0, mostly autofixable, to fix in a pr of its own
-            - AZS024 # strings with no validation - new in v0.19.0, to fix later
-            - AZS025 # numbers with no validation - new in v0.19.0, to fix later
+            - AZS024 # TODO 6.0 - enable and fix the schema: strings with no validation should get at least a not-empty check
+            - AZS025 # TODO 6.0 - enable and fix the schema: numbers with no validation should get at least a lower bound
             - AZT012 # test steps with no exists check or import - new in v0.19.0, to fix later
           AZG002:
             use: pointer.To # rather than the go1.26 new(<expr>) builtin
