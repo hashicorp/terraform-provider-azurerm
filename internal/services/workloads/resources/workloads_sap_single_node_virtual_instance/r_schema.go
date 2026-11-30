@@ -22,7 +22,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of this SAP Single Node Virtual Instance.",
+			Description:  "The name of this SAP Single Node Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -75,7 +75,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"offer": {
-												Description:  "Specifies the offer of the platform image or marketplace image used to create the virtual machine.",
+												Description:  "The offer of the platform image or marketplace image used to create the Virtual Machine.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ForceNew:     true,
@@ -102,7 +102,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"version": {
-												Description:  "Specifies the version of the platform image or marketplace image used to create the virtual machine.",
+												Description:  "The version of the platform image or marketplace image used to create the Virtual Machine.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ForceNew:     true,
@@ -173,7 +173,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"volume_name": {
-									Description: "Specifies the volume name of the database disk.",
+									Description: "The volume name of the database disk.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ForceNew:    true,
@@ -214,7 +214,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"secondary_ip_enabled": {
-						Description: "Specifies whether a secondary IP address should be added to the network interface on all VMs of the SAP system being deployed.",
+						Description: "Whether a secondary IP address should be added to the network interface on all VMs of the SAP system being deployed.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						ForceNew:    true,

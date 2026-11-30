@@ -19,7 +19,7 @@ func appServiceSlotVirtualNetworkSwiftConnectionSchema() map[string]*pluginsdk.S
 			ValidateFunc: commonids.ValidateAppServiceID,
 		},
 		"subnet_id": {
-			Description:  "The ID of the subnet the app service will be associated to (the subnet must have a `service_delegation` configured for `Microsoft.Web/serverFarms`).",
+			Description:  "The ID of the subnet the App Service will be associated to (the subnet must have a `service_delegation` configured for `Microsoft.Web/serverFarms`).",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateSubnetID,

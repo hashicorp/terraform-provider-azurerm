@@ -96,7 +96,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"enabled": {
-										Description: "If connection draining is enabled or not.",
+										Description: "If connection draining is enabled.",
 										Type:        pluginsdk.TypeBool,
 										Computed:    true,
 									},
@@ -455,7 +455,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"require_sni": {
-							Description: "Is Server Name Indication required?",
+							Description: "Whether Server Name Indication is required.",
 							Type:        pluginsdk.TypeBool,
 							Computed:    true,
 						},
@@ -496,13 +496,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"status_code": {
-										Description: "Status code of the application gateway custom error.",
+										Description: "Status code of the Application Gateway custom error.",
 										Type:        pluginsdk.TypeString,
 										Computed:    true,
 									},
 
 									"custom_error_page_url": {
-										Description: "Error page URL of the application gateway custom error.",
+										Description: "Error page URL of the Application Gateway custom error.",
 										Type:        pluginsdk.TypeString,
 										Computed:    true,
 									},
@@ -615,7 +615,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"fips_enabled": {
-				Description: "Is FIPS enabled on the Application Gateway?",
+				Description: "Whether FIPS is enabled on the Application Gateway.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -626,12 +626,12 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Description: "The name of the private endpoint connection.",
+							Description: "The name of the Private Endpoint connection.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 						"id": {
-							Description: "The ID of the private endpoint connection.",
+							Description: "The ID of the Private Endpoint connection.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -645,7 +645,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Description: "The name of the private link configuration.",
+							Description: "The name of the Private Link configuration.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -661,7 +661,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 									},
 
 									"subnet_id": {
-										Description: "The ID of the subnet the private link configuration is connected to.",
+										Description: "The ID of the subnet the Private Link configuration is connected to.",
 										Type:        pluginsdk.TypeString,
 										Computed:    true,
 									},
@@ -679,7 +679,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 									},
 
 									"primary": {
-										Description: "Is this the Primary IP Configuration?",
+										Description: "Whether this is the Primary IP Configuration.",
 										Type:        pluginsdk.TypeBool,
 										Computed:    true,
 									},
@@ -687,7 +687,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 							},
 						},
 						"id": {
-							Description: "The ID of the private link configuration.",
+							Description: "The ID of the Private Link configuration.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -867,7 +867,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Description: "Unique name of the redirect configuration block",
+							Description: "Unique name of the redirect configuration block.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -897,7 +897,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"include_query_string": {
-							Description: "Whether to include the query string in the redirected URL.",
+							Description: "Whether the query string is included in the redirected URL.",
 							Type:        pluginsdk.TypeBool,
 							Computed:    true,
 						},
@@ -972,7 +972,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"key_vault_secret_id": {
-							Description: "The Secret ID of (base-64 encoded unencrypted pfx) `Secret` or `Certificate` object stored in Azure KeyVault.",
+							Description: "The Secret ID of (base-64 encoded unencrypted PFX) `Secret` or `Certificate` object stored in Azure KeyVault.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -1031,13 +1031,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"http2_enabled": {
-				Description: "Is HTTP2 enabled on the application gateway resource?",
+				Description: "Whether HTTP2 is enabled on the Application Gateway resource.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
 			"force_firewall_policy_association": {
-				Description: "Is the Firewall Policy associated with the Application Gateway?",
+				Description: "Whether the Firewall Policy is associated with the Application Gateway.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -1151,7 +1151,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Description: "Unique name of the Rewrite Rule Set",
+							Description: "Unique name of the Rewrite Rule Set.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -1162,7 +1162,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Description: "Unique name of the Rewrite Rule",
+										Description: "Unique name of the Rewrite Rule.",
 										Type:        pluginsdk.TypeString,
 										Computed:    true,
 									},
@@ -1179,7 +1179,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"variable": {
-													Description: "The [variable](https://docs.microsoft.com/azure/application-gateway/rewrite-http-headers#server-variables) of the condition.",
+													Description: "The [variable](https://learn.microsoft.com/azure/application-gateway/rewrite-http-headers#server-variables) of the condition.",
 													Type:        pluginsdk.TypeString,
 													Computed:    true,
 												},
@@ -1275,7 +1275,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"id": {
-							Description: "The ID of the Rewrite Rule Set",
+							Description: "The ID of the Rewrite Rule Set.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -1289,13 +1289,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Description: "The Name of the SSL certificate that is unique within this Application Gateway",
+							Description: "The Name of the SSL certificate that is unique within this Application Gateway.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"key_vault_secret_id": {
-							Description: "The Secret ID of (base-64 encoded unencrypted pfx) the `Secret` or `Certificate` object stored in Azure KeyVault.",
+							Description: "The Secret ID of (base-64 encoded unencrypted PFX) the `Secret` or `Certificate` object stored in Azure KeyVault.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -1368,7 +1368,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"verify_client_certificate_issuer_dn": {
-							Description: "Will the client certificate issuer DN be verified?",
+							Description: "Whether the client certificate issuer DN will be verified.",
 							Type:        pluginsdk.TypeBool,
 							Computed:    true,
 						},
@@ -1587,7 +1587,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"enabled": {
-							Description: "Is the Web Application Firewall enabled?",
+							Description: "Whether the Web Application Firewall is enabled.",
 							Type:        pluginsdk.TypeBool,
 							Computed:    true,
 						},
@@ -1615,7 +1615,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Computed:    true,
 						},
 						"request_body_check": {
-							Description: "Is Request Body Inspection enabled?",
+							Description: "Whether Request Body Inspection is enabled.",
 							Type:        pluginsdk.TypeBool,
 							Computed:    true,
 						},
@@ -1686,13 +1686,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"status_code": {
-							Description: "Status code of the application gateway custom error.",
+							Description: "Status code of the Application Gateway custom error.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"custom_error_page_url": {
-							Description: "Error page URL of the application gateway custom error.",
+							Description: "Error page URL of the Application Gateway custom error.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},

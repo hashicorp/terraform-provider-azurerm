@@ -78,21 +78,21 @@ func cosmosdbCassandraDatacenterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"disk_count": {
-			Description:  "Determines the number of p30 disks that are attached to each node.",
+			Description:  "The number of p30 disks that are attached to each node.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(1, 10),
 		},
 
 		"availability_zones_enabled": {
-			Description: "Determines whether availability zones are enabled.",
+			Description: "Whether Availability Zones are enabled.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     true,
 		},
 
 		"sku_name": {
-			Description:  "Determines the selected sku.",
+			Description:  "The selected SKU.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      "Standard_E16s_v5",

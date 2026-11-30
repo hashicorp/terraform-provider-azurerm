@@ -15,7 +15,7 @@ import (
 func cosmosdbSqlContainerSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of the Cosmos DB SQL Container.",
+			Description:  "The name of the Cosmos DB SQL Container.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -65,7 +65,7 @@ func cosmosdbSqlContainerSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"partition_key_version": {
-			Description:  "Define a partition key version. This should be set to `2` in order to use large partition keys.",
+			Description:  "Define a partition key version. This should be set to `2` to use large partition keys.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(1, 2),
@@ -84,14 +84,14 @@ func cosmosdbSqlContainerSchema() map[string]*pluginsdk.Schema {
 		"autoscale_settings": common.DatabaseAutoscaleSettingsSchema(),
 
 		"analytical_storage_ttl": {
-			Description:  "If present and the value is set to `-1`, it is equal to infinity, and items don’t expire by default. If present and the value is set to some number `n` – items will expire `n` seconds after their last modified time.",
+			Description:  "If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number `n` - items will expire `n` seconds after their last modified time.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntAtLeast(-1),
 		},
 
 		"default_ttl": {
-			Description:  "If missing, items are not expired automatically. If present and the value is set to `-1`, it is equal to infinity, and items don’t expire by default. If present and the value is set to some number `n` – items will expire `n` seconds after their last modified time.",
+			Description:  "If missing, items are not expired automatically. If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number `n` - items will expire `n` seconds after their last modified time.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntAtLeast(-1),

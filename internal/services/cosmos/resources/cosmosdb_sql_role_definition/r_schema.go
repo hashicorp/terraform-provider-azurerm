@@ -52,7 +52,7 @@ func cosmosdbSqlRoleDefinitionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"name": {
-			Description:  "An user-friendly name for the Cosmos DB SQL Role Definition which must be unique for the Database Account.",
+			Description:  "A user-friendly name for the Cosmos DB SQL Role Definition which must be unique for the Database Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,

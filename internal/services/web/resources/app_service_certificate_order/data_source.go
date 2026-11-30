@@ -38,13 +38,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"auto_renew": {
-				Description: "true if the certificate should be automatically renewed when it expires; otherwise, false.",
+				Description: "True if the certificate should be automatically renewed when it expires; otherwise, false.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
 			"certificates": {
-				Description: "State of the Key Vault secret.",
+				Description: "State of the Key Vault Secret.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Resource{
@@ -121,7 +121,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"is_private_key_external": {
-				Description: "Whether the private key is external or not.",
+				Description: "Whether the private key is external.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},

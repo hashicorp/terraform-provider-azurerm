@@ -17,7 +17,7 @@ import (
 //	and as such this resource is feature-frozen and new functionality will be added to these new resources instead.
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Manages a virtual machine scale set.",
+		Description: "Manages a Virtual Machine Scale Set.",
 		Create:      resourceVirtualMachineScaleSetCreateUpdate,
 		Read:        resourceVirtualMachineScaleSetRead,
 		Update:      resourceVirtualMachineScaleSetCreateUpdate,

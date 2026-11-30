@@ -12,7 +12,7 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Manages an App Service Slot's Virtual Network Association (this is for the [Regional VNet Integration](https://docs.microsoft.com/azure/app-service/web-sites-integrate-with-vnet#regional-vnet-integration) which is still in preview).",
+		Description: "Manages an App Service Slot's Virtual Network Association (this is for the [Regional VNet Integration](https://learn.microsoft.com/azure/app-service/web-sites-integrate-with-vnet#regional-vnet-integration) which is still in preview).",
 		Create:      resourceAppServiceSlotVirtualNetworkSwiftConnectionCreate,
 		Read:        resourceAppServiceSlotVirtualNetworkSwiftConnectionRead,
 		Update:      resourceAppServiceSlotVirtualNetworkSwiftConnectionUpdate,

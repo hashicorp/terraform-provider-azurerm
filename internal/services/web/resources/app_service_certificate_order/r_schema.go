@@ -12,7 +12,7 @@ import (
 func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of the certificate.",
+			Description:  "The name of the certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,14 +24,14 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"auto_renew": {
-			Description: "true if the certificate should be automatically renewed when it expires; otherwise, false.",
+			Description: "True if the certificate should be automatically renewed when it expires; otherwise, false.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     true,
 		},
 
 		"certificates": {
-			Description: "State of the Key Vault secret.",
+			Description: "State of the Key Vault Secret.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
 			Elem: &pluginsdk.Resource{
@@ -43,19 +43,19 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"key_vault_id": {
-						Description: "Key Vault resource Id.",
+						Description: "Key Vault resource ID.",
 						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 
 					"key_vault_secret_name": {
-						Description: "Key Vault secret name.",
+						Description: "Key Vault Secret name.",
 						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
 
 					"provisioning_state": {
-						Description: "Status of the Key Vault secret.",
+						Description: "Status of the Key Vault Secret.",
 						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
@@ -125,7 +125,7 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"is_private_key_external": {
-			Description: "Whether the private key is external or not.",
+			Description: "Whether the private key is external.",
 			Type:        pluginsdk.TypeBool,
 			Computed:    true,
 		},

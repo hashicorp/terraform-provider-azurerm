@@ -113,7 +113,7 @@ func CosmosDbIndexingPolicySchema() *pluginsdk.Schema {
 				// `automatic` is excluded as it is deprecated; see https://stackoverflow.com/a/58721386
 				// `indexing_mode` case changes from 2020-04-01 to 2021-01-15 issue https://github.com/Azure/azure-rest-api-specs/issues/14051
 				"indexing_mode": {
-					Description: "Indicates the indexing mode.",
+					Description: "The indexing mode.",
 					Type:        pluginsdk.TypeString,
 					Optional:    true,
 					Default:     cosmosdb.IndexingModeConsistent,
@@ -124,7 +124,7 @@ func CosmosDbIndexingPolicySchema() *pluginsdk.Schema {
 				},
 
 				"included_path": {
-					Description: "Either `included_path` or `excluded_path` must contain the `path` `/*`",
+					Description: "Either `included_path` or `excluded_path` must contain the `path` `/*`.",
 					Type:        pluginsdk.TypeList,
 					Optional:    true,
 					Elem: &pluginsdk.Resource{
@@ -139,7 +139,7 @@ func CosmosDbIndexingPolicySchema() *pluginsdk.Schema {
 					},
 				},
 				"excluded_path": {
-					Description: "Either `included_path` or `excluded_path` must contain the `path` `/*`",
+					Description: "Either `included_path` or `excluded_path` must contain the `path` `/*`.",
 					Type:        pluginsdk.TypeList,
 					Optional:    true,
 					Elem: &pluginsdk.Resource{
@@ -171,7 +171,7 @@ func ConflictResolutionPolicy() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"mode": {
-					Description:  "Indicates the conflict resolution mode.",
+					Description:  "The conflict resolution mode.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForConflictResolutionMode(), false),

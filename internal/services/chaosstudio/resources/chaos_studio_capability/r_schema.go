@@ -11,7 +11,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"capability_type": {
-			Description: "The capability that should be applied to the Chaos Studio Target. For supported values please see this Chaos Studio [Fault Library](https://learn.microsoft.com/azure/chaos-studio/chaos-studio-fault-library).",
+			Description: "The capability that should be applied to the Chaos Studio Target. For supported values see this Chaos Studio [Fault Library](https://learn.microsoft.com/azure/chaos-studio/chaos-studio-fault-library).",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,

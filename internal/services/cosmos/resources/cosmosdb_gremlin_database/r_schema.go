@@ -13,7 +13,7 @@ import (
 func cosmosdbGremlinDatabaseSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of the Cosmos DB Gremlin Database.",
+			Description:  "The name of the Cosmos DB Gremlin Database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

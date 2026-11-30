@@ -15,7 +15,7 @@ import (
 func appServiceCertificateSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of the certificate.",
+			Description:  "The name of the certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -54,7 +54,7 @@ func appServiceCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"key_vault_secret_id": {
-			Description:      "The ID of the Key Vault secret.",
+			Description:      "The ID of the Key Vault Secret.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ForceNew:         true,
@@ -65,7 +65,7 @@ func appServiceCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"app_service_plan_id": {
-			Description: "The ID of the associated App Service plan.",
+			Description: "The ID of the associated App Service Plan.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			ForceNew:    true,

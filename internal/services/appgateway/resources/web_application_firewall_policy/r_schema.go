@@ -73,7 +73,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 												ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForWebApplicationFirewallMatchVariable(), false),
 											},
 											"selector": {
-												Description: "Describes field of the matchVariable collection",
+												Description: "Describes field of the matchVariable collection.",
 												Type:        pluginsdk.TypeString,
 												Optional:    true,
 											},
@@ -87,7 +87,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 									ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForWebApplicationFirewallOperator(), false),
 								},
 								"negation_condition": {
-									Description: "Describes if this is negate condition or not",
+									Description: "Describes if this is negate condition.",
 									Type:        pluginsdk.TypeBool,
 									Optional:    true,
 								},
@@ -120,19 +120,19 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 						Optional:    true,
 					},
 					"rate_limit_duration": {
-						Description:  "Specifies the duration at which the rate limit policy will be applied.",
+						Description:  "The duration at which the rate limit policy will be applied.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForApplicationGatewayFirewallRateLimitDuration(), false),
 					},
 					"rate_limit_threshold": {
-						Description:  "Specifies the threshold value for the rate limit policy.",
+						Description:  "The threshold value for the rate limit policy.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntAtLeast(1),
 					},
 					"group_rate_limit_by": {
-						Description: "Specifies what grouping the rate limit will count requests by.",
+						Description: "What grouping the rate limit will count requests by.",
 						// group variables combination not supported yet, use a single variable name
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
@@ -211,7 +211,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 									ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForExceptionEntryValueMatchOperator(), false),
 								},
 								"values": {
-									Description: "A non-empty list of values to match. Each value must be between 1 and 256 characters in length.",
+									Description: "A non-empty list of values to match.",
 									Type:        pluginsdk.TypeList,
 									Required:    true,
 									MinItems:    1,
@@ -394,7 +394,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"request_body_check": {
-						Description: "Is Request Body Inspection enabled?",
+						Description: "Whether Request Body Inspection is enabled.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     true,
@@ -416,7 +416,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"file_upload_enforcement": {
-						Description: "- Whether the firewall should block a request with upload size greater then `file_upload_limit_in_mb`.",
+						Description: "Whether the firewall should block a request with upload size greater then `file_upload_limit_in_mb`.",
 						Type:        pluginsdk.TypeBool,
 						/*
 							NOTE: O+C: This value defaults to true but is only available under certain conditions (i.e. when version is 3.2)
@@ -439,7 +439,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"request_body_inspect_limit_in_kb": {
-						Description:  "Specifies the maximum request body inspection limit in KB for the Web Application Firewall.",
+						Description:  "The maximum request body inspection limit in KB for the Web Application Firewall.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      128,
@@ -447,7 +447,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"js_challenge_cookie_expiration_in_minutes": {
-						Description:  "Specifies the JavaScript challenge cookie validity lifetime in minutes. The user is challenged after the lifetime expires.",
+						Description:  "The JavaScript challenge cookie validity lifetime in minutes. The user is challenged after the lifetime expires.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      30,

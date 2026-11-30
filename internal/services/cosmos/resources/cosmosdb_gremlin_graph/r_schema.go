@@ -17,7 +17,7 @@ import (
 func cosmosdbGremlinGraphSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of the Cosmos DB Gremlin Graph.",
+			Description:  "The name of the Cosmos DB Gremlin Graph.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -53,7 +53,7 @@ func cosmosdbGremlinGraphSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"default_ttl": {
-			Description: "If the value is missing or set to \"-1\", items don’t expire.",
+			Description: "If the value is missing or set to `-1`, items don't expire.",
 			Type:        pluginsdk.TypeInt,
 			Optional:    true,
 		},
@@ -77,7 +77,7 @@ func cosmosdbGremlinGraphSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"partition_key_version": {
-			Description:  "Define a partition key version. This should be set to `2` in order to use large partition keys.",
+			Description:  "Define a partition key version. This should be set to `2` to use large partition keys.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
@@ -93,7 +93,7 @@ func cosmosdbGremlinGraphSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"automatic": {
-						Description: "Indicates if the indexing policy is automatic.",
+						Description: "Whether the indexing policy is automatic.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     true,
@@ -101,7 +101,7 @@ func cosmosdbGremlinGraphSchema() map[string]*pluginsdk.Schema {
 
 					// case change in 2021-01-15, issue https://github.com/Azure/azure-rest-api-specs/issues/14051
 					"indexing_mode": {
-						Description:  "Indicates the indexing mode.",
+						Description:  "The indexing mode.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForIndexingMode(), false),

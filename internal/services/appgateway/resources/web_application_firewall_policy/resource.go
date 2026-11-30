@@ -20,7 +20,7 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Manages a Azure Web Application Firewall Policy instance.",
+		Description: "Manages an Azure Web Application Firewall Policy instance.",
 		Create:      resourceWebApplicationFirewallPolicyCreate,
 		Read:        resourceWebApplicationFirewallPolicyRead,
 		Update:      resourceWebApplicationFirewallPolicyUpdate,

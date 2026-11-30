@@ -12,13 +12,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"location": commonschema.Location(),
 		"target_resource_id": {
-			Description: "Specifies the Target Resource Id within which this Chaos Studio Target should exist.",
+			Description: "The Target Resource ID within which this Chaos Studio Target should exist.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
 		},
 		"target_type": {
-			Description: "The name of the Chaos Studio Target. This has the format of [publisher]-[targetType] e.g. `Microsoft-StorageAccount`. For supported values please see this Target Type column in [this table](https://learn.microsoft.com/azure/chaos-studio/chaos-studio-fault-providers).",
+			Description: "The name of the Chaos Studio Target. This has the format of [publisher]-[targetType] e.g. `Microsoft-StorageAccount`. For supported values see this Target Type column in [this table](https://learn.microsoft.com/azure/chaos-studio/chaos-studio-fault-providers).",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,

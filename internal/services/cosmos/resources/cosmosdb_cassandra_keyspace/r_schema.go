@@ -13,7 +13,7 @@ import (
 func cosmosdbCassandraKeyspaceSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "Specifies the name of the Cosmos DB Cassandra KeySpace.",
+			Description:  "The name of the Cosmos DB Cassandra KeySpace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

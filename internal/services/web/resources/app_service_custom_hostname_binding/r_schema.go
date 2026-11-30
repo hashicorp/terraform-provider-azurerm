@@ -13,7 +13,7 @@ import (
 func appServiceCustomHostnameBindingSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"hostname": {
-			Description: "Specifies the Custom Hostname to use for the App Service, example `www.example.com`.",
+			Description: "The Custom Hostname to use for the App Service, example `www.example.com`.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,

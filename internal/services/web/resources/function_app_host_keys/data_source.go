@@ -18,7 +18,7 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Use this data source to fetch the Host Keys of an existing Function App",
+		Description: "Use this data source to fetch the Host Keys of an existing Function App.",
 		Read:        dataSourceFunctionAppHostKeysRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -35,7 +35,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"primary_key": {
-				Description: "Function App resource's secret key",
+				Description: "Function App resource's secret key.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 				Sensitive:   true,

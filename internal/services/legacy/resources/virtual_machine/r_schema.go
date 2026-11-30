@@ -18,7 +18,7 @@ import (
 func virtualMachineSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description: "Specifies the name of the Virtual Machine.",
+			Description: "The name of the Virtual Machine.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
@@ -48,19 +48,19 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Description: "Specifies the name of the image from the marketplace.",
+						Description: "The name of the image from the marketplace.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
 
 					"publisher": {
-						Description: "Specifies the publisher of the image.",
+						Description: "The publisher of the image.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
 
 					"product": {
-						Description: "Specifies the product of the image from the marketplace.",
+						Description: "The product of the image from the marketplace.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
@@ -96,7 +96,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 		"identity": commonschema.SystemAssignedUserAssignedIdentityOptional(),
 
 		"license_type": {
-			Description: "Specifies the BYOL Type for this Virtual Machine. This is only applicable to Windows Virtual Machines.",
+			Description: "The BYOL Type for this Virtual Machine. This is only applicable to Windows Virtual Machines.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Computed:    true, // azignore:AZS007 - pre-existing violation
@@ -107,7 +107,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"vm_size": {
-			Description:      "Specifies the [size of the Virtual Machine](https://docs.microsoft.com/azure/virtual-machines/sizes-general). See also [Azure VM Naming Conventions](https://docs.microsoft.com/azure/virtual-machines/vm-naming-conventions).",
+			Description:      "The [size of the Virtual Machine](https://learn.microsoft.com/azure/virtual-machines/sizes-general). See also [Azure VM Naming Conventions](https://learn.microsoft.com/azure/virtual-machines/vm-naming-conventions).",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			DiffSuppressFunc: suppress.CaseDifference,
@@ -124,35 +124,35 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Description: "Specifies the ID of the Custom Image which the Virtual Machine should be created from.",
+						Description: "The ID of the Custom Image which the Virtual Machine should be created from.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						ForceNew:    true,
 					},
 
 					"publisher": {
-						Description: "Specifies the publisher of the image used to create the virtual machine.",
+						Description: "The publisher of the image used to create the Virtual Machine.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						ForceNew:    true,
 					},
 
 					"offer": {
-						Description: "Specifies the offer of the image used to create the virtual machine.",
+						Description: "The offer of the image used to create the Virtual Machine.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						ForceNew:    true,
 					},
 
 					"sku": {
-						Description: "Specifies the SKU of the image used to create the virtual machine.",
+						Description: "The SKU of the image used to create the Virtual Machine.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						ForceNew:    true,
 					},
 
 					"version": {
-						Description: "Specifies the version of the image used to create the virtual machine.",
+						Description: "The version of the image used to create the Virtual Machine.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						// Note: O+C because Azure assigns a version when not explicitly set
@@ -170,7 +170,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"os_type": {
-						Description:  "Specifies the Operating System on the OS Disk.",
+						Description:  "The Operating System on the OS Disk.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -178,13 +178,13 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"name": {
-						Description: "Specifies the name of the OS Disk.",
+						Description: "The name of the OS Disk.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
 
 					"vhd_uri": {
-						Description: "Specifies the URI of the VHD file backing this Unmanaged OS Disk.",
+						Description: "The URI of the VHD file backing this Unmanaged OS Disk.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						ForceNew:    true,
@@ -195,7 +195,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"managed_disk_id": {
-						Description:   "Specifies the ID of an existing Managed Disk which should be attached as the OS Disk of this Virtual Machine. If this is set then the `create_option` must be set to `Attach`.",
+						Description:   "The ID of an existing Managed Disk which should be attached as the OS Disk of this Virtual Machine. If this is set then the `create_option` must be set to `Attach`.",
 						Type:          pluginsdk.TypeString,
 						Optional:      true,
 						Computed:      true, // azignore:AZS007 - pre-existing violation
@@ -204,7 +204,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"managed_disk_type": {
-						Description: "Specifies the type of Managed Disk which should be created.",
+						Description: "The type of Managed Disk which should be created.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
@@ -217,27 +217,27 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"image_uri": {
-						Description: "Specifies the Image URI in the format `publisherName:offer:skus:version`. This field can also specify the [VHD URI](https://docs.microsoft.com/azure/virtual-machines/linux/tutorial-custom-images) of a custom VM image to clone. When cloning a Custom (Unmanaged) Disk Image the `os_type` field must be set.",
+						Description: "The Image URI in the format `publisherName:offer:skus:version`. This field can also specify the [VHD URI](https://learn.microsoft.com/azure/virtual-machines/linux/tutorial-custom-images) of a custom VM image to clone. When cloning a Custom (Unmanaged) Disk Image the `os_type` field must be set.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 					},
 
 					"caching": {
-						Description: "Specifies the caching requirements for the OS Disk.",
+						Description: "The caching requirements for the OS Disk.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
 					},
 
 					"create_option": {
-						Description:      "Specifies how the OS Disk should be created.",
+						Description:      "How the OS Disk should be created.",
 						Type:             pluginsdk.TypeString,
 						Required:         true,
 						DiffSuppressFunc: suppress.CaseDifference,
 					},
 
 					"disk_size_gb": {
-						Description: "Specifies the size of the OS Disk in gigabytes.",
+						Description: "The size of the OS Disk in gigabytes.",
 						Type:        pluginsdk.TypeInt,
 						Optional:    true,
 						// Note: O+C because Azure computes disk size when not specified
@@ -246,7 +246,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"write_accelerator_enabled": {
-						Description: "Specifies if Write Accelerator is enabled on the disk. This can only be enabled on `Premium_LRS` managed disks with no caching and [M-Series VMs](https://docs.microsoft.com/azure/virtual-machines/workloads/sap/how-to-enable-write-accelerator).",
+						Description: "Whether Write Accelerator is enabled on the disk. This can only be enabled on `Premium_LRS` Managed Disks with no caching and [M-Series VMs](https://learn.microsoft.com/azure/virtual-machines/workloads/sap/how-to-enable-write-accelerator).",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
@@ -256,7 +256,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"delete_os_disk_on_termination": {
-			Description: "Should the OS Disk (either the Managed Disk / VHD Blob) be deleted when the Virtual Machine is destroyed?",
+			Description: "Whether the OS Disk (either the Managed Disk / VHD Blob) should be deleted when the Virtual Machine is destroyed.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -275,13 +275,13 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"vhd_uri": {
-						Description: "Specifies the URI of the VHD file backing this Unmanaged Data Disk.",
+						Description: "The URI of the VHD file backing this Unmanaged Data Disk.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 					},
 
 					"managed_disk_id": {
-						Description:      "Specifies the ID of an Existing Managed Disk which should be attached to this Virtual Machine. When this field is set `create_option` must be set to `Attach`.",
+						Description:      "The ID of an Existing Managed Disk which should be attached to this Virtual Machine. When this field is set `create_option` must be set to `Attach`.",
 						Type:             pluginsdk.TypeString,
 						Optional:         true,
 						Computed:         true, // azignore:AZS007 - pre-existing violation
@@ -289,7 +289,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"managed_disk_type": {
-						Description: "Specifies the type of managed disk to create.",
+						Description: "The type of Managed Disk to create.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
@@ -302,21 +302,21 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"create_option": {
-						Description:      "Specifies how the data disk should be created.",
+						Description:      "How the data disk should be created.",
 						Type:             pluginsdk.TypeString,
 						Required:         true,
 						DiffSuppressFunc: suppress.CaseDifference,
 					},
 
 					"caching": {
-						Description: "Specifies the caching requirements for the Data Disk.",
+						Description: "The caching requirements for the Data Disk.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
 					},
 
 					"disk_size_gb": {
-						Description: "Specifies the size of the data disk in gigabytes.",
+						Description: "The size of the data disk in gigabytes.",
 						Type:        pluginsdk.TypeInt,
 						Optional:    true,
 						// Note: O+C because Azure computes disk size when not specified
@@ -325,13 +325,13 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"lun": {
-						Description: "Specifies the logical unit number of the data disk. This needs to be unique within all the Data Disks on the Virtual Machine.",
+						Description: "The logical unit number of the data disk. This needs to be unique within all the Data Disks on the Virtual Machine.",
 						Type:        pluginsdk.TypeInt,
 						Required:    true,
 					},
 
 					"write_accelerator_enabled": {
-						Description: "Specifies if Write Accelerator is enabled on the disk. This can only be enabled on `Premium_LRS` managed disks with no caching and [M-Series VMs](https://docs.microsoft.com/azure/virtual-machines/workloads/sap/how-to-enable-write-accelerator).",
+						Description: "Whether Write Accelerator is enabled on the disk. This can only be enabled on `Premium_LRS` Managed Disks with no caching and [M-Series VMs](https://learn.microsoft.com/azure/virtual-machines/workloads/sap/how-to-enable-write-accelerator).",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
@@ -341,7 +341,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"delete_data_disks_on_termination": {
-			Description: "Should the Data Disks (either the Managed Disks / VHD Blobs) be deleted when the Virtual Machine is destroyed?",
+			Description: "Whether the Data Disks (either the Managed Disks / VHD Blobs) should be deleted when the Virtual Machine is destroyed.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -354,13 +354,13 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"enabled": {
-						Description: "Should Boot Diagnostics be enabled for this Virtual Machine?",
+						Description: "Whether Boot Diagnostics should be enabled for this Virtual Machine.",
 						Type:        pluginsdk.TypeBool,
 						Required:    true,
 					},
 
 					"storage_uri": {
-						Description: "The Storage Account's Blob Endpoint which should hold the virtual machine's diagnostic files.",
+						Description: "The Storage Account's Blob Endpoint which should hold the Virtual Machine's diagnostic files.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
@@ -375,7 +375,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"ultra_ssd_enabled": {
-						Description: "Should Ultra SSD disk be enabled for this Virtual Machine?",
+						Description: "Whether Ultra SSD disk should be enabled for this Virtual Machine.",
 						Type:        pluginsdk.TypeBool,
 						Required:    true,
 						ForceNew:    true,
@@ -393,14 +393,14 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"computer_name": {
-						Description: "Specifies the name of the Virtual Machine.",
+						Description: "The name of the Virtual Machine.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ForceNew:    true,
 					},
 
 					"admin_username": {
-						Description: "Specifies the name of the local administrator account.",
+						Description: "The name of the local administrator account.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
@@ -413,7 +413,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"custom_data": {
-						Description: "Specifies custom data to supply to the machine. On Linux-based systems, this can be used as a cloud-init script. On other systems, this will be copied as a file on disk. Internally, Terraform will base64 encode this value before sending it to the API. The maximum length of the binary array is 65535 bytes.",
+						Description: "The custom data to supply to the machine. On Linux-based systems, this can be used as a cloud-init script. On other systems, this will be copied as a file on disk. Internally, Terraform will base64 encode this value before sending it to the API. The maximum length of the binary array is 65535 bytes.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
@@ -434,19 +434,19 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"provision_vm_agent": {
-						Description: "Should the Azure Virtual Machine Guest Agent be installed on this Virtual Machine?",
+						Description: "Whether the Azure Virtual Machine Guest Agent should be installed on this Virtual Machine.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
 					},
 					"enable_automatic_upgrades": {
-						Description: "Are automatic updates enabled on this Virtual Machine?",
+						Description: "Whether automatic updates are enabled on this Virtual Machine.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
 					},
 					"timezone": {
-						Description:      "Specifies the time zone of the virtual machine, [the.",
+						Description:      "The time zone of the Virtual Machine, [the possible values are defined here](https://jackstromberg.com/2017/01/list-of-time-zones-consumed-by-azure/).",
 						Type:             pluginsdk.TypeString,
 						Optional:         true,
 						ForceNew:         true,
@@ -459,7 +459,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"protocol": {
-									Description: "Specifies the protocol of listener.",
+									Description: "The protocol of listener.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
@@ -481,7 +481,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"pass": {
-									Description: "Specifies the name of the pass that the content applies to. The only allowable value is `oobeSystem`.",
+									Description: "The name of the pass that the content applies to. The only allowable value is `oobeSystem`.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
@@ -489,7 +489,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 									}, false),
 								},
 								"component": {
-									Description: "Specifies the name of the component to configure with the added content. The only allowable value is `Microsoft-Windows-Shell-Setup`.",
+									Description: "The name of the component to configure with the added content. The only allowable value is `Microsoft-Windows-Shell-Setup`.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
@@ -497,7 +497,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 									}, false),
 								},
 								"setting_name": {
-									Description: "Specifies the name of the setting to which the content applies.",
+									Description: "The name of the setting to which the content applies.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
@@ -506,7 +506,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 									}, false),
 								},
 								"content": {
-									Description: "Specifies the base-64 encoded XML formatted content that is added to the unattend.xml file for the specified path and component.",
+									Description: "The base-64 encoded XML formatted content that is added to the unattend.xml file for the specified path and component.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									Sensitive:   true,
@@ -528,7 +528,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"disable_password_authentication": {
-						Description: "Specifies whether password authentication should be disabled. If set to `false`, an `admin_password` must be specified.",
+						Description: "Whether password authentication should be disabled. If set to `false`, an `admin_password` must be specified.",
 						Type:        pluginsdk.TypeBool,
 						Required:    true,
 					},
@@ -539,7 +539,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"path": {
-									Description: "The path of the destination file on the virtual machine",
+									Description: "The path of the destination file on the Virtual Machine.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 								},
@@ -560,7 +560,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"source_vault_id": {
-						Description: "Specifies the ID of the Key Vault to use.",
+						Description: "The ID of the Key Vault to use.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
@@ -571,12 +571,12 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"certificate_url": {
-									Description: "The ID of the Key Vault Secret. Stored secret is the Base64 encoding of a JSON Object that which is encoded in UTF-8 of which the contents need to be:",
+									Description: "The ID of the Key Vault Secret.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 								},
 								"certificate_store": {
-									Description: "(Required, on windows machines) Specifies the certificate store on the Virtual Machine where the certificate should be added to, such as `My`.",
+									Description: "The certificate store on the Virtual Machine where the certificate should be added to, such as `My`.",
 									Type:        pluginsdk.TypeString,
 									Optional:    true,
 								},

@@ -12,7 +12,7 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Description: "Manages an App Service Virtual Network Association for [Regional VNet Integration](https://docs.microsoft.com/azure/app-service/web-sites-integrate-with-vnet#regional-vnet-integration).",
+		Description: "Manages an App Service Virtual Network Association for [Regional VNet Integration](https://learn.microsoft.com/azure/app-service/web-sites-integrate-with-vnet#regional-vnet-integration).",
 		Create:      resourceAppServiceVirtualNetworkSwiftConnectionCreate,
 		Read:        resourceAppServiceVirtualNetworkSwiftConnectionRead,
 		Update:      resourceAppServiceVirtualNetworkSwiftConnectionUpdate,

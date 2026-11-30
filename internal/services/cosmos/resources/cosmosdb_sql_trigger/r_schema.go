@@ -21,7 +21,7 @@ func cosmosdbSqlTriggerSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"container_id": {
-			Description:  "The id of the Cosmos DB SQL Container to create the SQL Trigger within.",
+			Description:  "The ID of the Cosmos DB SQL Container to create the SQL Trigger within.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
