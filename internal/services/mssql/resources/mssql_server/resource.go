@@ -5,7 +5,7 @@ package mssql_server
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -49,7 +49,7 @@ func msSqlMinimumTLSVersionDiff(ctx context.Context, d *pluginsdk.ResourceDiff, 
 	old, new := d.GetChange("minimum_tls_version")
 	// todo remove `old != "None"` when https://github.com/Azure/azure-rest-api-specs/issues/24348 is addressed
 	if old != "" && old != "None" && old != "Disabled" && new == "Disabled" {
-		err = fmt.Errorf("`minimum_tls_version` cannot be removed once set, please set a valid value for this property")
+		err = errors.New("`minimum_tls_version` cannot be removed once set, please set a valid value for this property")
 	}
 	return
 }
@@ -68,14 +68,14 @@ func msSqlPasswordChangeWhenAADAuthOnly(ctx context.Context, d *pluginsdk.Resour
 	if d.HasChange("administrator_login_password") {
 		_, newPwd := d.GetChange("administrator_login_password")
 		if !d.NewValueKnown("administrator_login_password") || newPwd.(string) != "" {
-			return fmt.Errorf("`administrator_login_password` cannot be changed when `azuread_administrator.0.azuread_authentication_only = true`")
+			return errors.New("`administrator_login_password` cannot be changed when `azuread_administrator.0.azuread_authentication_only = true`")
 		}
 	}
 
 	if d.HasChange("administrator_login_password_wo_version") {
 		_, newVersion := d.GetChange("administrator_login_password_wo_version")
 		if !d.NewValueKnown("administrator_login_password_wo_version") || newVersion.(int) != 0 {
-			return fmt.Errorf("`administrator_login_password_wo` cannot be changed when `azuread_administrator.0.azuread_authentication_only = true`")
+			return errors.New("`administrator_login_password_wo` cannot be changed when `azuread_administrator.0.azuread_authentication_only = true`")
 		}
 	}
 

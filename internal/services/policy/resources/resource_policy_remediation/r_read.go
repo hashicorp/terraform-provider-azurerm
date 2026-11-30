@@ -5,6 +5,7 @@ package resource_policy_remediation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 
@@ -23,7 +24,7 @@ func resourceResourcePolicyRemediationRead(d *pluginsdk.ResourceData, meta any) 
 
 	id, err := remediations.ParseScopedRemediationID(d.Id())
 	if err != nil {
-		return fmt.Errorf("parsing Policy Scoped Remediation ID: %+v", err)
+		return err
 	}
 	resp, err := client.GetAtResource(ctx, *id)
 	if err != nil {
@@ -49,10 +50,10 @@ func resourcePolicyRemediationCancellationRefreshFunc(ctx context.Context, clien
 		}
 
 		if resp.Model.Properties == nil {
-			return nil, "", fmt.Errorf("`properties` was nil")
+			return nil, "", errors.New("`properties` was nil")
 		}
 		if resp.Model.Properties.ProvisioningState == nil {
-			return nil, "", fmt.Errorf("`properties.ProvisioningState` was nil")
+			return nil, "", errors.New("`properties.ProvisioningState` was nil")
 		}
 		return resp, *resp.Model.Properties.ProvisioningState, nil
 	}

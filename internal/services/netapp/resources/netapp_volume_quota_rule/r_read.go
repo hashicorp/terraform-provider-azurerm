@@ -5,7 +5,9 @@ package netapp_volume_quota_rule
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -62,7 +64,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 func waitForQuotaRuleCreateOrUpdate(ctx context.Context, client *volumequotarules.VolumeQuotaRulesClient, id volumequotarules.VolumeQuotaRuleId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -92,7 +94,7 @@ func netAppVolumeQuotaRuleStateRefreshFunc(ctx context.Context, client *volumequ
 
 		statusCode := "dropped connection"
 		if res.HttpResponse != nil {
-			statusCode = fmt.Sprintf("%d", res.HttpResponse.StatusCode)
+			statusCode = strconv.Itoa(res.HttpResponse.StatusCode)
 		}
 		return res, statusCode, nil
 	}
@@ -101,7 +103,7 @@ func netAppVolumeQuotaRuleStateRefreshFunc(ctx context.Context, client *volumequ
 func waitForQuotaRuleDelete(ctx context.Context, client *volumequotarules.VolumeQuotaRulesClient, id volumequotarules.VolumeQuotaRuleId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,

@@ -5,6 +5,7 @@ package site_recovery_vmware_replication_policy
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -28,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			parsedVaultId, err := vaults.ParseVaultID(plan.RecoveryVaultID)
 			if err != nil {
-				return fmt.Errorf("parsing %s: %+v", plan.RecoveryVaultID, err)
+				return err
 			}
 
 			id := replicationpolicies.NewReplicationPolicyID(parsedVaultId.SubscriptionId, parsedVaultId.ResourceGroupName, parsedVaultId.VaultName, plan.Name)
@@ -52,7 +53,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			recoveryPoint := plan.RecoveryPointRetentionInMinutes
 			appConsistency := plan.ApplicationConsistentSnapshotFrequencyInMinutes
 			if appConsistency > recoveryPoint {
-				return fmt.Errorf("the value of `application_consistent_snapshot_frequency_in_minutes` must be less than or equal to the value of `recovery_point_retention_in_minutes`")
+				return errors.New("the value of `application_consistent_snapshot_frequency_in_minutes` must be less than or equal to the value of `recovery_point_retention_in_minutes`")
 			}
 
 			parameters := replicationpolicies.CreatePolicyInput{
