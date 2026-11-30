@@ -137,7 +137,7 @@ func TestAccDataFactoryDatasetJSON_blobDynamicContainer(t *testing.T) {
 
 func TestAccDataFactoryDatasetJSON_compression(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_json", "test")
-	r := DatasetJSONResource{}
+	r := DataFactoryDatasetJsonResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -524,7 +524,7 @@ resource "azurerm_data_factory_dataset_json" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetJSONResource) dynamicCompression(data acceptance.TestData) string {
+func (DataFactoryDatasetJsonResource) dynamicCompression(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

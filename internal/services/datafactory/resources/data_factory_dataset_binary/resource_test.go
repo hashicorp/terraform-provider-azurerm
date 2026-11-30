@@ -516,7 +516,7 @@ resource "azurerm_data_factory_dataset_binary" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (DatasetBinaryResource) dynamicCompression(data acceptance.TestData) string {
+func (DataFactoryDatasetBinaryResource) dynamicCompression(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
