@@ -50,9 +50,9 @@ func (r Registration) Resources() []sdk.Resource {
 		storage_mover_job_definition.Resource{},
 		storage_mover_project.Resource{},
 		storage_mover.Resource{},
-		StorageMoverNfsFileShareTargetEndpointResource{},
 		storage_mover_source_endpoint.Resource{},
 		storage_mover_target_endpoint.Resource{},
+		StorageMoverNfsFileShareTargetEndpointResource{},
 	}
 }
 
@@ -78,8 +78,8 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		storage_mover_job_definition.ListResource{},
 		storage_mover.ListResource{},
 		storage_mover_project.ListResource{},
-		StorageMoverNfsFileShareTargetEndpointListResource{},
 		storage_mover_source_endpoint.ListResource{},
 		storage_mover_target_endpoint.ListResource{},
+		StorageMoverNfsFileShareTargetEndpointListResource{},
 	}
 }
