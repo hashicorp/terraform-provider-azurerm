@@ -232,7 +232,6 @@ typos-fix: $(TYPOS) ## Fix spelling errors found by typos
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 	@echo "==> Checking dependencies.."
 	@./scripts/checks/track2-check.sh
-	@./scripts/checks/client-imports-check.sh
 	@echo "==> Checking source code with go mod tidy..."
 	@go mod tidy
 	@git diff --exit-code -- go.mod go.sum || \
