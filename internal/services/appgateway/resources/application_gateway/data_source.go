@@ -22,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceApplicationGatewayRead,
+		Description: "Use this data source to access information about an existing Application Gateway.",
+		Read:        dataSourceApplicationGatewayRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,8 +31,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of this Application Gateway.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -42,26 +44,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Backend Address Pool.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"fqdns": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of FQDNs which are part of the Backend Address Pool.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"ip_addresses": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of IP Addresses which are part of the Backend Address Pool.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Backend Address Pool.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -73,13 +79,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"affinity_cookie_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the affinity cookie.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"certificate_chain_validation_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether certificate chain and expiry validation on the backend HTTPS servers is enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"connection_draining": {
@@ -88,91 +96,108 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"enabled": {
-										Type:     pluginsdk.TypeBool,
-										Computed: true,
+										Description: "If connection draining is enabled or not.",
+										Type:        pluginsdk.TypeBool,
+										Computed:    true,
 									},
 
 									"drain_timeout_sec": {
-										Type:     pluginsdk.TypeInt,
-										Computed: true,
+										Description: "The number of seconds connection draining is active.",
+										Type:        pluginsdk.TypeInt,
+										Computed:    true,
 									},
 								},
 							},
 						},
 
 						"cookie_based_affinity": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Whether Cookie-Based Affinity is enabled.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"dedicated_backend_connection_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether a dedicated backend connection is used.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"host_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The host header sent to the backend servers.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Backend HTTP Settings Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Backend HTTP Settings Collection.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"path": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The path used as a prefix for all HTTP requests.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"pick_host_name_from_backend_address": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the host header is picked from the host name of the backend server.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"port": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The port used for this Backend HTTP Settings Collection.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"probe_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"probe_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the associated Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The protocol used.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"request_timeout": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The request timeout in seconds.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"sni_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Server Name Indication (SNI) hostname sent to the backend servers.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"sni_validation_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether Server Name Indication (SNI) validation on the backend HTTPS servers is enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"trusted_root_certificate_names": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of `trusted_root_certificate` names.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
@@ -187,53 +212,63 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"client_ip_preservation_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether client IP preservation is enabled for the Backend Settings.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"host_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Host Header to use for the Backend Settings.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Backend Settings.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Backend Settings.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"port": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The port which is used for the Backend Settings.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"probe_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"probe_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Probe which is used for the Backend Settings.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Protocol which is used for the Backend Settings.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"timeout_in_seconds": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The request timeout in seconds for the Backend Settings.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"trusted_root_certificate_names": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of `trusted_root_certificate` names.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
@@ -248,43 +283,51 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Frontend IP Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"subnet_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Subnet.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"private_ip_address": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Private IP Address to use for the Application Gateway.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"public_ip_address_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Public IP Address which the Application Gateway will use.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"private_ip_address_allocation": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Allocation Method for the Private IP Address.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"private_link_configuration_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Private Link configuration in use by this Frontend IP Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"private_link_configuration_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Private Link configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Frontend IP Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -296,18 +339,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Frontend Port.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"port": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The port used for this Frontend Port.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Frontend Port.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -319,18 +365,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of this Gateway IP Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"subnet_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Subnet which the Application Gateway is connected to.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Gateway IP Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -342,12 +391,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"request_buffering_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether Application Gateway's Request buffer is enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 						"response_buffering_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether Application Gateway's Response buffer is enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 					},
 				},
@@ -359,71 +410,84 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"frontend_ip_configuration_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Frontend IP Configuration used for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"frontend_port_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Frontend Port used for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Protocol to use for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"host_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Hostname which is used for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"host_names": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of Hostname(s) used for this HTTP Listener. It allows special wildcard characters.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"ssl_certificate_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the associated SSL Certificate which is used for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"require_sni": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Is Server Name Indication required?",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"frontend_ip_configuration_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Frontend Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"frontend_port_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Frontend Port.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_certificate_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated SSL Certificate.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_profile_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated SSL Profile.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"custom_error_configuration": {
@@ -432,31 +496,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"status_code": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "Status code of the application gateway custom error.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"custom_error_page_url": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "Error page URL of the application gateway custom error.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Custom Error Configuration.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
 						},
 
 						"firewall_policy_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Web Application Firewall Policy which is used for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_profile_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the associated SSL Profile which is used for this HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -468,74 +537,87 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"frontend_ip_configuration_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Frontend Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"frontend_ip_configuration_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Frontend IP Configuration used for this Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"frontend_port_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Frontend Port.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"frontend_port_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Frontend Port used for this Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"host_names": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of Hostname(s) used for this Listener.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Protocol to use for this Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_certificate_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated SSL Certificate.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_certificate_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the associated SSL Certificate which is used for this Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_profile_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated SSL Profile.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_profile_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the associated SSL Profile which is used for this Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"fips_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Is FIPS enabled on the Application Gateway?",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"private_endpoint_connection": {
@@ -544,12 +626,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the private endpoint connection.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the private endpoint connection.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -561,8 +645,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the private link configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"ip_configuration": {
 							Type:     pluginsdk.TypeList,
@@ -570,35 +655,41 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The name of the IP configuration.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"subnet_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the subnet the private link configuration is connected to.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"private_ip_address": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Static IP Address which is used.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"private_ip_address_allocation": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The allocation method used for the Private IP Address.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"primary": {
-										Type:     pluginsdk.TypeBool,
-										Computed: true,
+										Description: "Is this the Primary IP Configuration?",
+										Type:        pluginsdk.TypeBool,
+										Computed:    true,
 									},
 								},
 							},
 						},
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the private link configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -610,83 +701,99 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of this Request Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"rule_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Type of Routing that is used for this Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"http_listener_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the HTTP Listener which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"backend_address_pool_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Backend Address Pool which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"backend_http_settings_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Backend HTTP Settings Collection which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"url_path_map_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the URL Path Map which is associated with this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"redirect_configuration_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Redirect Configuration which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"rewrite_rule_set_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Rewrite Rule Set which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"priority": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Priority of this Routing Rule.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"backend_address_pool_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Backend Address Pool.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"backend_http_settings_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Backend HTTP Settings Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"http_listener_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated HTTP Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Request Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"url_path_map_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"redirect_configuration_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Redirect Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"rewrite_rule_set_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Rewrite Rule Set.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -698,48 +805,57 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"backend_address_pool_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Backend Address Pool.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"backend_address_pool_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Backend Address Pool which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"backend_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Backend Settings.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"backend_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Backend Settings which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"listener_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the associated Listener.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"listener_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Listener which is used for this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of this Routing Rule.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"priority": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Priority of this Routing Rule.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -751,38 +867,45 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Unique name of the redirect configuration block",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"redirect_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of redirect.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"target_listener_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the listener to redirect to.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"target_url": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The URL to redirect the request to.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"include_path": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the path is included in the redirected URL.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"include_query_string": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether to include the query string in the redirected URL.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Redirect Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"target_listener_id": {
@@ -798,13 +921,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"min_capacity": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "Minimum capacity for autoscaling.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"max_capacity": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "Maximum capacity for autoscaling.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -815,18 +940,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the SKU in use for this Application Gateway.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"tier": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Tier of the SKU in use for this Application Gateway.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"capacity": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Capacity of the SKU in use for this Application Gateway.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -838,18 +966,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Trusted Root Certificate in use.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"key_vault_secret_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Secret ID of (base-64 encoded unencrypted pfx) `Secret` or `Certificate` object stored in Azure KeyVault.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Trusted Root Certificate in use.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -861,47 +992,54 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"disabled_protocols": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of SSL Protocols which are disabled on this Application Gateway.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"policy_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Type of the Policy.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"policy_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Policy.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"cipher_suites": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A List of accepted cipher suites.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"min_protocol_version": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The minimum TLS version.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"http2_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Is HTTP2 enabled on the application gateway resource?",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"force_firewall_policy_association": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Is the Firewall Policy associated with the Application Gateway?",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"probe": {
@@ -910,18 +1048,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"host": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Hostname used for this Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"interval": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Interval between two consecutive probes in seconds.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"match": {
@@ -930,13 +1071,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"body": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "A snippet from the Response Body which must be present in the Response.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"status_code": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A list of allowed status codes for this Health Probe.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
@@ -946,48 +1089,57 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"minimum_servers": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The minimum number of servers that are always marked as healthy.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"path": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Path used for this Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"pick_host_name_from_backend_http_settings": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the host header is picked from the backend HTTP settings.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"port": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "Custom port which is used for probing the backend servers.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Protocol used for this Probe.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"proxy_protocol_header_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the proxy protocol header is enabled for this Probe.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"timeout": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Timeout used for this Probe, indicating when a probe becomes unhealthy.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"unhealthy_threshold": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Unhealthy Threshold for this Probe, which indicates the amount of retries which will be attempted before a node is deemed unhealthy.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -999,8 +1151,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Unique name of the Rewrite Rule Set",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"rewrite_rule": {
@@ -1009,13 +1162,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "Unique name of the Rewrite Rule",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"rule_sequence": {
-										Type:     pluginsdk.TypeInt,
-										Computed: true,
+										Description: "Rule sequence of the Rewrite Rule that determines the order of execution in a set.",
+										Type:        pluginsdk.TypeInt,
+										Computed:    true,
 									},
 
 									"condition": {
@@ -1024,20 +1179,24 @@ func RegisterDataSource() *pluginsdk.Resource {
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"variable": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "The [variable](https://docs.microsoft.com/azure/application-gateway/rewrite-http-headers#server-variables) of the condition.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 												"pattern": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "The pattern, either fixed string or regular expression, that evaluates the truthfulness of the condition.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 												"ignore_case": {
-													Type:     pluginsdk.TypeBool,
-													Computed: true,
+													Description: "Whether a case insensitive comparison is performed.",
+													Type:        pluginsdk.TypeBool,
+													Computed:    true,
 												},
 												"negate": {
-													Type:     pluginsdk.TypeBool,
-													Computed: true,
+													Description: "Whether the result of the condition evaluation is negated.",
+													Type:        pluginsdk.TypeBool,
+													Computed:    true,
 												},
 											},
 										},
@@ -1049,12 +1208,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"header_name": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "Header name of the header configuration.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 												"header_value": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "Header value of the header configuration.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 											},
 										},
@@ -1066,12 +1227,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"header_name": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "Header name of the header configuration.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 												"header_value": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "Header value of the header configuration.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 											},
 										},
@@ -1083,22 +1246,26 @@ func RegisterDataSource() *pluginsdk.Resource {
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"path": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "The URL path to rewrite.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 												"query_string": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "The query string to rewrite.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 
 												"components": {
-													Type:     pluginsdk.TypeString,
-													Computed: true,
+													Description: "The components used to rewrite the URL.",
+													Type:        pluginsdk.TypeString,
+													Computed:    true,
 												},
 
 												"reroute": {
-													Type:     pluginsdk.TypeBool,
-													Computed: true,
+													Description: "Whether the URL path map is reevaluated after this rewrite has been applied.",
+													Type:        pluginsdk.TypeBool,
+													Computed:    true,
 												},
 											},
 										},
@@ -1108,8 +1275,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Rewrite Rule Set",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -1121,23 +1289,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the SSL certificate that is unique within this Application Gateway",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"key_vault_secret_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Secret ID of (base-64 encoded unencrypted pfx) the `Secret` or `Certificate` object stored in Azure KeyVault.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the SSL Certificate.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"public_cert_data": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Public Certificate Data associated with the SSL Certificate.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -1149,18 +1321,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Trusted Client Certificate in use.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Trusted Client Certificate in use.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"data": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The content of the Trusted Client Certificate in use.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -1172,31 +1347,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the SSL Profile that is unique within this Application Gateway.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"client_authentication_mode": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The client authentication mode used by the SSL Profile.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"trusted_client_certificate_names": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "The names of the Trusted Client Certificates that will be used to authenticate requests from clients.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"verify_client_certificate_issuer_dn": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Will the client certificate issuer DN be verified?",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"verify_client_certificate_revocation": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The method used to check client certificate revocation status.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"ssl_policy": {
@@ -1205,34 +1385,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"disabled_protocols": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A list of SSL Protocols which are disabled on this Application Gateway.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 
 									"policy_type": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Type of the Policy.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"policy_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Name of the Policy.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"cipher_suites": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A List of accepted cipher suites.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 
 									"min_protocol_version": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The minimum TLS version.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
@@ -1252,28 +1437,33 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_backend_address_pool_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Default Backend Address Pool which is used for this URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_backend_http_settings_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Default Backend HTTP Settings Collection which is used for this URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_redirect_configuration_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Default Redirect Configuration which is used for this URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_rewrite_rule_set_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Name of the Default Rewrite Rule Set which is used for this URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"path_rule": {
@@ -1282,84 +1472,99 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Name of the Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"paths": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A list of Paths used in this Path Rule.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 
 									"backend_address_pool_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Name of the Backend Address Pool used for this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"backend_http_settings_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Name of the Backend HTTP Settings Collection used for this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"redirect_configuration_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Name of a Redirect Configuration used for this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"rewrite_rule_set_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The Name of the Rewrite Rule Set which is used for this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"backend_address_pool_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Backend Address Pool used in this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"backend_http_settings_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Backend HTTP Settings Collection used in this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"redirect_configuration_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Redirect Configuration used in this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"rewrite_rule_set_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Rewrite Rule Set used in this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"firewall_policy_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The ID of the Web Application Firewall Policy which is used as an HTTP Listener for this Path Rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
 						},
 
 						"default_backend_address_pool_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Default Backend Address Pool.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_backend_http_settings_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Default Backend HTTP Settings Collection.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_redirect_configuration_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Default Redirect Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"default_rewrite_rule_set_id": {
@@ -1368,8 +1573,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the URL Path Map.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -1381,35 +1587,42 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Is the Web Application Firewall enabled?",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"firewall_mode": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Web Application Firewall Mode.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"rule_set_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Type of the Rule Set used for this Web Application Firewall.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"rule_set_version": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Version of the Rule Set used for this Web Application Firewall.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"file_upload_limit_mb": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The File Upload Limit in MB.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 						"request_body_check": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Is Request Body Inspection enabled?",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 						"max_request_body_size_kb": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The Maximum Request Body Size in KB.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 						"disabled_rule_group": {
 							Type:     pluginsdk.TypeList,
@@ -1417,13 +1630,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"rule_group_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The rule group where specific rules are disabled.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"rules": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A list of rules which will be disabled in that group.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeInt,
 										},
@@ -1437,17 +1652,20 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"match_variable": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "Match variable of the exclusion rule.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"selector_match_operator": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "Operator which will be used to search in the variable content.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"selector": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "String value which will be used for the filter operation.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
@@ -1457,8 +1675,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"firewall_policy_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Web Application Firewall Policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"custom_error_configuration": {
@@ -1467,18 +1686,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"status_code": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Status code of the application gateway custom error.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"custom_error_page_url": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Error page URL of the application gateway custom error.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Custom Error Configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},

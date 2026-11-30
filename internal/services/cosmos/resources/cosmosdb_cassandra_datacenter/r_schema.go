@@ -78,21 +78,21 @@ func cosmosdbCassandraDatacenterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"disk_count": {
-			Description:  "The number of p30 disks that are attached to each node.",
+			Description:  "Determines the number of p30 disks that are attached to each node.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(1, 10),
 		},
 
 		"availability_zones_enabled": {
-			Description: "Whether Availability Zones are enabled.",
+			Description: "Determines whether availability zones are enabled.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     true,
 		},
 
 		"sku_name": {
-			Description:  "The selected SKU.",
+			Description:  "Determines the selected sku.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      "Standard_E16s_v5",
@@ -100,7 +100,7 @@ func cosmosdbCassandraDatacenterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"seed_node_ip_addresses": {
-			Description: "A list of IP Addresses for the seed nodes in this Cassandra Datacenter.",
+			Description: "A list of IP Address for the seed nodes in this Cassandra Datacenter.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
 			Elem: &pluginsdk.Schema{

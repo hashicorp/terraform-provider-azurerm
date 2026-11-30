@@ -16,7 +16,7 @@ import (
 func cosmosdbCassandraTableSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "The name of the Cosmos DB Cassandra Table.",
+			Description:  "Specifies the name of the Cosmos DB Cassandra Table.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

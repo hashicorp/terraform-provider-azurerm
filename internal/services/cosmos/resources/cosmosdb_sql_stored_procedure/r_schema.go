@@ -13,7 +13,7 @@ import (
 func cosmosdbSqlStoredProcedureSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "The name of the Cosmos DB SQL Stored Procedure.",
+			Description:  "Specifies the name of the Cosmos DB SQL Stored Procedure.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

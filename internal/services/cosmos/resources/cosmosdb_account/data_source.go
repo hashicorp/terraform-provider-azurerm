@@ -32,7 +32,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Description: "The name of the CosmosDB Account.",
+				Description: "Specifies the name of the CosmosDB Account.",
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 			},
@@ -44,7 +44,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"tags": commonschema.TagsDataSource(),
 
 			"offer_type": {
-				Description: "The Offer Type to be used by this CosmosDB Account.",
+				Description: "The Offer Type to used by this CosmosDB Account.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -137,7 +137,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"is_virtual_network_filter_enabled": {
-				Description: "If Virtual Network filtering is enabled for this Cosmos DB account.",
+				Description: "If virtual network filtering is enabled for this Cosmos DB account.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -157,7 +157,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"key_vault_key_id": {
-				Description: "The Key Vault Key URI for CMK encryption.",
+				Description: "The Key Vault key URI for CMK encryption.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},

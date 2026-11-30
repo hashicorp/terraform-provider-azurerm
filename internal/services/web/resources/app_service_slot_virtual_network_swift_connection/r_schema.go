@@ -12,17 +12,20 @@ import (
 func appServiceSlotVirtualNetworkSwiftConnectionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"app_service_id": {
+			Description:  "The ID of the App Service or Function App to associate to the VNet.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: commonids.ValidateAppServiceID,
 		},
 		"subnet_id": {
+			Description:  "The ID of the subnet the app service will be associated to (the subnet must have a `service_delegation` configured for `Microsoft.Web/serverFarms`).",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateSubnetID,
 		},
 		"slot_name": {
+			Description:  "The name of the App Service Slot or Function App Slot.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

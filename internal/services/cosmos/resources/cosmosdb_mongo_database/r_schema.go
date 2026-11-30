@@ -13,7 +13,7 @@ import (
 func cosmosdbMongoDatabaseSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "The name of the Cosmos DB Mongo Database.",
+			Description:  "Specifies the name of the Cosmos DB Mongo Database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

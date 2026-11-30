@@ -17,6 +17,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "Specifies the name of the SAP Discovery Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,6 +29,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"central_server_virtual_machine_id": {
+			Description:  "The ID of the Virtual Machine of the Central Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,6 +37,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"environment": {
+			Description:  "The environment type for the SAP Discovery Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -42,6 +45,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sap_product": {
+			Description:  "The SAP Product type for the SAP Discovery Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -49,6 +53,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"managed_resource_group_name": {
+			Description:  "The name of the managed Resource Group for the SAP Discovery Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -56,6 +61,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"managed_resources_network_access_type": {
+			Description:  "The network access type for managed resources.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(sapvirtualinstances.ManagedResourcesNetworkAccessTypePublic),
@@ -63,6 +69,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"managed_storage_account_name": {
+			Description:  "The name of the custom Storage Account created by the service in the managed Resource Group.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,

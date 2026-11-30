@@ -17,9 +17,10 @@ import (
 func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the Application Gateway.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"location": commonschema.Location(),
@@ -38,13 +39,15 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the Backend Address Pool.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"fqdns": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of FQDN's which should be part of the Backend Address Pool.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.NoZeroValues,
@@ -52,8 +55,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"ip_addresses": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of IP Addresses which should be part of the Backend Address Pool.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.IsIPv4Address,
@@ -61,8 +65,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Backend Address Pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -78,25 +83,29 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the Backend HTTP Settings Collection.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"cookie_based_affinity": {
+						Description:  "Is Cookie-Based Affinity enabled?",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayCookieBasedAffinity(), false),
 					},
 
 					"port": {
+						Description:  "The port which should be used for this Backend HTTP Settings Collection.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IsPortNumber,
 					},
 
 					"protocol": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Protocol which should be used.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(applicationgateways.ApplicationGatewayProtocolHTTP),
 							string(applicationgateways.ApplicationGatewayProtocolHTTPS),
@@ -104,15 +113,17 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"affinity_cookie_name": {
+						Description:  "The name of the affinity cookie.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"certificate_chain_validation_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  true,
+						Description: "Whether to validate the certificate chain and expiry on the backend HTTPS servers.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     true,
 					},
 
 					"connection_draining": {
@@ -122,11 +133,13 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"enabled": {
-									Type:     pluginsdk.TypeBool,
-									Required: true,
+									Description: "If connection draining is enabled or not.",
+									Type:        pluginsdk.TypeBool,
+									Required:    true,
 								},
 
 								"drain_timeout_sec": {
+									Description:  "The number of seconds connection draining is active. Acceptable values are from `1` second to `3600` seconds.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ValidateFunc: validation.IntBetween(1, 3600),
@@ -136,35 +149,41 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"dedicated_backend_connection_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether to use a dedicated backend connection.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"host_name": {
+						Description:  "Host header to be sent to the backend servers. Cannot be set if `pick_host_name_from_backend_address` is set to `true`.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"path": {
+						Description:  "The Path which should be used as a prefix for all HTTP requests.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringStartsWithOneOf("/"),
 					},
 
 					"pick_host_name_from_backend_address": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether host header should be picked from the host name of the backend server.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"probe_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of an associated HTTP Probe.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"request_timeout": {
+						Description:  "The request timeout in seconds, which must be between 1 and 86400 seconds.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      30,
@@ -172,20 +191,23 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"sni_name": {
+						Description:  "The Server Name Indication (SNI) hostname to send to the backend servers.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"sni_validation_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  true,
+						Description: "Whether to enable Server Name Indication (SNI) validation on the backend HTTPS servers.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     true,
 					},
 
 					"trusted_root_certificate_names": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "A list of `trusted_root_certificate` names.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -193,13 +215,15 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Backend HTTP Settings Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"probe_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Probe.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -212,20 +236,23 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The name of the Backend Settings Collection.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"port": {
+						Description:  "The port which should be used for this Backend Settings Collection.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IsPortNumber,
 					},
 
 					"protocol": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Protocol which should be used.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(applicationgateways.ApplicationGatewayProtocolTcp),
 							string(applicationgateways.ApplicationGatewayProtocolTls),
@@ -233,24 +260,28 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"client_ip_preservation_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether client IP preservation is enabled for this Backend Settings Collection.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"host_name": {
+						Description:  "Host header to be sent to the backend servers. Can only be set when `protocol` is `Tls`.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"probe_name": {
+						Description:  "The name of an associated Probe.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"timeout_in_seconds": {
+						Description:  "The connection timeout in seconds.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      30,
@@ -258,8 +289,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"trusted_root_certificate_names": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "A list of `trusted_root_certificate` names.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validate.ApplicationGatewayName,
@@ -267,13 +299,15 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Backend Settings Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"probe_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Probe.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -286,28 +320,33 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the Frontend IP Configuration.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"subnet_id": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The ID of the Subnet.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"private_ip_address": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Private IP Address to use for the Application Gateway.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						// Note: O+C because Azure assigns a private IP from the subnet when not specified
 						Computed: true,
 					},
 
 					"public_ip_address_id": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The ID of a Public IP Address which the Application Gateway should use. The allocation method for the Public IP Address depends on the `sku` of this Application Gateway. Please refer to the [Azure documentation for public IP addresses](https://docs.microsoft.com/azure/virtual-network/public-ip-addresses#application-gateways) for details.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"private_ip_address_allocation": {
+						Description:  "The Allocation Method for the Private IP Address.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      string(applicationgateways.IPAllocationMethodDynamic),
@@ -315,18 +354,21 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"private_link_configuration_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of the private link configuration to use for this frontend IP configuration.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"private_link_configuration_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated private link configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Frontend IP Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -338,19 +380,22 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the Frontend Port.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"port": {
+						Description:  "The port used for this Frontend Port.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IsPortNumber,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Frontend Port.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -363,19 +408,22 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of this Gateway IP Configuration.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"subnet_id": {
+						Description:  "The ID of the Subnet which the Application Gateway should be connected to.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: commonids.ValidateSubnetID,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Gateway IP Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -388,12 +436,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"request_buffering_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
+						Description: "Whether Application Gateway's Request buffer is enabled.",
+						Type:        pluginsdk.TypeBool,
+						Required:    true,
 					},
 					"response_buffering_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
+						Description: "Whether Application Gateway's Response buffer is enabled.",
+						Type:        pluginsdk.TypeBool,
+						Required:    true,
 					},
 				},
 			},
@@ -408,23 +458,27 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of the HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"frontend_ip_configuration_name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of the Frontend IP Configuration used for this HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"frontend_port_name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of the Frontend Port use for this HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"protocol": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Protocol to use for this HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(applicationgateways.ApplicationGatewayProtocolHTTP),
 							string(applicationgateways.ApplicationGatewayProtocolHTTPS),
@@ -432,13 +486,15 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"host_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Hostname which should be used for this HTTP Listener. Setting this value changes Listener Type to 'Multi site'.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"host_names": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of Hostname(s) should be used for this HTTP Listener. It allows special wildcard characters.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -446,37 +502,44 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"ssl_certificate_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of the associated SSL Certificate which should be used for this HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"require_sni": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
+						Description: "Should Server Name Indication be Required?",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
 					},
 
 					"frontend_ip_configuration_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Frontend Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"frontend_port_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Frontend Port.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"ssl_certificate_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated SSL Certificate.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"ssl_profile_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated SSL Profile.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"custom_error_configuration": {
@@ -485,33 +548,38 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"status_code": {
+									Description:  "Status code of the application gateway customer error.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayCustomErrorStatusCode(), false),
 								},
 
 								"custom_error_page_url": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
+									Description: "Error page URL of the application gateway customer error.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
 								},
 
 								"id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The ID of the Custom Error Configuration.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 							},
 						},
 					},
 
 					"firewall_policy_id": {
+						Description:  "The ID of the Web Application Firewall Policy which should be used for this HTTP Listener.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: webapplicationfirewallpolicies.ValidateApplicationGatewayWebApplicationFirewallPolicyID,
 					},
 
 					"ssl_profile_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of the associated SSL Profile which should be used for this HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 				},
 			},
@@ -525,26 +593,30 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The Name of the Listener.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"frontend_ip_configuration_name": {
+						Description:  "The Name of the Frontend IP Configuration used for this Listener.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"frontend_port_name": {
+						Description:  "The Name of the Frontend Port use for this Listener.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"protocol": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Protocol to use for this Listener.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(applicationgateways.ApplicationGatewayProtocolTcp),
 							string(applicationgateways.ApplicationGatewayProtocolTls),
@@ -552,8 +624,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"host_names": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of Hostname(s) should be used for this Listener. It allows special wildcard characters.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -561,48 +634,56 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"ssl_certificate_name": {
+						Description:  "The name of the associated SSL Certificate which should be used for this Listener.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"ssl_profile_name": {
+						Description:  "The name of the associated SSL Profile which should be used for this Listener.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"frontend_ip_configuration_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Frontend Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"frontend_port_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Frontend Port.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Listener.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"ssl_certificate_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated SSL Certificate.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"ssl_profile_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated SSL Profile.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"fips_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Is FIPS enabled on the Application Gateway?",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"private_endpoint_connection": {
@@ -611,12 +692,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The name of the private endpoint connection.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the private endpoint connection.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -628,6 +711,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The name of the private link configuration.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -639,40 +723,46 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"name": {
+									Description:  "The name of the IP configuration.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"subnet_id": {
+									Description:  "The ID of the subnet the private link configuration should connect to.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: commonids.ValidateSubnetID,
 								},
 
 								"private_ip_address": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Description: "The Static IP Address which should be used.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
 									// Note: O+C because Azure assigns a private IP from the subnet when not specified
 									Computed: true,
 								},
 
 								"private_ip_address_allocation": {
+									Description:  "The allocation method used for the Private IP Address.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForIPAllocationMethod(), false),
 								},
 
 								"primary": {
-									Type:     pluginsdk.TypeBool,
-									Required: true,
+									Description: "Is this the Primary IP Configuration?",
+									Type:        pluginsdk.TypeBool,
+									Required:    true,
 								},
 							},
 						},
 					},
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the private link configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -686,87 +776,103 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of this Request Routing Rule.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"rule_type": {
+						Description:  "The Type of Routing that should be used for this Rule.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayRequestRoutingRuleType(), false),
 					},
 
 					"http_listener_name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of the HTTP Listener which should be used for this Routing Rule.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"backend_address_pool_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Name of the Backend Address Pool which should be used for this Routing Rule. Cannot be set if `redirect_configuration_name` is set.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"backend_http_settings_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Name of the Backend HTTP Settings Collection which should be used for this Routing Rule. Cannot be set if `redirect_configuration_name` is set.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"url_path_map_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Name of the URL Path Map which should be associated with this Routing Rule.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"redirect_configuration_name": {
+						Description:  "The Name of the Redirect Configuration which should be used for this Routing Rule. Cannot be set if either `backend_address_pool_name` or `backend_http_settings_name` is set.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"rewrite_rule_set_name": {
+						Description:  "The Name of the Rewrite Rule Set which should be used for this Routing Rule. Only valid for v2 SKUs.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"priority": {
+						Description:  "Rule evaluation order can be dictated by specifying an integer value from `1` to `20000` with `1` being the highest priority and `20000` being the lowest priority.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntBetween(1, 20000),
 					},
 
 					"backend_address_pool_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Backend Address Pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"backend_http_settings_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Backend HTTP Settings Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"http_listener_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated HTTP Listener.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Request Routing Rule.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"url_path_map_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated URL Path Map.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"redirect_configuration_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Redirect Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"rewrite_rule_set_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Rewrite Rule Set.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -780,53 +886,62 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The Name of this Routing Rule.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"backend_address_pool_name": {
+						Description:  "The Name of the Backend Address Pool which should be used for this Routing Rule.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"backend_name": {
+						Description:  "The Name of the Backend Settings which should be used for this Routing Rule.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"listener_name": {
+						Description:  "The Name of the Listener which should be used for this Routing Rule.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"priority": {
+						Description:  "The routing rule priority, indicating the order in which rules are evaluated.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(1, 20000),
 					},
 
 					"backend_address_pool_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Backend Address Pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"backend_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Backend Settings.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Routing Rule.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"listener_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the associated Listener.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -838,44 +953,51 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "Unique name of the redirect configuration block",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"redirect_type": {
+						Description:  "The type of redirect.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayRedirectType(), false),
 					},
 
 					"target_listener_name": {
+						Description:  "The name of the listener to redirect to. Cannot be set if `target_url` is set.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"target_url": {
+						Description:  "The URL to redirect the request to. Cannot be set if `target_listener_name` is set.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"include_path": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether to include the path in the redirected URL.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"include_query_string": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether to include the query string in the redirected URL.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Redirect Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"target_listener_id": {
@@ -892,11 +1014,13 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"min_capacity": {
+						Description:  "Minimum capacity for autoscaling.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(0, 100),
 					},
 					"max_capacity": {
+						Description:  "Maximum capacity for autoscaling.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntBetween(2, 125),
@@ -911,20 +1035,23 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The Name of the SKU to use for this Application Gateway.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewaySkuName(), false),
 					},
 
 					"tier": {
+						Description:  "The Tier of the SKU to use for this Application Gateway.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayTier(), false),
 					},
 
 					"capacity": {
-						Type:     pluginsdk.TypeInt,
-						Optional: true,
+						Description: "The Capacity of the SKU to use for this Application Gateway. When using a V1 SKU this value must be between `1` and `32`, and `1` to `125` for a V2 SKU. When using a `Basic` SKU this property must be between `1` and `2`. This property is optional if `autoscale_configuration` is set.",
+						Type:        pluginsdk.TypeInt,
+						Optional:    true,
 					},
 				},
 			},
@@ -936,12 +1063,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The Name of the Trusted Root Certificate to use.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"data": {
+						Description:  "The contents of the Trusted Root Certificate which should be used.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Sensitive:    true,
@@ -949,6 +1078,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"key_vault_secret_id": {
+						Description:  "The Secret ID of the (base-64 encoded unencrypted pfx) `Secret` or `Certificate` object stored in Azure KeyVault. You need to enable soft delete for the Key Vault to use this feature.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeAny, keyvault.NestedItemTypeSecret),
@@ -966,14 +1096,16 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 		"ssl_policy": sslProfileSchema(true),
 
 		"http2_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Is HTTP2 enabled on the application gateway resource?",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"force_firewall_policy_association": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Is the Firewall Policy associated with the Application Gateway?",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		// lintignore:S016,S023
@@ -984,36 +1116,42 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"interval": {
+						Description:  "The interval between two consecutive probes in seconds.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(1, 86400),
 					},
 
 					"name": {
+						Description:  "The name of the Probe.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
 					},
 
 					"protocol": {
+						Description:  "The protocol used for this Probe.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayProtocol(), false),
 					},
 
 					"timeout": {
+						Description:  "The timeout in seconds used for this Probe, which indicates when a Probe becomes unhealthy.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(1, 86400),
 					},
 
 					"unhealthy_threshold": {
+						Description:  "The unhealthy threshold for this Probe, which indicates the amount of retries which should be attempted before a node is deemed unhealthy.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(1, 20),
 					},
 
 					"host": {
+						Description:  "The hostname used for this Probe. If the Application Gateway is configured for a single site, by default the hostname should be specified as `127.0.0.1`, unless otherwise configured in custom Probe.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -1027,13 +1165,15 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"body": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Description: "A snippet from the Response Body which must be present in the Response.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
 								},
 
 								"status_code": {
-									Type:     pluginsdk.TypeList,
-									Required: true,
+									Description: "A list of allowed status codes for this Health Probe.",
+									Type:        pluginsdk.TypeList,
+									Required:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -1043,49 +1183,57 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"minimum_servers": {
-						Type:     pluginsdk.TypeInt,
-						Optional: true,
-						Default:  0,
+						Description: "The minimum number of servers that are always marked as healthy.",
+						Type:        pluginsdk.TypeInt,
+						Optional:    true,
+						Default:     0,
 					},
 
 					"path": {
+						Description:  "The relative URL path of the Probe.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringStartsWithOneOf("/"),
 					},
 
 					"pick_host_name_from_backend_http_settings": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether the host header should be picked from the backend HTTP settings.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"port": {
+						Description:  "Custom port which will be used for probing the backend servers.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IsPortNumber,
 					},
 
 					"proxy_protocol_header_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether the proxy protocol header is enabled for this Probe.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Probe.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"rewrite_rule_set": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "Only valid for v2 WAF and Standard SKUs.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "Unique name of the rewrite rule set block",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -1097,12 +1245,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"name": {
+									Description:  "Unique name of the rewrite rule block",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"rule_sequence": {
+									Description:  "Rule sequence of the rewrite rule that determines the order of execution in a set.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ValidateFunc: validation.IntBetween(1, 1000),
@@ -1114,22 +1264,26 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"variable": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "The [variable](https://docs.microsoft.com/azure/application-gateway/rewrite-http-headers#server-variables) of the condition.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 											},
 											"pattern": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "The pattern, either fixed string or regular expression, that evaluates the truthfulness of the condition.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 											},
 											"ignore_case": {
-												Type:     pluginsdk.TypeBool,
-												Optional: true,
-												Default:  false,
+												Description: "Perform a case in-sensitive comparison.",
+												Type:        pluginsdk.TypeBool,
+												Optional:    true,
+												Default:     false,
 											},
 											"negate": {
-												Type:     pluginsdk.TypeBool,
-												Optional: true,
-												Default:  false,
+												Description: "Negate the result of the condition evaluation.",
+												Type:        pluginsdk.TypeBool,
+												Optional:    true,
+												Default:     false,
 											},
 										},
 									},
@@ -1141,12 +1295,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"header_name": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "Header name of the header configuration.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 											},
 											"header_value": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "Header value of the header configuration. To delete a request header set this property to an empty string.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 											},
 										},
 									},
@@ -1158,12 +1314,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"header_name": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "Header name of the header configuration.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 											},
 											"header_value": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
+												Description: "Header value of the header configuration. To delete a response header set this property to an empty string.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
 											},
 										},
 									},
@@ -1176,17 +1334,20 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"path": {
-												Type:     pluginsdk.TypeString,
-												Optional: true,
+												Description: "The URL path to rewrite.",
+												Type:        pluginsdk.TypeString,
+												Optional:    true,
 											},
 											"query_string": {
-												Type:     pluginsdk.TypeString,
-												Optional: true,
+												Description: "The query string to rewrite.",
+												Type:        pluginsdk.TypeString,
+												Optional:    true,
 											},
 
 											"components": {
-												Type:     pluginsdk.TypeString,
-												Optional: true,
+												Description: "The components used to rewrite the URL.",
+												Type:        pluginsdk.TypeString,
+												Optional:    true,
 												ValidateFunc: validation.StringInSlice([]string{
 													"path_only",
 													"query_string_only",
@@ -1194,9 +1355,10 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 											},
 
 											"reroute": {
-												Type:     pluginsdk.TypeBool,
-												Optional: true,
-												Default:  false,
+												Description: "Whether the URL path map should be reevaluated after this rewrite has been applied. [More info on rewrite configuration](https://docs.microsoft.com/azure/application-gateway/rewrite-http-headers-url#rewrite-configuration)",
+												Type:        pluginsdk.TypeBool,
+												Optional:    true,
+												Default:     false,
 											},
 										},
 									},
@@ -1206,8 +1368,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Rewrite Rule Set",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -1221,11 +1384,13 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of the SSL certificate that is unique within this Application Gateway",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"data": {
+						Description:  "The base64-encoded PFX certificate data.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Sensitive:    true,
@@ -1234,25 +1399,29 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"password": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Description: "Password for the pfx file specified in data.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Sensitive:   true,
 					},
 
 					"key_vault_secret_id": {
+						Description:  "The Secret ID of the (base-64 encoded unencrypted pfx) `Secret` or `Certificate` object stored in Azure KeyVault. You need to enable soft delete for Key Vault to use this feature.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeAny, keyvault.NestedItemTypeSecret),
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the SSL Certificate.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"public_cert_data": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The Public Certificate Data associated with the SSL Certificate.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -1264,15 +1433,17 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the Trusted Client Certificate that is unique within this Application Gateway.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"data": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
-						StateFunc: base64EncodedStateFunc,
+						Description: "The base-64 encoded certificate.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
+						Sensitive:   true,
+						StateFunc:   base64EncodedStateFunc,
 					},
 
 					"id": {
@@ -1289,14 +1460,16 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the SSL Profile that is unique within this Application Gateway.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"client_authentication_mode": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Default:  string(applicationgateways.ApplicationGatewayClientAuthVerificationModesStrict),
+						Description: "Specifies the client authentication mode.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Default:     string(applicationgateways.ApplicationGatewayClientAuthVerificationModesStrict),
 						ValidateFunc: validation.StringInSlice(
 							applicationgateways.PossibleValuesForApplicationGatewayClientAuthVerificationModes(),
 							false,
@@ -1304,8 +1477,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"trusted_client_certificate_names": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "The names of the Trusted Client Certificates that will be used to authenticate requests from clients.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -1313,14 +1487,16 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"verify_client_certificate_issuer_dn": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Should client certificate issuer DN be verified?",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"verify_client_certificate_revocation": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "Specifies the method to check client certificate revocation status.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(applicationgateways.ApplicationGatewayClientRevocationOptionsOCSP),
 						}, false),
@@ -1343,27 +1519,32 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The Name of the URL Path Map.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"default_backend_address_pool_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Name of the Default Backend Address Pool which should be used for this URL Path Map. Cannot be set if `default_redirect_configuration_name` is set.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"default_backend_http_settings_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The Name of the Default Backend HTTP Settings Collection which should be used for this URL Path Map. Cannot be set if `default_redirect_configuration_name` is set.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"default_redirect_configuration_name": {
+						Description:  "The Name of the Default Redirect Configuration which should be used for this URL Path Map. Cannot be set if either `default_backend_address_pool_name` or `default_backend_http_settings_name` is set.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"default_rewrite_rule_set_name": {
+						Description:  "The Name of the Default Rewrite Rule Set which should be used for this URL Path Map. Only valid for v2 SKUs.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -1375,66 +1556,78 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"name": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
+									Description: "The Name of the Path Rule.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
 								},
 
 								"paths": {
-									Type:     pluginsdk.TypeList,
-									Required: true,
+									Description: "A list of Paths used in this Path Rule.",
+									Type:        pluginsdk.TypeList,
+									Required:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"backend_address_pool_name": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Description: "The Name of the Backend Address Pool to use for this Path Rule. Cannot be set if `redirect_configuration_name` is set.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
 								},
 
 								"backend_http_settings_name": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Description: "The Name of the Backend HTTP Settings Collection to use for this Path Rule. Cannot be set if `redirect_configuration_name` is set.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
 								},
 
 								"redirect_configuration_name": {
+									Description:  "The Name of a Redirect Configuration to use for this Path Rule. Cannot be set if `backend_address_pool_name` or `backend_http_settings_name` is set.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"rewrite_rule_set_name": {
+									Description:  "The Name of the Rewrite Rule Set which should be used for this URL Path Map. Only valid for v2 SKUs.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"backend_address_pool_id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The ID of the Backend Address Pool used in this Path Rule.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"backend_http_settings_id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The ID of the Backend HTTP Settings Collection used in this Path Rule.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"redirect_configuration_id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The ID of the Redirect Configuration used in this Path Rule.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"rewrite_rule_set_id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The ID of the Rewrite Rule Set used in this Path Rule.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"id": {
-									Type:     pluginsdk.TypeString,
-									Computed: true,
+									Description: "The ID of the Path Rule.",
+									Type:        pluginsdk.TypeString,
+									Computed:    true,
 								},
 
 								"firewall_policy_id": {
+									Description:  "The ID of the Web Application Firewall Policy which should be used as an HTTP Listener.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: webapplicationfirewallpolicies.ValidateApplicationGatewayWebApplicationFirewallPolicyID,
@@ -1444,18 +1637,21 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"default_backend_address_pool_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Default Backend Address Pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"default_backend_http_settings_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Default Backend HTTP Settings Collection.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"default_redirect_configuration_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Default Redirect Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"default_rewrite_rule_set_id": {
@@ -1464,8 +1660,9 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the URL Path Map.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -1478,17 +1675,20 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"enabled": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
+						Description: "Is the Web Application Firewall enabled?",
+						Type:        pluginsdk.TypeBool,
+						Required:    true,
 					},
 
 					"firewall_mode": {
+						Description:  "The Web Application Firewall Mode.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayFirewallMode(), false),
 					},
 
 					"rule_set_type": {
+						Description:  "The Type of the Rule Set used for this Web Application Firewall.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      "OWASP",
@@ -1496,22 +1696,26 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"rule_set_version": {
+						Description:  "The Version of the Rule Set used for this Web Application Firewall.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ValidateWebApplicationFirewallPolicyRuleSetVersion,
 					},
 					"file_upload_limit_mb": {
+						Description:  "The File Upload Limit in MB.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      100,
 						ValidateFunc: validation.IntBetween(1, 750),
 					},
 					"request_body_check": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  true,
+						Description: "Is Request Body Inspection enabled?",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     true,
 					},
 					"max_request_body_size_kb": {
+						Description:  "The Maximum Request Body Size in KB.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      128,
@@ -1523,14 +1727,16 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"rule_group_name": {
+									Description:  "The rule group where specific rules should be disabled.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validate.ValidateWebApplicationFirewallPolicyRuleGroupName,
 								},
 
 								"rules": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of rules which should be disabled in that group. Disables all rules in the specified group if `rules` is not specified.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeInt,
 										ValidateFunc: validation.IntAtLeast(1),
@@ -1545,17 +1751,20 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"match_variable": {
+									Description:  "Match variable of the exclusion rule to exclude header, cookie or GET arguments.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForOwaspCrsExclusionEntryMatchVariable(), false),
 								},
 
 								"selector_match_operator": {
+									Description:  "Operator which will be used to search in the variable content. If empty will exclude all traffic on this `match_variable`",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForOwaspCrsExclusionEntrySelectorMatchOperator(), false),
 								},
 								"selector": {
+									Description:  "String value which will be used for the filter operation. If empty will exclude all traffic on this `match_variable`",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
@@ -1568,6 +1777,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"firewall_policy_id": {
+			Description:  "The ID of the Web Application Firewall Policy.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: webapplicationfirewallpolicies.ValidateApplicationGatewayWebApplicationFirewallPolicyID,
@@ -1579,19 +1789,22 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"status_code": {
+						Description:  "Status code of the application gateway customer error.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayCustomErrorStatusCode(), false),
 					},
 
 					"custom_error_page_url": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "Error page URL of the application gateway customer error.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the Custom Error Configuration.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -1610,8 +1823,9 @@ func sslProfileSchema(computed bool) *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"disabled_protocols": {
-					Type:     pluginsdk.TypeList,
-					Optional: true,
+					Description: "A list of SSL Protocols which should be disabled on this Application Gateway.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewaySslProtocol(), false),
@@ -1619,19 +1833,22 @@ func sslProfileSchema(computed bool) *pluginsdk.Schema {
 				},
 
 				"policy_type": {
+					Description:  "The Type of the Policy.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewaySslPolicyType(), false),
 				},
 
 				"policy_name": {
-					Type:     pluginsdk.TypeString,
-					Optional: true,
+					Description: "The Name of the Policy e.g. AppGwSslPolicy20170401S. Not compatible with `disabled_protocols`.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
 				},
 
 				"cipher_suites": {
-					Type:     pluginsdk.TypeList,
-					Optional: true,
+					Description: "A List of accepted cipher suites.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewaySslCipherSuite(), false),
@@ -1639,6 +1856,7 @@ func sslProfileSchema(computed bool) *pluginsdk.Schema {
 				},
 
 				"min_protocol_version": {
+					Description:  "The minimal TLS version.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewaySslProtocol(), false),

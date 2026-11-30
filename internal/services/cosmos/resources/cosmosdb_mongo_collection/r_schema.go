@@ -14,7 +14,7 @@ import (
 func cosmosdbMongoCollectionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description:  "The name of the Cosmos DB Mongo Collection.",
+			Description:  "Specifies the name of the Cosmos DB Mongo Collection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -60,7 +60,7 @@ func cosmosdbMongoCollectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"analytical_storage_ttl": {
-			Description:  "If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number `n` - items will expire `n` seconds after their last modified time.",
+			Description:  "If present and the value is set to `-1`, it is equal to infinity, and items don’t expire by default. If present and the value is set to some number `n` – items will expire `n` seconds after their last modified time.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntAtLeast(-1),
@@ -82,14 +82,14 @@ func cosmosdbMongoCollectionSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"keys": {
-						Description: "The list of user settable keys for each Cosmos DB Mongo Collection.",
+						Description: "Specifies the list of user settable keys for each Cosmos DB Mongo Collection.",
 						Type:        pluginsdk.TypeList,
 						Required:    true,
 						Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 					},
 
 					"unique": {
-						Description: "Whether the index is unique.",
+						Description: "Is the index unique or not?",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,

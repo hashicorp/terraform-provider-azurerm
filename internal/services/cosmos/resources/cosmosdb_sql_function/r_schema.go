@@ -19,7 +19,7 @@ func cosmosdbSqlFunctionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"container_id": {
-			Description:  "The ID of the Cosmos DB SQL Container to create the SQL User Defined Function within.",
+			Description:  "The id of the Cosmos DB SQL Container to create the SQL User Defined Function within.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

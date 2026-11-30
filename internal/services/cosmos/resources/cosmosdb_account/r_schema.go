@@ -21,7 +21,7 @@ import (
 func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description: "The name of the CosmosDB Account.",
+			Description: "Specifies the name of the CosmosDB Account.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
@@ -37,7 +37,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 		// resource fields
 		"offer_type": {
-			Description:  "The Offer Type to use for this CosmosDB Account; currently, this can only be set to `Standard`.",
+			Description:  "Specifies the Offer Type to use for this CosmosDB Account; currently, this can only be set to `Standard`.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForDatabaseAccountOfferType(), false),
@@ -79,7 +79,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 		// per Microsoft's documentation, as of April 1 2023 the default minimal TLS version for all new accounts is 1.2
 		"minimal_tls_version": {
-			Description: "The minimal TLS version for the CosmosDB account.",
+			Description: "Specifies the minimal TLS version for the CosmosDB account.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Default:     string(cosmosdb.MinimalTlsVersionTlsOneTwo),
@@ -113,7 +113,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"kind": {
-			Description:  "The Kind of CosmosDB to create.",
+			Description:  "Specifies the Kind of CosmosDB to create.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -175,7 +175,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"consistency_level": {
-						Description:  "The Consistency Level to use for this CosmosDB Account.",
+						Description:  "The Consistency Level to use for this CosmosDB Account - can be either `BoundedStaleness`, `Eventual`, `Session`, `Strong` or `ConsistentPrefix`.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForDefaultConsistencyLevel(), false),
@@ -193,7 +193,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 					// This value can only change if the 'consistency_level' is set to 'BoundedStaleness'
 					"max_staleness_prefix": {
-						Description:      "When used with the Bounded Staleness consistency level, this value represents the number of stale requests tolerated. The accepted range for this value is `10` - `2147483647`.",
+						Description:      "When used with the Bounded Staleness consistency level, this value represents the number of stale requests tolerated. The accepted range for this value is `10` – `2147483647`.",
 						Type:             pluginsdk.TypeInt,
 						Optional:         true,
 						Default:          100,
@@ -205,7 +205,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"geo_location": {
-			Description: "A `geo_location` resource, used to define where data should be replicated with the `failover_priority` 0 specifying the primary location.",
+			Description: "Specifies a `geo_location` resource, used to define where data should be replicated with the `failover_priority` 0 specifying the primary location.",
 			Type:        pluginsdk.TypeSet,
 			Required:    true,
 			Set:         resourceAzureRMCosmosDBAccountGeoLocationHash,
@@ -226,7 +226,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"zone_redundant": {
-						Description: "Whether zone redundancy should be enabled for this region.",
+						Description: "Should zone redundancy be enabled for this region?",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
@@ -274,7 +274,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"is_virtual_network_filter_enabled": {
-			Description: "Enables Virtual Network filtering for this Cosmos DB account.",
+			Description: "Enables virtual network filtering for this Cosmos DB account.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -287,13 +287,13 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Description:  "The ID of the Virtual Network subnet.",
+						Description:  "The ID of the virtual network subnet.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: azure.ValidateResourceID,
 					},
 					"ignore_missing_vnet_service_endpoint": {
-						Description: "If set to true, the specified subnet will be added as a Virtual Network rule even if its CosmosDB service endpoint is not active.",
+						Description: "If set to true, the specified subnet will be added as a virtual network rule even if its CosmosDB service endpoint is not active.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
@@ -303,7 +303,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"access_key_metadata_writes_enabled": {
-			Description: "Whether write operations on metadata resources (databases, containers, throughput) via account keys are enabled.",
+			Description: "Is write operations on metadata resources (databases, containers, throughput) via account keys enabled?",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     true,
@@ -339,7 +339,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"network_acl_bypass_ids": {
-			Description: "The list of resource IDs for Network ACL Bypass for this Cosmos DB account.",
+			Description: "The list of resource Ids for Network Acl Bypass for this Cosmos DB account.",
 			Type:        pluginsdk.TypeList,
 			Optional:    true, Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
@@ -348,7 +348,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"partition_merge_enabled": {
-			Description: "Whether partition merge on the Cosmos DB account is enabled.",
+			Description: "Is partition merge on the Cosmos DB account enabled?",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,

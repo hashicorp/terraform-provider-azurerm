@@ -30,7 +30,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Description:  "The name of the Cosmos DB SQL Database.",
+				Description:  "Specifies the name of the Cosmos DB SQL Database.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.CosmosEntityName,

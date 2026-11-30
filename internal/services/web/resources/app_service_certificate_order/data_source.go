@@ -19,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceAppServiceCertificateOrderRead,
+		Description: "Use this data source to access information about an existing App Service Certificate Order.",
+		Read:        dataSourceAppServiceCertificateOrderRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,8 +28,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the App Service.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -36,13 +38,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"auto_renew": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "true if the certificate should be automatically renewed when it expires; otherwise, false.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"certificates": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "State of the Key Vault secret.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"certificate_name": {
@@ -69,71 +73,84 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"csr": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Last CSR that was created for this order.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"distinguished_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Distinguished Name for the App Service Certificate Order.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"key_size": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "Certificate key size.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"product_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Certificate product type, such as `Standard` or `WildCard`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"validity_in_years": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "Duration in years (must be between 1 and 3).",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"domain_verification_token": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Domain verification token.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"status": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Current order status.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"expiration_time": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Certificate expiration time.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"is_private_key_external": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the private key is external or not.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"app_service_certificate_not_renewable_reasons": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "Reasons why App Service Certificate is not renewable at the current moment.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 
 			"signed_certificate_thumbprint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Certificate thumbprint for signed certificate.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"root_thumbprint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Certificate thumbprint for root certificate.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"intermediate_thumbprint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Certificate thumbprint intermediate certificate.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),

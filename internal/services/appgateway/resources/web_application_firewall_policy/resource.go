@@ -20,10 +20,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceWebApplicationFirewallPolicyCreate,
-		Read:   resourceWebApplicationFirewallPolicyRead,
-		Update: resourceWebApplicationFirewallPolicyUpdate,
-		Delete: resourceWebApplicationFirewallPolicyDelete,
+		Description: "Manages a Azure Web Application Firewall Policy instance.",
+		Create:      resourceWebApplicationFirewallPolicyCreate,
+		Read:        resourceWebApplicationFirewallPolicyRead,
+		Update:      resourceWebApplicationFirewallPolicyUpdate,
+		Delete:      resourceWebApplicationFirewallPolicyDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&webapplicationfirewallpolicies.ApplicationGatewayWebApplicationFirewallPolicyId{}),
 
