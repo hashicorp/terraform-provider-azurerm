@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privateendpoints"
+	sdkclient "github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -144,6 +145,11 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 			return err
 		}
 	}
+
+	// Flush pooled idle connections on the shared go-azure-sdk transport after Private Endpoint
+	// and Private DNS Zone Group changes so pooled data-plane clients (such as Storage) re-resolve
+	// DNS and connect to the post-cutover endpoint IP rather than reusing a pre-cutover socket.
+	sdkclient.CloseIdleConnections()
 
 	return resourcePrivateEndpointRead(d, meta)
 }
