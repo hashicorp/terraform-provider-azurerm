@@ -52,7 +52,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 						OnUpload: &defenderforstorage.OnUploadProperties{
 							IsEnabled:     pointer.To(plan.MalwareScanningOnUploadEnabled),
 							CapGBPerMonth: pointer.To(plan.MalwareScanningOnUploadCapPerMon),
-							Filters:       expandSecurityCenterStorageDefenderMalwareScanningOnUploadFilter(plan.MalwareScanningOnUploadFilters),
+							Filters:       s.expandSecurityCenterStorageDefenderMalwareScanningOnUploadFilter(plan.MalwareScanningOnUploadFilters),
 						},
 					},
 					SensitiveDataDiscovery: &defenderforstorage.SensitiveDataDiscoveryProperties{

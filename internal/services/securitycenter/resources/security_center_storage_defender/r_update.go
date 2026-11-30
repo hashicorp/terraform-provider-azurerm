@@ -66,7 +66,7 @@ func (s Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("malware_scanning_on_upload_filters") {
-				prop.MalwareScanning.OnUpload.Filters = expandSecurityCenterStorageDefenderMalwareScanningOnUploadFilter(plan.MalwareScanningOnUploadFilters)
+				prop.MalwareScanning.OnUpload.Filters = s.expandSecurityCenterStorageDefenderMalwareScanningOnUploadFilter(plan.MalwareScanningOnUploadFilters)
 			}
 
 			if metadata.ResourceData.HasChange("malware_scanning_write_results_on_tags_enabled") {
