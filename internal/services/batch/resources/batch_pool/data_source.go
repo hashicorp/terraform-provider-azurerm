@@ -716,8 +716,7 @@ func startTaskDSSchema() map[string]*pluginsdk.Schema {
 		"common_environment_properties": {
 			Description: "A map of strings (key, value) that represents the environment variables to set in the start task.",
 			Type:        pluginsdk.TypeMap,
-			Optional:    true,
-			// Computed: true,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

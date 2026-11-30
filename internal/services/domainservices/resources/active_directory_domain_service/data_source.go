@@ -242,7 +242,7 @@ func dataSourceActiveDirectoryDomainServiceReplicaSetSchema() map[string]*plugin
 			Computed: true,
 		},
 
-		"location": commonschema.ResourceGroupNameForDataSource(),
+		"location": commonschema.LocationComputed(),
 
 		"service_status": {
 			Description: "The current service status for the replica set.",

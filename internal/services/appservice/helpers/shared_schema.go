@@ -124,8 +124,7 @@ func IpRestrictionSchema() *pluginsdk.Schema {
 func IpRestrictionSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
-		Optional: true,
-		Computed: true, // azignore:AZS007 - pre-existing violation
+		Computed: true,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"ip_address": {
