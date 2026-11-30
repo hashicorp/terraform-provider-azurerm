@@ -16,13 +16,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetworkSecurityGroupCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).NetworkSecurityGroups
+	client := networkclient.From(meta).NetworkSecurityGroups
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

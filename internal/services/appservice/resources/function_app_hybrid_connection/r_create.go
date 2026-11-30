@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			var appHybridConn FunctionAppHybridConnectionModel
 
-			client := appserviceClient.From(metadata.Client).WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			if err := metadata.Decode(&appHybridConn); err != nil {
 				return err

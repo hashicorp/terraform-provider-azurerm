@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogicAppIntegrationAccountBatchConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	client := logicClient.From(meta).IntegrationAccountBatchConfigurationClient
+	client := logicclient.From(meta).IntegrationAccountBatchConfigurationClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

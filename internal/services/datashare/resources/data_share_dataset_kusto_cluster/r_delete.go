@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/dataset"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareDataSetKustoClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datashareClient.From(meta).DataSetClient
+	client := datashareclient.From(meta).DataSetClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

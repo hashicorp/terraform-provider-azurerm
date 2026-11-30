@@ -7,16 +7,16 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/datalakestore/paths"
 )
 
 func resourceStorageDataLakeGen2PathDelete(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

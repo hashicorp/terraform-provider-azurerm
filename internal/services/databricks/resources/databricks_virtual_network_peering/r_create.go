@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	databricksClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabricksVirtualNetworkPeeringCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := databricksClient.From(meta).VnetPeeringClient
+	client := databricksclient.From(meta).VnetPeeringClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

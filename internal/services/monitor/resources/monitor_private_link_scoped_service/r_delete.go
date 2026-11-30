@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2019-10-17-preview/privatelinkscopedresources"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorPrivateLinkScopedServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).PrivateLinkScopedResourcesClient
+	client := monitorclient.From(meta).PrivateLinkScopedResourcesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -32,10 +32,10 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := appserviceClient.From(metadata.Client).WebAppsClient
-			resourceProvidersClient := appserviceClient.From(metadata.Client).ResourceProvidersClient
-			servicePlanClient := appserviceClient.From(metadata.Client).ServicePlanClient
-			aseClient := appserviceClient.From(metadata.Client).AppServiceEnvironmentClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			resourceProvidersClient := appserviceclient.From(metadata.Client).ResourceProvidersClient
+			servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
+			aseClient := appserviceclient.From(metadata.Client).AppServiceEnvironmentClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			baseId := commonids.NewAppServiceID(subscriptionId, webApp.ResourceGroup, webApp.Name)

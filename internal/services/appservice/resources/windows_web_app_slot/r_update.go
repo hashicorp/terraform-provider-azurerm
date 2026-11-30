@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -26,7 +26,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := appserviceClient.From(metadata.Client).WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := webapps.ParseSlotID(metadata.ResourceData.Id())
 			if err != nil {

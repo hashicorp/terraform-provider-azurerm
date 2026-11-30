@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkgateways"
-	networkgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualNetworkGatewayDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := networkgatewayClient.From(meta).VirtualNetworkGateways
+	client := networkgatewayclient.From(meta).VirtualNetworkGateways
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/advisor/2023-01-01/suppressions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	advisorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/advisor/client"
+	advisorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/advisor/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := advisorClient.From(metadata.Client).SuppressionsClient
+			client := advisorclient.From(metadata.Client).SuppressionsClient
 
 			var model AdvisorSuppressionResourceModel
 

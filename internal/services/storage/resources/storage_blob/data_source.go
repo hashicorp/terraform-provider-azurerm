@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -95,8 +95,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -104,7 +104,7 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 	var err error
 
 	containerIdStr := d.Get("storage_container_id").(string)
@@ -128,7 +128,7 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("building Blobs Client: %v", err)
 	}
 
-	blobEndpoint, err := account.DataPlaneEndpoint(client.EndpointTypeBlob)
+	blobEndpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 	if err != nil {
 		return fmt.Errorf("retrieving the blob data plane endpoint: %v", err)
 	}

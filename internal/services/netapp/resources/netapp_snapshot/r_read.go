@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/snapshots"
-	netappClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetAppSnapshotRead(d *pluginsdk.ResourceData, meta any) error {
-	client := netappClient.From(meta).SnapshotClient
+	client := netappclient.From(meta).SnapshotClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

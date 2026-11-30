@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/managedhsms"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managedhsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -136,7 +136,7 @@ func (k KeyvaultMHSMRoleDefinitionDataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := managedhsmClient.From(metadata.Client).DataPlaneRoleDefinitionsClient
+			client := managedhsmclient.From(metadata.Client).DataPlaneRoleDefinitionsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
 				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
@@ -155,7 +155,7 @@ func (k KeyvaultMHSMRoleDefinitionDataSource) Read() sdk.ResourceFunc {
 				if err != nil {
 					return err
 				}
-				baseUri, err := managedhsmClient.From(metadata.Client).BaseUriForManagedHSM(ctx, *managedHsmId)
+				baseUri, err := managedhsmclient.From(metadata.Client).BaseUriForManagedHSM(ctx, *managedHsmId)
 				if err != nil {
 					return fmt.Errorf("determining the Data Plane Endpoint for %s: %+v", *managedHsmId, err)
 				}

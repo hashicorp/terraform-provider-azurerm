@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := mssqlClient.From(metadata.Client).JobsClient
+			client := mssqlclient.From(metadata.Client).JobsClient
 
 			var model MsSqlJobResourceModel
 			if err := metadata.Decode(&model); err != nil {

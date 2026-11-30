@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/profiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/securitypolicies"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontdoorSecurityPolicyUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).FrontDoorSecurityPoliciesClient
+	client := cdnclient.From(meta).FrontDoorSecurityPoliciesClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
@@ -38,7 +38,7 @@ func resourceCdnFrontdoorSecurityPolicyUpdate(d *pluginsdk.ResourceData, meta an
 		}
 	}
 
-	profileClient := cdnClient.From(meta).FrontDoorProfilesClient
+	profileClient := cdnclient.From(meta).FrontDoorProfilesClient
 	resp, err := profileClient.Get(ctx, pointer.From(profileId))
 	if err != nil {
 		return fmt.Errorf("unable to retrieve the `sku_name` from %s: %+v", pointer.From(profileId), err)

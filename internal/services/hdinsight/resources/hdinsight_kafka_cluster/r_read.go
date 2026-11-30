@@ -13,16 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/clusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHDInsightKafkaClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	clustersClient := client.From(meta).Clusters
-	configurationsClient := client.From(meta).Configurations
-	extensionsClient := client.From(meta).Extensions
+	clustersClient := hdinsightclient.From(meta).Clusters
+	configurationsClient := hdinsightclient.From(meta).Configurations
+	extensionsClient := hdinsightclient.From(meta).Extensions
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

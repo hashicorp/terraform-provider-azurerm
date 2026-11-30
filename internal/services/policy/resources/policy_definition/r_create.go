@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	mgmtGrpParse "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
-	policyClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -25,7 +25,7 @@ import (
 )
 
 func resourcePolicyDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := policyClient.From(meta).DefinitionsClient
+	client := policyclient.From(meta).DefinitionsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/serverfailover"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/servers"
 	"github.com/hashicorp/go-cty/cty"
-	mysqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMysqlFlexibleServerUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := mysqlClient.From(meta).FlexibleServers.Servers
+	client := mysqlclient.From(meta).FlexibleServers.Servers
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
@@ -90,7 +90,7 @@ func resourceMysqlFlexibleServerUpdate(d *pluginsdk.ResourceData, meta any) erro
 	}
 
 	if requireFailover {
-		failoverClient := mysqlClient.From(meta).FlexibleServers.ServerFailover
+		failoverClient := mysqlclient.From(meta).FlexibleServers.ServerFailover
 		failoverID := serverfailover.NewFlexibleServerID(id.SubscriptionId, id.ResourceGroupName, id.FlexibleServerName)
 
 		if err := failoverClient.ServersFailoverThenPoll(ctx, failoverID); err != nil {

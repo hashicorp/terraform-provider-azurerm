@@ -10,13 +10,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/blueprints/2018-11-01-preview/assignment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
-	blueprintsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
+	blueprintsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBlueprintAssignmentDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := blueprintsClient.From(meta).AssignmentsClient
+	client := blueprintsclient.From(meta).AssignmentsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -18,16 +18,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).DisksClient
-	virtualMachinesClient := computeClient.From(meta).VirtualMachinesClient
-	skusClient := computeClient.From(meta).SkusClient
+	client := computeclient.From(meta).DisksClient
+	virtualMachinesClient := computeclient.From(meta).VirtualMachinesClient
+	skusClient := computeclient.From(meta).SkusClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
@@ -170,7 +170,7 @@ func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("disk_encryption_set_id") {
 		shouldShutDown = true
 		if diskEncryptionSetId := d.Get("disk_encryption_set_id").(string); diskEncryptionSetId != "" {
-			encryptionType, err := helpers.RetrieveDiskEncryptionSetEncryptionType(ctx, computeClient.From(meta).DiskEncryptionSetsClient, diskEncryptionSetId)
+			encryptionType, err := helpers.RetrieveDiskEncryptionSetEncryptionType(ctx, computeclient.From(meta).DiskEncryptionSetsClient, diskEncryptionSetId)
 			if err != nil {
 				return err
 			}

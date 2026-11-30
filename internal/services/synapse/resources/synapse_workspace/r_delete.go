@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).WorkspaceClient
+	client := synapseclient.From(meta).WorkspaceClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

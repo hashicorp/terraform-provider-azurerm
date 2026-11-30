@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	policyClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePolicyVirtualMachineConfigurationAssignmentCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	client := policyClient.From(meta).GuestConfigurationAssignmentsClient
+	client := policyclient.From(meta).GuestConfigurationAssignmentsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

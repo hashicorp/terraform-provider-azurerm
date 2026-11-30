@@ -9,14 +9,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/aad/2021-05-01/domainservices"
-	domainservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
+	domainservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceActiveDirectoryDomainServiceReplicaSetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := domainservicesClient.From(meta).DomainServicesClient
+	client := domainservicesclient.From(meta).DomainServicesClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/newrelic/2024-03-01/tagrules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	newrelicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
+	newrelicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := newrelicClient.From(metadata.Client).TagRulesClient
+			client := newrelicclient.From(metadata.Client).TagRulesClient
 			monitorId, err := monitors.ParseMonitorID(model.NewRelicMonitorId)
 			if err != nil {
 				return err
@@ -52,7 +52,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				SendSubscriptionLogs: pointer.To(tagrules.SendSubscriptionLogsStatusDisabled),
 			}
 
-			email, err := r.getEmail(ctx, newrelicClient.From(metadata.Client).MonitorsClient, monitorId)
+			email, err := r.getEmail(ctx, newrelicclient.From(metadata.Client).MonitorsClient, monitorId)
 			if err != nil {
 				return err
 			}

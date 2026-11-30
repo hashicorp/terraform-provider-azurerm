@@ -8,14 +8,14 @@ import (
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIotHubRouteRead(d *pluginsdk.ResourceData, meta any) error {
-	client := iothubClient.From(meta).ResourceClient
+	client := iothubclient.From(meta).ResourceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/networkfunction/2022-11-01/collectorpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkfunctionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
+	networkfunctionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := networkfunctionClient.From(metadata.Client).CollectorPoliciesClient
+			client := networkfunctionclient.From(metadata.Client).CollectorPoliciesClient
 			azureTrafficCollectorId, err := azuretrafficcollectors.ParseAzureTrafficCollectorID(model.NetworkFunctionAzureTrafficCollectorId)
 			if err != nil {
 				return err

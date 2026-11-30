@@ -18,15 +18,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	hdinsightClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHDInsightKafkaClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := hdinsightClient.From(meta).Clusters
-	extensionsClient := hdinsightClient.From(meta).Extensions
+	client := hdinsightclient.From(meta).Clusters
+	extensionsClient := hdinsightclient.From(meta).Extensions
 
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)

@@ -15,15 +15,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	servicenetworkingClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicenetworking/client"
+	servicenetworkingclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicenetworking/client"
 )
 
 func (f Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			trafficControllerClient := servicenetworkingClient.From(metadata.Client).TrafficControllerInterface
-			client := servicenetworkingClient.From(metadata.Client).FrontendsInterface
+			trafficControllerClient := servicenetworkingclient.From(metadata.Client).TrafficControllerInterface
+			client := servicenetworkingclient.From(metadata.Client).FrontendsInterface
 
 			var config FrontendsModel
 			if err := metadata.Decode(&config); err != nil {

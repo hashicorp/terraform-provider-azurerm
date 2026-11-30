@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	botClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +16,7 @@ import (
 )
 
 func resourceBotChannelsRegistrationUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := botClient.From(meta).BotClient
+	client := botclient.From(meta).BotClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/dicomservices"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/workspaces"
-	healthcareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHealthcareApisDicomServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := healthcareClient.From(meta).HealthcareWorkspaceDicomServiceClient
+	client := healthcareclient.From(meta).HealthcareWorkspaceDicomServiceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -83,7 +83,7 @@ func resourceHealthcareApisDicomServiceRead(d *pluginsdk.ResourceData, meta any)
 }
 
 func updateTags(d *pluginsdk.ResourceData, meta any) error {
-	client := healthcareClient.From(meta).HealthcareWorkspaceDicomServiceClient
+	client := healthcareclient.From(meta).HealthcareWorkspaceDicomServiceClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

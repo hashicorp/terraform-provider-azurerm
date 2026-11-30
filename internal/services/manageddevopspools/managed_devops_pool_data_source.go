@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	manageddevopspoolsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
+	manageddevopspoolsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -326,7 +326,7 @@ func (ManagedDevOpsPoolDataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := manageddevopspoolsClient.From(metadata.Client).PoolsClient
+			client := manageddevopspoolsclient.From(metadata.Client).PoolsClient
 
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 

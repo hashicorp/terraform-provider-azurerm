@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -45,15 +45,15 @@ func (RegistryV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		storageAccountId := ""
 		if v, ok := rawState["storage_account"]; ok {
-			subscriptionId := clientsAccount.From(meta).SubscriptionId
-			ctx, cancel := context.WithTimeout(clientsAccount.StopContext(meta), time.Minute*5)
+			subscriptionId := clientsaccount.From(meta).SubscriptionId
+			ctx, cancel := context.WithTimeout(clientsaccount.StopContext(meta), time.Minute*5)
 			defer cancel()
 
 			raw := v.(*pluginsdk.Set).List()
 			rawVals := raw[0].(map[string]any)
 			storageAccountName := rawVals["name"].(string)
 
-			account, err := client.From(meta).FindAccount(ctx, subscriptionId, storageAccountName)
+			account, err := storageclient.From(meta).FindAccount(ctx, subscriptionId, storageAccountName)
 			if err != nil {
 				return nil, fmt.Errorf("finding Storage Account %q: %+v", storageAccountName, err)
 			}

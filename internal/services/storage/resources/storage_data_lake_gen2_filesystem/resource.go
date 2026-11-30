@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/datalakestore/filesystems"
@@ -27,8 +27,8 @@ func RegisterResource() *pluginsdk.Resource {
 			_, err := filesystems.ParseFileSystemID(id, storageDomainSuffix)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			storageClient := client.From(meta)
-			subscriptionId := clientsAccount.From(meta).SubscriptionId
+			storageClient := storageclient.From(meta)
+			subscriptionId := clientsaccount.From(meta).SubscriptionId
 			ctx, cancel := context.WithTimeout(ctx, d.Timeout(pluginsdk.TimeoutRead))
 			defer cancel()
 

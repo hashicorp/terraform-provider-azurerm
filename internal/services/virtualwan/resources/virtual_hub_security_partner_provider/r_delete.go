@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/securitypartnerproviders"
-	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualHubSecurityPartnerProviderDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := virtualwanClient.From(meta).SecurityPartnerProviders
+	client := virtualwanclient.From(meta).SecurityPartnerProviders
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +19,7 @@ import (
 )
 
 func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := client.From(meta)
+	storageClient := storageclient.From(meta)
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -27,7 +27,7 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 	var err error
 
 	containerIdStr := d.Get("storage_container_id").(string)

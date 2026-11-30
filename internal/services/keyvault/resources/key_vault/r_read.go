@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/deletedvaults"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
-	client := keyvaultClient.From(meta).VaultsClient
-	managementClient := keyvaultClient.From(meta).ManagementClient
+	client := keyvaultclient.From(meta).VaultsClient
+	managementClient := keyvaultclient.From(meta).ManagementClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -47,7 +47,7 @@ func resourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if vaultUri != "" {
-		keyvaultClient.From(meta).AddToCache(*id, vaultUri)
+		keyvaultclient.From(meta).AddToCache(*id, vaultUri)
 	}
 
 	return resourceKeyVaultFlatten(ctx, managementClient, d, id, resp.Model, true)

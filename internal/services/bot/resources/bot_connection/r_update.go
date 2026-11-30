@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	botClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +15,7 @@ import (
 )
 
 func resourceArmBotConnectionUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := botClient.From(meta).ConnectionClient
+	client := botclient.From(meta).ConnectionClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

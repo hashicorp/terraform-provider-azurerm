@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azureactivedirectory/2017-04-01/diagnosticsettings"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorAADDiagnosticSettingUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).AADDiagnosticSettingsClient
+	client := monitorclient.From(meta).AADDiagnosticSettingsClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

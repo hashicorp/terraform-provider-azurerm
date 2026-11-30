@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/elasticsans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	elasticsanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := elasticsanClient.From(metadata.Client).ElasticSans
+			client := elasticsanclient.From(metadata.Client).ElasticSans
 
 			id, err := elasticsans.ParseElasticSanID(metadata.ResourceData.Id())
 			if err != nil {

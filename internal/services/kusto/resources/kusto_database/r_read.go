@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/databases"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
-	client := kustoClient.From(meta).DatabasesClient
+	client := kustoclient.From(meta).DatabasesClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

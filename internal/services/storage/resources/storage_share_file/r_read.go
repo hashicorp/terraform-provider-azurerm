@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"log"
 
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,8 +17,8 @@ import (
 )
 
 func resourceStorageShareFileRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := storageClient2.From(meta)
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

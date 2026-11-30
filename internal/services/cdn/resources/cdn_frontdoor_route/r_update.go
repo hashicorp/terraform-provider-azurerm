@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/routes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,7 +18,7 @@ import (
 )
 
 func resourceCdnFrontDoorRouteUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).FrontDoorRoutesClient
+	client := cdnclient.From(meta).FrontDoorRoutesClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()

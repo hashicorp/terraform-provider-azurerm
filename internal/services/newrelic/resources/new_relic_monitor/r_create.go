@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	newrelicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
+	newrelicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := newrelicClient.From(metadata.Client).MonitorsClient
+			client := newrelicclient.From(metadata.Client).MonitorsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := monitors.NewMonitorID(subscriptionId, model.ResourceGroupName, model.Name)
 

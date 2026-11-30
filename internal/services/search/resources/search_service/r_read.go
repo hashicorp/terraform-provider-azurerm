@@ -18,13 +18,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/adminkeys"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/querykeys"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/services"
-	searchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
+	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := searchClient.From(meta).ServicesClient
+	client := searchclient.From(meta).ServicesClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -143,7 +143,7 @@ func resourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	adminKeysClient := searchClient.From(meta).AdminKeysClient
+	adminKeysClient := searchclient.From(meta).AdminKeysClient
 	adminKeysId, err := adminkeys.ParseSearchServiceID(d.Id())
 	if err != nil {
 		return err
@@ -158,7 +158,7 @@ func resourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
 		d.Set("secondary_key", model.SecondaryKey)
 	}
 
-	queryKeysClient := searchClient.From(meta).QueryKeysClient
+	queryKeysClient := searchclient.From(meta).QueryKeysClient
 	queryKeysId, err := querykeys.ParseSearchServiceID(d.Id())
 	if err != nil {
 		return err

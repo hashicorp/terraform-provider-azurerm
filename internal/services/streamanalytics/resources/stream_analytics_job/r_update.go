@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/streamingjobs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	streamanalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := streamanalyticsClient.From(meta).JobsClient
-	transformationsClient := streamanalyticsClient.From(meta).TransformationsClient
+	client := streamanalyticsclient.From(meta).JobsClient
+	transformationsClient := streamanalyticsclient.From(meta).TransformationsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()

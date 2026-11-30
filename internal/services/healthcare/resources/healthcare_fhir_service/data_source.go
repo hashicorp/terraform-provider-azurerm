@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2022-12-01/fhirservices"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	healthcareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -158,7 +158,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceHealthcareApisFhirServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := healthcareClient.From(meta).HealthcareWorkspaceFhirServiceClient
+	client := healthcareclient.From(meta).HealthcareWorkspaceFhirServiceClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

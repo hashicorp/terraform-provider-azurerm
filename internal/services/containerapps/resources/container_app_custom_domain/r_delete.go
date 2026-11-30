@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/containerapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containerappsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/parse"
 )
@@ -24,7 +24,7 @@ func (a Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containerappsClient.From(metadata.Client).ContainerAppClient
+			client := containerappsclient.From(metadata.Client).ContainerAppClient
 
 			id, err := parse.ContainerAppCustomDomainID(metadata.ResourceData.Id())
 			if err != nil {

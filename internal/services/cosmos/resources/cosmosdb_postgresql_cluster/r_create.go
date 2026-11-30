@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := cosmosClient.From(metadata.Client).ClustersClient
+			client := cosmosclient.From(metadata.Client).ClustersClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := clusters.NewServerGroupsv2ID(subscriptionId, model.ResourceGroupName, model.Name)
 

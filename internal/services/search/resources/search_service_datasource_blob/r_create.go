@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	searchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
+	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/search/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			endpoint := model.SearchServiceEndpoint
-			client := searchClient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(endpoint)
+			client := searchclient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(endpoint)
 			id := datasources.NewDatasourceID(endpoint, model.Name)
 
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {

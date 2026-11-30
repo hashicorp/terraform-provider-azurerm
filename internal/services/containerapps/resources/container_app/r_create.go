@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containerappsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/helpers"
 )
 
@@ -26,8 +26,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containerappsClient.From(metadata.Client).ContainerAppClient
-			environmentClient := containerappsClient.From(metadata.Client).ManagedEnvironmentClient
+			client := containerappsclient.From(metadata.Client).ContainerAppClient
+			environmentClient := containerappsclient.From(metadata.Client).ManagedEnvironmentClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var app ContainerAppModel

@@ -18,14 +18,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	mapsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/client"
+	mapsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMapsAccountCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := mapsClient.From(meta).AccountsClient
+	client := mapsclient.From(meta).AccountsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

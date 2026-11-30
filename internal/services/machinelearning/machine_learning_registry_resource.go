@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -312,7 +312,7 @@ func (r MachineLearningRegistryResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).RegistryManagement
+			client := machinelearningclient.From(metadata.Client).RegistryManagement
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model MachineLearningRegistryModel
@@ -366,7 +366,7 @@ func (r MachineLearningRegistryResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).RegistryManagement
+			client := machinelearningclient.From(metadata.Client).RegistryManagement
 
 			id, err := registrymanagement.ParseRegistryID(metadata.ResourceData.Id())
 			if err != nil {
@@ -446,7 +446,7 @@ func (r MachineLearningRegistryResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).RegistryManagement
+			client := machinelearningclient.From(metadata.Client).RegistryManagement
 
 			var model MachineLearningRegistryModel
 			id, err := registrymanagement.ParseRegistryID(metadata.ResourceData.Id())
@@ -552,7 +552,7 @@ func (r MachineLearningRegistryResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).RegistryManagement
+			client := machinelearningclient.From(metadata.Client).RegistryManagement
 
 			id, err := registrymanagement.ParseRegistryID(metadata.ResourceData.Id())
 			if err != nil {

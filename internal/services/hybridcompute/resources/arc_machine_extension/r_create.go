@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2022-11-10/machines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	hybridcomputeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := hybridcomputeClient.From(metadata.Client).MachineExtensionsClient
+			client := hybridcomputeclient.From(metadata.Client).MachineExtensionsClient
 			machineId, err := machines.ParseMachineID(model.HybridComputeMachineId)
 			if err != nil {
 				return err

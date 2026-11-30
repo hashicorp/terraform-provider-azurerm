@@ -9,14 +9,14 @@ import (
 	"log"
 
 	appplatform_rm "github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/kermit/sdk/appplatform/2023-05-01-preview/appplatform"
 )
 
 func resourceSpringCloudActiveDeploymentRead(d *pluginsdk.ResourceData, meta any) error {
-	deploymentClient := springcloudClient.From(meta).DeploymentsClient
+	deploymentClient := springcloudclient.From(meta).DeploymentsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

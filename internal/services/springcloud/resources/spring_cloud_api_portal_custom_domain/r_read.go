@@ -9,13 +9,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSpringCloudAPIPortalCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
-	client := springcloudClient.From(meta).APIPortalCustomDomainClient
+	client := springcloudclient.From(meta).APIPortalCustomDomainClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

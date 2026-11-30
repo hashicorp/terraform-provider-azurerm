@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/automationaccount"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := automationClient.From(meta).AutomationAccount
+	client := automationclient.From(meta).AutomationAccount
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

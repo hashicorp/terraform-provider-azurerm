@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachineextensions"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualMachineExtensionsDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachineExtensionsClient
+	client := computeclient.From(meta).VirtualMachineExtensionsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

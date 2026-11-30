@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/dicomservices"
-	healthcareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHealthcareApisDicomServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := healthcareClient.From(meta).HealthcareWorkspaceDicomServiceClient
+	client := healthcareclient.From(meta).HealthcareWorkspaceDicomServiceClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

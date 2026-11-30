@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseSparkPoolCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).SparkPoolClient
-	workspaceClient := synapseClient.From(meta).WorkspacesClient
+	client := synapseclient.From(meta).SparkPoolClient
+	workspaceClient := synapseclient.From(meta).WorkspacesClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

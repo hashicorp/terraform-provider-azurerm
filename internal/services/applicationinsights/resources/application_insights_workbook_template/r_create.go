@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	applicationinsightsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := applicationinsightsClient.From(metadata.Client).WorkbookTemplateClient
+			client := applicationinsightsclient.From(metadata.Client).WorkbookTemplateClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := workbooktemplatesapis.NewWorkbookTemplateID(subscriptionId, model.ResourceGroupName, model.Name)
 

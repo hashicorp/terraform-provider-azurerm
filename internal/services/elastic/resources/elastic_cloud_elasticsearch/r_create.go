@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	elasticClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
+	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceElasticsearchCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	client := elasticClient.From(meta).MonitorClient
+	client := elasticclient.From(meta).MonitorClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -67,7 +67,7 @@ func resourceElasticsearchCreate(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 
 	if v, ok := d.GetOk("logs"); ok {
-		tagRulesClient := elasticClient.From(meta).TagRuleClient
+		tagRulesClient := elasticclient.From(meta).TagRuleClient
 		tagRuleId := rules.NewTagRuleID(id.SubscriptionId, id.ResourceGroupName, id.MonitorName, "default")
 		tagRule := rules.MonitoringTagRules{
 			Properties: &rules.MonitoringTagRulesProperties{

@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/aad/2021-05-01/domainservices"
-	domainservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
+	domainservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceActiveDirectoryDomainServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := domainservicesClient.From(meta).DomainServicesClient
+	client := domainservicesclient.From(meta).DomainServicesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

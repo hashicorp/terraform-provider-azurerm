@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2022-05-15/sqldedicatedgateway"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := cosmosClient.From(metadata.Client).SqlDedicatedGatewayClient
+			client := cosmosclient.From(metadata.Client).SqlDedicatedGatewayClient
 			cosmosdbAccountId, err := cosmosdb.ParseDatabaseAccountID(model.CosmosDbAccountId)
 			if err != nil {
 				return err

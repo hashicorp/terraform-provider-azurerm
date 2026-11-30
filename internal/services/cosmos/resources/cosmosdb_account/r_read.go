@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosClient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).CosmosDBClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

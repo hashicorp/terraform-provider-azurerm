@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redisenterprise/2025-07-01/redisenterprise"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managedredisClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -25,7 +25,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := managedredisClient.From(metadata.Client).DatabaseClient
+			client := managedredisclient.From(metadata.Client).DatabaseClient
 
 			clusterId, err := redisenterprise.ParseRedisEnterpriseID(model.ManagedRedisID)
 			if err != nil {

@@ -12,16 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/integrationaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogicAppIntegrationAccountCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := logicClient.From(meta).IntegrationAccountClient
-	subscriptionId := clientsAccount.From(meta).SubscriptionId
+	client := logicclient.From(meta).IntegrationAccountClient
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

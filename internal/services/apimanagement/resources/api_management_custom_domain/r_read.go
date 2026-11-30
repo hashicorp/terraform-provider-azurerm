@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +20,7 @@ import (
 )
 
 func apiManagementCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
-	client := apimanagementClient.From(meta).ServiceClient
+	client := apimanagementclient.From(meta).ServiceClient
 	environment := account.From(meta).Environment
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

@@ -11,7 +11,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	paloaltoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 )
 
 func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.ClientProvider, subscriptionId string, tenantName string) error {
@@ -21,7 +21,7 @@ func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.
 
 	subscriptionIdParsed := commonids.NewSubscriptionID(subscriptionId)
 
-	resp, err := paloaltoClient.From(client).PaloAltoNetworksCloudngfws.PaloAltoNetworksCloudngfwOperationslistCloudManagerTenants(ctx, subscriptionIdParsed)
+	resp, err := paloaltoclient.From(client).PaloAltoNetworksCloudngfws.PaloAltoNetworksCloudngfwOperationslistCloudManagerTenants(ctx, subscriptionIdParsed)
 	if err != nil {
 		return fmt.Errorf("retrieving list of available Strata Cloud Manager tenants: %v", err)
 	}

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/security/2022-05-01/settings"
-	securitycenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSecurityCenterSettingDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := securitycenterClient.From(meta).SettingClient
+	client := securitycenterclient.From(meta).SettingClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

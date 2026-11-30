@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/confidentialledger/2022-05-13/confidentialledger"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	confidentialledgerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
+	confidentialledgerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -108,7 +108,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceConfidentialLedgerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := confidentialledgerClient.From(meta).ConfidentialLedgerClient
+	client := confidentialledgerclient.From(meta).ConfidentialLedgerClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2019-06-01-preview/tasks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 )
 
@@ -22,7 +22,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containersClient.From(metadata.Client).ContainerRegistryClient_v2019_06_01_preview.Tasks
+			client := containersclient.From(metadata.Client).ContainerRegistryClient_v2019_06_01_preview.Tasks
 			id, err := tasks.ParseTaskID(metadata.ResourceData.Id())
 			if err != nil {
 				return err

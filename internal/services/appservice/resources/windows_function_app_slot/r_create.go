@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -40,15 +40,15 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := appserviceClient.From(metadata.Client).WebAppsClient
-			resourceProvidersClient := appserviceClient.From(metadata.Client).ResourceProvidersClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			resourceProvidersClient := appserviceclient.From(metadata.Client).ResourceProvidersClient
 			functionAppId, err := commonids.ParseFunctionAppID(functionAppSlot.FunctionAppID)
 			if err != nil {
 				return err
 			}
 
-			aseClient := appserviceClient.From(metadata.Client).AppServiceEnvironmentClient
-			servicePlanClient := appserviceClient.From(metadata.Client).ServicePlanClient
+			aseClient := appserviceclient.From(metadata.Client).AppServiceEnvironmentClient
+			servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := webapps.NewSlotID(subscriptionId, functionAppId.ResourceGroupName, functionAppId.SiteName, functionAppSlot.Name)

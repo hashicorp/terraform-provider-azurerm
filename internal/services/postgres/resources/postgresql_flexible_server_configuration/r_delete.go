@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	postgresClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceFlexibleServerConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := postgresClient.From(meta).FlexibleServersConfigurationsClient
-	serverClient := postgresClient.From(meta).FlexibleServersClient
+	client := postgresclient.From(meta).FlexibleServersConfigurationsClient
+	serverClient := postgresclient.From(meta).FlexibleServersClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
@@ -96,7 +96,7 @@ func resourceFlexibleServerConfigurationDelete(d *pluginsdk.ResourceData, meta a
 		if isDynamicConfig := props.IsDynamicConfig; isDynamicConfig != nil && !*isDynamicConfig {
 			if isReadOnly := props.IsReadOnly; isReadOnly != nil && !*isReadOnly {
 				if features.From(meta).PostgresqlFlexibleServer.RestartServerOnConfigurationValueChange {
-					if err := postgresClient.From(meta).RestartServer(ctx, serverID); err != nil {
+					if err := postgresclient.From(meta).RestartServer(ctx, serverID); err != nil {
 						return fmt.Errorf("restarting server %s: %+v", id, err)
 					}
 				}

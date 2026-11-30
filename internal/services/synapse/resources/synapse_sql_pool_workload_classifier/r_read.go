@@ -8,14 +8,14 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseSQLPoolWorkloadClassifierRead(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).SQLPoolWorkloadClassifierClient
+	client := synapseclient.From(meta).SQLPoolWorkloadClassifierClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

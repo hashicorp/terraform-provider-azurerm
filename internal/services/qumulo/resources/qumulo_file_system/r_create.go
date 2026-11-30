@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	qumuloClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/qumulo/client"
+	qumuloclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/qumulo/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 90 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := qumuloClient.From(metadata.Client).FileSystemsClient
+			client := qumuloclient.From(metadata.Client).FileSystemsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config FileSystemResourceSchema

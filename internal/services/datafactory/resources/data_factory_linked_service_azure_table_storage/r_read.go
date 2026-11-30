@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -17,7 +17,7 @@ import (
 )
 
 func resourceDataFactoryLinkedServiceTableStorageRead(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServiceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

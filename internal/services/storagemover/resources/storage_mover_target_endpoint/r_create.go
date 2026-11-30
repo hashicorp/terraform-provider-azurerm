@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagemover/2025-07-01/storagemovers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	storagemoverClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := storagemoverClient.From(metadata.Client).EndpointsClient
+			client := storagemoverclient.From(metadata.Client).EndpointsClient
 			storageMoverId, err := storagemovers.ParseStorageMoverID(model.StorageMoverId)
 			if err != nil {
 				return err

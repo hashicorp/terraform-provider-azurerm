@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkfunctionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
+	networkfunctionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := networkfunctionClient.From(metadata.Client).AzureTrafficCollectorsClient
+			client := networkfunctionclient.From(metadata.Client).AzureTrafficCollectorsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := azuretrafficcollectors.NewAzureTrafficCollectorID(subscriptionId, model.ResourceGroupName, model.Name)
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {

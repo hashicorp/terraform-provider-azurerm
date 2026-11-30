@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	storagemoverClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := storagemoverClient.From(metadata.Client).StorageMoversClient
+			client := storagemoverclient.From(metadata.Client).StorageMoversClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := storagemovers.NewStorageMoverID(subscriptionId, model.ResourceGroupName, model.Name)

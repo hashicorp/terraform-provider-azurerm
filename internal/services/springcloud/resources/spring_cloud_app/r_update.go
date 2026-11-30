@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	appplatform_rm "github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +16,7 @@ import (
 )
 
 func resourceSpringCloudAppUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := springcloudClient.From(meta).AppsClient
+	client := springcloudclient.From(meta).AppsClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

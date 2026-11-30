@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/dataconnectors"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSentinelDataConnectorAzureSecurityCenterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := sentinelClient.From(meta).DataConnectorsClient
+	client := sentinelclient.From(meta).DataConnectorsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

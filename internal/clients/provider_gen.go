@@ -22,276 +22,276 @@ import (
 	workloads_2024_09_01 "github.com/hashicorp/go-azure-sdk/resource-manager/workloads/2024-09-01"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	preflightClient "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/client"
-	aadb2cClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/aadb2c/client"
-	advisorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/advisor/client"
-	analysisservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
-	appconfigurationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
-	appgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
-	applicationinsightsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
-	arckubernetesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
-	arcresourcebridgeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arcresourcebridge/client"
-	attestationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
-	authorizationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
-	automanageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
-	azurestackhciClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
-	batchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
-	blueprintsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
-	botClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
-	chaosstudioClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
-	codesigningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
-	cognitiveClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
-	communicationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
-	confidentialledgerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
-	connectionsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
-	consumptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
-	containerappsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	cosmosClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
-	costmanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
-	customprovidersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/customproviders/client"
-	dashboardClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dashboard/client"
-	databasemigrationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
-	databoxedgeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databoxedge/client"
-	databricksClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
-	datadogClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	dataprotectionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
-	desktopvirtualizationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
-	devcenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
-	devtestlabsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
-	digitaltwinsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
-	dnsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
-	domainservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
-	dynatraceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dynatrace/client"
-	elasticClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
-	elasticsanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
-	eventgridClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
-	eventhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
-	expressrouteClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
-	extendedlocationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
-	fabricClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fabric/client"
-	fluidrelayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fluidrelay/client"
-	frontdoorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
-	graphservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/graphservices/client"
-	hdinsightClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
-	healthcareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
-	horizondbClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/client"
-	hsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
-	hybridcomputeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
-	iotcentralClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
-	lighthouseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
-	loadbalancerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
-	loadtestserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadtestservice/client"
-	loganalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
-	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
-	maintenanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
-	managedapplicationsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedapplications/client"
-	manageddevopspoolsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
-	managedhsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
-	managedidentityClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedidentity/client"
-	managedredisClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
-	managementgroupClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
-	mapsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/client"
-	mongoclusterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mongocluster/client"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
-	mssqlmanagedinstanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
-	mysqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
-	netappClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
-	networkfunctionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
-	networkgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
-	networkmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
-	newrelicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
-	nginxClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
-	notificationhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/notificationhub/client"
-	oracleClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
-	paloaltoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
-	policyClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
-	portalClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
-	postgresClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
-	powerbiClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/powerbi/client"
-	privatednsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
-	privatednsresolverClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatednsresolver/client"
-	purviewClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/purview/client"
-	qumuloClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/qumulo/client"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
-	redhatopenshiftClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
-	redisClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
-	relayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/relay/client"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
-	searchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
-	securitycenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
-	servicebusClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
-	serviceconnectorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/client"
-	servicefabricClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabric/client"
-	servicefabricmanagedClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabricmanaged/client"
-	servicenetworkingClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicenetworking/client"
-	signalrClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
-	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
-	storagecacheClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/client"
-	storagemoverClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
-	streamanalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
-	subscriptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
-	systemcentervirtualmachinemanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
-	trafficmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
-	videoindexerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/videoindexer/client"
-	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
-	vmwareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
-	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
-	workloadsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/workloads/client"
+	preflightclient "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/client"
+	aadb2cclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/aadb2c/client"
+	advisorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/advisor/client"
+	analysisservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
+	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	arckubernetesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
+	arcresourcebridgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arcresourcebridge/client"
+	attestationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
+	blueprintsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/blueprints/client"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
+	codesigningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	confidentialledgerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
+	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
+	consumptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
+	customprovidersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/customproviders/client"
+	dashboardclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dashboard/client"
+	databasemigrationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
+	databoxedgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databoxedge/client"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
+	datadogclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
+	devtestlabsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
+	digitaltwinsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
+	domainservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/domainservices/client"
+	dynatraceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dynatrace/client"
+	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
+	extendedlocationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
+	fabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fabric/client"
+	fluidrelayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fluidrelay/client"
+	frontdoorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
+	graphservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/graphservices/client"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
+	horizondbclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/client"
+	hsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	lighthouseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
+	loadtestserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadtestservice/client"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
+	managedapplicationsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedapplications/client"
+	manageddevopspoolsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	managedidentityclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedidentity/client"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
+	mapsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maps/client"
+	mongoclusterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mongocluster/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkfunctionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
+	newrelicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
+	notificationhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/notificationhub/client"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	portalclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
+	powerbiclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/powerbi/client"
+	privatednsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
+	privatednsresolverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatednsresolver/client"
+	purviewclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/purview/client"
+	qumuloclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/qumulo/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
+	redisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
+	relayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/relay/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
+	serviceconnectorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/client"
+	servicefabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabric/client"
+	servicefabricmanagedclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabricmanaged/client"
+	servicenetworkingclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicenetworking/client"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storagecacheclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/client"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	systemcentervirtualmachinemanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
+	trafficmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
+	videoindexerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/videoindexer/client"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
+	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
+	workloadsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/workloads/client"
 )
 
 var (
 	_ account.Provider                                 = (*Client)(nil)
 	_ features.Provider                                = (*Client)(nil)
-	_ aadb2cClient.Provider                            = (*Client)(nil)
-	_ advisorClient.Provider                           = (*Client)(nil)
-	_ analysisservicesClient.Provider                  = (*Client)(nil)
-	_ apimanagementClient.Provider                     = (*Client)(nil)
-	_ appconfigurationClient.Provider                  = (*Client)(nil)
-	_ appgatewayClient.Provider                        = (*Client)(nil)
-	_ applicationinsightsClient.Provider               = (*Client)(nil)
-	_ springcloudClient.Provider                       = (*Client)(nil)
-	_ appserviceClient.Provider                        = (*Client)(nil)
-	_ arckubernetesClient.Provider                     = (*Client)(nil)
-	_ arcresourcebridgeClient.Provider                 = (*Client)(nil)
-	_ attestationClient.Provider                       = (*Client)(nil)
-	_ authorizationClient.Provider                     = (*Client)(nil)
-	_ automanageClient.Provider                        = (*Client)(nil)
-	_ automationClient.Provider                        = (*Client)(nil)
-	_ azurestackhciClient.Provider                     = (*Client)(nil)
-	_ batchClient.Provider                             = (*Client)(nil)
-	_ blueprintsClient.Provider                        = (*Client)(nil)
-	_ botClient.Provider                               = (*Client)(nil)
-	_ cdnClient.Provider                               = (*Client)(nil)
-	_ chaosstudioClient.Provider                       = (*Client)(nil)
-	_ codesigningClient.Provider                       = (*Client)(nil)
-	_ cognitiveClient.Provider                         = (*Client)(nil)
-	_ communicationClient.Provider                     = (*Client)(nil)
-	_ computeClient.Provider                           = (*Client)(nil)
-	_ confidentialledgerClient.Provider                = (*Client)(nil)
-	_ connectionsClient.Provider                       = (*Client)(nil)
-	_ consumptionClient.Provider                       = (*Client)(nil)
-	_ containerappsClient.Provider                     = (*Client)(nil)
-	_ containersClient.AutoProvider                    = (*Client)(nil)
-	_ containersClient.Provider                        = (*Client)(nil)
-	_ cosmosClient.Provider                            = (*Client)(nil)
-	_ costmanagementClient.Provider                    = (*Client)(nil)
-	_ customprovidersClient.Provider                   = (*Client)(nil)
-	_ dashboardClient.Provider                         = (*Client)(nil)
-	_ databricksClient.Provider                        = (*Client)(nil)
-	_ datafactoryClient.Provider                       = (*Client)(nil)
-	_ dataprotectionClient.Provider                    = (*Client)(nil)
-	_ datashareClient.Provider                         = (*Client)(nil)
-	_ databasemigrationClient.Provider                 = (*Client)(nil)
-	_ databoxedgeClient.Provider                       = (*Client)(nil)
-	_ datadogClient.Provider                           = (*Client)(nil)
-	_ desktopvirtualizationClient.Provider             = (*Client)(nil)
-	_ devcenterClient.Provider                         = (*Client)(nil)
-	_ devtestlabsClient.Provider                       = (*Client)(nil)
-	_ digitaltwinsClient.Provider                      = (*Client)(nil)
-	_ dnsClient.Provider                               = (*Client)(nil)
-	_ domainservicesClient.Provider                    = (*Client)(nil)
-	_ dynatraceClient.Provider                         = (*Client)(nil)
-	_ elasticClient.Provider                           = (*Client)(nil)
-	_ elasticsanClient.Provider                        = (*Client)(nil)
-	_ eventgridClient.Provider                         = (*Client)(nil)
-	_ eventhubClient.Provider                          = (*Client)(nil)
-	_ expressrouteClient.Provider                      = (*Client)(nil)
-	_ extendedlocationClient.Provider                  = (*Client)(nil)
-	_ fabricClient.Provider                            = (*Client)(nil)
-	_ fluidrelayClient.Provider                        = (*Client)(nil)
-	_ frontdoorClient.Provider                         = (*Client)(nil)
-	_ graphservicesClient.Provider                     = (*Client)(nil)
-	_ hdinsightClient.Provider                         = (*Client)(nil)
-	_ hsmClient.Provider                               = (*Client)(nil)
-	_ healthcareClient.Provider                        = (*Client)(nil)
-	_ horizondbClient.Provider                         = (*Client)(nil)
-	_ hybridcomputeClient.Provider                     = (*Client)(nil)
-	_ iotcentralClient.Provider                        = (*Client)(nil)
-	_ iothubClient.Provider                            = (*Client)(nil)
-	_ keyvaultClient.Provider                          = (*Client)(nil)
-	_ kustoClient.Provider                             = (*Client)(nil)
-	_ lighthouseClient.Provider                        = (*Client)(nil)
-	_ loadbalancerClient.Provider                      = (*Client)(nil)
-	_ loadtestserviceClient.Provider                   = (*Client)(nil)
-	_ loganalyticsClient.Provider                      = (*Client)(nil)
-	_ logicClient.Provider                             = (*Client)(nil)
-	_ mssqlClient.Provider                             = (*Client)(nil)
-	_ mssqlmanagedinstanceClient.Provider              = (*Client)(nil)
-	_ machinelearningClient.Provider                   = (*Client)(nil)
-	_ maintenanceClient.Provider                       = (*Client)(nil)
-	_ managedapplicationsClient.Provider               = (*Client)(nil)
-	_ manageddevopspoolsClient.Provider                = (*Client)(nil)
-	_ managedhsmClient.Provider                        = (*Client)(nil)
-	_ managedidentityClient.Provider                   = (*Client)(nil)
-	_ managedredisClient.Provider                      = (*Client)(nil)
-	_ managementgroupClient.Provider                   = (*Client)(nil)
-	_ mapsClient.Provider                              = (*Client)(nil)
-	_ mongoclusterClient.Provider                      = (*Client)(nil)
-	_ monitorClient.Provider                           = (*Client)(nil)
-	_ mysqlClient.Provider                             = (*Client)(nil)
-	_ netappClient.Provider                            = (*Client)(nil)
-	_ networkClient.Provider                           = (*Client)(nil)
-	_ networkfunctionClient.Provider                   = (*Client)(nil)
-	_ networkgatewayClient.Provider                    = (*Client)(nil)
-	_ networkmanagerClient.Provider                    = (*Client)(nil)
-	_ newrelicClient.Provider                          = (*Client)(nil)
-	_ nginxClient.Provider                             = (*Client)(nil)
-	_ notificationhubClient.Provider                   = (*Client)(nil)
-	_ oracleClient.Provider                            = (*Client)(nil)
-	_ paloaltoClient.Provider                          = (*Client)(nil)
-	_ policyClient.Provider                            = (*Client)(nil)
-	_ portalClient.Provider                            = (*Client)(nil)
-	_ postgresClient.Provider                          = (*Client)(nil)
-	_ powerbiClient.Provider                           = (*Client)(nil)
-	_ preflightClient.Provider                         = (*Client)(nil)
-	_ privatednsClient.Provider                        = (*Client)(nil)
-	_ privatednsresolverClient.Provider                = (*Client)(nil)
-	_ purviewClient.Provider                           = (*Client)(nil)
-	_ qumuloClient.Provider                            = (*Client)(nil)
-	_ recoveryservicesClient.Provider                  = (*Client)(nil)
-	_ redhatopenshiftClient.Provider                   = (*Client)(nil)
-	_ redisClient.Provider                             = (*Client)(nil)
-	_ relayClient.Provider                             = (*Client)(nil)
-	_ resourceClient.Provider                          = (*Client)(nil)
-	_ searchClient.Provider                            = (*Client)(nil)
-	_ securitycenterClient.Provider                    = (*Client)(nil)
-	_ sentinelClient.Provider                          = (*Client)(nil)
-	_ servicebusClient.Provider                        = (*Client)(nil)
-	_ serviceconnectorClient.Provider                  = (*Client)(nil)
-	_ servicefabricClient.Provider                     = (*Client)(nil)
-	_ servicefabricmanagedClient.Provider              = (*Client)(nil)
-	_ servicenetworkingClient.Provider                 = (*Client)(nil)
-	_ signalrClient.Provider                           = (*Client)(nil)
-	_ storageClient.Provider                           = (*Client)(nil)
-	_ storagecacheClient.Provider                      = (*Client)(nil)
-	_ storagemoverClient.Provider                      = (*Client)(nil)
-	_ streamanalyticsClient.Provider                   = (*Client)(nil)
-	_ subscriptionClient.Provider                      = (*Client)(nil)
-	_ synapseClient.Provider                           = (*Client)(nil)
-	_ systemcentervirtualmachinemanagerClient.Provider = (*Client)(nil)
-	_ trafficmanagerClient.Provider                    = (*Client)(nil)
-	_ videoindexerClient.Provider                      = (*Client)(nil)
-	_ virtualwanClient.Provider                        = (*Client)(nil)
-	_ vmwareClient.Provider                            = (*Client)(nil)
-	_ webClient.Provider                               = (*Client)(nil)
-	_ workloadsClient.Provider                         = (*Client)(nil)
+	_ aadb2cclient.Provider                            = (*Client)(nil)
+	_ advisorclient.Provider                           = (*Client)(nil)
+	_ analysisservicesclient.Provider                  = (*Client)(nil)
+	_ apimanagementclient.Provider                     = (*Client)(nil)
+	_ appconfigurationclient.Provider                  = (*Client)(nil)
+	_ appgatewayclient.Provider                        = (*Client)(nil)
+	_ applicationinsightsclient.Provider               = (*Client)(nil)
+	_ springcloudclient.Provider                       = (*Client)(nil)
+	_ appserviceclient.Provider                        = (*Client)(nil)
+	_ arckubernetesclient.Provider                     = (*Client)(nil)
+	_ arcresourcebridgeclient.Provider                 = (*Client)(nil)
+	_ attestationclient.Provider                       = (*Client)(nil)
+	_ authorizationclient.Provider                     = (*Client)(nil)
+	_ automanageclient.Provider                        = (*Client)(nil)
+	_ automationclient.Provider                        = (*Client)(nil)
+	_ azurestackhciclient.Provider                     = (*Client)(nil)
+	_ batchclient.Provider                             = (*Client)(nil)
+	_ blueprintsclient.Provider                        = (*Client)(nil)
+	_ botclient.Provider                               = (*Client)(nil)
+	_ cdnclient.Provider                               = (*Client)(nil)
+	_ chaosstudioclient.Provider                       = (*Client)(nil)
+	_ codesigningclient.Provider                       = (*Client)(nil)
+	_ cognitiveclient.Provider                         = (*Client)(nil)
+	_ communicationclient.Provider                     = (*Client)(nil)
+	_ computeclient.Provider                           = (*Client)(nil)
+	_ confidentialledgerclient.Provider                = (*Client)(nil)
+	_ connectionsclient.Provider                       = (*Client)(nil)
+	_ consumptionclient.Provider                       = (*Client)(nil)
+	_ containerappsclient.Provider                     = (*Client)(nil)
+	_ containersclient.AutoProvider                    = (*Client)(nil)
+	_ containersclient.Provider                        = (*Client)(nil)
+	_ cosmosclient.Provider                            = (*Client)(nil)
+	_ costmanagementclient.Provider                    = (*Client)(nil)
+	_ customprovidersclient.Provider                   = (*Client)(nil)
+	_ dashboardclient.Provider                         = (*Client)(nil)
+	_ databricksclient.Provider                        = (*Client)(nil)
+	_ datafactoryclient.Provider                       = (*Client)(nil)
+	_ dataprotectionclient.Provider                    = (*Client)(nil)
+	_ datashareclient.Provider                         = (*Client)(nil)
+	_ databasemigrationclient.Provider                 = (*Client)(nil)
+	_ databoxedgeclient.Provider                       = (*Client)(nil)
+	_ datadogclient.Provider                           = (*Client)(nil)
+	_ desktopvirtualizationclient.Provider             = (*Client)(nil)
+	_ devcenterclient.Provider                         = (*Client)(nil)
+	_ devtestlabsclient.Provider                       = (*Client)(nil)
+	_ digitaltwinsclient.Provider                      = (*Client)(nil)
+	_ dnsclient.Provider                               = (*Client)(nil)
+	_ domainservicesclient.Provider                    = (*Client)(nil)
+	_ dynatraceclient.Provider                         = (*Client)(nil)
+	_ elasticclient.Provider                           = (*Client)(nil)
+	_ elasticsanclient.Provider                        = (*Client)(nil)
+	_ eventgridclient.Provider                         = (*Client)(nil)
+	_ eventhubclient.Provider                          = (*Client)(nil)
+	_ expressrouteclient.Provider                      = (*Client)(nil)
+	_ extendedlocationclient.Provider                  = (*Client)(nil)
+	_ fabricclient.Provider                            = (*Client)(nil)
+	_ fluidrelayclient.Provider                        = (*Client)(nil)
+	_ frontdoorclient.Provider                         = (*Client)(nil)
+	_ graphservicesclient.Provider                     = (*Client)(nil)
+	_ hdinsightclient.Provider                         = (*Client)(nil)
+	_ hsmclient.Provider                               = (*Client)(nil)
+	_ healthcareclient.Provider                        = (*Client)(nil)
+	_ horizondbclient.Provider                         = (*Client)(nil)
+	_ hybridcomputeclient.Provider                     = (*Client)(nil)
+	_ iotcentralclient.Provider                        = (*Client)(nil)
+	_ iothubclient.Provider                            = (*Client)(nil)
+	_ keyvaultclient.Provider                          = (*Client)(nil)
+	_ kustoclient.Provider                             = (*Client)(nil)
+	_ lighthouseclient.Provider                        = (*Client)(nil)
+	_ loadbalancerclient.Provider                      = (*Client)(nil)
+	_ loadtestserviceclient.Provider                   = (*Client)(nil)
+	_ loganalyticsclient.Provider                      = (*Client)(nil)
+	_ logicclient.Provider                             = (*Client)(nil)
+	_ mssqlclient.Provider                             = (*Client)(nil)
+	_ mssqlmanagedinstanceclient.Provider              = (*Client)(nil)
+	_ machinelearningclient.Provider                   = (*Client)(nil)
+	_ maintenanceclient.Provider                       = (*Client)(nil)
+	_ managedapplicationsclient.Provider               = (*Client)(nil)
+	_ manageddevopspoolsclient.Provider                = (*Client)(nil)
+	_ managedhsmclient.Provider                        = (*Client)(nil)
+	_ managedidentityclient.Provider                   = (*Client)(nil)
+	_ managedredisclient.Provider                      = (*Client)(nil)
+	_ managementgroupclient.Provider                   = (*Client)(nil)
+	_ mapsclient.Provider                              = (*Client)(nil)
+	_ mongoclusterclient.Provider                      = (*Client)(nil)
+	_ monitorclient.Provider                           = (*Client)(nil)
+	_ mysqlclient.Provider                             = (*Client)(nil)
+	_ netappclient.Provider                            = (*Client)(nil)
+	_ networkclient.Provider                           = (*Client)(nil)
+	_ networkfunctionclient.Provider                   = (*Client)(nil)
+	_ networkgatewayclient.Provider                    = (*Client)(nil)
+	_ networkmanagerclient.Provider                    = (*Client)(nil)
+	_ newrelicclient.Provider                          = (*Client)(nil)
+	_ nginxclient.Provider                             = (*Client)(nil)
+	_ notificationhubclient.Provider                   = (*Client)(nil)
+	_ oracleclient.Provider                            = (*Client)(nil)
+	_ paloaltoclient.Provider                          = (*Client)(nil)
+	_ policyclient.Provider                            = (*Client)(nil)
+	_ portalclient.Provider                            = (*Client)(nil)
+	_ postgresclient.Provider                          = (*Client)(nil)
+	_ powerbiclient.Provider                           = (*Client)(nil)
+	_ preflightclient.Provider                         = (*Client)(nil)
+	_ privatednsclient.Provider                        = (*Client)(nil)
+	_ privatednsresolverclient.Provider                = (*Client)(nil)
+	_ purviewclient.Provider                           = (*Client)(nil)
+	_ qumuloclient.Provider                            = (*Client)(nil)
+	_ recoveryservicesclient.Provider                  = (*Client)(nil)
+	_ redhatopenshiftclient.Provider                   = (*Client)(nil)
+	_ redisclient.Provider                             = (*Client)(nil)
+	_ relayclient.Provider                             = (*Client)(nil)
+	_ resourceclient.Provider                          = (*Client)(nil)
+	_ searchclient.Provider                            = (*Client)(nil)
+	_ securitycenterclient.Provider                    = (*Client)(nil)
+	_ sentinelclient.Provider                          = (*Client)(nil)
+	_ servicebusclient.Provider                        = (*Client)(nil)
+	_ serviceconnectorclient.Provider                  = (*Client)(nil)
+	_ servicefabricclient.Provider                     = (*Client)(nil)
+	_ servicefabricmanagedclient.Provider              = (*Client)(nil)
+	_ servicenetworkingclient.Provider                 = (*Client)(nil)
+	_ signalrclient.Provider                           = (*Client)(nil)
+	_ storageclient.Provider                           = (*Client)(nil)
+	_ storagecacheclient.Provider                      = (*Client)(nil)
+	_ storagemoverclient.Provider                      = (*Client)(nil)
+	_ streamanalyticsclient.Provider                   = (*Client)(nil)
+	_ subscriptionclient.Provider                      = (*Client)(nil)
+	_ synapseclient.Provider                           = (*Client)(nil)
+	_ systemcentervirtualmachinemanagerclient.Provider = (*Client)(nil)
+	_ trafficmanagerclient.Provider                    = (*Client)(nil)
+	_ videoindexerclient.Provider                      = (*Client)(nil)
+	_ virtualwanclient.Provider                        = (*Client)(nil)
+	_ vmwareclient.Provider                            = (*Client)(nil)
+	_ webclient.Provider                               = (*Client)(nil)
+	_ workloadsclient.Provider                         = (*Client)(nil)
 )
 
 func (client *Client) ClientAccount() *account.ResourceManagerAccount {
@@ -310,7 +310,7 @@ func (client *Client) AadB2cClient() *aadb2c_2021_04_01_preview.Client {
 	return client.AadB2c
 }
 
-func (client *Client) AdvisorClient() *advisorClient.Client {
+func (client *Client) AdvisorClient() *advisorclient.Client {
 	return client.Advisor
 }
 
@@ -318,51 +318,51 @@ func (client *Client) AnalysisServicesClient() *analysisservices_2017_08_01.Clie
 	return client.AnalysisServices
 }
 
-func (client *Client) ApiManagementClient() *apimanagementClient.Client {
+func (client *Client) ApiManagementClient() *apimanagementclient.Client {
 	return client.ApiManagement
 }
 
-func (client *Client) AppConfigurationClient() *appconfigurationClient.Client {
+func (client *Client) AppConfigurationClient() *appconfigurationclient.Client {
 	return client.AppConfiguration
 }
 
-func (client *Client) AppGatewayClient() *appgatewayClient.Client {
+func (client *Client) AppGatewayClient() *appgatewayclient.Client {
 	return client.AppGateway
 }
 
-func (client *Client) AppInsightsClient() *applicationinsightsClient.Client {
+func (client *Client) AppInsightsClient() *applicationinsightsclient.Client {
 	return client.AppInsights
 }
 
-func (client *Client) AppPlatformClient() *springcloudClient.Client {
+func (client *Client) AppPlatformClient() *springcloudclient.Client {
 	return client.AppPlatform
 }
 
-func (client *Client) AppServiceClient() *appserviceClient.Client {
+func (client *Client) AppServiceClient() *appserviceclient.Client {
 	return client.AppService
 }
 
-func (client *Client) ArcKubernetesClient() *arckubernetesClient.Client {
+func (client *Client) ArcKubernetesClient() *arckubernetesclient.Client {
 	return client.ArcKubernetes
 }
 
-func (client *Client) ArcResourceBridgeClient() *arcresourcebridgeClient.Client {
+func (client *Client) ArcResourceBridgeClient() *arcresourcebridgeclient.Client {
 	return client.ArcResourceBridge
 }
 
-func (client *Client) AttestationClient() *attestationClient.Client {
+func (client *Client) AttestationClient() *attestationclient.Client {
 	return client.Attestation
 }
 
-func (client *Client) AuthorizationClient() *authorizationClient.Client {
+func (client *Client) AuthorizationClient() *authorizationclient.Client {
 	return client.Authorization
 }
 
-func (client *Client) AutomanageClient() *automanageClient.Client {
+func (client *Client) AutomanageClient() *automanageclient.Client {
 	return client.Automanage
 }
 
-func (client *Client) AutomationClient() *automationClient.Client {
+func (client *Client) AutomationClient() *automationclient.Client {
 	return client.Automation
 }
 
@@ -370,103 +370,103 @@ func (client *Client) AzureStackHCIClient() *azurestackhci_2024_01_01.Client {
 	return client.AzureStackHCI
 }
 
-func (client *Client) BatchClient() *batchClient.Client {
+func (client *Client) BatchClient() *batchclient.Client {
 	return client.Batch
 }
 
-func (client *Client) BlueprintsClient() *blueprintsClient.Client {
+func (client *Client) BlueprintsClient() *blueprintsclient.Client {
 	return client.Blueprints
 }
 
-func (client *Client) BotClient() *botClient.Client {
+func (client *Client) BotClient() *botclient.Client {
 	return client.Bot
 }
 
-func (client *Client) CdnClient() *cdnClient.Client {
+func (client *Client) CdnClient() *cdnclient.Client {
 	return client.Cdn
 }
 
-func (client *Client) ChaosStudioClient() *chaosstudioClient.AutoClient {
+func (client *Client) ChaosStudioClient() *chaosstudioclient.AutoClient {
 	return client.ChaosStudio
 }
 
-func (client *Client) CodeSigningClient() *codesigningClient.Client {
+func (client *Client) CodeSigningClient() *codesigningclient.Client {
 	return client.CodeSigning
 }
 
-func (client *Client) CognitiveClient() *cognitiveClient.Client {
+func (client *Client) CognitiveClient() *cognitiveclient.Client {
 	return client.Cognitive
 }
 
-func (client *Client) CommunicationClient() *communicationClient.Client {
+func (client *Client) CommunicationClient() *communicationclient.Client {
 	return client.Communication
 }
 
-func (client *Client) ComputeClient() *computeClient.Client {
+func (client *Client) ComputeClient() *computeclient.Client {
 	return client.Compute
 }
 
-func (client *Client) ConfidentialLedgerClient() *confidentialledgerClient.Client {
+func (client *Client) ConfidentialLedgerClient() *confidentialledgerclient.Client {
 	return client.ConfidentialLedger
 }
 
-func (client *Client) ConnectionsClient() *connectionsClient.Client {
+func (client *Client) ConnectionsClient() *connectionsclient.Client {
 	return client.Connections
 }
 
-func (client *Client) ConsumptionClient() *consumptionClient.Client {
+func (client *Client) ConsumptionClient() *consumptionclient.Client {
 	return client.Consumption
 }
 
-func (client *Client) ContainerAppsClient() *containerappsClient.Client {
+func (client *Client) ContainerAppsClient() *containerappsclient.Client {
 	return client.ContainerApps
 }
 
-func (client *Client) ContainerServiceClient() *containersClient.AutoClient {
+func (client *Client) ContainerServiceClient() *containersclient.AutoClient {
 	return client.ContainerService
 }
 
-func (client *Client) ContainersClient() *containersClient.Client {
+func (client *Client) ContainersClient() *containersclient.Client {
 	return client.Containers
 }
 
-func (client *Client) CosmosClient() *cosmosClient.Client {
+func (client *Client) CosmosClient() *cosmosclient.Client {
 	return client.Cosmos
 }
 
-func (client *Client) CostManagementClient() *costmanagementClient.Client {
+func (client *Client) CostManagementClient() *costmanagementclient.Client {
 	return client.CostManagement
 }
 
-func (client *Client) CustomProvidersClient() *customprovidersClient.Client {
+func (client *Client) CustomProvidersClient() *customprovidersclient.Client {
 	return client.CustomProviders
 }
 
-func (client *Client) DashboardClient() *dashboardClient.Client {
+func (client *Client) DashboardClient() *dashboardclient.Client {
 	return client.Dashboard
 }
 
-func (client *Client) DataBricksClient() *databricksClient.Client {
+func (client *Client) DataBricksClient() *databricksclient.Client {
 	return client.DataBricks
 }
 
-func (client *Client) DataFactoryClient() *datafactoryClient.Client {
+func (client *Client) DataFactoryClient() *datafactoryclient.Client {
 	return client.DataFactory
 }
 
-func (client *Client) DataProtectionClient() *dataprotectionClient.Client {
+func (client *Client) DataProtectionClient() *dataprotectionclient.Client {
 	return client.DataProtection
 }
 
-func (client *Client) DataShareClient() *datashareClient.Client {
+func (client *Client) DataShareClient() *datashareclient.Client {
 	return client.DataShare
 }
 
-func (client *Client) DatabaseMigrationClient() *databasemigrationClient.Client {
+func (client *Client) DatabaseMigrationClient() *databasemigrationclient.Client {
 	return client.DatabaseMigration
 }
 
-func (client *Client) DataboxEdgeClient() *databoxedgeClient.Client {
+func (client *Client) DataboxEdgeClient() *databoxedgeclient.Client {
 	return client.DataboxEdge
 }
 
@@ -474,19 +474,19 @@ func (client *Client) DatadogClient() *datadog_2025_06_11.Client {
 	return client.Datadog
 }
 
-func (client *Client) DesktopVirtualizationClient() *desktopvirtualizationClient.Client {
+func (client *Client) DesktopVirtualizationClient() *desktopvirtualizationclient.Client {
 	return client.DesktopVirtualization
 }
 
-func (client *Client) DevCenterClient() *devcenterClient.AutoClient {
+func (client *Client) DevCenterClient() *devcenterclient.AutoClient {
 	return client.DevCenter
 }
 
-func (client *Client) DevTestLabsClient() *devtestlabsClient.Client {
+func (client *Client) DevTestLabsClient() *devtestlabsclient.Client {
 	return client.DevTestLabs
 }
 
-func (client *Client) DigitalTwinsClient() *digitaltwinsClient.Client {
+func (client *Client) DigitalTwinsClient() *digitaltwinsclient.Client {
 	return client.DigitalTwins
 }
 
@@ -494,39 +494,39 @@ func (client *Client) DnsClient() *dns_2018_05_01.Client {
 	return client.Dns
 }
 
-func (client *Client) DomainServicesClient() *domainservicesClient.Client {
+func (client *Client) DomainServicesClient() *domainservicesclient.Client {
 	return client.DomainServices
 }
 
-func (client *Client) DynatraceClient() *dynatraceClient.Client {
+func (client *Client) DynatraceClient() *dynatraceclient.Client {
 	return client.Dynatrace
 }
 
-func (client *Client) ElasticClient() *elasticClient.Client {
+func (client *Client) ElasticClient() *elasticclient.Client {
 	return client.Elastic
 }
 
-func (client *Client) ElasticSanClient() *elasticsanClient.Client {
+func (client *Client) ElasticSanClient() *elasticsanclient.Client {
 	return client.ElasticSan
 }
 
-func (client *Client) EventGridClient() *eventgridClient.Client {
+func (client *Client) EventGridClient() *eventgridclient.Client {
 	return client.EventGrid
 }
 
-func (client *Client) EventhubClient() *eventhubClient.Client {
+func (client *Client) EventhubClient() *eventhubclient.Client {
 	return client.Eventhub
 }
 
-func (client *Client) ExpressRouteClient() *expressrouteClient.Client {
+func (client *Client) ExpressRouteClient() *expressrouteclient.Client {
 	return client.ExpressRoute
 }
 
-func (client *Client) ExtendedLocationClient() *extendedlocationClient.Client {
+func (client *Client) ExtendedLocationClient() *extendedlocationclient.Client {
 	return client.ExtendedLocation
 }
 
-func (client *Client) FabricClient() *fabricClient.Client {
+func (client *Client) FabricClient() *fabricclient.Client {
 	return client.Fabric
 }
 
@@ -534,11 +534,11 @@ func (client *Client) FluidRelayClient() *fluidrelay_2022_05_26.Client {
 	return client.FluidRelay
 }
 
-func (client *Client) FrontdoorClient() *frontdoorClient.Client {
+func (client *Client) FrontdoorClient() *frontdoorclient.Client {
 	return client.Frontdoor
 }
 
-func (client *Client) GraphClient() *graphservicesClient.Client {
+func (client *Client) GraphClient() *graphservicesclient.Client {
 	return client.Graph
 }
 
@@ -546,135 +546,135 @@ func (client *Client) HDInsightClient() *hdinsight_2021_06_01.Client {
 	return client.HDInsight
 }
 
-func (client *Client) HSMClient() *hsmClient.Client {
+func (client *Client) HSMClient() *hsmclient.Client {
 	return client.HSM
 }
 
-func (client *Client) HealthCareClient() *healthcareClient.Client {
+func (client *Client) HealthCareClient() *healthcareclient.Client {
 	return client.HealthCare
 }
 
-func (client *Client) HorizonDBClient() *horizondbClient.Client {
+func (client *Client) HorizonDBClient() *horizondbclient.Client {
 	return client.HorizonDB
 }
 
-func (client *Client) HybridComputeClient() *hybridcomputeClient.Client {
+func (client *Client) HybridComputeClient() *hybridcomputeclient.Client {
 	return client.HybridCompute
 }
 
-func (client *Client) IoTCentralClient() *iotcentralClient.Client {
+func (client *Client) IoTCentralClient() *iotcentralclient.Client {
 	return client.IoTCentral
 }
 
-func (client *Client) IoTHubClient() *iothubClient.Client {
+func (client *Client) IoTHubClient() *iothubclient.Client {
 	return client.IoTHub
 }
 
-func (client *Client) KeyVaultClient() *keyvaultClient.Client {
+func (client *Client) KeyVaultClient() *keyvaultclient.Client {
 	return client.KeyVault
 }
 
-func (client *Client) KustoClient() *kustoClient.Client {
+func (client *Client) KustoClient() *kustoclient.Client {
 	return client.Kusto
 }
 
-func (client *Client) LighthouseClient() *lighthouseClient.Client {
+func (client *Client) LighthouseClient() *lighthouseclient.Client {
 	return client.Lighthouse
 }
 
-func (client *Client) LoadBalancersClient() *loadbalancerClient.Client {
+func (client *Client) LoadBalancersClient() *loadbalancerclient.Client {
 	return client.LoadBalancers
 }
 
-func (client *Client) LoadTestServiceClient() *loadtestserviceClient.AutoClient {
+func (client *Client) LoadTestServiceClient() *loadtestserviceclient.AutoClient {
 	return client.LoadTestService
 }
 
-func (client *Client) LogAnalyticsClient() *loganalyticsClient.Client {
+func (client *Client) LogAnalyticsClient() *loganalyticsclient.Client {
 	return client.LogAnalytics
 }
 
-func (client *Client) LogicClient() *logicClient.Client {
+func (client *Client) LogicClient() *logicclient.Client {
 	return client.Logic
 }
 
-func (client *Client) MSSQLClient() *mssqlClient.Client {
+func (client *Client) MSSQLClient() *mssqlclient.Client {
 	return client.MSSQL
 }
 
-func (client *Client) MSSQLManagedInstanceClient() *mssqlmanagedinstanceClient.Client {
+func (client *Client) MSSQLManagedInstanceClient() *mssqlmanagedinstanceclient.Client {
 	return client.MSSQLManagedInstance
 }
 
-func (client *Client) MachineLearningClient() *machinelearningClient.Client {
+func (client *Client) MachineLearningClient() *machinelearningclient.Client {
 	return client.MachineLearning
 }
 
-func (client *Client) MaintenanceClient() *maintenanceClient.Client {
+func (client *Client) MaintenanceClient() *maintenanceclient.Client {
 	return client.Maintenance
 }
 
-func (client *Client) ManagedApplicationClient() *managedapplicationsClient.Client {
+func (client *Client) ManagedApplicationClient() *managedapplicationsclient.Client {
 	return client.ManagedApplication
 }
 
-func (client *Client) ManagedDevOpsPoolsClient() *manageddevopspoolsClient.Client {
+func (client *Client) ManagedDevOpsPoolsClient() *manageddevopspoolsclient.Client {
 	return client.ManagedDevOpsPools
 }
 
-func (client *Client) ManagedHSMsClient() *managedhsmClient.Client {
+func (client *Client) ManagedHSMsClient() *managedhsmclient.Client {
 	return client.ManagedHSMs
 }
 
-func (client *Client) ManagedIdentityClient() *managedidentityClient.Client {
+func (client *Client) ManagedIdentityClient() *managedidentityclient.Client {
 	return client.ManagedIdentity
 }
 
-func (client *Client) ManagedRedisClient() *managedredisClient.Client {
+func (client *Client) ManagedRedisClient() *managedredisclient.Client {
 	return client.ManagedRedis
 }
 
-func (client *Client) ManagementGroupsClient() *managementgroupClient.Client {
+func (client *Client) ManagementGroupsClient() *managementgroupclient.Client {
 	return client.ManagementGroups
 }
 
-func (client *Client) MapsClient() *mapsClient.Client {
+func (client *Client) MapsClient() *mapsclient.Client {
 	return client.Maps
 }
 
-func (client *Client) MongoClusterClient() *mongoclusterClient.Client {
+func (client *Client) MongoClusterClient() *mongoclusterclient.Client {
 	return client.MongoCluster
 }
 
-func (client *Client) MonitorClient() *monitorClient.Client {
+func (client *Client) MonitorClient() *monitorclient.Client {
 	return client.Monitor
 }
 
-func (client *Client) MySQLClient() *mysqlClient.Client {
+func (client *Client) MySQLClient() *mysqlclient.Client {
 	return client.MySQL
 }
 
-func (client *Client) NetAppClient() *netappClient.Client {
+func (client *Client) NetAppClient() *netappclient.Client {
 	return client.NetApp
 }
 
-func (client *Client) NetworkClient() *networkClient.Client {
+func (client *Client) NetworkClient() *networkclient.Client {
 	return client.Network
 }
 
-func (client *Client) NetworkFunctionClient() *networkfunctionClient.Client {
+func (client *Client) NetworkFunctionClient() *networkfunctionclient.Client {
 	return client.NetworkFunction
 }
 
-func (client *Client) NetworkGatewayClient() *networkgatewayClient.Client {
+func (client *Client) NetworkGatewayClient() *networkgatewayclient.Client {
 	return client.NetworkGateway
 }
 
-func (client *Client) NetworkManagerClient() *networkmanagerClient.Client {
+func (client *Client) NetworkManagerClient() *networkmanagerclient.Client {
 	return client.NetworkManager
 }
 
-func (client *Client) NewRelicClient() *newrelicClient.Client {
+func (client *Client) NewRelicClient() *newrelicclient.Client {
 	return client.NewRelic
 }
 
@@ -682,99 +682,99 @@ func (client *Client) NginxClient() *nginx_2024_11_01_preview.Client {
 	return client.Nginx
 }
 
-func (client *Client) NotificationHubsClient() *notificationhubClient.Client {
+func (client *Client) NotificationHubsClient() *notificationhubclient.Client {
 	return client.NotificationHubs
 }
 
-func (client *Client) OracleClient() *oracleClient.Client {
+func (client *Client) OracleClient() *oracleclient.Client {
 	return client.Oracle
 }
 
-func (client *Client) PaloAltoClient() *paloaltoClient.Client {
+func (client *Client) PaloAltoClient() *paloaltoclient.Client {
 	return client.PaloAlto
 }
 
-func (client *Client) PolicyClient() *policyClient.Client {
+func (client *Client) PolicyClient() *policyclient.Client {
 	return client.Policy
 }
 
-func (client *Client) PortalClient() *portalClient.Client {
+func (client *Client) PortalClient() *portalclient.Client {
 	return client.Portal
 }
 
-func (client *Client) PostgresClient() *postgresClient.Client {
+func (client *Client) PostgresClient() *postgresclient.Client {
 	return client.Postgres
 }
 
-func (client *Client) PowerBIClient() *powerbiClient.Client {
+func (client *Client) PowerBIClient() *powerbiclient.Client {
 	return client.PowerBI
 }
 
-func (client *Client) PreflightClient() *preflightClient.Client {
+func (client *Client) PreflightClient() *preflightclient.Client {
 	return client.Preflight
 }
 
-func (client *Client) PrivateDnsClient() *privatednsClient.Client {
+func (client *Client) PrivateDnsClient() *privatednsclient.Client {
 	return client.PrivateDns
 }
 
-func (client *Client) PrivateDnsResolverClient() *privatednsresolverClient.Client {
+func (client *Client) PrivateDnsResolverClient() *privatednsresolverclient.Client {
 	return client.PrivateDnsResolver
 }
 
-func (client *Client) PurviewClient() *purviewClient.Client {
+func (client *Client) PurviewClient() *purviewclient.Client {
 	return client.Purview
 }
 
-func (client *Client) QumuloClient() *qumuloClient.Client {
+func (client *Client) QumuloClient() *qumuloclient.Client {
 	return client.Qumulo
 }
 
-func (client *Client) RecoveryServicesClient() *recoveryservicesClient.Client {
+func (client *Client) RecoveryServicesClient() *recoveryservicesclient.Client {
 	return client.RecoveryServices
 }
 
-func (client *Client) RedHatOpenShiftClient() *redhatopenshiftClient.Client {
+func (client *Client) RedHatOpenShiftClient() *redhatopenshiftclient.Client {
 	return client.RedHatOpenShift
 }
 
-func (client *Client) RedisClient() *redisClient.Client {
+func (client *Client) RedisClient() *redisclient.Client {
 	return client.Redis
 }
 
-func (client *Client) RelayClient() *relayClient.Client {
+func (client *Client) RelayClient() *relayclient.Client {
 	return client.Relay
 }
 
-func (client *Client) ResourceClient() *resourceClient.Client {
+func (client *Client) ResourceClient() *resourceclient.Client {
 	return client.Resource
 }
 
-func (client *Client) SearchClient() *searchClient.Client {
+func (client *Client) SearchClient() *searchclient.Client {
 	return client.Search
 }
 
-func (client *Client) SecurityCenterClient() *securitycenterClient.Client {
+func (client *Client) SecurityCenterClient() *securitycenterclient.Client {
 	return client.SecurityCenter
 }
 
-func (client *Client) SentinelClient() *sentinelClient.Client {
+func (client *Client) SentinelClient() *sentinelclient.Client {
 	return client.Sentinel
 }
 
-func (client *Client) ServiceBusClient() *servicebusClient.Client {
+func (client *Client) ServiceBusClient() *servicebusclient.Client {
 	return client.ServiceBus
 }
 
-func (client *Client) ServiceConnectorClient() *serviceconnectorClient.Client {
+func (client *Client) ServiceConnectorClient() *serviceconnectorclient.Client {
 	return client.ServiceConnector
 }
 
-func (client *Client) ServiceFabricClient() *servicefabricClient.Client {
+func (client *Client) ServiceFabricClient() *servicefabricclient.Client {
 	return client.ServiceFabric
 }
 
-func (client *Client) ServiceFabricManagedClient() *servicefabricmanagedClient.Client {
+func (client *Client) ServiceFabricManagedClient() *servicefabricmanagedclient.Client {
 	return client.ServiceFabricManaged
 }
 
@@ -782,11 +782,11 @@ func (client *Client) ServiceNetworkingClient() *servicenetworking_2025_01_01.Cl
 	return client.ServiceNetworking
 }
 
-func (client *Client) SignalRClient() *signalrClient.Client {
+func (client *Client) SignalRClient() *signalrclient.Client {
 	return client.SignalR
 }
 
-func (client *Client) StorageClient() *storageClient.Client {
+func (client *Client) StorageClient() *storageclient.Client {
 	return client.Storage
 }
 
@@ -794,19 +794,19 @@ func (client *Client) StorageCacheClient() *storagecache_2024_07_01.Client {
 	return client.StorageCache
 }
 
-func (client *Client) StorageMoverClient() *storagemoverClient.Client {
+func (client *Client) StorageMoverClient() *storagemoverclient.Client {
 	return client.StorageMover
 }
 
-func (client *Client) StreamAnalyticsClient() *streamanalyticsClient.Client {
+func (client *Client) StreamAnalyticsClient() *streamanalyticsclient.Client {
 	return client.StreamAnalytics
 }
 
-func (client *Client) SubscriptionClient() *subscriptionClient.Client {
+func (client *Client) SubscriptionClient() *subscriptionclient.Client {
 	return client.Subscription
 }
 
-func (client *Client) SynapseClient() *synapseClient.Client {
+func (client *Client) SynapseClient() *synapseclient.Client {
 	return client.Synapse
 }
 
@@ -814,23 +814,23 @@ func (client *Client) SystemCenterVirtualMachineManagerClient() *systemcentervir
 	return client.SystemCenterVirtualMachineManager
 }
 
-func (client *Client) TrafficManagerClient() *trafficmanagerClient.Client {
+func (client *Client) TrafficManagerClient() *trafficmanagerclient.Client {
 	return client.TrafficManager
 }
 
-func (client *Client) VideoIndexerClient() *videoindexerClient.Client {
+func (client *Client) VideoIndexerClient() *videoindexerclient.Client {
 	return client.VideoIndexer
 }
 
-func (client *Client) VirtualWanClient() *virtualwanClient.Client {
+func (client *Client) VirtualWanClient() *virtualwanclient.Client {
 	return client.VirtualWan
 }
 
-func (client *Client) VmwareClient() *vmwareClient.Client {
+func (client *Client) VmwareClient() *vmwareclient.Client {
 	return client.Vmware
 }
 
-func (client *Client) WebClient() *webClient.Client {
+func (client *Client) WebClient() *webclient.Client {
 	return client.Web
 }
 

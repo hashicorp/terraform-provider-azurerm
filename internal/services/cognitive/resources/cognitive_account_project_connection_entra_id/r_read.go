@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/projectconnectionresource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cognitiveClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/helpers"
 )
 
@@ -19,7 +19,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := cognitiveClient.From(metadata.Client).ProjectConnectionResourceClient
+			client := cognitiveclient.From(metadata.Client).ProjectConnectionResourceClient
 
 			id, err := projectconnectionresource.ParseProjectConnectionID(metadata.ResourceData.Id())
 			if err != nil {

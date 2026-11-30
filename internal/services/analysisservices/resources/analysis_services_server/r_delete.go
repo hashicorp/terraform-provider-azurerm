@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/analysisservices/2017-08-01/servers"
-	analysisservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
+	analysisservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAnalysisServicesServerDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := analysisservicesClient.From(meta).Servers
+	client := analysisservicesclient.From(meta).Servers
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

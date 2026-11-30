@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	confidentialledgerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
+	confidentialledgerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceConfidentialLedgerCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := confidentialledgerClient.From(meta).ConfidentialLedgerClient
+	client := confidentialledgerclient.From(meta).ConfidentialLedgerClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

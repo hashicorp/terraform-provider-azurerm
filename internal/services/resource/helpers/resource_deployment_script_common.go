@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2020-10-01/deploymentscripts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -265,7 +265,7 @@ func UpdateDeploymentScript() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := resourceClient.From(metadata.Client).DeploymentScriptsClient
+			client := resourceclient.From(metadata.Client).DeploymentScriptsClient
 
 			id, err := deploymentscripts.ParseDeploymentScriptID(metadata.ResourceData.Id())
 			if err != nil {
@@ -301,7 +301,7 @@ func DeleteDeploymentScript() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := resourceClient.From(metadata.Client).DeploymentScriptsClient
+			client := resourceclient.From(metadata.Client).DeploymentScriptsClient
 
 			id, err := deploymentscripts.ParseDeploymentScriptID(metadata.ResourceData.Id())
 			if err != nil {

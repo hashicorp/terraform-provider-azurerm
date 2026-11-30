@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotectioncontainers"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -18,7 +18,7 @@ func resourceSiteRecoveryProtectionContainerDelete(d *pluginsdk.ResourceData, me
 		return err
 	}
 
-	client := recoveryservicesClient.From(meta).ProtectionContainerClient
+	client := recoveryservicesclient.From(meta).ProtectionContainerClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

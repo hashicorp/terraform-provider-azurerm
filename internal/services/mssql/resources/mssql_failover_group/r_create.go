@@ -16,15 +16,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := mssqlClient.From(metadata.Client).FailoverGroupsClient
-			serversClient := mssqlClient.From(metadata.Client).ServersClient
+			client := mssqlclient.From(metadata.Client).FailoverGroupsClient
+			serversClient := mssqlclient.From(metadata.Client).ServersClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model MsSqlFailoverGroupModel

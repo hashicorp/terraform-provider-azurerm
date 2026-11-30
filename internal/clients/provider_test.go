@@ -12,11 +12,11 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 )
 
 func TestClientProviderRoundTrip(t *testing.T) {
-	comp := &client.Client{}
+	comp := &computeclient.Client{}
 	acc := &account.ResourceManagerAccount{SubscriptionId: "00000000-0000-0000-0000-000000000000"}
 	c := &clients.Client{
 		Account:  acc,
@@ -25,7 +25,7 @@ func TestClientProviderRoundTrip(t *testing.T) {
 	}
 
 	var provider sdk.ClientProvider = c
-	if got := client.From(provider); got != comp {
+	if got := computeclient.From(provider); got != comp {
 		t.Fatalf("client.From returned %p, want %p", got, comp)
 	}
 	if got := account.From(provider); got != acc {
@@ -36,15 +36,15 @@ func TestClientProviderRoundTrip(t *testing.T) {
 	}
 }
 
-var sinkCompute *client.Client
+var sinkCompute *computeclient.Client
 
 func BenchmarkClientProviderFrom(b *testing.B) {
-	c := &clients.Client{Compute: &client.Client{}}
+	c := &clients.Client{Compute: &computeclient.Client{}}
 	var meta any = c
 
 	b.ReportAllocs()
 
 	for b.Loop() {
-		sinkCompute = client.From(meta)
+		sinkCompute = computeclient.From(meta)
 	}
 }

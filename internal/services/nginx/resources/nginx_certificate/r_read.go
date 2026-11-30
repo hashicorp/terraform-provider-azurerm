@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxcertificate"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	nginxClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
 
 func (m Resource) Read() sdk.ResourceFunc {
@@ -25,7 +25,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := nginxClient.From(meta.Client).NginxCertificate
+			client := nginxclient.From(meta.Client).NginxCertificate
 			result, err := client.CertificatesGet(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(result.HttpResponse) {

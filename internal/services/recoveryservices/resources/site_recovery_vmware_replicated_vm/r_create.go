@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -26,11 +26,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := recoveryservicesClient.From(metadata.Client).ReplicationProtectedItemsClient
-			fabricClient := recoveryservicesClient.From(metadata.Client).FabricClient
-			containerClient := recoveryservicesClient.From(metadata.Client).ProtectionContainerClient
-			vmwareMachinesClient := recoveryservicesClient.From(metadata.Client).VMWareMachinesClient
-			runAsAccountsClient := recoveryservicesClient.From(metadata.Client).VMWareRunAsAccountsClient
+			client := recoveryservicesclient.From(metadata.Client).ReplicationProtectedItemsClient
+			fabricClient := recoveryservicesclient.From(metadata.Client).FabricClient
+			containerClient := recoveryservicesclient.From(metadata.Client).ProtectionContainerClient
+			vmwareMachinesClient := recoveryservicesclient.From(metadata.Client).VMWareMachinesClient
+			runAsAccountsClient := recoveryservicesclient.From(metadata.Client).VMWareRunAsAccountsClient
 
 			var model SiteRecoveryReplicatedVmVMwareModel
 			err := metadata.Decode(&model)

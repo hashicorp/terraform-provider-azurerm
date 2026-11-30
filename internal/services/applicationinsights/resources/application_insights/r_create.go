@@ -19,16 +19,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	applicationinsightsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := applicationinsightsClient.From(meta).ComponentsClient
-	ruleClient := monitorClient.From(meta).SmartDetectorAlertRulesClient
-	billingClient := applicationinsightsClient.From(meta).BillingClient
+	client := applicationinsightsclient.From(meta).ComponentsClient
+	ruleClient := monitorclient.From(meta).SmartDetectorAlertRulesClient
+	billingClient := applicationinsightsclient.From(meta).BillingClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

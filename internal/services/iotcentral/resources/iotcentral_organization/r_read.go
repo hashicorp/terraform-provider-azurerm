@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/iotcentral/2021-11-01-preview/apps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	iotcentralClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/parse"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := iotcentralClient.From(metadata.Client)
+			client := iotcentralclient.From(metadata.Client)
 			id, err := parse.OrganizationID(metadata.ResourceData.Id())
 			if err != nil {
 				return err

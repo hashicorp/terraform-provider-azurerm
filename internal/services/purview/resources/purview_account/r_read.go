@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/purview/2021-12-01/account"
-	purviewClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/purview/client"
+	purviewclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/purview/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePurviewAccountRead(d *pluginsdk.ResourceData, meta any) error {
-	client := purviewClient.From(meta).AccountsClient
+	client := purviewclient.From(meta).AccountsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -98,7 +98,7 @@ func (TableV2ToV3) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 
 		// Fallback: If resource_manager_id is missing, look up the account to get the Resource Group
-		storageClient := client.From(meta)
+		storageClient := storageclient.From(meta)
 		subscriptionId := account.From(meta).SubscriptionId
 
 		acc, err := storageClient.FindAccount(ctx, subscriptionId, accountName)

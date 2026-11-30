@@ -19,15 +19,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containerappsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
-	loganalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containerappsClient.From(metadata.Client).ManagedEnvironmentClient
+			client := containerappsclient.From(metadata.Client).ManagedEnvironmentClient
 			id, err := managedenvironments.ParseManagedEnvironmentID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -124,7 +124,7 @@ const (
 )
 
 func findWorkspaceResourceIDFromCustomerID(ctx context.Context, meta sdk.ResourceMetaData, customerID string) (*workspaces.WorkspaceId, error) {
-	client := loganalyticsClient.From(meta.Client).WorkspaceClient
+	client := loganalyticsclient.From(meta.Client).WorkspaceClient
 
 	subscriptionId := commonids.NewSubscriptionID(account.From(meta.Client).SubscriptionId)
 
@@ -156,7 +156,7 @@ func findWorkspaceResourceIDFromCustomerID(ctx context.Context, meta sdk.Resourc
 }
 
 func getSharedKeyForWorkspace(ctx context.Context, meta sdk.ResourceMetaData, workspaceID string) (*string, *string, error) {
-	logAnalyticsClient := loganalyticsClient.From(meta.Client).SharedKeyWorkspacesClient
+	logAnalyticsClient := loganalyticsclient.From(meta.Client).SharedKeyWorkspacesClient
 
 	logAnalyticsId, err := workspaces.ParseWorkspaceID(workspaceID)
 	if err != nil {

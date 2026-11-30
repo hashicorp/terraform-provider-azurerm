@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storagequeues"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -52,7 +52,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
-	queueClient := client.From(meta).ResourceManager.StorageQueues
+	queueClient := storageclient.From(meta).ResourceManager.StorageQueues
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -82,17 +82,17 @@ func dataSourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	account, err := client.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
+	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
 		return fmt.Errorf("retrieving Account for Queue %q: %v", id, err)
 	}
 	// Determine the queue endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeQueue)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeQueue)
 	if err != nil {
 		return fmt.Errorf("determining Queue endpoint: %v", err)
 	}
 	// Parse the queue endpoint as a data plane account ID
-	accountDpId, err := accounts.ParseAccountID(*endpoint, client.From(meta).StorageDomainSuffix)
+	accountDpId, err := accounts.ParseAccountID(*endpoint, storageclient.From(meta).StorageDomainSuffix)
 	if err != nil {
 		return err
 	}

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	extendedlocationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
+	extendedlocationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			subscriptionId := account.From(metadata.Client).SubscriptionId
-			client := extendedlocationClient.From(metadata.Client).CustomLocationsClient
+			client := extendedlocationclient.From(metadata.Client).CustomLocationsClient
 
 			id := customlocations.NewCustomLocationID(subscriptionId, model.ResourceGroupName, model.Name)
 

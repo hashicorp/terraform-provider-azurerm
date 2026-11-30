@@ -10,13 +10,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2018-03-01/metricalerts"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorMetricAlertRead(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).MetricAlertsClient
+	client := monitorclient.From(meta).MetricAlertsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

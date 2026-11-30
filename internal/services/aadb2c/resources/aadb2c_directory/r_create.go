@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	aadb2cClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/aadb2c/client"
+	aadb2cclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/aadb2c/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := aadb2cClient.From(metadata.Client).Tenants
+			client := aadb2cclient.From(metadata.Client).Tenants
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model AadB2cDirectoryModel

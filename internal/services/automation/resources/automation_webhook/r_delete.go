@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2015-10-31/webhook"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationWebhookDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := automationClient.From(meta).WebhookClient
+	client := automationclient.From(meta).WebhookClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

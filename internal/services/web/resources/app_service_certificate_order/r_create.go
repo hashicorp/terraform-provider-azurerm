@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServiceCertificateOrderCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := webClient.From(meta).AppServiceCertificateOrdersClient
+	client := webclient.From(meta).AppServiceCertificateOrdersClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

@@ -6,14 +6,14 @@ package data_factory_trigger_schedule
 import (
 	"fmt"
 
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryTriggerScheduleDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).TriggersClient
+	client := datafactoryclient.From(meta).TriggersClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

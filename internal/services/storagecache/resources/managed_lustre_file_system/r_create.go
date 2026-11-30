@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	storagecacheClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/client"
+	storagecacheclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := storagecacheClient.From(metadata.Client).AmlFilesystems
+			client := storagecacheclient.From(metadata.Client).AmlFilesystems
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := amlfilesystems.NewAmlFilesystemID(subscriptionId, model.ResourceGroupName, model.Name)
 

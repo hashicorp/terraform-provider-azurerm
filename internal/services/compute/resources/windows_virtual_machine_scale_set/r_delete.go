@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWindowsVirtualMachineScaleSetDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachineScaleSetsClient
+	client := computeclient.From(meta).VirtualMachineScaleSetsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
@@ -36,7 +36,7 @@ func resourceWindowsVirtualMachineScaleSetDelete(d *pluginsdk.ResourceData, meta
 	}
 
 	// If rolling upgrades are configured and running we need to cancel them before trying to delete the VMSS
-	if err := computeClient.From(meta).CancelRollingUpgradesBeforeDeletion(ctx, *id); err != nil {
+	if err := computeclient.From(meta).CancelRollingUpgradesBeforeDeletion(ctx, *id); err != nil {
 		return fmt.Errorf("cancelling rolling upgrades for %s: %+v", *id, err)
 	}
 

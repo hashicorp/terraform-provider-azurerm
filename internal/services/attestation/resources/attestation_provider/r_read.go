@@ -12,14 +12,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/attestation/2020-10-01/attestationproviders"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
+	attestationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/kermit/sdk/attestation/2022-08-01/attestation"
 )
 
 func resourceAttestationProviderRead(d *pluginsdk.ResourceData, meta any) error {
-	attestationClients := client.From(meta)
+	attestationClients := attestationclient.From(meta)
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/confidentialledger/2022-05-13/confidentialledger"
-	confidentialledgerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
+	confidentialledgerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceConfidentialLedgerDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := confidentialledgerClient.From(meta).ConfidentialLedgerClient
+	client := confidentialledgerclient.From(meta).ConfidentialLedgerClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

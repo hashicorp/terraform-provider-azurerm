@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	fabricClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fabric/client"
+	fabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fabric/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := fabricClient.From(metadata.Client).FabricCapacitiesClient
+			client := fabricclient.From(metadata.Client).FabricCapacitiesClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model FabricCapacityResourceModel

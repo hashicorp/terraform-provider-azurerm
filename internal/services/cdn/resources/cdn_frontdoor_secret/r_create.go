@@ -17,15 +17,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontDoorSecretCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).FrontDoorSecretsClient
+	client := cdnclient.From(meta).FrontDoorSecretsClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
@@ -80,7 +80,7 @@ func expandCdnFrontDoorSecretParameters(ctx context.Context, input []any, client
 		return nil, err
 	}
 
-	keyVaultBaseId, err := keyvaultClient.From(clients).KeyVaultIDFromBaseUrl(ctx, commonids.NewSubscriptionID(account.From(clients).SubscriptionId), certificateId.KeyVaultBaseURL)
+	keyVaultBaseId, err := keyvaultclient.From(clients).KeyVaultIDFromBaseUrl(ctx, commonids.NewSubscriptionID(account.From(clients).SubscriptionId), certificateId.KeyVaultBaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving the Key Vault Resource ID from the Key Vault Base URL (`%s`): %w", certificateId.KeyVaultBaseURL, err)
 	}

@@ -9,13 +9,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-07-01-preview/privatelinkscopesapis"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorPrivateLinkScopeRead(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).PrivateLinkScopesClient
+	client := monitorclient.From(meta).PrivateLinkScopesClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

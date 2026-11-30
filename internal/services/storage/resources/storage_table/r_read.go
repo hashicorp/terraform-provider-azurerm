@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +16,7 @@ import (
 )
 
 func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := storageClient2.From(meta)
+	storageClient := storageclient.From(meta)
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServiceCertificateBindingCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := webClient.From(meta).WebAppsClient
-	certClient := webClient.From(meta).CertificatesClient
+	client := webclient.From(meta).WebAppsClient
+	certClient := webclient.From(meta).CertificatesClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

@@ -13,15 +13,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/profiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/secrets"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontDoorSecretRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).FrontDoorSecretsClient
+	client := cdnclient.From(meta).FrontDoorSecretsClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -61,7 +61,7 @@ func resourceCdnFrontDoorSecretRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func flattenCdnFrontDoorSecretParameters(ctx context.Context, input secrets.SecretParameters, meta any) ([]any, error) {
-	client := keyvaultClient.From(meta)
+	client := keyvaultclient.From(meta)
 
 	results := make([]any, 0)
 	if input == nil {

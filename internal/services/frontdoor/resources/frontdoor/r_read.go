@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/frontdoor/2020-05-01/frontdoors"
-	frontdoorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
+	frontdoorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceFrontDoorRead(d *pluginsdk.ResourceData, meta any) error {
-	client := frontdoorClient.From(meta).FrontDoorsClient
+	client := frontdoorclient.From(meta).FrontDoorsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -67,7 +67,7 @@ func resourceFrontDoorRead(d *pluginsdk.ResourceData, meta any) error {
 
 			// Need to call frontEndEndpointClient here to get the frontEndEndpoint information from that client
 			// because the information is hidden from the main frontDoorClient "by design"...
-			frontEndEndpointsClient := frontdoorClient.From(meta).FrontDoorsClient
+			frontEndEndpointsClient := frontdoorclient.From(meta).FrontDoorsClient
 			frontEndEndpointInfo, err := retrieveFrontEndEndpointInformation(ctx, frontEndEndpointsClient, *id, props.FrontendEndpoints)
 			if err != nil {
 				return fmt.Errorf("retrieving FrontEnd Endpoint Information: %+v", err)

@@ -12,24 +12,24 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/automationaccount"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/connectiontype"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 )
 
 func (m Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := automationClient.From(metadata.Client).ConnectionType
-			connClient := automationClient.From(metadata.Client).AutomationAccount
+			client := automationclient.From(metadata.Client).ConnectionType
+			connClient := automationclient.From(metadata.Client).AutomationAccount
 
 			var model AutomationConnectionTypeModel
 			if err := metadata.Decode(&model); err != nil {
 				return err
 			}
-			subscriptionID := clientsAccount.From(metadata.Client).SubscriptionId
+			subscriptionID := clientsaccount.From(metadata.Client).SubscriptionId
 
 			accountID := automationaccount.NewAutomationAccountID(subscriptionID, model.ResourceGroup, model.AutomationAccountName)
 			account, err := connClient.Get(ctx, accountID)

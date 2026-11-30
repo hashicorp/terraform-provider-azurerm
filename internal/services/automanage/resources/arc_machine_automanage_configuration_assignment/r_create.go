@@ -16,14 +16,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	automanageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
 )
 
 func (v Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := automanageClient.From(metadata.Client).ConfigurationProfileArcMachineAssignmentsClient
+			client := automanageclient.From(metadata.Client).ConfigurationProfileArcMachineAssignmentsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model Resource

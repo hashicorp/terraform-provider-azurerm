@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2024-09-01/automationrules"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSentinelAutomationRuleDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := sentinelClient.From(meta).AutomationRulesClient
+	client := sentinelclient.From(meta).AutomationRulesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

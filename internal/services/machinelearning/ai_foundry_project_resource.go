@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -61,7 +61,7 @@ func (r AIFoundryProject) CustomImporter() sdk.ResourceRunFunc {
 			return err
 		}
 
-		client := machinelearningClient.From(metadata.Client).Workspaces
+		client := machinelearningclient.From(metadata.Client).Workspaces
 		resp, err := client.Get(ctx, *id)
 		if err != nil || resp.Model == nil || resp.Model.Kind == nil {
 			return fmt.Errorf("retrieving %s: %+v", *id, err)
@@ -146,7 +146,7 @@ func (r AIFoundryProject) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).Workspaces
+			client := machinelearningclient.From(metadata.Client).Workspaces
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model AIFoundryProjectModel
@@ -225,7 +225,7 @@ func (r AIFoundryProject) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).Workspaces
+			client := machinelearningclient.From(metadata.Client).Workspaces
 
 			id, err := workspaces.ParseWorkspaceID(metadata.ResourceData.Id())
 			if err != nil {
@@ -301,7 +301,7 @@ func (r AIFoundryProject) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).Workspaces
+			client := machinelearningclient.From(metadata.Client).Workspaces
 
 			id, err := workspaces.ParseWorkspaceID(metadata.ResourceData.Id())
 			if err != nil {
@@ -356,7 +356,7 @@ func (r AIFoundryProject) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).Workspaces
+			client := machinelearningclient.From(metadata.Client).Workspaces
 
 			id, err := workspaces.ParseWorkspaceID(metadata.ResourceData.Id())
 			if err != nil {
