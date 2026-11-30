@@ -18,6 +18,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_job_schedule"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Job Schedule."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return validate.StreamingJobScheduleID
 }
