@@ -47,7 +47,7 @@ func streamAnalyticsJobSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"data_locale": {
-			Description:  "The Data Locale of the Job, which [should be a supported .NET Culture](https://msdn.microsoft.com/en-us/library/system.globalization.culturetypes(v=vs.110).aspx).",
+			Description:  "The Data Locale of the Job, which [should be a supported .NET Culture](https://msdn.microsoft.com/library/system.globalization.culturetypes(v=vs.110).aspx).",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      "en-US",
