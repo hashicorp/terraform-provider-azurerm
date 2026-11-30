@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight/testdata"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider"
@@ -31,7 +31,7 @@ func TestAccPreflight_validateResource(t *testing.T) {
 	if d.HasError() {
 		t.Fatalf("diags had error!")
 	}
-	client := p.Meta().(*clients.Client)
+	client := p.Meta().(sdk.ClientProvider)
 
 	cases := []struct {
 		Name        string
@@ -44,17 +44,17 @@ func TestAccPreflight_validateResource(t *testing.T) {
 		{
 			Name:        "valid_webapp",
 			Location:    "westeurope",
-			ID:          pointer.To(commonids.NewAppServiceID(client.Account.SubscriptionId, "testResourceGroup", "testSiteName")),
+			ID:          pointer.To(commonids.NewAppServiceID(account.From(client).SubscriptionId, "testResourceGroup", "testSiteName")),
 			APIVersion:  "2024-11-01",
-			Properties:  testdata.WebAppExample(client.Account.SubscriptionId),
+			Properties:  testdata.WebAppExample(account.From(client).SubscriptionId),
 			ExpectError: false,
 		},
 		{
 			Name:        "invalid_vnet_missing_required_property",
 			Location:    "westeurope",
-			ID:          pointer.To(commonids.NewVirtualNetworkID(client.Account.SubscriptionId, "testResourceGroup", "testVirtualValid")),
+			ID:          pointer.To(commonids.NewVirtualNetworkID(account.From(client).SubscriptionId, "testResourceGroup", "testVirtualValid")),
 			APIVersion:  "2024-01-01",
-			Properties:  testdata.VirtualNetworkExampleMissingRequiredProperty(client.Account.SubscriptionId),
+			Properties:  testdata.VirtualNetworkExampleMissingRequiredProperty(account.From(client).SubscriptionId),
 			ExpectError: true,
 		},
 	}

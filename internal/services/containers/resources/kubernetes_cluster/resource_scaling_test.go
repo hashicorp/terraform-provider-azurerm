@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 )
 
@@ -52,14 +53,14 @@ func TestAccKubernetesCluster_updateVmSizeAfterFailureWithTempAndDefault(t *test
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				// create the temporary node pool to simulate the case where both old default node pool and temp node pool exist
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
 						defer cancel()
 					}
 
-					client := clients.Containers.AgentPoolsClient
+					client := containersclient.From(clients).AgentPoolsClient
 
 					id, err := commonids.ParseKubernetesClusterID(state.Attributes["id"])
 					if err != nil {
@@ -110,14 +111,14 @@ func TestAccKubernetesCluster_updateVmSizeAfterFailureWithTempWithoutDefault(t *
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				// create the temporary node pool and delete the old default node pool to simulate the case where resizing fails when trying to bring up the new node pool
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
 						defer cancel()
 					}
 
-					client := clients.Containers.AgentPoolsClient
+					client := containersclient.From(clients).AgentPoolsClient
 
 					id, err := commonids.ParseKubernetesClusterID(state.Attributes["id"])
 					if err != nil {

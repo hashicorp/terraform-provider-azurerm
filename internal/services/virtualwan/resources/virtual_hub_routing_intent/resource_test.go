@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -78,13 +79,13 @@ func TestAccVirtualHubRoutingIntent_update(t *testing.T) {
 	})
 }
 
-func (r VirtualHubRoutingIntentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualHubRoutingIntentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualwans.ParseRoutingIntentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.VirtualWan.VirtualWANs
+	client := virtualwanclient.From(clients).VirtualWANs
 	resp, err := client.RoutingIntentGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
