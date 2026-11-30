@@ -5,6 +5,7 @@ package windows_function_app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -27,6 +28,10 @@ var _ sdk.ResourceWithStateMigration = Resource{}
 
 func (r Resource) ResourceType() string {
 	return "azurerm_windows_function_app"
+}
+
+func (r Resource) Description() string {
+	return "Manages a Windows Function App."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
@@ -61,7 +66,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 		}
 
 		if strings.Contains(strings.ToLower(*sp.Model.Kind), "Windows") {
-			return fmt.Errorf("specified Service Plan is not a Windows Functionapp plan")
+			return errors.New("specified Service Plan is not a Windows Functionapp plan")
 		}
 
 		return nil
