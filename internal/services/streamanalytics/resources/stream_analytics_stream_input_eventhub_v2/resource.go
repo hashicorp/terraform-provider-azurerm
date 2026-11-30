@@ -24,6 +24,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_stream_input_eventhub_v2"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Stream Input EventHub V2."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return inputs.ValidateInputID
 }
