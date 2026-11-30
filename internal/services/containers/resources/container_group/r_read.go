@@ -17,13 +17,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerinstance/2025-09-01/containerinstance"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := containersClient.From(meta).ContainerInstanceClient
+	client := containersclient.From(meta).ContainerInstanceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

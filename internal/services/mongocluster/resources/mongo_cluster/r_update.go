@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mongocluster/2026-06-01/mongoclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mongoclusterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mongocluster/client"
+	mongoclusterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mongocluster/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := mongoclusterClient.From(metadata.Client).MongoClustersClient
+			client := mongoclusterclient.From(metadata.Client).MongoClustersClient
 
 			id, err := mongoclusters.ParseMongoClusterID(metadata.ResourceData.Id())
 			if err != nil {

@@ -16,13 +16,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNATGatewayPublicIpPrefixAssociationCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).NatGateways
+	client := networkclient.From(meta).NatGateways
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -54,7 +54,7 @@ func resourceNATGatewayPublicIpPrefixAssociationCreate(d *pluginsdk.ResourceData
 		return fmt.Errorf("retrieving %s: `properties` was nil", natGatewayId)
 	}
 
-	publicIpPrefix, err := networkClient.From(meta).PublicIPPrefixes.Get(ctx, *publicIpPrefixId, publicipprefixes.DefaultGetOperationOptions())
+	publicIpPrefix, err := networkclient.From(meta).PublicIPPrefixes.Get(ctx, *publicIpPrefixId, publicipprefixes.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(publicIpPrefix.HttpResponse) {
 			return fmt.Errorf("%s was not found", publicIpPrefixId)

@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-01-01/actiongroupsapis"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorActionGroupDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).ActionGroupsClient
+	client := monitorclient.From(meta).ActionGroupsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

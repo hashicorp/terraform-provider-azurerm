@@ -74,16 +74,16 @@ Things worth noting here:
 
 - The call to `o.Configure` configures the authorization token which should be used for this SDK Client - in most cases `ResourceManager` is the authorizer you want to use.
 
-At this point, this SDK Client will be usable within the Resource via the generated `From` helper in the service's `client` package (aliased as `{service}Client` to avoid shadowing the local `client` variable):
+At this point, this SDK Client will be usable within the Resource via the generated `From` helper in the service's `client` package (aliased as `{service}client` to avoid shadowing the local `client` variable):
 
 ```go
-client := {service}Client.From(metadata.Client).{ClientField}
+client := {service}client.From(metadata.Client).{ClientField}
 ```
 
 For example, in this case:
 
 ```go
-client := resourceClient.From(metadata.Client).ResourceGroupsClient
+client := resourceclient.From(metadata.Client).ResourceGroupsClient
 ```
 
 ### Step 3: Define the Resource ID
@@ -200,7 +200,7 @@ func (r ResourceGroupExampleResource) Create() sdk.ResourceFunc {
 
         // the Func returns a function which retrieves the current state of the Resource Group into the state
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             // retrieve the Name for this Resource Group from the Terraform Config
             // and then create a Resource ID for this Resource Group
@@ -266,7 +266,7 @@ func (r ResourceGroupExampleResource) Update() sdk.ResourceFunc {
 
         // the Func returns a function which retrieves the current state of the Resource Group into the state
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             // parse the existing Resource ID from the State
             id, err := commonids.ParseResourceGroupID(metadata.ResourceData.Id())
@@ -335,7 +335,7 @@ func (ResourceGroupExampleResource) Read() sdk.ResourceFunc {
 
         // the Func returns a function which looks up the state of the Resource Group and sets it into the state
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             // parse the Resource Group ID from the `id` field
             id, err := commonids.ParseResourceGroupID(metadata.ResourceData.Id())
@@ -408,7 +408,7 @@ func (ResourceGroupExampleResource) Delete() sdk.ResourceFunc {
 
         // the Func returns a function which deletes the Resource Group
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             id, err := commonids.ParseResourceGroupID(metadata.ResourceData.Id())
             if err != nil {
@@ -457,7 +457,7 @@ import (
     "github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
     "github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -502,7 +502,7 @@ func (r ResourceGroupExampleResource) Create() sdk.ResourceFunc {
     return sdk.ResourceFunc{
         Timeout: 30 * time.Minute,
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
             subscriptionId := account.From(metadata.Client).SubscriptionId
 
             var config ResourceGroupExampleResourceModel
@@ -537,7 +537,7 @@ func (r ResourceGroupExampleResource) Update() sdk.ResourceFunc {
     return sdk.ResourceFunc{
         Timeout: 30 * time.Minute,
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             id, err := commonids.ParseResourceGroupID(metadata.ResourceData.Id())
             if err != nil {
@@ -565,7 +565,7 @@ func (ResourceGroupExampleResource) Read() sdk.ResourceFunc {
     return sdk.ResourceFunc{
         Timeout: 5 * time.Minute,
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             id, err := commonids.ParseResourceGroupID(metadata.ResourceData.Id())
             if err != nil {
@@ -601,7 +601,7 @@ func (ResourceGroupExampleResource) Delete() sdk.ResourceFunc {
     return sdk.ResourceFunc{
         Timeout: 30 * time.Minute,
         Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-            client := resourceClient.From(metadata.Client).ResourceGroupsClient
+            client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
             id, err := commonids.ParseResourceGroupID(metadata.ResourceData.Id())
             if err != nil {

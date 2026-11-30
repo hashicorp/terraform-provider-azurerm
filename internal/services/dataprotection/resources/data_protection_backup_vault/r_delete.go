@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
-	dataprotectionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataProtectionBackupVaultDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := dataprotectionClient.From(meta).BackupVaultClient
+	client := dataprotectionclient.From(meta).BackupVaultClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

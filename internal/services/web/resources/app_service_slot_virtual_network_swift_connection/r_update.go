@@ -11,16 +11,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/custompollers"
-	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServiceSlotVirtualNetworkSwiftConnectionUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := webClient.From(meta).WebAppsClient
+	client := webclient.From(meta).WebAppsClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
@@ -55,7 +55,7 @@ func resourceAppServiceSlotVirtualNetworkSwiftConnectionUpdate(d *pluginsdk.Reso
 		return fmt.Errorf("updating association between %s and %s: %w", appSlotID, subnetID, err)
 	}
 
-	pollerType := custompollers.NewVirtualNetworkAndSubnetProvisioningSucceededPoller(networkClient.From(meta), subnetID)
+	pollerType := custompollers.NewVirtualNetworkAndSubnetProvisioningSucceededPoller(networkclient.From(meta), subnetID)
 	poller := pollers.NewPoller(pollerType, 10*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 	if err := poller.PollUntilDone(ctx); err != nil {
 		return fmt.Errorf("polling for completion of association between %s and %s: %w", appSlotID, subnetID, err)

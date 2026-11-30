@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -112,7 +112,7 @@ func (r WorkspaceNetworkOutboundRulePrivateEndpoint) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).ManagedNetwork
+			client := machinelearningclient.From(metadata.Client).ManagedNetwork
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model machineLearningWorkspaceOutboundRulePrivateEndpointModel
@@ -186,7 +186,7 @@ func (r WorkspaceNetworkOutboundRulePrivateEndpoint) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).ManagedNetwork
+			client := machinelearningclient.From(metadata.Client).ManagedNetwork
 
 			id, err := managednetwork.ParseOutboundRuleID(metadata.ResourceData.Id())
 			if err != nil {
@@ -225,7 +225,7 @@ func (r WorkspaceNetworkOutboundRulePrivateEndpoint) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := machinelearningClient.From(metadata.Client).ManagedNetwork
+			client := machinelearningclient.From(metadata.Client).ManagedNetwork
 
 			id, err := managednetwork.ParseOutboundRuleID(metadata.ResourceData.Id())
 			if err != nil {

@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	oracleClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := oracleClient.From(metadata.Client).OracleClient.ResourceAnchors
+			client := oracleclient.From(metadata.Client).OracleClient.ResourceAnchors
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model ResourceAnchorResourceModel

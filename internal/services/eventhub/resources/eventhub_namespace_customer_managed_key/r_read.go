@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/namespaces"
-	eventhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceCustomerManagedKeyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := eventhubClient.From(meta).NamespacesClient
+	client := eventhubclient.From(meta).NamespacesClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

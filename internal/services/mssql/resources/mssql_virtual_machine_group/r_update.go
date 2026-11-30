@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sqlvirtualmachine/2023-10-01/sqlvirtualmachinegroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -25,7 +25,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return err
 			}
 
-			client := mssqlClient.From(metadata.Client).VirtualMachineGroupsClient
+			client := mssqlclient.From(metadata.Client).VirtualMachineGroupsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := sqlvirtualmachinegroups.NewSqlVirtualMachineGroupID(subscriptionId, model.ResourceGroup, model.Name)

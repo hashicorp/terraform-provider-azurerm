@@ -15,15 +15,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	postgresClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := postgresClient.From(metadata.Client).VirtualEndpointClient
-			flexibleServerClient := postgresClient.From(metadata.Client).FlexibleServersClient
+			client := postgresclient.From(metadata.Client).VirtualEndpointClient
+			flexibleServerClient := postgresclient.From(metadata.Client).FlexibleServersClient
 
 			state := PostgresqlFlexibleServerVirtualEndpointModel{}
 

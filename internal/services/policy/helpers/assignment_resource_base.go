@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	policyClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -69,7 +69,7 @@ type AssignmentBaseModel struct {
 func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string) sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := policyClient.From(metadata.Client).AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			var config AssignmentBaseModel
 			if err := metadata.Decode(&config); err != nil {
@@ -178,7 +178,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := policyClient.From(metadata.Client).AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -204,7 +204,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := policyClient.From(metadata.Client).AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -270,7 +270,7 @@ func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFun
 func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := policyClient.From(metadata.Client).AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {

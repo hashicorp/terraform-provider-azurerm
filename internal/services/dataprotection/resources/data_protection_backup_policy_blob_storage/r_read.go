@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	dataprotectionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataProtectionBackupPolicyBlobStorageRead(d *schema.ResourceData, meta any) error {
-	client := dataprotectionClient.From(meta).BackupPolicyClient
+	client := dataprotectionclient.From(meta).BackupPolicyClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

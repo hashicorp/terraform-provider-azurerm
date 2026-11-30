@@ -13,13 +13,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoDatabasePrincipalAssignmentCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := kustoClient.From(meta).DatabasePrincipalAssignmentsClient
+	client := kustoclient.From(meta).DatabasePrincipalAssignmentsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

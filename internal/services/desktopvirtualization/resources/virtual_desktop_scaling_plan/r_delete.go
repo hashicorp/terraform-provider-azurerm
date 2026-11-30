@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/scalingplan"
-	desktopvirtualizationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualDesktopScalingPlanDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := desktopvirtualizationClient.From(meta).ScalingPlansClient
+	client := desktopvirtualizationclient.From(meta).ScalingPlansClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	redhatopenshiftClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,7 +25,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 90 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := redhatopenshiftClient.From(metadata.Client).OpenShiftClustersClient
+			client := redhatopenshiftclient.From(metadata.Client).OpenShiftClustersClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config RedHatOpenShiftClusterModel

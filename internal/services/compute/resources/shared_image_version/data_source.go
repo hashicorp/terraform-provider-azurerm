@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-07-03/galleryimageversions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -120,7 +120,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSharedImageVersionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).GalleryImageVersionsClient
+	client := computeclient.From(meta).GalleryImageVersionsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

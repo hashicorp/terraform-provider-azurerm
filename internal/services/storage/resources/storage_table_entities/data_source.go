@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	storageAccountHelper "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -119,11 +119,11 @@ func (k DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			storageClient := storageAccountHelper.From(metadata.Client)
+			storageClient := storageclient.From(metadata.Client)
 
 			var tableName string
 			var accountName string
-			var account *storageAccountHelper.AccountDetails
+			var account *storageclient.AccountDetails
 			var err error
 
 			storageTableId, err := tables.ParseTableID(model.StorageTableId)

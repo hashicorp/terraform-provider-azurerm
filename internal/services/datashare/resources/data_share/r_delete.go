@@ -8,14 +8,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/share"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/synchronizationsetting"
-	datashareClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataShareDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datashareClient.From(meta).SharesClient
-	syncClient := datashareClient.From(meta).SynchronizationClient
+	client := datashareclient.From(meta).SharesClient
+	syncClient := datashareclient.From(meta).SynchronizationClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

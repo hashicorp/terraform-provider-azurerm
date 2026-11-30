@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageContainerDelete(d *pluginsdk.ResourceData, meta any) error {
-	containerClient := client.From(meta).ResourceManager.BlobContainers
+	containerClient := storageclient.From(meta).ResourceManager.BlobContainers
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

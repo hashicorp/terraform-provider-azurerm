@@ -21,14 +21,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mysqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMysqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
-	client := mysqlClient.From(meta).FlexibleServers.Servers
+	client := mysqlclient.From(meta).FlexibleServers.Servers
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

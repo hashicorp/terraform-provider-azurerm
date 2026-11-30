@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	eventgridClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventGridEventSubscriptionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := eventgridClient.From(meta).EventSubscriptions
+	client := eventgridclient.From(meta).EventSubscriptions
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

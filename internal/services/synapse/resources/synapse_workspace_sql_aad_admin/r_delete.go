@@ -6,14 +6,14 @@ package synapse_workspace_sql_aad_admin
 import (
 	"fmt"
 
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceSqlAADAdminDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).WorkspaceSQLAadAdminsClient
+	client := synapseclient.From(meta).WorkspaceSQLAadAdminsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/parse"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			lbClient := client.From(metadata.Client).LoadBalancersClient
+			lbClient := loadbalancerclient.From(metadata.Client).LoadBalancersClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model BackendAddressPoolAddressModel
@@ -40,7 +40,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			// Backend Addresses can not be created for Basic sku, so we have to check
 			plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: subscriptionId, ResourceGroupName: poolId.ResourceGroupName, LoadBalancerName: poolId.LoadBalancerName}
-			lb, err := client.From(metadata.Client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
+			lb, err := loadbalancerclient.From(metadata.Client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
 			if err != nil {
 				return fmt.Errorf("retrieving %s: %+v", plbId, err)
 			}

@@ -9,7 +9,7 @@ import (
 
 	"github.com/Azure/go-autorest/autorest/date"
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +17,7 @@ import (
 )
 
 func resourceDataFactoryTriggerScheduleUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).TriggersClient
+	client := datafactoryclient.From(meta).TriggersClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 

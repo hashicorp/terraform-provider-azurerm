@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	storagemoverClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
+	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -30,7 +30,7 @@ func (ListResource) ResourceFunc() *pluginsdk.Resource {
 }
 
 func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := storagemoverClient.From(metadata.Client).StorageMoversClient
+	client := storagemoverclient.From(metadata.Client).StorageMoversClient
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)

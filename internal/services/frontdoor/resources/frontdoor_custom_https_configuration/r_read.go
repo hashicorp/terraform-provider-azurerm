@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/frontdoor/2020-05-01/frontdoors"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	frontdoorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
+	frontdoorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceFrontDoorCustomHTTPSConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := frontdoorClient.From(meta).FrontDoorsClient
+	client := frontdoorclient.From(meta).FrontDoorsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

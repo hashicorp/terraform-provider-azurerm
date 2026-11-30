@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	synapseClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -22,7 +22,7 @@ import (
 )
 
 func resourceSynapseLinkedServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	synapseClient := synapseClient2.From(meta)
+	synapseClient := synapseclient.From(meta)
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 	environment := account.From(meta).Environment

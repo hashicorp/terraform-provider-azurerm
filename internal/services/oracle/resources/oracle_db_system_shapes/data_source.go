@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/dbsystemshapes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	oracleClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -214,7 +214,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := oracleClient.From(metadata.Client).OracleClient.DbSystemShapes
+			client := oracleclient.From(metadata.Client).OracleClient.DbSystemShapes
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			state := DbSystemShapesModel{

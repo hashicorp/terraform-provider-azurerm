@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	kv "github.com/jackofallops/kermit/sdk/keyvault/7.4/keyvault"
 )
 
 func resourceKeyVaultCertificateUpdate(d *schema.ResourceData, meta any) error {
-	client := keyvaultClient.From(meta).ManagementClient
+	client := keyvaultclient.From(meta).ManagementClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -32,7 +32,7 @@ func resourceKeyVaultCertificateUpdate(d *schema.ResourceData, meta any) error {
 		return err
 	}
 
-	keyvaultClient.From(meta).AddToCache(*keyVaultId, id.KeyVaultBaseURL)
+	keyvaultclient.From(meta).AddToCache(*keyVaultId, id.KeyVaultBaseURL)
 
 	if d.HasChange("certificate") {
 		if v, ok := d.GetOk("certificate"); ok {

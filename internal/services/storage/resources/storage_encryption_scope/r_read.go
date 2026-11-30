@@ -11,13 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/encryptionscopes"
-	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageEncryptionScopeRead(d *pluginsdk.ResourceData, meta any) error {
-	client := storageClient.From(meta).ResourceManager.EncryptionScopes
+	client := storageclient.From(meta).ResourceManager.EncryptionScopes
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

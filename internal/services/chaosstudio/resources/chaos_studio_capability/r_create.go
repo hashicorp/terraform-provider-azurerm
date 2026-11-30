@@ -17,15 +17,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	chaosstudioClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
+	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := chaosstudioClient.From(metadata.Client).V20231101.Capabilities
-			capabilityTypesClient := chaosstudioClient.From(metadata.Client).V20231101.CapabilityTypes
-			targetsClient := chaosstudioClient.From(metadata.Client).V20231101.Targets
+			client := chaosstudioclient.From(metadata.Client).V20231101.Capabilities
+			capabilityTypesClient := chaosstudioclient.From(metadata.Client).V20231101.CapabilityTypes
+			targetsClient := chaosstudioclient.From(metadata.Client).V20231101.Targets
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config ChaosStudioCapabilityResourceSchema

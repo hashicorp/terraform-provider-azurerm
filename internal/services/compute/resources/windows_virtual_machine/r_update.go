@@ -17,14 +17,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
+	client := computeclient.From(meta).VirtualMachinesClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
@@ -567,7 +567,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 		newSize := d.Get("os_disk.0.disk_size_gb").(int)
 		log.Printf("[DEBUG] Resizing OS Disk %q for Windows %s to %dGB..", diskName, id, newSize)
 
-		disksClient := computeClient.From(meta).DisksClient
+		disksClient := computeclient.From(meta).DisksClient
 		subscriptionId := account.From(meta).SubscriptionId
 		id := commonids.NewManagedDiskID(subscriptionId, id.ResourceGroupName, diskName)
 
@@ -588,12 +588,12 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 		if diskEncryptionSetId := d.Get("os_disk.0.disk_encryption_set_id").(string); diskEncryptionSetId != "" {
 			diskName := d.Get("os_disk.0.name").(string)
 
-			encryptionType, err := helpers.RetrieveDiskEncryptionSetEncryptionType(ctx, computeClient.From(meta).DiskEncryptionSetsClient, diskEncryptionSetId)
+			encryptionType, err := helpers.RetrieveDiskEncryptionSetEncryptionType(ctx, computeclient.From(meta).DiskEncryptionSetsClient, diskEncryptionSetId)
 			if err != nil {
 				return err
 			}
 
-			disksClient := computeClient.From(meta).DisksClient
+			disksClient := computeclient.From(meta).DisksClient
 			subscriptionId := account.From(meta).SubscriptionId
 			id := commonids.NewManagedDiskID(subscriptionId, id.ResourceGroupName, diskName)
 

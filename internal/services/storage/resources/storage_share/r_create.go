@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,7 +22,7 @@ import (
 )
 
 func resourceStorageShareCreate(d *pluginsdk.ResourceData, meta any) error {
-	sharesClient := client.From(meta).ResourceManager.FileShares
+	sharesClient := storageclient.From(meta).ResourceManager.FileShares
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

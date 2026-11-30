@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKubernetesClusterNodePoolDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := containersClient.From(meta).AgentPoolsClient
+	client := containersclient.From(meta).AgentPoolsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

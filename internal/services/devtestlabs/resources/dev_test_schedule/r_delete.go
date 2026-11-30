@@ -5,13 +5,13 @@ package dev_test_schedule
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/schedules"
-	devtestlabsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
+	devtestlabsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDevTestLabSchedulesDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := devtestlabsClient.From(meta).LabSchedulesClient
+	client := devtestlabsclient.From(meta).LabSchedulesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

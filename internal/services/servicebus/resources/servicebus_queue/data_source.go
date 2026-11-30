@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/queues"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	servicebusClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -142,7 +142,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceServiceBusQueueRead(d *pluginsdk.ResourceData, meta any) error {
-	client := servicebusClient.From(meta).QueuesClient
+	client := servicebusclient.From(meta).QueuesClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
@@ -194,7 +194,7 @@ func dataSourceServiceBusQueueRead(d *pluginsdk.ResourceData, meta any) error {
 				// If the queue is NOT in a premium namespace (ie. it is Basic or Standard) and partitioning is enabled
 				// then the max size returned by the API will be 16 times greater than the value set.
 				if *props.EnablePartitioning {
-					namespacesClient := servicebusClient.From(meta).NamespacesClient
+					namespacesClient := servicebusclient.From(meta).NamespacesClient
 					namespaceId := namespaces.NewNamespaceID(subscriptionId, resourceGroup, namespaceName)
 					namespace, err := namespacesClient.Get(ctx, namespaceId)
 					if err != nil {

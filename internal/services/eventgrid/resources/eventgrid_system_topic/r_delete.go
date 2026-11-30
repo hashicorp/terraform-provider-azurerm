@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/systemtopics"
-	eventgridClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventGridSystemTopicDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := eventgridClient.From(meta).SystemTopics
+	client := eventgridclient.From(meta).SystemTopics
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

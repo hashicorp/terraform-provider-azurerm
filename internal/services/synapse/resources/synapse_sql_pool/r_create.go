@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,10 +22,10 @@ import (
 )
 
 func resourceSynapseSqlPoolCreate(d *pluginsdk.ResourceData, meta any) error {
-	sqlClient := client.From(meta).SqlPoolClient
-	sqlPTDEClient := client.From(meta).SqlPoolTransparentDataEncryptionClient
-	workspaceClient := client.From(meta).WorkspaceClient
-	geoBackUpClient := client.From(meta).SqlPoolGeoBackupPoliciesClient
+	sqlClient := synapseclient.From(meta).SqlPoolClient
+	sqlPTDEClient := synapseclient.From(meta).SqlPoolTransparentDataEncryptionClient
+	workspaceClient := synapseclient.From(meta).WorkspaceClient
+	geoBackUpClient := synapseclient.From(meta).SqlPoolGeoBackupPoliciesClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

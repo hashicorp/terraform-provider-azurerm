@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-multierror"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +20,7 @@ import (
 )
 
 func resourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := iothubClient.From(meta).ResourceClient
+	client := iothubclient.From(meta).ResourceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

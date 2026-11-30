@@ -16,13 +16,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	hsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
+	hsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDedicatedHardwareSecurityModuleCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := hsmClient.From(meta).DedicatedHsmClient
+	client := hsmclient.From(meta).DedicatedHsmClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

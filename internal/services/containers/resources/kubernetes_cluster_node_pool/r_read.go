@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKubernetesClusterNodePoolRead(d *pluginsdk.ResourceData, meta any) error {
-	poolsClient := client.From(meta).AgentPoolsClient
+	poolsClient := containersclient.From(meta).AgentPoolsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

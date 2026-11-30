@@ -16,15 +16,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	datafactoryClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryManagedPrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryClient.From(meta).ManagedPrivateEndpoints
-	managedVirtualNetworksClient := datafactoryClient.From(meta).ManagedVirtualNetworks
+	client := datafactoryclient.From(meta).ManagedPrivateEndpoints
+	managedVirtualNetworksClient := datafactoryclient.From(meta).ManagedVirtualNetworks
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 )
 
@@ -29,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := recoveryservicesClient.From(metadata.Client).ReplicationRecoveryPlansClient
+			client := recoveryservicesclient.From(metadata.Client).ReplicationRecoveryPlansClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			vaultId, err := replicationrecoveryplans.ParseVaultID(model.RecoveryVaultId)

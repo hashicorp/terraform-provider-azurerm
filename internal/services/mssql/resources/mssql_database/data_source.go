@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -132,8 +132,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceMsSqlDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).DatabasesClient
-	transparentEncryptionClient := mssqlClient.From(meta).TransparentDataEncryptionsClient
+	client := mssqlclient.From(meta).DatabasesClient
+	transparentEncryptionClient := mssqlclient.From(meta).TransparentDataEncryptionsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

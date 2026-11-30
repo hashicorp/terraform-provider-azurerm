@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	arcresourcebridgeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arcresourcebridge/client"
+	arcresourcebridgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arcresourcebridge/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -29,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := arcresourcebridgeClient.From(metadata.Client).AppliancesClient
+			client := arcresourcebridgeclient.From(metadata.Client).AppliancesClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := appliances.NewApplianceID(subscriptionId, model.ResourceGroupName, model.Name)

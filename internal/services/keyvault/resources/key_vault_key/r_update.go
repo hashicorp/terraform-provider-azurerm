@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/keys"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultKeyUpdate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := keyvaultClient.From(meta)
+	keyVaultsClient := keyvaultclient.From(meta)
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
@@ -34,7 +34,7 @@ func resourceKeyVaultKeyUpdate(d *pluginsdk.ResourceData, meta any) error {
 		return err
 	}
 
-	keyvaultClient.From(meta).AddToCache(*keyVaultId, id.KeyVaultBaseURL)
+	keyvaultclient.From(meta).AddToCache(*keyVaultId, id.KeyVaultBaseURL)
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
@@ -46,7 +46,7 @@ func resourceKeyVaultKeyUpdate(d *pluginsdk.ResourceData, meta any) error {
 		return nil
 	}
 
-	client := keyvaultClient.From(meta).DataPlaneKeyVaultClient.Keys.Clone(id.KeyVaultBaseURL)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Keys.Clone(id.KeyVaultBaseURL)
 	keyVersionId := keys.NewKeyversionID(id.KeyVaultBaseURL, id.Name, "")
 	keyId := keys.NewKeyID(id.KeyVaultBaseURL, id.Name)
 

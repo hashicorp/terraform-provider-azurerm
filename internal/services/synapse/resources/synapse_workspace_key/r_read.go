@@ -12,14 +12,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceKeyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := synapseClient.From(meta).KeysClient
+	client := synapseclient.From(meta).KeysClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -61,7 +61,7 @@ func synapseKeysWaitForStateChange(ctx context.Context, meta any, timeout time.D
 
 func synapseKeysRefresh(ctx context.Context, meta any, resourceGroup string, workspaceName string, keyName string) pluginsdk.StateRefreshFunc {
 	return func() (any, string, error) {
-		client := synapseClient.From(meta).KeysClient
+		client := synapseclient.From(meta).KeysClient
 
 		log.Printf("[INFO] checking on state of encryption key '%q' (Workspace %q)", workspaceName, keyName)
 

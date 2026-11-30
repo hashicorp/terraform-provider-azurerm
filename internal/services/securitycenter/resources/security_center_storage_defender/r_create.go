@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	securitycenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 )
 
 func (s Resource) Create() sdk.ResourceFunc {
@@ -28,7 +28,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := securitycenterClient.From(metadata.Client).DefenderForStorageClient
+			client := securitycenterclient.From(metadata.Client).DefenderForStorageClient
 
 			id := commonids.NewScopeID(plan.StorageAccountId)
 

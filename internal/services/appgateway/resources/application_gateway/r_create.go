@@ -18,13 +18,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appgatewayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
+	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationGatewayCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := appgatewayClient.From(meta).ApplicationGateways
+	client := appgatewayclient.From(meta).ApplicationGateways
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

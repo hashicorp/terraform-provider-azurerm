@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecuritygroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetworkSecurityGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := networkClient.From(meta).NetworkSecurityGroups
+	client := networkclient.From(meta).NetworkSecurityGroups
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

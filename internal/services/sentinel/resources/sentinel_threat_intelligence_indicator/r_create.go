@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	sentinelClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -31,7 +31,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := sentinelClient.From(metadata.Client).ThreatIntelligenceClient
+			client := sentinelclient.From(metadata.Client).ThreatIntelligenceClient
 
 			workspaceId, err := threatintelligence.ParseWorkspaceID(model.WorkspaceId)
 			if err != nil {

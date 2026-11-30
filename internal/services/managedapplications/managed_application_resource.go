@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	managedapplicationsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedapplications/client"
+	managedapplicationsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedapplications/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedapplications/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -163,7 +163,7 @@ func resourceManagedApplicationSchema() map[string]*pluginsdk.Schema {
 }
 
 func resourceManagedApplicationCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := managedapplicationsClient.From(meta).ApplicationClient
+	client := managedapplicationsclient.From(meta).ApplicationClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
@@ -226,7 +226,7 @@ func resourceManagedApplicationCreate(d *pluginsdk.ResourceData, meta any) error
 }
 
 func resourceManagedApplicationUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := managedapplicationsClient.From(meta).ApplicationClient
+	client := managedapplicationsclient.From(meta).ApplicationClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
@@ -272,7 +272,7 @@ func resourceManagedApplicationUpdate(d *pluginsdk.ResourceData, meta any) error
 }
 
 func resourceManagedApplicationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := managedapplicationsClient.From(meta).ApplicationClient
+	client := managedapplicationsclient.From(meta).ApplicationClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -345,7 +345,7 @@ func resourceManagedApplicationRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceManagedApplicationDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := managedapplicationsClient.From(meta).ApplicationClient
+	client := managedapplicationsclient.From(meta).ApplicationClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

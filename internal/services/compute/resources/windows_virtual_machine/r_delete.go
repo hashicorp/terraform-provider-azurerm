@@ -17,14 +17,14 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWindowsVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
+	client := computeclient.From(meta).VirtualMachinesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
@@ -58,7 +58,7 @@ func resourceWindowsVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) er
 
 	deleteOSDisk := features.From(meta).VirtualMachine.DeleteOSDiskOnDeletion
 	if deleteOSDisk {
-		disksClient := computeClient.From(meta).DisksClient
+		disksClient := computeclient.From(meta).DisksClient
 		managedDiskId := ""
 		if model := existing.Model; model != nil {
 			if props := model.Properties; props.StorageProfile != nil && props.StorageProfile.OsDisk != nil {

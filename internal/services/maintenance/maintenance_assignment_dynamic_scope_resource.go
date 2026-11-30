@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	maintenanceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -161,7 +161,7 @@ func (r MaintenanceDynamicScopeResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := maintenanceClient.From(metadata.Client).ConfigurationAssignmentsClient
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 			var model MaintenanceDynamicScopeModel
 			if err := metadata.Decode(&model); err != nil {
@@ -242,7 +242,7 @@ func (MaintenanceDynamicScopeResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := maintenanceClient.From(metadata.Client).ConfigurationAssignmentsClient
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 			var state MaintenanceDynamicScopeModel
 			id, err := configurationassignments.ParseConfigurationAssignmentID(metadata.ResourceData.Id())
@@ -304,7 +304,7 @@ func (MaintenanceDynamicScopeResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := maintenanceClient.From(metadata.Client).ConfigurationAssignmentsClient
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 			id, err := configurationassignments.ParseConfigurationAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -376,7 +376,7 @@ func (MaintenanceDynamicScopeResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := maintenanceClient.From(metadata.Client).ConfigurationAssignmentsClient
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 			id, err := configurationassignments.ParseConfigurationAssignmentID(metadata.ResourceData.Id())
 			if err != nil {

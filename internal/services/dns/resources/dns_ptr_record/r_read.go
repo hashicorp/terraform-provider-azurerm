@@ -9,13 +9,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
-	dnsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDnsPtrRecordRead(d *pluginsdk.ResourceData, meta any) error {
-	client := dnsClient.From(meta).RecordSets
+	client := dnsclient.From(meta).RecordSets
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

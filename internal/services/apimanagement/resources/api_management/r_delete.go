@@ -16,15 +16,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	apimanagementClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := apimanagementClient.From(meta).ServiceClient
-	deletedServicesClient := apimanagementClient.From(meta).DeletedServicesClient
+	client := apimanagementclient.From(meta).ServiceClient
+	deletedServicesClient := apimanagementclient.From(meta).DeletedServicesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

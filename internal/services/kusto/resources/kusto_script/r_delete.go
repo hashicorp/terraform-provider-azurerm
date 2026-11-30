@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/scripts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	kustoClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoDatabaseScriptDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := kustoClient.From(meta).ScriptsClient
+	client := kustoclient.From(meta).ScriptsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

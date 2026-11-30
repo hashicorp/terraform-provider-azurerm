@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/custompollers"
 )
 
@@ -23,8 +23,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 45 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			clusterClient := client.From(metadata.Client).Client
-			dbClient := client.From(metadata.Client).DatabaseClient
+			clusterClient := managedredisclient.From(metadata.Client).Client
+			dbClient := managedredisclient.From(metadata.Client).DatabaseClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model ManagedRedisResourceModel

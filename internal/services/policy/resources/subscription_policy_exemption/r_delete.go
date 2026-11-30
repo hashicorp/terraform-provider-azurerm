@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	policyClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubscriptionPolicyExemptionDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := policyClient.From(meta).ExemptionsClient
+	client := policyclient.From(meta).ExemptionsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

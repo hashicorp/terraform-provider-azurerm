@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorActionGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).ActionGroupsClient
+	client := monitorclient.From(meta).ActionGroupsClient
 	tenantId := account.From(meta).TenantId
 	subscriptionId := account.From(meta).SubscriptionId
 	location := location.Normalize(d.Get("location").(string))

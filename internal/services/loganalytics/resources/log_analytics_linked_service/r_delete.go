@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/linkedservices"
-	loganalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogAnalyticsLinkedServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := loganalyticsClient.From(meta).LinkedServicesClient
+	client := loganalyticsclient.From(meta).LinkedServicesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

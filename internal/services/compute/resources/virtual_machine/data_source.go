@@ -15,9 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -94,10 +94,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
-	client := computeClient.From(meta).VirtualMachinesClient
+	client := computeclient.From(meta).VirtualMachinesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	networkInterfacesClient := networkClient.From(meta).NetworkInterfacesClient
-	publicIPAddressesClient := networkClient.From(meta).PublicIPAddresses
+	networkInterfacesClient := networkclient.From(meta).NetworkInterfacesClient
+	publicIPAddressesClient := networkclient.From(meta).PublicIPAddresses
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

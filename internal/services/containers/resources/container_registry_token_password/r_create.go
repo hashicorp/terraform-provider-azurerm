@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	containersClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/parse"
 )
 
@@ -22,7 +22,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containersClient.From(metadata.Client).ContainerRegistryClient
+			client := containersclient.From(metadata.Client).ContainerRegistryClient
 			var plan ContainerRegistryTokenPasswordModel
 			if err := metadata.Decode(&plan); err != nil {
 				return fmt.Errorf("decoding %+v", err)
@@ -55,7 +55,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			defer locks.UnlockByID(tokenId.ID())
 
 			// TODO: implement `CallbackThenPoll`, requires migrating to an ID that implements `resourceids.ResourceId`
-			genPasswords, err := r.generatePassword(ctx, *containersClient.From(metadata.Client), *tokenId, *passwords)
+			genPasswords, err := r.generatePassword(ctx, *containersclient.From(metadata.Client), *tokenId, *passwords)
 			if err != nil {
 				return err
 			}

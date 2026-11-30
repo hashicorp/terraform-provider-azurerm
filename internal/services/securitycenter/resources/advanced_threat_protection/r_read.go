@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	securitycenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAdvancedThreatProtectionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := securitycenterClient.From(meta).AdvancedThreatProtectionClient
+	client := securitycenterclient.From(meta).AdvancedThreatProtectionClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

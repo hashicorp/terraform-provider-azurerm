@@ -16,8 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/appserviceenvironments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -26,7 +26,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := appserviceClient.From(metadata.Client).AppServiceEnvironmentClient
+			client := appserviceclient.From(metadata.Client).AppServiceEnvironmentClient
 			id, err := commonids.ParseAppServiceEnvironmentID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -158,7 +158,7 @@ func resolvePreflightVnetLocation(ctx context.Context, metadata sdk.ResourceMeta
 
 	vnetId := commonids.NewVirtualNetworkID(subnet.SubscriptionId, subnet.ResourceGroupName, subnet.VirtualNetworkName)
 
-	vnet, err := networkClient.From(metadata.Client).VirtualNetworks.Get(ctx, vnetId, virtualnetworks.DefaultGetOperationOptions())
+	vnet, err := networkclient.From(metadata.Client).VirtualNetworks.Get(ctx, vnetId, virtualnetworks.DefaultGetOperationOptions())
 	if err != nil {
 		if !response.WasNotFound(vnet.HttpResponse) {
 			return "", true

@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/vnetpeering"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	databricksClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabricksVirtualNetworkPeeringDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := databricksClient.From(meta).VnetPeeringClient
+	client := databricksclient.From(meta).VnetPeeringClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

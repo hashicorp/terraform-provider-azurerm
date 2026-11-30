@@ -16,13 +16,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	"github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
-	monitorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorAADDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) error {
-	client := monitorClient.From(meta).AADDiagnosticSettingsClient
+	client := monitorclient.From(meta).AADDiagnosticSettingsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

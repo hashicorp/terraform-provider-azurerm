@@ -14,13 +14,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	powerbiClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/powerbi/client"
+	powerbiclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/powerbi/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePowerBIEmbeddedCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := powerbiClient.From(meta).CapacityClient
+	client := powerbiclient.From(meta).CapacityClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

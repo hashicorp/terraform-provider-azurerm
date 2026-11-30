@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicelinker/2024-04-01/servicelinker"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	serviceconnectorClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/client"
+	serviceconnectorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/helpers"
 )
 
@@ -27,7 +27,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := serviceconnectorClient.From(metadata.Client).ServiceLinkerClient
+			client := serviceconnectorclient.From(metadata.Client).ServiceLinkerClient
 
 			id := servicelinker.NewScopedLinkerID(model.FunctionAppId, model.Name)
 

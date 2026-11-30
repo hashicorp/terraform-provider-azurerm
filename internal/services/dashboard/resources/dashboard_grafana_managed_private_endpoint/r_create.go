@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	dashboardClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dashboard/client"
+	dashboardclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dashboard/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -28,7 +28,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := dashboardClient.From(metadata.Client).ManagedPrivateEndpointsClient
+			client := dashboardclient.From(metadata.Client).ManagedPrivateEndpointsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			grafanaId, err := managedgrafanas.ParseGrafanaID(model.GrafanaId)
 			if err != nil {

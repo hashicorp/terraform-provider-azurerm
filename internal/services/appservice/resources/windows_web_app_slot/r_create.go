@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -31,7 +31,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := appserviceClient.From(metadata.Client).WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 			appId, err := commonids.ParseWebAppID(webAppSlot.AppServiceId)
 			if err != nil {
 				return err

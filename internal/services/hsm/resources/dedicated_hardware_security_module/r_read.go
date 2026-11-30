@@ -12,13 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hardwaresecuritymodules/2021-11-30/dedicatedhsms"
-	hsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
+	hsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDedicatedHardwareSecurityModuleRead(d *pluginsdk.ResourceData, meta any) error {
-	client := hsmClient.From(meta).DedicatedHsmClient
+	client := hsmclient.From(meta).DedicatedHsmClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

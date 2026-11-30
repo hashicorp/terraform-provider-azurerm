@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -164,8 +164,8 @@ func resourceComputeInstance() *pluginsdk.Resource {
 }
 
 func resourceComputeInstanceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
-	mlWorkspacesClient := machinelearningClient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).MachineLearningComputes
+	mlWorkspacesClient := machinelearningclient.From(meta).Workspaces
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
@@ -263,7 +263,7 @@ func resourceComputeInstanceCreate(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeInstanceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -319,7 +319,7 @@ func resourceComputeInstanceRead(d *pluginsdk.ResourceData, meta any) error {
 		// Only save the subnet ID to state if the instance's workspace is NOT using managed networking.
 		// Azure does not allow instances to have a user-defined subnet ID if they are to run in a workspace with managed networking.
 		if props.Properties.Subnet != nil {
-			if workspace, err := machinelearningClient.From(meta).Workspaces.Get(ctx, workspaceId); err != nil || !hasManagedNetwork(workspace.Model) {
+			if workspace, err := machinelearningclient.From(meta).Workspaces.Get(ctx, workspaceId); err != nil || !hasManagedNetwork(workspace.Model) {
 				d.Set("subnet_resource_id", props.Properties.Subnet.Id)
 			}
 		}
@@ -331,7 +331,7 @@ func resourceComputeInstanceRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeInstanceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := machinelearningClient.From(meta).MachineLearningComputes
+	client := machinelearningclient.From(meta).MachineLearningComputes
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())

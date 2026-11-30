@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	authorizationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 )
 
@@ -18,14 +18,14 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := authorizationClient.From(metadata.Client).RoleManagementPoliciesClient
+			client := authorizationclient.From(metadata.Client).RoleManagementPoliciesClient
 
 			id, err := parse.RoleManagementPolicyID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
 			}
 
-			policyId, err := FindRoleManagementPolicyId(ctx, authorizationClient.From(metadata.Client).RoleManagementPoliciesClient, id.Scope, id.RoleDefinitionId)
+			policyId, err := FindRoleManagementPolicyId(ctx, authorizationclient.From(metadata.Client).RoleManagementPoliciesClient, id.Scope, id.RoleDefinitionId)
 			if err != nil {
 				return err
 			}

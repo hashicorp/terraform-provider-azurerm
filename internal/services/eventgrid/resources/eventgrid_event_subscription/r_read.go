@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/eventsubscriptions"
-	eventgridClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventGridEventSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := eventgridClient.From(meta).EventSubscriptions
+	client := eventgridclient.From(meta).EventSubscriptions
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 

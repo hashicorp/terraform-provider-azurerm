@@ -15,15 +15,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/relay/2021-11-01/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
-	relayClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/relay/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	relayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/relay/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := appserviceClient.From(metadata.Client).WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := webapps.ParseRelayID(metadata.ResourceData.Id())
 			if err != nil {
@@ -57,7 +57,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				}
 
 				if appHybridConn.ServiceBusNamespace != "" && appHybridConn.SendKeyName != "" {
-					relayNamespaceClient := relayClient.From(metadata.Client).NamespacesClient
+					relayNamespaceClient := relayclient.From(metadata.Client).NamespacesClient
 					relayId, err := hybridconnections.ParseHybridConnectionIDInsensitively(appHybridConn.RelayId)
 					if err != nil {
 						return err
@@ -68,7 +68,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 						return metadata.Encode(&appHybridConn)
 					}
 
-					hybridConnectionsClient := relayClient.From(metadata.Client).HybridConnectionsClient
+					hybridConnectionsClient := relayclient.From(metadata.Client).HybridConnectionsClient
 					ruleID := hybridconnections.NewHybridConnectionAuthorizationRuleID(relayId.SubscriptionId, relayId.ResourceGroupName, appHybridConn.ServiceBusNamespace, *model.Name, appHybridConn.SendKeyName)
 					keys, err := hybridConnectionsClient.ListKeys(ctx, ruleID)
 					if err != nil && keys.Model != nil {

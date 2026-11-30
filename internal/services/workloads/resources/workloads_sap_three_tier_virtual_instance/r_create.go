@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	workloadsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/workloads/client"
+	workloadsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/workloads/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -30,7 +30,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := workloadsClient.From(metadata.Client).SAPVirtualInstances
+			client := workloadsclient.From(metadata.Client).SAPVirtualInstances
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := sapvirtualinstances.NewSapVirtualInstanceID(subscriptionId, model.ResourceGroupName, model.Name)
 

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIotHubDPSDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := iothubClient.From(meta).DPSResourceClient
+	client := iothubclient.From(meta).DPSResourceClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

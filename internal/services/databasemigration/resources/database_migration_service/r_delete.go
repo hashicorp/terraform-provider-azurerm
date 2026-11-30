@@ -8,13 +8,13 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datamigration/2021-06-30/serviceresource"
-	databasemigrationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
+	databasemigrationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databasemigration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabaseMigrationServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := databasemigrationClient.From(meta).ServicesClient
+	client := databasemigrationclient.From(meta).ServicesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

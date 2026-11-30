@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/table/entities"
 )
 
 func resourceStorageTableEntityDelete(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := storageClient2.From(meta)
+	storageClient := storageclient.From(meta)
 
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
@@ -28,7 +28,7 @@ func resourceStorageTableEntityDelete(d *pluginsdk.ResourceData, meta any) error
 
 	var tableName string
 	var accountName string
-	var account *storageClient2.AccountDetails
+	var account *storageclient.AccountDetails
 
 	tableIdRaw, ok := d.GetOk("storage_table_id")
 	if !ok || tableIdRaw.(string) == "" {

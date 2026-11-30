@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	communicationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -24,7 +24,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			subscriptionId := account.From(metadata.Client).SubscriptionId
-			client := communicationClient.From(metadata.Client).EmailServicesClient
+			client := communicationclient.From(metadata.Client).EmailServicesClient
 
 			var model EmailCommunicationServiceResourceModel
 			if err := metadata.Decode(&model); err != nil {

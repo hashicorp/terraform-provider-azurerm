@@ -18,8 +18,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
-	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -27,8 +27,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 6 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := appserviceClient.From(metadata.Client).AppServiceEnvironmentClient
-			networksClient := networkClient.From(metadata.Client).VirtualNetworks
+			client := appserviceclient.From(metadata.Client).AppServiceEnvironmentClient
+			networksClient := networkclient.From(metadata.Client).VirtualNetworks
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model AppServiceEnvironmentV3Model

@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/servers"
-	mysqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMysqlFlexibleServerDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := mysqlClient.From(meta).FlexibleServers.Servers
+	client := mysqlclient.From(meta).FlexibleServers.Servers
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 

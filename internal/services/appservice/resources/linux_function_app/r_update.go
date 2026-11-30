@@ -17,7 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	appserviceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -30,7 +30,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
-			client := appserviceClient.From(metadata.Client).WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 			id, err := commonids.ParseFunctionAppID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -63,7 +63,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 				model.Properties.ServerFarmId = pointer.To(servicePlanId.ID())
 
-				servicePlanClient := appserviceClient.From(metadata.Client).ServicePlanClient
+				servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 				servicePlan, err := servicePlanClient.Get(ctx, *servicePlanId)
 				if err != nil {
 					return fmt.Errorf("reading new service plan (%s) for Linux %s: %+v", servicePlanId.ServerFarmName, id, err)

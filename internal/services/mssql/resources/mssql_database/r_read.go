@@ -15,14 +15,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/replicationlinks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
-	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
-	client := mssqlClient.From(meta).DatabasesClient
+	client := mssqlclient.From(meta).DatabasesClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -48,9 +48,9 @@ func resourceMsSqlDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceMsSqlDatabaseImporter(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-	replicationLinksClient := mssqlClient.From(meta).ReplicationLinksClient
-	client := mssqlClient.From(meta).DatabasesClient
-	resourcesClient := resourceClient.From(meta).ResourcesClient
+	replicationLinksClient := mssqlclient.From(meta).ReplicationLinksClient
+	client := mssqlclient.From(meta).DatabasesClient
+	resourcesClient := resourceclient.From(meta).ResourcesClient
 
 	id, err := commonids.ParseSqlDatabaseID(d.Id())
 	if err != nil {

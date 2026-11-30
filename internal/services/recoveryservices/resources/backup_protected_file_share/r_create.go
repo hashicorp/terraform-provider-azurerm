@@ -20,18 +20,18 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	recoveryservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	protectedClient := recoveryservicesClient.From(meta).ProtectedItemsGroupClient
-	protectableClient := recoveryservicesClient.From(meta).ProtectableItemsClient
-	protectionContainerClient := recoveryservicesClient.From(meta).BackupProtectionContainersClient
-	client := recoveryservicesClient.From(meta).ProtectedItemsClient
-	opResultClient := recoveryservicesClient.From(meta).ProtectionContainerOperationResultsClient
+	protectedClient := recoveryservicesclient.From(meta).ProtectedItemsGroupClient
+	protectableClient := recoveryservicesclient.From(meta).ProtectableItemsClient
+	protectionContainerClient := recoveryservicesclient.From(meta).BackupProtectionContainersClient
+	client := recoveryservicesclient.From(meta).ProtectedItemsClient
+	opResultClient := recoveryservicesclient.From(meta).ProtectionContainerOperationResultsClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

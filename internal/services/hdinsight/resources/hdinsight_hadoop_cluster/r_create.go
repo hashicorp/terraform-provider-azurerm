@@ -22,7 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	hdinsightClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -30,9 +30,9 @@ import (
 )
 
 func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := hdinsightClient.From(meta).Clusters
+	client := hdinsightclient.From(meta).Clusters
 	subscriptionId := account.From(meta).SubscriptionId
-	extensionsClient := hdinsightClient.From(meta).Extensions
+	extensionsClient := hdinsightclient.From(meta).Extensions
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
@@ -150,7 +150,7 @@ func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) e
 	// We can only add an edge node after creation
 	if v, ok := d.GetOk("roles.0.edge_node"); ok {
 		edgeNodeRaw := v.([]any)
-		applicationsClient := hdinsightClient.From(meta).Applications
+		applicationsClient := hdinsightclient.From(meta).Applications
 		edgeNodeConfig := edgeNodeRaw[0].(map[string]any)
 		applicationId := applications.NewApplicationID(id.SubscriptionId, id.ResourceGroupName, id.ClusterName, id.ClusterName) // 2 id.ClusterName's are intentional
 

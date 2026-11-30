@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/resourceguardresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/resourceguards"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	dataprotectionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
@@ -25,7 +25,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := dataprotectionClient.From(metadata.Client).ResourceGuardProxyClient
+			client := dataprotectionclient.From(metadata.Client).ResourceGuardProxyClient
 
 			id, err := resourceguardproxybaseresources.ParseBackupResourceGuardProxyID(metadata.ResourceData.Id())
 			if err != nil {

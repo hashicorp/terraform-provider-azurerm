@@ -15,13 +15,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	analysisservicesClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
+	analysisservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAnalysisServicesServerCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := analysisservicesClient.From(meta).Servers
+	client := analysisservicesclient.From(meta).Servers
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

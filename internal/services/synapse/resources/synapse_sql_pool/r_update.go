@@ -10,7 +10,7 @@ import (
 
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,9 +18,9 @@ import (
 )
 
 func resourceSynapseSqlPoolUpdate(d *pluginsdk.ResourceData, meta any) error {
-	sqlClient := client.From(meta).SqlPoolClient
-	geoBackUpClient := client.From(meta).SqlPoolGeoBackupPoliciesClient
-	sqlPTDEClient := client.From(meta).SqlPoolTransparentDataEncryptionClient
+	sqlClient := synapseclient.From(meta).SqlPoolClient
+	geoBackUpClient := synapseclient.From(meta).SqlPoolGeoBackupPoliciesClient
+	sqlPTDEClient := synapseclient.From(meta).SqlPoolTransparentDataEncryptionClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

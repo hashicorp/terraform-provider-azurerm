@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/aadb2c/2021-04-01-preview/tenants"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	aadb2cClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/aadb2c/client"
+	aadb2cclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/aadb2c/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -102,7 +102,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := aadb2cClient.From(metadata.Client).Tenants
+			client := aadb2cclient.From(metadata.Client).Tenants
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state AadB2cDirectoryDataSourceModel

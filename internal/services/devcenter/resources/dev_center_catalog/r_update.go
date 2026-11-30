@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/catalogs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	devcenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -22,7 +22,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := devcenterClient.From(metadata.Client).V20250201.Catalogs
+			client := devcenterclient.From(metadata.Client).V20250201.Catalogs
 			id, err := catalogs.ParseDevCenterCatalogID(metadata.ResourceData.Id())
 			if err != nil {
 				return err

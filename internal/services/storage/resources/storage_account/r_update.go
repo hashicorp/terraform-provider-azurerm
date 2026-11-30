@@ -18,8 +18,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
-	keyvaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
-	storageClient2 "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -27,9 +27,9 @@ import (
 
 func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	tenantId := account.From(meta).TenantId
-	storageClient := storageClient2.From(meta).ResourceManager
+	storageClient := storageclient.From(meta).ResourceManager
 	client := storageClient.StorageAccounts
-	keyVaultClient := keyvaultClient.From(meta)
+	keyVaultClient := keyvaultclient.From(meta)
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 

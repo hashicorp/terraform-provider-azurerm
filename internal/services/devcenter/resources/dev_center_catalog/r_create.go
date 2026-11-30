@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	devcenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -26,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := devcenterClient.From(metadata.Client).V20250201.Catalogs
+			client := devcenterclient.From(metadata.Client).V20250201.Catalogs
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			devCenterId, err := catalogs.ParseDevCenterID(model.DevCenterID)
 			if err != nil {

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	networkmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -23,7 +23,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := networkmanagerClient.From(metadata.Client).NetworkSecurityPerimeterAssociationsClient
+			client := networkmanagerclient.From(metadata.Client).NetworkSecurityPerimeterAssociationsClient
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config NetworkSecurityPerimeterAssociationResourceModel

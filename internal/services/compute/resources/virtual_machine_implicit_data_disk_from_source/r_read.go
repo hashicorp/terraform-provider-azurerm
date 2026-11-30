@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 )
@@ -25,7 +25,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := computeClient.From(metadata.Client).VirtualMachinesClient
+			client := computeclient.From(metadata.Client).VirtualMachinesClient
 
 			id, err := parse.DataDiskID(metadata.ResourceData.Id())
 			if err != nil {
@@ -82,9 +82,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 }
 
 func resizeImplicitDataDisk(ctx context.Context, metadata sdk.ResourceMetaData, id *parse.DataDiskId) error {
-	diskClient := computeClient.From(metadata.Client).DisksClient
-	skusClient := computeClient.From(metadata.Client).SkusClient
-	virtualMachinesClient := computeClient.From(metadata.Client).VirtualMachinesClient
+	diskClient := computeclient.From(metadata.Client).DisksClient
+	skusClient := computeclient.From(metadata.Client).SkusClient
+	virtualMachinesClient := computeclient.From(metadata.Client).VirtualMachinesClient
 	shouldShutDown := false
 	shouldDetach := false
 

@@ -14,16 +14,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-	automationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := automationClient.From(meta).Connection
+	client := automationclient.From(meta).Connection
 	subscriptionId := account.From(meta).SubscriptionId
-	connectionTypeClient := automationClient.From(meta).ConnectionType
+	connectionTypeClient := automationclient.From(meta).ConnectionType
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 

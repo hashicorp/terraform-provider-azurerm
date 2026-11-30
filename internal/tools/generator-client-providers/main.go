@@ -407,7 +407,7 @@ func writeClientsProviderGen(repoRoot string, mappings []FieldMapping) error {
 
 		base := parts[len(parts)-1]
 		if base == "client" && len(parts) >= 2 {
-			base = strings.ReplaceAll(parts[len(parts)-2], "-", "") + "Client"
+			base = strings.ReplaceAll(parts[len(parts)-2], "-", "") + "client"
 		} else {
 			base = strings.NewReplacer("-", "_", ".", "_").Replace(base)
 			if len(parts) >= 2 && (strings.HasPrefix(base, "20") || strings.HasPrefix(base, "v20")) {

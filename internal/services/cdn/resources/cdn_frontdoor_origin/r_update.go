@@ -9,14 +9,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdorigins"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/profiles"
-	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontDoorOriginUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cdnClient.From(meta).FrontDoorOriginsClient
-	profileClient := cdnClient.From(meta).FrontDoorProfilesClient
+	client := cdnclient.From(meta).FrontDoorOriginsClient
+	profileClient := cdnclient.From(meta).FrontDoorProfilesClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()

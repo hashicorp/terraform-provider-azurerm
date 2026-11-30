@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
-	managementgroupClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -91,7 +91,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := managementgroupClient.From(meta).GroupsClient
+	client := managementgroupclient.From(meta).GroupsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
