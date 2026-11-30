@@ -5,6 +5,7 @@ package helpers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"slices"
@@ -18,6 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/volumegroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/volumes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -102,7 +104,7 @@ func ExpandNetAppVolumeGroupDataProtectionSnapshotPolicy(input []models.DataProt
 
 func ExpandNetAppVolumeGroupSAPHanaVolumes(input []models.NetAppVolumeGroupSAPHanaVolume) (*[]volumegroups.VolumeGroupVolumeProperties, error) {
 	if len(input) == 0 {
-		return &[]volumegroups.VolumeGroupVolumeProperties{}, fmt.Errorf("received empty NetAppVolumeGroupSAPHanaVolume slice")
+		return &[]volumegroups.VolumeGroupVolumeProperties{}, errors.New("received empty NetAppVolumeGroupSAPHanaVolume slice")
 	}
 
 	results := make([]volumegroups.VolumeGroupVolumeProperties, 0)
@@ -171,7 +173,7 @@ func ExpandNetAppVolumeGroupSAPHanaVolumes(input []models.NetAppVolumeGroupSAPHa
 
 func ExpandNetAppVolumeGroupOracleVolumes(input []models.NetAppVolumeGroupOracleVolume) (*[]volumegroups.VolumeGroupVolumeProperties, error) {
 	if len(input) == 0 {
-		return &[]volumegroups.VolumeGroupVolumeProperties{}, fmt.Errorf("received empty NetAppVolumeGroupSAPHanaVolume slice")
+		return &[]volumegroups.VolumeGroupVolumeProperties{}, errors.New("received empty NetAppVolumeGroupSAPHanaVolume slice")
 	}
 
 	results := make([]volumegroups.VolumeGroupVolumeProperties, 0)
@@ -363,7 +365,7 @@ func FlattenNetAppVolumeGroupSAPHanaVolumes(ctx context.Context, input *[]volume
 	results := make([]models.NetAppVolumeGroupSAPHanaVolume, 0)
 
 	if input == nil || len(pointer.From(input)) == 0 {
-		return results, fmt.Errorf("received empty volumegroups.VolumeGroupVolumeProperties slice")
+		return results, errors.New("received empty volumegroups.VolumeGroupVolumeProperties slice")
 	}
 
 	for _, item := range *input {
@@ -414,7 +416,7 @@ func FlattenNetAppVolumeGroupSAPHanaVolumes(ctx context.Context, input *[]volume
 
 		// Getting volume resource directly from standalone volume
 		// since VolumeGroup Volumes don't return DataProtection information
-		volumeClient := metadata.Client.NetApp.VolumeClient
+		volumeClient := netappclient.From(metadata.Client).VolumeClient
 		id, err := volumes.ParseVolumeID(pointer.From(item.Id))
 		if err != nil {
 			return []models.NetAppVolumeGroupSAPHanaVolume{}, err
@@ -445,7 +447,7 @@ func FlattenNetAppVolumeGroupOracleVolumes(ctx context.Context, input *[]volumeg
 	results := make([]models.NetAppVolumeGroupOracleVolume, 0)
 
 	if input == nil || len(pointer.From(input)) == 0 {
-		return results, fmt.Errorf("received empty volumegroups.VolumeGroupVolumeProperties slice")
+		return results, errors.New("received empty volumegroups.VolumeGroupVolumeProperties slice")
 	}
 
 	for _, item := range *input {
@@ -496,7 +498,7 @@ func FlattenNetAppVolumeGroupOracleVolumes(ctx context.Context, input *[]volumeg
 
 		// Getting volume resource directly from standalone volume
 		// since VolumeGroup Volumes don't return DataProtection information
-		volumeClient := metadata.Client.NetApp.VolumeClient
+		volumeClient := netappclient.From(metadata.Client).VolumeClient
 		id, err := volumes.ParseVolumeID(pointer.From(item.Id))
 		if err != nil {
 			return []models.NetAppVolumeGroupOracleVolume{}, err
@@ -611,7 +613,7 @@ func GetUserDefinedVolumeName(input *string) string {
 }
 
 func DeleteVolume(ctx context.Context, metadata sdk.ResourceMetaData, volumeId string) error {
-	client := metadata.Client.NetApp.VolumeClient
+	client := netappclient.From(metadata.Client).VolumeClient
 
 	id, err := volumes.ParseVolumeID(volumeId)
 	if err != nil {
@@ -718,7 +720,7 @@ func DeleteVolume(ctx context.Context, metadata sdk.ResourceMetaData, volumeId s
 func WaitForVolumeCreateOrUpdate(ctx context.Context, client *volumes.VolumesClient, id volumes.VolumeId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -740,7 +742,7 @@ func WaitForVolumeCreateOrUpdate(ctx context.Context, client *volumes.VolumesCli
 func WaitForVolumeGroupCreateOrUpdate(ctx context.Context, client *volumegroups.VolumeGroupsClient, id volumegroups.VolumeGroupId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -762,7 +764,7 @@ func WaitForVolumeGroupCreateOrUpdate(ctx context.Context, client *volumegroups.
 func WaitForVolumeGroupDelete(ctx context.Context, client *volumegroups.VolumeGroupsClient, id volumegroups.VolumeGroupId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -784,7 +786,7 @@ func WaitForVolumeGroupDelete(ctx context.Context, client *volumegroups.VolumeGr
 func WaitForReplAuthorization(ctx context.Context, client *volumes.VolumesClient, id volumes.VolumeId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -806,7 +808,7 @@ func WaitForReplAuthorization(ctx context.Context, client *volumes.VolumesClient
 func WaitForReplMirrorState(ctx context.Context, client *volumes.VolumesClient, id volumes.VolumeId, desiredState string) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -828,7 +830,7 @@ func WaitForReplMirrorState(ctx context.Context, client *volumes.VolumesClient, 
 func WaitForReplicationDeletion(ctx context.Context, client *volumes.VolumesClient, id volumes.VolumeId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 
 	stateConf := &pluginsdk.StateChangeConf{
@@ -851,7 +853,7 @@ func WaitForReplicationDeletion(ctx context.Context, client *volumes.VolumesClie
 func WaitForVolumeDeletion(ctx context.Context, client *volumes.VolumesClient, id volumes.VolumeId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -1012,7 +1014,7 @@ func AuthorizeVolumeReplication(ctx context.Context, volumeList *[]volumegroups.
 				// Get the capacity pool for this volume
 				capacityPoolId, err := capacitypools.ParseCapacityPoolID(*volume.Properties.CapacityPoolResourceId)
 				if err != nil {
-					return fmt.Errorf("parsing capacity pool ID %q: %+v", *volume.Properties.CapacityPoolResourceId, err)
+					return err
 				}
 
 				// This is a secondary volume, create its ID
@@ -1027,7 +1029,7 @@ func AuthorizeVolumeReplication(ctx context.Context, volumeList *[]volumegroups.
 				// Getting primary resource id
 				primaryId, err := volumes.ParseVolumeID(pointer.From(replication.RemoteVolumeResourceId))
 				if err != nil {
-					return fmt.Errorf("parsing primary volume ID %q: %+v", pointer.From(replication.RemoteVolumeResourceId), err)
+					return err
 				}
 
 				// Authorizing
@@ -1047,7 +1049,7 @@ func AuthorizeVolumeReplication(ctx context.Context, volumeList *[]volumegroups.
 			// Get the capacity pool for this volume
 			capacityPoolId, err := capacitypools.ParseCapacityPoolID(*volume.Properties.CapacityPoolResourceId)
 			if err != nil {
-				return fmt.Errorf("parsing capacity pool ID %q: %+v", *volume.Properties.CapacityPoolResourceId, err)
+				return err
 			}
 
 			// Create the destination volume ID for status checking

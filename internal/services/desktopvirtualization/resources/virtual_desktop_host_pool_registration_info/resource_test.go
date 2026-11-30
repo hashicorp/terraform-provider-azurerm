@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/hostpool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -69,7 +70,7 @@ func TestAccVirtualDesktopHostPoolRegInfo_update(t *testing.T) {
 	})
 }
 
-func (VirtualDesktopHostPoolRegistrationInfoResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualDesktopHostPoolRegistrationInfoResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.HostPoolRegistrationInfoID(state.ID)
 	if err != nil {
 		return nil, err
@@ -77,7 +78,7 @@ func (VirtualDesktopHostPoolRegistrationInfoResource) Exists(ctx context.Context
 
 	hostPoolId := hostpool.NewHostPoolID(id.SubscriptionId, id.ResourceGroup, id.HostPoolName)
 
-	resp, err := clients.DesktopVirtualization.HostPoolsClient.Get(ctx, hostPoolId)
+	resp, err := desktopvirtualizationclient.From(clients).HostPoolsClient.Get(ctx, hostPoolId)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", hostPoolId, err)
 	}

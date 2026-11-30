@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/validate"
@@ -22,7 +23,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceApiManagementApiRead,
+		Description: "Use this data source to access information about an existing API Management API.",
+		Read:        dataSourceApiManagementApiRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,6 +32,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the API Management API.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.ApiManagementApiName,
@@ -40,52 +43,61 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"revision": {
+				Description:  "The Revision of the API Management API.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "A description of the API Management API, which may include HTML formatting tags.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"display_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The display name of the API.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"is_current": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether this is the current API Revision.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"is_online": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether this API Revision is online/accessible via the Gateway.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"path": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Path for this API Management API.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"protocols": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of protocols the operations in this API can be invoked.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 
 			"service_url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Absolute URL of the backend service implementing this API.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"soap_pass_through": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether this API exposes a SOAP frontend, rather than an HTTP frontend.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"subscription_key_parameter_names": {
@@ -94,39 +106,44 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"header": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the HTTP Header which should be used for the Subscription Key.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"query": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the QueryString parameter which should be used for the Subscription Key.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"subscription_required": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether this API requires a subscription key.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"version": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Version number of this API, if this API is versioned.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"version_set_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Version Set which this API is associated with.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceApiManagementApiRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ApiClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).ApiClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	revision := d.Get("revision").(string)

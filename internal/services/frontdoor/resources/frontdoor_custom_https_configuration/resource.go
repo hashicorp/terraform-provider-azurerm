@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/frontdoor/2020-05-01/frontdoors"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	frontdoorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/frontdoor/resources/frontdoor_custom_https_configuration/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -17,16 +17,17 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceFrontDoorCustomHTTPSConfigurationCreateUpdate,
-		Read:   resourceFrontDoorCustomHTTPSConfigurationRead,
-		Update: resourceFrontDoorCustomHTTPSConfigurationCreateUpdate,
-		Delete: resourceFrontDoorCustomHTTPSConfigurationDelete,
+		Description: "Manages the Custom HTTPS Configuration for an Azure Front Door (classic) Frontend Endpoint.",
+		Create:      resourceFrontDoorCustomHTTPSConfigurationCreateUpdate,
+		Read:        resourceFrontDoorCustomHTTPSConfigurationRead,
+		Update:      resourceFrontDoorCustomHTTPSConfigurationCreateUpdate,
+		Delete:      resourceFrontDoorCustomHTTPSConfigurationDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := parse.CustomHttpsConfigurationID(id)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			client := meta.(*clients.Client).Frontdoor.FrontDoorsClient
+			client := frontdoorclient.From(meta).FrontDoorsClient
 
 			// validate that the passed ID is a valid custom HTTPS configuration ID
 			custom, err := parse.CustomHttpsConfigurationID(d.Id())

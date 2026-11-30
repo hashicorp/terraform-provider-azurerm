@@ -5,6 +5,7 @@ package mysql_flexible_server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -17,17 +18,19 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2024-12-30/servers"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMysqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) error {
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	client := meta.(*clients.Client).MySQL.FlexibleServers.Servers
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	subscriptionId := account.From(meta).SubscriptionId
+	client := mysqlclient.From(meta).FlexibleServers.Servers
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -35,7 +38,7 @@ func resourceMysqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	id := servers.NewFlexibleServerID(subscriptionId, resourceGroup, name)
 
-	{
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -55,39 +58,39 @@ func resourceMysqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) erro
 	createMode := servers.CreateMode(d.Get("create_mode").(string))
 
 	if _, ok := d.GetOk("replication_role"); ok {
-		return fmt.Errorf("`replication_role` cannot be set while creating")
+		return errors.New("`replication_role` cannot be set while creating")
 	}
 
 	if _, ok := d.GetOk("source_server_id"); !ok {
 		if createMode == servers.CreateModePointInTimeRestore || createMode == servers.CreateModeReplica || createMode == servers.CreateModeGeoRestore {
-			return fmt.Errorf("`source_server_id` is required when `create_mode` is `PointInTimeRestore`, `GeoRestore`, or `Replica`")
+			return errors.New("`source_server_id` is required when `create_mode` is `PointInTimeRestore`, `GeoRestore`, or `Replica`")
 		}
 	}
 
 	if createMode == servers.CreateModePointInTimeRestore {
 		if _, ok := d.GetOk("point_in_time_restore_time_in_utc"); !ok {
-			return fmt.Errorf("`point_in_time_restore_time_in_utc` is required when `create_mode` is `PointInTimeRestore`")
+			return errors.New("`point_in_time_restore_time_in_utc` is required when `create_mode` is `PointInTimeRestore`")
 		}
 	}
 
 	if createMode == "" || createMode == servers.CreateModeDefault {
 		if _, ok := d.GetOk("administrator_login"); !ok {
-			return fmt.Errorf("`administrator_login` is required when `create_mode` is `Default`")
+			return errors.New("`administrator_login` is required when `create_mode` is `Default`")
 		}
 
 		if _, ok := d.GetOk("administrator_password"); !ok && woPassword.IsNull() {
-			return fmt.Errorf("`administrator_password_wo` or `administrator_password` is required when `create_mode` is `Default`")
+			return errors.New("`administrator_password_wo` or `administrator_password` is required when `create_mode` is `Default`")
 		}
 
 		if _, ok := d.GetOk("sku_name"); !ok {
-			return fmt.Errorf("`sku_name` is required when `create_mode` is `Default`")
+			return errors.New("`sku_name` is required when `create_mode` is `Default`")
 		}
 	}
 
 	storageSettings := expandArmServerStorage(d.Get("storage").([]any))
 	if storageSettings != nil {
 		if storageSettings.Iops != nil && *storageSettings.AutoIoScaling == servers.EnableStatusEnumEnabled {
-			return fmt.Errorf("`iops` can not be set if `io_scaling_enabled` is set to true")
+			return errors.New("`iops` can not be set if `io_scaling_enabled` is set to true")
 		}
 	}
 
@@ -136,7 +139,7 @@ func resourceMysqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) erro
 	if pointInTimeUTC != "" {
 		v, err := time.Parse(time.RFC3339, pointInTimeUTC)
 		if err != nil {
-			return fmt.Errorf("unable to parse `point_in_time_restore_time_in_utc` value")
+			return errors.New("unable to parse `point_in_time_restore_time_in_utc` value")
 		}
 		parameters.Properties.SetRestorePointInTimeAsTime(v)
 	}
