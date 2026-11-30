@@ -397,3 +397,16 @@ return &managedclusters.ManagedClusterBootstrapProfile{
     ArtifactSource: pointer.ToEnum[managedclusters.ArtifactSource](config["artifact_source"].(string)),
 }
 ```
+
+## Client & Package Dependencies
+
+Code under `internal/sdk`, `internal/preflight`, and `internal/services/*` must **never** import the monolithic `internal/clients` package directly (enforced by `make depscheck`). Importing `internal/clients` pulls every service's client, and the Azure SDK packages behind them, into every resource package's compile unit.
+
+Instead:
+
+- **Service clients:** Use the generated `From(...)` helper in the service's `client` package (e.g. `computeClient.From(metadata.Client)` for typed resources, or `computeClient.From(meta)` for untyped resources).
+- **Account:** Use `account.From(metadata.Client)` in typed resources, or `account.From(meta)` in untyped resources, both from `internal/clients/account`.
+- **Timeouts:** In untyped resources, hand `meta` to the `internal/timeouts` helpers (e.g. `timeouts.ForRead(meta, d)`); the context they return ends when Terraform is stopped or the timeout passes.
+- **Features:** Use `features.From(metadata.Client)` in typed resources, or `features.From(meta)` in untyped resources, both from `internal/features`.
+
+Acceptance tests use the same helpers: `Exists(...)` and `Destroy(...)` are handed an `sdk.ClientProvider`, which goes to `From(...)` in the same way.

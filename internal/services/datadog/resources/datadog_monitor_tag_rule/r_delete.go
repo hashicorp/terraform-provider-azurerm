@@ -8,14 +8,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datadog/2025-06-11/tagrules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	datadogClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatadogTagRulesDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Datadog.TagRules
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := datadogClient.From(meta).TagRules
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := tagrules.ParseTagRuleID(d.Id())

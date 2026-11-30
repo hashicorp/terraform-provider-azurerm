@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-12-01/subscriptions"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	subscriptionClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -38,6 +40,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_location"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information of a specific physical location."
+}
+
 func (r DataSource) ModelObject() any {
 	return &LocationDataSourceModel{}
 }
@@ -51,8 +57,9 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The display name of the location.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"zone_mappings": {
 			Type:     pluginsdk.TypeList,
@@ -60,12 +67,14 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"logical_zone": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The logical zone ID for the Availability Zone.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"physical_zone": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The fully qualified physical zone ID of Availability Zone to which logical zone ID is mapped to.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -77,8 +86,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Subscription.SubscriptionsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := subscriptionClient.From(metadata.Client).SubscriptionsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := commonids.NewSubscriptionID(subscriptionId)
 			resp, err := client.ListLocations(ctx, id, subscriptions.DefaultListLocationsOperationOptions())

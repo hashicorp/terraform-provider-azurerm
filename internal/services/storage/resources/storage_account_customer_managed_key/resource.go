@@ -19,10 +19,11 @@ var storageAccountCustomerManagedKeyResourceName = "azurerm_storage_account_cust
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageAccountCustomerManagedKeyCreateUpdate,
-		Read:   resourceStorageAccountCustomerManagedKeyRead,
-		Update: resourceStorageAccountCustomerManagedKeyCreateUpdate,
-		Delete: resourceStorageAccountCustomerManagedKeyDelete,
+		Description: "Manages a Customer Managed Key for a Storage Account.",
+		Create:      resourceStorageAccountCustomerManagedKeyCreateUpdate,
+		Read:        resourceStorageAccountCustomerManagedKeyRead,
+		Update:      resourceStorageAccountCustomerManagedKeyCreateUpdate,
+		Delete:      resourceStorageAccountCustomerManagedKeyDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageAccountId{}, pluginsdk.ResourceTypeForIdentityVirtual),
 

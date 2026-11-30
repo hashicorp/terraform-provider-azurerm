@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/integrationaccountpartners"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogicAppIntegrationAccountPartnerDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Logic.IntegrationAccountPartnerClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := logicClient.From(meta).IntegrationAccountPartnerClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := integrationaccountpartners.ParsePartnerID(d.Id())

@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -65,13 +66,13 @@ func TestAccAdvancedThreatProtection_requiresImport(t *testing.T) {
 	})
 }
 
-func (AdvancedThreatProtectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (AdvancedThreatProtectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.AdvancedThreatProtectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.SecurityCenter.AdvancedThreatProtectionClient.Get(ctx, id.TargetResourceID)
+	resp, err := securitycenterclient.From(clients).AdvancedThreatProtectionClient.Get(ctx, id.TargetResourceID)
 	if err != nil {
 		return nil, fmt.Errorf("reading Advanced Threat Protection (%s): %+v", id.TargetResourceID, err)
 	}
@@ -79,9 +80,9 @@ func (AdvancedThreatProtectionResource) Exists(ctx context.Context, clients *cli
 	return pointer.To(resp.AdvancedThreatProtectionProperties != nil), nil
 }
 
-func checkAdvancedThreatProtectionIsFalse(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func checkAdvancedThreatProtectionIsFalse(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	targetResourceID := state.ID
-	resp, err := clients.SecurityCenter.AdvancedThreatProtectionClient.Get(ctx, targetResourceID)
+	resp, err := securitycenterclient.From(clients).AdvancedThreatProtectionClient.Get(ctx, targetResourceID)
 	if err != nil {
 		return fmt.Errorf("reading Advanced Threat Protection (%s): %+v", targetResourceID, err)
 	}

@@ -15,14 +15,14 @@ import (
 func subscriptionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"subscription_name": {
-			Description:  "The Display Name for the Subscription.",
+			Description:  "The name of the Subscription. This is the Display Name in the portal.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.SubscriptionName,
 		},
 
 		"alias": {
-			Description: "The Alias Name of the subscription. If omitted a new UUID will be generated for this property.",
+			Description: "The Alias name for the subscription. Terraform will generate a new GUID if this is not supplied.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			// Note: O+C - This value is supplied by the provider if omitted so must remain `Computed`
@@ -32,8 +32,9 @@ func subscriptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"billing_scope_id": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The Azure Billing Scope ID. Can be a Microsoft Customer Account Billing Scope ID, a Microsoft Partner Account Billing Scope ID or an Enrollment Billing Scope ID.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.Any(
 				billingValidate.MicrosoftCustomerAccountBillingScopeID,
 				billingValidate.EnrollmentBillingScopeID,
@@ -46,7 +47,7 @@ func subscriptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"workload": {
-			Description: "The workload type for the Subscription.",
+			Description: "The workload type of the Subscription.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			ForceNew:    true,
@@ -59,7 +60,7 @@ func subscriptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"subscription_id": {
-			Description: "The GUID of the Subscription.",
+			Description: "The ID of the Subscription.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			// Note: O+C because Azure returns a computed value when a new subscription is created
@@ -73,7 +74,7 @@ func subscriptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"tenant_id": {
-			Description: "The Tenant ID to which the subscription belongs.",
+			Description: "The ID of the Tenant to which the subscription belongs.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},

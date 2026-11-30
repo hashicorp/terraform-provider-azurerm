@@ -11,14 +11,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSubscriptionsRead,
+		Description: "Use this data source to access information about all the Subscriptions currently available.",
+		Read:        dataSourceSubscriptionsRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,12 +28,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name_prefix": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "A case-insensitive prefix which can be used to filter on the `display_name` field.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 			"display_name_contains": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "A case-insensitive value which must be contained within the `display_name` field, used to filter the results.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 			"subscriptions": {
 				Type:     pluginsdk.TypeList,
@@ -87,9 +91,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSubscriptionsRead(d *pluginsdk.ResourceData, meta any) error {
-	armClient := meta.(*clients.Client)
-	subClient := armClient.Subscription.SubscriptionsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	subClient := client.From(meta).SubscriptionsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	displayNamePrefix := strings.ToLower(d.Get("display_name_prefix").(string))
@@ -142,7 +145,7 @@ func dataSourceSubscriptionsRead(d *pluginsdk.ResourceData, meta any) error {
 		})
 	}
 
-	d.SetId("subscriptions-" + armClient.Account.TenantId)
+	d.SetId("subscriptions-" + account.From(meta).TenantId)
 	if err = d.Set("subscriptions", subscriptions); err != nil {
 		return fmt.Errorf("setting `subscriptions`: %+v", err)
 	}

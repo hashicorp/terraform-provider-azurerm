@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVirtualHubRouteTableRead,
+		Description: "Uses this data source to access information about an existing Virtual Hub Route Table.",
+		Read:        dataSourceVirtualHubRouteTableRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,6 +28,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Virtual Hub Route Table.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.HubRouteTableName,
@@ -40,13 +43,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"virtual_hub_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual Hub within which this Route Table is created.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"labels": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
+				Description: "List of labels associated with this Route Table.",
+				Type:        pluginsdk.TypeSet,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -58,31 +63,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name which is used for this route.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"destinations": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of destination addresses for this route.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"destinations_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of destinations.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"next_hop": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The next hop's resource ID.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"next_hop_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of next hop.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -92,9 +102,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVirtualHubRouteTableRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).VirtualWan.VirtualWANs
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := virtualwanClient.From(meta).VirtualWANs
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualwans.NewHubRouteTableID(subscriptionId, d.Get("resource_group_name").(string), d.Get("virtual_hub_name").(string), d.Get("name").(string))

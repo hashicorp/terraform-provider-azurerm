@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	springcloudClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,6 +19,7 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:        "Use this data source to access information about an existing Spring Cloud Application.",
 		DeprecationMessage: "Azure Spring Apps is now deprecated and will be retired on 2028-05-31 - as such the `azurerm_spring_cloud_app` data source is deprecated and will be removed in a future major version of the AzureRM Provider. See https://aka.ms/asaretirement for more information.",
 
 		Read: dataSourceSpringCloudAppRead,
@@ -28,6 +30,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Spring Cloud Application.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.SpringCloudAppName,
@@ -36,26 +39,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"service_name": {
+				Description:  "The name of the Spring Cloud Service.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.SpringCloudServiceName,
 			},
 
 			"fqdn": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Fully Qualified DNS Name.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"https_only": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether only HTTPS is allowed.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 			"is_public": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the Spring Cloud Application has a public endpoint.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"persistent_disk": {
@@ -64,35 +71,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"mount_path": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The mount path of the persistent disk.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"size_in_gb": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The size of the persistent disk in GB.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"tls_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether End to End TLS is Enabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The public endpoint of the Spring Cloud Application.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppPlatform.AppsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := springcloudClient.From(meta).AppsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := appplatform.NewAppID(subscriptionId, d.Get("resource_group_name").(string), d.Get("service_name").(string), d.Get("name").(string))

@@ -17,10 +17,11 @@ const azureTrafficManagerProfileResourceName = "azurerm_traffic_manager_profile"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmTrafficManagerProfileCreate,
-		Read:   resourceArmTrafficManagerProfileRead,
-		Update: resourceArmTrafficManagerProfileUpdate,
-		Delete: resourceArmTrafficManagerProfileDelete,
+		Description: "Manages a Traffic Manager Profile to which multiple endpoints can be attached.",
+		Create:      resourceArmTrafficManagerProfileCreate,
+		Read:        resourceArmTrafficManagerProfileRead,
+		Update:      resourceArmTrafficManagerProfileUpdate,
+		Delete:      resourceArmTrafficManagerProfileDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&profiles.TrafficManagerProfileId{}),
 

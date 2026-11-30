@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -21,7 +20,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageTableEntityRead,
+		Description: "Use this data source to access information about an existing Storage Table Entity.",
+		Read:        dataSourceStorageTableEntityRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,26 +29,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"storage_table_id": {
+				Description:  "The Storage Table ID where the entity exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: tables.ValidateTableID,
 			},
 
 			"partition_key": {
+				Description:  "The key for the partition where the entity will be retrieved.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"row_key": {
+				Description:  "The key for the row where the entity will be retrieved.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"entity": {
-				Type:     pluginsdk.TypeMap,
-				Computed: true,
+				Description: "A map of key/value pairs that describe the entity to be stored in the Storage Table.",
+				Type:        pluginsdk.TypeMap,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -58,8 +62,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	storageClient := client.From(meta)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	partitionKey := d.Get("partition_key").(string)

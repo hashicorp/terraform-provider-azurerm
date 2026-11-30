@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagesync/2020-03-01/storagesyncservicesresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagesync/2020-03-01/syncgroupresource"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	storageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,7 +18,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageSyncGroupRead,
+		Description: "Use this data source to access information about an existing Storage Sync Group.",
+		Read:        dataSourceStorageSyncGroupRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,12 +27,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Storage Sync Group.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.StorageSyncName,
 			},
 
 			"storage_sync_id": {
+				Description:  "The resource ID of the Storage Sync where this Storage Sync Group is.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: storagesyncservicesresource.ValidateStorageSyncServiceID,
@@ -41,8 +44,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceStorageSyncGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Storage.SyncGroupsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := storageClient.From(meta).SyncGroupsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	serviceId, err := syncgroupresource.ParseStorageSyncServiceID(d.Get("storage_sync_id").(string))
