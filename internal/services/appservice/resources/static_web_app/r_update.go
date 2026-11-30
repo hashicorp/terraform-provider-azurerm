@@ -79,7 +79,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("public_network_access_enabled") {
 				// The public_network_access_enabled has different behavior for null, false and true.
-				// See: https://learn.microsoft.com/en-us/azure/templates/microsoft.web/staticsites?pivots=deployment-language-bicep#staticsite
+				// See: https://learn.microsoft.com/azure/templates/microsoft.web/staticsites?pivots=deployment-language-bicep#staticsite
 				if v := metadata.ResourceData.GetRawConfig().AsValueMap()["public_network_access_enabled"]; v.IsNull() {
 					model.Properties.PublicNetworkAccess = nil
 				} else {

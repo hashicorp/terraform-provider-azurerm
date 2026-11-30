@@ -111,7 +111,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			// The public_network_access_enabled has different behavior for null, false and true.
-			// See: https://learn.microsoft.com/en-us/azure/templates/microsoft.web/staticsites?pivots=deployment-language-bicep#staticsite
+			// See: https://learn.microsoft.com/azure/templates/microsoft.web/staticsites?pivots=deployment-language-bicep#staticsite
 			// We need special handling here as the plugin sdk currently doesn't support null setting an attribute.
 			if model := staticSite.Model; model != nil {
 				if props := model.Properties; props != nil {
