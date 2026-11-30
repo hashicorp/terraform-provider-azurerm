@@ -161,7 +161,6 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
                 instead: use the client's From(meta)
-                tests: false # a few unit tests build their own client
           AZS004:
             # exact-match only: report hand-written lists that exactly match the enum (a pure
             # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone
