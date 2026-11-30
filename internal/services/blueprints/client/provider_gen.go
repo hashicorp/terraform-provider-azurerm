@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	BlueprintsClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).BlueprintsClient()
+	if p, ok := meta.(Provider); ok {
+		return p.BlueprintsClient()
+	}
+
+	return common.ClientOnDemand(meta, "Blueprints", NewClient)
 }

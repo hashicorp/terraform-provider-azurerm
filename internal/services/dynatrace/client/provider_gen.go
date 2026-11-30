@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DynatraceClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DynatraceClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DynatraceClient()
+	}
+
+	return common.ClientOnDemand(meta, "Dynatrace", NewClient)
 }

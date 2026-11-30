@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DesktopVirtualizationClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DesktopVirtualizationClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DesktopVirtualizationClient()
+	}
+
+	return common.ClientOnDemand(meta, "DesktopVirtualization", NewClient)
 }

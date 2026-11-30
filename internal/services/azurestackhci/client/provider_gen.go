@@ -7,6 +7,7 @@ package client
 
 import (
 	azurestackhci_v2024_01_01 "github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *azurestackhci_v2024_01_01.Client {
-	return meta.(Provider).AzureStackHCIClient()
+	if p, ok := meta.(Provider); ok {
+		return p.AzureStackHCIClient()
+	}
+
+	return common.ClientOnDemand(meta, "AzureStackHCI", NewClient)
 }

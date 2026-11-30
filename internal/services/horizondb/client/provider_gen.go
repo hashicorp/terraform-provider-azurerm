@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	HorizonDBClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).HorizonDBClient()
+	if p, ok := meta.(Provider); ok {
+		return p.HorizonDBClient()
+	}
+
+	return common.ClientOnDemand(meta, "HorizonDB", NewClient)
 }

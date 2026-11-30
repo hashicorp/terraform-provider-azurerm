@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	ExpressRouteClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).ExpressRouteClient()
+	if p, ok := meta.(Provider); ok {
+		return p.ExpressRouteClient()
+	}
+
+	return common.ClientOnDemand(meta, "ExpressRoute", NewClient)
 }

@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	LighthouseClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).LighthouseClient()
+	if p, ok := meta.(Provider); ok {
+		return p.LighthouseClient()
+	}
+
+	return common.ClientOnDemand(meta, "Lighthouse", NewClient)
 }

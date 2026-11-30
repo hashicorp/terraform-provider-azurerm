@@ -610,7 +610,8 @@ jobs:
           .tools/bin/gotestsum \
            --format pkgname-and-test-fails \
            --format-hide-empty-pkg -- \
-           -ldflags="-w" \
+           -tags=externalprovider \
+           -ldflags="-s -w" \
            -timeout=30s \
            -parallel=32 \
            -run='^Test[^A]|^TestA[^c]|^TestAc[^c]' \

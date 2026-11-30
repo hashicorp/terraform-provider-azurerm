@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	PaloAltoClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).PaloAltoClient()
+	if p, ok := meta.(Provider); ok {
+		return p.PaloAltoClient()
+	}
+
+	return common.ClientOnDemand(meta, "PaloAlto", NewClient)
 }

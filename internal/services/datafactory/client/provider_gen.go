@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DataFactoryClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DataFactoryClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DataFactoryClient()
+	}
+
+	return common.ClientOnDemand(meta, "DataFactory", NewClient)
 }

@@ -6,13 +6,17 @@ package acceptance
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
 	"testing"
 
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/localprovider"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/vcr"
 )
 
 func PreCheck(t *testing.T) {
@@ -91,4 +95,43 @@ func RequiresImportError(resourceName string) *regexp.Regexp {
 func RequiresImportAssociationError(resourceName string) *regexp.Regexp {
 	message := `to\s+be\s+managed\s+via\s+Terraform\s+this\s+association\s+needs\s+to\s+be\s+imported\s+into\s+the\s+State\.\s+Please\s+see\s+the\s+resource\s+documentation\s+for\s+%q\s+for\s+more\s+information`
 	return regexp.MustCompile(fmt.Sprintf(message, resourceName))
+}
+
+// Test runs a test case that was built by hand, and not through TestData, against the provider built from this code.
+func Test(t *testing.T, testCase resource.TestCase) {
+	useLocalProvider(t, &testCase)
+
+	resource.Test(t, testCase)
+}
+
+// ParallelTest is Test for a test that can run alongside others.
+func ParallelTest(t *testing.T, testCase resource.TestCase) {
+	useLocalProvider(t, &testCase)
+
+	resource.ParallelTest(t, testCase)
+}
+
+// EchoProviderFactories returns the `echo` provider, which the tests of ephemeral resources use to read back what one returned.
+func EchoProviderFactories() map[string]func() (tfprotov6.ProviderServer, error) {
+	return localprovider.EchoFactories()
+}
+
+func useLocalProvider(t *testing.T, testCase *resource.TestCase) {
+	factories, external, err := localprovider.Providers(t.Name(), "azurerm")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if os.Getenv("TC_TEST_VIA_VCR") != "" {
+		t.Cleanup(func() {
+			_ = vcr.StopRecorder(t.Name())
+		})
+	}
+
+	if testCase.ExternalProviders == nil {
+		testCase.ExternalProviders = make(map[string]resource.ExternalProvider, len(external))
+	}
+
+	maps.Copy(testCase.ExternalProviders, external)
+	testCase.ProtoV5ProviderFactories = factories
 }

@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	CosmosClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).CosmosClient()
+	if p, ok := meta.(Provider); ok {
+		return p.CosmosClient()
+	}
+
+	return common.ClientOnDemand(meta, "Cosmos", NewClient)
 }

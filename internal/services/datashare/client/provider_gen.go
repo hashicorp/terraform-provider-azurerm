@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DataShareClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DataShareClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DataShareClient()
+	}
+
+	return common.ClientOnDemand(meta, "DataShare", NewClient)
 }

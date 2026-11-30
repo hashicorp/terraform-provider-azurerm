@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DataProtectionClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DataProtectionClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DataProtectionClient()
+	}
+
+	return common.ClientOnDemand(meta, "DataProtection", NewClient)
 }

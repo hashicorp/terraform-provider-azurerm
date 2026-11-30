@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	ManagedRedisClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).ManagedRedisClient()
+	if p, ok := meta.(Provider); ok {
+		return p.ManagedRedisClient()
+	}
+
+	return common.ClientOnDemand(meta, "ManagedRedis", NewClient)
 }

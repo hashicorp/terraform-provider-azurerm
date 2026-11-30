@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	LoadTestServiceClient() *AutoClient
 }
 
 func From(meta any) *AutoClient {
-	return meta.(Provider).LoadTestServiceClient()
+	if p, ok := meta.(Provider); ok {
+		return p.LoadTestServiceClient()
+	}
+
+	return common.ClientOnDemand(meta, "LoadTestService", NewClient)
 }

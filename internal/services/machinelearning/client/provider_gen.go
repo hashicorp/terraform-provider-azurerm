@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	MachineLearningClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).MachineLearningClient()
+	if p, ok := meta.(Provider); ok {
+		return p.MachineLearningClient()
+	}
+
+	return common.ClientOnDemand(meta, "MachineLearning", NewClient)
 }

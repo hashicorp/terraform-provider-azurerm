@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DataboxEdgeClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DataboxEdgeClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DataboxEdgeClient()
+	}
+
+	return common.ClientOnDemand(meta, "DataboxEdge", NewClient)
 }

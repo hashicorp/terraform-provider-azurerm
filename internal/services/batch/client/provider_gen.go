@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	BatchClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).BatchClient()
+	if p, ok := meta.(Provider); ok {
+		return p.BatchClient()
+	}
+
+	return common.ClientOnDemand(meta, "Batch", NewClient)
 }

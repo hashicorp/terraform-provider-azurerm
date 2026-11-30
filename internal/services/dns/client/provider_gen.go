@@ -7,6 +7,7 @@ package client
 
 import (
 	dns_v2018_05_01 "github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *dns_v2018_05_01.Client {
-	return meta.(Provider).DnsClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DnsClient()
+	}
+
+	return common.ClientOnDemand(meta, "Dns", NewClient)
 }

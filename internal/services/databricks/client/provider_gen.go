@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DataBricksClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DataBricksClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DataBricksClient()
+	}
+
+	return common.ClientOnDemand(meta, "DataBricks", NewClient)
 }

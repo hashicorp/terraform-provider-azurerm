@@ -7,8 +7,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Azure/go-autorest/autorest"
-	"github.com/Azure/go-autorest/autorest/validation"
 	aadb2c_v2021_04_01_preview "github.com/hashicorp/go-azure-sdk/resource-manager/aadb2c/2021-04-01-preview"
 	analysisservices_v2017_08_01 "github.com/hashicorp/go-azure-sdk/resource-manager/analysisservices/2017-08-01"
 	azurestackhci_v2024_01_01 "github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01"
@@ -302,10 +300,6 @@ type Client struct {
 // NOTE: it should be possible for this method to become Private once the top level Client's removed
 
 func (client *Client) Build(ctx context.Context, o *common.ClientOptions) error {
-	autorest.Count429AsRetry = false
-	// Disable the Azure SDK for Go's validation since it's unhelpful for our use-case
-	validation.Disabled = true
-
 	if err := buildAutoClients(&client.autoClient, o); err != nil {
 		return fmt.Errorf("building auto-clients: %+v", err)
 	}

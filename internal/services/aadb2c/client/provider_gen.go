@@ -7,6 +7,7 @@ package client
 
 import (
 	aadb2c_v2021_04_01_preview "github.com/hashicorp/go-azure-sdk/resource-manager/aadb2c/2021-04-01-preview"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *aadb2c_v2021_04_01_preview.Client {
-	return meta.(Provider).AadB2cClient()
+	if p, ok := meta.(Provider); ok {
+		return p.AadB2cClient()
+	}
+
+	return common.ClientOnDemand(meta, "AadB2c", NewClient)
 }

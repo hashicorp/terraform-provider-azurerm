@@ -7,6 +7,7 @@ package client
 
 import (
 	workloads_v2024_09_01 "github.com/hashicorp/go-azure-sdk/resource-manager/workloads/2024-09-01"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *workloads_v2024_09_01.Client {
-	return meta.(Provider).WorkloadsClient()
+	if p, ok := meta.(Provider); ok {
+		return p.WorkloadsClient()
+	}
+
+	return common.ClientOnDemand(meta, "Workloads", NewClient)
 }

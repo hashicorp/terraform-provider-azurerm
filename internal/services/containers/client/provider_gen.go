@@ -5,12 +5,18 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type AutoProvider interface {
 	ContainerServiceClient() *AutoClient
 }
 
 func AutoFrom(meta any) *AutoClient {
-	return meta.(AutoProvider).ContainerServiceClient()
+	if p, ok := meta.(AutoProvider); ok {
+		return p.ContainerServiceClient()
+	}
+
+	return common.ClientOnDemand(meta, "ContainerService", NewClient)
 }
 
 type Provider interface {
@@ -18,5 +24,9 @@ type Provider interface {
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).ContainersClient()
+	if p, ok := meta.(Provider); ok {
+		return p.ContainersClient()
+	}
+
+	return common.ClientOnDemand(meta, "Containers", NewContainersClient)
 }

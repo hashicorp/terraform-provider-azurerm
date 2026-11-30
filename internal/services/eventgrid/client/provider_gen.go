@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	EventGridClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).EventGridClient()
+	if p, ok := meta.(Provider); ok {
+		return p.EventGridClient()
+	}
+
+	return common.ClientOnDemand(meta, "EventGrid", NewClient)
 }

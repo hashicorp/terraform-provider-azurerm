@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	HybridComputeClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).HybridComputeClient()
+	if p, ok := meta.(Provider); ok {
+		return p.HybridComputeClient()
+	}
+
+	return common.ClientOnDemand(meta, "HybridCompute", NewClient)
 }

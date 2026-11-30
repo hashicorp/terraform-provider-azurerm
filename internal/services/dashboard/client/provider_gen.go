@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DashboardClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DashboardClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DashboardClient()
+	}
+
+	return common.ClientOnDemand(meta, "Dashboard", NewClient)
 }

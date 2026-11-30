@@ -4,14 +4,12 @@
 package managed_redis_flush_databases_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 type ManagedRedisFlushDatabasesAction struct{}
@@ -20,8 +18,7 @@ func TestAccManagedRedisFlushDatabasesAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_managed_redis_databases_flush", "test")
 	a := ManagedRedisFlushDatabasesAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -38,8 +35,7 @@ func TestAccManagedRedisFlushDatabasesAction_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_managed_redis_databases_flush", "test")
 	a := ManagedRedisFlushDatabasesAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

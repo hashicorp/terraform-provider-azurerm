@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	CostManagementClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).CostManagementClient()
+	if p, ok := meta.(Provider); ok {
+		return p.CostManagementClient()
+	}
+
+	return common.ClientOnDemand(meta, "CostManagement", NewClient)
 }

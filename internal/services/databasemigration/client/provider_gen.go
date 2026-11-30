@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DatabaseMigrationClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DatabaseMigrationClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DatabaseMigrationClient()
+	}
+
+	return common.ClientOnDemand(meta, "DatabaseMigration", NewClient)
 }

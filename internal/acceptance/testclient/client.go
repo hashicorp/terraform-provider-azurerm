@@ -12,20 +12,22 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/options"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
 
 var (
-	_clients   = make(map[string]*clients.Client)
+	_clients   = make(map[string]sdk.ClientProvider)
 	clientLock = &sync.Mutex{}
 )
 
-func Build() (*clients.Client, error) {
+// Build returns what a test's checks use in place of the provider's client: who the tests are signed in as, and each service's clients.
+func Build() (sdk.ClientProvider, error) {
 	return BuildWithTestName(CurrentTestName())
 }
 
-func BuildWithTestName(testName string) (*clients.Client, error) {
+func BuildWithTestName(testName string) (sdk.ClientProvider, error) {
 	clientLock.Lock()
 	defer clientLock.Unlock()
 
@@ -55,18 +57,18 @@ func BuildWithTestName(testName string) (*clients.Client, error) {
 
 		authConfig := auth.Credentials{
 			Environment: *env,
-			ClientID:    os.Getenv("ARM_CLIENT_ID"),
+			ClientID:    os.Getenv("ARM_CLIENT_ID"), // lintignore: gradually-deprecated - this is the test client itself signing in, not a test config reusing its credentials
 			TenantID:    os.Getenv("ARM_TENANT_ID"),
 
 			ClientCertificatePath:     os.Getenv("ARM_CLIENT_CERTIFICATE_PATH"),
 			ClientCertificatePassword: os.Getenv("ARM_CLIENT_CERTIFICATE_PASSWORD"),
-			ClientSecret:              os.Getenv("ARM_CLIENT_SECRET"),
+			ClientSecret:              os.Getenv("ARM_CLIENT_SECRET"), // lintignore: gradually-deprecated - as above
 
 			EnableAuthenticatingUsingClientCertificate: true,
 			EnableAuthenticatingUsingClientSecret:      true,
 		}
 
-		clientBuilder := clients.ClientBuilder{
+		clientBuilder := options.Builder{
 			AuthConfig:        &authConfig,
 			TerraformVersion:  os.Getenv("TERRAFORM_CORE_VERSION"),
 			Features:          features.Default(),
@@ -75,7 +77,7 @@ func BuildWithTestName(testName string) (*clients.Client, error) {
 			TestName:          testName,
 		}
 
-		client, err := clients.Build(ctx, clientBuilder)
+		client, err := build(ctx, clientBuilder)
 		if err != nil {
 			return nil, fmt.Errorf("building test client: %+v", err)
 		}

@@ -7,6 +7,7 @@ package client
 
 import (
 	storagecache_2024_07_01 "github.com/hashicorp/go-azure-sdk/resource-manager/storagecache/2024-07-01"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *storagecache_2024_07_01.Client {
-	return meta.(Provider).StorageCacheClient()
+	if p, ok := meta.(Provider); ok {
+		return p.StorageCacheClient()
+	}
+
+	return common.ClientOnDemand(meta, "StorageCache", NewClient)
 }

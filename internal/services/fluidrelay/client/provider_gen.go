@@ -7,6 +7,7 @@ package client
 
 import (
 	fluidrelay_2022_05_26 "github.com/hashicorp/go-azure-sdk/resource-manager/fluidrelay/2022-05-26"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *fluidrelay_2022_05_26.Client {
-	return meta.(Provider).FluidRelayClient()
+	if p, ok := meta.(Provider); ok {
+		return p.FluidRelayClient()
+	}
+
+	return common.ClientOnDemand(meta, "FluidRelay", NewClient)
 }

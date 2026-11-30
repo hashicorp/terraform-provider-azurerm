@@ -7,6 +7,7 @@ package client
 
 import (
 	systemcentervirtualmachinemanager_2023_10_07 "github.com/hashicorp/go-azure-sdk/resource-manager/systemcentervirtualmachinemanager/2023-10-07"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *systemcentervirtualmachinemanager_2023_10_07.Client {
-	return meta.(Provider).SystemCenterVirtualMachineManagerClient()
+	if p, ok := meta.(Provider); ok {
+		return p.SystemCenterVirtualMachineManagerClient()
+	}
+
+	return common.ClientOnDemand(meta, "SystemCenterVirtualMachineManager", NewClient)
 }

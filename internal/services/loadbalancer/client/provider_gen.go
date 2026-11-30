@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	LoadBalancersClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).LoadBalancersClient()
+	if p, ok := meta.(Provider); ok {
+		return p.LoadBalancersClient()
+	}
+
+	return common.ClientOnDemand(meta, "LoadBalancers", NewClient)
 }

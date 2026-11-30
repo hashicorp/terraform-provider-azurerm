@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	DigitalTwinsClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).DigitalTwinsClient()
+	if p, ok := meta.(Provider); ok {
+		return p.DigitalTwinsClient()
+	}
+
+	return common.ClientOnDemand(meta, "DigitalTwins", NewClient)
 }

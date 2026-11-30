@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	MapsClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).MapsClient()
+	if p, ok := meta.(Provider); ok {
+		return p.MapsClient()
+	}
+
+	return common.ClientOnDemand(meta, "Maps", NewClient)
 }

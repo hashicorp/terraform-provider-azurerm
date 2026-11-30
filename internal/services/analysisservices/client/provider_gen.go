@@ -7,6 +7,7 @@ package client
 
 import (
 	analysisservices_v2017_08_01 "github.com/hashicorp/go-azure-sdk/resource-manager/analysisservices/2017-08-01"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -14,5 +15,9 @@ type Provider interface {
 }
 
 func From(meta any) *analysisservices_v2017_08_01.Client {
-	return meta.(Provider).AnalysisServicesClient()
+	if p, ok := meta.(Provider); ok {
+		return p.AnalysisServicesClient()
+	}
+
+	return common.ClientOnDemand(meta, "AnalysisServices", NewClient)
 }

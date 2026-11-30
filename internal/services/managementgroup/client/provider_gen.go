@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	ManagementGroupsClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).ManagementGroupsClient()
+	if p, ok := meta.(Provider); ok {
+		return p.ManagementGroupsClient()
+	}
+
+	return common.ClientOnDemand(meta, "ManagementGroups", NewClient)
 }

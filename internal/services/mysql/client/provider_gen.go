@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	MySQLClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).MySQLClient()
+	if p, ok := meta.(Provider); ok {
+		return p.MySQLClient()
+	}
+
+	return common.ClientOnDemand(meta, "MySQL", NewClient)
 }

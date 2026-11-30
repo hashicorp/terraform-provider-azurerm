@@ -5,10 +5,16 @@
 
 package client
 
+import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
+
 type Provider interface {
 	MSSQLManagedInstanceClient() *Client
 }
 
 func From(meta any) *Client {
-	return meta.(Provider).MSSQLManagedInstanceClient()
+	if p, ok := meta.(Provider); ok {
+		return p.MSSQLManagedInstanceClient()
+	}
+
+	return common.ClientOnDemand(meta, "MSSQLManagedInstance", NewClient)
 }

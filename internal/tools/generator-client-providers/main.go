@@ -35,6 +35,10 @@ type FieldMapping struct {
 	LocalTypeExpr    string
 	ExternalTypeImp  string
 	ExternalTypeName string
+
+	// BuildFuncName is the function in the target package that builds this client, and BuildReturnsError whether it can fail.
+	BuildFuncName     string
+	BuildReturnsError bool
 }
 
 func main() {
@@ -109,6 +113,8 @@ func extractMappings(repoRoot string) ([]FieldMapping, error) {
 	var fields []rawField
 
 	buildPkgByField := make(map[string]string) // fieldName -> pkgAlias called in Build / buildAutoClients
+	buildFuncByField := make(map[string]string)
+	buildErrByField := make(map[string]bool)
 
 	for _, fname := range []string{"client.go", "client_gen.go"} {
 		f, err := parser.ParseFile(fset, filepath.Join(clientsDir, fname), nil, 0)
@@ -216,6 +222,8 @@ func extractMappings(repoRoot string) ([]FieldMapping, error) {
 					}
 
 					buildPkgByField[lhsSel.Sel.Name] = fileImports[pkgIdent.Name]
+					buildFuncByField[lhsSel.Sel.Name] = funSel.Sel.Name
+					buildErrByField[lhsSel.Sel.Name] = len(assign.Lhs) == 2
 
 					return true
 				})
@@ -293,6 +301,13 @@ func extractMappings(repoRoot string) ([]FieldMapping, error) {
 			m.LocalTypeExpr = ptrPrefix + extAlias + "." + rf.typeName
 		}
 
+		if buildPkgByField[rf.fieldName] != targetImp {
+			return nil, fmt.Errorf("field %s is not built by a function in its own client package %s, so its lookup cannot build it on demand", rf.fieldName, targetImp)
+		}
+
+		m.BuildFuncName = buildFuncByField[rf.fieldName]
+		m.BuildReturnsError = buildErrByField[rf.fieldName]
+
 		mappings = append(mappings, m)
 	}
 
@@ -353,14 +368,18 @@ func writeServiceProviders(repoRoot string, mappings []FieldMapping) error {
 			}
 		}
 
-		if len(extImps) > 0 {
-			var aliases []string
-			for a := range extImps {
-				aliases = append(aliases, a)
-			}
+		var aliases []string
+		for a := range extImps {
+			aliases = append(aliases, a)
+		}
 
-			sort.Strings(aliases)
+		sort.Strings(aliases)
+
+		if len(aliases) == 0 {
+			fmt.Fprintf(&buf, "import %q\n\n", modulePrefix+"internal/common")
+		} else {
 			buf.WriteString("import (\n")
+			fmt.Fprintf(&buf, "\t%q\n", modulePrefix+"internal/common")
 
 			for _, a := range aliases {
 				fmt.Fprintf(&buf, "\t%s %q\n", a, extImps[a])
@@ -371,7 +390,14 @@ func writeServiceProviders(repoRoot string, mappings []FieldMapping) error {
 
 		for _, m := range list {
 			fmt.Fprintf(&buf, "type %s interface {\n\t%s() %s\n}\n\n", m.InterfaceName, m.GetterName, m.LocalTypeExpr)
-			fmt.Fprintf(&buf, "func %s(meta any) %s {\n\treturn meta.(%s).%s()\n}\n\n", m.HelperFuncName, m.LocalTypeExpr, m.InterfaceName, m.GetterName)
+			build := m.BuildFuncName
+			if !m.BuildReturnsError {
+				build = fmt.Sprintf("func(o *common.ClientOptions) (%s, error) { return %s(o), nil }", m.LocalTypeExpr, m.BuildFuncName)
+			}
+
+			// the provider's client has a method for every service; anything else is asked to build this service's clients on demand, which is how
+			// an acceptance test gets them without being built with every service
+			fmt.Fprintf(&buf, "func %s(meta any) %s {\n\tif p, ok := meta.(%s); ok {\n\t\treturn p.%s()\n\t}\n\n\treturn common.ClientOnDemand(meta, %q, %s)\n}\n\n", m.HelperFuncName, m.LocalTypeExpr, m.InterfaceName, m.GetterName, m.FieldName, build)
 		}
 
 		formatted, err := format.Source(buf.Bytes())
