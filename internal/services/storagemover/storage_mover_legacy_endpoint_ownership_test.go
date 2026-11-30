@@ -16,8 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover"
 	moverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/resources/storage_mover_source_endpoint"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/resources/storage_mover_target_endpoint"
 )
 
 type legacyEndpointOwnershipTransport func(*http.Request) (*http.Response, error)
@@ -28,8 +29,8 @@ func (f legacyEndpointOwnershipTransport) RoundTrip(request *http.Request) (*htt
 
 func TestStorageMoverLegacyEndpointOwnership(t *testing.T) {
 	for _, resource := range []sdk.ResourceWithUpdate{
-		storagemover.StorageMoverSourceEndpointResource{},
-		storagemover.StorageMoverTargetEndpointResource{},
+		storage_mover_source_endpoint.Resource{},
+		storage_mover_target_endpoint.Resource{},
 	} {
 		t.Run(resource.ResourceType(), func(t *testing.T) {
 			for _, operation := range []string{"import", "read", "update", "delete", "delete-not-found"} {
