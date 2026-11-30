@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-07-03/galleryimageversions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSharedImageVersionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.GalleryImageVersionsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeClient.From(meta).GalleryImageVersionsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := galleryimageversions.ParseImageVersionID(d.Id())

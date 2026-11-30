@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceExpressRouteConnectionCreate,
-		Read:   resourceExpressRouteConnectionRead,
-		Update: resourceExpressRouteConnectionUpdate,
-		Delete: resourceExpressRouteConnectionDelete,
+		Description: "Manages an Express Route Connection.",
+		Create:      resourceExpressRouteConnectionCreate,
+		Read:        resourceExpressRouteConnectionRead,
+		Update:      resourceExpressRouteConnectionUpdate,
+		Delete:      resourceExpressRouteConnectionDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

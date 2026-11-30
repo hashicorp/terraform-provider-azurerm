@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageShareCreate,
-		Read:   resourceStorageShareRead,
-		Update: resourceStorageShareUpdate,
-		Delete: resourceStorageShareDelete,
+		Description: "Manages a File Share within Azure Storage.",
+		Create:      resourceStorageShareCreate,
+		Read:        resourceStorageShareRead,
+		Update:      resourceStorageShareUpdate,
+		Delete:      resourceStorageShareDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceId(func(id, storageDomainSuffix string) error {
 			_, err := fileshares.ParseShareID(id)

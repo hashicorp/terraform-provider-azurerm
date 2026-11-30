@@ -20,7 +20,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipaddresses"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	intStor "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -28,8 +29,8 @@ import (
 )
 
 func resourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachinesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeClient.From(meta).VirtualMachinesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := virtualmachines.ParseVirtualMachineID(d.Id())
@@ -206,8 +207,8 @@ func resourceVirtualMachineDeleteManagedDisk(d *pluginsdk.ResourceData, disk *vi
 	}
 	managedDiskID := *disk.Id
 
-	client := meta.(*clients.Client).Compute.DisksClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := computeClient.From(meta).DisksClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseManagedDiskIDInsensitively(managedDiskID)
@@ -285,8 +286,8 @@ func resourceVirtualMachineStorageImageReferenceHash(v any) int {
 }
 
 func resourceVirtualMachineGetManagedDiskInfo(d *pluginsdk.ResourceData, disk *virtualmachines.ManagedDiskParameters, meta any) (*disks.Disk, error) {
-	client := meta.(*clients.Client).Compute.DisksClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeClient.From(meta).DisksClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	if disk == nil || disk.Id == nil {
@@ -308,8 +309,8 @@ func resourceVirtualMachineGetManagedDiskInfo(d *pluginsdk.ResourceData, disk *v
 }
 
 func determineVirtualMachineIPAddress(ctx context.Context, meta any, props *virtualmachines.VirtualMachineProperties) (string, error) {
-	nicClient := meta.(*clients.Client).Network.NetworkInterfaces
-	pipClient := meta.(*clients.Client).Network.PublicIPAddresses
+	nicClient := networkClient.From(meta).NetworkInterfaces
+	pipClient := networkClient.From(meta).PublicIPAddresses
 
 	if props == nil {
 		return "", nil

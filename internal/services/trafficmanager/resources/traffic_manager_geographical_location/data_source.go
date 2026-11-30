@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/trafficmanagergeographichierarchies"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	trafficmanagerClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +17,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmTrafficManagerGeographicalLocationRead,
+		Description: "Use this data source to access the ID of a specified Traffic Manager Geographical Location within the Geographical Hierarchy.",
+		Read:        dataSourceArmTrafficManagerGeographicalLocationRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -25,6 +26,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Location, for example `World`, `Europe` or `Germany`.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -34,8 +36,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmTrafficManagerGeographicalLocationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).TrafficManager.GeographialHierarchiesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := trafficmanagerClient.From(meta).GeographialHierarchiesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	results, err := client.GeographicHierarchiesGetDefault(ctx)

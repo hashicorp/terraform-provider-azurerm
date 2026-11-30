@@ -17,14 +17,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/adminkeys"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/querykeys"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/search/2025-05-01/services"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	searchClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSearchServiceRead,
+		Description: "Manages a Search Service.",
+		Read:        dataSourceSearchServiceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -32,42 +34,49 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Search Service.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"customer_managed_key_encryption_compliance_status": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Describes whether the Search Service is compliant or not with respect to having non-customer encrypted resources. If a service has more than one non-customer encrypted resource and `Enforcement` is `enabled` then the service will be marked as `NonCompliant`. If all the resources are customer encrypted, then the service will be marked as `Compliant`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"endpoint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The endpoint used to connect to this Search Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"replica_count": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of replicas which have been created.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"partition_count": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of partitions which have been created.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"primary_key": {
-				Type:      pluginsdk.TypeString,
-				Computed:  true,
-				Sensitive: true,
+				Description: "The Primary Key used for Search Service Administration.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"secondary_key": {
-				Type:      pluginsdk.TypeString,
-				Computed:  true,
-				Sensitive: true,
+				Description: "The Secondary Key used for Search Service Administration.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"query_keys": {
@@ -76,22 +85,25 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of this Query Key.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"key": {
-							Type:      pluginsdk.TypeString,
-							Computed:  true,
-							Sensitive: true,
+							Description: "The value of this Query Key.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
+							Sensitive:   true,
 						},
 					},
 				},
 			},
 
 			"public_network_access_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether public network access is enabled for this resource.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
@@ -102,9 +114,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Search.ServicesClient
-	subscriptionID := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := searchClient.From(meta).ServicesClient
+	subscriptionID := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := services.NewSearchServiceID(subscriptionID, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -168,7 +180,7 @@ func dataSourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
 
 	primaryKey := ""
 	secondaryKey := ""
-	adminKeysClient := meta.(*clients.Client).Search.AdminKeysClient
+	adminKeysClient := searchClient.From(meta).AdminKeysClient
 	adminKeysId, err := adminkeys.ParseSearchServiceID(d.Id())
 	if err != nil {
 		return err
@@ -184,7 +196,7 @@ func dataSourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("primary_key", primaryKey)
 	d.Set("secondary_key", secondaryKey)
 
-	queryKeysClient := meta.(*clients.Client).Search.QueryKeysClient
+	queryKeysClient := searchClient.From(meta).QueryKeysClient
 	queryKeysId, err := querykeys.ParseSearchServiceID(d.Id())
 	if err != nil {
 		return err

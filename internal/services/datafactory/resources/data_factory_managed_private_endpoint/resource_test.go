@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/managedprivateendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -74,14 +75,14 @@ func TestAccDataFactoryManagedPrivateEndpoint_privateServiceLink(t *testing.T) {
 	})
 }
 
-func (r DataFactoryManagedPrivateEndpointResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DataFactoryManagedPrivateEndpointResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managedprivateendpoints.ParseManagedPrivateEndpointID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	virtualNetworkId := managedprivateendpoints.NewManagedVirtualNetworkID(id.SubscriptionId, id.ResourceGroupName, id.FactoryName, id.ManagedVirtualNetworkName)
-	iter, err := client.DataFactory.ManagedPrivateEndpoints.ListByFactoryComplete(ctx, virtualNetworkId)
+	iter, err := datafactoryclient.From(client).ManagedPrivateEndpoints.ListByFactoryComplete(ctx, virtualNetworkId)
 	if err != nil {
 		return nil, fmt.Errorf("listing %s: %+v", id, err)
 	}

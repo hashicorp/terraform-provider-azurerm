@@ -39,11 +39,13 @@ type containerModel struct {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account that the Storage Containers reside in.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateStorageAccountID,
 		},
 		"name_prefix": {
+			Description:  "A prefix match used for the Storage Container `name` field.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -59,16 +61,19 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The name of this Storage Container.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"data_plane_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The data plane ID of the Storage Container.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"resource_manager_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The Resource Manager ID of the Storage Container.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -80,6 +85,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_storage_containers"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about the existing Storage Containers within a Storage Account."
+}
+
 func (r DataSource) ModelObject() any {
 	return &storageContainersDataSourceModel{}
 }
@@ -89,7 +98,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			blobServicesClient := metadata.Client.Storage.ResourceManager.BlobServices
+			blobServicesClient := client.From(metadata.Client).ResourceManager.BlobServices
 
 			var plan storageContainersDataSourceModel
 			if err := metadata.Decode(&plan); err != nil {
@@ -101,7 +110,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			account, err := metadata.Client.Storage.GetAccount(ctx, *id)
+			account, err := client.From(metadata.Client).GetAccount(ctx, *id)
 			if err != nil {
 				return fmt.Errorf("retrieving Storage Account %q: %v", id.StorageAccountName, err)
 			}
@@ -116,7 +125,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 			}
 
 			// Parse the blob endpoint as a data plane account ID
-			accountId, err := accounts.ParseAccountID(*endpoint, metadata.Client.Storage.StorageDomainSuffix)
+			accountId, err := accounts.ParseAccountID(*endpoint, client.From(metadata.Client).StorageDomainSuffix)
 			if err != nil {
 				return err
 			}

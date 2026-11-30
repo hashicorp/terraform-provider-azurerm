@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	virtualwanClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,13 +22,15 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVirtualWanRead,
+		Description: "Use this data source to access information about an existing Virtual Wan.",
+		Read:        dataSourceVirtualWanRead,
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Virtual Wan.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -35,31 +38,37 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"allow_branch_to_branch_traffic": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether branch-to-branch traffic is allowed.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 			"disable_vpn_encryption": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether VPN Encryption is disabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 			"office365_local_breakout_category": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Office365 Local Breakout Category.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"sku": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Type of Virtual Wan (Basic or Standard).",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"virtual_hub_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of Virtual Hubs IDs attached to this Virtual WAN.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 			"vpn_site_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of VPN Site IDs attached to this Virtual WAN.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -73,9 +82,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVirtualWanRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).VirtualWan.VirtualWANs
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := virtualwanClient.From(meta).VirtualWANs
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualwans.NewVirtualWANID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

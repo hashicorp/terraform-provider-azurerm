@@ -17,7 +17,10 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -258,10 +261,10 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_detachImplicitDataDisk(t *t
 						return fmt.Errorf("building client: %+v", err)
 					}
 
-					ctx, cancel := context.WithDeadline(client.StopContext, time.Now().Add(5*time.Minute))
+					ctx, cancel := context.WithDeadline(account.StopContext(client), time.Now().Add(5*time.Minute))
 					defer cancel()
 
-					diskClient := client.Compute.DisksClient
+					diskClient := computeclient.From(client).DisksClient
 
 					id, err := commonids.ParseManagedDiskID(fmt.Sprintf("/subscriptions/%s/resourceGroups/acctestRG-%d/providers/Microsoft.Compute/disks/acctestVMIDD-%d", os.Getenv("ARM_SUBSCRIPTION_ID"), data.RandomInteger, data.RandomInteger))
 					if err != nil {
@@ -371,14 +374,14 @@ resource "azurerm_snapshot" "test" {
 `, data.RandomInteger, location, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (t VirtualMachineImplicitDataDiskFromSourceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualMachineImplicitDataDiskFromSourceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DataDiskID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	virtualMachineId := virtualmachines.NewVirtualMachineID(id.SubscriptionId, id.ResourceGroup, id.VirtualMachineName)
-	resp, err := clients.Compute.VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Implicit Data Disk %s: %+v", *id, err)
 	}
@@ -402,14 +405,14 @@ func (t VirtualMachineImplicitDataDiskFromSourceResource) Exists(ctx context.Con
 	return pointer.To(disk != nil), nil
 }
 
-func (VirtualMachineImplicitDataDiskFromSourceResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualMachineImplicitDataDiskFromSourceResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DataDiskID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	virtualMachineId := virtualmachines.NewVirtualMachineID(id.SubscriptionId, id.ResourceGroup, id.VirtualMachineName)
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Implicit Data Disk %s: %+v", *id, err)
 	}
@@ -433,14 +436,14 @@ func (VirtualMachineImplicitDataDiskFromSourceResource) Destroy(ctx context.Cont
 			// fixes #1600
 			model.Resources = nil
 
-			if err := client.Compute.VirtualMachinesClient.CreateOrUpdateThenPoll(ctx, virtualMachineId, *model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
+			if err := computeclient.From(client).VirtualMachinesClient.CreateOrUpdateThenPoll(ctx, virtualMachineId, *model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
 				return nil, fmt.Errorf("deleting implicit data disk %s: %+v", *id, err)
 			}
 
 			// delete the data disk which was created by Azure Service when creating this resource
-			detachDataDisk := client.Features.VirtualMachine.DetachImplicitDataDiskOnDeletion
+			detachDataDisk := features.From(client).VirtualMachine.DetachImplicitDataDiskOnDeletion
 			if !detachDataDisk && toBeDeletedDisk != nil && toBeDeletedDisk.ManagedDisk != nil && toBeDeletedDisk.ManagedDisk.Id != nil {
-				diskClient := client.Compute.DisksClient
+				diskClient := computeclient.From(client).DisksClient
 				diskId, err := commonids.ParseManagedDiskID(*toBeDeletedDisk.ManagedDisk.Id)
 				if err != nil {
 					return nil, err

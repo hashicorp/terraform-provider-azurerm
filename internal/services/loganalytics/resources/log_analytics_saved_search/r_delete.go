@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/savedsearches"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	loganalyticsClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogAnalyticsSavedSearchDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).LogAnalytics.SavedSearchesClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := loganalyticsClient.From(meta).SavedSearchesClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := savedsearches.ParseSavedSearchID(d.Id())
 	if err != nil {

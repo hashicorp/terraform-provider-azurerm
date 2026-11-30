@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/encryptionscopes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -181,13 +182,13 @@ func TestAccStorageEncryptionScope_requiresImport(t *testing.T) {
 	})
 }
 
-func (t StorageEncryptionScopeResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t StorageEncryptionScopeResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := encryptionscopes.ParseEncryptionScopeID(state.Attributes["id"])
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Storage.ResourceManager.EncryptionScopes.Get(ctx, *id)
+	resp, err := storageclient.From(clients).ResourceManager.EncryptionScopes.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageContainerRead,
+		Description: "Use this data source to access information about an existing Storage Container.",
+		Read:        dataSourceStorageContainerRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,19 +28,22 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Container.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"storage_account_id": {
+				Description:  "The ID of the Storage Account where the Container exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: commonids.ValidateStorageAccountID,
 			},
 
 			"container_access_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Access Level configured for this Container.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"default_encryption_scope": {
@@ -49,33 +52,37 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"encryption_scope_override_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether blobs are allowed to override the default encryption scope for this container.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"metadata": helpers.MetaDataComputedSchema(),
 
 			"has_immutability_policy": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether an Immutability Policy is configured on this Storage Container.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"has_legal_hold": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether a legal hold is configured on this Storage Container.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The data plane URL of the Storage Container in the format of `<storage blob endpoint>/<container name>`. E.g. `https://example.blob.core.windows.net/mycontainer`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
-	containerClient := meta.(*clients.Client).Storage.ResourceManager.BlobContainers
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	containerClient := client.From(meta).ResourceManager.BlobContainers
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	containerName := d.Get("name").(string)
@@ -109,7 +116,7 @@ func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	account, err := meta.(*clients.Client).Storage.GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
+	account, err := client.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
 		return fmt.Errorf("retrieving Account for Container %q: %v", id, err)
 	}
@@ -121,7 +128,7 @@ func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// Parse the blob endpoint as a data plane account ID
-	accountDpId, err := accounts.ParseAccountID(*endpoint, meta.(*clients.Client).Storage.StorageDomainSuffix)
+	accountDpId, err := accounts.ParseAccountID(*endpoint, client.From(meta).StorageDomainSuffix)
 	if err != nil {
 		return err
 	}

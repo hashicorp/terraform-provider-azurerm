@@ -7,15 +7,15 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdendpoints"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	cdnClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnFrontDoorEndpointDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Cdn.AFDEndpointsClient
+	client := cdnClient.From(meta).AFDEndpointsClient
 
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := afdendpoints.ParseAfdEndpointID(d.Id())

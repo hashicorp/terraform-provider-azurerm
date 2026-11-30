@@ -14,6 +14,7 @@ import (
 func synapseRoleAssignmentSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"synapse_workspace_id": {
+			Description:  "The Synapse Workspace which the Synapse Role Assignment applies to.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func synapseRoleAssignmentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"synapse_spark_pool_id": {
+			Description:  "The Synapse Spark Pool which the Synapse Role Assignment applies to.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -30,6 +32,7 @@ func synapseRoleAssignmentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"principal_id": {
+			Description:  "The ID of the Principal (User, Group or Service Principal) to assign the Synapse Role Definition to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -37,9 +40,10 @@ func synapseRoleAssignmentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"principal_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
+			Description: "The type of the principal.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"User",
 				"Group",
@@ -48,9 +52,10 @@ func synapseRoleAssignmentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"role_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The role name of the Synapse Built-In Role.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"Apache Spark Administrator",
 				"Synapse Administrator",
