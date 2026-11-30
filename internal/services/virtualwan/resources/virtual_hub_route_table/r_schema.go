@@ -14,6 +14,7 @@ import (
 func virtualHubRouteTableSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for the Virtual Hub Route Table.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func virtualHubRouteTableSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub within which this Route Table should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,8 +30,9 @@ func virtualHubRouteTableSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"labels": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
+			Description: "List of labels associated with this Route Table.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -42,14 +45,16 @@ func virtualHubRouteTableSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The name which should be used for this route.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"destinations": {
-						Type:     pluginsdk.TypeSet,
-						Required: true,
+						Description: "A list of destination addresses for this route.",
+						Type:        pluginsdk.TypeSet,
+						Required:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -57,8 +62,9 @@ func virtualHubRouteTableSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"destinations_type": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The type of destinations.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							"CIDR",
 							"ResourceId",
@@ -67,15 +73,17 @@ func virtualHubRouteTableSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"next_hop": {
+						Description:  "The next hop's resource ID.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: azure.ValidateResourceID,
 					},
 
 					"next_hop_type": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Default:  "ResourceId",
+						Description: "The type of next hop.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Default:     "ResourceId",
 						ValidateFunc: validation.StringInSlice([]string{
 							"ResourceId",
 						}, false),
