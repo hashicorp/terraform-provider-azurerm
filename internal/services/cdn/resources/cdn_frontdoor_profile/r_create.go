@@ -24,7 +24,7 @@ import (
 func resourceCdnFrontDoorProfileCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnClient.From(meta).FrontDoorProfilesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := profiles.NewProfileID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -167,7 +167,7 @@ func resourceComputeInstanceCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
 	mlWorkspacesClient := machinelearningClient.From(meta).Workspaces
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceID, _ := workspaces.ParseWorkspaceID(d.Get("machine_learning_workspace_id").(string))
@@ -265,7 +265,7 @@ func resourceComputeInstanceCreate(d *pluginsdk.ResourceData, meta any) error {
 func resourceComputeInstanceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
@@ -332,7 +332,7 @@ func resourceComputeInstanceRead(d *pluginsdk.ResourceData, meta any) error {
 
 func resourceComputeInstanceDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
 	if err != nil {

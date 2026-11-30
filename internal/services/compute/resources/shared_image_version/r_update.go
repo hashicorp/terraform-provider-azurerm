@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-07-03/galleryimageversions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	computeClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +19,7 @@ import (
 
 func resourceSharedImageVersionUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := computeClient.From(meta).GalleryImageVersionsClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := galleryimageversions.ParseImageVersionID(d.Id())

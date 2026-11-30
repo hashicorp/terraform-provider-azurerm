@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/schemaregistry"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	eventhubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,7 +15,7 @@ import (
 
 func resourceEventHubNamespaceSchemaRegistryDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubClient.From(meta).SchemaRegistryClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := schemaregistry.ParseSchemaGroupID(d.Id())

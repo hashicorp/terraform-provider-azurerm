@@ -278,7 +278,7 @@ func dataSourceRedisCacheRead(d *pluginsdk.ResourceData, meta any) error {
 	client := redisClient.From(meta).RedisResourcesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	patchSchedulesClient := redisClient.From(meta).PatchSchedulesClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := redisresources.NewRediID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

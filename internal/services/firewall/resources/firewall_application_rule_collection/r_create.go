@@ -21,7 +21,7 @@ import (
 func resourceFirewallApplicationRuleCollectionCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).AzureFirewalls
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

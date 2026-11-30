@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/domaintopics"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	eventgridClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceEventGridDomainTopicDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := eventgridClient.From(meta).DomainTopics
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := domaintopics.ParseDomainTopicID(d.Id())

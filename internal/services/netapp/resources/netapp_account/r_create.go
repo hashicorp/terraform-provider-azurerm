@@ -26,7 +26,7 @@ import (
 func resourceNetAppAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := netappClient.From(meta).AccountClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := netappaccounts.NewNetAppAccountID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

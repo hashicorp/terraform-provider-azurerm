@@ -20,7 +20,7 @@ import (
 func resourceApiManagementIdentityProviderAADCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := apimanagementClient.From(meta).IdentityProviderClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	clientID := d.Get("client_id").(string)

@@ -29,7 +29,7 @@ import (
 func resourceMysqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := mysqlClient.From(meta).FlexibleServers.Servers
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

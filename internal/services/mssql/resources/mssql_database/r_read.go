@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/replicationlinks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	resourceClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
@@ -25,7 +24,7 @@ import (
 func resourceMsSqlDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlClient.From(meta).DatabasesClient
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseSqlDatabaseID(d.Id())

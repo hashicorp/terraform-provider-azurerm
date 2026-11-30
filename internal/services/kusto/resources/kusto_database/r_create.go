@@ -23,7 +23,7 @@ import (
 func resourceKustoDatabaseCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := kustoClient.From(meta).DatabasesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := commonids.NewKustoDatabaseID(subscriptionId, d.Get("resource_group_name").(string), d.Get("cluster_name").(string), d.Get("name").(string))

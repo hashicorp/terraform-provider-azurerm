@@ -78,7 +78,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceNetworkServiceTagsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).VirtualNetworks
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	locationId := virtualnetworks.NewLocationID(subscriptionId, location.Normalize(d.Get("location").(string)))

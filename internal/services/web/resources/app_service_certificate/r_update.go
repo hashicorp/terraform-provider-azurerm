@@ -17,7 +17,7 @@ import (
 func resourceAppServiceCertificateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := webClient.From(meta).CertificatesClient
 
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id := certificates.NewCertificateID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

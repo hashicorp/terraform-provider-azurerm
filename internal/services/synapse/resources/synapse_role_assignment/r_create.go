@@ -23,7 +23,7 @@ import (
 
 func resourceSynapseRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error {
 	synapseClient := synapseClient2.From(meta)
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 	env := account.From(meta).Environment
 	synapseDomainSuffix, ok := env.Synapse.DomainSuffix()

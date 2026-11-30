@@ -139,7 +139,7 @@ func resourceAksInferenceCluster() *pluginsdk.Resource {
 func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
 	aksClient := containersClient.From(meta).KubernetesClustersClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	// Define Inference Cluster Name
@@ -204,7 +204,7 @@ func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) erro
 
 func resourceAksInferenceClusterRead(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
@@ -264,7 +264,7 @@ func resourceAksInferenceClusterRead(d *pluginsdk.ResourceData, meta any) error 
 
 func resourceAksInferenceClusterDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
 	if err != nil {

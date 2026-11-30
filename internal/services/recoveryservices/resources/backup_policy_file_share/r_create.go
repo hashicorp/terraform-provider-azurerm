@@ -23,7 +23,7 @@ import (
 func resourceBackupProtectionPolicyFileShareCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := recoveryservicesClient.From(meta).ProtectionPoliciesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := protectionpolicies.NewBackupPolicyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string), d.Get("name").(string))

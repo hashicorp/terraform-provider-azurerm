@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationsecuritygroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceApplicationSecurityGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).ApplicationSecurityGroups
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := applicationsecuritygroups.ParseApplicationSecurityGroupID(d.Id())

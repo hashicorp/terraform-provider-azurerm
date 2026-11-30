@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
-	clientsAccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	networkClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
@@ -23,7 +22,7 @@ import (
 func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 	accountsClient := client.From(meta).AccountsClient
 	deletedAccountsClient := client.From(meta).AccountsClient
-	ctx, cancel := timeouts.ForDelete(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := cognitiveservicesaccounts.ParseAccountID(d.Id())

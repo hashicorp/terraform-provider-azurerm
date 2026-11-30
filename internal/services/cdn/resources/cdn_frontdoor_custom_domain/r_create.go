@@ -21,7 +21,7 @@ import (
 func resourceCdnFrontDoorCustomDomainCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := cdnClient.From(meta).AFDCustomDomainsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	profileId, err := profiles.ParseProfileID(d.Get("cdn_frontdoor_profile_id").(string))

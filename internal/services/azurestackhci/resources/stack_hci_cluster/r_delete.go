@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofilehciassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/clusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	automanageClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
 	azurestackhciClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,7 +18,7 @@ import (
 func resourceArmStackHCIClusterDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := azurestackhciClient.From(meta).Clusters
 	hciAssignmentClient := automanageClient.From(meta).ConfigurationProfileHCIAssignmentsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := clusters.ParseClusterID(d.Id())

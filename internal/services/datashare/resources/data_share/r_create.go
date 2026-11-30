@@ -25,7 +25,7 @@ func resourceDataShareCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := datashareClient.From(meta).SharesClient
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
 	syncClient := datashareClient.From(meta).SynchronizationClient
-	ctx, cancel := timeouts.ForCreateUpdate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

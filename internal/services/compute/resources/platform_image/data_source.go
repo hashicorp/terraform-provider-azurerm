@@ -60,7 +60,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourcePlatformImageRead(d *pluginsdk.ResourceData, meta any) error {
 	client := computeClient.From(meta).VirtualMachineImagesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualmachineimages.NewSkuID(subscriptionId, location.Normalize(d.Get("location").(string)), d.Get("publisher").(string), d.Get("offer").(string), d.Get("sku").(string))

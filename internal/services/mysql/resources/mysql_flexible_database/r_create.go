@@ -21,7 +21,7 @@ import (
 func resourceMySqlFlexibleDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := mysqlClient.From(meta).FlexibleServers.Databases
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := databases.NewDatabaseID(subscriptionId, d.Get("resource_group_name").(string), d.Get("server_name").(string), d.Get("name").(string))

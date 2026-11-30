@@ -19,7 +19,7 @@ import (
 func resourceApplicationInsightsAPIKeyRead(d *pluginsdk.ResourceData, meta any) error {
 	client := applicationinsightsClient.From(meta).APIKeysClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := componentapikeysapis.ParseApiKeyID(d.Id())

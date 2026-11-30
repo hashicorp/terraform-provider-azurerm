@@ -22,7 +22,7 @@ func resourceApiManagementApiOperationTagCreateUpdate(d *pluginsdk.ResourceData,
 	subscriptionId := account.From(meta).SubscriptionId
 	tagClient := apimanagementClient.From(meta).TagClient
 	client := apimanagementClient.From(meta).ApiOperationTagClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	apiOperationId, err := apioperationtag.ParseOperationID(d.Get("api_operation_id").(string))

@@ -6,7 +6,6 @@ package iot_security_device_group
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	securitycenterClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,7 +14,7 @@ import (
 
 func resourceIotSecurityDeviceGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := securitycenterClient.From(meta).DeviceSecurityGroupsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.IotSecurityDeviceGroupID(d.Id())

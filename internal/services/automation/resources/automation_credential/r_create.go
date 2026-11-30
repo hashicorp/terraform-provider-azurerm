@@ -19,7 +19,7 @@ import (
 func resourceAutomationCredentialCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := automationClient.From(meta).Credential
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := credential.NewCredentialID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))

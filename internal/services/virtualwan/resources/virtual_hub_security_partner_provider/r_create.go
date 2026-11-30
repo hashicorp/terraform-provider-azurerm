@@ -23,7 +23,7 @@ import (
 func resourceVirtualHubSecurityPartnerProviderCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := virtualwanClient.From(meta).SecurityPartnerProviders
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := securitypartnerproviders.NewSecurityPartnerProviderID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

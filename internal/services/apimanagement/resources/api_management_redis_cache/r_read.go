@@ -21,7 +21,7 @@ import (
 func resourceApiManagementRedisCacheRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := apimanagementClient.From(meta).CacheClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resourceManagerEndpoint, ok := account.From(meta).Environment.ResourceManager.Endpoint()

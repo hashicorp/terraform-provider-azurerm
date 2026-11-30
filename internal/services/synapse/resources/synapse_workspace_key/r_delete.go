@@ -6,7 +6,6 @@ package synapse_workspace_key
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	synapseClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,7 +14,7 @@ import (
 
 func resourceSynapseWorkspaceKeysDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := synapseClient.From(meta).KeysClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.WorkspaceKeysID(d.Id())

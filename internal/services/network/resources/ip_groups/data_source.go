@@ -59,7 +59,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceIpGroupsRead(d *pluginsdk.ResourceData, meta any) error {
 	client := networkClient.From(meta).IPGroups
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewResourceGroupID(subscriptionId, d.Get("resource_group_name").(string))

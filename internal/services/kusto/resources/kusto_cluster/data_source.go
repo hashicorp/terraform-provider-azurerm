@@ -63,7 +63,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceKustoClusterRead(d *pluginsdk.ResourceData, meta any) error {
 	client := kustoClient.From(meta).ClustersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewKustoClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

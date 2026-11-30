@@ -53,7 +53,7 @@ func dataSourceSiteRecoveryFabricRead(d *pluginsdk.ResourceData, meta any) error
 	id := replicationfabrics.NewReplicationFabricID(subscriptionId, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string), d.Get("name").(string))
 
 	client := recoveryservicesClient.From(meta).FabricClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	resp, err := client.Get(ctx, id, replicationfabrics.DefaultGetOperationOptions())

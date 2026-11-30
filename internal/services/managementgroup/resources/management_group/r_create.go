@@ -28,7 +28,7 @@ import (
 
 func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := managementgroupClient.From(meta).GroupsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 	armTenantID := account.From(meta).TenantId
 

@@ -19,7 +19,7 @@ import (
 func resourceDigitalTwinsEndpointEventGridRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	client := digitaltwinsClient.From(meta).EndpointClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := endpoints.ParseEndpointID(d.Id())

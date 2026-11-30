@@ -21,7 +21,7 @@ import (
 func resourceAppServicePublicCertificateCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := appserviceClient.From(meta).WebAppsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := webapps.NewPublicCertificateID(subscriptionId, d.Get("resource_group_name").(string), d.Get("app_service_name").(string), d.Get("certificate_name").(string))

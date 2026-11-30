@@ -24,7 +24,7 @@ func resourceCdnEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 	endpointsClient := client.From(meta).EndpointsClient
 	profilesClient := client.From(meta).ProfilesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := endpoints.NewEndpointID(subscriptionId, d.Get("resource_group_name").(string), d.Get("profile_name").(string), d.Get("name").(string))

@@ -242,7 +242,7 @@ func resourceMaintenanceConfiguration() *pluginsdk.Resource {
 func resourceMaintenanceConfigurationCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := maintenanceClient.From(meta).ConfigurationsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := maintenanceconfigurations.NewMaintenanceConfigurationID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -305,7 +305,7 @@ func resourceMaintenanceConfigurationCreate(d *pluginsdk.ResourceData, meta any)
 
 func resourceMaintenanceConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := maintenanceClient.From(meta).ConfigurationsClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := maintenanceconfigurations.ParseMaintenanceConfigurationID(d.Id())
@@ -363,7 +363,7 @@ func resourceMaintenanceConfigurationUpdate(d *pluginsdk.ResourceData, meta any)
 
 func resourceMaintenanceConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
 	client := maintenanceClient.From(meta).ConfigurationsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := maintenanceconfigurations.ParseMaintenanceConfigurationID(d.Id())
@@ -414,7 +414,7 @@ func resourceMaintenanceConfigurationRead(d *pluginsdk.ResourceData, meta any) e
 
 func resourceMaintenanceConfigurationDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := maintenanceClient.From(meta).ConfigurationsClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := maintenanceconfigurations.ParseMaintenanceConfigurationIDInsensitively(d.Id())

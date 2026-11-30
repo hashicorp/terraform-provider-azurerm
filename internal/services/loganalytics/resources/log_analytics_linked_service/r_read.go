@@ -18,7 +18,7 @@ import (
 func resourceLogAnalyticsLinkedServiceRead(d *pluginsdk.ResourceData, meta any) error {
 	client := loganalyticsClient.From(meta).LinkedServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := linkedservices.ParseLinkedServiceID(d.Id())

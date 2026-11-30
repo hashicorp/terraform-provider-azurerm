@@ -7,7 +7,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hardwaresecuritymodules/2021-11-30/dedicatedhsms"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	hsmClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,7 +14,7 @@ import (
 
 func resourceDedicatedHardwareSecurityModuleDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := hsmClient.From(meta).DedicatedHsmClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := dedicatedhsms.ParseDedicatedHSMID(d.Id())

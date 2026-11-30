@@ -53,7 +53,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceResourceGroupTemplateDeploymentRead(d *schema.ResourceData, meta any) error {
 	client := resourceClient.From(meta).LegacyDeploymentsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resourceGroupName := d.Get("resource_group_name").(string)

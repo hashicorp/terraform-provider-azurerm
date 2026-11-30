@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/webpubsub/2024-03-01/webpubsub"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -20,7 +19,7 @@ import (
 
 func resourceWebPubsubNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := signalrClient.From(meta).WebPubSubClient.WebPubSub
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := webpubsub.ParseWebPubSubID(d.Get("web_pubsub_id").(string))

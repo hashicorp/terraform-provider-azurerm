@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-04-01/roleassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-05-01-preview/roledefinitions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/applicationgroup"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	authorizationClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
@@ -28,7 +27,7 @@ import (
 func resourceArmRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 	client := authorizationClient.From(meta).ScopedRoleAssignmentsClient
 	roleDefinitionsClient := authorizationClient.From(meta).ScopedRoleDefinitionsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.ScopedRoleAssignmentID(d.Id())
@@ -93,7 +92,7 @@ func resourceArmRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 func retryRoleAssignmentsClient(d *pluginsdk.ResourceData, id parse.ScopedRoleAssignmentId, param roleassignments.RoleAssignmentCreateParameters, meta any, retryLinkedAuthorizationFailedError bool) func() *pluginsdk.RetryError {
 	return func() *pluginsdk.RetryError {
 		roleAssignmentsClient := authorizationClient.From(meta).ScopedRoleAssignmentsClient
-		ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+		ctx, cancel := timeouts.ForCreate(meta, d)
 		defer cancel()
 
 		resp, err := roleAssignmentsClient.Create(ctx, id.ScopedId, param)

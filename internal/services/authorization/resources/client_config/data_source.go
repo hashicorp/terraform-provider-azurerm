@@ -51,7 +51,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmClientConfigRead(d *pluginsdk.ResourceData, meta any) error {
-	_, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	_, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := fmt.Sprintf("clientConfigs/clientId=%s;objectId=%s;subscriptionId=%s;tenantId=%s", account.From(meta).ClientId, account.From(meta).ObjectId, account.From(meta).SubscriptionId, account.From(meta).TenantId)

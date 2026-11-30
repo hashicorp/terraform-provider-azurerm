@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflows"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflowtriggers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	logicClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
@@ -34,7 +33,7 @@ func ResourceLogicAppTriggerUpdate(d *pluginsdk.ResourceData, meta any, workflow
 
 func ResourceLogicAppComponentUpdate(d *pluginsdk.ResourceData, meta any, kind string, propertyName string, workflowId workflows.WorkflowId, resourceId string, name string, vals map[string]any, resourceName string) error {
 	client := logicClient.From(meta).WorkflowClient
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	log.Printf("[DEBUG] Preparing arguments for Logic App Workspace %s %s %q", workflowId, kind, name)
@@ -117,7 +116,7 @@ func ResourceLogicAppTriggerRemove(d *pluginsdk.ResourceData, meta any, id workf
 
 func ResourceLogicAppComponentRemove(d *pluginsdk.ResourceData, meta any, kind, propertyName string, id workflows.WorkflowId, name string) error {
 	client := logicClient.From(meta).WorkflowClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	log.Printf("[DEBUG] Preparing arguments for Logic App Workspace %q (Resource Group %q) %s %q Deletion", id.WorkflowName, id.ResourceGroupName, kind, name)
@@ -223,7 +222,7 @@ func IsCallbackType(tType string) bool {
 
 func RetreiveLogicAppTriggerCallbackUrl(d *pluginsdk.ResourceData, meta any, id workflowtriggers.TriggerId) (*string, error) {
 	client := logicClient.From(meta)
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	log.Printf("[DEBUG] Preparing arguments for Logic App Workspace %q (Resource Group %q) %s %q", id.WorkflowName, id.ResourceGroupName, "trigger", id.TriggerName)
@@ -246,7 +245,7 @@ func RetreiveLogicAppTriggerCallbackUrl(d *pluginsdk.ResourceData, meta any, id 
 
 func RetrieveLogicAppComponent(d *pluginsdk.ResourceData, meta any, kind, propertyName string, id workflows.WorkflowId, name string) (*map[string]any, *workflows.Workflow, error) {
 	client := logicClient.From(meta).WorkflowClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	log.Printf("[DEBUG] Preparing arguments for %s: %s %q", id.ID(), kind, name)

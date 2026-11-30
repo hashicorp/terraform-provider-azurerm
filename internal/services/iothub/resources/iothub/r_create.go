@@ -23,7 +23,7 @@ import (
 
 func resourceIotHubCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := iothubClient.From(meta).ResourceClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 	subscriptionId := account.From(meta).SubscriptionId
 

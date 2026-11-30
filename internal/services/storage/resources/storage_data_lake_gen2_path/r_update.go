@@ -18,7 +18,7 @@ import (
 func resourceStorageDataLakeGen2PathUpdate(d *pluginsdk.ResourceData, meta any) error {
 	storageClient := client.From(meta)
 	subscriptionId := clientsAccount.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(clientsAccount.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := paths.ParsePathID(d.Id(), storageClient.StorageDomainSuffix)

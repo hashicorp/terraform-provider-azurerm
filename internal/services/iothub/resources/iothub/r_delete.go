@@ -6,7 +6,6 @@ package iothub
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	iothubClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
@@ -21,7 +20,7 @@ func resourceIotHubDelete(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	client := iothubClient.From(meta).ResourceClient
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	locks.ByName(id.Name, IothubResourceName)

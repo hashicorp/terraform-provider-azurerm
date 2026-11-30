@@ -22,7 +22,7 @@ import (
 func resourceServiceFabricClusterCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := servicefabricClient.From(meta).ClustersClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := cluster.NewClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

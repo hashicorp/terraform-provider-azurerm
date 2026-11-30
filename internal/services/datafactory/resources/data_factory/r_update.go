@@ -27,7 +27,7 @@ func resourceDataFactoryCreateUpdate(d *pluginsdk.ResourceData, meta any) error 
 	client := datafactoryClient.From(meta).Factories
 	managedVirtualNetworksClient := datafactoryClient.From(meta).ManagedVirtualNetworks
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := factories.NewFactoryID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

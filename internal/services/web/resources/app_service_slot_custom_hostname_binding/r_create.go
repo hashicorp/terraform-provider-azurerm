@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	webClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
@@ -21,7 +20,7 @@ import (
 func resourceAppServiceSlotCustomHostnameBindingCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := webClient.From(meta).WebAppsClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	slotId, err := webapps.ParseSlotID(d.Get("app_service_slot_id").(string))

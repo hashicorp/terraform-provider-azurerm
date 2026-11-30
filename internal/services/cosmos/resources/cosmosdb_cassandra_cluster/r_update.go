@@ -20,7 +20,7 @@ import (
 func resourceCassandraClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := cosmosClient.From(meta).ManagedCassandraClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	resourceGroupName := d.Get("resource_group_name").(string)

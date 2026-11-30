@@ -27,7 +27,7 @@ import (
 func resourceNotificationHubCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := notificationhubClient.From(meta).HubsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id := hubs.NewNotificationHubID(subscriptionId, d.Get("resource_group_name").(string), d.Get("namespace_name").(string), d.Get("name").(string))

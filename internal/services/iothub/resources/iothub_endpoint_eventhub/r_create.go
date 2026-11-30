@@ -24,7 +24,7 @@ import (
 func resourceIotHubEndpointEventHubCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := iothubClient.From(meta).ResourceClient
 	subscriptionId := iothubClient.From(meta).ResourceClient.SubscriptionID
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	endpointRG := d.Get("resource_group_name").(string)

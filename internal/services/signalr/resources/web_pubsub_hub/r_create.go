@@ -20,7 +20,7 @@ import (
 func resourceWebPubSubHubCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := signalrClient.From(meta).WebPubSubClient.WebPubSub
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	webPubSubIdRaw := d.Get("web_pubsub_id").(string)

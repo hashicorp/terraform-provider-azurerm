@@ -181,7 +181,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceVPNGatewayRead(d *pluginsdk.ResourceData, meta any) error {
 	client := virtualwanClient.From(meta).VirtualWANs
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 

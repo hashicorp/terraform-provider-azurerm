@@ -48,7 +48,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceEventHubClusterRead(d *pluginsdk.ResourceData, meta any) error {
 	client := eventhubClient.From(meta).ClusterClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

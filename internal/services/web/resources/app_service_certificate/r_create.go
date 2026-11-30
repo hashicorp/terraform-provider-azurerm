@@ -26,7 +26,7 @@ func resourceAppServiceCertificateCreate(d *pluginsdk.ResourceData, meta any) er
 	keyVaultsClient := keyvaultClient.From(meta)
 	client := webClient.From(meta).CertificatesClient
 
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := certificates.NewCertificateID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -23,7 +23,7 @@ import (
 
 func resourceRedisLinkedServerCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := redisClient.From(meta).LinkedServerClient
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	linkedRedisCacheId := d.Get("linked_redis_cache_id").(string)

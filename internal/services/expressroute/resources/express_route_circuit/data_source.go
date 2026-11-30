@@ -146,7 +146,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceExpressRouteCircuitRead(d *pluginsdk.ResourceData, meta any) error {
 	client := expressrouteClient.From(meta).ExpressRouteCircuits
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := expressroutecircuits.NewExpressRouteCircuitID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

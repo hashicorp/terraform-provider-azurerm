@@ -15,7 +15,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/machinelearningcomputes"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
@@ -169,7 +168,7 @@ func resourceComputeCluster() *pluginsdk.Resource {
 func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 	mlWorkspacesClient := machinelearningClient.From(meta).Workspaces
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceID, err := workspaces.ParseWorkspaceID(d.Get("machine_learning_workspace_id").(string))
@@ -265,7 +264,7 @@ func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 
 func resourceComputeClusterRead(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
@@ -335,7 +334,7 @@ func resourceComputeClusterRead(d *pluginsdk.ResourceData, meta any) error {
 
 func resourceComputeClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
@@ -380,7 +379,7 @@ func resourceComputeClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 func resourceComputeClusterDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := machinelearningClient.From(meta).MachineLearningComputes
-	ctx, cancel := timeouts.ForDelete(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())

@@ -90,7 +90,7 @@ func dataSourceServiceBusNamespaceDisasterRecoveryConfigRead(d *pluginsdk.Resour
 	client := servicebusClient.From(meta).ArmDisasterRecoveriesClient
 	authRuleClient := servicebusClient.From(meta).DisasterRecoveryConfigsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	var resourceGroup string

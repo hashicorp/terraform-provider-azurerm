@@ -29,7 +29,7 @@ func resourceLogAnalyticsWorkspaceCreate(d *pluginsdk.ResourceData, meta any) er
 	client := loganalyticsClient.From(meta).WorkspaceClient
 	deletedWorkspaceClient := loganalyticsClient.From(meta).DeletedWorkspacesClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	var isLACluster bool

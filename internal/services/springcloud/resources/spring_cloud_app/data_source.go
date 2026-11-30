@@ -103,7 +103,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
 	client := springcloudClient.From(meta).AppsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := appplatform.NewAppID(subscriptionId, d.Get("resource_group_name").(string), d.Get("service_name").(string), d.Get("name").(string))

@@ -92,7 +92,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceSubscriptionsRead(d *pluginsdk.ResourceData, meta any) error {
 	subClient := client.From(meta).SubscriptionsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	displayNamePrefix := strings.ToLower(d.Get("display_name_prefix").(string))

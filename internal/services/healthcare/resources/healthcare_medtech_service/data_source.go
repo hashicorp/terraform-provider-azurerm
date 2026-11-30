@@ -84,7 +84,7 @@ func dataSourceHealthcareIotConnectorRead(d *pluginsdk.ResourceData, meta any) e
 		return errors.New("unable to retrieve the Domain Suffix for ServiceBus, this is not configured for this Cloud Environment")
 	}
 
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("workspace_id").(string))

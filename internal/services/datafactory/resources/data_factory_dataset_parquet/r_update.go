@@ -23,7 +23,7 @@ import (
 
 func resourceDataFactoryDatasetParquetCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := datafactoryClient.From(meta).DatasetClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 

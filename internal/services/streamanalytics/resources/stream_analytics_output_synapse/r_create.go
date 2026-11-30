@@ -19,7 +19,7 @@ import (
 
 func resourceStreamAnalyticsOutputSynapseCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	client := streamanalyticsClient.From(meta).OutputsClient
-	ctx, cancel := timeouts.ForCreateUpdate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	subscriptionId := account.From(meta).SubscriptionId

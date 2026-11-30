@@ -25,7 +25,7 @@ import (
 func resourceStorageContainerCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
 	containerClient := client.From(meta).ResourceManager.BlobContainers
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	containerName := d.Get("name").(string)

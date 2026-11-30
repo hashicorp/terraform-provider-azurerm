@@ -22,7 +22,7 @@ import (
 func resourceSshPublicKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := computeClient.From(meta).SSHPublicKeysClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreate(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := sshpublickeys.NewSshPublicKeyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

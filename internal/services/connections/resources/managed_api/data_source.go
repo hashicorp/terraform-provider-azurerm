@@ -47,7 +47,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceManagedApiRead(d *schema.ResourceData, meta any) error {
 	client := connectionsClient.From(meta).ManagedApisClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	location := location.Normalize(d.Get("location").(string))

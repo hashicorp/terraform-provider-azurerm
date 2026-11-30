@@ -49,7 +49,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 func dataSourceEventGridDomainTopicRead(d *pluginsdk.ResourceData, meta any) error {
 	client := eventgridClient.From(meta).DomainTopics
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := domaintopics.NewDomainTopicID(subscriptionId, d.Get("resource_group_name").(string), d.Get("domain_name").(string), d.Get("name").(string))

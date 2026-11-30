@@ -77,7 +77,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 	groupClient := client.From(meta).SubscriptionsClient
-	ctx, cancel := timeouts.ForRead(account.StopContext(meta), d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	subscriptionId := d.Get("subscription_id").(string)
