@@ -147,8 +147,8 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 		"message_of_the_day": {
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
-			DiffSuppressFunc: suppressOmittedKubernetesClusterNodePoolMessageOfTheDay,
 			ForceNew:         true,
+			DiffSuppressFunc: suppressOmittedKubernetesClusterNodePoolMessageOfTheDay,
 		},
 
 		"mode": {
