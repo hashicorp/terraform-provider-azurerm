@@ -54,7 +54,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				model.Tags = make(map[string]string)
 			}
 
-			model.Tags[fmt.Sprintf("hidden-link:%s", appInsightsId.ID())] = "Resource"
+			model.Tags["hidden-link:"+appInsightsId.ID()] = "Resource"
 
 			props := webtestsapis.WebTestProperties{
 				Name:               id.WebTestName, // API requires this to be specified despite ARM spec guidance that it should come from the ID
@@ -147,6 +147,7 @@ func expandApplicationInsightsStandardWebTestValidations(input []ValidationRuleM
 
 	validationsInput := input[0]
 	rules.ExpectedHTTPStatusCode = pointer.To(validationsInput.ExpectedStatusCode)
+	rules.IgnoreHTTPStatusCode = pointer.To(validationsInput.IgnoreStatusCode)
 
 	// if URL http, sslCheck cannot be enabled - Catch in CustomiseDiff
 	rules.SSLCheck = pointer.To(validationsInput.SSLCheck)

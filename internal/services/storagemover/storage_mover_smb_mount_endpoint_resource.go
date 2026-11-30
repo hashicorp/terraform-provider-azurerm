@@ -116,15 +116,15 @@ func (r StorageMoverSmbMountEndpointResource) Arguments() map[string]*pluginsdk.
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
-			RequiredWith: []string{"username_key_vault_secret_id"},
 			ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeAny, keyvault.NestedItemTypeSecret),
+			RequiredWith: []string{"username_key_vault_secret_id"},
 		},
 
 		"username_key_vault_secret_id": {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			RequiredWith: []string{"password_key_vault_secret_id"},
 			ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeVersionless, keyvault.NestedItemTypeSecret),
+			RequiredWith: []string{"password_key_vault_secret_id"},
 		},
 	}
 }
