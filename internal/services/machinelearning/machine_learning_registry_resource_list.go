@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,7 +30,7 @@ func (MachineLearningRegistryListResource) ResourceFunc() *pluginsdk.Resource {
 }
 
 func (MachineLearningRegistryListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.MachineLearning.RegistryManagement
+	client := machinelearningClient.From(metadata.Client).RegistryManagement
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)
