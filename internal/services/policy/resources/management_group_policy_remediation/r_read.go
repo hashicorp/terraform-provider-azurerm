@@ -5,6 +5,7 @@ package management_group_policy_remediation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 
@@ -23,7 +24,7 @@ func resourceManagementGroupPolicyRemediationRead(d *pluginsdk.ResourceData, met
 
 	id, err := remediations.ParseProviders2RemediationID(d.Id())
 	if err != nil {
-		return fmt.Errorf("reading Policy Remediation: %+v", err)
+		return err
 	}
 
 	resp, err := client.GetAtManagementGroup(ctx, *id)
@@ -72,10 +73,10 @@ func managementGroupPolicyRemediationCancellationRefreshFunc(ctx context.Context
 		}
 
 		if resp.Model.Properties == nil {
-			return nil, "", fmt.Errorf("`properties` was nil")
+			return nil, "", errors.New("`properties` was nil")
 		}
 		if resp.Model.Properties.ProvisioningState == nil {
-			return nil, "", fmt.Errorf("`properties.ProvisioningState` was nil")
+			return nil, "", errors.New("`properties.ProvisioningState` was nil")
 		}
 		return resp, *resp.Model.Properties.ProvisioningState, nil
 	}

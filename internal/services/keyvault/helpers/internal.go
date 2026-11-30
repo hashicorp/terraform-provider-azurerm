@@ -5,6 +5,7 @@ package helpers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -29,7 +30,7 @@ type DeleteAndPurgeNestedItem interface {
 func DeleteAndOptionallyPurge(ctx context.Context, description string, shouldPurge bool, helper DeleteAndPurgeNestedItem) error {
 	timeout, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("context is missing a timeout")
+		return errors.New("context is missing a timeout")
 	}
 
 	log.Printf("[DEBUG] Deleting %s..", description)
@@ -145,7 +146,7 @@ func NestedItemResourceImporter(ctx context.Context, d *pluginsdk.ResourceData, 
 	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeAny, keyvault.NestedItemTypeAny)
 	if err != nil {
-		return []*pluginsdk.ResourceData{d}, fmt.Errorf("parsing ID %q for Key Vault Child import: %v", d.Id(), err)
+		return []*pluginsdk.ResourceData{d}, err
 	}
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
