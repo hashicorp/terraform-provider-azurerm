@@ -17,9 +17,10 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			ForceNew: true,
-			Required: true,
-			Type:     pluginsdk.TypeString,
+			Description: "The name of the Kubernetes Fleet Auto Upgrade Profile.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.All(
 				validation.StringLenBetween(1, 50),
 				validation.StringMatch(
@@ -29,27 +30,30 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			),
 		},
 
-		"kubernetes_fleet_manager_id": commonschema.ResourceIDReferenceRequiredForceNew(&commonids.KubernetesFleetId{}),
+		"kubernetes_fleet_manager_id": commonschema.ResourceIDReferenceRequiredForceNew(&commonids.KubernetesFleetId{}, "Kubernetes Fleet Manager"),
 
 		"channel": {
-			Required:     true,
+			Description:  "The upgrade channel for the Fleet Auto Upgrade Profile.",
 			Type:         pluginsdk.TypeString,
+			Required:     true,
 			ValidateFunc: validation.StringInSlice(autoupgradeprofiles.PossibleValuesForUpgradeChannel(), false),
 		},
 
 		"enabled": {
-			Optional: true,
-			Type:     pluginsdk.TypeBool,
-			Default:  true,
+			Description: "Whether automatic upgrades are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"node_image_selection_type": {
-			Optional:     true,
+			Description:  "The node image selection type for automatic upgrades.",
 			Type:         pluginsdk.TypeString,
+			Optional:     true,
 			ValidateFunc: validation.StringInSlice(autoupgradeprofiles.PossibleValuesForAutoUpgradeNodeImageSelectionType(), false),
 		},
 
-		"update_strategy_id": commonschema.ResourceIDReferenceOptionalForceNew(&fleetupdatestrategies.UpdateStrategyId{}),
+		"update_strategy_id": commonschema.ResourceIDReferenceOptionalForceNew(&fleetupdatestrategies.UpdateStrategyId{}, "Kubernetes Fleet Update Strategy"),
 	}
 }
 
