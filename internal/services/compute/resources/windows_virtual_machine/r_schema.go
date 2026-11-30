@@ -51,17 +51,17 @@ func windowsVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			WriteOnly:     true,
+			ValidateFunc:  validate.WindowsAdminPassword,
 			RequiredWith:  []string{"admin_password_wo_version"},
 			ConflictsWith: []string{"admin_password", "os_managed_disk_id"},
-			ValidateFunc:  validate.WindowsAdminPassword,
 		},
 
 		"admin_password_wo_version": {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
-			RequiredWith: []string{"admin_password_wo"},
 			ValidateFunc: validation.IntAtLeast(1),
+			RequiredWith: []string{"admin_password_wo"},
 		},
 
 		"admin_username": {
