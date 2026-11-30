@@ -19,10 +19,11 @@ const azureVirtualHubConnectionResourceName = "azurerm_virtual_hub_connection"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubConnectionCreateOrUpdate,
-		Read:   resourceVirtualHubConnectionRead,
-		Update: resourceVirtualHubConnectionCreateOrUpdate,
-		Delete: resourceVirtualHubConnectionDelete,
+		Description: "Manages a Connection for a Virtual Hub.",
+		Create:      resourceVirtualHubConnectionCreateOrUpdate,
+		Read:        resourceVirtualHubConnectionRead,
+		Update:      resourceVirtualHubConnectionCreateOrUpdate,
+		Delete:      resourceVirtualHubConnectionDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(60 * time.Minute),

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -95,18 +96,18 @@ func TestAccRouteServer_update(t *testing.T) {
 	})
 }
 
-func (r RouteServerResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r RouteServerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualwans.ParseVirtualHubID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.VirtualWan.VirtualWANs.VirtualHubsGet(ctx, *id)
+	resp, err := virtualwanclient.From(clients).VirtualWANs.VirtualHubsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	ipConfig, err := clients.VirtualWan.VirtualWANs.VirtualHubIPConfigurationList(ctx, *id)
+	ipConfig, err := virtualwanclient.From(clients).VirtualWANs.VirtualHubIPConfigurationList(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Ip Config for %s: %+v", id, err)
 	}

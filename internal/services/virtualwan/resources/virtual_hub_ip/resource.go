@@ -17,10 +17,11 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubIPCreate,
-		Read:   resourceVirtualHubIPRead,
-		Update: resourceVirtualHubIPUpdate,
-		Delete: resourceVirtualHubIPDelete,
+		Description: "Manages a Virtual Hub IP. This resource is also known as a Route Server.",
+		Create:      resourceVirtualHubIPCreate,
+		Read:        resourceVirtualHubIPRead,
+		Update:      resourceVirtualHubIPUpdate,
+		Delete:      resourceVirtualHubIPDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(60 * time.Minute),

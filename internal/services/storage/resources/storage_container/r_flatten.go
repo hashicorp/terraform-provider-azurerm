@@ -10,8 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/blobcontainers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/accounts"
@@ -36,19 +35,19 @@ func resourceStorageContainerFlatten(ctx context.Context, d *pluginsdk.ResourceD
 	}
 
 	if includeResource {
-		account, err := meta.(*clients.Client).Storage.GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
+		account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 		if err != nil {
 			return fmt.Errorf("retrieving Account for Container %q: %v", id, err)
 		}
 
 		// Determine the blob endpoint, so we can build a data plane ID
-		endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeBlob)
+		endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 		if err != nil {
 			return fmt.Errorf("determining Blob endpoint: %v", err)
 		}
 
 		// Parse the blob endpoint as a data plane account ID
-		accountId, err := accounts.ParseAccountID(*endpoint, meta.(*clients.Client).Storage.StorageDomainSuffix)
+		accountId, err := accounts.ParseAccountID(*endpoint, storageclient.From(meta).StorageDomainSuffix)
 		if err != nil {
 			return err
 		}

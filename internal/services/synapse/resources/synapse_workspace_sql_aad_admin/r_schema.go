@@ -12,24 +12,28 @@ import (
 func synapseWorkspaceSqlAadAdminSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"synapse_workspace_id": {
+			Description:  "The ID of the Synapse Workspace where the Azure AD SQL Administrator should be configured.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.AsGeneratedID(workspaces.ParseWorkspaceIDInsensitively),
 		},
 
 		"login": {
+			Description:  "The login name of the Azure AD SQL Administrator of this Synapse Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"object_id": {
+			Description:  "The object ID of the Azure AD SQL Administrator of this Synapse Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsUUID,
 		},
 
 		"tenant_id": {
+			Description:  "The tenant ID of the Azure AD SQL Administrator of this Synapse Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsUUID,

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
 
 type MssqlManagedDatabaseResource struct{}
@@ -184,13 +185,13 @@ func TestAccMsSqlManagedDatabase_recoverDatabase(t *testing.T) {
 	})
 }
 
-func (r MssqlManagedDatabaseResource) Exists(ctx context.Context, client *clients.Client, state *acceptance.InstanceState) (*bool, error) {
+func (r MssqlManagedDatabaseResource) Exists(ctx context.Context, client sdk.ClientProvider, state *acceptance.InstanceState) (*bool, error) {
 	id, err := commonids.ParseManagedInstanceDatabaseID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.MSSQLManagedInstance.ManagedDatabasesClient.Get(ctx, *id)
+	resp, err := mssqlmanagedinstanceclient.From(client).ManagedDatabasesClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
