@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -47,7 +48,7 @@ func TestAccWindowsVirtualMachine_authPasswordWriteOnlyLifecycle(t *testing.T) {
 			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				resource.TestCheckResourceAttr(data.ResourceName, "admin_password_wo_version", fmt.Sprint(version)),
+				resource.TestCheckResourceAttr(data.ResourceName, "admin_password_wo_version", strconv.Itoa(version)),
 				windowsVMPasswordSourceState(data.ResourceName, ""),
 				windowsVMPasswordMachineID(data.ResourceName, &machineID, action == plancheck.ResourceActionReplace),
 			),
