@@ -8,13 +8,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/serverconnectionpolicies"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func mssqlServerSchema() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	s := map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the Microsoft SQL Server. This needs to be globally unique within Azure.",
 			Type:         pluginsdk.TypeString,
@@ -44,8 +45,8 @@ func mssqlServerSchema() map[string]*pluginsdk.Schema {
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
 			ForceNew:     true,
-			AtLeastOneOf: []string{"administrator_login", "azuread_administrator.0.azuread_authentication_only"},
 			ValidateFunc: validation.StringIsNotEmpty,
+			AtLeastOneOf: []string{"administrator_login", "azuread_administrator.0.azuread_authentication_only"},
 		},
 
 		"administrator_login_password": {
@@ -53,8 +54,8 @@ func mssqlServerSchema() map[string]*pluginsdk.Schema {
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			Sensitive:     true,
-			AtLeastOneOf:  []string{"administrator_login_password", "administrator_login_password_wo", "azuread_administrator.0.azuread_authentication_only"},
 			ConflictsWith: []string{"administrator_login_password_wo"},
+			AtLeastOneOf:  []string{"administrator_login_password", "administrator_login_password_wo", "azuread_administrator.0.azuread_authentication_only"},
 		},
 
 		"administrator_login_password_wo": {
@@ -63,23 +64,24 @@ func mssqlServerSchema() map[string]*pluginsdk.Schema {
 			Optional:      true,
 			Sensitive:     true,
 			WriteOnly:     true,
-			AtLeastOneOf:  []string{"administrator_login_password_wo", "administrator_login_password", "azuread_administrator.0.azuread_authentication_only"},
-			ConflictsWith: []string{"administrator_login_password"},
 			RequiredWith:  []string{"administrator_login_password_wo_version"},
+			ConflictsWith: []string{"administrator_login_password"},
+			AtLeastOneOf:  []string{"administrator_login_password_wo", "administrator_login_password", "azuread_administrator.0.azuread_authentication_only"},
 		},
 
 		"administrator_login_password_wo_version": {
 			Description:  "An integer value used to trigger an update for `administrator_login_password_wo`. This property should be incremented when updating `administrator_login_password_wo`.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
+			ValidateFunc: validation.IntAtLeast(1),
 			RequiredWith: []string{"administrator_login_password_wo"},
 		},
 
 		"azuread_administrator": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			MinItems: 1,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"login_username": {
@@ -191,4 +193,15 @@ func mssqlServerSchema() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 	}
+
+	if !features.SixPointOh() {
+		s["administrator_login_password_wo_version"] = &pluginsdk.Schema{
+			Description:  "An integer value used to trigger an update for `administrator_login_password_wo`. This property should be incremented when updating `administrator_login_password_wo`.",
+			Type:         pluginsdk.TypeInt,
+			Optional:     true,
+			RequiredWith: []string{"administrator_login_password_wo"},
+		}
+	}
+
+	return s
 }

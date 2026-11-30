@@ -26,6 +26,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_netapp_volume_bucket_with_server"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing NetApp Files Volume Bucket, including its bucket server configuration."
+}
+
 func (r DataSource) ModelObject() any {
 	return &models.NetAppVolumeBucketWithServerDataSourceModel{}
 }
@@ -79,7 +83,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 			volumeID, err := volumes.ParseVolumeID(state.NetAppVolumeID)
 			if err != nil {
-				return fmt.Errorf("parsing volume id %s: %+v", state.NetAppVolumeID, err)
+				return err
 			}
 
 			id := buckets.NewBucketID(volumeID.SubscriptionId, volumeID.ResourceGroupName, volumeID.NetAppAccountName, volumeID.CapacityPoolName, volumeID.VolumeName, state.Name)

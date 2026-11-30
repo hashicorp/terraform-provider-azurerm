@@ -5,6 +5,7 @@ package windows_web_app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -24,6 +25,10 @@ var (
 
 func (r Resource) ResourceType() string {
 	return "azurerm_windows_web_app"
+}
+
+func (r Resource) Description() string {
+	return "Manages a Windows Web App."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
@@ -57,7 +62,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return fmt.Errorf("reading Service Plan for Windows %s: %+v", id, err)
 		}
 		if strings.Contains(strings.ToLower(*sp.Model.Kind), "linux") {
-			return fmt.Errorf("specified Service Plan is not a Windows plan")
+			return errors.New("specified Service Plan is not a Windows plan")
 		}
 
 		return nil
