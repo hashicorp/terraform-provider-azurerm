@@ -18,7 +18,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSubscriptionsRead,
+		Description: "Use this data source to access information about all the Subscriptions currently available.",
+		Read:        dataSourceSubscriptionsRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,12 +27,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name_prefix": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "A case-insensitive prefix which can be used to filter on the `display_name` field.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 			"display_name_contains": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "A case-insensitive value which must be contained within the `display_name` field, used to filter the results.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 			"subscriptions": {
 				Type:     pluginsdk.TypeList,

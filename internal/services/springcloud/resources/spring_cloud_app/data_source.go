@@ -18,6 +18,7 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:        "Use this data source to access information about an existing Spring Cloud Application.",
 		DeprecationMessage: "Azure Spring Apps is now deprecated and will be retired on 2028-05-31 - as such the `azurerm_spring_cloud_app` data source is deprecated and will be removed in a future major version of the AzureRM Provider. See https://aka.ms/asaretirement for more information.",
 
 		Read: dataSourceSpringCloudAppRead,
@@ -28,6 +29,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Spring Cloud Application.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.SpringCloudAppName,
@@ -36,26 +38,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"service_name": {
+				Description:  "The name of the Spring Cloud Service.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.SpringCloudServiceName,
 			},
 
 			"fqdn": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Fully Qualified DNS Name.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"https_only": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether only HTTPS is allowed.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 			"is_public": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the Spring Cloud Application has a public endpoint.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"persistent_disk": {
@@ -64,26 +70,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"mount_path": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The mount path of the persistent disk.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"size_in_gb": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The size of the persistent disk in GB.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"tls_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether End to End TLS is Enabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The public endpoint of the Spring Cloud Application.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
