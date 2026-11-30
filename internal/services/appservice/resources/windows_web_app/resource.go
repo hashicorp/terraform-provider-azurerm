@@ -11,6 +11,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/resources/windows_web_app/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -27,14 +28,18 @@ func (r Resource) ResourceType() string {
 	return "azurerm_windows_web_app"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Windows Web App."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return commonids.ValidateAppServiceID
 }
 
 func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 	return func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-		client := metadata.Client.AppService.WebAppsClient
-		servicePlanClient := metadata.Client.AppService.ServicePlanClient
+		client := appserviceclient.From(metadata.Client).WebAppsClient
+		servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 		id, err := commonids.ParseWebAppID(metadata.ResourceData.Id())
 		if err != nil {

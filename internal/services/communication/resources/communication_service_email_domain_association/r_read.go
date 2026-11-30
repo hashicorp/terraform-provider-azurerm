@@ -16,14 +16,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/communication/2026-03-18/domains"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 )
 
 func (Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Communication.ServiceClient
-			domainClient := metadata.Client.Communication.DomainClient
+			client := communicationclient.From(metadata.Client).ServiceClient
+			domainClient := communicationclient.From(metadata.Client).DomainClient
 
 			id, err := commonids.ParseCompositeResourceID(metadata.ResourceData.Id(), &communicationservices.CommunicationServiceId{}, &domains.DomainId{})
 			if err != nil {

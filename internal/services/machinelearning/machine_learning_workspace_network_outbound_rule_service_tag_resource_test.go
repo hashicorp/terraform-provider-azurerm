@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/managednetwork"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type WorkspaceNetworkOutboundRuleServiceTagResource struct{}
+type MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource struct{}
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRuleServiceTag_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_service_tag", "test")
-	r := WorkspaceNetworkOutboundRuleServiceTagResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRuleServiceTag_basic(t *testi
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRuleServiceTag_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_service_tag", "test")
-	r := WorkspaceNetworkOutboundRuleServiceTagResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -60,7 +61,7 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRuleServiceTag_update(t *test
 
 func TestAccMachineLearningWorkspaceNetworkOutboundRuleServiceTag_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_workspace_network_outbound_rule_service_tag", "test")
-	r := WorkspaceNetworkOutboundRuleServiceTagResource{}
+	r := MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -76,20 +77,20 @@ func TestAccMachineLearningWorkspaceNetworkOutboundRuleServiceTag_requiresImport
 	})
 }
 
-func (r WorkspaceNetworkOutboundRuleServiceTagResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managednetwork.ParseOutboundRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.MachineLearning.ManagedNetwork.SettingsRuleGet(ctx, *id)
+	resp, err := machinelearningclient.From(client).ManagedNetwork.SettingsRuleGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", state.ID, err)
 	}
 	return pointer.To(resp.Model.Properties != nil), nil
 }
 
-func (r WorkspaceNetworkOutboundRuleServiceTagResource) template(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "current" {}
 
@@ -142,7 +143,7 @@ resource "azurerm_storage_account" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomIntOfLength(10))
 }
 
-func (r WorkspaceNetworkOutboundRuleServiceTagResource) basic(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource) basic(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -181,7 +182,7 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_service_tag" 
 `, template, data.RandomInteger, data.RandomString)
 }
 
-func (r WorkspaceNetworkOutboundRuleServiceTagResource) update(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource) update(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -220,7 +221,7 @@ resource "azurerm_machine_learning_workspace_network_outbound_rule_service_tag" 
 `, template, data.RandomInteger, data.RandomString)
 }
 
-func (r WorkspaceNetworkOutboundRuleServiceTagResource) requiresImport(data acceptance.TestData) string {
+func (r MachineLearningWorkspaceNetworkOutboundRuleServiceTagResource) requiresImport(data acceptance.TestData) string {
 	template := r.basic(data)
 	return fmt.Sprintf(`
 %s

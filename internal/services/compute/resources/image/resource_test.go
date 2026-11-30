@@ -17,7 +17,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -193,13 +194,13 @@ func TestAccImage_standaloneImageEncrypt(t *testing.T) {
 	})
 }
 
-func (ImageResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ImageResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := images.ParseImageID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.ImagesClient.Get(ctx, *id, images.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).ImagesClient.Get(ctx, *id, images.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -210,8 +211,8 @@ func (ImageResource) Exists(ctx context.Context, clients *clients.Client, state 
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (ImageResource) generalizeVirtualMachine() func(context.Context, *clients.Client, *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (ImageResource) generalizeVirtualMachine() func(context.Context, sdk.ClientProvider, *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 		if err != nil {
 			return err
@@ -224,12 +225,12 @@ func (ImageResource) generalizeVirtualMachine() func(context.Context, *clients.C
 		}
 
 		log.Printf("[DEBUG] Deallocating VM..")
-		if err := client.Compute.VirtualMachinesClient.DeallocateThenPoll(ctx, *id, virtualmachines.DefaultDeallocateOperationOptions()); err != nil {
+		if err := computeclient.From(client).VirtualMachinesClient.DeallocateThenPoll(ctx, *id, virtualmachines.DefaultDeallocateOperationOptions()); err != nil {
 			return fmt.Errorf("Bad: deallocating %s: %+v", *id, err)
 		}
 
 		log.Printf("[DEBUG] Generalizing VM..")
-		if _, err = client.Compute.VirtualMachinesClient.Generalize(ctx, *id); err != nil {
+		if _, err = computeclient.From(client).VirtualMachinesClient.Generalize(ctx, *id); err != nil {
 			return fmt.Errorf("Bad: Generalizing %s: %+v", *id, err)
 		}
 
@@ -237,7 +238,7 @@ func (ImageResource) generalizeVirtualMachine() func(context.Context, *clients.C
 	}
 }
 
-func (ImageResource) virtualMachineExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (ImageResource) virtualMachineExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -248,7 +249,7 @@ func (ImageResource) virtualMachineExists(ctx context.Context, client *clients.C
 		ctx, cancel = context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
 	}
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx, *id, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx, *id, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s does not exist", *id)
@@ -260,7 +261,7 @@ func (ImageResource) virtualMachineExists(ctx context.Context, client *clients.C
 	return nil
 }
 
-func (ImageResource) virtualMachineScaleSetExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (ImageResource) virtualMachineScaleSetExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return err
@@ -271,7 +272,7 @@ func (ImageResource) virtualMachineScaleSetExists(ctx context.Context, client *c
 		ctx, cancel = context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
 	}
-	resp, err := client.Compute.VirtualMachineScaleSetsClient.Get(ctx, *id, virtualmachinescalesets.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachineScaleSetsClient.Get(ctx, *id, virtualmachinescalesets.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s was not found", id)

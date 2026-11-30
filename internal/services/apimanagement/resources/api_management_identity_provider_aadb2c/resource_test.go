@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/identityprovider"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -115,13 +116,13 @@ func testAccAzureRMApiManagementIdentityProviderAADB2C_getB2CConfig(t *testing.T
 	}
 
 	for k := range config {
-		if v := os.Getenv(fmt.Sprintf("ARM_TEST_B2C_%s", strings.ToUpper(k))); v != "" {
+		if v := os.Getenv("ARM_TEST_B2C_" + strings.ToUpper(k)); v != "" {
 			config[k] = v
 			continue
 		}
 		vars := make([]string, 0, len(config))
 		for k := range config {
-			v := fmt.Sprintf("ARM_TEST_B2C_%s", strings.ToUpper(k))
+			v := "ARM_TEST_B2C_" + strings.ToUpper(k)
 			vars = append(vars, v)
 		}
 		t.Skipf("Acceptance tests for resource `azurerm_api_management_identity_provider_aadb2c` skipped unless environment variables set: %s", strings.Join(vars, ", "))
@@ -130,13 +131,13 @@ func testAccAzureRMApiManagementIdentityProviderAADB2C_getB2CConfig(t *testing.T
 	return config
 }
 
-func (ApiManagementIdentityProviderAADB2CResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementIdentityProviderAADB2CResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := identityprovider.ParseIdentityProviderID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.IdentityProviderClient.Get(ctx, *id)
+	resp, err := apimanagementclient.From(clients).IdentityProviderClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
