@@ -2502,7 +2502,7 @@ resource "azurerm_kubernetes_cluster" "test" {
   default_node_pool {
     name       = "default"
     node_count = 2
-    vm_size    = "Standard_DS2_v2"
+    vm_size    = "standard_D2s_v5"
     max_pods   = 60
     upgrade_settings {
       max_surge = "10%%"
@@ -2528,6 +2528,7 @@ resource "azurerm_kubernetes_cluster" "test" {
     nat_gateway_profile {
       managed_outbound_ip_count = %d
       idle_timeout_in_minutes   = %d
+      sku                       = "StandardV2"
     }
   }
 }
