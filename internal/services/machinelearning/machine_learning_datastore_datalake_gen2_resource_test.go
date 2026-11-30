@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/datastore"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -106,8 +107,8 @@ func TestAccMachineLearningDataStoreDataLakeGen2_requiresImport(t *testing.T) {
 	})
 }
 
-func (r MachineLearningDatastoreDatalakeGen2Resource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	dataStoreClient := client.MachineLearning.Datastore
+func (r MachineLearningDatastoreDatalakeGen2Resource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	dataStoreClient := machinelearningclient.From(client).Datastore
 	id, err := datastore.ParseDataStoreID(state.ID)
 	if err != nil {
 		return nil, err

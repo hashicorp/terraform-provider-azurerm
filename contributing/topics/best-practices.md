@@ -409,4 +409,4 @@ Instead:
 - **Timeouts:** In untyped resources, hand `meta` to the `internal/timeouts` helpers (e.g. `timeouts.ForRead(meta, d)`); the context they return ends when Terraform is stopped or the timeout passes.
 - **Features:** Use `features.From(metadata.Client)` in typed resources, or `features.From(meta)` in untyped resources, both from `internal/features`.
 
-Acceptance test files (`*_test.go`) may still accept `*clients.Client` in `Exists(...)` helpers.
+Acceptance tests use the same helpers: `Exists(...)` and `Destroy(...)` are handed an `sdk.ClientProvider`, which goes to `From(...)` in the same way.

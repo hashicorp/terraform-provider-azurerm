@@ -22,8 +22,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -316,15 +318,15 @@ func TestAccKeyVaultSecret_purge(t *testing.T) {
 	})
 }
 
-func (KeyVaultSecretResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	subscriptionId := clients.Account.SubscriptionId
+func (KeyVaultSecretResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	subscriptionId := account.From(clients).SubscriptionId
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeSecret)
 	if err != nil {
 		return nil, err
 	}
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
-	keyVaultIdRaw, err := clients.KeyVault.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
+	keyVaultIdRaw, err := keyvaultclient.From(clients).KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil || keyVaultIdRaw == nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
 	}
@@ -333,13 +335,13 @@ func (KeyVaultSecretResource) Exists(ctx context.Context, clients *clients.Clien
 		return nil, err
 	}
 
-	ok, err := clients.KeyVault.Exists(ctx, *keyVaultId)
+	ok, err := keyvaultclient.From(clients).Exists(ctx, *keyVaultId)
 	if err != nil || !ok {
 		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 
 	// we always want to get the latest version
-	client := clients.KeyVault.DataPlaneKeyVaultClient.Secrets.Clone(id.KeyVaultBaseURL)
+	client := keyvaultclient.From(clients).DataPlaneKeyVaultClient.Secrets.Clone(id.KeyVaultBaseURL)
 	secretVersionId := secrets.NewSecretversionID(id.KeyVaultBaseURL, id.Name, "")
 	resp, err := client.GetSecret(ctx, secretVersionId)
 	if err != nil {
@@ -349,18 +351,18 @@ func (KeyVaultSecretResource) Exists(ctx context.Context, clients *clients.Clien
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
-func (KeyVaultSecretResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultSecretResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	name := state.Attributes["name"]
 	keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])
 	if err != nil {
 		return nil, err
 	}
-	vaultBaseUrl, err := client.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+	vaultBaseUrl, err := keyvaultclient.From(client).BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
 		return nil, fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, keyVaultId, err)
 	}
 
-	secretsClient := client.KeyVault.DataPlaneKeyVaultClient.Secrets.Clone(*vaultBaseUrl)
+	secretsClient := keyvaultclient.From(client).DataPlaneKeyVaultClient.Secrets.Clone(*vaultBaseUrl)
 	secretId := secrets.NewSecretID(*vaultBaseUrl, name)
 	if _, err := secretsClient.DeleteSecret(ctx, secretId); err != nil {
 		return nil, fmt.Errorf("Bad: Delete on keyVaultManagementClient: %+v", err)
@@ -369,7 +371,7 @@ func (KeyVaultSecretResource) Destroy(ctx context.Context, client *clients.Clien
 	return pointer.To(true), nil
 }
 
-func (KeyVaultSecretResource) destroyParentKeyVault(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (KeyVaultSecretResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ok, err := KeyVaultResource{}.Destroy(ctx, client, state)
 	if err != nil {
 		return err
@@ -383,7 +385,7 @@ func (KeyVaultSecretResource) destroyParentKeyVault(ctx context.Context, client 
 }
 
 func (r KeyVaultSecretResource) updateSecretValue(value string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		name := state.Attributes["name"]
 		keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])
 		if err != nil {
@@ -396,12 +398,12 @@ func (r KeyVaultSecretResource) updateSecretValue(value string) acceptance.Clien
 			ctx = ctx2
 		}
 
-		vaultBaseUrl, err := clients.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+		vaultBaseUrl, err := keyvaultclient.From(clients).BaseUriForKeyVault(ctx, *keyVaultId)
 		if err != nil {
 			return fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, keyVaultId, err)
 		}
 
-		secretsClient := clients.KeyVault.DataPlaneKeyVaultClient.Secrets.Clone(*vaultBaseUrl)
+		secretsClient := keyvaultclient.From(clients).DataPlaneKeyVaultClient.Secrets.Clone(*vaultBaseUrl)
 		secretId := secrets.NewSecretID(*vaultBaseUrl, name)
 		updated := secrets.SecretSetParameters{
 			Value: value,
