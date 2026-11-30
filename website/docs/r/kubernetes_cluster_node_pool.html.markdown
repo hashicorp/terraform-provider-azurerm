@@ -82,7 +82,7 @@ The following arguments are supported:
 
 * `node_public_ip_enabled` - (Optional) Should each node have a Public IP Address? Changing this property requires specifying `temporary_name_for_rotation`.
 
-* `dranet_mode` - (Optional) Specifies whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. When omitted, the existing mode is preserved. Set this to `Unmanaged` to disable managed DRANET.
+* `dranet_mode` - (Optional) Whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. If omitted, AKS leaves DRANET unmanaged on creation and preserves the current mode on updates. Set this to `Unmanaged` to disable managed DRANET.
 
 -> **Note:** See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
 

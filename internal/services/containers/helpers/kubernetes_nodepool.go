@@ -625,7 +625,7 @@ func SchemaNodePoolSysctlConfig() *pluginsdk.Schema {
 
 func SchemaNodePoolDranetMode() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
-		Description: "Specifies whether AKS manages DRANET for this Node Pool.",
+		Description: "Whether AKS manages DRANET for this Node Pool.",
 		Type:        pluginsdk.TypeString,
 		Optional:    true,
 		// NOTE: O+C Omitting the mode must preserve the current AKS setting, including pools enabled outside Terraform.
