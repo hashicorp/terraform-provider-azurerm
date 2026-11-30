@@ -5,7 +5,7 @@ package data_protection_backup_vault
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"strings"
 	"time"
 
@@ -65,7 +65,7 @@ func RegisterResource() *pluginsdk.Resource {
 				crossRegionRestore := d.GetRawConfig().AsValueMap()["cross_region_restore_enabled"]
 				if !features.SixPointOh() {
 					if !crossRegionRestore.IsNull() && d.Get("redundancy").(string) != string(backupvaultresources.StorageSettingTypesGeoRedundant) {
-						return fmt.Errorf("`cross_region_restore_enabled` can only be specified when `redundancy` is specified for `GeoRedundant`")
+						return errors.New("`cross_region_restore_enabled` can only be specified when `redundancy` is specified for `GeoRedundant`")
 					}
 					return nil
 				}
@@ -89,11 +89,11 @@ func RegisterResource() *pluginsdk.Resource {
 					}
 				}
 				if hasArchiveStore && !hasVaultStore {
-					return fmt.Errorf("`storage_setting` must include `VaultStore` when `ArchiveStore` is specified")
+					return errors.New("`storage_setting` must include `VaultStore` when `ArchiveStore` is specified")
 				}
 				if !crossRegionRestore.IsNull() && redundancy != string(backupvaultresources.StorageSettingTypesGeoRedundant) {
 					// Cross region restore is only allowed on `GeoRedundant` vault.
-					return fmt.Errorf("`cross_region_restore_enabled` can only be specified when `redundancy` is specified for `GeoRedundant`")
+					return errors.New("`cross_region_restore_enabled` can only be specified when `redundancy` is specified for `GeoRedundant`")
 				}
 				return nil
 			}),

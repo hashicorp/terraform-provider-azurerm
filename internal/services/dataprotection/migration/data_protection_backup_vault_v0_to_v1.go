@@ -5,7 +5,7 @@ package migration
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"strings"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
@@ -91,11 +91,11 @@ func (DataProtectionBackupVaultV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc
 	return func(ctx context.Context, rawState map[string]any, meta any) (map[string]any, error) {
 		datastoreType, ok := rawState["datastore_type"].(string)
 		if !ok {
-			return nil, fmt.Errorf("`datastore_type` is missing or is not a string")
+			return nil, errors.New("`datastore_type` is missing or is not a string")
 		}
 		redundancy, ok := rawState["redundancy"].(string)
 		if !ok {
-			return nil, fmt.Errorf("`redundancy` is missing or is not a string")
+			return nil, errors.New("`redundancy` is missing or is not a string")
 		}
 
 		settings := []any{
