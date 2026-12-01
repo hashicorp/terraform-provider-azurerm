@@ -255,8 +255,8 @@ depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 
 ##@ Testing
 test: ## Run the unit tests
-	@TEST=$(UNIT_TEST) ./scripts/checks/gradually-deprecated.sh
-	@TEST=$(UNIT_TEST) ./scripts/checks/test.sh
+	@./scripts/checks/gradually-deprecated.sh
+	@pkgs="$(UNIT_TEST)" && TEST="$$pkgs" ./scripts/checks/test.sh
 
 testacc: ## Run acceptance tests for a package (TEST=./internal/services/<service>)
 	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"

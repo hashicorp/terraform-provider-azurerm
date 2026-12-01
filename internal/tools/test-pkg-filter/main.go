@@ -56,20 +56,26 @@ func findMatchingPackages(mode, rootPath, runExpr string) ([]string, error) {
 		return nil, fmt.Errorf("%s is not a directory", cleanRoot)
 	}
 
-	var topRe *regexp.Regexp
+	var topMatchers []*regexp.Regexp
 
 	hasSubtestFilter := false
 
 	if mode == "acc" && runExpr != "" {
-		parts := splitTestingRegexp(runExpr)
-		hasSubtestFilter = len(parts) > 1
+		branches := splitTestingRegexp(runExpr)
+		topMatchers = make([]*regexp.Regexp, 0, len(branches))
 
-		re, err := regexp.Compile(parts[0])
-		if err != nil {
-			return []string{formatRelPkg(cleanRoot)}, nil //nolint:nilerr // intentional: fall back to root pkg so go test reports invalid -run via teamcity-test-reporter
+		for _, branch := range branches {
+			if len(branch) > 1 {
+				hasSubtestFilter = true
+			}
+
+			re, err := regexp.Compile(branch[0])
+			if err != nil {
+				return []string{formatRelPkg(cleanRoot)}, nil //nolint:nilerr // intentional: fall back to root pkg so go test reports invalid -run via teamcity-test-reporter
+			}
+
+			topMatchers = append(topMatchers, re)
 		}
-
-		topRe = re
 	} else if mode != "unit" && mode != "acc" {
 		return nil, fmt.Errorf("unsupported -mode %q (expected 'unit' or 'acc')", mode)
 	}
@@ -103,7 +109,7 @@ func findMatchingPackages(mode, rootPath, runExpr string) ([]string, error) {
 
 	fset := token.NewFileSet()
 	for dir, files := range filesByDir {
-		if dirMatches(fset, files, mode, topRe, hasSubtestFilter) {
+		if dirMatches(fset, files, mode, topMatchers, hasSubtestFilter) {
 			matched = append(matched, formatRelPkg(dir))
 		}
 	}
@@ -140,7 +146,7 @@ func formatRelPkg(dir string) string {
 	return "./" + clean
 }
 
-func dirMatches(fset *token.FileSet, files []string, mode string, topRe *regexp.Regexp, hasSubtestFilter bool) bool {
+func dirMatches(fset *token.FileSet, files []string, mode string, topMatchers []*regexp.Regexp, hasSubtestFilter bool) bool {
 	for _, file := range files {
 		parsed, err := parser.ParseFile(fset, file, nil, 0)
 		if err != nil {
@@ -163,7 +169,7 @@ func dirMatches(fset *token.FileSet, files []string, mode string, topRe *regexp.
 				}
 			case "acc":
 				if isGoTestFunc(name, "Test") && name != "TestMain" {
-					if topRe == nil || topRe.MatchString(name) {
+					if matchesAnyRegexp(topMatchers, name) {
 						return true
 					}
 				}
@@ -171,6 +177,20 @@ func dirMatches(fset *token.FileSet, files []string, mode string, topRe *regexp.
 		}
 
 		if mode == "acc" && hasSubtestFilter && fileCallsRunTestsInSequence(parsed) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func matchesAnyRegexp(matchers []*regexp.Regexp, name string) bool {
+	if len(matchers) == 0 {
+		return true
+	}
+
+	for _, re := range matchers {
+		if re.MatchString(name) {
 			return true
 		}
 	}
@@ -226,10 +246,12 @@ func fileCallsRunTestsInSequence(file *ast.File) bool {
 	return found
 }
 
-// splitTestingRegexp mirrors Go stdlib testing/match.go splitRegexp so subtest slashes
-// (outside parentheses/brackets) split cleanly from the top-level Test function pattern.
-func splitTestingRegexp(s string) []string {
-	a := make([]string, 0, 2)
+// splitTestingRegexp mirrors Go stdlib testing/match.go splitRegexp: unparenthesized/unbracketed
+// '|' splits into independent alternation branches, and unparenthesized/unbracketed '/' splits
+// each branch into hierarchical test/subtest patterns.
+func splitTestingRegexp(s string) [][]string {
+	a := make([]string, 0, strings.Count(s, "/")+1)
+	b := make([][]string, 0, strings.Count(s, "|")+1)
 	cs := 0
 	cp := 0
 
@@ -259,10 +281,26 @@ func splitTestingRegexp(s string) []string {
 
 				continue
 			}
+		case '|':
+			if cs == 0 && cp == 0 {
+				a = append(a, s[:i])
+				s = s[i+1:]
+				i = 0
+
+				b = append(b, a)
+				a = make([]string, 0, len(a))
+
+				continue
+			}
 		}
 
 		i++
 	}
 
-	return append(a, s)
+	a = append(a, s)
+	if len(b) == 0 {
+		return [][]string{a}
+	}
+
+	return append(b, a)
 }

@@ -42,15 +42,17 @@ func TestIsUnitTestTarget(t *testing.T) {
 func TestSplitTestingRegexp(t *testing.T) {
 	cases := []struct {
 		in   string
-		want []string
+		want [][]string
 	}{
-		{"TestAccLinuxVM", []string{"TestAccLinuxVM"}},
-		{"TestAccSeq/group/basic", []string{"TestAccSeq", "group", "basic"}},
-		{"(TestAccA/sub|TestAccB)/case", []string{"(TestAccA/sub|TestAccB)", "case"}},
-		{"(TestAccA|TestAccB)/sub", []string{"(TestAccA|TestAccB)", "sub"}},
-		{"TestAccA|TestAccB/sub", []string{"TestAccA|TestAccB", "sub"}},
-		{"TestAccA/(sub1|sub2)", []string{"TestAccA", "(sub1|sub2)"}},
-		{"TestAcc[/]Name/sub", []string{"TestAcc[/]Name", "sub"}},
+		{"TestAccLinuxVM", [][]string{{"TestAccLinuxVM"}}},
+		{"TestAccSeq/group/basic", [][]string{{"TestAccSeq", "group", "basic"}}},
+		{"(TestAccA/sub|TestAccB)/case", [][]string{{"(TestAccA/sub|TestAccB)", "case"}}},
+		{"(TestAccA|TestAccB)/sub", [][]string{{"(TestAccA|TestAccB)", "sub"}}},
+		{"TestAccA|TestAccB/sub", [][]string{{"TestAccA"}, {"TestAccB", "sub"}}},
+		{"TestAccA/sub|TestAccB", [][]string{{"TestAccA", "sub"}, {"TestAccB"}}},
+		{"TestAccA/sub1|TestAccB/sub2", [][]string{{"TestAccA", "sub1"}, {"TestAccB", "sub2"}}},
+		{"TestAccA/(sub1|sub2)", [][]string{{"TestAccA", "(sub1|sub2)"}}},
+		{"TestAcc[/]Name/sub", [][]string{{"TestAcc[/]Name", "sub"}}},
 	}
 	for _, tc := range cases {
 		if got := splitTestingRegexp(tc.in); !reflect.DeepEqual(got, tc.want) {
@@ -111,7 +113,12 @@ func TestFindMatchingPackages(t *testing.T) {
 		t.Errorf("acc empty fallback = %v, want %v", accNone, wantFallback)
 	}
 
-	for _, expr := range []string{"(TestAccResA|TestAccResB)/sub", "TestAccResA|TestAccResB/sub"} {
+	for _, expr := range []string{
+		"(TestAccResA|TestAccResB)/sub",
+		"TestAccResA|TestAccResB/sub",
+		"TestAccResA/sub|TestAccResB",
+		"TestAccResA/sub1|TestAccResB/sub2",
+	} {
 		got, err := findMatchingPackages("acc", tmp, expr)
 		if err != nil {
 			t.Fatalf("acc alternation+slash %q failed: %v", expr, err)
