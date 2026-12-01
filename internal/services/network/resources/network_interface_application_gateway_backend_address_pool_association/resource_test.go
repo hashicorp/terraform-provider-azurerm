@@ -120,7 +120,7 @@ func (NetworkInterfaceApplicationGatewayBackendAddressPoolAssociationResource) E
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(resp.Model.Properties.IPConfigurations, id.First.IpConfigurationName)
 	if config == nil {
-		return nil, fmt.Errorf("IP configuration was nil for %s: %+v", id, err)
+		return nil, fmt.Errorf("IP configuration was nil for %s", id)
 	}
 
 	found := false

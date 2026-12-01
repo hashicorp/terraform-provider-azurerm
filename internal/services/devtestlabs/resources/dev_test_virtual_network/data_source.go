@@ -124,9 +124,10 @@ func dataSourceArmDevTestVnetRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if model := resp.Model; model != nil {
-		if resp.Model.Id == nil && *resp.Model.Id == "" {
-			return fmt.Errorf("API returns a nil/empty id on %s: %+v", id, err)
+		if model.Id == nil || *model.Id == "" {
+			return fmt.Errorf("retrieving %s: `id` was nil or empty", id)
 		}
+
 		d.SetId(id.ID())
 
 		props := model.Properties

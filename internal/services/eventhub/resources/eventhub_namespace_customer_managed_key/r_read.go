@@ -37,7 +37,8 @@ func resourceEventHubNamespaceCustomerManagedKeyRead(d *pluginsdk.ResourceData, 
 	if resp.Model == nil {
 		return fmt.Errorf("retrieving %s: `model` was nil", *id)
 	}
-	if resp.Model.Properties == nil && resp.Model.Properties.Encryption == nil {
+
+	if resp.Model.Properties == nil || resp.Model.Properties.Encryption == nil {
 		d.SetId("")
 		return nil
 	}

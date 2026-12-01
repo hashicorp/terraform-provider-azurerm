@@ -81,8 +81,12 @@ func resourceApplicationInsightsAnalyticsItemCreate(d *pluginsdk.ResourceData, m
 		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
-	if resp.Model == nil && resp.Model.Id == nil {
-		return fmt.Errorf("model and model ID for %s are nil", id)
+	if resp.Model == nil {
+		return fmt.Errorf("creating %s: `model` was nil", id)
+	}
+
+	if resp.Model.Id == nil {
+		return fmt.Errorf("creating %s: `id` was nil", id)
 	}
 
 	generatedId := parse.NewAnalyticsSharedItemID(id.SubscriptionId, id.ResourceGroupName, id.ComponentName, *resp.Model.Id).ID()

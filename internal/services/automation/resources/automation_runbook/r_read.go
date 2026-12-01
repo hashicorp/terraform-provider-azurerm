@@ -80,7 +80,7 @@ func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
 	for _, item := range pointer.From(jsIterator.Model) {
 		if itemProps := item.Properties; itemProps != nil {
 			if itemProps.JobScheduleId == nil || *itemProps.JobScheduleId == "" {
-				return fmt.Errorf("job schedule Id is nil or empty listed by Automation Account %q Job Schedule List: %+v", id.AutomationAccountName, err)
+				return fmt.Errorf("job schedule Id is nil or empty listed by Automation Account %q Job Schedule List", id.AutomationAccountName)
 			}
 			jsId, err := uuid.FromString(*itemProps.JobScheduleId)
 			if err != nil {
@@ -131,7 +131,7 @@ func updatedLinkedJobSchedules(ctx context.Context, subscriptionID string, clien
 			delete(jsMap, jobDigest)
 		} else {
 			if prop == nil || prop.JobScheduleId == nil || *prop.JobScheduleId == "" {
-				return fmt.Errorf("job schedule Id is nil or empty listed by %s Job Schedule List: %+v", id, err)
+				return fmt.Errorf("job schedule Id is nil or empty listed by %s Job Schedule List", id)
 			}
 			parsedId := jobschedule.NewJobScheduleID(id.SubscriptionId, id.ResourceGroupName, id.AutomationAccountName, pointer.From(item.Properties.JobScheduleId))
 			if resp, err := client.Delete(ctx, parsedId); err != nil {
