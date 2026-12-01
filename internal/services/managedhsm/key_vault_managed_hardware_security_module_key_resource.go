@@ -286,7 +286,7 @@ func (r KeyVaultMHSMKeyResource) Create() sdk.ResourceFunc {
 						}
 
 						if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-							return fmt.Errorf("waiting for HSM Key %q to become available: %s", config.Name, err)
+							return fmt.Errorf("waiting for HSM Key %q to become available: %+v", config.Name, err)
 						}
 						log.Printf("[DEBUG] Key %q recovered with ID: %q", config.Name, *kid)
 					}

@@ -34,7 +34,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := client.DatabaseAccountsGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if existing.Model == nil {

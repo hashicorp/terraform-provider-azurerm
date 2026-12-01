@@ -289,7 +289,7 @@ func resourceNetAppVolumeCreate(d *pluginsdk.ResourceData, meta any) error {
 				RemoteVolumeResourceId: pointer.To(id.ID()),
 			},
 		); err != nil {
-			return fmt.Errorf("cannot authorize volume replication: %v", err)
+			return fmt.Errorf("cannot authorize volume replication: %+v", err)
 		}
 
 		// Wait for volume replication authorization to complete on the destination volume

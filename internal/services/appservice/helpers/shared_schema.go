@@ -1719,7 +1719,7 @@ func ExpandStickySettings(input []StickySettings) *webapps.SlotConfigNames {
 
 func FlattenStickySettings(input *webapps.SlotConfigNames) []StickySettings {
 	result := StickySettings{}
-	if input == nil || (input.AppSettingNames == nil && input.ConnectionStringNames == nil) || (len(*input.AppSettingNames) == 0 && len(*input.ConnectionStringNames) == 0) {
+	if input == nil || (len(pointer.From(input.AppSettingNames)) == 0 && len(pointer.From(input.ConnectionStringNames)) == 0) {
 		return []StickySettings{}
 	}
 

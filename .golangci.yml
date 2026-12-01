@@ -125,7 +125,6 @@ linters:
             - AZS010 # resources, properties and blocks with no description - most have none until the docs are generated from the schema
             - AZS022 # TODO 6.0 - enable and fix the schema: strings that only take Enabled/Disabled, On/Off or true/false should be booleans
             - AZS023 # TODO 6.0 - enable and fix the schema: property names should not start with is_
-            - AZP008 # error message wording (backticks not %q, %+v for errors, no contractions) - new in v0.19.0, mostly autofixable, to fix in a pr of its own
             - AZS024 # TODO 6.0 - enable and fix the schema: strings with no validation should get at least a not-empty check
             - AZS025 # TODO 6.0 - enable and fix the schema: numbers with no validation should get at least a lower bound
             - AZT012 # test steps with no exists check or import - new in v0.19.0, to fix in a pr of its own
@@ -161,6 +160,8 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
                 instead: use the client's From(meta)
+          AZP008:
+            quoted-error: none # disabled as the check cannot tell a value (%q) from a name (backticks) - todo improve linter and turn back on
           AZS004:
             # exact-match only: report hand-written lists that exactly match the enum (a pure
             # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone

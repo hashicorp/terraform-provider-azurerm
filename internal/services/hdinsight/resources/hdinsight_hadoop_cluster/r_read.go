@@ -57,7 +57,7 @@ func resourceHDInsightHadoopClusterRead(d *pluginsdk.ResourceData, meta any) err
 
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration for Hadoop %s: %+v", id, err)
+		return fmt.Errorf("retrieving Gateway Configuration for Hadoop %s: `gateway` was not found", id)
 	}
 
 	applicationsClient := hdinsightclient.From(meta).Applications

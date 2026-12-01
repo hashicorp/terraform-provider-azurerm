@@ -157,7 +157,7 @@ func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) erro
 		existing, err := client.ComputeGet(ctx, computeId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existing Inference Cluster %q in Workspace %q (Resource Group %q): %s", name, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
+				return fmt.Errorf("checking for existing Inference Cluster %q in Workspace %q (Resource Group %q): %+v", name, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
 			}
 		}
 		if existing.Model != nil && *existing.Model.Id != "" {

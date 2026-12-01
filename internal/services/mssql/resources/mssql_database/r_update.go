@@ -148,7 +148,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 			elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %s", elasticId, err)
+				return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 			}
 
 			var elasticEnclaveType elasticpools.AlwaysEncryptedEnclaveType
@@ -486,7 +486,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 				elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 				if err != nil {
-					return fmt.Errorf("retrieving %s: %v", elasticId, err)
+					return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 				}
 
 				if elasticPool.Model != nil && elasticPool.Model.Sku != nil {

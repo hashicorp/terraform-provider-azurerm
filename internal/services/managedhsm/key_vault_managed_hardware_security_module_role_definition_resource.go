@@ -240,7 +240,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Create() sdk.ResourceFunc {
 			// TODO: @manicminer: when migrating to go-azure-sdk, the SDK should auto-retry on 409 responses and should consider manually polling afterwards
 
 			if _, err = client.CreateOrUpdate(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName, payload); err != nil {
-				return fmt.Errorf("creating %s: %v", id.ID(), err)
+				return fmt.Errorf("creating %s: %+v", id.ID(), err)
 			}
 
 			poller := custompollers.NewEventualConsistencyPoller(5, func(pollerCtx context.Context) (*http.Response, error) {
@@ -281,7 +281,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
@@ -342,7 +342,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
@@ -358,7 +358,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Update() sdk.ResourceFunc {
 				if response.WasNotFound(existing.Response.Response) {
 					return fmt.Errorf("not found resource to update: %s", id)
 				}
-				return fmt.Errorf("retrieving role definition by name %s: %v", model.Name, err)
+				return fmt.Errorf("retrieving role definition by name %s: %+v", model.Name, err)
 			}
 
 			payload := keyvault.RoleDefinitionCreateParameters{
@@ -371,7 +371,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.CreateOrUpdate(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName, payload); err != nil {
-				return fmt.Errorf("updating %s: %v", id.ID(), err)
+				return fmt.Errorf("updating %s: %+v", id.ID(), err)
 			}
 
 			metadata.SetID(id)
@@ -401,7 +401,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Delete() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
@@ -411,7 +411,7 @@ func (r KeyVaultMHSMRoleDefinitionResource) Delete() sdk.ResourceFunc {
 			// (these occur when a recently deleted assignment for the role has not yet fully replicated)
 
 			if _, err = client.Delete(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName); err != nil {
-				return fmt.Errorf("deleting %+v: %v", id, err)
+				return fmt.Errorf("deleting %+v: %+v", id, err)
 			}
 
 			poller := custompollers.NewEventualConsistencyPoller(5, func(pollerCtx context.Context) (*http.Response, error) {

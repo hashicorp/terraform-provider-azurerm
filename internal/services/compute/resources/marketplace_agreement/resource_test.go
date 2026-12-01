@@ -105,7 +105,7 @@ func (t MarketplaceAgreementResource) Exists(ctx context.Context, clients sdk.Cl
 	}
 
 	if resp.Model == nil {
-		return pointer.To(false), fmt.Errorf("retrieving %s, %+v", *id, err)
+		return pointer.To(false), fmt.Errorf("retrieving %s: `model` was nil", *id)
 	}
 
 	if model := resp.Model; model != nil {

@@ -115,7 +115,7 @@ func WaitForPairedNamespaceReplication(ctx context.Context, meta any, id namespa
 		Refresh: func() (any, string, error) {
 			resp, err := disasterRecoveryClient.DisasterRecoveryConfigsGet(ctx, disasterRecoveryConfigId)
 			if err != nil {
-				return nil, "error", fmt.Errorf("wait read for %s: %v", disasterRecoveryConfigId, err)
+				return nil, "error", fmt.Errorf("wait read for %s: %+v", disasterRecoveryConfigId, err)
 			}
 
 			if model := resp.Model; model != nil {

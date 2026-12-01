@@ -30,7 +30,7 @@ func resourceLogAnalyticsSavedSearchRead(d *pluginsdk.ResourceData, meta any) er
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("name", id.SavedSearchId)

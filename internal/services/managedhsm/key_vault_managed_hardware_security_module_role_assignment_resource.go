@@ -153,7 +153,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Create() sdk.ResourceFunc {
 				existing, err := client.Get(ctx, endpoint.BaseURI(), config.Scope, config.Name)
 				if !response.WasNotFound(existing.Response.Response) {
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %v", id.ID(), err)
+						return fmt.Errorf("retrieving %s: %+v", id.ID(), err)
 					}
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
@@ -170,7 +170,7 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Create() sdk.ResourceFunc {
 			// TODO: @manicminer: when migrating to go-azure-sdk, the SDK should auto-retry on 400 responses with code "BadParameter" and message "Unkown role definition" (note the misspelling)
 
 			if _, err = client.Create(ctx, endpoint.BaseURI(), config.Scope, config.Name, param); err != nil {
-				return fmt.Errorf("creating %s: %v", id.ID(), err)
+				return fmt.Errorf("creating %s: %+v", id.ID(), err)
 			}
 
 			metadata.SetID(id)
@@ -259,14 +259,14 @@ func (r KeyVaultManagedHSMRoleAssignmentResource) Delete() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
 			defer locks.UnlockByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
 
 			if _, err := client.Delete(ctx, id.BaseURI(), id.Scope, id.RoleAssignmentName); err != nil {
-				return fmt.Errorf("deleting %s: %v", id.ID(), err)
+				return fmt.Errorf("deleting %s: %+v", id.ID(), err)
 			}
 
 			poller := custompollers.NewEventualConsistencyPoller(5, func(pollerCtx context.Context) (*http.Response, error) {

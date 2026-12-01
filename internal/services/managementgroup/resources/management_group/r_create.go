@@ -63,7 +63,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 			if err != nil {
 				// 403 is returned if group does not exist, bug tracked at: https://github.com/Azure/azure-rest-api-specs/issues/9549
 				if !response.WasNotFound(existing.HttpResponse) && !response.WasForbidden(existing.HttpResponse) {
-					return fmt.Errorf("unable to check for presence of existing Management Group %q: %s", groupName, err)
+					return fmt.Errorf("unable to check for presence of existing Management Group %q: %+v", groupName, err)
 				}
 			}
 			if !response.WasNotFound(existing.HttpResponse) && !response.WasForbidden(existing.HttpResponse) {

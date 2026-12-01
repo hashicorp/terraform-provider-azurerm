@@ -36,7 +36,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 			if existing.Model == nil || existing.Model.Properties == nil {
 				return fmt.Errorf("retrieving %s for update", id)
@@ -46,7 +46,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			sc, err := client.GetConfiguration(ctx, *id)
 			if err != nil || sc.Model == nil {
-				return fmt.Errorf("reading site_config for %s: %v", *id, err)
+				return fmt.Errorf("reading site_config for %s: %+v", *id, err)
 			}
 
 			existingSiteConfig := sc.Model.Properties
@@ -74,7 +74,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			) {
 				existingSiteConfig, err = expandLogicAppStandardSiteConfigForUpdate(data.SiteConfig, metadata, existingSiteConfig)
 				if err != nil {
-					return fmt.Errorf("expanding site_config update for %s: %v", *id, err)
+					return fmt.Errorf("expanding site_config update for %s: %+v", *id, err)
 				}
 
 				siteEnvelope.SiteConfig = existingSiteConfig

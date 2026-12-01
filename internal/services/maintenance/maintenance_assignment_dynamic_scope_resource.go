@@ -229,7 +229,7 @@ func (r MaintenanceDynamicScopeResource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err = client.ForSubscriptionsCreateOrUpdate(ctx, id, configurationAssignment); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)
@@ -365,7 +365,7 @@ func (MaintenanceDynamicScopeResource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.ForSubscriptionsCreateOrUpdate(ctx, pointer.From(id), *existing); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 			return nil
 		},

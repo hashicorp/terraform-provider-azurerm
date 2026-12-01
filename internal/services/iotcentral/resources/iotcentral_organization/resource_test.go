@@ -104,7 +104,7 @@ func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients sdk.Cl
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	return pointer.To(resp.ID != nil || *resp.ID == ""), nil
+	return pointer.To(resp.ID != nil && *resp.ID != ""), nil
 }
 
 func (r IoTCentralOrganizationResource) basic(data acceptance.TestData) string {

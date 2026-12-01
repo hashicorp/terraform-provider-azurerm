@@ -50,11 +50,11 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 
 		streamInput, ok := props.(inputs.StreamInputProperties)
 		if !ok {
-			return fmt.Errorf("specified resource is not a Stream Input: %+v", err)
+			return fmt.Errorf("%s is not a Stream Input", *id)
 		}
 
 		if _, ok := streamInput.Datasource.(inputs.EventHubV2StreamInputDataSource); !ok {
-			return fmt.Errorf("specified input is not of type EventHubV2: %+v", err)
+			return fmt.Errorf("%s is not of type EventHubV2", *id)
 		}
 
 		return nil

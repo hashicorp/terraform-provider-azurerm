@@ -477,7 +477,7 @@ func securityDomainDownload(ctx context.Context, sdClient *kv74.HSMSecurityDomai
 		}
 		certRes, err := keyClient.GetCertificate(ctx, keyID.KeyVaultBaseURL, keyID.Name, keyID.Version)
 		if err != nil {
-			return "", fmt.Errorf("retrieving key %s: %v", certID, err)
+			return "", fmt.Errorf("retrieving key %s: %+v", certID, err)
 		}
 		if certRes.Cer == nil {
 			return "", fmt.Errorf("got nil key for %s", certID)
@@ -506,7 +506,7 @@ func securityDomainDownload(ctx context.Context, sdClient *kv74.HSMSecurityDomai
 
 	future, err := sdClient.Download(ctx, vaultBaseUrl, param)
 	if err != nil {
-		return "", fmt.Errorf("downloading for %s: %v", vaultBaseUrl, err)
+		return "", fmt.Errorf("downloading for %s: %+v", vaultBaseUrl, err)
 	}
 
 	originResponse := future.Response()
@@ -519,7 +519,7 @@ func securityDomainDownload(ctx context.Context, sdClient *kv74.HSMSecurityDomai
 	}
 
 	if err = json.Unmarshal(data, &encData); err != nil {
-		return "", fmt.Errorf("unmarshal EncData: %v", err)
+		return "", fmt.Errorf("unmarshal EncData: %+v", err)
 	}
 
 	pollerType := custompollers.NewHSMDownloadPoller(sdClient, vaultBaseUrl)
