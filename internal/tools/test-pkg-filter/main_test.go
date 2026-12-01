@@ -47,6 +47,9 @@ func TestSplitTestingRegexp(t *testing.T) {
 		{"TestAccLinuxVM", []string{"TestAccLinuxVM"}},
 		{"TestAccSeq/group/basic", []string{"TestAccSeq", "group", "basic"}},
 		{"(TestAccA/sub|TestAccB)/case", []string{"(TestAccA/sub|TestAccB)", "case"}},
+		{"(TestAccA|TestAccB)/sub", []string{"(TestAccA|TestAccB)", "sub"}},
+		{"TestAccA|TestAccB/sub", []string{"TestAccA|TestAccB", "sub"}},
+		{"TestAccA/(sub1|sub2)", []string{"TestAccA", "(sub1|sub2)"}},
 		{"TestAcc[/]Name/sub", []string{"TestAcc[/]Name", "sub"}},
 	}
 	for _, tc := range cases {
@@ -106,5 +109,21 @@ func TestFindMatchingPackages(t *testing.T) {
 	wantFallback := []string{filepath.ToSlash(tmp)}
 	if !reflect.DeepEqual(accNone, wantFallback) {
 		t.Errorf("acc empty fallback = %v, want %v", accNone, wantFallback)
+	}
+
+	for _, expr := range []string{"(TestAccResA|TestAccResB)/sub", "TestAccResA|TestAccResB/sub"} {
+		got, err := findMatchingPackages("acc", tmp, expr)
+		if err != nil {
+			t.Fatalf("acc alternation+slash %q failed: %v", expr, err)
+		}
+
+		want := []string{
+			filepath.ToSlash(filepath.Join(tmp, "resources/res_a")),
+			filepath.ToSlash(filepath.Join(tmp, "resources/res_b")),
+			filepath.ToSlash(filepath.Join(tmp, "resources/res_seq")),
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("acc alternation+slash %q = %v, want %v", expr, got, want)
+		}
 	}
 }
