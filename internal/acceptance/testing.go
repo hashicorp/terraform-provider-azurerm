@@ -13,25 +13,42 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 )
 
 func PreCheck(t *testing.T) {
+	if err := checkEnvironmentVariables(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func checkEnvironmentVariables() error {
+	useCLI, err := testclient.AzureCLIAuthEnabled()
+	if err != nil {
+		return err
+	}
+
 	variables := []string{
-		"ARM_CLIENT_ID",
-		"ARM_CLIENT_SECRET",
 		"ARM_SUBSCRIPTION_ID",
 		"ARM_TENANT_ID",
 		"ARM_TEST_LOCATION",
 		"ARM_TEST_LOCATION_ALT",
 		"ARM_TEST_LOCATION_ALT2",
 	}
+	// LOCAL ONLY, DO NOT COMMIT: CLI login supplies credentials, but explicit targets and locations
+	// remain mandatory so local tests cannot silently use a different subscription or tenant.
+	if !useCLI {
+		variables = append([]string{"ARM_CLIENT_ID", "ARM_CLIENT_SECRET"}, variables...)
+	}
 
 	for _, variable := range variables {
 		value := os.Getenv(variable)
 		if value == "" {
-			t.Fatalf("`%s` must be set for acceptance tests!", variable)
+			return fmt.Errorf("`%s` must be set for acceptance tests!", variable)
 		}
 	}
+
+	return nil
 }
 
 func EnvironmentName() string {
@@ -69,18 +86,13 @@ func GetAuthConfig(t *testing.T) *auth.Credentials {
 		return nil
 	}
 
-	return &auth.Credentials{
-		Environment: *env,
-		ClientID:    os.Getenv("ARM_CLIENT_ID"),
-		TenantID:    os.Getenv("ARM_TENANT_ID"),
-
-		ClientCertificatePath:     os.Getenv("ARM_CLIENT_CERTIFICATE_PATH"),
-		ClientCertificatePassword: os.Getenv("ARM_CLIENT_CERTIFICATE_PASSWORD"),
-		ClientSecret:              os.Getenv("ARM_CLIENT_SECRET"),
-
-		EnableAuthenticatingUsingClientCertificate: true,
-		EnableAuthenticatingUsingClientSecret:      true,
+	config, err := testclient.AuthConfigFromEnvironment(*env)
+	if err != nil {
+		t.Fatalf("building test credentials: %+v", err)
+		return nil
 	}
+
+	return config
 }
 
 func RequiresImportError(resourceName string) *regexp.Regexp {

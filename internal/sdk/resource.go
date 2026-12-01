@@ -168,8 +168,9 @@ type ResourceWithCustomizeDiff interface {
 }
 
 // ResourceWithConfigValidation is an optional interface
-// Resources implementing this interface will have a write-only attribute that requires
-// this specific validation
+// Resources implementing this interface have each returned function called with the raw configuration
+// while Terraform validates it, for example to check a write-only attribute. This happens before
+// Terraform plans, so values that come from other resources can still be unknown.
 type ResourceWithConfigValidation interface {
 	Resource
 
