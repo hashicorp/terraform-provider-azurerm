@@ -26,6 +26,10 @@ func (s Resource) ResourceType() string {
 	return "azurerm_spring_cloud_customized_accelerator"
 }
 
+func (s Resource) Description() string {
+	return "Manages a Spring Cloud Customized Accelerator."
+}
+
 func (s Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return appplatform.ValidateCustomizedAcceleratorID
 }

@@ -14,4 +14,4 @@ fi
 # answers from the cache rather than run tests which it has already seen pass
 #
 # the reporter is told when `go test` started so that it can say how long the tests took to compile
-go test -v "${TARGET_PKGS[@]}" -ldflags="-w" -count=1 -timeout="%TIMEOUT%h" -test.parallel="%PARALLELISM%" -run="$TEST_PREFIX" -json | go run ./internal/tools/teamcity-test-reporter -started-at="$(date +%s)"
+go test -v "${TARGET_PKGS[@]}" -ldflags="-s -w" -count=1 -timeout="%TIMEOUT%h" -test.parallel="%PARALLELISM%" -run="$TEST_PREFIX" -json | go run ./internal/tools/teamcity-test-reporter -started-at="$(date +%s)"

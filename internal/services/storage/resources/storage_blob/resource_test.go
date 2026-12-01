@@ -19,7 +19,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/blobs"
@@ -539,19 +540,19 @@ func TestAccStorageBlob_archive(t *testing.T) {
 	})
 }
 
-func (r StorageBlobResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := blobs.ParseBlobID(state.ID, client.Storage.StorageDomainSuffix)
+func (r StorageBlobResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	id, err := blobs.ParseBlobID(state.ID, storageclient.From(client).StorageDomainSuffix)
 	if err != nil {
 		return nil, err
 	}
 	var account *storageclient.AccountDetails
-	if client.Storage.StorageUseAzureAD {
+	if storageclient.From(client).StorageUseAzureAD {
 		account = &storageclient.AccountDetails{
-			StorageAccountId: commonids.NewStorageAccountID(client.Account.SubscriptionId, "", id.AccountId.AccountName),
+			StorageAccountId: commonids.NewStorageAccountID(clientsaccount.From(client).SubscriptionId, "", id.AccountId.AccountName),
 		}
 	} else {
 		var err error
-		account, err = client.Storage.FindAccount(ctx, client.Account.SubscriptionId, id.AccountId.AccountName)
+		account, err = storageclient.From(client).FindAccount(ctx, clientsaccount.From(client).SubscriptionId, id.AccountId.AccountName)
 		if err != nil {
 			return nil, err
 		}
@@ -559,7 +560,7 @@ func (r StorageBlobResource) Exists(ctx context.Context, client *clients.Client,
 			return nil, fmt.Errorf("unable to locate Account %q for Blob %q (Container %q)", id.AccountId.AccountName, id.BlobName, id.ContainerName)
 		}
 	}
-	blobsClient, err := client.Storage.BlobsDataPlaneClient(ctx, *account, client.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+	blobsClient, err := storageclient.From(client).BlobsDataPlaneClient(ctx, *account, storageclient.From(client).DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
 		return nil, fmt.Errorf("building Blobs Client: %+v", err)
 	}
@@ -574,19 +575,19 @@ func (r StorageBlobResource) Exists(ctx context.Context, client *clients.Client,
 	return pointer.To(true), nil
 }
 
-func (r StorageBlobResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := blobs.ParseBlobID(state.ID, client.Storage.StorageDomainSuffix)
+func (r StorageBlobResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	id, err := blobs.ParseBlobID(state.ID, storageclient.From(client).StorageDomainSuffix)
 	if err != nil {
 		return nil, err
 	}
-	account, err := client.Storage.FindAccount(ctx, client.Account.SubscriptionId, id.AccountId.AccountName)
+	account, err := storageclient.From(client).FindAccount(ctx, clientsaccount.From(client).SubscriptionId, id.AccountId.AccountName)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %+v", id.AccountId.AccountName, id.BlobName, id.ContainerName, err)
 	}
 	if account == nil {
 		return pointer.To(true), nil
 	}
-	blobsClient, err := client.Storage.BlobsDataPlaneClient(ctx, *account, client.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+	blobsClient, err := storageclient.From(client).BlobsDataPlaneClient(ctx, *account, storageclient.From(client).DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
 		return nil, fmt.Errorf("building Blobs Client: %+v", err)
 	}
@@ -599,10 +600,10 @@ func (r StorageBlobResource) Destroy(ctx context.Context, client *clients.Client
 	return pointer.To(true), nil
 }
 
-func (r StorageBlobResource) blobMatchesFile(kind blobs.BlobType, filePath string) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (r StorageBlobResource) blobMatchesFile(kind blobs.BlobType, filePath string) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	expectedContents, err := os.ReadFile(filePath)
 	if err != nil {
-		return func(_ context.Context, _ *clients.Client, _ *pluginsdk.InstanceState) error {
+		return func(_ context.Context, _ sdk.ClientProvider, _ *pluginsdk.InstanceState) error {
 			return fmt.Errorf("could not read local file for comparison: %v", err)
 		}
 	}
@@ -610,8 +611,8 @@ func (r StorageBlobResource) blobMatchesFile(kind blobs.BlobType, filePath strin
 	return r.blobMatchesContent(kind, expectedContents)
 }
 
-func (r StorageBlobResource) blobMatchesContent(kind blobs.BlobType, expectedContents []byte) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (r StorageBlobResource) blobMatchesContent(kind blobs.BlobType, expectedContents []byte) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		if _, ok := ctx.Deadline(); !ok {
 			var cancel context.CancelFunc
 			ctx, cancel = context.WithDeadline(ctx, time.Now().Add(10*time.Minute))
@@ -628,7 +629,7 @@ func (r StorageBlobResource) blobMatchesContent(kind blobs.BlobType, expectedCon
 		containerName := containerId.ContainerName
 		accountName := containerId.StorageAccountName
 
-		account, err := clients.Storage.FindAccount(ctx, clients.Account.SubscriptionId, accountName)
+		account, err := storageclient.From(clients).FindAccount(ctx, clientsaccount.From(clients).SubscriptionId, accountName)
 		if err != nil {
 			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %s", accountName, name, containerName, err)
 		}
@@ -636,7 +637,7 @@ func (r StorageBlobResource) blobMatchesContent(kind blobs.BlobType, expectedCon
 			return fmt.Errorf("unable to locate Storage Account %q!", accountName)
 		}
 
-		client, err := clients.Storage.BlobsDataPlaneClient(ctx, *account, clients.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+		client, err := storageclient.From(clients).BlobsDataPlaneClient(ctx, *account, storageclient.From(clients).DataPlaneOperationSupportingAnyAuthMethod())
 		if err != nil {
 			return fmt.Errorf("building Blobs Client: %s", err)
 		}

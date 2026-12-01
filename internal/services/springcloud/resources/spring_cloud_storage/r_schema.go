@@ -12,6 +12,7 @@ import (
 func springCloudStorageSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Storage.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func springCloudStorageSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_service_id": {
+			Description:  "The ID of the Spring Cloud Service where the Spring Cloud Storage should exist.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,12 +28,14 @@ func springCloudStorageSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_name": {
+			Description:  "The account name of the Azure Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"storage_account_key": {
+			Description:  "The access key of the Azure Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
