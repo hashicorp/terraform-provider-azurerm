@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_test
+package search_service_datasource_data_lake_storage_gen2_test
 
 import (
 	"context"
