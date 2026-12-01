@@ -5,27 +5,29 @@ package validate
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 )
 
-func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client *clients.Client, subscriptionId string, tenantName string) error {
+func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.ClientProvider, subscriptionId string, tenantName string) error {
 	if strings.TrimSpace(tenantName) == "" {
-		return fmt.Errorf("strata cloud manager tenant name cannot be empty")
+		return errors.New("strata cloud manager tenant name cannot be empty")
 	}
 
 	subscriptionIdParsed := commonids.NewSubscriptionID(subscriptionId)
 
-	resp, err := client.PaloAlto.PaloAltoNetworksCloudngfws.PaloAltoNetworksCloudngfwOperationslistCloudManagerTenants(ctx, subscriptionIdParsed)
+	resp, err := paloaltoclient.From(client).PaloAltoNetworksCloudngfws.PaloAltoNetworksCloudngfwOperationslistCloudManagerTenants(ctx, subscriptionIdParsed)
 	if err != nil {
 		return fmt.Errorf("retrieving list of available Strata Cloud Manager tenants: %v", err)
 	}
 
 	if resp.Model == nil || resp.Model.Value == nil {
-		return fmt.Errorf("unable to retrieve list of available Strata Cloud Manager tenants")
+		return errors.New("unable to retrieve list of available Strata Cloud Manager tenants")
 	}
 
 	availableTenants := resp.Model.Value

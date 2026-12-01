@@ -12,16 +12,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type KeyVaultMHSMKeyTestResource struct{}
+type KeyVaultManagedHardwareSecurityModuleKeyResource struct{}
 
 func testAccKeyVaultMHSMKey_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_key_vault_managed_hardware_security_module_key", "test")
-	r := KeyVaultMHSMKeyTestResource{}
+	r := KeyVaultManagedHardwareSecurityModuleKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +38,7 @@ func testAccKeyVaultMHSMKey_basic(t *testing.T) {
 
 func testAccKeyVaultMHSMKey_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_key_vault_managed_hardware_security_module_key", "test")
-	r := KeyVaultMHSMKeyTestResource{}
+	r := KeyVaultManagedHardwareSecurityModuleKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +67,7 @@ func testAccKeyVaultMHSMKey_complete(t *testing.T) {
 
 func testAccKeyVaultHSMKey_purge(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_key_vault_managed_hardware_security_module_key", "test")
-	r := KeyVaultMHSMKeyTestResource{}
+	r := KeyVaultManagedHardwareSecurityModuleKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -83,7 +85,7 @@ func testAccKeyVaultHSMKey_purge(t *testing.T) {
 
 func testAccKeyVaultHSMKey_softDeleteRecovery(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_key_vault_managed_hardware_security_module_key", "test")
-	r := KeyVaultMHSMKeyTestResource{}
+	r := KeyVaultManagedHardwareSecurityModuleKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -114,18 +116,18 @@ func testAccKeyVaultHSMKey_softDeleteRecovery(t *testing.T) {
 	})
 }
 
-func (r KeyVaultMHSMKeyTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	domainSuffix, ok := clients.Account.Environment.ManagedHSM.DomainSuffix()
+func (r KeyVaultManagedHardwareSecurityModuleKeyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	domainSuffix, ok := account.From(clients).Environment.ManagedHSM.DomainSuffix()
 	if !ok {
-		return nil, fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", clients.Account.Environment.Name)
+		return nil, fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(clients).Environment.Name)
 	}
 	id, err := parse.ManagedHSMDataPlaneVersionlessKeyID(state.ID, domainSuffix)
 	if err != nil {
 		return nil, err
 	}
 
-	subscriptionId := commonids.NewSubscriptionID(clients.Account.SubscriptionId)
-	resourceManagerId, err := clients.ManagedHSMs.ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
+	subscriptionId := commonids.NewSubscriptionID(account.From(clients).SubscriptionId)
+	resourceManagerId, err := managedhsmclient.From(clients).ManagedHSMIDFromBaseUrl(ctx, subscriptionId, id.BaseUri(), domainSuffix)
 	if err != nil {
 		return nil, fmt.Errorf("determining Resource Manager ID for %q: %+v", id, err)
 	}
@@ -133,7 +135,7 @@ func (r KeyVaultMHSMKeyTestResource) Exists(ctx context.Context, clients *client
 		return nil, fmt.Errorf("unable to determine the Resource Manager ID for %s", id)
 	}
 
-	resp, err := clients.ManagedHSMs.DataPlaneKeysClient.GetKey(ctx, id.BaseUri(), id.KeyName, "")
+	resp, err := managedhsmclient.From(clients).DataPlaneKeysClient.GetKey(ctx, id.BaseUri(), id.KeyName, "")
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -141,7 +143,7 @@ func (r KeyVaultMHSMKeyTestResource) Exists(ctx context.Context, clients *client
 	return pointer.To(resp.Key != nil), nil
 }
 
-func (r KeyVaultMHSMKeyTestResource) basic(data acceptance.TestData) string {
+func (r KeyVaultManagedHardwareSecurityModuleKeyResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -164,7 +166,7 @@ resource "azurerm_key_vault_managed_hardware_security_module_key" "test" {
 `, r.template(data), data.RandomString)
 }
 
-func (r KeyVaultMHSMKeyTestResource) complete(data acceptance.TestData) string {
+func (r KeyVaultManagedHardwareSecurityModuleKeyResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -194,7 +196,7 @@ resource "azurerm_key_vault_managed_hardware_security_module_key" "test" {
 `, r.template(data), data.RandomString)
 }
 
-func (r KeyVaultMHSMKeyTestResource) completeUpdate(data acceptance.TestData) string {
+func (r KeyVaultManagedHardwareSecurityModuleKeyResource) completeUpdate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -220,7 +222,7 @@ resource "azurerm_key_vault_managed_hardware_security_module_key" "test" {
 `, r.template(data), data.RandomString)
 }
 
-func (r KeyVaultMHSMKeyTestResource) softDeleteRecovery(data acceptance.TestData, purge bool) string {
+func (r KeyVaultManagedHardwareSecurityModuleKeyResource) softDeleteRecovery(data acceptance.TestData, purge bool) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
@@ -254,7 +256,7 @@ resource "azurerm_key_vault_managed_hardware_security_module_key" "test" {
 `, purge, r.template(data), data.RandomString)
 }
 
-func (r KeyVaultMHSMKeyTestResource) template(data acceptance.TestData) string {
+func (r KeyVaultManagedHardwareSecurityModuleKeyResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "current" {
 }
