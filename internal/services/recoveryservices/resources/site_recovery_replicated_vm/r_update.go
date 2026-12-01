@@ -4,22 +4,24 @@
 package site_recovery_replicated_vm
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSiteRecoveryReplicatedItemUpdate(d *pluginsdk.ResourceData, meta any) error {
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	subscriptionId := account.From(meta).SubscriptionId
 	resGroup := d.Get("resource_group_name").(string)
 	vaultName := d.Get("recovery_vault_name").(string)
-	client := meta.(*clients.Client).RecoveryServices.ReplicationProtectedItemsClient
+	client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
 	// We are only allowed to update the configuration once the VM is fully protected
 	state, err := waitForReplicationToBeHealthy(ctx, d, meta)
@@ -126,10 +128,10 @@ func resourceSiteRecoveryReplicatedItemUpdate(d *pluginsdk.ResourceData, meta an
 			if a2aDetails.SelectedRecoveryAzureNetworkId != nil {
 				targetNetworkId = *a2aDetails.SelectedRecoveryAzureNetworkId
 			} else {
-				return fmt.Errorf("target_network_id must be set when a network_interface is configured")
+				return errors.New("target_network_id must be set when a network_interface is configured")
 			}
 		} else {
-			return fmt.Errorf("target_network_id must be set when a network_interface is configured")
+			return errors.New("target_network_id must be set when a network_interface is configured")
 		}
 	}
 

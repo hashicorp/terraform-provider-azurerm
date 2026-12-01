@@ -5,6 +5,7 @@ package orchestrated_virtual_machine_scale_set_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -13,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -569,14 +571,14 @@ func TestAccOrchestratedVirtualMachineScaleSet_regression29748(t *testing.T) {
 	})
 }
 
-func (r OrchestratedVirtualMachineScaleSetResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r OrchestratedVirtualMachineScaleSetResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	// Upgrading to the 2021-07-01 exposed a new expand parameter in the GET method
-	resp, err := clients.Compute.VirtualMachineScaleSetsClient.Get(ctx, *id, virtualmachinescalesets.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).VirtualMachineScaleSetsClient.Get(ctx, *id, virtualmachinescalesets.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Orchestrated %s: %+v", id, err)
 	}
@@ -584,7 +586,7 @@ func (r OrchestratedVirtualMachineScaleSetResource) Exists(ctx context.Context, 
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (OrchestratedVirtualMachineScaleSetResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (OrchestratedVirtualMachineScaleSetResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return nil, err
@@ -593,14 +595,14 @@ func (OrchestratedVirtualMachineScaleSetResource) Destroy(ctx context.Context, c
 	ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
-	if err := client.Compute.VirtualMachineScaleSetsClient.DeleteThenPoll(ctx2, *id, virtualmachinescalesets.DefaultDeleteOperationOptions()); err != nil {
+	if err := computeclient.From(client).VirtualMachineScaleSetsClient.DeleteThenPoll(ctx2, *id, virtualmachinescalesets.DefaultDeleteOperationOptions()); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
 	return pointer.To(true), nil
 }
 
-func (OrchestratedVirtualMachineScaleSetResource) hasApplicationGateway(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (OrchestratedVirtualMachineScaleSetResource) hasApplicationGateway(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.ID)
 	if err != nil {
 		return err
@@ -608,7 +610,7 @@ func (OrchestratedVirtualMachineScaleSetResource) hasApplicationGateway(ctx cont
 
 	ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
-	resp, err := client.Compute.VirtualMachineScaleSetsClient.Get(ctx2, *id, virtualmachinescalesets.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachineScaleSetsClient.Get(ctx2, *id, virtualmachinescalesets.DefaultGetOperationOptions())
 	if err != nil {
 		return err
 	}
@@ -639,7 +641,7 @@ func (OrchestratedVirtualMachineScaleSetResource) hasApplicationGateway(ctx cont
 		}
 	}
 
-	return fmt.Errorf("application gateway configuration was missing")
+	return errors.New("application gateway configuration was missing")
 }
 
 // Net new tests for the 2021-07-01 version of the API
