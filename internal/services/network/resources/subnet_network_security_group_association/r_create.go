@@ -14,18 +14,19 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routetables"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubnetNetworkSecurityGroupAssociationCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.Subnets
-	vnetClient := meta.(*clients.Client).Network.VirtualNetworks
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).Subnets
+	vnetClient := networkclient.From(meta).VirtualNetworks
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	subnetId, err := commonids.ParseSubnetID(d.Get("subnet_id").(string))
@@ -57,7 +58,7 @@ func resourceSubnetNetworkSecurityGroupAssociationCreate(d *pluginsdk.ResourceDa
 		if propsUnlocked.NetworkSecurityGroup != nil && propsUnlocked.NetworkSecurityGroup.Id != nil {
 			oldNsgId, err := networksecuritygroups.ParseNetworkSecurityGroupID(*propsUnlocked.NetworkSecurityGroup.Id)
 			if err != nil {
-				return fmt.Errorf("parsing existing Network Security Group ID: %+v", err)
+				return err
 			}
 			nsgIds = append(nsgIds, oldNsgId.ID())
 		}
@@ -65,7 +66,7 @@ func resourceSubnetNetworkSecurityGroupAssociationCreate(d *pluginsdk.ResourceDa
 		if propsUnlocked.RouteTable != nil && propsUnlocked.RouteTable.Id != nil {
 			rtId, err := routetables.ParseRouteTableID(*propsUnlocked.RouteTable.Id)
 			if err != nil {
-				return fmt.Errorf("parsing existing Route Table ID: %+v", err)
+				return err
 			}
 			rtIds = append(rtIds, rtId.ID())
 		}
@@ -95,7 +96,7 @@ func resourceSubnetNetworkSecurityGroupAssociationCreate(d *pluginsdk.ResourceDa
 
 	if model := subnet.Model; model != nil {
 		if props := model.Properties; props != nil {
-			if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				if nsg := props.NetworkSecurityGroup; nsg != nil {
 					// we're intentionally not checking the ID - if there's a NSG, it needs to be imported
 					if nsg.Id != nil && model.Id != nil {

@@ -23,7 +23,8 @@ const (
 func RegisterDataSource() *pluginsdk.Resource {
 	const sasSignedVersion = "2022-11-02"
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageAccountSasRead,
+		Description: "Use this data source to obtain a Shared Access Signature (SAS Token) for an existing Storage Account.",
+		Read:        dataSourceStorageAccountSasRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,20 +32,23 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"connection_string": {
-				Type:      pluginsdk.TypeString,
-				Required:  true,
-				Sensitive: true,
+				Description: "The connection string for the Storage Account to which this SAS applies. Typically directly from the `primary_connection_string` attribute of a terraform created `azurerm_storage_account` resource.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
+				Sensitive:   true,
 			},
 
 			"https_only": {
-				Type:     pluginsdk.TypeBool,
-				Optional: true,
-				Default:  true,
+				Description: "Only permit `https` access. If `false`, both `http` and `https` are permitted.",
+				Type:        pluginsdk.TypeBool,
+				Optional:    true,
+				Default:     true,
 			},
 
 			"ip_addresses": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "IP address, or a range of IP addresses, from which to accept requests. When specifying a range, the range is inclusive.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 				ValidateFunc: validation.Any(
 					validation.IsIPv4Address,
 					validation.IsIPv4Range,
@@ -52,9 +56,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"signed_version": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
-				Default:  sasSignedVersion,
+				Description: "The signed storage service version to use to authorize requests made with this account SAS.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
+				Default:     sasSignedVersion,
 			},
 
 			"resource_types": {
@@ -112,6 +117,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 			// Always in UTC and must be ISO-8601 format
 			"start": {
+				Description:  "The starting time and date of validity of this SAS.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.ISO8601DateTime,
@@ -119,6 +125,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 			// Always in UTC and must be ISO-8601 format
 			"expiry": {
+				Description:  "The expiration time and date of this SAS.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.ISO8601DateTime,
@@ -184,9 +191,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"sas": {
-				Type:      pluginsdk.TypeString,
-				Computed:  true,
-				Sensitive: true,
+				Description: "The computed Account Shared Access Signature (SAS).",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+				Sensitive:   true,
 			},
 		},
 	}

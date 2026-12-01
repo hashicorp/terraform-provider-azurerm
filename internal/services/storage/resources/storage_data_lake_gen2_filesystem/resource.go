@@ -8,7 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/datalakestore/filesystems"
@@ -16,23 +17,24 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageDataLakeGen2FileSystemCreate,
-		Read:   resourceStorageDataLakeGen2FileSystemRead,
-		Update: resourceStorageDataLakeGen2FileSystemUpdate,
-		Delete: resourceStorageDataLakeGen2FileSystemDelete,
+		Description: "Manages a Data Lake Gen2 File System within an Azure Storage Account.",
+		Create:      resourceStorageDataLakeGen2FileSystemCreate,
+		Read:        resourceStorageDataLakeGen2FileSystemRead,
+		Update:      resourceStorageDataLakeGen2FileSystemUpdate,
+		Delete:      resourceStorageDataLakeGen2FileSystemDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceIdThen(func(id, storageDomainSuffix string) error {
 			_, err := filesystems.ParseFileSystemID(id, storageDomainSuffix)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			storageClient := meta.(*clients.Client).Storage
-			subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+			storageClient := storageclient.From(meta)
+			subscriptionId := clientsaccount.From(meta).SubscriptionId
 			ctx, cancel := context.WithTimeout(ctx, d.Timeout(pluginsdk.TimeoutRead))
 			defer cancel()
 
 			id, err := filesystems.ParseFileSystemID(d.Id(), storageClient.StorageDomainSuffix)
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("parsing ID %q for import of Data Lake Gen2 File System: %v", d.Id(), err)
+				return []*pluginsdk.ResourceData{d}, err
 			}
 
 			// we then need to look up the Storage Account ID

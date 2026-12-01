@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/reachabilityanalysisintents"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ManagerVerifierWorkspaceReachabilityAnalysisIntentResource struct{}
+type NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource struct{}
 
 func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace_reachability_analysis_intent", "test")
-	r := ManagerVerifierWorkspaceReachabilityAnalysisIntentResource{}
+	r := NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_basic(t *t
 
 func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace_reachability_analysis_intent", "test")
-	r := ManagerVerifierWorkspaceReachabilityAnalysisIntentResource{}
+	r := NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +51,7 @@ func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_requiresIm
 
 func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace_reachability_analysis_intent", "test")
-	r := ManagerVerifierWorkspaceReachabilityAnalysisIntentResource{}
+	r := NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -63,13 +64,13 @@ func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_complete(t
 	})
 }
 
-func (r ManagerVerifierWorkspaceReachabilityAnalysisIntentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := reachabilityanalysisintents.ParseReachabilityAnalysisIntentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Network.ReachabilityAnalysisIntents.Get(ctx, *id)
+	resp, err := networkclient.From(client).ReachabilityAnalysisIntents.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -77,7 +78,7 @@ func (r ManagerVerifierWorkspaceReachabilityAnalysisIntentResource) Exists(ctx c
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ManagerVerifierWorkspaceReachabilityAnalysisIntentResource) basic(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -101,7 +102,7 @@ resource "azurerm_network_manager_verifier_workspace_reachability_analysis_inten
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ManagerVerifierWorkspaceReachabilityAnalysisIntentResource) requiresImport(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -121,7 +122,7 @@ resource "azurerm_network_manager_verifier_workspace_reachability_analysis_inten
 `, r.basic(data))
 }
 
-func (r ManagerVerifierWorkspaceReachabilityAnalysisIntentResource) complete(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -146,7 +147,7 @@ resource "azurerm_network_manager_verifier_workspace_reachability_analysis_inten
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ManagerVerifierWorkspaceReachabilityAnalysisIntentResource) template(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-network-manager-vw-%[1]d"

@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SpringCloudBuildServiceBuilderResource struct{}
+type SpringCloudBuilderResource struct{}
 
 func TestAccSpringCloudBuildServiceBuilder_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_spring_cloud_builder", "test")
-	r := SpringCloudBuildServiceBuilderResource{}
+	r := SpringCloudBuilderResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -35,7 +36,7 @@ func TestAccSpringCloudBuildServiceBuilder_basic(t *testing.T) {
 
 func TestAccSpringCloudBuildServiceBuilder_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_spring_cloud_builder", "test")
-	r := SpringCloudBuildServiceBuilderResource{}
+	r := SpringCloudBuilderResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -47,12 +48,12 @@ func TestAccSpringCloudBuildServiceBuilder_requiresImport(t *testing.T) {
 	})
 }
 
-func (r SpringCloudBuildServiceBuilderResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SpringCloudBuilderResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := appplatform.ParseBuilderID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.AppPlatform.BuildServiceBuilderClient.Get(ctx, id.ResourceGroupName, id.SpringName, id.BuildServiceName, id.BuilderName)
+	resp, err := springcloudclient.From(client).BuildServiceBuilderClient.Get(ctx, id.ResourceGroupName, id.SpringName, id.BuildServiceName, id.BuilderName)
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
 			return pointer.To(false), nil
@@ -62,7 +63,7 @@ func (r SpringCloudBuildServiceBuilderResource) Exists(ctx context.Context, clie
 	return pointer.To(true), nil
 }
 
-func (r SpringCloudBuildServiceBuilderResource) template(data acceptance.TestData) string {
+func (r SpringCloudBuilderResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -82,7 +83,7 @@ resource "azurerm_spring_cloud_service" "test" {
 `, data.Locations.Primary, data.RandomInteger)
 }
 
-func (r SpringCloudBuildServiceBuilderResource) basic(data acceptance.TestData) string {
+func (r SpringCloudBuilderResource) basic(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -103,7 +104,7 @@ resource "azurerm_spring_cloud_builder" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r SpringCloudBuildServiceBuilderResource) requiresImport(data acceptance.TestData) string {
+func (r SpringCloudBuilderResource) requiresImport(data acceptance.TestData) string {
 	config := r.basic(data)
 	return fmt.Sprintf(`
 %s

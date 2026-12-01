@@ -15,11 +15,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ManagementGroupSubscriptionAssociation struct{}
+type ManagementGroupSubscriptionAssociationResource struct{}
 
 // NOTE: this is a combined test rather than separate split out tests due to
 // all testcases in this file share the same subscription instance so that
@@ -47,7 +48,7 @@ func TestAccManagementGroupSubscriptionAssociation_sequential(t *testing.T) {
 func testAccManagementGroupSubscriptionAssociation_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_management_group_subscription_association", "test")
 
-	r := ManagementGroupSubscriptionAssociation{}
+	r := ManagementGroupSubscriptionAssociationResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -62,7 +63,7 @@ func testAccManagementGroupSubscriptionAssociation_basic(t *testing.T) {
 func testAccManagementGroupSubscriptionAssociation_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_management_group_subscription_association", "test")
 
-	r := ManagementGroupSubscriptionAssociation{}
+	r := ManagementGroupSubscriptionAssociationResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -75,7 +76,7 @@ func testAccManagementGroupSubscriptionAssociation_requiresImport(t *testing.T) 
 	})
 }
 
-func (r ManagementGroupSubscriptionAssociation) basic() string {
+func (r ManagementGroupSubscriptionAssociationResource) basic() string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -95,7 +96,7 @@ resource "azurerm_management_group_subscription_association" "test" {
 `, os.Getenv("ARM_SUBSCRIPTION_ID_ALT"))
 }
 
-func (r ManagementGroupSubscriptionAssociation) requiresImport(_ acceptance.TestData) string {
+func (r ManagementGroupSubscriptionAssociationResource) requiresImport(_ acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -106,13 +107,13 @@ resource "azurerm_management_group_subscription_association" "import" {
 `, r.basic())
 }
 
-func (r ManagementGroupSubscriptionAssociation) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ManagementGroupSubscriptionAssociationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managementgroups.ParseSubscriptionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.ManagementGroups.GroupsClient.Get(ctx, commonids.NewManagementGroupID(id.GroupId), managementgroups.GetOperationOptions{
+	resp, err := managementgroupclient.From(client).GroupsClient.Get(ctx, commonids.NewManagementGroupID(id.GroupId), managementgroups.GetOperationOptions{
 		CacheControl: pointer.To("no-cache"),
 		Expand:       pointer.To(managementgroups.ExpandChildren),
 		Recurse:      pointer.To(false),

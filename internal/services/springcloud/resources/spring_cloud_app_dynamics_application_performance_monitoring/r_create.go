@@ -6,13 +6,16 @@ package spring_cloud_app_dynamics_application_performance_monitoring
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 )
 
 func (s Resource) Create() sdk.ResourceFunc {
@@ -24,14 +27,14 @@ func (s Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := metadata.Client.AppPlatform.AppPlatformClient
+			client := springcloudclient.From(metadata.Client).AppPlatformClient
 			springId, err := commonids.ParseSpringCloudServiceID(model.SpringCloudServiceId)
 			if err != nil {
 				return err
 			}
 			id := appplatform.NewApmID(springId.SubscriptionId, springId.ResourceGroupName, springId.ServiceName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.ApmsGet(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for existing %s: %+v", id, err)
@@ -50,8 +53,8 @@ func (s Resource) Create() sdk.ResourceFunc {
 						"agent_node_name":        model.AgentNodeName,
 						"agent_unique_host_id":   model.AgentUniqueHostId,
 						"controller_host_name":   model.ControllerHostName,
-						"controller_ssl_enabled": fmt.Sprintf("%t", model.ControllerSslEnabled),
-						"controller_port":        fmt.Sprintf("%d", model.ControllerPort),
+						"controller_ssl_enabled": strconv.FormatBool(model.ControllerSslEnabled),
+						"controller_port":        strconv.FormatInt(model.ControllerPort, 10),
 					}),
 					Secrets: pointer.To(map[string]string{
 						"agent_account_name":       model.AgentAccountName,

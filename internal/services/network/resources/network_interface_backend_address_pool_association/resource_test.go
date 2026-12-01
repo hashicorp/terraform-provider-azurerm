@@ -15,16 +15,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type NetworkInterfaceBackendAddressPoolResource struct{}
+type NetworkInterfaceBackendAddressPoolAssociationResource struct{}
 
 func TestAccNetworkInterfaceBackendAddressPoolAssociation_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_backend_address_pool_association", "test")
-	r := NetworkInterfaceBackendAddressPoolResource{}
+	r := NetworkInterfaceBackendAddressPoolAssociationResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional as this is a Virtual Resource
 		{
@@ -39,7 +40,7 @@ func TestAccNetworkInterfaceBackendAddressPoolAssociation_basic(t *testing.T) {
 
 func TestAccNetworkInterfaceBackendAddressPoolAssociation_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_backend_address_pool_association", "test")
-	r := NetworkInterfaceBackendAddressPoolResource{}
+	r := NetworkInterfaceBackendAddressPoolAssociationResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional as this is a Virtual Resource
 		{
@@ -57,7 +58,7 @@ func TestAccNetworkInterfaceBackendAddressPoolAssociation_requiresImport(t *test
 
 func TestAccNetworkInterfaceBackendAddressPoolAssociation_deleted(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_backend_address_pool_association", "test")
-	r := NetworkInterfaceBackendAddressPoolResource{}
+	r := NetworkInterfaceBackendAddressPoolAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentionally not using a DisppearsStep as this is a Virtual Resource
@@ -74,7 +75,7 @@ func TestAccNetworkInterfaceBackendAddressPoolAssociation_deleted(t *testing.T) 
 
 func TestAccNetworkInterfaceBackendAddressPoolAssociation_updateNIC(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_backend_address_pool_association", "test")
-	r := NetworkInterfaceBackendAddressPoolResource{}
+	r := NetworkInterfaceBackendAddressPoolAssociationResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional as this is a Virtual Resource
 		{
@@ -94,7 +95,7 @@ func TestAccNetworkInterfaceBackendAddressPoolAssociation_updateNIC(t *testing.T
 	})
 }
 
-func (t NetworkInterfaceBackendAddressPoolResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t NetworkInterfaceBackendAddressPoolAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceIPConfigurationId{}, &loadbalancers.BackendAddressPoolId{})
 	if err != nil {
 		return nil, err
@@ -102,7 +103,7 @@ func (t NetworkInterfaceBackendAddressPoolResource) Exists(ctx context.Context, 
 
 	networkInterfaceId := commonids.NewNetworkInterfaceID(id.First.SubscriptionId, id.First.ResourceGroupName, id.First.NetworkInterfaceName)
 
-	read, err := clients.Network.NetworkInterfaces.Get(ctx, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(clients).NetworkInterfaces.Get(ctx, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -135,7 +136,7 @@ func (t NetworkInterfaceBackendAddressPoolResource) Exists(ctx context.Context, 
 	return pointer.To(found), nil
 }
 
-func (NetworkInterfaceBackendAddressPoolResource) destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (NetworkInterfaceBackendAddressPoolAssociationResource) destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceIPConfigurationId{}, &loadbalancers.BackendAddressPoolId{})
 	if err != nil {
 		return err
@@ -145,7 +146,7 @@ func (NetworkInterfaceBackendAddressPoolResource) destroy(ctx context.Context, c
 
 	ctx2, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	read, err := client.Network.NetworkInterfaces.Get(ctx2, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(client).NetworkInterfaces.Get(ctx2, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", networkInterfaceId, err)
 	}
@@ -165,14 +166,14 @@ func (NetworkInterfaceBackendAddressPoolResource) destroy(ctx context.Context, c
 	}
 	config.Properties.LoadBalancerBackendAddressPools = &updatedPools
 
-	if err := client.Network.NetworkInterfaces.CreateOrUpdateThenPoll(ctx2, networkInterfaceId, *read.Model); err != nil {
+	if err := networkclient.From(client).NetworkInterfaces.CreateOrUpdateThenPoll(ctx2, networkInterfaceId, *read.Model); err != nil {
 		return fmt.Errorf("removing Backend Address Pool Association for %s: %+v", networkInterfaceId, err)
 	}
 
 	return nil
 }
 
-func (r NetworkInterfaceBackendAddressPoolResource) basic(data acceptance.TestData) string {
+func (r NetworkInterfaceBackendAddressPoolAssociationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -196,7 +197,7 @@ resource "azurerm_network_interface_backend_address_pool_association" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r NetworkInterfaceBackendAddressPoolResource) requiresImport(data acceptance.TestData) string {
+func (r NetworkInterfaceBackendAddressPoolAssociationResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -208,7 +209,7 @@ resource "azurerm_network_interface_backend_address_pool_association" "import" {
 `, r.basic(data))
 }
 
-func (r NetworkInterfaceBackendAddressPoolResource) updateNIC(data acceptance.TestData) string {
+func (r NetworkInterfaceBackendAddressPoolAssociationResource) updateNIC(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -239,7 +240,7 @@ resource "azurerm_network_interface_backend_address_pool_association" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (NetworkInterfaceBackendAddressPoolResource) template(data acceptance.TestData) string {
+func (NetworkInterfaceBackendAddressPoolAssociationResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

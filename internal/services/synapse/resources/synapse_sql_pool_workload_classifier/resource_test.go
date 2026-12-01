@@ -12,16 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SynapseWorkloadClassifierResource struct{}
+type SynapseSqlPoolWorkloadClassifierResource struct{}
 
 func TestAccSynapseWorkloadClassifier_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_synapse_sql_pool_workload_classifier", "test")
-	r := SynapseWorkloadClassifierResource{}
+	r := SynapseSqlPoolWorkloadClassifierResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +37,7 @@ func TestAccSynapseWorkloadClassifier_basic(t *testing.T) {
 
 func TestAccSynapseWorkloadClassifier_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_synapse_sql_pool_workload_classifier", "test")
-	r := SynapseWorkloadClassifierResource{}
+	r := SynapseSqlPoolWorkloadClassifierResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -51,7 +52,7 @@ func TestAccSynapseWorkloadClassifier_requiresImport(t *testing.T) {
 
 func TestAccSynapseWorkloadClassifier_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_synapse_sql_pool_workload_classifier", "test")
-	r := SynapseWorkloadClassifierResource{}
+	r := SynapseSqlPoolWorkloadClassifierResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -66,7 +67,7 @@ func TestAccSynapseWorkloadClassifier_complete(t *testing.T) {
 
 func TestAccSynapseWorkloadClassifier_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_synapse_sql_pool_workload_classifier", "test")
-	r := SynapseWorkloadClassifierResource{}
+	r := SynapseSqlPoolWorkloadClassifierResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -93,13 +94,13 @@ func TestAccSynapseWorkloadClassifier_update(t *testing.T) {
 	})
 }
 
-func (r SynapseWorkloadClassifierResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SynapseSqlPoolWorkloadClassifierResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.SqlPoolWorkloadClassifierID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Synapse.SQLPoolWorkloadClassifierClient.Get(ctx, id.ResourceGroup, id.WorkspaceName, id.SqlPoolName, id.WorkloadGroupName, id.WorkloadClassifierName)
+	resp, err := synapseclient.From(client).SQLPoolWorkloadClassifierClient.Get(ctx, id.ResourceGroup, id.WorkspaceName, id.SqlPoolName, id.WorkloadGroupName, id.WorkloadClassifierName)
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
 			return pointer.To(false), nil
@@ -110,7 +111,7 @@ func (r SynapseWorkloadClassifierResource) Exists(ctx context.Context, client *c
 	return pointer.To(true), nil
 }
 
-func (r SynapseWorkloadClassifierResource) basic(data acceptance.TestData) string {
+func (r SynapseSqlPoolWorkloadClassifierResource) basic(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -124,7 +125,7 @@ resource "azurerm_synapse_sql_pool_workload_classifier" "test" {
 `, template, data.RandomString)
 }
 
-func (r SynapseWorkloadClassifierResource) requiresImport(data acceptance.TestData) string {
+func (r SynapseSqlPoolWorkloadClassifierResource) requiresImport(data acceptance.TestData) string {
 	config := r.basic(data)
 	return fmt.Sprintf(`
 %s
@@ -137,7 +138,7 @@ resource "azurerm_synapse_sql_pool_workload_classifier" "import" {
 `, config)
 }
 
-func (r SynapseWorkloadClassifierResource) complete(data acceptance.TestData) string {
+func (r SynapseSqlPoolWorkloadClassifierResource) complete(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -156,7 +157,7 @@ resource "azurerm_synapse_sql_pool_workload_classifier" "test" {
 `, template, data.RandomString)
 }
 
-func (r SynapseWorkloadClassifierResource) template(data acceptance.TestData) string {
+func (r SynapseSqlPoolWorkloadClassifierResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

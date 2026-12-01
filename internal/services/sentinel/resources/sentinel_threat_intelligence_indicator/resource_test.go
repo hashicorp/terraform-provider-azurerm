@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/threatintelligence"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SecurityInsightsIndicatorResource struct{}
+type SentinelThreatIntelligenceIndicatorResource struct{}
 
 func TestAccSecurityInsightsIndicator_basicDomainName(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data, "domain-name", "test.com"),
@@ -34,7 +35,7 @@ func TestAccSecurityInsightsIndicator_basicDomainName(t *testing.T) {
 
 func TestAccSecurityInsightsIndicator_basicFile(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data, "file", "MD5:78ecc5c05cd8b79af480df2f8fba0b9d"),
@@ -48,7 +49,7 @@ func TestAccSecurityInsightsIndicator_basicFile(t *testing.T) {
 
 func TestAccSecurityInsightsIndicator_basicIpV4(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data, "ipv4-addr", "1.1.1.1"),
@@ -62,7 +63,7 @@ func TestAccSecurityInsightsIndicator_basicIpV4(t *testing.T) {
 
 func TestAccSecurityInsightsIndicator_basicIpV6(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data, "ipv6-addr", "::1"),
@@ -76,7 +77,7 @@ func TestAccSecurityInsightsIndicator_basicIpV6(t *testing.T) {
 
 func TestAccSecurityInsightsIndicator_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data, "domain-name", "test.com"),
@@ -90,7 +91,7 @@ func TestAccSecurityInsightsIndicator_requiresImport(t *testing.T) {
 
 func TestAccSecurityInsightsIndicator_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data, "domain-name", "test.com"),
@@ -104,7 +105,7 @@ func TestAccSecurityInsightsIndicator_complete(t *testing.T) {
 
 func TestAccSecurityInsightsIndicator_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_threat_intelligence_indicator", "test")
-	r := SecurityInsightsIndicatorResource{}
+	r := SentinelThreatIntelligenceIndicatorResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data, "domain-name", "test.com"),
@@ -125,13 +126,13 @@ func TestAccSecurityInsightsIndicator_update(t *testing.T) {
 	})
 }
 
-func (r SecurityInsightsIndicatorResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SentinelThreatIntelligenceIndicatorResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := threatintelligence.ParseIndicatorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.Sentinel.ThreatIntelligenceClient
+	client := sentinelclient.From(clients).ThreatIntelligenceClient
 	resp, err := client.IndicatorGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
@@ -140,7 +141,7 @@ func (r SecurityInsightsIndicatorResource) Exists(ctx context.Context, clients *
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r SecurityInsightsIndicatorResource) template(data acceptance.TestData) string {
+func (r SentinelThreatIntelligenceIndicatorResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -165,7 +166,7 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r SecurityInsightsIndicatorResource) basic(data acceptance.TestData, patternType string, pattern string) string {
+func (r SentinelThreatIntelligenceIndicatorResource) basic(data acceptance.TestData, patternType string, pattern string) string {
 	return fmt.Sprintf(`
 				%s
 
@@ -182,7 +183,7 @@ resource "azurerm_sentinel_threat_intelligence_indicator" "test" {
 `, r.template(data), patternType, pattern)
 }
 
-func (r SecurityInsightsIndicatorResource) requiresImport(data acceptance.TestData) string {
+func (r SentinelThreatIntelligenceIndicatorResource) requiresImport(data acceptance.TestData) string {
 	config := r.basic(data, "domain-name", "test.com")
 	return fmt.Sprintf(`
 			%s
@@ -198,7 +199,7 @@ resource "azurerm_sentinel_threat_intelligence_indicator" "import" {
 `, config)
 }
 
-func (r SecurityInsightsIndicatorResource) complete(data acceptance.TestData, patternType string, pattern string) string {
+func (r SentinelThreatIntelligenceIndicatorResource) complete(data acceptance.TestData, patternType string, pattern string) string {
 	return fmt.Sprintf(`
 			%s
 
@@ -232,7 +233,7 @@ resource "azurerm_sentinel_threat_intelligence_indicator" "test" {
 `, r.template(data), patternType, pattern)
 }
 
-func (r SecurityInsightsIndicatorResource) update(data acceptance.TestData, patternType string, pattern string) string {
+func (r SentinelThreatIntelligenceIndicatorResource) update(data acceptance.TestData, patternType string, pattern string) string {
 	return fmt.Sprintf(`
 			%s
 

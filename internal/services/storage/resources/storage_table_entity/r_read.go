@@ -6,22 +6,23 @@ package storage_table_entity
 import (
 	"fmt"
 	"log"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/table/entities"
 )
 
 func resourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := entities.ParseEntityID(d.Id(), storageClient.StorageDomainSuffix)
@@ -32,7 +33,7 @@ func resourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error {
 	var tableName string
 	var accountName string
 	var storageTableIdFmtd string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 
 	tableIdRaw, ok := d.GetOk("storage_table_id")
 	storageTableIdRaw := ""
@@ -142,7 +143,7 @@ func flattenEntity(entity map[string]any) map[string]any {
 			case float64:
 				f64 := v.(float64)
 				if v == float64(int64(f64)) {
-					result[k] = fmt.Sprintf("%d", int64(f64))
+					result[k] = strconv.FormatInt(int64(f64), 10)
 					result[k+"@odata.type"] = "Edm.Int32"
 				} else {
 					// fmt.Sprintf("%f", v) will return `123.123000` for `123.123`, have to use fmt.Sprint

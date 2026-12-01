@@ -15,6 +15,7 @@ import (
 func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Synapse Spark Pool.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"synapse_workspace_id": {
+			Description:  "The ID of the Synapse Workspace where the Synapse Spark Pool should exist.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,49 +31,57 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"node_size_family": {
+			Description:  "The kind of nodes that the Spark Pool provides.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(bigdatapools.PossibleValuesForNodeSizeFamily(), false),
 		},
 
 		"node_size": {
+			Description:  "The level of node in the Spark Pool.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(bigdatapools.PossibleValuesForNodeSize(), false),
 		},
 
 		"cache_size": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
+			Description: "The cache size in the Spark Pool.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
 		},
 
 		"compute_isolation_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether compute isolation is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"dynamic_executor_allocation_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether Dynamic Executor Allocation is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"min_executors": {
+			Description:  "The minimum number of executors allocated only when `dynamic_executor_allocation_enabled` set to `true`.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(0, 200),
 		},
 
 		"max_executors": {
+			Description:  "The maximum number of executors allocated only when `dynamic_executor_allocation_enabled` set to `true`.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(0, 200),
 		},
 
 		"node_count": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
+			Description: "The number of nodes in the Spark Pool.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
 			// NOTE: O+C There is a bug in the API where this gets set when auto_scale is enabled resulting in a diff
 			Computed:     true,
 			ValidateFunc: validation.IntBetween(3, 200),
@@ -86,12 +96,14 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"min_node_count": {
+						Description:  "The minimum number of nodes the Spark Pool can support.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(3, 200),
 					},
 
 					"max_node_count": {
+						Description:  "The maximum number of nodes the Spark Pool can support.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(3, 200),
@@ -107,6 +119,7 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"delay_in_minutes": {
+						Description:  "Number of minutes of idle time before the Spark Pool is automatically paused.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(5, 10080),
@@ -116,9 +129,10 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"session_level_packages_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether session level packages are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"spark_config": {
@@ -128,12 +142,14 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"content": {
+						Description:  "The contents of a spark configuration.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"filename": {
+						Description:  "The name of the file where the spark configuration `content` will be stored.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -143,9 +159,10 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spark_events_folder": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "/events",
+			Description: "The Spark events folder.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "/events",
 		},
 
 		"spark_log_folder": {
@@ -161,21 +178,24 @@ func synapseSparkPoolSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"content": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The content of library requirements.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 
 					"filename": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the library requirements file.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 				},
 			},
 		},
 
 		"spark_version": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The Apache Spark version.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"3.4",
 				"3.5",

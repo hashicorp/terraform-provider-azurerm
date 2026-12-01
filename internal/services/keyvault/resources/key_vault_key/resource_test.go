@@ -20,7 +20,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -508,9 +510,9 @@ func TestAccKeyVaultKey_releasePolicyCustomizeDiff(t *testing.T) {
 	})
 }
 
-func (r KeyVaultKeyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.KeyVault
-	subscriptionId := clients.Account.SubscriptionId
+func (r KeyVaultKeyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := keyvaultclient.From(clients)
+	subscriptionId := account.From(clients).SubscriptionId
 
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
 	if err != nil {
@@ -545,7 +547,7 @@ func (r KeyVaultKeyResource) Exists(ctx context.Context, clients *clients.Client
 	return pointer.To(resp.Model != nil && resp.Model.Key != nil), nil
 }
 
-func (KeyVaultKeyResource) destroyParentKeyVault(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (KeyVaultKeyResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ok, err := KeyVaultResource{}.Destroy(ctx, client, state)
 	if err != nil {
 		return err
@@ -559,7 +561,7 @@ func (KeyVaultKeyResource) destroyParentKeyVault(ctx context.Context, client *cl
 }
 
 func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		if _, ok := ctx.Deadline(); !ok {
 			// set timeout if not already set because the new client requires deadline on the ctx
 			ctx2, cancel := context.WithTimeout(ctx, time.Minute*5)
@@ -572,7 +574,7 @@ func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.Client
 			return err
 		}
 
-		vaultBaseUrl, err := clients.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+		vaultBaseUrl, err := keyvaultclient.From(clients).BaseUriForKeyVault(ctx, *keyVaultId)
 		if err != nil {
 			return fmt.Errorf("looking up base uri for Key %q from %q: %+v", name, keyVaultId, err)
 		}
@@ -581,7 +583,7 @@ func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.Client
 		if err != nil {
 			return err
 		}
-		keysClient := clients.KeyVault.DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
+		keysClient := keyvaultclient.From(clients).DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
 		keyVersionId := keys.NewKeyversionID(*vaultBaseUrl, name, "")
 		update := keys.KeyUpdateParameters{
 			Attributes: &keys.KeyAttributes{
@@ -596,19 +598,19 @@ func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.Client
 	}
 }
 
-func (KeyVaultKeyResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultKeyResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	name := state.Attributes["name"]
 	keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])
 	if err != nil {
 		return nil, err
 	}
 
-	vaultBaseUrl, err := client.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+	vaultBaseUrl, err := keyvaultclient.From(client).BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
 		return nil, fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, keyVaultId, err)
 	}
 
-	keysClient := client.KeyVault.DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
+	keysClient := keyvaultclient.From(client).DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
 	keyId := keys.NewKeyID(*vaultBaseUrl, name)
 	if _, err := keysClient.DeleteKey(ctx, keyId); err != nil {
 		return nil, fmt.Errorf("deleting key vault key: %+v", err)

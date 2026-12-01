@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecurityperimeters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type NetworkSecurityPerimeterTestResource struct{}
+type NetworkSecurityPerimeterResource struct{}
 
 func TestAccNetworkSecurityPerimeter_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_security_perimeter", "test")
-	r := NetworkSecurityPerimeterTestResource{}
+	r := NetworkSecurityPerimeterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func TestAccNetworkSecurityPerimeter_basic(t *testing.T) {
 
 func TestAccNetworkSecurityPerimeter_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_security_perimeter", "test")
-	r := NetworkSecurityPerimeterTestResource{}
+	r := NetworkSecurityPerimeterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +51,7 @@ func TestAccNetworkSecurityPerimeter_requiresImport(t *testing.T) {
 
 func TestAccNetworkSecurityPerimeter_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_security_perimeter", "test")
-	r := NetworkSecurityPerimeterTestResource{}
+	r := NetworkSecurityPerimeterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +66,7 @@ func TestAccNetworkSecurityPerimeter_complete(t *testing.T) {
 
 func TestAccNetworkSecurityPerimeter_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_security_perimeter", "test")
-	r := NetworkSecurityPerimeterTestResource{}
+	r := NetworkSecurityPerimeterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -87,13 +88,13 @@ func TestAccNetworkSecurityPerimeter_update(t *testing.T) {
 	})
 }
 
-func (NetworkSecurityPerimeterTestResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (NetworkSecurityPerimeterResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := networksecurityperimeters.ParseNetworkSecurityPerimeterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.NetworkManager.NetworkSecurityPerimetersClient.Get(ctx, *id)
+	resp, err := networkmanagerclient.From(client).NetworkSecurityPerimetersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -101,7 +102,7 @@ func (NetworkSecurityPerimeterTestResource) Exists(ctx context.Context, client *
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (NetworkSecurityPerimeterTestResource) basic(data acceptance.TestData) string {
+func (NetworkSecurityPerimeterResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -120,7 +121,7 @@ resource "azurerm_network_security_perimeter" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r NetworkSecurityPerimeterTestResource) requiresImport(data acceptance.TestData) string {
+func (r NetworkSecurityPerimeterResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -132,7 +133,7 @@ resource "azurerm_network_security_perimeter" "import" {
 `, r.basic(data))
 }
 
-func (NetworkSecurityPerimeterTestResource) complete(data acceptance.TestData) string {
+func (NetworkSecurityPerimeterResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

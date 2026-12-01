@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-11-01/watchlistitems"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type WatchlistItemResource struct{}
+type SentinelWatchlistItemResource struct{}
 
 func TestAccWatchlistItem_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_watchlist_item", "test")
-	r := WatchlistItemResource{}
+	r := SentinelWatchlistItemResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +37,7 @@ func TestAccWatchlistItem_basic(t *testing.T) {
 
 func TestAccWatchlistItem_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_watchlist_item", "test")
-	r := WatchlistItemResource{}
+	r := SentinelWatchlistItemResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +66,7 @@ func TestAccWatchlistItem_update(t *testing.T) {
 
 func TestAccWatchlistItem_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_watchlist_item", "test")
-	r := WatchlistItemResource{}
+	r := SentinelWatchlistItemResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -78,8 +79,8 @@ func TestAccWatchlistItem_requiresImport(t *testing.T) {
 	})
 }
 
-func (r WatchlistItemResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.Sentinel.WatchlistItemsClient
+func (r SentinelWatchlistItemResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := sentinelclient.From(clients).WatchlistItemsClient
 
 	id, err := watchlistitems.ParseWatchlistItemID(state.ID)
 	if err != nil {
@@ -97,7 +98,7 @@ func (r WatchlistItemResource) Exists(ctx context.Context, clients *clients.Clie
 	return pointer.To(true), nil
 }
 
-func (r WatchlistItemResource) basic(data acceptance.TestData) string {
+func (r SentinelWatchlistItemResource) basic(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -111,7 +112,7 @@ resource "azurerm_sentinel_watchlist_item" "test" {
 `, template)
 }
 
-func (r WatchlistItemResource) multipleFields(data acceptance.TestData) string {
+func (r SentinelWatchlistItemResource) multipleFields(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -126,7 +127,7 @@ resource "azurerm_sentinel_watchlist_item" "test" {
 `, template)
 }
 
-func (r WatchlistItemResource) requiresImport(data acceptance.TestData) string {
+func (r SentinelWatchlistItemResource) requiresImport(data acceptance.TestData) string {
 	template := r.basic(data)
 	return fmt.Sprintf(`
 %s
@@ -139,7 +140,7 @@ resource "azurerm_sentinel_watchlist_item" "import" {
 `, template)
 }
 
-func (r WatchlistItemResource) template(data acceptance.TestData) string {
+func (r SentinelWatchlistItemResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

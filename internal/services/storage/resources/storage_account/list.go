@@ -5,7 +5,6 @@ package storage_account
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -15,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -31,7 +31,7 @@ func (r ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, re
 }
 
 func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	storageClient := metadata.Client.Storage.ResourceManager
+	storageClient := storageclient.From(metadata.Client).ResourceManager
 	client := storageClient.StorageAccounts
 
 	var data sdk.DefaultListModel
@@ -52,7 +52,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 		resourceGroupId := commonids.NewResourceGroupID(subscriptionID, data.ResourceGroupName.ValueString())
 		resp, err := client.ListByResourceGroupComplete(ctx, resourceGroupId)
 		if err != nil {
-			sdk.SetResponseErrorDiagnostic(stream, fmt.Sprintf("listing %s", storageAccountResourceName), err)
+			sdk.SetResponseErrorDiagnostic(stream, "listing "+storageAccountResourceName, err)
 			return
 		}
 
@@ -61,7 +61,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 	default:
 		resp, err := client.ListComplete(ctx, commonids.NewSubscriptionID(subscriptionID))
 		if err != nil {
-			sdk.SetResponseErrorDiagnostic(stream, fmt.Sprintf("listing %s", storageAccountResourceName), err)
+			sdk.SetResponseErrorDiagnostic(stream, "listing "+storageAccountResourceName, err)
 			return
 		}
 

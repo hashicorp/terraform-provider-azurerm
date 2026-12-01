@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,9 +18,9 @@ import (
 )
 
 func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := directories.ParseDirectoryID(d.Id(), storageClient.StorageDomainSuffix)
@@ -39,7 +39,7 @@ func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) erro
 	}
 
 	// Determine the file endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeFile)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeFile)
 	if err != nil {
 		return fmt.Errorf("determining File endpoint: %v", err)
 	}
@@ -47,7 +47,7 @@ func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) erro
 	// Parse the file endpoint as a data plane account ID
 	accountId, err := accounts.ParseAccountID(*endpoint, storageClient.StorageDomainSuffix)
 	if err != nil {
-		return fmt.Errorf("parsing Account ID: %v", err)
+		return err
 	}
 
 	storageShareId := shares.NewShareID(*accountId, id.ShareName)

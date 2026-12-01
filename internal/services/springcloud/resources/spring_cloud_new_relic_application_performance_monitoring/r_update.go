@@ -6,19 +6,21 @@ package spring_cloud_new_relic_application_performance_monitoring
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 )
 
 func (s Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppPlatform.AppPlatformClient
+			client := springcloudclient.From(metadata.Client).AppPlatformClient
 
 			id, err := appplatform.ParseApmID(metadata.ResourceData.Id())
 			if err != nil {
@@ -51,27 +53,27 @@ func (s Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("agent_enabled") {
-				(*properties.Properties)["agent_enabled"] = fmt.Sprintf("%t", model.AgentEnabled)
+				(*properties.Properties)["agent_enabled"] = strconv.FormatBool(model.AgentEnabled)
 			}
 
 			if metadata.ResourceData.HasChange("app_server_port") {
-				(*properties.Properties)["appserver_port"] = fmt.Sprintf("%d", model.AppServerPort)
+				(*properties.Properties)["appserver_port"] = strconv.FormatInt(model.AppServerPort, 10)
 			}
 
 			if metadata.ResourceData.HasChange("audit_mode_enabled") {
-				(*properties.Properties)["audit_mode"] = fmt.Sprintf("%t", model.AuditModeEnabled)
+				(*properties.Properties)["audit_mode"] = strconv.FormatBool(model.AuditModeEnabled)
 			}
 
 			if metadata.ResourceData.HasChange("auto_app_naming_enabled") {
-				(*properties.Properties)["enable_auto_app_naming"] = fmt.Sprintf("%t", model.AutoAppNamingEnabled)
+				(*properties.Properties)["enable_auto_app_naming"] = strconv.FormatBool(model.AutoAppNamingEnabled)
 			}
 
 			if metadata.ResourceData.HasChange("auto_transaction_naming_enabled") {
-				(*properties.Properties)["enable_auto_transaction_naming"] = fmt.Sprintf("%t", model.AutoTransactionNamingEnabled)
+				(*properties.Properties)["enable_auto_transaction_naming"] = strconv.FormatBool(model.AutoTransactionNamingEnabled)
 			}
 
 			if metadata.ResourceData.HasChange("custom_tracing_enabled") {
-				(*properties.Properties)["enable_custom_tracing"] = fmt.Sprintf("%t", model.CustomTracingEnabled)
+				(*properties.Properties)["enable_custom_tracing"] = strconv.FormatBool(model.CustomTracingEnabled)
 			}
 
 			if metadata.ResourceData.HasChange("labels") {

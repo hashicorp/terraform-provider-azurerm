@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -54,7 +55,7 @@ func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListRes
 }
 
 func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.Storage.ResourceManager.BlobServices
+	client := storageclient.From(metadata.Client).ResourceManager.BlobServices
 
 	var data StorageContainerListModel
 	diags := request.Config.Get(ctx, &data)
@@ -71,7 +72,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 
 	resp, err := client.BlobContainersListComplete(ctx, *storageAccountID, blobservices.DefaultBlobContainersListOperationOptions())
 	if err != nil {
-		sdk.SetResponseErrorDiagnostic(stream, fmt.Sprintf("listing %s", StorageContainerResourceName), err)
+		sdk.SetResponseErrorDiagnostic(stream, "listing "+StorageContainerResourceName, err)
 		return
 	}
 

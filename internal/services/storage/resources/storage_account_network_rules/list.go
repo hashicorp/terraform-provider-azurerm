@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -30,7 +31,7 @@ func (ListResource) ResourceFunc() *pluginsdk.Resource {
 }
 
 func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.Storage.ResourceManager.StorageAccounts
+	client := storageclient.From(metadata.Client).ResourceManager.StorageAccounts
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)
@@ -49,14 +50,14 @@ func (ListResource) List(ctx context.Context, request list.ListRequest, stream *
 	case !data.ResourceGroupName.IsNull():
 		resp, err := client.ListByResourceGroupComplete(ctx, commonids.NewResourceGroupID(subscriptionID, data.ResourceGroupName.ValueString()))
 		if err != nil {
-			sdk.SetResponseErrorDiagnostic(stream, fmt.Sprintf("listing %s", azurermStorageAccountNetworkRulesResource), err)
+			sdk.SetResponseErrorDiagnostic(stream, "listing "+azurermStorageAccountNetworkRulesResource, err)
 			return
 		}
 		results = resp.Items
 	default:
 		resp, err := client.ListComplete(ctx, commonids.NewSubscriptionID(subscriptionID))
 		if err != nil {
-			sdk.SetResponseErrorDiagnostic(stream, fmt.Sprintf("listing %s", azurermStorageAccountNetworkRulesResource), err)
+			sdk.SetResponseErrorDiagnostic(stream, "listing "+azurermStorageAccountNetworkRulesResource, err)
 			return
 		}
 		results = resp.Items

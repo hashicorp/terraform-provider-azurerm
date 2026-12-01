@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,15 +19,15 @@ import (
 )
 
 func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 	var err error
 
 	containerIdStr := d.Get("storage_container_id").(string)
@@ -59,14 +59,16 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	id := blobs.NewBlobID(accountId, containerName, name)
 	input := blobs.GetPropertiesInput{}
-	props, err := blobsClient.GetProperties(ctx, containerName, name, input)
-	if err != nil {
-		if !response.WasNotFound(props.HttpResponse) {
-			return fmt.Errorf("checking for existing %s: %v", id, err)
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+		props, err := blobsClient.GetProperties(ctx, containerName, name, input)
+		if err != nil {
+			if !response.WasNotFound(props.HttpResponse) {
+				return fmt.Errorf("checking for existing %s: %v", id, err)
+			}
 		}
-	}
-	if !response.WasNotFound(props.HttpResponse) {
-		return tf.ImportAsExistsError("azurerm_storage_blob", id.ID())
+		if !response.WasNotFound(props.HttpResponse) {
+			return tf.ImportAsExistsError("azurerm_storage_blob", id.ID())
+		}
 	}
 
 	contentMD5Raw := d.Get("content_md5").(string)

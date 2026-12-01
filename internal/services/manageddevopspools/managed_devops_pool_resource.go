@@ -19,7 +19,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	manageddevopspoolsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -397,8 +400,8 @@ func (r ManagedDevOpsPoolResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ManagedDevOpsPools.PoolsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := manageddevopspoolsclient.From(metadata.Client).PoolsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config ManagedDevOpsPoolModel
 			if err := metadata.Decode(&config); err != nil {
@@ -407,7 +410,7 @@ func (r ManagedDevOpsPoolResource) Create() sdk.ResourceFunc {
 
 			id := pools.NewPoolID(subscriptionId, config.ResourceGroupName, config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -460,7 +463,7 @@ func (r ManagedDevOpsPoolResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ManagedDevOpsPools.PoolsClient
+			client := manageddevopspoolsclient.From(metadata.Client).PoolsClient
 
 			var config ManagedDevOpsPoolModel
 			if err := metadata.Decode(&config); err != nil {
@@ -545,7 +548,7 @@ func (ManagedDevOpsPoolResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ManagedDevOpsPools.PoolsClient
+			client := manageddevopspoolsclient.From(metadata.Client).PoolsClient
 
 			id, err := pools.ParsePoolID(metadata.ResourceData.Id())
 			if err != nil {
@@ -581,7 +584,7 @@ func (ManagedDevOpsPoolResource) Read() sdk.ResourceFunc {
 				if props := model.Properties; props != nil {
 					devCenterProjectId, err := projects.ParseProjectID(props.DevCenterProjectResourceId)
 					if err != nil {
-						return fmt.Errorf("parsing `dev_center_project_id`: %+v", err)
+						return err
 					}
 
 					state.DevCenterProjectId = devCenterProjectId.ID()
@@ -623,7 +626,7 @@ func (ManagedDevOpsPoolResource) Delete() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ManagedDevOpsPools.PoolsClient
+			client := manageddevopspoolsclient.From(metadata.Client).PoolsClient
 
 			id, err := pools.ParsePoolID(metadata.ResourceData.Id())
 			if err != nil {

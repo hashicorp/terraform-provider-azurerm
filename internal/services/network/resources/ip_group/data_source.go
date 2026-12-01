@@ -15,14 +15,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/firewallpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceIpGroupRead,
+		Description: "Use this data source to access information about an existing IP Group.",
+		Read:        dataSourceIpGroupRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,8 +32,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the IP Group.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -39,23 +42,26 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"cidrs": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Set:      pluginsdk.HashString,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				Description: "A list of CIDRs or IP addresses.",
+				Type:        pluginsdk.TypeSet,
+				Computed:    true,
+				Set:         pluginsdk.HashString,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"firewall_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of Firewall IDs.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 
 			"firewall_policy_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of Firewall Policy IDs.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -67,9 +73,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceIpGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.IPGroups
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).IPGroups
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := ipgroups.NewIPGroupID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -101,7 +107,7 @@ func dataSourceIpGroupRead(d *pluginsdk.ResourceData, meta any) error {
 			for _, idStr := range getIds(props.Firewalls) {
 				firewallID, err := azurefirewalls.ParseAzureFirewallIDInsensitively(idStr)
 				if err != nil {
-					return fmt.Errorf("parsing Azure Firewall ID %q: %+v", idStr, err)
+					return err
 				}
 				firewallIDs = append(firewallIDs, firewallID.ID())
 			}
@@ -111,7 +117,7 @@ func dataSourceIpGroupRead(d *pluginsdk.ResourceData, meta any) error {
 			for _, idStr := range getIds(props.FirewallPolicies) {
 				policyID, err := firewallpolicies.ParseFirewallPolicyIDInsensitively(idStr)
 				if err != nil {
-					return fmt.Errorf("parsing Azure Firewall Policy ID %q: %+v", idStr, err)
+					return err
 				}
 				firewallPolicyIDs = append(firewallPolicyIDs, policyID.ID())
 			}
