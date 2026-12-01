@@ -20,6 +20,14 @@ resource "azurerm_resource_group" "example" {
   location = "North Europe"
 }
 
+resource "azurerm_storage_account" "example" {
+  name                     = "examplediscoveryacct"
+  resource_group_name      = azurerm_resource_group.example.name
+  location                 = azurerm_resource_group.example.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+}
+
 resource "azurerm_monitor_health_model" "example" {
   name                = "example-health-model"
   resource_group_name = azurerm_resource_group.example.name
@@ -30,10 +38,19 @@ resource "azurerm_monitor_health_model" "example" {
   }
 }
 
+resource "azurerm_role_assignment" "example" {
+  scope                = azurerm_storage_account.example.id
+  role_definition_name = "Reader"
+  principal_id         = azurerm_monitor_health_model.example.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
+}
+
 resource "azurerm_monitor_health_model_authentication_setting" "example" {
   name             = "example-authentication-setting"
   health_model_id  = azurerm_monitor_health_model.example.id
   managed_identity = "SystemAssigned"
+
+  depends_on = [azurerm_role_assignment.example]
 }
 
 resource "azurerm_monitor_health_model_discovery_rule" "example" {
@@ -42,7 +59,7 @@ resource "azurerm_monitor_health_model_discovery_rule" "example" {
   display_name                = "Discover workload resources"
   authentication_setting_name = azurerm_monitor_health_model_authentication_setting.example.name
 
-  resource_graph_query = "resources | where resourceGroup == 'example-resources' | project id"
+  resource_graph_query = "resources | where id =~ '${azurerm_storage_account.example.id}' | project id"
 
   relationship_discovery_enabled = true
   recommended_signals_enabled    = true
@@ -80,6 +97,8 @@ In addition to the Arguments listed above - the following Attributes are exporte
 * `id` - The ID of the Discovery Rule.
 
 * `entity_name` - The name of the Entity which represents this Discovery Rule. This Entity may take a few minutes to appear after the Discovery Rule is created.
+
+* `discovery_error` - The execution error message Azure currently reports, if any. Discovery runs asynchronously and can report an error after the rule has provisioned successfully.
 
 ## Timeouts
 

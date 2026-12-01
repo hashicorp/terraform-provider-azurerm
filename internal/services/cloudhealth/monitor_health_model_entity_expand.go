@@ -4,7 +4,9 @@
 package cloudhealth
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/entities"
@@ -45,35 +47,192 @@ func changedValue[T any](hasChange func(string) bool, path string, current, plan
 	return current
 }
 
-func healthModelEntityRefreshOverrides(config *HealthModelEntityResourceModel, raw cty.Value) {
-	if raw.IsNull() || !raw.IsKnown() {
+func entityNumericInput(raw cty.Value, path string) cty.Value {
+	value, err := ctyhelpers.ConstructCtyPath(path).Apply(raw)
+	if err != nil {
+		return cty.NullVal(cty.Number)
+	}
+	return value
+}
+
+func planEntityNumericPresence(diff *pluginsdk.ResourceDiff, valuePath, presenceKey string) error {
+	config := entityNumericInput(diff.GetRawConfig(), valuePath)
+	if plan := diff.GetRawPlan(); !plan.IsNull() && plan.IsKnown() && !entityNumericInput(plan, valuePath).RawEquals(config) {
+		// Core may have retained the previous value due to ignore_changes.
+		return nil
+	}
+	if !config.IsKnown() {
+		return diff.SetNewComputed(presenceKey)
+	}
+	configured := !config.IsNull()
+	if diff.Get(presenceKey).(bool) == configured {
+		return nil
+	}
+	// The SDK treats zero and absence as equivalent for an optional float.
+	// Plan the presence separately so both transitions reach Update.
+	return diff.SetNew(presenceKey, configured)
+}
+
+func plannedEntityNumericPresence(data *pluginsdk.ResourceData, configured bool, presenceKey string) bool {
+	value, err := cty.GetAttrPath(presenceKey).Apply(data.GetRawPlan())
+	if err == nil && !value.IsNull() && value.IsKnown() {
+		return value.True()
+	}
+	return configured
+}
+
+func plannedHealthObjective(data *pluginsdk.ResourceData, config cty.Value, value *float64) *float64 {
+	configured := !entityNumericInput(config, healthObjectivePercentageKey).IsNull()
+	if !plannedEntityNumericPresence(data, configured, healthObjectivePercentageConfiguredKey) {
+		return nil
+	}
+	if value == nil {
+		return pointer.To(float64(0))
+	}
+	return value
+}
+
+func entityRefreshConfiguration(data *pluginsdk.ResourceData, config cty.Value) cty.Value {
+	if plan := data.GetRawPlan(); !plan.IsNull() && plan.IsKnown() {
+		return plan
+	}
+	if !config.IsNull() {
+		return config
+	}
+	// Standalone refresh has prior state but no configuration or plan. The
+	// state records which signals had explicit interval overrides.
+	return data.GetRawState()
+}
+
+func entityConfigurationList(raw cty.Value, path string) []cty.Value {
+	list, err := ctyhelpers.ConstructCtyPath(path).Apply(raw)
+	if err != nil || list.IsNull() || !list.IsKnown() {
+		return nil
+	}
+	return list.AsValueSlice()
+}
+
+func entityItemName(item cty.Value) string {
+	if item.IsNull() || !item.IsKnown() || !item.Type().IsObjectType() || !item.Type().HasAttribute("name") {
+		return ""
+	}
+	name := item.GetAttr("name")
+	if name.IsNull() || !name.IsKnown() {
+		return ""
+	}
+	return name.AsString()
+}
+
+// Keep known items in Terraform's order. Items Azure returned without a
+// Terraform counterpart follow in their original relative order.
+func preserveEntityItemOrder[T any](items []T, configured []cty.Value, name func(T) string) {
+	if len(items) < 2 || len(configured) == 0 {
 		return
 	}
-	configured := func(kind string, i int) bool {
-		value, err := ctyhelpers.ConstructCtyPath(fmt.Sprintf("signal_group.0.%s.0.signal.%d.refresh_interval", kind, i)).Apply(raw)
-		return err == nil && !value.IsNull()
+	positions := make(map[string]int, len(configured))
+	for i, item := range configured {
+		if itemName := entityItemName(item); itemName != "" {
+			positions[itemName] = i
+		}
 	}
-	for _, group := range config.SignalGroup {
+	position := func(item T) int {
+		if index, exists := positions[name(item)]; exists {
+			return index
+		}
+		return len(configured)
+	}
+	slices.SortStableFunc(items, func(a, b T) int {
+		return cmp.Compare(position(a), position(b))
+	})
+}
+
+func entityRefreshOverrides(signals []cty.Value) map[string]bool {
+	overrides := make(map[string]bool)
+	for _, signal := range signals {
+		name := entityItemName(signal)
+		if name == "" {
+			continue
+		}
+		if !signal.Type().HasAttribute("refresh_interval") {
+			overrides[name] = false
+			continue
+		}
+		interval := signal.GetAttr("refresh_interval")
+		overrides[name] = !interval.IsNull() && (!interval.IsKnown() || interval.AsString() != "")
+	}
+	return overrides
+}
+
+func normalizeEntitySignalState(state *HealthModelEntityResourceModel, raw cty.Value) {
+	normalize := func(overrides map[string]bool, name, definition, interval string) string {
+		configured, exists := overrides[name]
+		if exists && !configured && (definition != "" || interval == string(entities.RefreshIntervalPTOneM)) {
+			return ""
+		}
+		return interval
+	}
+	for _, group := range state.SignalGroup {
+		resourceSignals := entityConfigurationList(raw, "signal_group.0.azure_resource.0.signal")
+		resourceOverrides := entityRefreshOverrides(resourceSignals)
 		for _, source := range group.AzureResource {
-			for i := range source.Signal {
-				if !configured("azure_resource", i) {
-					source.Signal[i].RefreshInterval = ""
-				}
+			preserveEntityItemOrder(source.Signal, resourceSignals, func(signal AzureResourceSignalModel) string { return signal.Name })
+			for i, signal := range source.Signal {
+				source.Signal[i].RefreshInterval = normalize(resourceOverrides, signal.Name, signal.SignalDefinitionName, signal.RefreshInterval)
 			}
 		}
+		logSignals := entityConfigurationList(raw, "signal_group.0.azure_log_analytics.0.signal")
+		logOverrides := entityRefreshOverrides(logSignals)
 		for _, source := range group.AzureLogAnalytics {
-			for i := range source.Signal {
-				if !configured("azure_log_analytics", i) {
-					source.Signal[i].RefreshInterval = ""
-				}
+			preserveEntityItemOrder(source.Signal, logSignals, func(signal LogAnalyticsSignalModel) string { return signal.Name })
+			for i, signal := range source.Signal {
+				source.Signal[i].RefreshInterval = normalize(logOverrides, signal.Name, signal.SignalDefinitionName, signal.RefreshInterval)
 			}
 		}
+		prometheusSignals := entityConfigurationList(raw, "signal_group.0.azure_monitor_workspace.0.signal")
+		prometheusOverrides := entityRefreshOverrides(prometheusSignals)
 		for _, source := range group.AzureMonitorWorkspace {
-			for i := range source.Signal {
-				if !configured("azure_monitor_workspace", i) {
-					source.Signal[i].RefreshInterval = ""
-				}
+			preserveEntityItemOrder(source.Signal, prometheusSignals, func(signal PrometheusMetricsSignalModel) string { return signal.Name })
+			for i, signal := range source.Signal {
+				source.Signal[i].RefreshInterval = normalize(prometheusOverrides, signal.Name, signal.SignalDefinitionName, signal.RefreshInterval)
 			}
+		}
+	}
+	preserveEntityItemOrder(state.SignalAggregationGroup, entityConfigurationList(raw, signalAggregationGroupKey), func(group SignalAggregationGroupModel) string {
+		return group.Name
+	})
+}
+
+func setEntityRefreshDefaults(groups *entities.SignalGroups, plan cty.Value) {
+	if groups == nil {
+		return
+	}
+	setDefault := func(overrides map[string]bool, name string, definition *string, interval **entities.RefreshInterval) {
+		if configured, exists := overrides[name]; exists && !configured {
+			*interval = nil
+			if definition == nil {
+				*interval = pointer.To(entities.RefreshIntervalPTOneM)
+			}
+		}
+	}
+	if group := groups.AzureResource; group != nil {
+		overrides := entityRefreshOverrides(entityConfigurationList(plan, "signal_group.0.azure_resource.0.signal"))
+		signals := pointer.From(group.Signals)
+		for i := range signals {
+			setDefault(overrides, signals[i].Name, signals[i].SignalDefinitionName, &signals[i].RefreshInterval)
+		}
+	}
+	if group := groups.AzureLogAnalytics; group != nil {
+		overrides := entityRefreshOverrides(entityConfigurationList(plan, "signal_group.0.azure_log_analytics.0.signal"))
+		signals := pointer.From(group.Signals)
+		for i := range signals {
+			setDefault(overrides, signals[i].Name, signals[i].SignalDefinitionName, &signals[i].RefreshInterval)
+		}
+	}
+	if group := groups.AzureMonitorWorkspace; group != nil {
+		overrides := entityRefreshOverrides(entityConfigurationList(plan, "signal_group.0.azure_monitor_workspace.0.signal"))
+		signals := pointer.From(group.Signals)
+		for i := range signals {
+			setDefault(overrides, signals[i].Name, signals[i].SignalDefinitionName, &signals[i].RefreshInterval)
 		}
 	}
 }
@@ -89,7 +248,7 @@ func mergeOptional[T any](current, planned *T, path string, hasChange func(strin
 func mergeHealthModelEntityProperties(current entities.EntityProperties, planned *entities.EntityProperties, hasChange func(string) bool) *entities.EntityProperties {
 	current.ProvisioningState, current.DiscoveredBy, current.HealthState = nil, nil, nil
 	current.DisplayName = changedValue(hasChange, "display_name", current.DisplayName, planned.DisplayName)
-	current.HealthObjective = changedValue(hasChange, "health_objective_percentage", current.HealthObjective, planned.HealthObjective)
+	current.HealthObjective = changedValue(hasChange, healthObjectivePercentageKey, current.HealthObjective, planned.HealthObjective)
 	current.Impact = changedValue(hasChange, "impact", current.Impact, planned.Impact)
 	current.CanvasPosition = mergeOptional(current.CanvasPosition, planned.CanvasPosition, "canvas_position", hasChange, func(old, next entities.EntityCoordinates) entities.EntityCoordinates {
 		old.X = changedValue(hasChange, "canvas_position.0.x", old.X, next.X)
@@ -108,13 +267,10 @@ func mergeHealthModelEntityProperties(current entities.EntityProperties, planned
 	})
 	current.Tags = changedValue(hasChange, "tags", current.Tags, planned.Tags)
 	current.SignalGroups = mergeHealthModelEntitySignalGroups(current.SignalGroups, planned.SignalGroups, hasChange)
-	if current.SignalAggregationGroups != nil {
-		groups := append([]entities.SignalAggregationGroup{}, (*current.SignalAggregationGroups)...)
-		for i := range groups {
-			groups[i].AggregatedHealthState, groups[i].UnresolvedMembers = nil, nil
-		}
-		current.SignalAggregationGroups = &groups
+	if planned.SignalAggregationGroups != nil {
+		current.SignalAggregationGroups = planned.SignalAggregationGroups
 	}
+	current.SignalAggregationGroups = signalAggregationGroupsForWrite(current.SignalAggregationGroups)
 	return &current
 }
 
@@ -203,9 +359,17 @@ func mergeHealthModelEntitySignalGroups(current, planned *entities.SignalGroups,
 	} else {
 		dependency := *current.Dependencies
 		dependency.AggregationType = changedValue(hasChange, dependencyPath+".0.aggregation_type", dependency.AggregationType, planned.Dependencies.AggregationType)
-		dependency.Unit = changedValue(hasChange, dependencyPath+".0.unit", dependency.Unit, planned.Dependencies.Unit)
-		dependency.UnhealthyThreshold = changedValue(hasChange, dependencyPath+".0.unhealthy_threshold", dependency.UnhealthyThreshold, planned.Dependencies.UnhealthyThreshold)
-		dependency.DegradedThreshold = changedValue(hasChange, dependencyPath+".0.degraded_threshold", dependency.DegradedThreshold, planned.Dependencies.DegradedThreshold)
+		if dependencyUsesThresholds(dependency.AggregationType) != dependencyUsesThresholds(current.Dependencies.AggregationType) {
+			// Switching strategy also changes which thresholds are valid. The
+			// SDK can hide that change when a threshold has the value zero.
+			dependency.Unit = planned.Dependencies.Unit
+			dependency.UnhealthyThreshold = planned.Dependencies.UnhealthyThreshold
+			dependency.DegradedThreshold = planned.Dependencies.DegradedThreshold
+		} else {
+			dependency.Unit = changedValue(hasChange, dependencyPath+".0.unit", dependency.Unit, planned.Dependencies.Unit)
+			dependency.UnhealthyThreshold = changedValue(hasChange, dependencyPath+".0.unhealthy_threshold", dependency.UnhealthyThreshold, planned.Dependencies.UnhealthyThreshold)
+			dependency.DegradedThreshold = changedValue(hasChange, dependencyPath+".0.degraded_threshold", dependency.DegradedThreshold, planned.Dependencies.DegradedThreshold)
+		}
 		dependency.IgnoreUnknown = changedValue(hasChange, dependencyPath+".0.ignore_unknown_enabled", dependency.IgnoreUnknown, planned.Dependencies.IgnoreUnknown)
 		result.Dependencies = &dependency
 	}
@@ -305,7 +469,19 @@ func mergeHealthModelEntityAlert(current, planned *entities.AlertConfiguration, 
 
 func mergeHealthModelEntityEvaluation(current, planned *entities.EvaluationRule, path string, hasChange func(string) bool) *entities.EvaluationRule {
 	mergeThreshold := func(old, next entities.ThresholdRuleV2, path string) entities.ThresholdRuleV2 {
-		old.Operator = changedValue(hasChange, path+".0.operator", old.Operator, next.Operator)
+		if hasChange(path+".0.operator") && old.Operator != next.Operator {
+			// Changing modes also changes which field is valid. The SDK can
+			// report no numeric diff when switching between absence and zero.
+			if next.Operator == entities.SignalOperatorDynamic {
+				next.Threshold = nil
+				return next
+			}
+			if old.Operator == entities.SignalOperatorDynamic {
+				next.Sensitivity = nil
+				return next
+			}
+			old.Operator = next.Operator
+		}
 		old.Threshold = changedValue(hasChange, path+".0.threshold", old.Threshold, next.Threshold)
 		old.Sensitivity = changedValue(hasChange, path+".0.sensitivity", old.Sensitivity, next.Sensitivity)
 		return old
@@ -463,7 +639,6 @@ func expandHealthModelEntityAzureResourceSignals(input []AzureResourceSignalGrou
 	for _, signal := range config.Signal {
 		item := entities.AzureResourceSignal{
 			Name:            signal.Name,
-			SignalKind:      entities.SignalKindAzureResourceMetric,
 			EvaluationRules: expandEvaluationRule(signal.EvaluationRule),
 		}
 		if signal.MetricNamespace != "" {
@@ -487,8 +662,6 @@ func expandHealthModelEntityAzureResourceSignals(input []AzureResourceSignalGrou
 		}
 		if signal.RefreshInterval != "" {
 			item.RefreshInterval = pointer.To(entities.RefreshInterval(signal.RefreshInterval))
-		} else if signal.SignalDefinitionName == "" {
-			item.RefreshInterval = pointer.To(entities.RefreshIntervalPTOneM)
 		}
 		if signal.DataUnit != "" {
 			item.DataUnit = pointer.To(signal.DataUnit)
@@ -564,7 +737,6 @@ func expandHealthModelEntityLogAnalyticsSignals(input []LogAnalyticsSignalGroupM
 	for _, signal := range config.Signal {
 		item := entities.LogAnalyticsSignal{
 			Name:            signal.Name,
-			SignalKind:      entities.SignalKindLogAnalyticsQuery,
 			EvaluationRules: expandEvaluationRule(signal.EvaluationRule),
 		}
 		if signal.QueryText != "" {
@@ -582,8 +754,6 @@ func expandHealthModelEntityLogAnalyticsSignals(input []LogAnalyticsSignalGroupM
 		}
 		if signal.RefreshInterval != "" {
 			item.RefreshInterval = pointer.To(entities.RefreshInterval(signal.RefreshInterval))
-		} else if signal.SignalDefinitionName == "" {
-			item.RefreshInterval = pointer.To(entities.RefreshIntervalPTOneM)
 		}
 		if signal.DataUnit != "" {
 			item.DataUnit = pointer.To(signal.DataUnit)
@@ -652,7 +822,6 @@ func expandHealthModelEntityAzureMonitorWorkspaceSignals(input []AzureMonitorWor
 	for _, signal := range config.Signal {
 		item := entities.PrometheusMetricsSignal{
 			Name:            signal.Name,
-			SignalKind:      entities.SignalKindPrometheusMetricsQuery,
 			EvaluationRules: expandEvaluationRule(signal.EvaluationRule),
 		}
 		if signal.QueryText != "" {
@@ -667,8 +836,6 @@ func expandHealthModelEntityAzureMonitorWorkspaceSignals(input []AzureMonitorWor
 		}
 		if signal.RefreshInterval != "" {
 			item.RefreshInterval = pointer.To(entities.RefreshInterval(signal.RefreshInterval))
-		} else if signal.SignalDefinitionName == "" {
-			item.RefreshInterval = pointer.To(entities.RefreshIntervalPTOneM)
 		}
 		if signal.DataUnit != "" {
 			item.DataUnit = pointer.To(signal.DataUnit)
@@ -720,6 +887,10 @@ func flattenHealthModelEntityAzureMonitorWorkspaceSignals(input *entities.AzureM
 	return []AzureMonitorWorkspaceSignalGroupModel{output}, nil
 }
 
+func dependencyUsesThresholds(strategy entities.AggregationType) bool {
+	return strategy == entities.AggregationTypeMinHealthy || strategy == entities.AggregationTypeMaxNotHealthy
+}
+
 func expandHealthModelEntityDependencies(input []DependencySignalGroupModel, degradedThresholdConfigured bool) *entities.DependenciesSignalGroupV2 {
 	if len(input) == 0 {
 		return nil
@@ -741,7 +912,7 @@ func expandHealthModelEntityDependencies(input []DependencySignalGroupModel, deg
 	// type instead recovers the distinction: the plan-time guard has already established that the
 	// counting aggregations always carry a threshold and that `WorstOf` and `BestOf` never do, so the
 	// aggregation type says which case this is.
-	if config.AggregationType != string(entities.AggregationTypeWorstOf) && config.AggregationType != string(entities.AggregationTypeBestOf) {
+	if dependencyUsesThresholds(output.AggregationType) {
 		output.UnhealthyThreshold = pointer.To(config.UnhealthyThreshold)
 	}
 

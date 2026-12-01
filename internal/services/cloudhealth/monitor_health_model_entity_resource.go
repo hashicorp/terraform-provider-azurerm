@@ -15,15 +15,21 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-01-01/actiongroupsapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/monitor/2023-04-03/azuremonitorworkspaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
+	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/validate"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/ctyhelpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-const healthModelEntityMaxSignals = 50
+const (
+	healthModelEntityMaxSignals            = 50
+	healthObjectivePercentageKey           = "health_objective_percentage"
+	healthObjectivePercentageConfiguredKey = "health_objective_percentage_configured"
+)
 
 type HealthModelEntityResource struct{}
 
@@ -31,19 +37,25 @@ var _ sdk.ResourceWithUpdate = HealthModelEntityResource{}
 
 var _ sdk.ResourceWithCustomizeDiff = HealthModelEntityResource{}
 
+var _ sdk.ResourceWithConfigValidation = HealthModelEntityResource{}
+
 type HealthModelEntityResourceModel struct {
-	Name                      string                `tfschema:"name"`
-	HealthModelId             string                `tfschema:"health_model_id"`
-	DisplayName               string                `tfschema:"display_name"`
-	HealthObjectivePercentage *float64              `tfschema:"health_objective_percentage"`
-	Impact                    string                `tfschema:"impact"`
-	CanvasPosition            []CanvasPositionModel `tfschema:"canvas_position"`
-	Icon                      []IconModel           `tfschema:"icon"`
-	SignalGroup               []SignalGroupModel    `tfschema:"signal_group"`
-	Alert                     []EntityAlertModel    `tfschema:"alert"`
-	Tags                      map[string]string     `tfschema:"tags"`
-	HealthState               string                `tfschema:"health_state"`
-	DiscoveredBy              string                `tfschema:"discovered_by"`
+	Name                                  string                `tfschema:"name"`
+	HealthModelId                         string                `tfschema:"health_model_id"`
+	DisplayName                           string                `tfschema:"display_name"`
+	HealthObjectivePercentage             *float64              `tfschema:"health_objective_percentage"`
+	HealthObjectivePercentageConfigured   bool                  `tfschema:"health_objective_percentage_configured"`
+	Impact                                string                `tfschema:"impact"`
+	CanvasPosition                        []CanvasPositionModel `tfschema:"canvas_position"`
+	Icon                                  []IconModel           `tfschema:"icon"`
+	SignalGroup                           []SignalGroupModel    `tfschema:"signal_group"`
+	Alert                                 []EntityAlertModel    `tfschema:"alert"`
+	Tags                                  map[string]string     `tfschema:"tags"`
+	HealthState                           string                `tfschema:"health_state"`
+	DiscoveredBy                          string                `tfschema:"discovered_by"`
+	DependencyDegradedThresholdConfigured bool                  `tfschema:"dependency_degraded_threshold_configured"`
+
+	SignalAggregationGroup []SignalAggregationGroupModel `tfschema:"signal_aggregation_group"`
 }
 
 type CanvasPositionModel struct {
@@ -172,7 +184,7 @@ func (HealthModelEntityResource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringLenBetween(1, 260),
 		},
 
-		"health_objective_percentage": {
+		healthObjectivePercentageKey: {
 			Type:         pluginsdk.TypeFloat,
 			Optional:     true,
 			ValidateFunc: validation.FloatBetween(0, 100),
@@ -224,6 +236,8 @@ func (HealthModelEntityResource) Arguments() map[string]*pluginsdk.Schema {
 				},
 			},
 		},
+
+		signalAggregationGroupKey: signalAggregationGroupSchema(),
 
 		"signal_group": {
 			Type:     pluginsdk.TypeList,
@@ -584,6 +598,16 @@ func (HealthModelEntityResource) Attributes() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeString,
 			Computed: true,
 		},
+
+		dependencyDegradedThresholdConfiguredKey: {
+			Type:     pluginsdk.TypeBool,
+			Computed: true,
+		},
+
+		healthObjectivePercentageConfiguredKey: {
+			Type:     pluginsdk.TypeBool,
+			Computed: true,
+		},
 	}
 }
 
@@ -601,7 +625,42 @@ func (r HealthModelEntityResource) CustomizeDiff() sdk.ResourceFunc {
 				return err
 			}
 
-			return validateDependencyRawConfig(rawConfig)
+			if err := validateDependencyRawConfig(rawConfig); err != nil {
+				return err
+			}
+
+			if err := validateChangedSignalAggregationGroups(metadata.ResourceDiff); err != nil {
+				return err
+			}
+			if err := planEntityNumericPresence(metadata.ResourceDiff, dependencyDegradedThresholdPath, dependencyDegradedThresholdConfiguredKey); err != nil {
+				return err
+			}
+			return planEntityNumericPresence(metadata.ResourceDiff, healthObjectivePercentageKey, healthObjectivePercentageConfiguredKey)
+		},
+	}
+}
+
+// ValidateRawResourceConfig registers the checks that need nothing but the configuration, so Terraform
+// reports them while it validates. CustomizeDiff repeats them against the configuration that Core sends
+// for planning, which differs when `ignore_changes` replaces a value. CustomizeDiff also holds the
+// checks that stay at plan time: the dependency `unit` and `degraded_threshold` rules and every
+// `signal_aggregation_group` rule.
+//
+// Terraform validates before it can resolve every value, and an unknown one may still turn out null. So
+// these checks do not refuse an unknown `unhealthy_threshold`, `threshold` or `sensitivity`, which
+// CustomizeDiff still counts as set.
+func (HealthModelEntityResource) ValidateRawResourceConfig() []schema.ValidateRawResourceConfigFunc {
+	return []schema.ValidateRawResourceConfigFunc{
+		func(_ context.Context, req schema.ValidateResourceConfigFuncRequest, resp *schema.ValidateResourceConfigFuncResponse) {
+			for _, check := range []func(cty.Value) error{
+				validateEntityRawConfig,
+				func(rawConfig cty.Value) error { return validateEvaluationRules(rawConfig, true) },
+				validateDependencyUnhealthyThresholdRawConfig,
+			} {
+				if err := check(req.RawConfig); err != nil {
+					resp.Diagnostics = append(resp.Diagnostics, diag.FromErr(err)...)
+				}
+			}
 		},
 	}
 }
@@ -639,9 +698,17 @@ func (r HealthModelEntityResource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("reading raw configuration for %s: %+v", id, err)
 			}
 
-			healthModelEntityRefreshOverrides(&config, rawConfig)
+			config.HealthObjectivePercentage = plannedHealthObjective(metadata.ResourceData, rawConfig, config.HealthObjectivePercentage)
+			degradedThresholdConfigured := plannedEntityNumericPresence(metadata.ResourceData, dependencyDegradedThresholdConfigured(rawConfig), dependencyDegradedThresholdConfiguredKey)
+			props := expandHealthModelEntityProperties(config, degradedThresholdConfigured)
+			setEntityRefreshDefaults(props.SignalGroups, entityRefreshConfiguration(metadata.ResourceData, rawConfig))
+			groups, err := expandSignalAggregationGroups(rawConfig, config.SignalAggregationGroup)
+			if err != nil {
+				return fmt.Errorf("expanding signal aggregation groups for %s: %+v", id, err)
+			}
+			props.SignalAggregationGroups = signalAggregationGroupsForWrite(groups)
 			payload := entities.Entity{
-				Properties: expandHealthModelEntityProperties(config, dependencyDegradedThresholdConfigured(rawConfig)),
+				Properties: props,
 			}
 
 			if err := client.CreateOrUpdateThenPoll(ctx, id, payload); err != nil {
@@ -684,6 +751,7 @@ func (HealthModelEntityResource) Read() sdk.ResourceFunc {
 
 				state.DisplayName = pointer.From(props.DisplayName)
 				state.HealthObjectivePercentage = props.HealthObjective
+				state.HealthObjectivePercentageConfigured = props.HealthObjective != nil
 				state.Tags = pointer.From(props.Tags)
 				state.DiscoveredBy = pointer.From(props.DiscoveredBy)
 
@@ -701,6 +769,10 @@ func (HealthModelEntityResource) Read() sdk.ResourceFunc {
 				if err != nil {
 					return fmt.Errorf("flattening signal groups for %s: %+v", *id, err)
 				}
+				if groups := props.SignalGroups; groups != nil && groups.Dependencies != nil {
+					state.DependencyDegradedThresholdConfigured = groups.Dependencies.DegradedThreshold != nil
+				}
+				state.SignalAggregationGroup = flattenSignalAggregationGroups(props.SignalAggregationGroups)
 				state.Alert, err = flattenHealthModelEntityAlerts(props.Alerts)
 				if err != nil {
 					return fmt.Errorf("flattening alerts for %s: %+v", *id, err)
@@ -711,7 +783,7 @@ func (HealthModelEntityResource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return fmt.Errorf("reading raw configuration for %s: %+v", *id, err)
 			}
-			healthModelEntityRefreshOverrides(&state, rawConfig)
+			normalizeEntitySignalState(&state, entityRefreshConfiguration(metadata.ResourceData, rawConfig))
 			return metadata.Encode(&state)
 		},
 	}
@@ -745,17 +817,24 @@ func (HealthModelEntityResource) Update() sdk.ResourceFunc {
 			if existing.Model == nil || existing.Model.Properties == nil {
 				return fmt.Errorf("retrieving %s: missing model or properties", *id)
 			}
-			if plan := metadata.ResourceData.GetRawPlan(); !plan.IsNull() && plan.IsKnown() {
-				value, err := ctyhelpers.ConstructCtyPath("health_objective_percentage").Apply(plan)
-				if err != nil || value.IsNull() {
-					config.HealthObjectivePercentage = nil
-				}
+			config.HealthObjectivePercentage = plannedHealthObjective(metadata.ResourceData, rawConfig, config.HealthObjectivePercentage)
+			degradedThresholdConfigured := plannedEntityNumericPresence(metadata.ResourceData, dependencyDegradedThresholdConfigured(rawConfig), dependencyDegradedThresholdConfiguredKey)
+			props := expandHealthModelEntityProperties(config, degradedThresholdConfigured)
+			props.SignalAggregationGroups, err = expandPlannedSignalAggregationGroups(metadata.ResourceData, rawConfig, config.SignalAggregationGroup)
+			if err != nil {
+				return fmt.Errorf("expanding signal aggregation groups for %s: %+v", *id, err)
 			}
-			healthModelEntityRefreshOverrides(&config, rawConfig)
+			hasChange := cloudHealthChanges(metadata.ResourceData)
+			entityHasChange := func(path string) bool {
+				return hasChange(path) ||
+					path == dependencyDegradedThresholdPath && hasChange(dependencyDegradedThresholdConfiguredKey) ||
+					path == healthObjectivePercentageKey && hasChange(healthObjectivePercentageConfiguredKey)
+			}
 			payload := entities.Entity{
-				Properties: mergeHealthModelEntityProperties(*existing.Model.Properties, expandHealthModelEntityProperties(config, dependencyDegradedThresholdConfigured(rawConfig)), cloudHealthChanges(metadata.ResourceData)),
+				Properties: mergeHealthModelEntityProperties(*existing.Model.Properties, props, entityHasChange),
 			}
 
+			setEntityRefreshDefaults(payload.Properties.SignalGroups, entityRefreshConfiguration(metadata.ResourceData, rawConfig))
 			if err := client.CreateOrUpdateThenPoll(ctx, *id, payload); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}

@@ -42,6 +42,13 @@ resource "azurerm_monitor_health_model" "example" {
   }
 }
 
+resource "azurerm_role_assignment" "example" {
+  scope                            = azurerm_storage_account.example.id
+  role_definition_name             = "Reader"
+  principal_id                     = azurerm_monitor_health_model.example.identity[0].principal_id
+  skip_service_principal_aad_check = true
+}
+
 resource "azurerm_monitor_health_model_authentication_setting" "example" {
   name             = "example-authentication-setting"
   health_model_id  = azurerm_monitor_health_model.example.id
@@ -89,6 +96,13 @@ resource "azurerm_monitor_health_model_entity" "example" {
       }
     }
   }
+
+  signal_aggregation_group {
+    name    = "storage-availability"
+    members = ["availability"]
+  }
+
+  depends_on = [azurerm_role_assignment.example]
 }
 ```
 
@@ -113,6 +127,8 @@ The following arguments are supported:
 * `icon` - (Optional) An `icon` block as defined below.
 
 * `signal_group` - (Optional) A `signal_group` block as defined below.
+
+* `signal_aggregation_group` - (Optional) Up to 20 `signal_aggregation_group` blocks as defined below. Omit this argument to preserve existing groups. Set `signal_aggregation_group = []` to remove all groups.
 
 * `alert` - (Optional) An `alert` block as defined below.
 
@@ -147,6 +163,34 @@ At least one child block must be configured. Multiple data sources may be config
 * `azure_monitor_workspace` - (Optional) An `azure_monitor_workspace` block as defined below.
 
 * `dependency` - (Optional) A `dependency` block as defined below.
+
+---
+
+A `signal_aggregation_group` block supports the following:
+
+* `name` - (Required) A name unique within this Entity. It must be 3 to 260 characters long and contain only letters, numbers, and hyphens. The first and last characters must be letters or numbers.
+
+* `members` - (Required) A set of 1 to 50 signal names to aggregate. A signal may belong to multiple groups. Azure treats names that do not yet resolve to signals as `Unknown`.
+
+* `aggregation_type` - (Optional) How this group aggregates member health states. Possible values are `WorstOf`, `BestOf`, `MinHealthy`, and `MaxNotHealthy`. Defaults to `WorstOf`.
+
+* `display_name` - (Optional) The display name of this group. It must be 1 to 260 characters long.
+
+* `unit` - (Optional) The threshold unit, either `Absolute` or `Percentage`. Required for `MinHealthy` and `MaxNotHealthy`.
+
+* `unhealthy_threshold` - (Optional) The threshold at which this group becomes unhealthy. Required for `MinHealthy` and `MaxNotHealthy`.
+
+* `degraded_threshold` - (Optional) A `degraded_threshold` block as defined below. If omitted, this group transitions directly between healthy and unhealthy.
+
+* `ignore_unknown_enabled` - (Optional) Whether signals reporting `Unknown` are excluded from counting aggregations. Defaults to `true`.
+
+`unit`, `unhealthy_threshold`, and `degraded_threshold` apply only to `MinHealthy` and `MaxNotHealthy`.
+
+---
+
+A `degraded_threshold` block supports the following:
+
+* `value` - (Required) The threshold at which this group becomes degraded. It must be `0` or greater. A `value` of `0` sets a degraded threshold of zero, so omit the whole block to set none.
 
 ---
 
@@ -319,6 +363,16 @@ In addition to the Arguments listed above - the following Attributes are exporte
 * `health_state` - The current health state of this Entity.
 
 * `discovered_by` - The name of the `azurerm_monitor_health_model_discovery_rule` that discovered this Entity, if any. Entities that were discovered cannot be deleted manually.
+
+* `dependency_degraded_threshold_configured` - Whether the Entity's dependency aggregation defines a degraded threshold. Use this attribute to distinguish a threshold of zero from an omitted threshold.
+
+* `health_objective_percentage_configured` - Whether the Entity defines a health objective. Use this attribute to distinguish a health objective of zero from an omitted health objective.
+
+Each `signal_aggregation_group` exports the following attributes:
+
+* `aggregated_health_state` - The health state of the group after its most recent evaluation.
+
+* `unresolved_members` - The signal names that Azure could not resolve during its most recent evaluation.
 
 ## Timeouts
 

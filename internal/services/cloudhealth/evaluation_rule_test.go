@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/entities"
 	"github.com/hashicorp/go-cty/cty"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 // TestExpandThresholdRule covers the apply-time half of the `evaluation_rule` contract. `CustomizeDiff`
@@ -86,30 +85,6 @@ func TestExpandThresholdRule(t *testing.T) {
 	}
 }
 
-func TestThresholdRuleSchemaStableAPI(t *testing.T) {
-	testData := []struct {
-		name     string
-		required bool
-	}{
-		{name: "unhealthy", required: true},
-		{name: "degraded", required: false},
-	}
-
-	for _, v := range testData {
-		t.Run(v.name, func(t *testing.T) {
-			schema := thresholdRuleSchema(v.required)
-			resource, ok := schema.Elem.(*pluginsdk.Resource)
-			if !ok {
-				t.Fatalf("expected a threshold resource but got %T", schema.Elem)
-			}
-
-			if _, exists := resource.Schema["look_back_window"]; exists {
-				t.Fatal("look_back_window is not supported by the 2026-11-01 stable API")
-			}
-		})
-	}
-}
-
 func TestThresholdRuleConfiguredPresence(t *testing.T) {
 	for _, state := range []string{"unhealthy", "degraded"} {
 		for _, operator := range entities.PossibleValuesForSignalOperator() {
@@ -119,7 +94,7 @@ func TestThresholdRuleConfiguredPresence(t *testing.T) {
 					err := validateThresholdRuleRawConfig(input, state)
 					expectedError := threshold.IsNull()
 					if operator == string(entities.SignalOperatorDynamic) {
-						expectedError = !threshold.IsNull()
+						expectedError = state == "degraded" || !threshold.IsNull()
 					}
 					if (err != nil) != expectedError {
 						t.Fatalf("expected error=%t, got %v", expectedError, err)

@@ -33,6 +33,7 @@ type HealthModelDiscoveryRuleResourceModel struct {
 	RecommendedSignalsEnabled    bool   `tfschema:"recommended_signals_enabled"`
 	ResourceHealthSignalEnabled  bool   `tfschema:"resource_health_signal_enabled"`
 	EntityName                   string `tfschema:"entity_name"`
+	DiscoveryError               string `tfschema:"discovery_error"`
 }
 
 func (HealthModelDiscoveryRuleResource) ResourceType() string {
@@ -115,6 +116,10 @@ func (HealthModelDiscoveryRuleResource) Arguments() map[string]*pluginsdk.Schema
 
 func (HealthModelDiscoveryRuleResource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
+		"discovery_error": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
 		"entity_name": {
 			Type:     pluginsdk.TypeString,
 			Computed: true,
@@ -199,6 +204,9 @@ func (HealthModelDiscoveryRuleResource) Read() sdk.ResourceFunc {
 
 				state.AuthenticationSettingName = props.AuthenticationSetting
 				state.EntityName = pointer.From(props.EntityName)
+				if props.Error != nil {
+					state.DiscoveryError = props.Error.Message
+				}
 				state.DisplayName = pointer.From(props.DisplayName)
 				state.RelationshipDiscoveryEnabled = props.DiscoverRelationships == discoveryrules.DiscoveryRuleRelationshipDiscoveryBehaviorEnabled
 				state.RecommendedSignalsEnabled = props.AddRecommendedSignals == discoveryrules.DiscoveryRuleRecommendedSignalsBehaviorEnabled
@@ -211,6 +219,8 @@ func (HealthModelDiscoveryRuleResource) Read() sdk.ResourceFunc {
 				}
 
 				switch specification := props.Specification.(type) {
+				case nil:
+					return fmt.Errorf("retrieving %s: Azure returned the discovery rule without a specification", *id)
 				case discoveryrules.ResourceGraphQuerySpecification:
 					state.ResourceGraphQuery = specification.ResourceGraphQuery
 				case discoveryrules.ApplicationInsightsTopologySpecification:

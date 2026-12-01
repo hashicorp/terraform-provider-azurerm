@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-cty/cty"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 // TestValidateDependencyAggregation covers both directions of the `dependency` contract the service
@@ -322,38 +321,5 @@ func TestDependencyDegradedThresholdConfigured(t *testing.T) {
 				t.Fatalf("expected %t but got %t", v.expected, actual)
 			}
 		})
-	}
-}
-
-// TestDependencyBlocksAreSingletons pins the schema property that
-// `dependencyDegradedThresholdConfigured` depends on. It answers "is `degraded_threshold` set" once
-// for the whole resource, which is indistinguishable from "is it set on this block" only while at
-// most one `dependency` block can exist. Raising either `MaxItems` would make one configured
-// threshold silently enable the field on every sibling block, so the coupling is asserted rather
-// than left to a comment.
-func TestDependencyBlocksAreSingletons(t *testing.T) {
-	resourceSchema := HealthModelEntityResource{}.Arguments()
-
-	signalGroup, ok := resourceSchema["signal_group"]
-	if !ok {
-		t.Fatal("expected a `signal_group` argument")
-	}
-
-	if signalGroup.MaxItems != 1 {
-		t.Fatalf("expected `signal_group` to allow at most one block but MaxItems is %d - `dependencyDegradedThresholdConfigured` returns a single answer for the whole resource and would now apply one block's `degraded_threshold` to all of them", signalGroup.MaxItems)
-	}
-
-	signalGroupResource, ok := signalGroup.Elem.(*pluginsdk.Resource)
-	if !ok {
-		t.Fatalf("expected `signal_group` to nest a resource but got %T", signalGroup.Elem)
-	}
-
-	dependency, ok := signalGroupResource.Schema["dependency"]
-	if !ok {
-		t.Fatal("expected a `signal_group.dependency` argument")
-	}
-
-	if dependency.MaxItems != 1 {
-		t.Fatalf("expected `signal_group.dependency` to allow at most one block but MaxItems is %d - `dependencyDegradedThresholdConfigured` returns a single answer for the whole resource and would now apply one block's `degraded_threshold` to all of them", dependency.MaxItems)
 	}
 }

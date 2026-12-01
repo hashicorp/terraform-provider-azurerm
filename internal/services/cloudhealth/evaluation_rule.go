@@ -239,18 +239,42 @@ func isRawConfigBlock(input cty.Value) bool {
 	return false
 }
 
+// isForbiddenFieldSet reports whether a rule that forbids `name` has to refuse the block. An unknown
+// value counts as set at plan time, because the user asked to send one. The Validate RPC passes
+// deferUnknown instead: Terraform validates before it can resolve values from variables and other
+// resources, and one of them may still turn out null. That check waits for plan time and refuses
+// only a value that is known to be set.
+func isForbiddenFieldSet(block cty.Value, name string, deferUnknown bool) bool {
+	if !block.Type().HasAttribute(name) {
+		return false
+	}
+
+	value := block.GetAttr(name)
+
+	return !value.IsNull() && (value.IsKnown() || !deferUnknown)
+}
+
 // validateEvaluationRuleRawConfig rejects the `evaluation_rule` combinations the service silently
 // ignores. `threshold` is only honoured for the static operators and `sensitivity`
 // only for `Dynamic`, so a configuration that sets the wrong one never
 // converges: the value is dropped on the way out and comes back absent on the next read, leaving a
 // permanent diff.
 func validateEvaluationRuleRawConfig(input cty.Value) error {
+	return validateEvaluationRules(input, false)
+}
+
+// validateEvaluationRules is validateEvaluationRuleRawConfig with a choice for values that are not known
+// yet. Plan time passes false, so an unknown `threshold` or `sensitivity` counts as set. The Validate
+// RPC passes true, so a rule that forbids one of them waits for plan time: see isForbiddenFieldSet.
+func validateEvaluationRules(input cty.Value, deferUnknown bool) error {
 	return walkRawConfigBlocks(input, map[string]func(cty.Value) error{
-		"evaluation_rule": validateEvaluationRuleBlock,
+		"evaluation_rule": func(block cty.Value) error {
+			return validateEvaluationRuleBlock(block, deferUnknown)
+		},
 	})
 }
 
-func validateEvaluationRuleBlock(input cty.Value) error {
+func validateEvaluationRuleBlock(input cty.Value, deferUnknown bool) error {
 	if input.IsNull() || !input.IsKnown() || input.LengthInt() == 0 {
 		return nil
 	}
@@ -271,7 +295,7 @@ func validateEvaluationRuleBlock(input cty.Value) error {
 			}
 
 			for _, thresholdRule := range block.AsValueSlice() {
-				if err := validateThresholdRuleRawConfig(thresholdRule, blockName); err != nil {
+				if err := validateThresholdRule(thresholdRule, blockName, deferUnknown); err != nil {
 					return err
 				}
 			}
@@ -281,7 +305,12 @@ func validateEvaluationRuleBlock(input cty.Value) error {
 	return nil
 }
 
+// validateThresholdRuleRawConfig checks one rule the way plan time does, so an unknown value counts as set.
 func validateThresholdRuleRawConfig(input cty.Value, blockName string) error {
+	return validateThresholdRule(input, blockName, false)
+}
+
+func validateThresholdRule(input cty.Value, blockName string, deferUnknown bool) error {
 	if input.IsNull() || !input.IsKnown() || !input.Type().IsObjectType() {
 		return nil
 	}
@@ -300,15 +329,19 @@ func validateThresholdRuleRawConfig(input cty.Value, blockName string) error {
 		return !input.GetAttr(name).IsNull()
 	}
 
+	// A rule that forbids a field asks isForbiddenFieldSet instead, which can wait for an unknown value.
 	if operator.AsString() == string(entities.SignalOperatorDynamic) {
-		if isConfigured("threshold") {
+		if blockName == "degraded" {
+			return fmt.Errorf("`Dynamic` is only supported in `evaluation_rule.unhealthy`")
+		}
+		if isForbiddenFieldSet(input, "threshold", deferUnknown) {
 			return fmt.Errorf("`threshold` cannot be set in `evaluation_rule.%s` when `operator` is `%s` - the service derives the threshold itself and only `sensitivity` applies", blockName, entities.SignalOperatorDynamic)
 		}
 
 		return nil
 	}
 
-	if isConfigured("sensitivity") {
+	if isForbiddenFieldSet(input, "sensitivity", deferUnknown) {
 		return fmt.Errorf("`sensitivity` cannot be set in `evaluation_rule.%s` when `operator` is `%s` - it only applies when `operator` is `%s`", blockName, operator.AsString(), entities.SignalOperatorDynamic)
 	}
 

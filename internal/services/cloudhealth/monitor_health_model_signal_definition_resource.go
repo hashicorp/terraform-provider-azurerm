@@ -539,7 +539,17 @@ func flattenHealthModelSignalDefinitionProperties(input signaldefinitions.Signal
 
 func mergeSignalDefinitionEvaluationRule(current, planned signaldefinitions.EvaluationRule, hasChange func(string) bool) signaldefinitions.EvaluationRule {
 	mergeThreshold := func(old, next signaldefinitions.ThresholdRuleV2, path string) signaldefinitions.ThresholdRuleV2 {
-		old.Operator = changedValue(hasChange, path+".0.operator", old.Operator, next.Operator)
+		if hasChange(path+".0.operator") && old.Operator != next.Operator {
+			if next.Operator == signaldefinitions.SignalOperatorDynamic {
+				next.Threshold = nil
+				return next
+			}
+			if old.Operator == signaldefinitions.SignalOperatorDynamic {
+				next.Sensitivity = nil
+				return next
+			}
+			old.Operator = next.Operator
+		}
 		old.Threshold = changedValue(hasChange, path+".0.threshold", old.Threshold, next.Threshold)
 		old.Sensitivity = changedValue(hasChange, path+".0.sensitivity", old.Sensitivity, next.Sensitivity)
 		return old

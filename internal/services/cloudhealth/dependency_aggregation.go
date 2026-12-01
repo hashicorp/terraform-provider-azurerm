@@ -10,6 +10,11 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 )
 
+const (
+	dependencyDegradedThresholdPath          = "signal_group.0.dependency.0.degraded_threshold"
+	dependencyDegradedThresholdConfiguredKey = "dependency_degraded_threshold_configured"
+)
+
 // validateDependencyRawConfig rejects the `dependency` combinations the service refuses, so the
 // operator sees the problem at plan time instead of after a round trip.
 //
@@ -25,19 +30,81 @@ import (
 //
 // `degraded_threshold` stays optional in every mode; the swagger describes it as the absence of a
 // degraded state rather than a required companion of `unhealthy_threshold`.
+//
+// Terraform runs only the `unhealthy_threshold` part of this check while it validates the
+// configuration, through validateDependencyUnhealthyThresholdRawConfig. This function runs again at
+// plan time against the configuration that is left after `ignore_changes`, and it alone checks `unit`
+// and `degraded_threshold`.
 func validateDependencyRawConfig(input cty.Value) error {
 	return walkRawConfigBlocks(input, map[string]func(cty.Value) error{
-		"dependency": validateDependencyBlock,
+		"dependency": validateDependencyBlock(validateDependencyAggregation),
 	})
 }
 
-func validateDependencyBlock(input cty.Value) error {
-	if input.IsNull() || !input.IsKnown() || input.LengthInt() == 0 {
+// validateDependencyUnhealthyThresholdRawConfig checks that `unhealthy_threshold` is set exactly when
+// `aggregation_type` is a counting aggregation, and counts an explicit zero as set. It leaves `unit`
+// and `degraded_threshold` to validateDependencyRawConfig. Like that function, it does nothing while
+// `aggregation_type` is unknown. It also does not refuse an unknown `unhealthy_threshold` under `WorstOf`
+// or `BestOf`, because Terraform validates before it can resolve every value and this one may still
+// turn out null.
+func validateDependencyUnhealthyThresholdRawConfig(input cty.Value) error {
+	return walkRawConfigBlocks(input, map[string]func(cty.Value) error{
+		"dependency": validateDependencyBlock(validateDependencyUnhealthyThreshold),
+	})
+}
+
+func validateDependencyBlock(validate func(cty.Value) error) func(cty.Value) error {
+	return func(input cty.Value) error {
+		if input.IsNull() || !input.IsKnown() || input.LengthInt() == 0 {
+			return nil
+		}
+
+		for _, dependency := range input.AsValueSlice() {
+			if err := validate(dependency); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	}
+}
+
+func validateDependencyAggregation(input cty.Value) error {
+	aggregationType, known := dependencyAggregationType(input)
+	if !known {
 		return nil
 	}
 
-	for _, dependency := range input.AsValueSlice() {
-		if err := validateDependencyAggregation(dependency); err != nil {
+	return validateAggregationThresholds(input, "signal_group.dependency", aggregationType)
+}
+
+func validateDependencyUnhealthyThreshold(input cty.Value) error {
+	aggregationType, known := dependencyAggregationType(input)
+	if !known {
+		return nil
+	}
+
+	return validateAggregationThreshold(input, "signal_group.dependency", aggregationType, "unhealthy_threshold", true)
+}
+
+// dependencyAggregationType returns false until the block has a known aggregation type, because no
+// rule applies before then.
+func dependencyAggregationType(input cty.Value) (entities.AggregationType, bool) {
+	if input.IsNull() || !input.IsKnown() || !input.Type().IsObjectType() {
+		return "", false
+	}
+
+	aggregationType := input.GetAttr("aggregation_type")
+	if aggregationType.IsNull() || !aggregationType.IsKnown() {
+		return "", false
+	}
+
+	return entities.AggregationType(aggregationType.AsString()), true
+}
+
+func validateAggregationThresholds(input cty.Value, path string, aggregationType entities.AggregationType) error {
+	for _, name := range []string{"unit", "unhealthy_threshold", "degraded_threshold"} {
+		if err := validateAggregationThreshold(input, path, aggregationType, name, false); err != nil {
 			return err
 		}
 	}
@@ -45,91 +112,29 @@ func validateDependencyBlock(input cty.Value) error {
 	return nil
 }
 
-func validateDependencyAggregation(input cty.Value) error {
-	if input.IsNull() || !input.IsKnown() || !input.Type().IsObjectType() {
-		return nil
-	}
-
-	aggregationType := input.GetAttr("aggregation_type")
-	if aggregationType.IsNull() || !aggregationType.IsKnown() {
-		return nil
-	}
-
+// validateAggregationThreshold checks one field of a block. See isForbiddenFieldSet for deferUnknown.
+func validateAggregationThreshold(input cty.Value, path string, aggregationType entities.AggregationType, name string, deferUnknown bool) error {
 	// An unknown value is still a value the user asked to send, so only an explicit null counts as
 	// "not configured". The threshold fields are `TypeFloat`, so this distinction survives only in
 	// the raw configuration - a decoded `0` could mean either.
-	isConfigured := func(name string) bool {
-		if !input.Type().HasAttribute(name) {
-			return false
+	configured := input.Type().HasAttribute(name) && !input.GetAttr(name).IsNull()
+
+	switch aggregationType {
+	case entities.AggregationTypeWorstOf, entities.AggregationTypeBestOf:
+		if isForbiddenFieldSet(input, name, deferUnknown) {
+			return fmt.Errorf("`%s` cannot be set in `%s` when `aggregation_type` is `%s` - thresholds and units only apply to the counting aggregations `%s` and `%s`", name, path, aggregationType, entities.AggregationTypeMinHealthy, entities.AggregationTypeMaxNotHealthy)
 		}
-		return !input.GetAttr(name).IsNull()
-	}
-
-	if aggregationType.AsString() == string(entities.AggregationTypeWorstOf) || aggregationType.AsString() == string(entities.AggregationTypeBestOf) {
-		for _, name := range []string{"unit", "unhealthy_threshold", "degraded_threshold"} {
-			if isConfigured(name) {
-				return fmt.Errorf("`%s` cannot be set in `signal_group.dependency` when `aggregation_type` is `%s` - thresholds and units only apply to the counting aggregations `%s` and `%s`", name, aggregationType.AsString(), entities.AggregationTypeMinHealthy, entities.AggregationTypeMaxNotHealthy)
-			}
-		}
-
-		return nil
-	}
-
-	for _, name := range []string{"unit", "unhealthy_threshold"} {
-		if !isConfigured(name) {
-			return fmt.Errorf("`%s` must be set in `signal_group.dependency` when `aggregation_type` is `%s` - the service cannot count dependencies without it", name, aggregationType.AsString())
+	case entities.AggregationTypeMinHealthy, entities.AggregationTypeMaxNotHealthy:
+		// `degraded_threshold` stays optional: leaving it out means there is no degraded state.
+		if !configured && name != "degraded_threshold" {
+			return fmt.Errorf("`%s` must be set in `%s` when `aggregation_type` is `%s`", name, path, aggregationType)
 		}
 	}
 
 	return nil
 }
 
-// dependencyDegradedThresholdConfigured reports whether `signal_group.dependency.degraded_threshold`
-// appears in the configuration.
-//
-// It cannot be answered from the decoded model. The typed decoder skips a *top-level* argument that
-// `GetOkExists` reports as absent, so a top-level `*float64` is nil exactly when the argument is
-// unset - which is why `health_objective_percentage` can be a pointer. Inside a nested block there
-// is no such per-field signal: the decoder walks the flattened block map and sets every field it
-// finds, so an absent `TypeFloat` arrives as a pointer to `0` rather than as nil. Making this field
-// a pointer therefore produced `"degradedThreshold": 0` on every dependency block, which the service
-// rejects outright under `WorstOf`.
-//
-// The raw configuration is the only place the distinction survives, and the same walk the plan-time
-// guards use finds it, so the block is located the same way here.
-//
-// The answer is one boolean for the whole resource, which is only sound because `signal_group` and
-// `dependency` are both `MaxItems: 1`: at most one `dependency` block can exist, so "some block set
-// it" and "this block set it" cannot diverge. If either block ever admits more than one item this
-// collapses - one configured `degraded_threshold` would switch it on for every sibling - and the
-// answer would have to be per-block. `TestDependencyBlocksAreSingletons` fails if that changes.
 func dependencyDegradedThresholdConfigured(rawConfig cty.Value) bool {
-	configured := false
-
-	// walkRawConfigBlocks only returns an error when a validator does, and this one never fails.
-	_ = walkRawConfigBlocks(rawConfig, map[string]func(cty.Value) error{
-		"dependency": func(input cty.Value) error {
-			if input.IsNull() || !input.IsKnown() || input.LengthInt() == 0 {
-				return nil
-			}
-
-			for _, dependency := range input.AsValueSlice() {
-				if dependency.IsNull() || !dependency.IsKnown() || !dependency.Type().IsObjectType() {
-					continue
-				}
-
-				if !dependency.Type().HasAttribute("degraded_threshold") {
-					continue
-				}
-
-				if !dependency.GetAttr("degraded_threshold").IsNull() {
-					configured = true
-				}
-			}
-
-			return nil
-		},
-	})
-
-	return configured
+	// Both enclosing blocks are singletons.
+	return !entityNumericInput(rawConfig, dependencyDegradedThresholdPath).IsNull()
 }
