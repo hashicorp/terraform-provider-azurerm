@@ -529,7 +529,7 @@ func TestAccKubernetesCluster_dnsPrefix(t *testing.T) {
 
 func TestAccKubernetesCluster_kataVmIsolation(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	r := KubernetesClusterResource{}
 
