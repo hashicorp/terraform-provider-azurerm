@@ -37,7 +37,7 @@ func IssuerID(id string) (*IssuerId, error) {
 	// example: https://example-keyvault.vault.azure.net/certificates/issuers/ExampleIssuer
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse key vault certificate issuer ID: %s", err)
+		return nil, fmt.Errorf("cannot parse key vault certificate issuer ID: %+v", err)
 	}
 
 	path := idURL.Path
@@ -51,7 +51,7 @@ func IssuerID(id string) (*IssuerId, error) {
 		return nil, fmt.Errorf("key vault certificate issuer ID should have 3 segments, got %d: '%s'", len(components), path)
 	}
 	if components[0] != "certificates" || components[1] != "issuers" {
-		return nil, fmt.Errorf("key vault certificate issuer ID path must begin with %q", "/certificates/issuers")
+		return nil, fmt.Errorf("key vault certificate issuer ID path must begin with `%s`", "/certificates/issuers")
 	}
 
 	issuerId := IssuerId{

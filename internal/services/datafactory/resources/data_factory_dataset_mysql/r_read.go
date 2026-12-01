@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetMySQLRead(d *pluginsdk.ResourceData, meta any) er
 
 	mysqlTable, ok := resp.Properties.AsRelationalTableDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset MySQL %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeRelationalTable, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset MySQL %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeRelationalTable, resp.Properties)
 	}
 
 	d.Set("additional_properties", mysqlTable.AdditionalProperties)

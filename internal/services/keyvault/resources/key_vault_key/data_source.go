@@ -149,13 +149,13 @@ func dataSourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 
 	keyVaultBaseUri, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Key %q vault url from id %q: %+v", name, keyVaultId, err)
+		return fmt.Errorf("looking up Key `%s` vault url from id %q: %+v", name, keyVaultId, err)
 	}
 
 	resp, err := client.GetKey(ctx, *keyVaultBaseUri, name, "")
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
-			return fmt.Errorf("key %q was not found in Key Vault at URI %q", name, *keyVaultBaseUri)
+			return fmt.Errorf("key `%s` was not found in Key Vault at URI `%s`", name, *keyVaultBaseUri)
 		}
 
 		return err

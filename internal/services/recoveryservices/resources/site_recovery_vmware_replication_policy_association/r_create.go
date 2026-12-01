@@ -39,7 +39,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 			// There should be only 1 fabric and only 1 container in Vmware Vault.
 			containerId, err := fetchReplicationPolicyAssociationContainerId(ctx, containerClient, model.RecoveryVaultId)
 			if err != nil {
-				return fmt.Errorf("fetch replication container from %q: %+v", model.RecoveryVaultId, err)
+				return fmt.Errorf("fetch replication container from `%s`: %+v", model.RecoveryVaultId, err)
 			}
 
 			parsedContainerId, err := replicationprotectioncontainers.ParseReplicationProtectionContainerID(containerId)

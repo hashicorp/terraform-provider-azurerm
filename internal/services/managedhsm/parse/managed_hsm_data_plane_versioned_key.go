@@ -48,12 +48,12 @@ func ManagedHSMDataPlaneVersionedKeyID(input string, domainSuffix *string) (*Man
 		return nil, errors.New("`input` was empty")
 	}
 	if domainSuffix != nil && !strings.HasPrefix(strings.ToLower(*domainSuffix), "managedhsm.") {
-		return nil, fmt.Errorf("internal-error: the domainSuffix for Managed HSM %q didn't contain `managedhsm.`", *domainSuffix)
+		return nil, fmt.Errorf("internal-error: the domainSuffix for Managed HSM `%s` did not contain `managedhsm.`", *domainSuffix)
 	}
 
 	uri, err := url.Parse(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s`: %+v", input, err)
 	}
 
 	endpoint, err := parseDataPlaneEndpoint(uri, domainSuffix)

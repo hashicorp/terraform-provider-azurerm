@@ -201,7 +201,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 func flattenCdnFrontDoorSecurityPolicyDataSource(input securitypolicies.SecurityPolicyPropertiesParameters) ([]CdnFrontDoorSecurityPolicyPolicyModel, error) {
 	results := make([]CdnFrontDoorSecurityPolicyPolicyModel, 0)
 	if input.SecurityPolicyPropertiesParameters().Type != securitypolicies.SecurityPolicyTypeWebApplicationFirewall {
-		return results, fmt.Errorf("unexpected security policy `Type` %q, expected `WebApplicationFirewall`", input.SecurityPolicyPropertiesParameters().Type)
+		return results, fmt.Errorf("unexpected security policy `Type` `%s`, expected `WebApplicationFirewall`", input.SecurityPolicyPropertiesParameters().Type)
 	}
 
 	wafParams := input.(securitypolicies.SecurityPolicyWebApplicationFirewallParameters)

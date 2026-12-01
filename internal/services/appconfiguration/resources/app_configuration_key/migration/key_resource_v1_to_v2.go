@@ -45,7 +45,7 @@ func (KeyResourceV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		parsedOldId, err := parse.KeyId(fixedId)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing existing Key Resource %q: %+v", fixedId, err)
+			return rawState, fmt.Errorf("parsing existing Key Resource `%s`: %+v", fixedId, err)
 		}
 
 		configurationStoreId, err := configurationstores.ParseConfigurationStoreIDInsensitively(parsedOldId.ConfigurationStoreId)

@@ -48,7 +48,7 @@ func (id FrontendIPConfigurationId) ID() string {
 func FrontendIPConfigurationID(input string) (*FrontendIPConfigurationId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an FrontendIPConfiguration ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an FrontendIPConfiguration ID: %+v", input, err)
 	}
 
 	resourceId := FrontendIPConfigurationId{

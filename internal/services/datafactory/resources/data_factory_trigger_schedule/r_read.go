@@ -46,7 +46,7 @@ func resourceDataFactoryTriggerScheduleRead(d *pluginsdk.ResourceData, meta any)
 
 	scheduleTriggerProps, ok := resp.Properties.AsScheduleTrigger()
 	if !ok {
-		return fmt.Errorf("classifying %s: Expected: %q Received: %q", *id, datafactory.TypeBasicTriggerTypeScheduleTrigger, *resp.Type)
+		return fmt.Errorf("classifying %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicTriggerTypeScheduleTrigger, *resp.Type)
 	}
 
 	if scheduleTriggerProps != nil {

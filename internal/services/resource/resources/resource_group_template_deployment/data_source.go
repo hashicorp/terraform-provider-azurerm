@@ -66,7 +66,7 @@ func dataSourceResourceGroupTemplateDeploymentRead(d *schema.ResourceData, meta 
 			return fmt.Errorf("template %s in resource Group %s was not found", deploymentName, resourceGroupName)
 		}
 
-		return fmt.Errorf("retrieving Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	d.SetId(id.ID())

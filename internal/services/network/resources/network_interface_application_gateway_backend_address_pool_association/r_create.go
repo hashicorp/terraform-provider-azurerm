@@ -59,7 +59,7 @@ func resourceNetworkInterfaceApplicationGatewayBackendAddressPoolAssociationCrea
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(resp.Model.Properties.IPConfigurations, ipConfigurationName)
 	if config == nil {
-		return fmt.Errorf("IP Configuration %q was not found on %s", ipConfigurationName, *networkInterfaceId)
+		return fmt.Errorf("IP Configuration `%s` was not found on %s", ipConfigurationName, *networkInterfaceId)
 	}
 	if config.Properties == nil {
 		return fmt.Errorf("`retrieving %s: ipConfiguration.properties` was nil", *networkInterfaceId)

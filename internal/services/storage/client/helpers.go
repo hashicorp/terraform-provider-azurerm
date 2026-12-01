@@ -120,7 +120,7 @@ func (ad *AccountDetails) DataPlaneEndpoint(endpointType EndpointType) (*string,
 		baseUri = ad.primaryTableEndpoint
 
 	default:
-		return nil, fmt.Errorf("internal-error: unrecognised endpoint type %q when building storage client", endpointType)
+		return nil, fmt.Errorf("internal-error: unrecognised endpoint type `%s` when building storage client", endpointType)
 	}
 
 	if baseUri == nil {
@@ -203,7 +203,7 @@ func (c Client) GetAccount(ctx context.Context, id commonids.StorageAccountId) (
 
 	resp, err := c.ResourceManager.StorageAccounts.GetProperties(ctx, id, storageaccounts.DefaultGetPropertiesOperationOptions())
 	if err != nil {
-		return nil, fmt.Errorf("retrieving %s: %v", id, err)
+		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if resp.Model == nil {

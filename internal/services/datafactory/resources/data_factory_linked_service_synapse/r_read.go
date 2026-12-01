@@ -44,7 +44,7 @@ func resourceDataFactoryLinkedServiceSynapseRead(d *pluginsdk.ResourceData, meta
 
 	sqlDW, ok := resp.Properties.AsAzureSQLDWLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Synapse %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeAzureSQLDW, *resp.Type)
+		return fmt.Errorf("classifying Data Factory Synapse %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeAzureSQLDW, *resp.Type)
 	}
 
 	d.Set("additional_properties", sqlDW.AdditionalProperties)

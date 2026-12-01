@@ -48,7 +48,7 @@ func (ApiManagementPolicyV2ToV3) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		// ensure the casing on the non-user-specifiable segments is correct
 		apiManagementId, err := apimanagementservice.ParseServiceID(newId)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing updated ID %q as an API Management ID: %+v", newId, err)
+			return rawState, fmt.Errorf("parsing updated ID `%s` as an API Management ID: %+v", newId, err)
 		}
 		newId = apiManagementId.ID()
 

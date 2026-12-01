@@ -13,7 +13,7 @@ import (
 func VirtualNetworkBgpCommunity(i any, k string) (warnings []string, errs []error) {
 	v, ok := i.(string)
 	if !ok {
-		errs = append(errs, fmt.Errorf("expected type of %q to be string", k))
+		errs = append(errs, fmt.Errorf("expected type of `%s` to be string", k))
 		return
 	}
 
@@ -25,7 +25,7 @@ func VirtualNetworkBgpCommunity(i any, k string) (warnings []string, errs []erro
 
 	asn, err := strconv.Atoi(segments[0])
 	if err != nil {
-		errs = append(errs, fmt.Errorf(`converting asn %q: %v`, segments[0], err))
+		errs = append(errs, fmt.Errorf(`converting asn %q: %+v`, segments[0], err))
 		return
 	}
 	if asn <= 0 || asn >= 65535 {
@@ -35,7 +35,7 @@ func VirtualNetworkBgpCommunity(i any, k string) (warnings []string, errs []erro
 
 	comm, err := strconv.Atoi(segments[1])
 	if err != nil {
-		errs = append(errs, fmt.Errorf(`converting community value %q: %v`, segments[1], err))
+		errs = append(errs, fmt.Errorf(`converting community value %q: %+v`, segments[1], err))
 		return
 	}
 	if comm <= 0 || comm >= 65535 {

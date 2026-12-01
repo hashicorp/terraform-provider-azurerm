@@ -46,11 +46,11 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			sqlMILinkedService, ok := resp.Model.Properties.(linkedservices.AzureSqlMILinkedService)
 			if !ok {
-				return fmt.Errorf("classifying %s: Expected: %q Received: %T", id, "AzureSqlMI", resp.Model.Properties)
+				return fmt.Errorf("classifying %s: Expected: `%s` Received: %T", id, "AzureSqlMI", resp.Model.Properties)
 			}
 
 			if sqlMILinkedService.Type != "AzureSqlMI" {
-				return fmt.Errorf("classifying %s: Expected: %q Received: %q", id, "AzureSqlMI", sqlMILinkedService.Type)
+				return fmt.Errorf("classifying %s: Expected: `%s` Received: `%s`", id, "AzureSqlMI", sqlMILinkedService.Type)
 			}
 
 			props := sqlMILinkedService.TypeProperties

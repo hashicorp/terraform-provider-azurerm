@@ -41,7 +41,7 @@ func (id TenantTemplateDeploymentId) ID() string {
 func TenantTemplateDeploymentID(input string) (*TenantTemplateDeploymentId, error) {
 	idURL, err := url.ParseRequestURI(input)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure ID: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure ID: %+v", err)
 	}
 
 	path := idURL.Path
@@ -52,7 +52,7 @@ func TenantTemplateDeploymentID(input string) (*TenantTemplateDeploymentId, erro
 	components := strings.Split(path, "/")
 
 	if len(components)%2 != 0 {
-		return nil, fmt.Errorf("the number of path segments is not divisible by 2 in %q", path)
+		return nil, fmt.Errorf("the number of path segments is not divisible by 2 in `%s`", path)
 	}
 
 	componentMap := make(map[string]string, len(components)/2)

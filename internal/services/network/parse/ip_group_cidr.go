@@ -48,7 +48,7 @@ func (id IpGroupCidrId) ID() string {
 func IpGroupCidrID(input string) (*IpGroupCidrId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an IpGroupCidr ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an IpGroupCidr ID: %+v", input, err)
 	}
 
 	resourceId := IpGroupCidrId{

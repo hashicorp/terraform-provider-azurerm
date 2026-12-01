@@ -33,7 +33,7 @@ func decodeCertificate(clientCertificate string) ([]byte, error) {
 		out := make([]byte, base64.StdEncoding.DecodedLen(len(clientCertificate)))
 		n, err := base64.StdEncoding.Decode(out, []byte(clientCertificate))
 		if err != nil {
-			return pfx, fmt.Errorf("could not decode client certificate data: %v", err)
+			return pfx, fmt.Errorf("could not decode client certificate data: %+v", err)
 		}
 		pfx = out[:n]
 	}
@@ -46,7 +46,7 @@ func getOidcToken(d *pluginsdk.ResourceData) (*string, error) {
 	if path := d.Get("oidc_token_file_path").(string); path != "" {
 		fileTokenRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading OIDC Token from file %q: %v", path, err)
+			return nil, fmt.Errorf("reading OIDC Token from file `%s`: %+v", path, err)
 		}
 
 		fileToken := strings.TrimSpace(string(fileTokenRaw))
@@ -62,7 +62,7 @@ func getOidcToken(d *pluginsdk.ResourceData) (*string, error) {
 		path := os.Getenv("AZURE_FEDERATED_TOKEN_FILE")
 		fileTokenRaw, err := os.ReadFile(os.Getenv("AZURE_FEDERATED_TOKEN_FILE"))
 		if err != nil {
-			return nil, fmt.Errorf("reading OIDC Token from file %q provided by AKS Workload Identity: %v", path, err)
+			return nil, fmt.Errorf("reading OIDC Token from file `%s` provided by AKS Workload Identity: %+v", path, err)
 		}
 
 		fileToken := strings.TrimSpace(string(fileTokenRaw))
@@ -83,7 +83,7 @@ func getClientId(d *pluginsdk.ResourceData) (*string, error) {
 	if path := d.Get("client_id_file_path").(string); path != "" {
 		fileClientIdRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading Client ID from file %q: %v", path, err)
+			return nil, fmt.Errorf("reading Client ID from file `%s`: %+v", path, err)
 		}
 
 		fileClientId := strings.TrimSpace(string(fileClientIdRaw))
@@ -112,7 +112,7 @@ func getClientSecret(d *pluginsdk.ResourceData) (*string, error) {
 	if path := d.Get("client_secret_file_path").(string); path != "" {
 		fileSecretRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading Client Secret from file %q: %v", path, err)
+			return nil, fmt.Errorf("reading Client Secret from file `%s`: %+v", path, err)
 		}
 
 		fileSecret := strings.TrimSpace(string(fileSecretRaw))

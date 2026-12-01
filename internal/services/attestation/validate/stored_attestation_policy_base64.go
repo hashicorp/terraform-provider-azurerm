@@ -16,20 +16,20 @@ import (
 func ContainsABase64UriEncodedJWTOfAStoredAttestationPolicy(value any, key string) (warnings []string, errs []error) {
 	v, ok := value.(string)
 	if !ok {
-		errs = append(errs, fmt.Errorf("%q cannot be an empty string", key))
+		errs = append(errs, fmt.Errorf("`%s` cannot be an empty string", key))
 		return
 	}
 
 	split := strings.Split(v, ".")
 	if len(split) != 3 {
-		errs = append(errs, fmt.Errorf("expected %q to be a JWT with 3 segments but got %d segments", key, len(split)))
+		errs = append(errs, fmt.Errorf("expected `%s` to be a JWT with 3 segments but got %d segments", key, len(split)))
 		return
 	}
 
 	// decode the JWT into a StoredAttestationPolicy object
 	decodedJwtSegment, err := base64.RawURLEncoding.DecodeString(split[1])
 	if err != nil {
-		errs = append(errs, fmt.Errorf("base64-decoding the first JWT Segment %q: %+v", split[1], err))
+		errs = append(errs, fmt.Errorf("base64-decoding the first JWT Segment `%s`: %+v", split[1], err))
 		return
 	}
 	var result attestation.StoredAttestationPolicy
@@ -38,7 +38,7 @@ func ContainsABase64UriEncodedJWTOfAStoredAttestationPolicy(value any, key strin
 		return
 	}
 	if result.AttestationPolicy == nil {
-		errs = append(errs, errors.New("expected a key for AttestationPolicy but didn't get one - see https://learn.microsoft.com/azure/attestation/author-sign-policy for more information"))
+		errs = append(errs, errors.New("expected a key for AttestationPolicy but did not get one - see https://learn.microsoft.com/azure/attestation/author-sign-policy for more information"))
 		return
 	}
 

@@ -33,14 +33,14 @@ func resourceKeyVaultCertificateCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	keyVaultBaseUrl, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Base URI for Certificate %q in %s: %+v", name, *keyVaultId, err)
+		return fmt.Errorf("looking up Base URI for Certificate `%s` in %s: %+v", name, *keyVaultId, err)
 	}
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.GetCertificate(ctx, *keyVaultBaseUrl, name, "")
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Certificate %q in %s: %s", name, *keyVaultBaseUrl, err)
+				return fmt.Errorf("checking for presence of existing Certificate `%s` in %s: %+v", name, *keyVaultBaseUrl, err)
 			}
 		}
 
@@ -52,7 +52,7 @@ func resourceKeyVaultCertificateCreate(d *pluginsdk.ResourceData, meta any) erro
 	t := d.Get("tags").(map[string]any)
 	policy, err := expandKeyVaultCertificatePolicy(d)
 	if err != nil {
-		return fmt.Errorf("expanding certificate policy: %s", err)
+		return fmt.Errorf("expanding certificate policy: %+v", err)
 	}
 
 	var newCert kv.CertificateBundle

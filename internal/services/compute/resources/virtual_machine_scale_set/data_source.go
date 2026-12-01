@@ -224,14 +224,14 @@ func dataSourceVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, meta any) e
 			nics, err := networkInterfacesClient.ListVirtualMachineScaleSetVMNetworkInterfacesComplete(ctx, vmId)
 			if err != nil {
 				if !response.WasNotFound(nics.LatestHttpResponse) {
-					return fmt.Errorf("listing Network Interfaces for VM Instance %q for %q: %+v", *item.InstanceId, id, err)
+					return fmt.Errorf("listing Network Interfaces for VM Instance `%s` for %q: %+v", *item.InstanceId, id, err)
 				}
 
 				// Network Interfaces of VM in Flexible VMSS are accessed from single VM
 				virtualMachineId := virtualmachines.NewVirtualMachineID(subscriptionId, id.ResourceGroupName, *item.InstanceId)
 				vm, err := virtualMachinesClient.Get(ctx, virtualMachineId, optionsVM)
 				if err != nil {
-					return fmt.Errorf("retrieving VM Instance %q for %q: %+v", *item.InstanceId, id, err)
+					return fmt.Errorf("retrieving VM Instance `%s` for %q: %+v", *item.InstanceId, id, err)
 				}
 				connInfoRaw := helpers.RetrieveConnectionInformation(ctx, networkInterfacesClient, publicIPAddressesClient, vm.Model.Properties)
 				connInfo = &connInfoRaw
@@ -277,7 +277,7 @@ func getVirtualMachineScaleSetVMConnectionInfo(ctx context.Context, networkInter
 
 							publicIPAddress, err := publicIPAddressesClient.PublicIPAddressesGetVirtualMachineScaleSetPublicIPAddress(ctx, *pipID, vmsspublicipaddresses.DefaultPublicIPAddressesGetVirtualMachineScaleSetPublicIPAddressOperationOptions())
 							if err != nil {
-								return nil, fmt.Errorf("reading Public IP Address for VM Instance %q for Virtual Machine Scale Set %q (Resource Group %q): %+v", virtualmachineIndex, virtualMachineScaleSetName, resourceGroupName, err)
+								return nil, fmt.Errorf("reading Public IP Address for VM Instance `%s` for Virtual Machine Scale Set `%s` (Resource Group `%s`): %+v", virtualmachineIndex, virtualMachineScaleSetName, resourceGroupName, err)
 							}
 
 							if publicIPAddress.Model == nil || publicIPAddress.Model.Properties == nil {

@@ -28,7 +28,7 @@ func resourceIotSecurityDeviceGroupCreateUpdate(d *pluginsdk.ResourceData, meta 
 			server, err := client.Get(ctx, id.IotHubID, id.Name)
 			if err != nil {
 				if !response.WasNotFound(server.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Device Security Group for %q: %+v", id.ID(), err)
+					return fmt.Errorf("checking for presence of existing Device Security Group for `%s`: %+v", id.ID(), err)
 				}
 			}
 
@@ -125,7 +125,7 @@ func expandIotSecurityDeviceGroupTimeWindowRule(input []any) (*[]security.BasicT
 
 		// check duplicate
 		if _, ok := ruleTypeMap[t]; ok {
-			return nil, fmt.Errorf("rule type duplicate: %q", t)
+			return nil, fmt.Errorf("rule type duplicate: `%s`", t)
 		}
 		ruleTypeMap[t] = struct{}{}
 

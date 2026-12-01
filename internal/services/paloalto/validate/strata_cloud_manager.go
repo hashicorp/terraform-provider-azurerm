@@ -23,7 +23,7 @@ func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.
 
 	resp, err := paloaltoclient.From(client).PaloAltoNetworksCloudngfws.PaloAltoNetworksCloudngfwOperationslistCloudManagerTenants(ctx, subscriptionIdParsed)
 	if err != nil {
-		return fmt.Errorf("retrieving list of available Strata Cloud Manager tenants: %v", err)
+		return fmt.Errorf("retrieving list of available Strata Cloud Manager tenants: %+v", err)
 	}
 
 	if resp.Model == nil || resp.Model.Value == nil {
@@ -37,5 +37,5 @@ func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.
 		}
 	}
 
-	return fmt.Errorf("strata cloud manager tenant %q is not available. Available tenants are: %s", tenantName, strings.Join(availableTenants, ", "))
+	return fmt.Errorf("strata cloud manager tenant `%s` is not available. Available tenants are: %s", tenantName, strings.Join(availableTenants, ", "))
 }

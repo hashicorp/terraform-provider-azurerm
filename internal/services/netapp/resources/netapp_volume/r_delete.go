@@ -34,7 +34,7 @@ func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	// Preventing unintentional severe data loss
 	if features.From(meta).NetApp.PreventVolumeDestruction {
-		return fmt.Errorf("deleting NetApp Volume %q (Resource Group %q) is not allowed due to prevent_volume_destruction feature flag", id.VolumeName, id.ResourceGroupName)
+		return fmt.Errorf("deleting NetApp Volume `%s` (Resource Group `%s`) is not allowed due to prevent_volume_destruction feature flag", id.VolumeName, id.ResourceGroupName)
 	}
 
 	// Handling DataProtection

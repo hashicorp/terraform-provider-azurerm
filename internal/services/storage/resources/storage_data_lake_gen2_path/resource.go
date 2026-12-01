@@ -41,20 +41,20 @@ func RegisterResource() *pluginsdk.Resource {
 			// Retrieve the storage account
 			account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account %q for Data Lake Gen2 Path %q in File System %q: %s", id.AccountId.AccountName, id.Path, id.FileSystemName, err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Path `%s` in File System `%s`: %+v", id.AccountId.AccountName, id.Path, id.FileSystemName, err)
 			}
 			if account == nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("unable to locate Storage Account: %q", id.AccountId.AccountName)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("unable to locate Storage Account: `%s`", id.AccountId.AccountName)
 			}
 
 			// Build the data plane client
 			dataPlaneFilesystemsClient, err := storageClient.DataLakeFilesystemsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("building Data Lake Gen2 Filesystems Client: %v", err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 			}
 
 			if _, err = dataPlaneFilesystemsClient.GetProperties(ctx, id.FileSystemName); err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving File System %q for Data Lake Gen2 Path %q in Account %q: %s", id.FileSystemName, id.Path, id.AccountId.AccountName, err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving File System `%s` for Data Lake Gen2 Path `%s` in Account `%s`: %+v", id.FileSystemName, id.Path, id.AccountId.AccountName, err)
 			}
 
 			d.Set("storage_account_id", account.StorageAccountId.ID())

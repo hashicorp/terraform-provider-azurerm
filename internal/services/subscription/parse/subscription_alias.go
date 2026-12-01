@@ -15,7 +15,7 @@ type SubscriptionAliasId struct {
 func SubscriptionAliasID(input string) (*SubscriptionAliasId, error) {
 	groups := regexp.MustCompile(`^/providers/Microsoft.Subscription/aliases/([^/]+)$`).FindStringSubmatch(input)
 	if len(groups) != 2 {
-		return nil, fmt.Errorf("cannot parse resource id: %q", input)
+		return nil, fmt.Errorf("cannot parse resource id: `%s`", input)
 	}
 
 	return &SubscriptionAliasId{

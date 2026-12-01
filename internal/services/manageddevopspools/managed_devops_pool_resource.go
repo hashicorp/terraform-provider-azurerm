@@ -779,7 +779,7 @@ func validateScheduleAgentCounts(profileType, scheduleName string, schedule []Da
 	seen := make(map[string]bool, len(schedule))
 	for _, entry := range schedule {
 		if seen[entry.Time] {
-			return fmt.Errorf("%s %s has duplicate time slot %q - entries with the same time must be merged into a single block",
+			return fmt.Errorf("%s %s has duplicate time slot `%s` - entries with the same time must be merged into a single block",
 				profileType, scheduleName, entry.Time)
 		}
 		seen[entry.Time] = true

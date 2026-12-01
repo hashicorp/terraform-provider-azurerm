@@ -39,7 +39,7 @@ func resourceDataFactoryFlowletDataFlowRead(d *pluginsdk.ResourceData, meta any)
 	if model := resp.Model; model != nil {
 		flowLet, ok := model.Properties.(dataflows.Flowlet)
 		if !ok {
-			return fmt.Errorf("classifying type of %s: Expected: %q", id, helpers.DataFlowTypeFlowlet)
+			return fmt.Errorf("classifying type of %s: Expected: `%s`", id, helpers.DataFlowTypeFlowlet)
 		}
 
 		d.Set("name", id.DataflowName)

@@ -108,7 +108,7 @@ func dataSourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 
 	keyVaultBaseUri, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, *keyVaultId, err)
+		return fmt.Errorf("looking up Secret `%s` vault url from id %q: %+v", name, *keyVaultId, err)
 	}
 
 	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Secrets.Clone(*keyVaultBaseUri)
@@ -117,7 +117,7 @@ func dataSourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 	resp, err := client.GetSecret(ctx, secretVersionId)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("KeyVault Secret %q (KeyVault URI %q) does not exist", name, *keyVaultBaseUri)
+			return fmt.Errorf("KeyVault Secret `%s` (KeyVault URI `%s`) does not exist", name, *keyVaultBaseUri)
 		}
 		return fmt.Errorf("making Read request on Azure KeyVault Secret %s: %+v", name, err)
 	}

@@ -41,7 +41,7 @@ func resourceBotChannelMsTeamsUpdate(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if _, err := client.Update(ctx, id.ResourceGroupName, id.BotServiceName, botservice.ChannelNameMsTeamsChannel, channel); err != nil {
-		return fmt.Errorf("updating MS Teams Channel for Bot %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("updating MS Teams Channel for Bot `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
 	}
 
 	return resourceBotChannelMsTeamsRead(d, meta)

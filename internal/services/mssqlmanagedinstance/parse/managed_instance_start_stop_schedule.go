@@ -48,7 +48,7 @@ func (id ManagedInstanceStartStopScheduleId) ID() string {
 func ManagedInstanceStartStopScheduleID(input string) (*ManagedInstanceStartStopScheduleId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an ManagedInstanceStartStopSchedule ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an ManagedInstanceStartStopSchedule ID: %+v", input, err)
 	}
 
 	resourceId := ManagedInstanceStartStopScheduleId{

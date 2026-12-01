@@ -42,7 +42,7 @@ func NewVirtualMachineGalleryApplicationAssignmentID(virtualMachineId virtualmac
 func VirtualMachineGalleryApplicationAssignmentID(input string) (VirtualMachineGalleryApplicationAssignmentId, error) {
 	splitId := strings.Split(input, "|")
 	if len(splitId) != 2 {
-		return VirtualMachineGalleryApplicationAssignmentId{}, fmt.Errorf("expected ID to be in the format {VirtualMachineId}|{GalleryApplicationVersionId} but got %q", input)
+		return VirtualMachineGalleryApplicationAssignmentId{}, fmt.Errorf("expected ID to be in the format {VirtualMachineId}|{GalleryApplicationVersionId} but got `%s`", input)
 	}
 
 	virtualMachineId, err := virtualmachines.ParseVirtualMachineID(splitId[0])
@@ -68,7 +68,7 @@ func VirtualMachineGalleryApplicationAssignmentID(input string) (VirtualMachineG
 func VirtualMachineGalleryApplicationAssignmentIDValidation(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected %q to be a string", key))
+		errors = append(errors, fmt.Errorf("expected `%s` to be a string", key))
 		return
 	}
 

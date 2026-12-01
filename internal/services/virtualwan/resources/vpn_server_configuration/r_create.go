@@ -79,7 +79,7 @@ func resourceVPNServerConfigurationCreate(d *pluginsdk.ResourceData, meta any) e
 			supportsRadius = true
 
 		default:
-			return fmt.Errorf("unsupported `vpn_authentication_type`: %q", authType)
+			return fmt.Errorf("unsupported `vpn_authentication_type`: `%s`", authType)
 		}
 
 		vpnAuthenticationTypes = append(vpnAuthenticationTypes, authType)

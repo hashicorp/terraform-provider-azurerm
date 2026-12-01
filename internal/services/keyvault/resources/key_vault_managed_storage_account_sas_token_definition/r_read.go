@@ -32,7 +32,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionRead(d *pluginsdk.Re
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseUrl)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID of the Key Vault at URL %q: %s", id.KeyVaultBaseUrl, err)
+		return fmt.Errorf("retrieving the Resource ID of the Key Vault at URL `%s`: %+v", id.KeyVaultBaseUrl, err)
 	}
 
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
@@ -42,7 +42,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionRead(d *pluginsdk.Re
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking for presence of existing Managed Storage Account Sas Definition %q (Key Vault %q): %+v", id.Name, id.KeyVaultBaseUrl, err)
+		return fmt.Errorf("checking for presence of existing Managed Storage Account Sas Definition `%s` (Key Vault `%s`): %+v", id.Name, id.KeyVaultBaseUrl, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Managed Storage Account Sas Definition %q Key Vault %q was not found in Key Vault at URI %q - removing from state", id.Name, *keyVaultId, id.KeyVaultBaseUrl)

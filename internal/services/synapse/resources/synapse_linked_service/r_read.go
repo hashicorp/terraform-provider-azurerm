@@ -28,7 +28,7 @@ func resourceSynapseLinkedServiceRead(d *pluginsdk.ResourceData, meta any) error
 	environment := account.From(meta).Environment
 	synapseDomainSuffix, ok := environment.Synapse.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine Synapse domain suffix for environment %q", environment.Name)
+		return fmt.Errorf("could not determine Synapse domain suffix for environment `%s`", environment.Name)
 	}
 
 	id, err := parse.LinkedServiceID(d.Id())

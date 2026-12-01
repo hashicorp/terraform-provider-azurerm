@@ -37,12 +37,12 @@ func subscriptionTemplateDeploymentResourceRead(d *pluginsdk.ResourceData, meta 
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Subscription Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	templateContents, err := client.ExportTemplateAtSubscriptionScope(ctx, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Template Content for Subscription Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Template Content for Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	d.Set("name", id.DeploymentName)

@@ -30,7 +30,7 @@ func (rmd ResourceMetaData) Encode(input any) error {
 	for k, v := range serialized {
 		// lintignore:R001
 		if err := rmd.ResourceData.Set(k, v); err != nil {
-			return fmt.Errorf("setting %q: %+v", k, err)
+			return fmt.Errorf("setting `%s`: %+v", k, err)
 		}
 	}
 	return nil
@@ -57,7 +57,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, debugLogger Logger) (ou
 		fieldVal := objVal.Field(i)
 		structTags, err := parseStructTags(field.Tag)
 		if err != nil {
-			return nil, fmt.Errorf("parsing struct tags for %q: %+v", field.Name, err)
+			return nil, fmt.Errorf("parsing struct tags for `%s`: %+v", field.Name, err)
 		}
 
 		if structTags != nil {
@@ -244,7 +244,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, debugLogger Logger) (ou
 				}
 
 			default:
-				return output, fmt.Errorf("unknown type %+v for key %q", field.Type.Kind(), structTags.hclPath)
+				return output, fmt.Errorf("unknown type %+v for key `%s`", field.Type.Kind(), structTags.hclPath)
 			}
 		}
 	}

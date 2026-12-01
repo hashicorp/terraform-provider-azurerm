@@ -50,7 +50,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 					metadata.Logger.Infof("No Certificate Contacts could be found at %s - removing from state!", id.KeyVaultBaseUrl)
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %s", id.KeyVaultBaseUrl, err)
+				return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault `%s`): %+v", id.KeyVaultBaseUrl, err)
 			}
 
 			state := KeyVaultCertificateContactsResourceModel{

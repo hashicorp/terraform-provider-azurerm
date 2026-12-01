@@ -28,12 +28,12 @@ func tenantTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, meta any)
 
 	future, err := client.DeleteAtTenantScope(ctx, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("deleting Tenant Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("deleting Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deletion of Tenant Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for deletion of Tenant Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for deletion of Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	return nil

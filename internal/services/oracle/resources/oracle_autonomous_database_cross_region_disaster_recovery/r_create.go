@@ -62,7 +62,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			normalizedLocation := location.Normalize(model.Location)
 			sourceLocation := location.Normalize(sourceDb.Model.Location)
 			if normalizedLocation == sourceLocation {
-				return fmt.Errorf("disaster recovery database must reside in a different region from the source database (source is %q, target is %q)", sourceLocation, model.Location)
+				return fmt.Errorf("disaster recovery database must reside in a different region from the source database (source is `%s`, target is `%s`)", sourceLocation, model.Location)
 			}
 
 			subnetId, err := commonids.ParseSubnetID(model.SubnetId)

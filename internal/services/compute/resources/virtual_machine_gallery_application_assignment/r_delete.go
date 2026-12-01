@@ -41,7 +41,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 
 			virtualMachine := resp.Model
 			if virtualMachine == nil {
-				return fmt.Errorf("retrieving model of %q: %s", id, err)
+				return fmt.Errorf("retrieving model of %q: %+v", id, err)
 			}
 
 			if virtualMachine.Properties != nil && virtualMachine.Properties.ApplicationProfile != nil && virtualMachine.Properties.ApplicationProfile.GalleryApplications != nil {

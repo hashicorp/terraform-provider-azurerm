@@ -145,7 +145,7 @@ func resourceMsSqlVirtualMachineCreateUpdate(d *pluginsdk.ResourceData, meta any
 		}
 
 		if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for SQL Virtual Machine %q AutoBackupSettings to take effect: %+v", d.Id(), err)
+			return fmt.Errorf("waiting for SQL Virtual Machine `%s` AutoBackupSettings to take effect: %+v", d.Id(), err)
 		}
 	}
 
@@ -168,7 +168,7 @@ func resourceMsSqlVirtualMachineCreateUpdate(d *pluginsdk.ResourceData, meta any
 		}
 
 		if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for SQL Virtual Machine %q AutoPatchingSettings to take effect: %+v", d.Id(), err)
+			return fmt.Errorf("waiting for SQL Virtual Machine `%s` AutoPatchingSettings to take effect: %+v", d.Id(), err)
 		}
 	}
 

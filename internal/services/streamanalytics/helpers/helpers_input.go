@@ -96,7 +96,7 @@ func ExpandStreamAnalyticsStreamInputSerialization(input []any) (inputs.Serializ
 		}, nil
 	}
 
-	return nil, fmt.Errorf("unsupported Input Type %q", inputType)
+	return nil, fmt.Errorf("unsupported Input Type `%s`", inputType)
 }
 
 func FlattenStreamAnalyticsStreamInputSerialization(input inputs.Serialization) []any {

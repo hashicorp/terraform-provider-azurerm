@@ -90,7 +90,7 @@ func AssertDataConnectorKind(dc dataconnectors.DataConnector, expectKind datacon
 		kind = dataconnectors.DataConnectorKindThreatIntelligence
 	}
 	if expectKind != kind {
-		return fmt.Errorf("'Sentinel Data Connector' has mismatched kind, expected: %q, got %q", expectKind, kind)
+		return fmt.Errorf("'Sentinel Data Connector' has mismatched kind, expected: `%s`, got `%s`", expectKind, kind)
 	}
 	return nil
 }

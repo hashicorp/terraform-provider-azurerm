@@ -39,7 +39,7 @@ func resourceDataFactoryTriggerCustomEventRead(d *pluginsdk.ResourceData, meta a
 
 	trigger, ok := resp.Properties.AsCustomEventsTrigger()
 	if !ok {
-		return fmt.Errorf("classifying %s: Expected: %q", id, datafactory.TypeBasicTriggerTypeCustomEventsTrigger)
+		return fmt.Errorf("classifying %s: Expected: `%s`", id, datafactory.TypeBasicTriggerTypeCustomEventsTrigger)
 	}
 
 	d.Set("name", id.Name)

@@ -144,11 +144,11 @@ func resourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("cors_rule", common.FlattenCosmosCorsRule(props.Cors))
 
 			if err := d.Set("read_endpoints", flattenCosmosdbAccountReadWriteEndpoints(props.Locations)); err != nil {
-				return fmt.Errorf("setting `read_endpoints`: %s", err)
+				return fmt.Errorf("setting `read_endpoints`: %+v", err)
 			}
 
 			if err := d.Set("write_endpoints", flattenCosmosdbAccountReadWriteEndpoints(props.WriteLocations)); err != nil {
-				return fmt.Errorf("setting `write_endpoints`: %s", err)
+				return fmt.Errorf("setting `write_endpoints`: %+v", err)
 			}
 
 			// ListKeys returns a data structure containing a DatabaseAccountListReadOnlyKeysResult pointer

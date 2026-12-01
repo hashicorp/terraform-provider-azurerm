@@ -44,12 +44,12 @@ func (AssignmentDedicatedHostV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		oldIdRaw := rawState["id"].(string)
 		oldId, err := configurationassignments.ParseScopedConfigurationAssignmentIDInsensitively(oldIdRaw)
 		if err != nil {
-			return nil, fmt.Errorf("parsing old id %q: %+v", oldIdRaw, err)
+			return nil, fmt.Errorf("parsing old id `%s`: %+v", oldIdRaw, err)
 		}
 
 		dedicatedHostId, err := commonids.ParseDedicatedHostIDInsensitively(oldId.Scope)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q as a dedicated hosts id: %+v", oldId.Scope, err)
+			return nil, fmt.Errorf("parsing `%s` as a dedicated hosts id: %+v", oldId.Scope, err)
 		}
 
 		newId := configurationassignments.NewScopedConfigurationAssignmentID(dedicatedHostId.ID(), oldId.ConfigurationAssignmentName)

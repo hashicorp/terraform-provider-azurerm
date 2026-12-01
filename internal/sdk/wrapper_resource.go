@@ -44,7 +44,7 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 	// this nil check should be replaced with an error.
 	if modelObj != nil {
 		if err := ValidateModelObject(modelObj); err != nil {
-			return nil, fmt.Errorf("validating model for %q: %+v", rw.resource.ResourceType(), err)
+			return nil, fmt.Errorf("validating model for `%s`: %+v", rw.resource.ResourceType(), err)
 		}
 	}
 
@@ -154,12 +154,12 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 	}
 	if v, ok := rw.resource.(ResourceWithDeprecationReplacedBy); ok {
 		if resource.DeprecationMessage != "" {
-			return nil, fmt.Errorf("Resource %q can implement either ResourceWithDeprecationAndNoReplacement or ResourceWithDeprecationReplacedBy but not both", rw.resource.ResourceType())
+			return nil, fmt.Errorf("resource `%s` can implement either ResourceWithDeprecationAndNoReplacement or ResourceWithDeprecationReplacedBy but not both", rw.resource.ResourceType())
 		}
 
 		replacementResourceType := v.DeprecatedInFavourOfResource()
 		if replacementResourceType == "" {
-			return nil, fmt.Errorf("Resource %q must return a non-empty DeprecatedInFavourOfResource if implementing ResourceWithDeprecationReplacedBy", rw.resource.ResourceType())
+			return nil, fmt.Errorf("resource `%s` must return a non-empty DeprecatedInFavourOfResource if implementing ResourceWithDeprecationReplacedBy", rw.resource.ResourceType())
 		}
 
 		resource.DeprecationMessage = fmt.Sprintf(`The %[1]q resource has been deprecated and replaced by the %[2]q resource.

@@ -32,7 +32,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			// retrieve from GET
 			existing, err := client.ConfigurationsGet(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving exists: +%v", *id)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 			if existing.Model == nil && existing.Model.Properties == nil {
 				return fmt.Errorf("retrieving as nil for %v", *id)
@@ -77,7 +77,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if err := client.ConfigurationsCreateOrUpdateThenPoll(ctx, *id, upd); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
 			return nil

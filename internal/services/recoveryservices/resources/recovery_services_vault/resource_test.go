@@ -454,7 +454,7 @@ func TestAccRecoveryServicesVault_turnOffEncryptionWithKeyVaultKeyShouldHaveClea
 		data.ImportStep(),
 		{
 			Config:      r.basicWithIdentity(data),
-			ExpectError: regexp.MustCompile("once encryption with your own key has been enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once encryption with your own key has been enabled it is not possible to disable it"),
 		},
 	})
 }
@@ -470,7 +470,7 @@ func TestAccRecoveryServicesVault_changeInfrastructureEncryptionEnabledShouldHav
 		data.ImportStep(),
 		{
 			Config:      r.cmkEncryptionWithKeyVaultKey(data, true, 0),
-			ExpectError: regexp.MustCompile("once `infrastructure_encryption_enabled` has been set it's not possible to change it"),
+			ExpectError: regexp.MustCompile("once `infrastructure_encryption_enabled` has been set it is not possible to change it"),
 		},
 	})
 }

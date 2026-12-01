@@ -72,7 +72,7 @@ func validateRoutes(ctx context.Context, d *pluginsdk.ResourceData, meta any, id
 
 			// Make sure the custom domain is in the routes association list
 			if len(associations) == 0 || !helpers.SliceContainsString(associations, id.ID()) {
-				return out, fmt.Errorf("the CDN FrontDoor Route(Name: %q) is currently not associated with the CDN FrontDoor Custom Domain(Name: %q). Please remove the CDN FrontDoor Route from your 'cdn_frontdoor_custom_domain_association' configuration block", v.RouteName, id.CustomDomainName)
+				return out, fmt.Errorf("the CDN FrontDoor Route(Name: `%s`) is currently not associated with the CDN FrontDoor Custom Domain(Name: `%s`). Please remove the CDN FrontDoor Route from your 'cdn_frontdoor_custom_domain_association' configuration block", v.RouteName, id.CustomDomainName)
 			}
 		}
 

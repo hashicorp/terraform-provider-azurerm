@@ -61,7 +61,7 @@ func dataSourceEventHubClusterRead(d *pluginsdk.ResourceData, meta any) error {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s was not found", id)
 		}
-		return fmt.Errorf("making Read request on Azure EventHub Cluster %q (Resource Group %q): %+v", name, resourceGroup, err)
+		return fmt.Errorf("making Read request on Azure EventHub Cluster `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
 	}
 	d.SetId(id.ID())
 

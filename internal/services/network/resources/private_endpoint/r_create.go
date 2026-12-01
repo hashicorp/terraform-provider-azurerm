@@ -111,7 +111,7 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 				var lroError lroErrorType
 				if err := lroFailError.HttpResponse.Unmarshal(&lroError); err != nil {
 					return &pluginsdk.RetryError{
-						Err: fmt.Errorf("unmarshaling lro error response: %v", err),
+						Err: fmt.Errorf("unmarshaling lro error response: %+v", err),
 					}
 				}
 

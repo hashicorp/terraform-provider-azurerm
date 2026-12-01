@@ -69,10 +69,10 @@ func dataSourceExtendedLocationsRead(d *pluginsdk.ResourceData, meta any) error 
 
 	extendedLocations := getExtendedLocations(resp.Model, normalizedLocation)
 	if len(extendedLocations) == 0 {
-		return fmt.Errorf("no extended locations were found for the location %q", normalizedLocation)
+		return fmt.Errorf("no extended locations were found for the location `%s`", normalizedLocation)
 	}
 	if err := d.Set("extended_locations", extendedLocations); err != nil {
-		return fmt.Errorf("setting `extended_locations`: %s", err)
+		return fmt.Errorf("setting `extended_locations`: %+v", err)
 	}
 
 	return nil

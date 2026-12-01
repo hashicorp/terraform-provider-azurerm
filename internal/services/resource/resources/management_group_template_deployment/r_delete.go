@@ -28,12 +28,12 @@ func managementGroupTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, 
 
 	future, err := client.DeleteAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("deleting Management Group Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("deleting Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deletion of Management Group Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for deletion of Management Group Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for deletion of Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	return nil

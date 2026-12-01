@@ -117,16 +117,16 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 
 			field, ok := identity.GetOk(name)
 			if !ok {
-				return fmt.Errorf("getting %q in resource identity", name)
+				return fmt.Errorf("getting `%s` in resource identity", name)
 			}
 
 			value, ok := field.(string)
 			if !ok {
-				return fmt.Errorf("converting %q to string", name)
+				return fmt.Errorf("converting `%s` to string", name)
 			}
 
 			if value == "" {
-				return fmt.Errorf("%q cannot be empty", name)
+				return fmt.Errorf("`%s` cannot be empty", name)
 			}
 
 			if err := identity.Set(name, value); err != nil {
@@ -141,7 +141,7 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 
 	parser := resourceids.NewParserFromResourceIdType(id)
 	if _, err := parser.Parse(identityString, true); err != nil {
-		return fmt.Errorf("parsing after building Resource ID: %s", err)
+		return fmt.Errorf("parsing after building Resource ID: %+v", err)
 	}
 
 	d.SetId(identityString)
@@ -167,7 +167,7 @@ func resourceIdentityData(identity *schema.IdentityData, id resourceids.Resource
 	parser := resourceids.NewParserFromResourceIdType(id)
 	parsed, err := parser.Parse(id.ID(), true)
 	if err != nil {
-		return fmt.Errorf("parsing resource ID: %s", err)
+		return fmt.Errorf("parsing resource ID: %+v", err)
 	}
 
 	segments := id.Segments()

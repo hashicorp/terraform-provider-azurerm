@@ -24,14 +24,14 @@ import (
 func deleteNestedResource(ctx context.Context, resourcesClient *resources.Client, resourceProviderApiVersions *map[string]string, nestedResource resources.Reference) error {
 	parsedId, err := azure.ParseAzureResourceID(*nestedResource.ID)
 	if err != nil {
-		return fmt.Errorf("parsing ID %q from Template Output to delete it: %+v", *nestedResource.ID, err)
+		return fmt.Errorf("parsing ID `%s` from Template Output to delete it: %+v", *nestedResource.ID, err)
 	}
 
 	resourceProviderApiVersion, ok := (*resourceProviderApiVersions)[strings.ToLower(parsedId.Provider)]
 	if !ok {
 		resourceProviderApiVersion, ok = (*resourceProviderApiVersions)[strings.ToLower(parsedId.SecondaryProvider)]
 		if !ok {
-			return fmt.Errorf("API version information for RP %q (%q) was not found - nestedResource=%q", parsedId.Provider, parsedId.SecondaryProvider, *nestedResource.ID)
+			return fmt.Errorf("API version information for RP `%s` (`%s`) was not found - nestedResource=`%s`", parsedId.Provider, parsedId.SecondaryProvider, *nestedResource.ID)
 		}
 	}
 
@@ -58,12 +58,12 @@ func deleteNestedResource(ctx context.Context, resourcesClient *resources.Client
 			return nil
 		}
 
-		return fmt.Errorf("deleting Nested Resource %q: %+v", *nestedResource.ID, err)
+		return fmt.Errorf("deleting Nested Resource `%s`: %+v", *nestedResource.ID, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for Deletion of Nested Resource %q..", *nestedResource.ID)
 	if err := future.WaitForCompletionRef(ctx, resourcesClient.Client); err != nil {
-		return fmt.Errorf("waiting for deletion of Nested Resource %q: %+v", *nestedResource.ID, err)
+		return fmt.Errorf("waiting for deletion of Nested Resource `%s`: %+v", *nestedResource.ID, err)
 	}
 
 	log.Printf("[DEBUG] Deleted Nested Resource %q.", *nestedResource.ID)
@@ -154,7 +154,7 @@ func determineResourceProviderAPIVersionsForResources(ctx context.Context, clien
 			availableResourceTypes := resourceTypes
 			apiVersion := findApiVersionForResourceType(resourceTypeName, availableResourceTypes)
 			if apiVersion == nil {
-				return nil, fmt.Errorf("unable to determine API version for Resource Type %q (%s)", resourceTypeName, providerId)
+				return nil, fmt.Errorf("unable to determine API version for Resource Type `%s` (%s)", resourceTypeName, providerId)
 			}
 
 			// NOTE: there's an enhancement in that not all RP's necessarily offer everything in every version

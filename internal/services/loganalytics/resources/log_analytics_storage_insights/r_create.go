@@ -36,7 +36,7 @@ func resourceLogAnalyticsStorageInsightsCreateUpdate(d *pluginsdk.ResourceData, 
 			existing, err := client.StorageInsightConfigsGet(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for present of existing Log Analytics Storage Insights %q (Resource Group %q / workspaceName %q): %+v", name, resourceGroup, id.WorkspaceName, err)
+					return fmt.Errorf("checking for present of existing Log Analytics Storage Insights `%s` (Resource Group `%s` / workspaceName `%s`): %+v", name, resourceGroup, id.WorkspaceName, err)
 				}
 			}
 			if !response.WasNotFound(existing.HttpResponse) {

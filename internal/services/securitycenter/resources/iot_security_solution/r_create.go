@@ -37,7 +37,7 @@ func resourceIotSecuritySolutionCreateUpdate(d *pluginsdk.ResourceData, meta any
 			existing, err := client.Get(ctx, resourceGroup, name)
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Security Center Iot Security Solution %q (Resource Group %q): %+v", name, resourceGroup, err)
+					return fmt.Errorf("checking for presence of existing Security Center Iot Security Solution `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
 				}
 			}
 			if !response.WasNotFound(existing.Response.Response) {
@@ -95,7 +95,7 @@ func resourceIotSecuritySolutionCreateUpdate(d *pluginsdk.ResourceData, meta any
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, resourceGroup, name, solution); err != nil {
-		return fmt.Errorf("creating/updating Security Center Iot Security Solution %q (Resource Group %q): %+v", name, resourceGroup, err)
+		return fmt.Errorf("creating/updating Security Center Iot Security Solution `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
 	}
 
 	d.SetId(resourceId)

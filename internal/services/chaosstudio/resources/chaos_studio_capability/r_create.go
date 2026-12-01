@@ -67,7 +67,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if !typeIsValid {
-				return fmt.Errorf("%q is not a valid `capability_type` for the target type %q, must be one of %+v", config.CapabilityType, targetId.TargetName, capabilityTypes)
+				return fmt.Errorf("`%s` is not a valid `capability_type` for the target type `%s`, must be one of %+v", config.CapabilityType, targetId.TargetName, capabilityTypes)
 			}
 
 			id := commonids.NewChaosStudioCapabilityID(targetId.Scope, targetId.TargetName, config.CapabilityType)

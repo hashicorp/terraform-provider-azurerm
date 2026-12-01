@@ -35,7 +35,7 @@ func resourceBlueprintAssignmentRead(d *pluginsdk.ResourceData, meta any) error 
 			return nil
 		}
 
-		return fmt.Errorf("read failed for Blueprint Assignment (%q): %+v", id.String(), err)
+		return fmt.Errorf("read failed for Blueprint Assignment (`%s`): %+v", id.String(), err)
 	}
 
 	d.Set("name", id.BlueprintAssignmentName)

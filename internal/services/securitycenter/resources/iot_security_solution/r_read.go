@@ -34,7 +34,7 @@ func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Security Center Iot Security Solution %q (Resource Group %q): %+v", id.Name, id.ResourceGroup, err)
+		return fmt.Errorf("reading Security Center Iot Security Solution `%s` (Resource Group `%s`): %+v", id.Name, id.ResourceGroup, err)
 	}
 
 	d.Set("name", id.Name)
@@ -47,10 +47,10 @@ func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error 
 		d.Set("log_analytics_workspace_id", prop.Workspace)
 		d.Set("log_unmasked_ips_enabled", prop.UnmaskedIPLoggingStatus == security.UnmaskedIPLoggingStatusEnabled)
 		if err := d.Set("events_to_export", flattenIotSecuritySolutionExport(prop.Export)); err != nil {
-			return fmt.Errorf("setting `events_to_export`: %s", err)
+			return fmt.Errorf("setting `events_to_export`: %+v", err)
 		}
 		if err := d.Set("recommendations", flattenIotSecuritySolutionRecommendation(prop.RecommendationsConfiguration)); err != nil {
-			return fmt.Errorf("setting `recommendations`: %s", err)
+			return fmt.Errorf("setting `recommendations`: %+v", err)
 		}
 		if prop.UserDefinedResources != nil {
 			d.Set("query_for_resources", prop.UserDefinedResources.Query)
@@ -60,7 +60,7 @@ func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error 
 			return fmt.Errorf("setting `additional_workspace`: %+v", err)
 		}
 		if err := d.Set("disabled_data_sources", flattenIotSecuritySolutionDisabledDataSources(prop.DisabledDataSources)); err != nil {
-			return fmt.Errorf("setting `disabled_data_sources`: %s", err)
+			return fmt.Errorf("setting `disabled_data_sources`: %+v", err)
 		}
 	}
 

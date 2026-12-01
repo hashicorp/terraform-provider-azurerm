@@ -16,7 +16,7 @@ func ManagedHSMDataPlaneVersionedKeyID(i any, k string) (warnings []string, erro
 	}
 
 	if _, err := parse.ManagedHSMDataPlaneVersionedKeyID(v, nil); err != nil {
-		errors = append(errors, fmt.Errorf("parsing %q as a Managed HSM Data Plane Versioned Key ID: %+v", v, err))
+		errors = append(errors, fmt.Errorf("parsing `%s` as a Managed HSM Data Plane Versioned Key ID: %+v", v, err))
 	}
 
 	return warnings, errors

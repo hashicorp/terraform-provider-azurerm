@@ -67,7 +67,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if d.HasChange("registry") {
 				model.Properties.Configuration.Registries, err = helpers.ExpandContainerAppJobRegistries(state.Registries)
 				if err != nil {
-					return fmt.Errorf("invalid registry config for %s: %v", id, err)
+					return fmt.Errorf("invalid registry config for %s: %+v", id, err)
 				}
 			}
 

@@ -41,7 +41,7 @@ func resourceFrontDoorUpdate(d *pluginsdk.ResourceData, meta any) error {
 	cfgLocation, hasLocation := d.GetOk("location")
 	if hasLocation {
 		if loc != location.Normalize(cfgLocation.(string)) {
-			return fmt.Errorf("the Front Door %q (Resource Group %q) already exists in %q and cannot be moved to the %q location", name, resourceGroup, loc, cfgLocation)
+			return fmt.Errorf("the Front Door `%s` (Resource Group `%s`) already exists in `%s` and cannot be moved to the %q location", name, resourceGroup, loc, cfgLocation)
 		}
 	}
 

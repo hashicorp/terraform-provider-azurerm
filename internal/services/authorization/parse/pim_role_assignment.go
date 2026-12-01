@@ -40,7 +40,7 @@ func (id PimRoleAssignmentId) String() string {
 func PimRoleAssignmentID(input string) (*PimRoleAssignmentId, error) {
 	parts := strings.Split(input, "|")
 	if len(parts) != 3 {
-		return nil, fmt.Errorf("could not parse PIM Role Assignment ID, invalid format %q", input)
+		return nil, fmt.Errorf("could not parse PIM Role Assignment ID, invalid format `%s`", input)
 	}
 
 	pimRoleAssignmentId := PimRoleAssignmentId{

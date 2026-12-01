@@ -95,7 +95,7 @@ func dataSourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any)
 
 	iothub, err := client.Get(ctx, id.ResourceGroup, id.IotHubName)
 	if err != nil {
-		return fmt.Errorf("loading IotHub %q (Resource Group %q): %+v", id.IotHubName, id.ResourceGroup, err)
+		return fmt.Errorf("loading IotHub `%s` (Resource Group `%s`): %+v", id.IotHubName, id.ResourceGroup, err)
 	}
 
 	d.Set("name", id.IotHubKeyName)
@@ -106,11 +106,11 @@ func dataSourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any)
 
 	d.Set("primary_key", accessPolicy.PrimaryKey)
 	if err := d.Set("primary_connection_string", getSharedAccessPolicyConnectionString(*iothub.Properties.HostName, id.IotHubKeyName, *accessPolicy.PrimaryKey)); err != nil {
-		return fmt.Errorf("setting `primary_connection_string`: %v", err)
+		return fmt.Errorf("setting `primary_connection_string`: %+v", err)
 	}
 	d.Set("secondary_key", accessPolicy.SecondaryKey)
 	if err := d.Set("secondary_connection_string", getSharedAccessPolicyConnectionString(*iothub.Properties.HostName, id.IotHubKeyName, *accessPolicy.SecondaryKey)); err != nil {
-		return fmt.Errorf("setting `secondary_connection_string`: %v", err)
+		return fmt.Errorf("setting `secondary_connection_string`: %+v", err)
 	}
 
 	return nil

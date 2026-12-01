@@ -54,7 +54,7 @@ func resourceNetworkInterfaceApplicationGatewayBackendAddressPoolAssociationDele
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(resp.Model.Properties.IPConfigurations, id.First.IpConfigurationName)
 	if config == nil {
-		return fmt.Errorf("IP Configuration %q was not found on %s", id.First.IpConfigurationName, id)
+		return fmt.Errorf("IP Configuration `%s` was not found on %s", id.First.IpConfigurationName, id)
 	}
 	if config.Properties == nil {
 		return fmt.Errorf("`IPConfiguration.properties` was nil for %s", id)

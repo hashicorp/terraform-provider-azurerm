@@ -77,7 +77,7 @@ func resourceWindowsVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) er
 			diskDeleteFuture, err := disksClient.Delete(ctx, *diskId)
 			if err != nil {
 				if !response.WasNotFound(diskDeleteFuture.HttpResponse) {
-					return fmt.Errorf("deleting OS Disk %q (Resource Group %q) for Windows %s: %+v", diskId.DiskName, diskId.ResourceGroupName, id, err)
+					return fmt.Errorf("deleting OS Disk `%s` (Resource Group `%s`) for Windows %s: %+v", diskId.DiskName, diskId.ResourceGroupName, id, err)
 				}
 			}
 			if !response.WasNotFound(diskDeleteFuture.HttpResponse) {
@@ -113,7 +113,7 @@ func resourceWindowsVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) er
 			TargetStatusCode: pointer.To(http.StatusNotFound),
 		})
 		if err := poller.PollUntilDone(ctx); err != nil {
-			return fmt.Errorf("waiting for the deletion of Windows %s: %v", id, err)
+			return fmt.Errorf("waiting for the deletion of Windows %s: %+v", id, err)
 		}
 	}
 

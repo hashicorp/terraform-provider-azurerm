@@ -80,7 +80,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("elastic_pool_id") {
 		if old, new := d.GetChange("elastic_pool_id"); old.(string) != "" && new.(string) == "" {
 			if skuName == "" || skuName == "ElasticPool" {
-				return fmt.Errorf("`sku_name` must be assigned and not be %q when disassociating from Elastic Pool", "ElasticPool")
+				return fmt.Errorf("`sku_name` must be assigned and not be `%s` when disassociating from Elastic Pool", "ElasticPool")
 			}
 		}
 	}
@@ -148,7 +148,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 			elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %s", elasticId, err)
+				return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 			}
 
 			var elasticEnclaveType elasticpools.AlwaysEncryptedEnclaveType
@@ -158,7 +158,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 			if elasticEnclaveType != "" || enclaveType != "" {
 				if !strings.EqualFold(string(elasticEnclaveType), string(enclaveType)) {
-					return fmt.Errorf("updating the %s with enclave type %q to the %s with enclave type %q is not supported. Before updating a database that belongs to an elastic pool please ensure that the 'enclave_type' is the same for both the database and the elastic pool", id, enclaveType, elasticId, elasticEnclaveType)
+					return fmt.Errorf("updating the %s with enclave type `%s` to the %s with enclave type `%s` is not supported. Before updating a database that belongs to an elastic pool please ensure that the 'enclave_type' is the same for both the database and the elastic pool", id, enclaveType, elasticId, elasticEnclaveType)
 				}
 			}
 		}
@@ -486,7 +486,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 				elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 				if err != nil {
-					return fmt.Errorf("retrieving %s: %v", elasticId, err)
+					return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 				}
 
 				if elasticPool.Model != nil && elasticPool.Model.Sku != nil {

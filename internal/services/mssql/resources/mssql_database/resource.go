@@ -74,7 +74,7 @@ func RegisterResource() *pluginsdk.Resource {
 				// NOTE: VBS enclaves are not supported by DW or DC skus...
 				if d.Get("enclave_type").(string) == string(databases.AlwaysEncryptedEnclaveTypeVBS) {
 					if strings.HasPrefix(strings.ToLower(skuName), "dw") || strings.Contains(strings.ToLower(skuName), "_dc_") {
-						return fmt.Errorf("virtualization based security (VBS) enclaves are not supported for the %q sku", skuName)
+						return fmt.Errorf("virtualization based security (VBS) enclaves are not supported for the `%s` sku", skuName)
 					}
 				}
 

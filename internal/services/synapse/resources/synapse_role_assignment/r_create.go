@@ -28,7 +28,7 @@ func resourceSynapseRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) er
 	env := account.From(meta).Environment
 	synapseDomainSuffix, ok := env.Synapse.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine the domain suffix for synapse in environment %q: %+v", env.Name, env.Storage)
+		return fmt.Errorf("could not determine the domain suffix for synapse in environment `%s`: %+v", env.Name, env.Storage)
 	}
 
 	synapseScope := ""
@@ -63,7 +63,7 @@ func resourceSynapseRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) er
 	listResp, err := client.ListRoleAssignments(ctx, roleId.String(), principalId, scope, "")
 	if err != nil {
 		if !response.WasNotFound(listResp.Response.Response) {
-			return fmt.Errorf("checking for presence of existing Synapse Role Assignment (workspace %q): %+v", workspaceName, err)
+			return fmt.Errorf("checking for presence of existing Synapse Role Assignment (workspace `%s`): %+v", workspaceName, err)
 		}
 	}
 	// TODO: unpick this/refactor to use ID Formatters
@@ -100,11 +100,11 @@ func resourceSynapseRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) er
 
 	resp, err := client.CreateRoleAssignment(ctx, roleAssignment, uuid)
 	if err != nil {
-		return fmt.Errorf("creating Synapse RoleAssignment %q: %+v", roleName, err)
+		return fmt.Errorf("creating Synapse RoleAssignment `%s`: %+v", roleName, err)
 	}
 
 	if resp.ID == nil || *resp.ID == "" {
-		return fmt.Errorf("empty or nil ID returned for Synapse RoleAssignment %q", roleName)
+		return fmt.Errorf("empty or nil ID returned for Synapse RoleAssignment `%s`", roleName)
 	}
 
 	d.SetId(parse.NewRoleAssignmentId(synapseScope, *resp.ID).ID())

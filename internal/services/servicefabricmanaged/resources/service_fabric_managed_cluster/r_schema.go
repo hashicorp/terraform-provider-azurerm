@@ -163,7 +163,7 @@ func (k Resource) CustomizeDiff() sdk.ResourceFunc {
 				if probeProto == string(managedcluster.ProbeProtocolHTTP) || probeProto == string(managedcluster.ProbeProtocolHTTPS) {
 					probePath := lb["probe_request_path"]
 					if probePath == nil || probePath.(string) == "" {
-						return fmt.Errorf("probe_request_path needs to be set if probe protocol is %q", probeProto)
+						return fmt.Errorf("probe_request_path needs to be set if probe protocol is `%s`", probeProto)
 					}
 				}
 			}
@@ -182,7 +182,7 @@ func (k Resource) CustomizeDiff() sdk.ResourceFunc {
 						for _, k := range []string{"name", "vm_size", "primary", "stateless"} {
 							attr := fmt.Sprintf("node_type.%d.%s", idx, k)
 							if rd.HasChange(attr) {
-								return fmt.Errorf("node type attribute %q cannot be changed once node type is created", k)
+								return fmt.Errorf("node type attribute `%s` cannot be changed once node type is created", k)
 							}
 						}
 					}

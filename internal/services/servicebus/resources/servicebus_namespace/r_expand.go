@@ -68,7 +68,7 @@ func expandSystemAndUserAssignedMap(input []any) (*identity.SystemAndUserAssigne
 	}
 
 	if len(identityIds) > 0 && (identityType != identity.TypeSystemAssignedUserAssigned && identityType != identity.TypeUserAssigned) {
-		return nil, fmt.Errorf("`identity_ids` can only be specified when `type` is set to %q or %q", string(identity.TypeSystemAssignedUserAssigned), string(identity.TypeUserAssigned))
+		return nil, fmt.Errorf("`identity_ids` can only be specified when `type` is set to `%s` or `%s`", string(identity.TypeSystemAssignedUserAssigned), string(identity.TypeUserAssigned))
 	}
 
 	if len(identityIds) == 0 {

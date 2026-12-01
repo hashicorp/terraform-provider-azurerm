@@ -12,7 +12,7 @@ import (
 func IPAddressInAzureReservedAPIPARange(i any, k string) (warnings []string, errors []error) {
 	v, ok := i.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected type of %q to be string", k))
+		errors = append(errors, fmt.Errorf("expected type of `%s` to be string", k))
 		return warnings, errors
 	}
 

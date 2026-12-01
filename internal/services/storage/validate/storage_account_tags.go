@@ -20,14 +20,14 @@ func StorageAccountTags(v any, _ string) (warnings []string, errs []error) {
 
 	for k, v := range tagsMap {
 		if len(k) > 128 {
-			errs = append(errs, fmt.Errorf("the maximum length for a tag key is 128 characters: %q is %d characters", k, len(k)))
+			errs = append(errs, fmt.Errorf("the maximum length for a tag key is 128 characters: `%s` is %d characters", k, len(k)))
 		}
 
 		value, err := tags.TagValueToString(v)
 		if err != nil {
 			errs = append(errs, err)
 		} else if len(value) > 256 {
-			errs = append(errs, fmt.Errorf("the maximum length for a tag value is 256 characters: the value for %q is %d characters", k, len(value)))
+			errs = append(errs, fmt.Errorf("the maximum length for a tag value is 256 characters: the value for `%s` is %d characters", k, len(value)))
 		}
 	}
 

@@ -65,11 +65,11 @@ func resourceApplicationInsightsAPIKeyCreate(d *pluginsdk.ResourceData, meta any
 
 	resp, err := client.APIKeysCreate(ctx, *appInsightsId, apiKeyProperties)
 	if err != nil {
-		return fmt.Errorf("creating API key %q for %s: %+v", name, appInsightsId, err)
+		return fmt.Errorf("creating API key `%s` for %s: %+v", name, appInsightsId, err)
 	}
 
 	if resp.Model == nil || resp.Model.ApiKey == nil {
-		return fmt.Errorf("creating API key %q for %s: got empty API key", name, appInsightsId)
+		return fmt.Errorf("creating API key `%s` for %s: got empty API key", name, appInsightsId)
 	}
 
 	// API returns lower case on resourceGroups and apiKeys

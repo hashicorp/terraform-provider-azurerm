@@ -34,7 +34,7 @@ func resourceBotChannelSlackRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Slack Channel for Bot %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Slack Channel for Bot `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
 	}
 
 	d.Set("bot_name", id.BotServiceName)

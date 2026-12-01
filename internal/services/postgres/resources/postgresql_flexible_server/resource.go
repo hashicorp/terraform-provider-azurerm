@@ -130,7 +130,7 @@ func RegisterResource() *pluginsdk.Resource {
 						}
 					}
 
-					return fmt.Errorf("invalid 'storage_tier' %q for defined 'storage_mb' size '%d', expected one of %q", newTier, newMb, *storageTiers.ValidTiers)
+					return fmt.Errorf("invalid 'storage_tier' `%s` for defined 'storage_mb' size '%d', expected one of %q", newTier, newMb, *storageTiers.ValidTiers)
 				}
 
 				return nil
@@ -241,7 +241,7 @@ func RegisterResource() *pluginsdk.Resource {
 				versionOld, versionNew := diff.GetChange("version")
 				// version should be set since cluster only support pg17+
 				if version, err := strconv.ParseInt(versionNew.(string), 10, 32); err != nil {
-					return fmt.Errorf("parsing `version` %q: %v", versionNew.(string), err)
+					return fmt.Errorf("parsing `version` `%s`: %+v", versionNew.(string), err)
 				} else if version < 17 {
 					return errors.New("`cluster` is only supported for PostgreSQL major version 17 or above")
 				}

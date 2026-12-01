@@ -192,7 +192,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Create() sdk.ResourceFunc {
 			if len(model.TenantID) != 0 && len(model.ClientID) != 0 && len(model.ClientSecret) != 0 {
 				resourceId, ok := account.From(metadata.Client).Environment.DataLake.ResourceIdentifier()
 				if !ok {
-					return fmt.Errorf("could not determine resource identifier for DataLake in the %q cloud environment", account.From(metadata.Client).Environment.Name)
+					return fmt.Errorf("could not determine resource identifier for DataLake in the `%s` cloud environment", account.From(metadata.Client).Environment.Name)
 				}
 				creds = datastore.ServicePrincipalDatastoreCredentials{
 					AuthorityURL: pointer.To(model.AuthorityURL),
@@ -257,7 +257,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Update() sdk.ResourceFunc {
 			if len(state.TenantID) != 0 && len(state.ClientID) != 0 && len(state.ClientSecret) != 0 {
 				resourceId, ok := account.From(metadata.Client).Environment.DataLake.ResourceIdentifier()
 				if !ok {
-					return fmt.Errorf("could not determine resource identifier for DataLake in the %q cloud environment", account.From(metadata.Client).Environment.Name)
+					return fmt.Errorf("could not determine resource identifier for DataLake in the `%s` cloud environment", account.From(metadata.Client).Environment.Name)
 				}
 				creds = datastore.ServicePrincipalDatastoreCredentials{
 					AuthorityURL: pointer.To(state.AuthorityURL),
@@ -324,18 +324,18 @@ func (r MachineLearningDataStoreDataLakeGen2) Read() sdk.ResourceFunc {
 
 				storageAccount, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 				if err != nil {
-					return fmt.Errorf("retrieving Account %q for Data Lake Gen2 File System %q: %s", data.AccountName, data.Filesystem, err)
+					return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 File System `%s`: %+v", data.AccountName, data.Filesystem, err)
 				}
 			} else {
 				// In the case of import, we cannot rely on having a value for `storage_container_id` so we need to fallback on listing the accounts to search.
 				storageAccount, err = storageClient.FindAccount(ctx, subscriptionId, data.AccountName)
 				if err != nil {
-					return fmt.Errorf("retrieving Account %q for Data Lake Gen2 File System %q: %s", data.AccountName, data.Filesystem, err)
+					return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 File System `%s`: %+v", data.AccountName, data.Filesystem, err)
 				}
 			}
 
 			if storageAccount == nil {
-				return fmt.Errorf("unable to locate Storage Account %q", data.AccountName)
+				return fmt.Errorf("unable to locate Storage Account `%s`", data.AccountName)
 			}
 			containerId := commonids.NewStorageContainerID(storageAccount.StorageAccountId.SubscriptionId, storageAccount.StorageAccountId.ResourceGroupName, data.AccountName, data.Filesystem)
 			model.StorageContainerID = containerId.ID()

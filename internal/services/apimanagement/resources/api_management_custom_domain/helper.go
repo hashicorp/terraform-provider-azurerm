@@ -24,7 +24,7 @@ func apiManagementRefreshFunc(ctx context.Context, client *apimanagementservice.
 				return nil, "NotFound", nil
 			}
 
-			return nil, "", fmt.Errorf("polling for the state of the API Management Service %q (Resource Group: %q): %+v", id.ServiceName, id.ResourceGroupName, err)
+			return nil, "", fmt.Errorf("polling for the state of the API Management Service `%s` (Resource Group: `%s`): %+v", id.ServiceName, id.ResourceGroupName, err)
 		}
 
 		state := ""

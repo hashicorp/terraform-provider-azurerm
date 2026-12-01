@@ -121,13 +121,13 @@ func resourceNetAppVolumeCreate(d *pluginsdk.ResourceData, meta any) error {
 	if dataProtectionBackupPolicy != nil {
 		// Validate that backup policies are not being enforced in a data protection replication destination volume
 		if strings.EqualFold(volumeType, "dst") && dataProtectionBackupPolicy.PolicyEnforced == pointer.To(true) {
-			return fmt.Errorf("backup policy cannot be enforced on a data protection destination volume, NetApp Volume %q (Resource Group %q)", id.VolumeName, id.ResourceGroupName)
+			return fmt.Errorf("backup policy cannot be enforced on a data protection destination volume, NetApp Volume `%s` (Resource Group `%s`)", id.VolumeName, id.ResourceGroupName)
 		}
 	}
 
 	// Validating that snapshot policies are not being created in a data protection replication volume
 	if dataProtectionSnapshotPolicy != nil && volumeType != "" {
-		return fmt.Errorf("snapshot policy cannot be enabled on a data protection volume, NetApp Volume %q (Resource Group %q)", id.VolumeName, id.ResourceGroupName)
+		return fmt.Errorf("snapshot policy cannot be enabled on a data protection volume, NetApp Volume `%s` (Resource Group `%s`)", id.VolumeName, id.ResourceGroupName)
 	}
 
 	snapshotDirectoryVisible := d.Get("snapshot_directory_visible").(bool)
@@ -155,7 +155,7 @@ func resourceNetAppVolumeCreate(d *pluginsdk.ResourceData, meta any) error {
 		// Validate if properties that cannot be changed matches (protocols, subnet_id, location, resource group, account_name, pool_name, service_level)
 		sourceVolume, err := client.Get(ctx, sourceVolumeId)
 		if err != nil {
-			return fmt.Errorf("getting source NetApp Volume (snapshot's parent resource) %q (Resource Group %q): %+v", parsedSnapshotResourceID.VolumeName, parsedSnapshotResourceID.ResourceGroupName, err)
+			return fmt.Errorf("getting source NetApp Volume (snapshot's parent resource) `%s` (Resource Group `%s`): %+v", parsedSnapshotResourceID.VolumeName, parsedSnapshotResourceID.ResourceGroupName, err)
 		}
 
 		propertyMismatch := []string{}
@@ -289,7 +289,7 @@ func resourceNetAppVolumeCreate(d *pluginsdk.ResourceData, meta any) error {
 				RemoteVolumeResourceId: pointer.To(id.ID()),
 			},
 		); err != nil {
-			return fmt.Errorf("cannot authorize volume replication: %v", err)
+			return fmt.Errorf("cannot authorize volume replication: %+v", err)
 		}
 
 		// Wait for volume replication authorization to complete on the destination volume

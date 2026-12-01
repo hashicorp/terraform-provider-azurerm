@@ -36,7 +36,7 @@ func resourceSpringCloudCustomDomainCreateUpdate(d *pluginsdk.ResourceData, meta
 			existing, err := client.Get(ctx, appId.ResourceGroupName, appId.SpringName, appId.AppName, name)
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("making Read request on AzureRM Spring Cloud Custom Domain %q (Spring Cloud service %q / App %q / rcsource group %q): %+v", name, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
+					return fmt.Errorf("making Read request on AzureRM Spring Cloud Custom Domain `%s` (Spring Cloud service `%s` / App `%s` / rcsource group `%s`): %+v", name, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
 				}
 			}
 			if !response.WasNotFound(existing.Response.Response) {
@@ -54,7 +54,7 @@ func resourceSpringCloudCustomDomainCreateUpdate(d *pluginsdk.ResourceData, meta
 
 	future, err := client.CreateOrUpdate(ctx, appId.ResourceGroupName, appId.SpringName, appId.AppName, name, domain)
 	if err != nil {
-		return fmt.Errorf("creating/update Spring Cloud Custom Domain %q (Spring Cloud service %q / App %q / rcsource group %q): %+v", name, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
+		return fmt.Errorf("creating/update Spring Cloud Custom Domain `%s` (Spring Cloud service `%s` / App `%s` / rcsource group `%s`): %+v", name, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
 	}
 
 	if d.IsNewResource() {
@@ -62,7 +62,7 @@ func resourceSpringCloudCustomDomainCreateUpdate(d *pluginsdk.ResourceData, meta
 	}
 
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation/update of %q(Spring Cloud service %q / App %q / rcsource group %q): %+v", name, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
+		return fmt.Errorf("waiting for creation/update of `%s`(Spring Cloud service `%s` / App `%s` / rcsource group `%s`): %+v", name, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
 	}
 	return resourceSpringCloudCustomDomainRead(d, meta)
 }

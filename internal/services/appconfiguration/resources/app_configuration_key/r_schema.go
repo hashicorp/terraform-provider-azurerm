@@ -106,16 +106,16 @@ func (k Resource) CustomizeDiff() sdk.ResourceFunc {
 			if keyType == KeyTypeVault {
 				contentType := rd.Get("content_type").(string)
 				if rd.HasChange("content_type") && contentType != VaultKeyContentType {
-					return fmt.Errorf("key type %q cannot have content type other than %q (found %q)", KeyTypeVault, VaultKeyContentType, contentType)
+					return fmt.Errorf("key type `%s` cannot have content type other than `%s` (found `%s`)", KeyTypeVault, VaultKeyContentType, contentType)
 				}
 
 				if rd.HasChange("value") && rd.Get("value").(string) != "" {
-					return fmt.Errorf("'value' should only be set when key type is set to %q", KeyTypeKV)
+					return fmt.Errorf("'value' should only be set when key type is set to `%s`", KeyTypeKV)
 				}
 			}
 
 			if keyType == KeyTypeKV && rd.Get("vault_key_reference").(string) != "" {
-				return fmt.Errorf("'vault_key_reference' should only be set when key type is set to %q", KeyTypeVault)
+				return fmt.Errorf("'vault_key_reference' should only be set when key type is set to `%s`", KeyTypeVault)
 			}
 
 			return nil

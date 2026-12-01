@@ -54,7 +54,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if !nameIsValid {
-				return fmt.Errorf("%q is not a valid `target_type` for the region %s, must be one of %+v", config.TargetType, config.Location, targetTypes)
+				return fmt.Errorf("`%s` is not a valid `target_type` for the region %s, must be one of %+v", config.TargetType, config.Location, targetTypes)
 			}
 
 			id := commonids.NewChaosStudioTargetID(config.TargetResourceId, config.TargetType)

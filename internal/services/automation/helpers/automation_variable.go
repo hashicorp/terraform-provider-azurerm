@@ -29,7 +29,7 @@ import (
 func ParseAzureAutomationVariableValue(resource string, input *string) (any, error) {
 	if input == nil {
 		if resource != "azurerm_automation_variable_null" {
-			return nil, fmt.Errorf("expected value \"nil\" to be %q, actual type is \"azurerm_automation_variable_null\"", resource)
+			return nil, fmt.Errorf("expected value `nil` to be `%s`, actual type is `azurerm_automation_variable_null`", resource)
 		}
 		return nil, nil
 	}
@@ -58,7 +58,7 @@ func ParseAzureAutomationVariableValue(resource string, input *string) (any, err
 	}
 
 	if actualResource != resource {
-		return nil, fmt.Errorf("expected value %q to be %q, actual type is %q", *input, resource, actualResource)
+		return nil, fmt.Errorf("expected value `%s` to be `%s`, actual type is `%s`", *input, resource, actualResource)
 	}
 	return value, nil
 }
@@ -280,7 +280,7 @@ func ResourceAutomationVariableRead(d *pluginsdk.ResourceData, meta any, varType
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Automation %s Variable %q (Automation Account Name %q / Resource Group %q): %+v", varType, id.VariableName, id.AutomationAccountName, id.ResourceGroupName, err)
+		return fmt.Errorf("reading Automation %s Variable `%s` (Automation Account Name `%s` / Resource Group `%s`): %+v", varType, id.VariableName, id.AutomationAccountName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.VariableName)
@@ -367,7 +367,7 @@ func ResourceAutomationVariableDelete(d *pluginsdk.ResourceData, meta any, varTy
 	}
 
 	if _, err := client.Delete(ctx, *id); err != nil {
-		return fmt.Errorf("deleting Automation %s Variable %q (Automation Account Name %q / Resource Group %q): %+v", varType, id.VariableName, id.AutomationAccountName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Automation %s Variable `%s` (Automation Account Name `%s` / Resource Group `%s`): %+v", varType, id.VariableName, id.AutomationAccountName, id.ResourceGroupName, err)
 	}
 
 	return nil

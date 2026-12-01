@@ -42,7 +42,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionRead(d *pluginsdk.Reso
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("managed_instance_id", managedInstanceId.ID())
@@ -138,7 +138,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionVersionedKey(ctx conte
 	}
 
 	if keyUrl == "" {
-		return nil, fmt.Errorf("retrieving latest version for Key Vault Key %q at %q: empty key ID returned", id.Name, id.KeyVaultBaseURL)
+		return nil, fmt.Errorf("retrieving latest version for Key Vault Key `%s` at `%s`: empty key ID returned", id.Name, id.KeyVaultBaseURL)
 	}
 
 	versionedId, err := keyvault.ParseNestedItemID(keyUrl, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)

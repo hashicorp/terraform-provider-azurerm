@@ -31,7 +31,7 @@ func resourceBotChannelDirectlineCreate(d *pluginsdk.ResourceData, meta any) err
 		existing, err := client.Get(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName, resourceId.ChannelType)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Directline Channel for Bot %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+				return fmt.Errorf("checking for presence of existing Directline Channel for Bot `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 			}
 		}
 		if !response.WasNotFound(existing.Response.Response) {
@@ -60,13 +60,13 @@ func resourceBotChannelDirectlineCreate(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if _, err := client.Create(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName, botservice.ChannelNameDirectLineChannel, channel); err != nil {
-		return fmt.Errorf("creating Directline Channel for Bot %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+		return fmt.Errorf("creating Directline Channel for Bot `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 	}
 	d.SetId(resourceId.ID())
 
 	// Unable to add a new site with enhanced_authentication_enabled, user_upload_enabled, endpoint_parameters_enabled, storage_enabled in the same operation, so we need to make two calls
 	if _, err := client.Update(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName, botservice.ChannelNameDirectLineChannel, channel); err != nil {
-		return fmt.Errorf("updating Directline Channel for Bot %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+		return fmt.Errorf("updating Directline Channel for Bot `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 	}
 
 	return resourceBotChannelDirectlineRead(d, meta)

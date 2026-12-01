@@ -40,10 +40,10 @@ func RegisterResource() *pluginsdk.Resource {
 			// we then need to look up the Storage Account ID
 			account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account %q for Data Lake Gen2 File System %q: %s", id.AccountId.AccountName, id.FileSystemName, err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 File System `%s`: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 			}
 			if account == nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("unable to locate Storage Account: %q", id.AccountId.AccountName)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("unable to locate Storage Account: `%s`", id.AccountId.AccountName)
 			}
 
 			d.Set("storage_account_id", account.StorageAccountId.ID())

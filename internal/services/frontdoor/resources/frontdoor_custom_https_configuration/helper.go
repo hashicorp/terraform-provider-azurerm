@@ -17,7 +17,7 @@ func isFrontDoorFrontendEndpointConfigurable(currentState frontdoors.CustomHTTPS
 
 	switch currentState {
 	case frontdoors.CustomHTTPSProvisioningStateDisabling, frontdoors.CustomHTTPSProvisioningStateEnabling, frontdoors.CustomHTTPSProvisioningStateFailed:
-		return fmt.Errorf("unable to %s %s Custom Domain HTTPS state because the Frontend Endpoint is currently in the %q state", action, frontendEndpointId, currentState)
+		return fmt.Errorf("unable to %s %s Custom Domain HTTPS state because the Frontend Endpoint is currently in the `%s` state", action, frontendEndpointId, currentState)
 	default:
 		return nil
 	}

@@ -216,7 +216,7 @@ func (v DataSource) Read() sdk.ResourceFunc {
 						Value:       s,
 					})
 				} else {
-					return fmt.Errorf("cannot determine type of variable %q", pointer.From(v.Name))
+					return fmt.Errorf("cannot determine type of variable `%s`", pointer.From(v.Name))
 				}
 			}
 

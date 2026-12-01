@@ -29,7 +29,7 @@ func resourceExternalEndpointUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := client.EndpointsGet(ctx, id)
 	if err != nil {
-		return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+		return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 	}
 
 	if existing.Model == nil || existing.Model.Properties == nil {

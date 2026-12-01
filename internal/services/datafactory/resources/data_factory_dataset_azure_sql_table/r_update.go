@@ -37,7 +37,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			azureSqlTable, ok := dataset.Properties.AsAzureSQLTableDataset()
 			if !ok {
-				return fmt.Errorf("classifying Data Factory Dataset Azure SQL Table %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeAzureSQLTable, dataset.Properties)
+				return fmt.Errorf("classifying Data Factory Dataset Azure SQL Table %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeAzureSQLTable, dataset.Properties)
 			}
 
 			if metadata.ResourceData.HasChanges("schema", "table") {

@@ -31,26 +31,26 @@ func resourceStorageDataLakeGen2FileSystemUpdate(d *pluginsdk.ResourceData, meta
 	// Retrieve the storage account properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %v", id.AccountId.AccountName, id.FileSystemName, err)
+		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
 	}
 
 	// Build the data plane clients
 	dataPlaneFilesystemsClient, err := storageClient.DataLakeFilesystemsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 	}
 	dataPlanePathsClient, err := storageClient.DataLakePathsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Paths Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Paths Client: %+v", err)
 	}
 
 	aceRaw := d.Get("ace").(*pluginsdk.Set).List()
 	acl, err := helpers.ExpandDataLakeGen2AceList(aceRaw)
 	if err != nil {
-		return fmt.Errorf("parsing ace list: %v", err)
+		return fmt.Errorf("parsing ace list: %+v", err)
 	}
 
 	if acl != nil && !account.IsHnsEnabled {
@@ -64,7 +64,7 @@ func resourceStorageDataLakeGen2FileSystemUpdate(d *pluginsdk.ResourceData, meta
 		Properties: properties,
 	}
 	if _, err = dataPlaneFilesystemsClient.SetProperties(ctx, id.FileSystemName, input); err != nil {
-		return fmt.Errorf("updating Properties for %s: %v", id, err)
+		return fmt.Errorf("updating Properties for %s: %+v", id, err)
 	}
 
 	var owner *string
@@ -88,7 +88,7 @@ func resourceStorageDataLakeGen2FileSystemUpdate(d *pluginsdk.ResourceData, meta
 			Group: group,
 		}
 		if _, err = dataPlanePathsClient.SetAccessControl(ctx, id.FileSystemName, "/", accessControlInput); err != nil {
-			return fmt.Errorf("setting access control for root path in File System %q in Storage Account %q: %v", id.FileSystemName, id.AccountId.AccountName, err)
+			return fmt.Errorf("setting access control for root path in File System `%s` in Storage Account `%s`: %+v", id.FileSystemName, id.AccountId.AccountName, err)
 		}
 	}
 

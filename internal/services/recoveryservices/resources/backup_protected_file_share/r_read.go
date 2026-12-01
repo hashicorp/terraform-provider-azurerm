@@ -62,7 +62,7 @@ func protectionContainerOperationResultsRefreshFunc(ctx context.Context, client 
 	return func() (any, string, error) {
 		resp, err := client.Get(ctx, vaultName, resourceGroup, "Azure", containerName, operationID)
 		if err != nil {
-			return nil, "Error", fmt.Errorf("making Read request on Recovery Service Protection Container operation %q (Vault %q in Resource Group %q): %+v", operationID, vaultName, resourceGroup, err)
+			return nil, "Error", fmt.Errorf("making Read request on Recovery Service Protection Container operation `%s` (Vault `%s` in Resource Group `%s`): %+v", operationID, vaultName, resourceGroup, err)
 		}
 
 		return resp, strconv.Itoa(resp.StatusCode), err

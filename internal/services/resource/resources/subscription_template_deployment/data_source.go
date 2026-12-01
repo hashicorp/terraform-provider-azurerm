@@ -59,7 +59,7 @@ func dataSourceSubscriptionTemplateDeploymentRead(d *schema.ResourceData, meta a
 			return fmt.Errorf("template %s in subscription %s was not found", id.DeploymentName, subscriptionId)
 		}
 
-		return fmt.Errorf("retrieving Subscription Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	d.SetId(id.ID())

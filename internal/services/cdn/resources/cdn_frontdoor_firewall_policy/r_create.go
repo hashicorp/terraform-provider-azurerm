@@ -74,7 +74,7 @@ func resourceCdnFrontDoorFirewallPolicyCreate(d *pluginsdk.ResourceData, meta an
 	}
 
 	if sku != string(webapplicationfirewallpolicies.SkuNamePremiumAzureFrontDoor) && managedRules != nil {
-		return fmt.Errorf("the 'managed_rule' field is only supported with the 'Premium_AzureFrontDoor' sku, got %q", sku)
+		return fmt.Errorf("the 'managed_rule' field is only supported with the 'Premium_AzureFrontDoor' sku, got `%s`", sku)
 	}
 
 	payload := webapplicationfirewallpolicies.WebApplicationFirewallPolicy{

@@ -26,7 +26,7 @@ func resourceDataFactoryLinkedServiceAzureFunctionDelete(d *pluginsdk.ResourceDa
 	resp, err := client.Delete(ctx, id.ResourceGroup, id.FactoryName, id.Name)
 	if err != nil {
 		if !response.WasNotFound(resp.Response) {
-			return fmt.Errorf("deleting Data Factory Linked Service Azure Function %q (Data Factory %q / Resource Group %q): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
+			return fmt.Errorf("deleting Data Factory Linked Service Azure Function `%s` (Data Factory `%s` / Resource Group `%s`): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
 		}
 	}
 

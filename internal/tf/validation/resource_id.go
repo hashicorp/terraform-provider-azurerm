@@ -31,7 +31,7 @@ func AsGeneratedID[T resourceId](parser func(string) (T, error)) func(any, strin
 	return func(i any, k string) ([]string, []error) {
 		v, ok := i.(string)
 		if !ok {
-			return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
+			return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
 		}
 
 		id, err := parser(v)
@@ -40,7 +40,7 @@ func AsGeneratedID[T resourceId](parser func(string) (T, error)) func(any, strin
 		}
 
 		if err := checkLegacyCasing(v, id.ID()); err != nil {
-			return nil, []error{fmt.Errorf("parsing %q: %+v", v, err)}
+			return nil, []error{fmt.Errorf("parsing `%s`: %+v", v, err)}
 		}
 
 		return nil, nil
@@ -54,7 +54,7 @@ func checkLegacyCasing(input string, canonical string) error {
 	inputSegments := strings.Split(strings.Trim(input, "/"), "/")
 	canonicalSegments := strings.Split(strings.Trim(canonical, "/"), "/")
 	if len(inputSegments) != len(canonicalSegments) {
-		return fmt.Errorf("expected the ID to be in the format %q", canonical)
+		return fmt.Errorf("expected the ID to be in the format `%s`", canonical)
 	}
 
 	for i, segment := range inputSegments {
@@ -70,7 +70,7 @@ func checkLegacyCasing(input string, canonical string) error {
 			continue
 		}
 
-		return fmt.Errorf("the segment %q should be %q", segment, canonicalSegments[i])
+		return fmt.Errorf("the segment `%s` should be `%s`", segment, canonicalSegments[i])
 	}
 
 	return nil

@@ -58,10 +58,10 @@ func NewAPIManagementPoller(cli *apimanagementservice.ApiManagementServiceClient
 
 	url, err := url.Parse(pollingUrl)
 	if err != nil {
-		return nil, fmt.Errorf("invalid polling URL %q in response: %v", pollingUrl, err)
+		return nil, fmt.Errorf("invalid polling URL `%s` in response: %+v", pollingUrl, err)
 	}
 	if !url.IsAbs() {
-		return nil, fmt.Errorf("invalid polling URL %q in response: URL was not absolute", pollingUrl)
+		return nil, fmt.Errorf("invalid polling URL `%s` in response: URL was not absolute", pollingUrl)
 	}
 
 	return &apiManagementPoller{
@@ -132,7 +132,7 @@ func (p apiManagementPoller) Poll(ctx context.Context) (*pollers.PollResult, err
 					return nil, fmt.Errorf("unmarshalling response body: %+v", err)
 				}
 			} else {
-				return nil, fmt.Errorf("internal-error: polling support for the Content-Type %q was not implemented: %+v", contentType, err)
+				return nil, fmt.Errorf("internal-error: polling support for the Content-Type `%s` was not implemented: %+v", contentType, err)
 			}
 
 			switch string(op.Status) {

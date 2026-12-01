@@ -256,7 +256,7 @@ func normalizeWebAppFirewallPolicyID(id string) (*string, error) {
 	}
 	parseID, err := webapplicationfirewallpolicies.ParseApplicationGatewayWebApplicationFirewallPolicyIDInsensitively(id)
 	if err != nil {
-		return nil, fmt.Errorf("prase id: %v", err)
+		return nil, fmt.Errorf("prase id: %+v", err)
 	}
 	normalizedID := parseID.ID()
 	return &normalizedID, nil

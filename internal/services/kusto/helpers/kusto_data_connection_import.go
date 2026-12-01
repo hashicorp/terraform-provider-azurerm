@@ -22,7 +22,7 @@ func ImportDataConnection(kind string) pluginsdk.ImporterFunc {
 		client := kustoclient.From(meta).DataConnectionsClient
 		dataConnection, err := client.Get(ctx, *id)
 		if err != nil {
-			return []*pluginsdk.ResourceData{}, fmt.Errorf("retrieving Kusto Data Connection %q (Resource Group %q): %+v", id.DataConnectionName, id.ResourceGroupName, err)
+			return []*pluginsdk.ResourceData{}, fmt.Errorf("retrieving Kusto Data Connection `%s` (Resource Group `%s`): %+v", id.DataConnectionName, id.ResourceGroupName, err)
 		}
 
 		if dataConnection.Model != nil {

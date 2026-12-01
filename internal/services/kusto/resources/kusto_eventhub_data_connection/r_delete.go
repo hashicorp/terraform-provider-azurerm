@@ -23,7 +23,7 @@ func resourceKustoEventHubDataConnectionDelete(d *pluginsdk.ResourceData, meta a
 	}
 
 	if err = client.DeleteThenPoll(ctx, *id); err != nil {
-		return fmt.Errorf("deleting Kusto Event Hub Data Connection %q (Resource Group %q, Cluster %q, Database %q): %+v", id.DataConnectionName, id.ResourceGroupName, id.ClusterName, id.DatabaseName, err)
+		return fmt.Errorf("deleting Kusto Event Hub Data Connection `%s` (Resource Group `%s`, Cluster `%s`, Database `%s`): %+v", id.DataConnectionName, id.ResourceGroupName, id.ClusterName, id.DatabaseName, err)
 	}
 
 	return nil

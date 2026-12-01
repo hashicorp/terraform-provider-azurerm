@@ -14,12 +14,12 @@ import (
 func ClientID(i any, k string) ([]string, []error) {
 	v, ok := i.(string)
 	if !ok {
-		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
+		return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
 	}
 
 	v = strings.TrimSpace(v)
 	if v == "" {
-		return nil, []error{fmt.Errorf("expected %q to not be an empty string, got %v", k, i)}
+		return nil, []error{fmt.Errorf("expected `%s` to not be an empty string, got %v", k, i)}
 	}
 
 	// whilst `msi` is valid in ARM, it doesn't make sense in Terraform

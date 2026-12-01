@@ -27,7 +27,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			client := appserviceclient.From(metadata.Client).WebAppsClient
@@ -44,7 +44,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil || existing.Model == nil {
-				return fmt.Errorf("reading Windows %s: %v", id, err)
+				return fmt.Errorf("reading Windows %s: %+v", id, err)
 			}
 
 			model := *existing.Model

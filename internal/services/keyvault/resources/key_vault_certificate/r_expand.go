@@ -192,14 +192,14 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.Certificat
 
 	keyVaultBaseUrl, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("looking up Base URI for Certificate %q in %s: %+v", name, *keyVaultId, err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("looking up Base URI for Certificate `%s` in %s: %+v", name, *keyVaultId, err)
 	}
 
 	t := d.Get("tags").(map[string]any)
 
 	policy, err := expandKeyVaultCertificatePolicy(d)
 	if err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("expanding certificate policy: %s", err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("expanding certificate policy: %+v", err)
 	}
 
 	parameters := keyvault.CertificateCreateParameters{
@@ -231,7 +231,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.Certificat
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %s", name, *keyVaultBaseUrl, err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("waiting for Certificate `%s` in Vault `%s` to become available: %+v", name, *keyVaultBaseUrl, err)
 	}
 	return client.GetCertificate(ctx, *keyVaultBaseUrl, name, "")
 }

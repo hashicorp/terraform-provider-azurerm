@@ -82,7 +82,7 @@ func resourceServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 	namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
 	resp, err := namespacesClient.Get(ctx, namespaceId)
 	if err != nil {
-		return fmt.Errorf("retrieving ServiceBus Namespace %q (Resource Group %q): %+v", id.NamespaceName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving ServiceBus Namespace `%s` (Resource Group `%s`): %+v", id.NamespaceName, id.ResourceGroupName, err)
 	}
 
 	isPremiumNamespacePartitioned := true
@@ -113,7 +113,7 @@ func resourceServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id, parameters); err != nil {
-		return fmt.Errorf("creating/updating %s: %v", id, err)
+		return fmt.Errorf("creating/updating %s: %+v", id, err)
 	}
 
 	if d.IsNewResource() {

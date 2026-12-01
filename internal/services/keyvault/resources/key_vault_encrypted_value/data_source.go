@@ -118,10 +118,10 @@ func (DataSource) Read() sdk.ResourceFunc {
 				}
 				result, err := client.Decrypt(ctx, keyVaultKeyId.KeyVaultBaseURL, keyVaultKeyId.Name, keyVaultKeyId.Version, params)
 				if err != nil {
-					return fmt.Errorf("decrypting plain-text value using Key Vault Key ID %q: %+v", model.KeyVaultKeyId, err)
+					return fmt.Errorf("decrypting plain-text value using Key Vault Key ID `%s`: %+v", model.KeyVaultKeyId, err)
 				}
 				if result.Result == nil {
-					return fmt.Errorf("decrypting plain-text value using Key Vault Key ID %q: `result` was nil", model.KeyVaultKeyId)
+					return fmt.Errorf("decrypting plain-text value using Key Vault Key ID `%s`: `result` was nil", model.KeyVaultKeyId)
 				}
 				model.PlainTextValue = *result.Result
 				if decodedResult, err := base64.RawURLEncoding.DecodeString(*result.Result); err == nil {
@@ -136,10 +136,10 @@ func (DataSource) Read() sdk.ResourceFunc {
 				}
 				result, err := client.Encrypt(ctx, keyVaultKeyId.KeyVaultBaseURL, keyVaultKeyId.Name, keyVaultKeyId.Version, params)
 				if err != nil {
-					return fmt.Errorf("encrypting plain-text value using Key Vault Key ID %q: %+v", model.KeyVaultKeyId, err)
+					return fmt.Errorf("encrypting plain-text value using Key Vault Key ID `%s`: %+v", model.KeyVaultKeyId, err)
 				}
 				if result.Result == nil {
-					return fmt.Errorf("encrypting plain-text value using Key Vault Key ID %q: `result` was nil", model.KeyVaultKeyId)
+					return fmt.Errorf("encrypting plain-text value using Key Vault Key ID `%s`: `result` was nil", model.KeyVaultKeyId)
 				}
 				model.EncryptedData = *result.Result
 			}

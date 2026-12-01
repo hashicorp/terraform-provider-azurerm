@@ -50,17 +50,17 @@ func main() {
 func run(servicePackagePath, name, id string, shouldRewrite bool) error {
 	servicePackage, err := parseServicePackageName(servicePackagePath)
 	if err != nil {
-		return fmt.Errorf("determining Service Package Name for %q: %+v", servicePackagePath, err)
+		return fmt.Errorf("determining Service Package Name for `%s`: %+v", servicePackagePath, err)
 	}
 
 	parsersPath := path.Join(servicePackagePath, "/parse")
 	if err := os.Mkdir(parsersPath, 0o755); err != nil && !os.IsExist(err) {
-		return fmt.Errorf("creating parse directory at %q: %+v", parsersPath, err)
+		return fmt.Errorf("creating parse directory at `%s`: %+v", parsersPath, err)
 	}
 
 	validatorPath := path.Join(servicePackagePath, "/validate")
 	if err := os.Mkdir(validatorPath, 0o755); err != nil && !os.IsExist(err) {
-		return fmt.Errorf("creating validate directory at %q: %+v", validatorPath, err)
+		return fmt.Errorf("creating validate directory at `%s`: %+v", validatorPath, err)
 	}
 
 	fileName := convertToSnakeCase(name)
@@ -81,22 +81,22 @@ func run(servicePackagePath, name, id string, shouldRewrite bool) error {
 
 	parserFilePath := fmt.Sprintf("%s/%s.go", parsersPath, fileName)
 	if err := goFmtAndWriteToFile(parserFilePath, generator.Code()); err != nil {
-		return fmt.Errorf("generating Parser at %q: %+v", parserFilePath, err)
+		return fmt.Errorf("generating Parser at `%s`: %+v", parserFilePath, err)
 	}
 
 	parserTestsFilePath := fmt.Sprintf("%s/%s_test.go", parsersPath, fileName)
 	if err := goFmtAndWriteToFile(parserTestsFilePath, generator.TestCode()); err != nil {
-		return fmt.Errorf("generating Parser Tests at %q: %+v", parserTestsFilePath, err)
+		return fmt.Errorf("generating Parser Tests at `%s`: %+v", parserTestsFilePath, err)
 	}
 
 	validatorFilePath := fmt.Sprintf("%s/%s.go", validatorPath, validatorFileName)
 	if err := goFmtAndWriteToFile(validatorFilePath, generator.ValidatorCode()); err != nil {
-		return fmt.Errorf("generating Validator at %q: %+v", validatorFilePath, err)
+		return fmt.Errorf("generating Validator at `%s`: %+v", validatorFilePath, err)
 	}
 
 	validatorTestsFilePath := fmt.Sprintf("%s/%s_test.go", validatorPath, validatorFileName)
 	if err := goFmtAndWriteToFile(validatorTestsFilePath, generator.ValidatorTestCode()); err != nil {
-		return fmt.Errorf("generating Validator Tests at %q: %+v", validatorTestsFilePath, err)
+		return fmt.Errorf("generating Validator Tests at `%s`: %+v", validatorTestsFilePath, err)
 	}
 
 	return nil
@@ -199,7 +199,7 @@ func NewResourceID(typeName, servicePackageName, resourceId string) (*ResourceId
 	// split the string, but remove the prefix of `/` since it's an empty segment
 	split := strings.Split(strings.TrimPrefix(resourceId, "/"), "/")
 	if len(split)%2 != 0 {
-		return nil, fmt.Errorf("segments weren't divisible by 2: %q", resourceId)
+		return nil, fmt.Errorf("segments were not divisible by 2: `%s`", resourceId)
 	}
 
 	segments := make([]ResourceIdSegment, 0)
@@ -1078,7 +1078,7 @@ func (f GolangCodeFormatter) Format(input string) (*string, error) {
 	filePath := tmpfile.Name()
 
 	if _, err := tmpfile.WriteString(input); err != nil {
-		return nil, fmt.Errorf("writing contents to %q: %+v", filePath, err)
+		return nil, fmt.Errorf("writing contents to `%s`: %+v", filePath, err)
 	}
 
 	f.runGoFmt(filePath)
@@ -1086,7 +1086,7 @@ func (f GolangCodeFormatter) Format(input string) (*string, error) {
 
 	contents, err := f.readFileContents(filePath)
 	if err != nil {
-		return nil, fmt.Errorf("reading contents from %q: %+v", filePath, err)
+		return nil, fmt.Errorf("reading contents from `%s`: %+v", filePath, err)
 	}
 
 	return contents, nil

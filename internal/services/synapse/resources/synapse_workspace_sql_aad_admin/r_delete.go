@@ -24,11 +24,11 @@ func resourceSynapseWorkspaceSqlAADAdminDelete(d *pluginsdk.ResourceData, meta a
 
 	future, err := client.Delete(ctx, id.ResourceGroup, id.WorkspaceName)
 	if err != nil {
-		return fmt.Errorf("setting empty Synapse Workspace %q Sql AAD Admin (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroup, err)
+		return fmt.Errorf("setting empty Synapse Workspace `%s` Sql AAD Admin (Resource Group `%s`): %+v", id.WorkspaceName, id.ResourceGroup, err)
 	}
 
 	if err = future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting on setting empty Synapse Workspace %q Sql AAD Admin (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroup, err)
+		return fmt.Errorf("waiting on setting empty Synapse Workspace `%s` Sql AAD Admin (Resource Group `%s`): %+v", id.WorkspaceName, id.ResourceGroup, err)
 	}
 
 	return nil

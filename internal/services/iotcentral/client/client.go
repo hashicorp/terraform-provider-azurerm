@@ -46,7 +46,7 @@ func (c *Client) OrganizationsClient(ctx context.Context, subdomain string) (*io
 
 	iotCentralAuth, err := c.authorizerFunc(c.Endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("obtaining auth token for %q: %+v", c.Endpoint.Name(), err)
+		return nil, fmt.Errorf("obtaining auth token for `%s`: %+v", c.Endpoint.Name(), err)
 	}
 
 	client := iotcentral.NewOrganizationsClient(subdomain)

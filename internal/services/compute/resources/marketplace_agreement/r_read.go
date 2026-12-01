@@ -33,7 +33,7 @@ func resourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) error
 			return nil
 		}
 
-		return fmt.Errorf("retrieving the Marketplace Terms for %s: %s", id, err)
+		return fmt.Errorf("retrieving the Marketplace Terms for %s: %+v", id, err)
 	}
 
 	d.Set("publisher", id.PublisherId)

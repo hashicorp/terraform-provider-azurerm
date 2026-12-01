@@ -32,7 +32,7 @@ func tenantTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, meta any)
 		existing, err := client.GetAtTenantScope(ctx, id.DeploymentName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Tenant Template Deployment %q: %+v", id.DeploymentName, err)
+				return fmt.Errorf("checking for presence of existing Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
 			}
 		}
 		if !response.WasNotFound(existing.Response.Response) {
@@ -73,21 +73,21 @@ func tenantTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, meta any)
 
 	log.Printf("[DEBUG] Running validation of Tenant Template Deployment %q..", id.DeploymentName)
 	if err := validateTenantTemplateDeployment(ctx, id, deployment, client); err != nil {
-		return fmt.Errorf("validating Tenant Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("validating Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 	log.Printf("[DEBUG] Validated Tenant Template Deployment %q..", id.DeploymentName)
 
 	log.Printf("[DEBUG] Provisioning Tenant Template Deployment %q..", id.DeploymentName)
 	future, err := client.CreateOrUpdateAtTenantScope(ctx, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Tenant Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("creating Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	d.SetId(id.ID())
 
 	log.Printf("[DEBUG] Waiting for deployment of Tenant Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Tenant Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for creation of Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	return tenantTemplateDeploymentResourceRead(d, meta)

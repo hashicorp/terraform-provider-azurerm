@@ -203,7 +203,7 @@ func (p *purgeDeletedPoller) Poll(ctx context.Context) (*pollers.PollResult, err
 		}, nil
 	}
 
-	return nil, fmt.Errorf("unexpected status %q: %+v", status, err)
+	return nil, fmt.Errorf("unexpected status `%s`: %+v", status, err)
 }
 
 type flattenedAccessKeys struct {

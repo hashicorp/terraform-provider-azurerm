@@ -36,9 +36,9 @@ func (p *keyUpdatePoller) Poll(ctx context.Context) (*pollers.PollResult, error)
 	resp, err := p.client.GetKey(ctx, p.baseURI, p.keyName, "")
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
-			return nil, fmt.Errorf("key %q was not found after update", p.keyName)
+			return nil, fmt.Errorf("key `%s` was not found after update", p.keyName)
 		}
-		return nil, fmt.Errorf("polling key %q after update: %+v", p.keyName, err)
+		return nil, fmt.Errorf("polling key `%s` after update: %+v", p.keyName, err)
 	}
 
 	if resp.Attributes == nil || resp.Attributes.Updated == nil {

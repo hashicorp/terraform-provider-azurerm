@@ -40,10 +40,10 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if existing.Model == nil {
-		return fmt.Errorf("retrieving %s: `model` was nil", err)
+		return fmt.Errorf("retrieving %+v: `model` was nil", err)
 	}
 	if existing.Model.Properties == nil {
-		return fmt.Errorf("retrieving %s: `properties` was nil", err)
+		return fmt.Errorf("retrieving %+v: `properties` was nil", err)
 	}
 
 	payload := existing.Model
@@ -52,7 +52,7 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 		clusterId := d.Get("stream_analytics_cluster_id").(string)
 		if d.Get("type").(string) == string(streamingjobs.JobTypeEdge) {
 			if clusterId != "" {
-				return errors.New("the job type `Edge` doesn't support `stream_analytics_cluster_id`")
+				return errors.New("the job type `Edge` does not support `stream_analytics_cluster_id`")
 			}
 		}
 		payload.Properties.Cluster = &streamingjobs.ClusterInfo{
@@ -135,7 +135,7 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 		streamingUnits := d.Get("streaming_units").(int)
 		if d.Get("type").(string) == string(streamingjobs.JobTypeEdge) {
 			if streamingUnits != 0 {
-				return errors.New("the job type `Edge` doesn't support `streaming_units`")
+				return errors.New("the job type `Edge` does not support `streaming_units`")
 			}
 		}
 		transformation.Properties.StreamingUnits = pointer.To(int64(streamingUnits))

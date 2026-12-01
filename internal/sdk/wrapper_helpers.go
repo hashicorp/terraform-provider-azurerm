@@ -19,11 +19,11 @@ func combineSchema(arguments map[string]*schema.Schema, attributes map[string]*s
 
 	for k, v := range arguments {
 		if _, alreadyExists := out[k]; alreadyExists {
-			return nil, fmt.Errorf("%q already exists in the schema", k)
+			return nil, fmt.Errorf("`%s` already exists in the schema", k)
 		}
 
 		if v.Computed && (!v.Optional && !v.Required) {
-			return nil, fmt.Errorf("%q is a Computed-only field - this should be specified as an Attribute", k)
+			return nil, fmt.Errorf("`%s` is a Computed-only field - this should be specified as an Attribute", k)
 		}
 
 		out[k] = v
@@ -31,11 +31,11 @@ func combineSchema(arguments map[string]*schema.Schema, attributes map[string]*s
 
 	for k, v := range attributes {
 		if _, alreadyExists := out[k]; alreadyExists {
-			return nil, fmt.Errorf("%q already exists in the schema", k)
+			return nil, fmt.Errorf("`%s` already exists in the schema", k)
 		}
 
 		if v.Optional || v.Required {
-			return nil, fmt.Errorf("%q is a user-specifyable field - this should be specified as an Argument", k)
+			return nil, fmt.Errorf("`%s` is a user-specifyable field - this should be specified as an Argument", k)
 		}
 
 		// every attribute has to be computed

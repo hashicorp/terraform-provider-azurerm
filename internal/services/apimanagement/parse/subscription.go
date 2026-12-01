@@ -48,7 +48,7 @@ func (id SubscriptionId) ID() string {
 func SubscriptionID(input string) (*SubscriptionId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an Subscription ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an Subscription ID: %+v", input, err)
 	}
 
 	resourceId := SubscriptionId{

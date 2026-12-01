@@ -25,7 +25,7 @@ func resourceLogicAppActionCustomCreateUpdate(d *pluginsdk.ResourceData, meta an
 
 	var body map[string]any
 	if err := json.Unmarshal([]byte(bodyRaw), &body); err != nil {
-		return fmt.Errorf("unmarshalling JSON for Custom Action %q: %+v", id.Name, err)
+		return fmt.Errorf("unmarshalling JSON for Custom Action `%s`: %+v", id.Name, err)
 	}
 
 	if err := helpers.ResourceLogicAppActionUpdate(d, meta, *workflowId, id, body, "azurerm_logic_app_action_custom"); err != nil {

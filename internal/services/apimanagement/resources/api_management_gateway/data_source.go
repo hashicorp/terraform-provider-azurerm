@@ -96,7 +96,7 @@ func dataSourceApiManagementGatewayRead(d *pluginsdk.ResourceData, meta any) err
 
 	if resp.Model != nil {
 		if _, err = gateway.ParseGatewayID(*resp.Model.Id); err != nil {
-			return fmt.Errorf("parsing Gateway ID %q", *resp.Model.Id)
+			return fmt.Errorf("parsing Gateway ID `%s`", *resp.Model.Id)
 		}
 	}
 	d.SetId(id.ID())

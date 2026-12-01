@@ -138,7 +138,7 @@ func getLocation(location string, input *[]subscriptions.Location) (*subscriptio
 		}
 	}
 
-	return nil, fmt.Errorf("no location was found for %q", location)
+	return nil, fmt.Errorf("no location was found for `%s`", location)
 }
 
 func flattenZonesMapping(location *subscriptions.Location) (zoneMappings []LocationZoneMapping) {

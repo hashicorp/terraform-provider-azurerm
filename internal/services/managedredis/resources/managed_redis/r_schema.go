@@ -273,12 +273,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 
 				if geoReplicationEnabled := dbModel.GeoReplicationGroupName != ""; geoReplicationEnabled {
 					if !slices.Contains(validate.SKUsSupportingGeoReplication(), model.SkuName) {
-						return fmt.Errorf("SKU %q does not support geo-replication, only following SKUs are supported: %s", model.SkuName, strings.Join(validate.SKUsSupportingGeoReplication(), ", "))
+						return fmt.Errorf("SKU `%s` does not support geo-replication, only following SKUs are supported: %s", model.SkuName, strings.Join(validate.SKUsSupportingGeoReplication(), ", "))
 					}
 
 					for _, module := range dbModel.Module {
 						if module.Name != "" && !slices.Contains(validate.DatabaseModulesSupportingGeoReplication(), module.Name) {
-							return fmt.Errorf("invalid module %q, only following modules are supported when `geo_replication_group_name` is not empty: %s", module.Name, strings.Join(validate.DatabaseModulesSupportingGeoReplication(), ", "))
+							return fmt.Errorf("invalid module `%s`, only following modules are supported when `geo_replication_group_name` is not empty: %s", module.Name, strings.Join(validate.DatabaseModulesSupportingGeoReplication(), ", "))
 						}
 					}
 				}
@@ -287,11 +287,11 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					for _, module := range dbModel.Module {
 						if module.Name != "" && module.Name == "RediSearch" {
 							if dbModel.EvictionPolicy != string(redisenterprise.EvictionPolicyNoEviction) {
-								return fmt.Errorf("invalid eviction_policy %q, when using RediSearch module, eviction_policy must be set to NoEviction", dbModel.EvictionPolicy)
+								return fmt.Errorf("invalid eviction_policy `%s`, when using RediSearch module, eviction_policy must be set to NoEviction", dbModel.EvictionPolicy)
 							}
 
 							if dbModel.ClusteringPolicy != string(redisenterprise.ClusteringPolicyEnterpriseCluster) {
-								return fmt.Errorf("invalid clustering_policy %q, when using RediSearch module, clustering_policy must be set to EnterpriseCluster", dbModel.ClusteringPolicy)
+								return fmt.Errorf("invalid clustering_policy `%s`, when using RediSearch module, clustering_policy must be set to EnterpriseCluster", dbModel.ClusteringPolicy)
 							}
 						}
 					}

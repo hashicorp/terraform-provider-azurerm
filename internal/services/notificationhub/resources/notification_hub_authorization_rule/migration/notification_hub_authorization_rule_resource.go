@@ -76,7 +76,7 @@ func (NotificationHubAuthorizationRuleResourceV0ToV1) UpgradeFunc() pluginsdk.St
 		oldIdRaw := rawState["id"].(string)
 		oldId, err := hubs.ParseNotificationHubAuthorizationRuleIDInsensitively(oldIdRaw)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing ID %q to upgrade: %+v", oldIdRaw, err)
+			return rawState, fmt.Errorf("parsing ID `%s` to upgrade: %+v", oldIdRaw, err)
 		}
 
 		rawState["id"] = oldId.ID()

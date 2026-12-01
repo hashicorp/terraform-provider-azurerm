@@ -25,7 +25,7 @@ func ConsumptionBudgetTimePeriodStartDate(i any, k string) (warnings []string, e
 
 	// The start date must be first of the month
 	if startDate.Day() != 1 {
-		errors = append(errors, fmt.Errorf("%q must be first of the month, got day %d", k, startDate.Day()))
+		errors = append(errors, fmt.Errorf("`%s` must be first of the month, got day %d", k, startDate.Day()))
 		return warnings, errors
 	}
 
@@ -33,7 +33,7 @@ func ConsumptionBudgetTimePeriodStartDate(i any, k string) (warnings []string, e
 	earliestPossibleStartDateString := "2017-06-01T00:00:00Z"
 	earliestPossibleStartDate, _ := date.ParseTime(time.RFC3339, earliestPossibleStartDateString)
 	if startDate.Before(earliestPossibleStartDate) {
-		errors = append(errors, fmt.Errorf("%q must be on or after June 1, 2017, got %q", k, i.(string)))
+		errors = append(errors, fmt.Errorf("`%s` must be on or after June 1, 2017, got `%s`", k, i.(string)))
 		return warnings, errors
 	}
 

@@ -28,11 +28,11 @@ func resourceSpringCloudActiveDeploymentDelete(d *pluginsdk.ResourceData, meta a
 	parameter := appplatform.ActiveDeploymentCollection{ActiveDeploymentNames: &[]string{}}
 	future, err := client.SetActiveDeployments(ctx, id.ResourceGroupName, id.SpringName, id.AppName, parameter)
 	if err != nil {
-		return fmt.Errorf("deleting Active Deployment (Spring Cloud Service %q / App %q / Resource Group %q): %+v", id.SpringName, id.AppName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Active Deployment (Spring Cloud Service `%s` / App `%s` / Resource Group `%s`): %+v", id.SpringName, id.AppName, id.ResourceGroupName, err)
 	}
 
 	if err = future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for deleting active deployment (Spring Cloud Service %q / App %q / Resource Group %q): %+v", id.SpringName, id.AppName, id.ResourceGroupName, err)
+		return fmt.Errorf("waiting for deleting active deployment (Spring Cloud Service `%s` / App `%s` / Resource Group `%s`): %+v", id.SpringName, id.AppName, id.ResourceGroupName, err)
 	}
 
 	return nil

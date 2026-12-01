@@ -26,25 +26,25 @@ func FindRoleManagementPolicyId(ctx context.Context, client *rolemanagementpolic
 	}
 	resp, err := client.ListForScope(ctx, *scopeId, options)
 	if err != nil {
-		return nil, fmt.Errorf("listing Role Management Policies for %s and Role Definition %q: %+v", scope, roleDefinitionId, err)
+		return nil, fmt.Errorf("listing Role Management Policies for %s and Role Definition `%s`: %+v", scope, roleDefinitionId, err)
 	}
 
 	// There should be one policy to represent a given scope and role definition
 	if resp.Model == nil {
-		return nil, fmt.Errorf("listing Role Management Policies for %s and Role Definition %q: result was nil", scope, roleDefinitionId)
+		return nil, fmt.Errorf("listing Role Management Policies for %s and Role Definition `%s`: result was nil", scope, roleDefinitionId)
 	}
 
 	if len(*resp.Model) == 0 {
-		return nil, fmt.Errorf("no Role Management Policy returned for %s and Role Definition %q", scope, roleDefinitionId)
+		return nil, fmt.Errorf("no Role Management Policy returned for %s and Role Definition `%s`", scope, roleDefinitionId)
 	}
 
 	if len(*resp.Model) > 1 {
-		return nil, fmt.Errorf("more than one Role Management Policy returned for %s and Role Definition %q", scope, roleDefinitionId)
+		return nil, fmt.Errorf("more than one Role Management Policy returned for %s and Role Definition `%s`", scope, roleDefinitionId)
 	}
 
 	policy := (*resp.Model)[0]
 	if policy.Name == nil {
-		return nil, fmt.Errorf("retrieving Role Management Policy for %s and Role Definition %q: `name` was nil", scope, roleDefinitionId)
+		return nil, fmt.Errorf("retrieving Role Management Policy for %s and Role Definition `%s`: `name` was nil", scope, roleDefinitionId)
 	}
 
 	// Note: the "Name" is actually a UUID that changes each time the policy is updated

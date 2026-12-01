@@ -48,7 +48,7 @@ func (id SubnetId) ID() string {
 func SubnetID(input string) (*SubnetId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an Subnet ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an Subnet ID: %+v", input, err)
 	}
 
 	resourceId := SubnetId{

@@ -393,7 +393,7 @@ func TestAccKeyVault_purgeProtectionAttemptToDisable(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config:      r.purgeProtection(data, false),
-			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it is not possible to disable it"),
 		},
 	})
 }

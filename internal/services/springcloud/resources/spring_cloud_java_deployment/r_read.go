@@ -34,7 +34,7 @@ func resourceSpringCloudJavaDeploymentRead(d *pluginsdk.ResourceData, meta any) 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Spring Cloud Deployment %q (Spring Cloud Service %q / App %q / resource Group %q): %+v", id.DeploymentName, id.SpringName, id.AppName, id.ResourceGroupName, err)
+		return fmt.Errorf("reading Spring Cloud Deployment `%s` (Spring Cloud Service `%s` / App `%s` / resource Group `%s`): %+v", id.DeploymentName, id.SpringName, id.AppName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.DeploymentName)

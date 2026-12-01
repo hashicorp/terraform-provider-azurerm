@@ -32,20 +32,20 @@ func resourceStorageDataLakeGen2FileSystemRead(d *pluginsdk.ResourceData, meta a
 	// Retrieve the storage account properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %v", id.AccountId.AccountName, id.FileSystemName, err)
+		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
 	}
 
 	// Build the data plane clients
 	dataPlaneFilesystemsClient, err := storageClient.DataLakeFilesystemsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 	}
 	dataPlanePathsClient, err := storageClient.DataLakePathsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Paths Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Paths Client: %+v", err)
 	}
 
 	resp, err := dataPlaneFilesystemsClient.GetProperties(ctx, id.FileSystemName)
@@ -56,14 +56,14 @@ func resourceStorageDataLakeGen2FileSystemRead(d *pluginsdk.ResourceData, meta a
 			return nil
 		}
 
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("name", id.FileSystemName)
 	d.Set("default_encryption_scope", resp.DefaultEncryptionScope)
 
 	if err = d.Set("properties", resp.Properties); err != nil {
-		return fmt.Errorf("setting `properties`: %v", err)
+		return fmt.Errorf("setting `properties`: %+v", err)
 	}
 
 	var ace []any
@@ -79,7 +79,7 @@ func resourceStorageDataLakeGen2FileSystemRead(d *pluginsdk.ResourceData, meta a
 		if err == nil {
 			acl, err := accesscontrol.ParseACL(pathResponse.ACL)
 			if err != nil {
-				return fmt.Errorf("parsing response ACL %q: %s", pathResponse.ACL, err)
+				return fmt.Errorf("parsing response ACL `%s`: %+v", pathResponse.ACL, err)
 			}
 			ace = helpers.FlattenDataLakeGen2AceList(d, acl)
 			owner = pathResponse.Owner

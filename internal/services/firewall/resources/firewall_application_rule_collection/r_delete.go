@@ -41,15 +41,15 @@ func resourceFirewallApplicationRuleCollectionDelete(d *pluginsdk.ResourceData, 
 	}
 
 	if firewall.Model == nil {
-		return fmt.Errorf("retrieving Application Rule Collection %q (Firewall %q / Resource Group %q): `model` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `model` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	props := firewall.Model.Properties
 	if props == nil {
-		return fmt.Errorf("retrieving Application Rule Collection %q (Firewall %q / Resource Group %q): `props` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 	if props.ApplicationRuleCollections == nil {
-		return fmt.Errorf("retrieving Application Rule Collection %q (Firewall %q / Resource Group %q): `props.ApplicationRuleCollections` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props.ApplicationRuleCollections` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	applicationRules := make([]azurefirewalls.AzureFirewallApplicationRuleCollection, 0)
@@ -65,7 +65,7 @@ func resourceFirewallApplicationRuleCollectionDelete(d *pluginsdk.ResourceData, 
 	props.ApplicationRuleCollections = &applicationRules
 
 	if err := client.CreateOrUpdateThenPoll(ctx, firewallId, *firewall.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("deleting Application Rule Collection %q from Firewall %q (Resource Group %q): %+v", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
+		return fmt.Errorf("deleting Application Rule Collection `%s` from Firewall `%s` (Resource Group `%s`): %+v", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
 	}
 
 	return nil

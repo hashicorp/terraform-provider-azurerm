@@ -84,7 +84,7 @@ func dataSourceApiManagementApiVersionSetRead(d *pluginsdk.ResourceData, meta an
 	}
 
 	if resp.Model != nil && (resp.Model.Id == nil || *resp.Model.Id == "") {
-		return fmt.Errorf("retrieving API Version Set %q (API Management Service %q /Resource Group %q): ID was nil or empty", newId.VersionSetId, newId.ServiceName, newId.ResourceGroupName)
+		return fmt.Errorf("retrieving API Version Set `%s` (API Management Service `%s` /Resource Group `%s`): ID was nil or empty", newId.VersionSetId, newId.ServiceName, newId.ResourceGroupName)
 	}
 
 	id, err := apiversionset.ParseApiVersionSetID(*resp.Model.Id)

@@ -29,7 +29,7 @@ func resourceManagementGroupSubscriptionAssociationDelete(d *pluginsdk.ResourceD
 	resp, err := client.SubscriptionsDelete(ctx, *id, managementgroups.SubscriptionsDeleteOperationOptions{})
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting Management Group Subscription Association between Management Group %q and Subscription %q: %+v", id.GroupId, id.SubscriptionId, err)
+			return fmt.Errorf("deleting Management Group Subscription Association between Management Group `%s` and Subscription `%s`: %+v", id.GroupId, id.SubscriptionId, err)
 		}
 	}
 

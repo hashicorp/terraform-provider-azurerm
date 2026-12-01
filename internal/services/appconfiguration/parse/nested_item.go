@@ -64,7 +64,7 @@ func ParseNestedItemID(input string) (*NestedItemId, error) {
 	// example without label: https://testappconf1.azconfig.io/kv/testKey?label=
 	idURL, err := url.ParseRequestURI(input)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure App Configuration Nested Item ID %q: %s", input, err)
+		return nil, fmt.Errorf("cannot parse Azure App Configuration Nested Item ID `%s`: %+v", input, err)
 	}
 
 	rawPath := idURL.EscapedPath()
@@ -73,12 +73,12 @@ func ParseNestedItemID(input string) (*NestedItemId, error) {
 
 	components := strings.Split(rawPath, "/")
 	if len(components) != 2 {
-		return nil, fmt.Errorf("AppConfiguration Nested Item should contain 2 segments, got %d from %q", len(components), rawPath)
+		return nil, fmt.Errorf("AppConfiguration Nested Item should contain 2 segments, got %d from `%s`", len(components), rawPath)
 	}
 
 	key, err := url.PathUnescape(components[1])
 	if err != nil {
-		return nil, fmt.Errorf("cannot unescape Azure App Configuration Nested Item key %q: %s", components[1], err)
+		return nil, fmt.Errorf("cannot unescape Azure App Configuration Nested Item key `%s`: %+v", components[1], err)
 	}
 
 	label := ""
@@ -86,7 +86,7 @@ func ParseNestedItemID(input string) (*NestedItemId, error) {
 	rawLabel, ok := queryMap["label"]
 
 	if len(queryMap) != 1 || !ok || len(rawLabel) != 1 {
-		return nil, fmt.Errorf("exactly one 'label' must be defined in Azure App Configuration Nested Item URL query, but got %q", idURL.RawQuery)
+		return nil, fmt.Errorf("exactly one 'label' must be defined in Azure App Configuration Nested Item URL query, but got `%s`", idURL.RawQuery)
 	}
 
 	// Golang's URL parser will translate %00 to \000 (NUL). This will only happen if we're dealing with an empty

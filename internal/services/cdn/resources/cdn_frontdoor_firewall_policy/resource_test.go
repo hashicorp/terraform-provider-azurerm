@@ -571,7 +571,7 @@ func TestAccCdnFrontDoorFirewallPolicy_drsOnePointOhError(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.drsOnePointOhError(data),
-			ExpectError: regexp.MustCompile(`"AnomalyScoring" is only valid in managed rules where 'type' is DRS`),
+			ExpectError: regexp.MustCompile("`AnomalyScoring` is only valid in managed rules where 'type' is DRS"),
 		},
 	})
 }
@@ -718,7 +718,7 @@ func TestAccCdnFrontDoorFirewallPolicy_jsChallengeDRSError(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.jsChallengeDRSError(data),
-			ExpectError: regexp.MustCompile(`"JSChallenge" is only valid if the managed rules 'type' is 'Microsoft_BotManagerRuleSet'`),
+			ExpectError: regexp.MustCompile("`JSChallenge` is only valid if the managed rules 'type' is 'Microsoft_BotManagerRuleSet'"),
 		},
 	})
 }
@@ -729,7 +729,7 @@ func TestAccCdnFrontDoorFirewallPolicy_jsChallengePolicyStandardSkuError(t *test
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.jsChallengePolicyStandardSkuError(data),
-			ExpectError: regexp.MustCompile(`'js_challenge_cookie_expiration_in_minutes' field is only supported with the "Premium_AzureFrontDoor" sku`),
+			ExpectError: regexp.MustCompile("'js_challenge_cookie_expiration_in_minutes' field is only supported with the `Premium_AzureFrontDoor` sku"),
 		},
 	})
 }
@@ -740,7 +740,7 @@ func TestAccCdnFrontDoorFirewallPolicy_captchaPolicyStandardSkuError(t *testing.
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.captchaPolicyStandardSkuError(data),
-			ExpectError: regexp.MustCompile(`'captcha_cookie_expiration_in_minutes' field is only supported with the "Premium_AzureFrontDoor" sku`),
+			ExpectError: regexp.MustCompile("'captcha_cookie_expiration_in_minutes' field is only supported with the `Premium_AzureFrontDoor` sku"),
 		},
 	})
 }
@@ -751,7 +751,7 @@ func TestAccCdnFrontDoorFirewallPolicy_standardSkuManagedRuleError(t *testing.T)
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.standardSkuManagedRuleError(data),
-			ExpectError: regexp.MustCompile(`'managed_rule' code block is only supported with the "Premium_AzureFrontDoor" sku`),
+			ExpectError: regexp.MustCompile("'managed_rule' code block is only supported with the `Premium_AzureFrontDoor` sku"),
 		},
 	})
 }
@@ -762,7 +762,7 @@ func TestAccCdnFrontDoorFirewallPolicy_jsChallengeStandardSkuCustomRuleActionErr
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.jsChallengeStandardSkuCustomRuleActionError(data),
-			ExpectError: regexp.MustCompile(`'custom_rule' blocks with the 'action' type of 'JSChallenge' are only supported for the "Premium_AzureFrontDoor" sku`),
+			ExpectError: regexp.MustCompile("'custom_rule' blocks with the 'action' type of 'JSChallenge' are only supported for the `Premium_AzureFrontDoor` sku"),
 		},
 	})
 }
@@ -780,7 +780,7 @@ func TestAccCdnFrontDoorFirewallPolicy_skuDowngradeError(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config:      r.basicStandard(data),
-			ExpectError: regexp.MustCompile(`downgrading from the "Premium_AzureFrontDoor" sku to the "Standard_AzureFrontDoor" sku is not supported`),
+			ExpectError: regexp.MustCompile("downgrading from the `Premium_AzureFrontDoor` sku to the `Standard_AzureFrontDoor` sku is not supported"),
 		},
 	})
 }
@@ -791,7 +791,7 @@ func TestAccCdnFrontDoorFirewallPolicy_logScrubbingRequestIPAddressError(t *test
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.logScrubbingRequestIPAddressError(data),
-			ExpectError: regexp.MustCompile(`the "RequestIPAddress" 'match_variable' must use the "EqualsAny" 'operator', got "Equals"`),
+			ExpectError: regexp.MustCompile("the `RequestIPAddress` 'match_variable' must use the `EqualsAny` 'operator', got `Equals`"),
 		},
 	})
 }
@@ -802,7 +802,7 @@ func TestAccCdnFrontDoorFirewallPolicy_logScrubbingRequestUriError(t *testing.T)
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.logScrubbingRequestUriError(data),
-			ExpectError: regexp.MustCompile(`the "RequestUri" 'match_variable' must use the "EqualsAny" 'operator', got "Equals"`),
+			ExpectError: regexp.MustCompile("the `RequestUri` 'match_variable' must use the `EqualsAny` 'operator', got `Equals`"),
 		},
 	})
 }
@@ -813,7 +813,7 @@ func TestAccCdnFrontDoorFirewallPolicy_logScrubbingSelectorEqualsError(t *testin
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.logScrubbingSelectorEqualsError(data),
-			ExpectError: regexp.MustCompile(`the 'selector' field must be set when the "Equals" 'operator' is used, got "nil"`),
+			ExpectError: regexp.MustCompile("the 'selector' field must be set when the `Equals` 'operator' is used, got `nil`"),
 		},
 	})
 }
@@ -824,7 +824,7 @@ func TestAccCdnFrontDoorFirewallPolicy_logScrubbingSelectorEqualsAnyError(t *tes
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.logScrubbingSelectorEqualsAnyError(data),
-			ExpectError: regexp.MustCompile(`the 'selector' field cannot be set when the "EqualsAny" 'operator' is used, got "bar"`),
+			ExpectError: regexp.MustCompile("the 'selector' field cannot be set when the `EqualsAny` 'operator' is used, got `bar`"),
 		},
 	})
 }

@@ -29,11 +29,11 @@ func resourceSpringCloudActiveDeploymentUpdate(d *pluginsdk.ResourceData, meta a
 	parameter := appplatform.ActiveDeploymentCollection{ActiveDeploymentNames: &[]string{deploymentName}}
 	future, err := client.SetActiveDeployments(ctx, appId.ResourceGroupName, appId.SpringName, appId.AppName, parameter)
 	if err != nil {
-		return fmt.Errorf("setting active deployment %q (Spring Cloud Service %q / App %q / Resource Group %q): %+v", deploymentName, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
+		return fmt.Errorf("setting active deployment `%s` (Spring Cloud Service `%s` / App `%s` / Resource Group `%s`): %+v", deploymentName, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
 	}
 
 	if err = future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for setting active deployment %q (Spring Cloud Service %q / App %q / Resource Group %q): %+v", deploymentName, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
+		return fmt.Errorf("waiting for setting active deployment `%s` (Spring Cloud Service `%s` / App `%s` / Resource Group `%s`): %+v", deploymentName, appId.SpringName, appId.AppName, appId.ResourceGroupName, err)
 	}
 
 	d.SetId(appId.ID())

@@ -107,7 +107,7 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	if displayName != "" {
 		groupName, err = getManagementGroupNameByDisplayName(ctx, client, displayName)
 		if err != nil {
-			return fmt.Errorf("reading Management Group (Display Name %q): %+v", displayName, err)
+			return fmt.Errorf("reading Management Group (Display Name `%s`): %+v", displayName, err)
 		}
 	}
 	resp, err := client.Get(ctx, commonids.NewManagementGroupID(groupName), managementgroups.GetOperationOptions{
@@ -117,10 +117,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	})
 	if err != nil {
 		if response.WasForbidden(resp.HttpResponse) {
-			return fmt.Errorf("the Management Group %q was not found", groupName)
+			return fmt.Errorf("the Management Group `%s` was not found", groupName)
 		}
 
-		return fmt.Errorf("reading Management Group %q: %+v", groupName, err)
+		return fmt.Errorf("reading Management Group `%s`: %+v", groupName, err)
 	}
 
 	id := parse.NewManagementGroupId(groupName)
@@ -141,10 +141,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening direct children resources: %+v", err)
 			}
 			if err := d.Set("subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `subscription_ids`: %v", err)
+				return fmt.Errorf("setting `subscription_ids`: %+v", err)
 			}
 			if err := d.Set("management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `management_group_ids`: %v", err)
+				return fmt.Errorf("setting `management_group_ids`: %+v", err)
 			}
 
 			subscriptionIds = []any{}
@@ -153,10 +153,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening all children resources: %+v", err)
 			}
 			if err := d.Set("all_subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `all_subscription_ids`: %v", err)
+				return fmt.Errorf("setting `all_subscription_ids`: %+v", err)
 			}
 			if err := d.Set("all_management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `all_management_group_ids`: %v", err)
+				return fmt.Errorf("setting `all_management_group_ids`: %+v", err)
 			}
 
 			parentId := ""
@@ -195,12 +195,12 @@ func getManagementGroupNameByDisplayName(ctx context.Context, client *management
 
 	// we found none
 	if len(results) == 0 {
-		return "", fmt.Errorf("the Management Group (Display Name %q) was not found", displayName)
+		return "", fmt.Errorf("the Management Group (Display Name `%s`) was not found", displayName)
 	}
 
 	// we found more than one
 	if len(results) > 1 {
-		return "", fmt.Errorf("expected a single Management Group with the Display Name %q but expected one", displayName)
+		return "", fmt.Errorf("expected a single Management Group with the Display Name `%s` but expected one", displayName)
 	}
 
 	return results[0], nil

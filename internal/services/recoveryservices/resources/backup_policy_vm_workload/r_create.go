@@ -95,7 +95,7 @@ func expandBackupProtectionPolicyVMWorkloadProtectionPolicies(input []Protection
 
 	for _, item := range input {
 		if workloadType == string(protectionpolicies.WorkloadTypeSQLDataBase) && item.PolicyType == string(protectionpolicies.PolicyTypeIncremental) {
-			return nil, errors.New("the Incremental backup isn't supported when `workload_type` is `SQLDataBase`")
+			return nil, errors.New("the Incremental backup is not supported when `workload_type` is `SQLDataBase`")
 		}
 
 		backupBlock := item.Backup[0]
@@ -106,7 +106,7 @@ func expandBackupProtectionPolicyVMWorkloadProtectionPolicies(input []Protection
 		if timeOfDay != "" {
 			dateOfDay, err := time.Parse(time.RFC3339, fmt.Sprintf("2018-07-30T%s:00Z", timeOfDay))
 			if err != nil {
-				return nil, fmt.Errorf("generating time from %q for policy): %+v", timeOfDay, err)
+				return nil, fmt.Errorf("generating time from `%s` for policy): %+v", timeOfDay, err)
 			}
 			times = append(times, date.Time{Time: dateOfDay}.String())
 		}

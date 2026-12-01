@@ -34,7 +34,7 @@ func resourceArmLoadBalancerProbeFlatten(d *pluginsdk.ResourceData, id *loadbala
 				}
 			}
 			if err := d.Set("load_balancer_rules", loadBalancerRules); err != nil {
-				return fmt.Errorf("setting `load_balancer_rules` (Load Balancer %q Probe %q): %+v", id.LoadBalancerName, id.ProbeName, err)
+				return fmt.Errorf("setting `load_balancer_rules` (Load Balancer `%s` Probe `%s`): %+v", id.LoadBalancerName, id.ProbeName, err)
 			}
 		}
 	}

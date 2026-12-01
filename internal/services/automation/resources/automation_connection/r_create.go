@@ -33,7 +33,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 
@@ -49,7 +49,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 	// check `type` exists and required fields are passed by users
 	connectionType, err := connectionTypeClient.Get(ctx, connectionTypeId)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 	if connectionType.Model != nil && connectionType.Model.Properties != nil && connectionType.Model.Properties.FieldDefinitions != nil {
 		var missingFields []string
@@ -59,7 +59,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 			}
 		}
 		if len(missingFields) > 0 {
-			return fmt.Errorf("%q should be specified in `values` when type is %q for `azurerm_automation_connection`", strings.Join(missingFields, ", "), connectionTypeName)
+			return fmt.Errorf("`%s` should be specified in `values` when type is `%s` for `azurerm_automation_connection`", strings.Join(missingFields, ", "), connectionTypeName)
 		}
 	}
 

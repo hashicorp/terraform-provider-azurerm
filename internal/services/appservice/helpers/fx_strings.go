@@ -207,7 +207,7 @@ func DecodeFunctionAppDockerFxString(input string, partial ApplicationStackDocke
 	}
 
 	if !strings.EqualFold(parts[0], "docker") {
-		return nil, fmt.Errorf("expected a docker FX version, got %q", parts[0])
+		return nil, fmt.Errorf("expected a docker FX version, got `%s`", parts[0])
 	}
 
 	dockerUrl := partial.RegistryURL
@@ -219,7 +219,7 @@ func DecodeFunctionAppDockerFxString(input string, partial ApplicationStackDocke
 	}
 	dockerParts := strings.Split(strings.TrimPrefix(parts[1], dockerUrl), ":")
 	if len(dockerParts) != 2 {
-		return nil, fmt.Errorf("invalid docker image reference %q", parts[1])
+		return nil, fmt.Errorf("invalid docker image reference `%s`", parts[1])
 	}
 
 	partial.ImageName = strings.TrimPrefix(dockerParts[0], "/")

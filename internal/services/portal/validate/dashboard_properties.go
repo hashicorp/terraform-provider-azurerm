@@ -15,7 +15,7 @@ func DashboardProperties(v any, k string) (warnings []string, errs []error) {
 	value := v.(string)
 
 	if len(value) == 0 {
-		errs = append(errs, fmt.Errorf("%q must not be empty", k))
+		errs = append(errs, fmt.Errorf("`%s` must not be empty", k))
 		return warnings, errs
 	}
 

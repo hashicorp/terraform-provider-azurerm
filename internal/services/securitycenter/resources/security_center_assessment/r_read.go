@@ -35,7 +35,7 @@ func resourceSecurityCenterAssessmentRead(d *pluginsdk.ResourceData, meta any) e
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving Security Center Assessment %q (target resource id %q) : %+v", id.Name, id.TargetResourceID, err)
+		return fmt.Errorf("retrieving Security Center Assessment `%s` (target resource id `%s`) : %+v", id.Name, id.TargetResourceID, err)
 	}
 
 	d.Set("assessment_policy_id", assessmentsmetadata.NewProviderAssessmentMetadataID(subscriptionID, id.Name).ID())
@@ -43,7 +43,7 @@ func resourceSecurityCenterAssessmentRead(d *pluginsdk.ResourceData, meta any) e
 	if props := resp.AssessmentProperties; props != nil {
 		d.Set("additional_data", pluginsdk.FlattenMapStringPtrString(props.AdditionalData))
 		if err := d.Set("status", flattenSecurityCenterAssessmentStatus(props.Status)); err != nil {
-			return fmt.Errorf("setting `status`: %s", err)
+			return fmt.Errorf("setting `status`: %+v", err)
 		}
 	}
 

@@ -23,7 +23,7 @@ func flattenDataFactoryGlobalParameters(input *map[string]factories.GlobalParame
 		if (item.Type == factories.GlobalParameterTypeArray || item.Type == factories.GlobalParameterTypeObject) && !valueIsString {
 			bytes, err := json.Marshal(item.Value)
 			if err != nil {
-				return nil, fmt.Errorf("marshalling value for global parameter %q (value %+v): %+v", name, item.Value, err)
+				return nil, fmt.Errorf("marshalling value for global parameter `%s` (value %+v): %+v", name, item.Value, err)
 			}
 			valueResult = string(bytes)
 		} else {

@@ -57,14 +57,14 @@ func resourceAutomationDscConfigurationRead(d *pluginsdk.ResourceData, meta any)
 
 	contentResp, err := client.GetContent(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("making Read request on AzureRM Automation Dsc Configuration content %q: %+v", id.ConfigurationName, err)
+		return fmt.Errorf("making Read request on AzureRM Automation Dsc Configuration content `%s`: %+v", id.ConfigurationName, err)
 	}
 
 	if contentHttpResponse := contentResp.HttpResponse; contentHttpResponse != nil {
 		if contentHttpResponse.Body != nil {
 			buf := new(bytes.Buffer)
 			if _, err := buf.ReadFrom(contentResp.HttpResponse.Body); err != nil {
-				return fmt.Errorf("reading from AzureRM Automation Dsc Configuration buffer %q: %+v", id.ConfigurationName, err)
+				return fmt.Errorf("reading from AzureRM Automation Dsc Configuration buffer `%s`: %+v", id.ConfigurationName, err)
 			}
 			d.Set("content_embedded", buf.String())
 		}

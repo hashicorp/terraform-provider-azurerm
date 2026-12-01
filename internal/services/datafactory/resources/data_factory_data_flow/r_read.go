@@ -39,7 +39,7 @@ func resourceDataFactoryDataFlowRead(d *pluginsdk.ResourceData, meta any) error 
 	if model := resp.Model; model != nil {
 		mappingDataFlow, ok := model.Properties.(dataflows.MappingDataFlow)
 		if !ok {
-			return fmt.Errorf("classifying type of %s: Expected: %q", id, helpers.DataFlowTypeMappingDataFlow)
+			return fmt.Errorf("classifying type of %s: Expected: `%s`", id, helpers.DataFlowTypeMappingDataFlow)
 		}
 
 		d.Set("name", id.DataflowName)

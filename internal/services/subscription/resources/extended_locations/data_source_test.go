@@ -20,7 +20,7 @@ func TestAccDataSourceExtendedLocations_westEurope(t *testing.T) {
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{
 			Config:      ExtendedLocationsDataSource{}.basic("westeurope"),
-			ExpectError: regexp.MustCompile("no extended locations were found for the location \"westeurope\""),
+			ExpectError: regexp.MustCompile("no extended locations were found for the location `westeurope`"),
 		},
 	})
 }

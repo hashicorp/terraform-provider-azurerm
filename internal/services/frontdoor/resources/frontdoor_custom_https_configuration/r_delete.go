@@ -47,7 +47,7 @@ func resourceFrontDoorCustomHTTPSConfigurationDelete(d *pluginsdk.ResourceData, 
 			input.provisioningState = *props.CustomHTTPSProvisioningState
 		}
 		if err := updateCustomHTTPSConfiguration(ctx, client, input); err != nil {
-			return fmt.Errorf("disabling Custom HTTPS configuration for Frontend Endpoint %q (Front Door %q / Resource Group %q): %+v", id.FrontendEndpointName, id.FrontDoorName, id.ResourceGroupName, err)
+			return fmt.Errorf("disabling Custom HTTPS configuration for Frontend Endpoint `%s` (Front Door `%s` / Resource Group `%s`): %+v", id.FrontendEndpointName, id.FrontDoorName, id.ResourceGroupName, err)
 		}
 	}
 

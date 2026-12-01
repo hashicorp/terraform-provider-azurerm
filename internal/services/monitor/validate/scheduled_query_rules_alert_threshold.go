@@ -11,15 +11,15 @@ import "fmt"
 func ScheduledQueryRulesAlertThreshold(i any, k string) (warnings []string, errors []error) {
 	v, ok := i.(float64)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected type of %q to be float64", k))
+		errors = append(errors, fmt.Errorf("expected type of `%s` to be float64", k))
 	}
 
 	if v != float64(int64(v)) {
-		errors = append(errors, fmt.Errorf("%q must be a whole number", k))
+		errors = append(errors, fmt.Errorf("`%s` must be a whole number", k))
 	}
 
 	if v < 0 || v > 10000 {
-		errors = append(errors, fmt.Errorf("%q must be between 0 and 10000 (inclusive)", k))
+		errors = append(errors, fmt.Errorf("`%s` must be between 0 and 10000 (inclusive)", k))
 	}
 
 	return warnings, errors

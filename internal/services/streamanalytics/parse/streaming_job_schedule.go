@@ -48,7 +48,7 @@ func (id StreamingJobScheduleId) ID() string {
 func StreamingJobScheduleID(input string) (*StreamingJobScheduleId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an StreamingJobSchedule ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an StreamingJobSchedule ID: %+v", input, err)
 	}
 
 	resourceId := StreamingJobScheduleId{

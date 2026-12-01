@@ -83,7 +83,7 @@ func flattenCdnFrontDoorSecretParameters(ctx context.Context, input secrets.Secr
 	keyVaultId := commonids.NewKeyVaultID(secretSourceId.SubscriptionId, secretSourceId.ResourceGroup, secretSourceId.VaultName)
 	keyVaultBaseUri, err := client.BaseUriForKeyVault(ctx, keyVaultId)
 	if err != nil {
-		return nil, fmt.Errorf("looking up Base URI for Certificate %q in %s: %+v", secretSourceId.SecretName, keyVaultId, err)
+		return nil, fmt.Errorf("looking up Base URI for Certificate `%s` in %s: %+v", secretSourceId.SecretName, keyVaultId, err)
 	}
 
 	keyVaultCertificateId, err := keyvault.NewNestedItemID(*keyVaultBaseUri, keyvault.NestedItemTypeCertificate, secretSourceId.SecretName, pointer.From(customerCertificate.SecretVersion))

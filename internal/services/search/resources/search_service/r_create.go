@@ -67,31 +67,31 @@ func resourceSearchServiceCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	// NOTE: hosting mode is only valid if the SKU is 'standard3'
 	if skuName != services.SkuNameStandardThree && strings.EqualFold(string(hostingMode), string(services.HostingModeHighDensity)) {
-		return fmt.Errorf("'hosting_mode' can only be defined if the 'sku' field is set to the %q SKU, got %q", string(services.SkuNameStandardThree), skuName)
+		return fmt.Errorf("'hosting_mode' can only be defined if the 'sku' field is set to the `%s` SKU, got `%s`", string(services.SkuNameStandardThree), skuName)
 	}
 
 	// NOTE: 'partition_count' values greater than 1 are not valid for 'free' SKU...
 	partitionCount := int64(d.Get("partition_count").(int))
 
 	if (skuName == services.SkuNameFree) && partitionCount > 1 {
-		return fmt.Errorf("'partition_count' values greater than 1 cannot be set for the %q SKU, got %d)", string(skuName), partitionCount)
+		return fmt.Errorf("'partition_count' values greater than 1 cannot be set for the `%s` SKU, got %d)", string(skuName), partitionCount)
 	}
 
 	// NOTE: 'partition_count' values greater than 3 are not valid for 'basic' SKU...
 
 	if (skuName == services.SkuNameBasic) && partitionCount > 3 {
-		return fmt.Errorf("'partition_count' values greater than 3 cannot be set for the %q SKU, got %d)", string(skuName), partitionCount)
+		return fmt.Errorf("'partition_count' values greater than 3 cannot be set for the `%s` SKU, got %d)", string(skuName), partitionCount)
 	}
 
 	// NOTE: 'standard3' services with 'hostingMode' set to 'highDensity' the
 	// 'partition_count' must be between 1 and 3.
 	if skuName == services.SkuNameStandardThree && partitionCount > 3 && strings.EqualFold(string(hostingMode), string(services.HostingModeHighDensity)) {
-		return fmt.Errorf("%q SKUs in %q mode can have a maximum of 3 partitions, got %d", string(services.SkuNameStandardThree), string(services.HostingModeHighDensity), partitionCount)
+		return fmt.Errorf("`%s` SKUs in `%s` mode can have a maximum of 3 partitions, got %d", string(services.SkuNameStandardThree), string(services.HostingModeHighDensity), partitionCount)
 	}
 
 	// NOTE: Semantic Search SKU cannot be set if the SKU is 'free'
 	if skuName == services.SkuNameFree && semanticSearchSku != services.SearchSemanticSearchDisabled {
-		return fmt.Errorf("`semantic_search_sku` can only be specified when `sku` is not set to %q", string(services.SkuNameFree))
+		return fmt.Errorf("`semantic_search_sku` can only be specified when `sku` is not set to `%s`", string(services.SkuNameFree))
 	}
 
 	// The number of replicas can be between 1 and 12 for 'standard', 'storage_optimized_l1' and storage_optimized_l2' SKUs

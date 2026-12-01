@@ -38,7 +38,7 @@ func resourceManagementGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("unable to retrieve Management Group %q: %+v", id.GroupId, err)
+		return fmt.Errorf("unable to retrieve Management Group `%s`: %+v", id.GroupId, err)
 	}
 
 	// before deleting a management group, return any subscriptions to the root management group
@@ -63,7 +63,7 @@ func resourceManagementGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 					})
 					if err != nil {
 						if !response.WasNotFound(deleteResp.HttpResponse) {
-							return fmt.Errorf("unable to de-associate Subscription %q from Management Group %q: %+v", subscriptionId.SubscriptionId, id.GroupId, err)
+							return fmt.Errorf("unable to de-associate Subscription `%s` from Management Group `%s`: %+v", subscriptionId.SubscriptionId, id.GroupId, err)
 						}
 					}
 				}
@@ -74,7 +74,7 @@ func resourceManagementGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 	if err = client.DeleteThenPoll(ctx, *id, managementgroups.DeleteOperationOptions{
 		CacheControl: &managementGroupCacheControl,
 	}); err != nil {
-		return fmt.Errorf("unable to delete Management Group %q: %+v", id.GroupId, err)
+		return fmt.Errorf("unable to delete Management Group `%s`: %+v", id.GroupId, err)
 	}
 
 	return nil

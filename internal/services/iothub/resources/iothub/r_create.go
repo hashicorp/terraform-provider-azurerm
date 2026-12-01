@@ -52,7 +52,7 @@ func resourceIotHubCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if !*res.NameAvailable {
 		if _, err = client.Get(ctx, id.ResourceGroup, id.Name); err == nil {
-			return fmt.Errorf("an IoTHub already exists with the name %q - please choose an alternate name: %s", id.Name, string(res.Reason))
+			return fmt.Errorf("an IoTHub already exists with the name `%s` - please choose an alternate name: %s", id.Name, string(res.Reason))
 		}
 	}
 

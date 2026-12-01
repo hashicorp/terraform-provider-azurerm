@@ -78,14 +78,14 @@ func resourceSynapseSqlPoolCreate(d *pluginsdk.ResourceData, meta any) error {
 		recoveryDatabaseId := constructSourceDatabaseId(d.Get("recovery_database_id").(string))
 
 		if recoveryDatabaseId == "" {
-			return fmt.Errorf("`recovery_database_id` must be set when `create_mode` is %q", RecoveryCreateMode)
+			return fmt.Errorf("`recovery_database_id` must be set when `create_mode` is `%s`", RecoveryCreateMode)
 		}
 
 		sqlPoolInfo.RecoverableDatabaseID = pointer.To(recoveryDatabaseId)
 	case PointInTimeRestoreCreateMode:
 		restore := d.Get("restore").([]any)
 		if len(restore) == 0 || restore[0] == nil {
-			return fmt.Errorf("`restore` block must be set when `create_mode` is %q", PointInTimeRestoreCreateMode)
+			return fmt.Errorf("`restore` block must be set when `create_mode` is `%s`", PointInTimeRestoreCreateMode)
 		}
 
 		v := restore[0].(map[string]any)

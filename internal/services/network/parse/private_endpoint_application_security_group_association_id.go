@@ -42,7 +42,7 @@ func NewPrivateEndpointApplicationSecurityGroupAssociationId(endpointId privatee
 func PrivateEndpointApplicationSecurityGroupAssociationID(input string) (PrivateEndpointApplicationSecurityGroupAssociationId, error) {
 	splitId := strings.Split(input, "|")
 	if len(splitId) != 2 {
-		return PrivateEndpointApplicationSecurityGroupAssociationId{}, fmt.Errorf("expected ID to be in the format {PrivateEndpointId}|{ApplicationSecurityGroupId} but got %q", input)
+		return PrivateEndpointApplicationSecurityGroupAssociationId{}, fmt.Errorf("expected ID to be in the format {PrivateEndpointId}|{ApplicationSecurityGroupId} but got `%s`", input)
 	}
 
 	endpointId, err := privateendpoints.ParsePrivateEndpointID(splitId[0])
@@ -68,7 +68,7 @@ func PrivateEndpointApplicationSecurityGroupAssociationID(input string) (Private
 func PrivateEndpointApplicationSecurityGroupAssociationIDValidation(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected %q to be a string", key))
+		errors = append(errors, fmt.Errorf("expected `%s` to be a string", key))
 		return
 	}
 

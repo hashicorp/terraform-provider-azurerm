@@ -33,7 +33,7 @@ func resourceGroupTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, me
 		existing, err := client.Get(ctx, id.ResourceGroupName, id.DeploymentName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Template Deployment %q (Resource Group %q): %+v", id.ResourceGroupName, id.DeploymentName, err)
+				return fmt.Errorf("checking for presence of existing Template Deployment `%s` (Resource Group `%s`): %+v", id.ResourceGroupName, id.DeploymentName, err)
 			}
 		}
 
@@ -74,21 +74,21 @@ func resourceGroupTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, me
 
 	log.Printf("[DEBUG] Running validation of Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	if err := validateResourceGroupTemplateDeployment(ctx, id, deployment, client); err != nil {
-		return fmt.Errorf("validating Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("validating Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 	log.Printf("[DEBUG] Validated Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 
 	log.Printf("[DEBUG] Provisioning Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	future, err := client.CreateOrUpdate(ctx, id.ResourceGroupName, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("creating Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	d.SetId(id.ID())
 
 	log.Printf("[DEBUG] Waiting for deployment of Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("waiting for creation of Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	return resourceGroupTemplateDeploymentResourceRead(d, meta)

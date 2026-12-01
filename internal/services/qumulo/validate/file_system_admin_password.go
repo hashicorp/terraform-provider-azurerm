@@ -12,7 +12,7 @@ import (
 func ValidatePasswordComplexity(input any, key string) (warnings []string, errors []error) {
 	password, ok := input.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected `%q` to be a string", key))
+		errors = append(errors, fmt.Errorf("expected `%s` to be a string", key))
 		return warnings, errors
 	}
 
@@ -38,12 +38,12 @@ func ValidatePasswordComplexity(input any, key string) (warnings []string, error
 	}
 
 	if complexityMatch < 3 {
-		errors = append(errors, fmt.Errorf("`%q` did not meet minimum password complexity requirements. A password must contain at least 3 of the 4 following conditions: a lower case character, a upper case character, a digit and/or a special character. Got %q", key, password))
+		errors = append(errors, fmt.Errorf("`%s` did not meet minimum password complexity requirements. A password must contain at least 3 of the 4 following conditions: a lower case character, a upper case character, a digit and/or a special character. Got `%s`", key, password))
 		return warnings, errors
 	}
 
 	if len(password) < 8 {
-		errors = append(errors, fmt.Errorf("`%q` must be at least 8 characters long. Got %q(%d characters)", key, password, len(password)))
+		errors = append(errors, fmt.Errorf("`%s` must be at least 8 characters long. Got `%s`(%d characters)", key, password, len(password)))
 		return warnings, errors
 	}
 

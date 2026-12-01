@@ -74,7 +74,7 @@ func (t TemplateDeploymentV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		id, err := deployments.ParseResourceGroupProviderDeploymentIDInsensitively(oldId)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing existing Resource ID %q: %+v", oldId, err)
+			return rawState, fmt.Errorf("parsing existing Resource ID `%s`: %+v", oldId, err)
 		}
 
 		newId := id.ID()

@@ -37,19 +37,19 @@ func resourceFirewallNetworkRuleCollectionDelete(d *pluginsdk.ResourceData, meta
 			return nil
 		}
 
-		return fmt.Errorf("making Read request on Azure Firewall %q (Resource Group %q): %+v", id.AzureFirewallName, id.ResourceGroup, err)
+		return fmt.Errorf("making Read request on Azure Firewall `%s` (Resource Group `%s`): %+v", id.AzureFirewallName, id.ResourceGroup, err)
 	}
 
 	if firewall.Model == nil {
-		return fmt.Errorf("retrieving Network Rule Collection %q (Firewall %q / Resource Group %q): `model` was nil", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Network Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `model` was nil", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	props := firewall.Model.Properties
 	if props == nil {
-		return fmt.Errorf("retrieving Network Rule Collection %q (Firewall %q / Resource Group %q): `props` was nil", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Network Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props` was nil", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 	if props.NetworkRuleCollections == nil {
-		return fmt.Errorf("retrieving Network Rule Collection %q (Firewall %q / Resource Group %q): `props.NetworkRuleCollections` was nil", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Network Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props.NetworkRuleCollections` was nil", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	networkRules := make([]azurefirewalls.AzureFirewallNetworkRuleCollection, 0)
@@ -65,7 +65,7 @@ func resourceFirewallNetworkRuleCollectionDelete(d *pluginsdk.ResourceData, meta
 	props.NetworkRuleCollections = &networkRules
 
 	if err = client.CreateOrUpdateThenPoll(ctx, firewallId, *firewall.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("deleting Network Rule Collection %q from Firewall %q (Resource Group %q): %+v", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
+		return fmt.Errorf("deleting Network Rule Collection `%s` from Firewall `%s` (Resource Group `%s`): %+v", id.NetworkRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
 	}
 
 	return nil

@@ -42,7 +42,7 @@ func resourceSynapseWorkspaceSqlAADAdminCreateUpdate(d *pluginsdk.ResourceData, 
 
 	workspaceAadAdminsCreateOrUpdateFuture, err := client.CreateOrUpdate(ctx, workspaceResourceGroup, workspaceName, *aadAdmin)
 	if err != nil {
-		return fmt.Errorf("updating Synapse Workspace %q Sql AAD Admin (Resource Group %q): %+v", workspaceName, workspaceResourceGroup, err)
+		return fmt.Errorf("updating Synapse Workspace `%s` Sql AAD Admin (Resource Group `%s`): %+v", workspaceName, workspaceResourceGroup, err)
 	}
 
 	if d.IsNewResource() {
@@ -51,7 +51,7 @@ func resourceSynapseWorkspaceSqlAADAdminCreateUpdate(d *pluginsdk.ResourceData, 
 	}
 
 	if err = workspaceAadAdminsCreateOrUpdateFuture.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting on updating for Synapse Workspace %q Sql AAD Admin (Resource Group %q): %+v", workspaceName, workspaceResourceGroup, err)
+		return fmt.Errorf("waiting on updating for Synapse Workspace `%s` Sql AAD Admin (Resource Group `%s`): %+v", workspaceName, workspaceResourceGroup, err)
 	}
 
 	return resourceSynapseWorkspaceSqlAADAdminRead(d, meta)

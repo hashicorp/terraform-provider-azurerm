@@ -48,7 +48,7 @@ func (id EndpointStorageContainerId) ID() string {
 func EndpointStorageContainerID(input string) (*EndpointStorageContainerId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an EndpointStorageContainer ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an EndpointStorageContainer ID: %+v", input, err)
 	}
 
 	resourceId := EndpointStorageContainerId{

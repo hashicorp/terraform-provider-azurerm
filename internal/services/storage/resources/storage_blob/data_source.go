@@ -116,21 +116,21 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	containerName = containerId.ContainerName
 	account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, name, containerName, err)
+		return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", accountName, name, containerName, err)
 	}
 
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", accountName)
+		return fmt.Errorf("locating Storage Account `%s`", accountName)
 	}
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %v", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	blobEndpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 	if err != nil {
-		return fmt.Errorf("retrieving the blob data plane endpoint: %v", err)
+		return fmt.Errorf("retrieving the blob data plane endpoint: %+v", err)
 	}
 
 	accountId, err := accounts.ParseAccountID(*blobEndpoint, storageClient.StorageDomainSuffix)
@@ -147,7 +147,7 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("%s was not found", id)
 		}
 
-		return fmt.Errorf("retrieving properties for %s: %v", id, err)
+		return fmt.Errorf("retrieving properties for %s: %+v", id, err)
 	}
 
 	d.Set("name", name)
@@ -162,7 +162,7 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	if props.ContentMD5 != "" {
 		contentMD5, err = helpers.ConvertBase64ToHexEncoding(props.ContentMD5)
 		if err != nil {
-			return fmt.Errorf("in converting hex to base64 encoding for content_md5: %s", err)
+			return fmt.Errorf("in converting hex to base64 encoding for content_md5: %+v", err)
 		}
 	}
 	d.Set("content_md5", contentMD5)

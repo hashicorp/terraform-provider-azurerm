@@ -34,7 +34,7 @@ func flattenAzureRmMonitorAutoScaleSettingProfile(profiles []autoscalesettings.A
 
 		rule, err := flattenAzureRmMonitorAutoScaleSettingRules(profile.Rules)
 		if err != nil {
-			return nil, fmt.Errorf("flattening Rule: %s", err)
+			return nil, fmt.Errorf("flattening Rule: %+v", err)
 		}
 		result["rule"] = rule
 
@@ -66,19 +66,19 @@ func flattenAzureRmMonitorAutoScaleSettingCapacity(input autoscalesettings.Scale
 
 	min, err := strconv.Atoi(input.Minimum)
 	if err != nil {
-		return nil, fmt.Errorf("converting Minimum Scale Capacity %q to an int: %+v", input.Minimum, err)
+		return nil, fmt.Errorf("converting Minimum Scale Capacity `%s` to an int: %+v", input.Minimum, err)
 	}
 	result["minimum"] = min
 
 	max, err := strconv.Atoi(input.Maximum)
 	if err != nil {
-		return nil, fmt.Errorf("converting Maximum Scale Capacity %q to an int: %+v", input.Maximum, err)
+		return nil, fmt.Errorf("converting Maximum Scale Capacity `%s` to an int: %+v", input.Maximum, err)
 	}
 	result["maximum"] = max
 
 	defaultCapacity, err := strconv.Atoi(input.Default)
 	if err != nil {
-		return nil, fmt.Errorf("converting Default Scale Capacity %q to an int: %+v", input.Default, err)
+		return nil, fmt.Errorf("converting Default Scale Capacity `%s` to an int: %+v", input.Default, err)
 	}
 	result["default"] = defaultCapacity
 
@@ -133,7 +133,7 @@ func flattenAzureRmMonitorAutoScaleSettingRules(input []autoscalesettings.ScaleR
 		if val := v.Value; val != nil && *val != "" {
 			i, err := strconv.Atoi(*val)
 			if err != nil {
-				return nil, fmt.Errorf("`value` %q was not convertible to an int: %s", *val, err)
+				return nil, fmt.Errorf("`value` `%s` was not convertible to an int: %+v", *val, err)
 			}
 			action["value"] = i
 		}

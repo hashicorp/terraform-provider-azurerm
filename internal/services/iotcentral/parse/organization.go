@@ -48,7 +48,7 @@ func (id OrganizationId) ID() string {
 func OrganizationID(input string) (*OrganizationId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an Organization ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an Organization ID: %+v", input, err)
 	}
 
 	resourceId := OrganizationId{

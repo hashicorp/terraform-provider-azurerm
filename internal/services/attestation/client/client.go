@@ -59,7 +59,7 @@ func (c *Client) DataPlaneClientWithEndpoint(endpoint string) (*attestation.Poli
 	// to compute that (since it varies per environment)
 	uri, err := url.Parse(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as a URI: %+v", endpoint, err)
+		return nil, fmt.Errorf("parsing `%s` as a URI: %+v", endpoint, err)
 	}
 	// trim off the first two segments (name and dc)
 	segments := strings.Split(uri.Host, ".")
@@ -69,12 +69,12 @@ func (c *Client) DataPlaneClientWithEndpoint(endpoint string) (*attestation.Poli
 	authTokenUri := fmt.Sprintf("https://%s/", strings.Join(segments, "."))
 	domainSuffix, ok := c.o.Environment.Attestation.DomainSuffix()
 	if !ok {
-		return nil, fmt.Errorf("building Authorizer for %q: domain suffix for Attestation service could not be determined", endpoint)
+		return nil, fmt.Errorf("building Authorizer for `%s`: domain suffix for Attestation service could not be determined", endpoint)
 	}
 	api := environments.AttestationAPI(authTokenUri, *domainSuffix)
 	auth, err := c.o.Authorizers.AuthorizerFunc(api)
 	if err != nil {
-		return nil, fmt.Errorf("building Authorizer for %q: %+v", endpoint, err)
+		return nil, fmt.Errorf("building Authorizer for `%s`: %+v", endpoint, err)
 	}
 
 	policyClient := attestation.NewPolicyClient()

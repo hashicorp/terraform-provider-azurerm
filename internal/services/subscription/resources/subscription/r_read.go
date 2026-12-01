@@ -41,7 +41,7 @@ func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("reading Subscription Alias %q: %+v", id.AliasName, err)
+		return fmt.Errorf("reading Subscription Alias `%s`: %+v", id.AliasName, err)
 	}
 
 	subscriptionId := ""
@@ -53,7 +53,7 @@ func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 		subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 		resp, err := client.Get(ctx, subscriptionResourceId)
 		if err != nil {
-			return fmt.Errorf("retrieving %s (Alias %q) to obtain the Tenant Information: %+v", subscriptionResourceId, id.AliasName, err)
+			return fmt.Errorf("retrieving %s (Alias `%s`) to obtain the Tenant Information: %+v", subscriptionResourceId, id.AliasName, err)
 		}
 		if resp.Model == nil {
 			return fmt.Errorf("retrieving %s: `model` was nil", subscriptionResourceId)
@@ -117,16 +117,16 @@ func waitForSubscriptionStateToSettle(ctx context.Context, client *subscriptions
 			"", // The `State` field can be empty whilst being updated
 		}
 	default:
-		return fmt.Errorf("unsupported target state %q for Subscription %q", targetState, subscriptionId)
+		return fmt.Errorf("unsupported target state `%s` for Subscription %q", targetState, subscriptionId)
 	}
 
 	if actual, err := stateConf.WaitForStateContext(ctx); err != nil {
 		sub, ok := actual.(subscriptions.Subscription)
 		if !ok {
-			return fmt.Errorf("failure in parsing response while waiting for Subscription %q to become %q: %+v", subscriptionId, targetState, err)
+			return fmt.Errorf("failure in parsing response while waiting for Subscription %q to become `%s`: %+v", subscriptionId, targetState, err)
 		}
 		actualState := pointer.FromEnum(sub.State)
-		return fmt.Errorf("waiting for Subscription %q to become %q, currently %q", subscriptionId, targetState, actualState)
+		return fmt.Errorf("waiting for Subscription %q to become `%s`, currently `%s`", subscriptionId, targetState, actualState)
 	}
 
 	return nil

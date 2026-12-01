@@ -203,7 +203,7 @@ func resourceOrchestratedVirtualMachineScaleSetCreate(d *pluginsdk.ResourceData,
 				// validate that the computer name is a valid Computer Prefix Name
 				_, errs := validate.WindowsComputerNamePrefix(id.VirtualMachineScaleSetName, "computer_name_prefix")
 				if len(errs) > 0 {
-					return fmt.Errorf("unable to assume default computer name prefix %s. Please adjust the `name`, or specify an explicit `computer_name_prefix`", errs[0])
+					return fmt.Errorf("unable to assume default computer name prefix %+v. Please adjust the `name`, or specify an explicit `computer_name_prefix`", errs[0])
 				}
 				vmssOsProfile.ComputerNamePrefix = pointer.To(id.VirtualMachineScaleSetName)
 			}
@@ -269,7 +269,7 @@ func resourceOrchestratedVirtualMachineScaleSetCreate(d *pluginsdk.ResourceData,
 				_, errs := validate.LinuxComputerNamePrefix(id.VirtualMachineScaleSetName, "computer_name_prefix")
 				if len(errs) > 0 {
 					if errs[0] != nil {
-						return fmt.Errorf("unable to assume default computer name prefix `%s`. Please adjust the `name`, or specify an explicit `computer_name_prefix`", errs[0])
+						return fmt.Errorf("unable to assume default computer name prefix `%+v`. Please adjust the `name`, or specify an explicit `computer_name_prefix`", errs[0])
 					}
 
 					return errors.New("unable to assume default computer name prefix. Please adjust the `name`, or specify an explicit `computer_name_prefix`")

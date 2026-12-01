@@ -36,7 +36,7 @@ func resourceBotChannelsRegistrationRead(d *pluginsdk.ResourceData, meta any) er
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Bot Channels Registration %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Bot Channels Registration `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.BotServiceName)

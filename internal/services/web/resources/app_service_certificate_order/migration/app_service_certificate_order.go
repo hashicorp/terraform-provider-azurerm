@@ -151,7 +151,7 @@ func (AppServiceCertificateOrderResourceV0ToV1) UpgradeFunc() pluginsdk.StateUpg
 		oldIdRaw := rawState["id"].(string)
 		oldId, err := parse.CertificateOrderOldID(oldIdRaw)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing ID %q to upgrade: %+v", oldIdRaw, err)
+			return rawState, fmt.Errorf("parsing ID `%s` to upgrade: %+v", oldIdRaw, err)
 		}
 
 		appServiceCertOrderId := appservicecertificateorders.NewCertificateOrderID(oldId.SubscriptionId, oldId.ResourceGroup, oldId.CertificateOrderName)

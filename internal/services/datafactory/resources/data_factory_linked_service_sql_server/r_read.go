@@ -43,7 +43,7 @@ func resourceDataFactoryLinkedServiceSQLServerRead(d *pluginsdk.ResourceData, me
 
 	sqlServer, ok := resp.Properties.AsSQLServerLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory SQL Server %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeSQLServer, *resp.Type)
+		return fmt.Errorf("classifying Data Factory SQL Server %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeSQLServer, *resp.Type)
 	}
 
 	d.Set("additional_properties", sqlServer.AdditionalProperties)

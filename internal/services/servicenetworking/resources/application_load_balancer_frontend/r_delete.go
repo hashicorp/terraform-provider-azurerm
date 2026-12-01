@@ -25,7 +25,7 @@ func (f Resource) Delete() sdk.ResourceFunc {
 			}
 
 			if err = client.DeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %q: %+v", id.ID(), err)
+				return fmt.Errorf("deleting `%s`: %+v", id.ID(), err)
 			}
 
 			return nil

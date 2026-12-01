@@ -50,7 +50,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			sku, err := r.expandSkuName(model.SkuName)
 			if err != nil {
-				return fmt.Errorf("expanding `sku_name` for SQL Managed Instance Server %q: %v", id.ID(), err)
+				return fmt.Errorf("expanding `sku_name` for SQL Managed Instance Server `%s`: %+v", id.ID(), err)
 			}
 
 			maintenanceConfigId := publicmaintenanceconfigurations.NewPublicMaintenanceConfigurationID(subscriptionId, model.MaintenanceConfigurationName)

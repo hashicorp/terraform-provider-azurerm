@@ -15,19 +15,19 @@ func DnsZoneSOARecordEmail(v any, k string) (warnings []string, errs []error) {
 	value := v.(string)
 
 	if len(value) == 0 {
-		errs = append(errs, fmt.Errorf("%q cannot be an empty string: %q", k, v))
+		errs = append(errs, fmt.Errorf("`%s` cannot be an empty string: %q", k, v))
 		return warnings, errs
 	}
 
 	vSegments := strings.Split(value, ".")
 	if len(vSegments) < 2 || len(vSegments) > 34 {
-		errs = append(errs, fmt.Errorf("%q must be between 2 and 34 segments", k))
+		errs = append(errs, fmt.Errorf("`%s` must be between 2 and 34 segments", k))
 		return warnings, errs
 	}
 
 	for _, segment := range vSegments {
 		if segment == "" {
-			errs = append(errs, fmt.Errorf("%q cannot contain consecutive period", k))
+			errs = append(errs, fmt.Errorf("`%s` cannot contain consecutive period", k))
 			return warnings, errs
 		}
 
@@ -38,7 +38,7 @@ func DnsZoneSOARecordEmail(v any, k string) (warnings []string, errs []error) {
 	}
 
 	if !regexp.MustCompile(`^[a-zA-Z\d._-]+$`).MatchString(value) {
-		errs = append(errs, fmt.Errorf("%q only contains letters, numbers, underscores, dashes and periods", k))
+		errs = append(errs, fmt.Errorf("`%s` only contains letters, numbers, underscores, dashes and periods", k))
 		return warnings, errs
 	}
 

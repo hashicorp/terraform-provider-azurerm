@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetParquetRead(d *pluginsdk.ResourceData, meta any) 
 
 	parquetTable, ok := resp.Properties.AsParquetDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset Parquet %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeParquet, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset Parquet %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeParquet, resp.Properties)
 	}
 
 	d.Set("additional_properties", parquetTable.AdditionalProperties)
@@ -70,17 +70,17 @@ func resourceDataFactoryDatasetParquetRead(d *pluginsdk.ResourceData, meta any) 
 	if properties := parquetTable.ParquetDatasetTypeProperties; properties != nil {
 		if httpServerLocation, ok := properties.Location.AsHTTPServerLocation(); ok {
 			if err := d.Set("http_server_location", helpers.FlattenDataFactoryDatasetHTTPServerLocation(httpServerLocation)); err != nil {
-				return fmt.Errorf("setting `http_server_location` for Data Factory Parquet Dataset %s", err)
+				return fmt.Errorf("setting `http_server_location` for Data Factory Parquet Dataset %+v", err)
 			}
 		}
 		if azureBlobStorageLocation, ok := properties.Location.AsAzureBlobStorageLocation(); ok {
 			if err := d.Set("azure_blob_storage_location", helpers.FlattenDataFactoryDatasetAzureBlobStorageLocation(azureBlobStorageLocation)); err != nil {
-				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Parquet Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Parquet Dataset %+v", err)
 			}
 		}
 		if azureBlobFSLocation, ok := properties.Location.AsAzureBlobFSLocation(); ok {
 			if err := d.Set("azure_blob_fs_location", helpers.FlattenDataFactoryDatasetAzureBlobFSLocation(azureBlobFSLocation)); err != nil {
-				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Parquet Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Parquet Dataset %+v", err)
 			}
 		}
 

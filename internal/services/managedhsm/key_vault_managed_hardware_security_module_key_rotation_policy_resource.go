@@ -95,7 +95,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Create() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			var config MHSMKeyRotationPolicyResourceSchema
@@ -118,7 +118,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Create() sdk.ResourceFunc {
 				switch {
 				case response.WasForbidden(respPolicy.Response.Response):
 					// If client is not authorized to access the policy:
-					return fmt.Errorf("current client lacks permissions to read Key Rotation Policy for Key %q: %v", keyID, err)
+					return fmt.Errorf("current client lacks permissions to read Key Rotation Policy for Key %q: %+v", keyID, err)
 
 				case response.WasNotFound(respPolicy.Response.Response):
 					break
@@ -136,7 +136,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err := client.UpdateKeyRotationPolicy(ctx, keyID.BaseUri(), keyID.KeyName, expandKeyRotationPolicy(config)); err != nil {
-				return fmt.Errorf("creating HSM Key Rotation Policy for Key %q: %v", keyID, err)
+				return fmt.Errorf("creating HSM Key Rotation Policy for Key %q: %+v", keyID, err)
 			}
 
 			metadata.SetID(keyID)
@@ -152,7 +152,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Read() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			id, err := parse.ManagedHSMDataPlaneVersionlessKeyID(metadata.ResourceData.Id(), domainSuffix)
@@ -182,7 +182,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Update() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneRoleAssignmentsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			var config MHSMKeyRotationPolicyResourceSchema
@@ -197,7 +197,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Update() sdk.ResourceFunc {
 
 			resp, err := client.UpdateKeyRotationPolicy(ctx, id.BaseUri(), id.KeyName, expandKeyRotationPolicy(config))
 			if err != nil {
-				return fmt.Errorf("updating HSM Key Rotation Policy for Key %q: %v", id, err)
+				return fmt.Errorf("updating HSM Key Rotation Policy for Key %q: %+v", id, err)
 			}
 
 			// Managed HSM serves the data plane from multiple partitions; a read immediately after an update
@@ -224,7 +224,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Delete() sdk.ResourceFunc {
 
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			id, err := parse.ManagedHSMDataPlaneVersionlessKeyID(metadata.ResourceData.Id(), domainSuffix)
@@ -237,7 +237,7 @@ func (r KeyVaultMHSMKeyRotationPolicyResource) Delete() sdk.ResourceFunc {
 				LifetimeActions: pointer.To([]keyvault.LifetimeActions{}),
 				Attributes:      &keyvault.KeyRotationPolicyAttributes{},
 			}); err != nil {
-				return fmt.Errorf("deleting HSM Key Rotation Policy for Key %q: %v", id, err)
+				return fmt.Errorf("deleting HSM Key Rotation Policy for Key %q: %+v", id, err)
 			}
 
 			return nil

@@ -104,7 +104,7 @@ func (r Resource) expandRepoNotifications(input []RepositoryNotification) (*[]st
 
 	for _, e := range input {
 		if e.Digest != "" && e.Tag != "" {
-			return nil, fmt.Errorf("notification %q has both `digest` and `tag` specified, only one of them is allowed", e.Name)
+			return nil, fmt.Errorf("notification `%s` has both `digest` and `tag` specified, only one of them is allowed", e.Name)
 		}
 		notification := parse.RepositoryNotification{
 			Artifact: parse.Artifact{

@@ -67,7 +67,7 @@ func resourceKeyVaultCreate(d *pluginsdk.ResourceData, meta any) error {
 	if err != nil {
 		// If Terraform lacks permission to read at the Subscription we'll get 409, not 404
 		if !response.WasNotFound(softDeletedKeyVault.HttpResponse) && !response.WasStatusCode(softDeletedKeyVault.HttpResponse, http.StatusForbidden) {
-			return fmt.Errorf("checking for the presence of an existing Soft-Deleted Key Vault %q (Location %q): %+v", id.VaultName, location, err)
+			return fmt.Errorf("checking for the presence of an existing Soft-Deleted Key Vault `%s` (Location `%s`): %+v", id.VaultName, location, err)
 		}
 	}
 
@@ -212,7 +212,7 @@ func resourceKeyVaultCreate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for %s to become available: %s", id, err)
+			return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 		}
 	}
 

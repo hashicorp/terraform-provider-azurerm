@@ -33,7 +33,7 @@ func resourceSynapseFirewallRuleRead(d *pluginsdk.ResourceData, meta any) error 
 			return nil
 		}
 
-		return fmt.Errorf("reading Synapse Firewall Rule %q (Workspace %q / Resource Group %q): %+v", id.FirewallRuleName, id.WorkspaceName, id.ResourceGroupName, err)
+		return fmt.Errorf("reading Synapse Firewall Rule `%s` (Workspace `%s` / Resource Group `%s`): %+v", id.FirewallRuleName, id.WorkspaceName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.FirewallRuleName)

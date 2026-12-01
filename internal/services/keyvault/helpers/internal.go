@@ -126,13 +126,13 @@ func KeyVaultChildItemRefreshFunc(ctx context.Context, secretUri string) plugins
 
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, secretUri, nil)
 		if err != nil {
-			return nil, "pending", fmt.Errorf("building request to check secret at %q: %s", secretUri, err)
+			return nil, "pending", fmt.Errorf("building request to check secret at `%s`: %+v", secretUri, err)
 		}
 
 		conn, err := client.Do(req)
 		if err != nil {
 			log.Printf("[DEBUG] Didn't find KeyVault secret at %q", secretUri)
-			return nil, "pending", fmt.Errorf("checking secret at %q: %s", secretUri, err)
+			return nil, "pending", fmt.Errorf("checking secret at `%s`: %+v", secretUri, err)
 		}
 
 		defer conn.Body.Close()
@@ -153,7 +153,7 @@ func NestedItemResourceImporter(ctx context.Context, d *pluginsdk.ResourceData, 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultId, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil {
-		return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+		return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Resource ID the Key Vault at URL `%s`: %+v", id.KeyVaultBaseURL, err)
 	}
 	d.Set("key_vault_id", keyVaultId)
 

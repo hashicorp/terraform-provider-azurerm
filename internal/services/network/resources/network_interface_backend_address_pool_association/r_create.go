@@ -61,7 +61,7 @@ func resourceNetworkInterfaceBackendAddressPoolAssociationCreate(d *pluginsdk.Re
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(read.Model.Properties.IPConfigurations, ipConfigId.IpConfigurationName)
 	if config == nil {
-		return fmt.Errorf("IP Configuration %q was not found on %s", ipConfigId.IpConfigurationName, networkInterfaceId)
+		return fmt.Errorf("IP Configuration `%s` was not found on %s", ipConfigId.IpConfigurationName, networkInterfaceId)
 	}
 
 	ipConfigProps := config.Properties

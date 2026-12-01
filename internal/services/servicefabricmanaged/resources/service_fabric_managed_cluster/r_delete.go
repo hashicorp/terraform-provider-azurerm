@@ -23,7 +23,7 @@ func (k Resource) Delete() sdk.ResourceFunc {
 			clusterClient := servicefabricmanagedclient.From(metadata.Client).ManagedClusterClient
 
 			if err = clusterClient.DeleteThenPoll(ctx, *resourceId); err != nil {
-				return fmt.Errorf("while deleting cluster %q: %+v", resourceId.String(), err)
+				return fmt.Errorf("while deleting cluster `%s`: %+v", resourceId.String(), err)
 			}
 			return nil
 		},

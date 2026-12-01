@@ -91,10 +91,10 @@ func retrieveDataDiskAttachmentManagedDisk(d *pluginsdk.ResourceData, meta any, 
 	resp, err := client.Get(ctx, *parsedId)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
-			return nil, fmt.Errorf("managed disk %q was not found", parsedId.String())
+			return nil, fmt.Errorf("managed disk `%s` was not found", parsedId.String())
 		}
 
-		return nil, fmt.Errorf("making Read request on Azure Managed Disk %q : %+v", parsedId.String(), err)
+		return nil, fmt.Errorf("making Read request on Azure Managed Disk `%s` : %+v", parsedId.String(), err)
 	}
 
 	return resp.Model, nil

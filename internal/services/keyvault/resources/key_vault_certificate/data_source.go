@@ -307,20 +307,20 @@ func dataSourceKeyVaultCertificateRead(d *pluginsdk.ResourceData, meta any) erro
 
 	keyVaultBaseUri, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up base uri for Key %q in %s: %+v", name, *keyVaultId, err)
+		return fmt.Errorf("looking up base uri for Key `%s` in %s: %+v", name, *keyVaultId, err)
 	}
 
 	cert, err := client.GetCertificate(ctx, *keyVaultBaseUri, name, version)
 	if err != nil {
 		if response.WasNotFound(cert.Response.Response) {
-			return fmt.Errorf("a Certificate named %q was not found in Key Vault at URI %q", name, *keyVaultBaseUri)
+			return fmt.Errorf("a Certificate named `%s` was not found in Key Vault at URI `%s`", name, *keyVaultBaseUri)
 		}
 
 		return fmt.Errorf("reading Key Vault Certificate: %+v", err)
 	}
 
 	if cert.ID == nil || *cert.ID == "" {
-		return fmt.Errorf("failure reading Key Vault Certificate ID for %q", name)
+		return fmt.Errorf("failure reading Key Vault Certificate ID for `%s`", name)
 	}
 
 	id, err := keyvault.ParseNestedItemID(*cert.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)

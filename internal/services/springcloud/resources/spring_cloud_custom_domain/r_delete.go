@@ -26,7 +26,7 @@ func resourceSpringCloudCustomDomainDelete(d *pluginsdk.ResourceData, meta any) 
 
 	future, err := client.Delete(ctx, id.ResourceGroupName, id.SpringName, id.AppName, id.DomainName)
 	if err != nil {
-		return fmt.Errorf("deleting Spring Cloud Custom Domain %q (Spring Cloud service %q / App %q / rcsource group %q): %+v", id.DomainName, id.SpringName, id.AppName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Spring Cloud Custom Domain `%s` (Spring Cloud service `%s` / App `%s` / rcsource group `%s`): %+v", id.DomainName, id.SpringName, id.AppName, id.ResourceGroupName, err)
 	}
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
 		return fmt.Errorf("waiting for deletion of %q: %+v", id, err)

@@ -48,7 +48,7 @@ func (id LinkedServiceId) ID() string {
 func LinkedServiceID(input string) (*LinkedServiceId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an LinkedService ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an LinkedService ID: %+v", input, err)
 	}
 
 	resourceId := LinkedServiceId{

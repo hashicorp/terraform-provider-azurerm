@@ -80,9 +80,9 @@ func dataSourceKubernetesServiceVersionsRead(d *pluginsdk.ResourceData, meta any
 	listResp, err := client.ListOrchestrators(ctx, id, options)
 	if err != nil {
 		if response.WasNotFound(listResp.HttpResponse) {
-			return fmt.Errorf("no Kubernetes Service versions found for location %q", id.LocationName)
+			return fmt.Errorf("no Kubernetes Service versions found for location `%s`", id.LocationName)
 		}
-		return fmt.Errorf("retrieving Kubernetes Versions in %q: %+v", id.LocationName, err)
+		return fmt.Errorf("retrieving Kubernetes Versions in `%s`: %+v", id.LocationName, err)
 	}
 
 	lv, err := version.NewVersion("0.0.0")

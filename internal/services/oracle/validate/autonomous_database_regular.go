@@ -26,7 +26,7 @@ func AutonomousDatabaseName(i any, k string) ([]string, []error) {
 func AutonomousDatabasePassword(i any, k string) ([]string, []error) {
 	v, ok := i.(string)
 	if !ok {
-		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
+		return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
 	}
 
 	rules := []struct {
@@ -42,7 +42,7 @@ func AutonomousDatabasePassword(i any, k string) ([]string, []error) {
 	}
 	for _, r := range rules {
 		if !r.ok {
-			return nil, []error{fmt.Errorf("%q %s", k, r.msg)}
+			return nil, []error{fmt.Errorf("`%s` %s", k, r.msg)}
 		}
 	}
 

@@ -39,7 +39,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			env := account.From(metadata.Client).Environment
 			storageAccountDomainSuffix, ok := env.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine the domain suffix for storage accounts in environment %q: %+v", env.Name, env.Storage)
+				return fmt.Errorf("could not determine the domain suffix for storage accounts in environment `%s`: %+v", env.Name, env.Storage)
 			}
 
 			data := LogicAppResourceModel{}
@@ -110,7 +110,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("checking name availability for Linux %s: %+v", id, err)
 			}
 			if model := checkName.Model; model != nil && model.NameAvailable != nil && !*model.NameAvailable {
-				return fmt.Errorf("the Site Name %q failed the availability check: %+v", id.SiteName, *model.Message)
+				return fmt.Errorf("the Site Name `%s` failed the availability check: %+v", id.SiteName, *model.Message)
 			}
 
 			basicAppSettings, err := getBasicLogicAppSettings(data, *storageAccountDomainSuffix)

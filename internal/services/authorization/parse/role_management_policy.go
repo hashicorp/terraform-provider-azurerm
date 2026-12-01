@@ -28,7 +28,7 @@ func NewRoleManagementPolicyId(roleDefinitionId string, scope string) RoleManage
 func RoleManagementPolicyID(input string) (*RoleManagementPolicyId, error) {
 	parts := strings.Split(input, "|")
 	if len(parts) != 2 {
-		return nil, fmt.Errorf("could not parse Role Management Policy ID, invalid format %q", input)
+		return nil, fmt.Errorf("could not parse Role Management Policy ID, invalid format `%s`", input)
 	}
 
 	return &RoleManagementPolicyId{
@@ -54,7 +54,7 @@ func (id RoleManagementPolicyId) String() string {
 func ValidateRoleManagementPolicyId(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected %q to be a string", key))
+		errors = append(errors, fmt.Errorf("expected `%s` to be a string", key))
 		return
 	}
 

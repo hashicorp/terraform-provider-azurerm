@@ -117,5 +117,5 @@ func checkSubnet(ctx context.Context, rawSubnetId string, metadata sdk.ResourceM
 		}
 	}
 
-	return fmt.Errorf("subnet %q is missing action %q on delegation %q", rawSubnetId, delegationAction, delegationName)
+	return fmt.Errorf("subnet `%s` is missing action `%s` on delegation `%s`", rawSubnetId, delegationAction, delegationName)
 }

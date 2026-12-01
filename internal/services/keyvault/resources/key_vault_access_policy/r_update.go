@@ -70,7 +70,7 @@ func resourceKeyVaultAccessPolicyUpdate(d *pluginsdk.ResourceData, meta any) err
 
 	updateId := vaults.NewOperationKindID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, vaults.AccessPolicyUpdateKindReplace)
 	if _, err = client.UpdateAccessPolicy(ctx, updateId, parameters); err != nil {
-		return fmt.Errorf("updating Access Policy (Object ID %q / Application ID %q) for %s: %+v", id.ObjectID(), id.ApplicationId(), keyVaultId, err)
+		return fmt.Errorf("updating Access Policy (Object ID `%s` / Application ID `%s`) for %s: %+v", id.ObjectID(), id.ApplicationId(), keyVaultId, err)
 	}
 	deadline, ok := ctx.Deadline()
 	if !ok {
@@ -85,7 +85,7 @@ func resourceKeyVaultAccessPolicyUpdate(d *pluginsdk.ResourceData, meta any) err
 		Timeout:                   time.Until(deadline),
 	}
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("failed waiting for update of Access Policy (Object ID: %q) for %s: %+v", id.ObjectID(), keyVaultId, err)
+		return fmt.Errorf("failed waiting for update of Access Policy (Object ID: `%s`) for %s: %+v", id.ObjectID(), keyVaultId, err)
 	}
 
 	return nil

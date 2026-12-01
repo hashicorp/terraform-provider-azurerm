@@ -17,12 +17,12 @@ func FlexibleServerAdministratorPassword(i any, k string) (warnings []string, er
 	}
 
 	if len(v) < 8 {
-		errors = append(errors, fmt.Errorf("length should equal to or greater than %d, got %q", 8, v))
+		errors = append(errors, fmt.Errorf("length should equal to or greater than %d, got `%s`", 8, v))
 		return
 	}
 
 	if len(v) > 128 {
-		errors = append(errors, fmt.Errorf("length should be equal to or less than %d, got %q", 128, v))
+		errors = append(errors, fmt.Errorf("length should be equal to or less than %d, got `%s`", 128, v))
 		return
 	}
 
@@ -36,7 +36,7 @@ func FlexibleServerAdministratorPassword(i any, k string) (warnings []string, er
 	case regexp.MustCompile(`^.*[A-Z]+.*$`).MatchString(v) && regexp.MustCompile(`^.*[\W]+.*$`).MatchString(v) && regexp.MustCompile(`^.*[0-9]+.*$`).MatchString(v):
 		return
 	default:
-		errors = append(errors, fmt.Errorf("%q must contain characters from three of the categories – uppercase letters, lowercase letters, numbers and non-alphanumeric characters, got %v", k, v))
+		errors = append(errors, fmt.Errorf("`%s` must contain characters from three of the categories – uppercase letters, lowercase letters, numbers and non-alphanumeric characters, got %v", k, v))
 		return
 	}
 }

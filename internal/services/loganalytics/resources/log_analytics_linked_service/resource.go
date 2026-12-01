@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			if d.HasChange("read_access_id") {
 				if readAccessID := d.Get("read_access_id").(string); readAccessID != "" {
 					if _, err := automationaccount.ValidateAutomationAccountID(readAccessID, "read_access_id"); err != nil {
-						return fmt.Errorf("'read_access_id' must be an Automation Account resource ID, got %q", readAccessID)
+						return fmt.Errorf("'read_access_id' must be an Automation Account resource ID, got `%s`", readAccessID)
 					}
 				}
 			}
@@ -47,7 +47,7 @@ func RegisterResource() *pluginsdk.Resource {
 			if d.HasChange("write_access_id") {
 				if writeAccessID := d.Get("write_access_id").(string); writeAccessID != "" {
 					if _, err := clusters.ValidateClusterID(writeAccessID, "write_access_id"); err != nil {
-						return fmt.Errorf("'write_access_id' must be a Log Analytics Cluster resource ID, got %q", writeAccessID)
+						return fmt.Errorf("'write_access_id' must be a Log Analytics Cluster resource ID, got `%s`", writeAccessID)
 					}
 				}
 			}

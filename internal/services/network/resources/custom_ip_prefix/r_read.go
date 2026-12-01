@@ -235,10 +235,10 @@ func (r Resource) updateCommissionedState(ctx context.Context, id customipprefix
 			}
 		}
 	} else {
-		return nil, fmt.Errorf("internal-error: unsupported state %q", desiredState)
+		return nil, fmt.Errorf("internal-error: unsupported state `%s`", desiredState)
 	}
 
-	return nil, fmt.Errorf("internal-error: could not transition CommissionedState to %q", desiredState)
+	return nil, fmt.Errorf("internal-error: could not transition CommissionedState to `%s`", desiredState)
 }
 
 // setCommissionedState sends a PUT request to effect a transition to a different CommissionedState. The provided
@@ -259,7 +259,7 @@ func (r Resource) setCommissionedState(ctx context.Context, id customipprefixes.
 	existing.Model.Properties.NoInternetAdvertise = noInternetAdvertise
 
 	if err := r.client.CreateOrUpdateThenPoll(ctx, id, *existing.Model); err != nil {
-		return fmt.Errorf("updating CommissionedState to %q for %s: %+v", desiredState, id, err)
+		return fmt.Errorf("updating CommissionedState to `%s` for %s: %+v", desiredState, id, err)
 	}
 
 	return nil

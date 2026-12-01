@@ -217,5 +217,5 @@ func GetResourceProvidersSet(input string) (ResourceProviders, error) {
 		return empty, nil
 	}
 
-	return empty, fmt.Errorf("unsupported value %q for provider property `resource_provider_registrations`", input)
+	return empty, fmt.Errorf("unsupported value `%s` for provider property `resource_provider_registrations`", input)
 }

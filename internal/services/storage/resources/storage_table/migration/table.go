@@ -28,7 +28,7 @@ func (TableV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		environment := account.From(meta).Environment
 		storageDomainSuffix, ok := environment.Storage.DomainSuffix()
 		if !ok {
-			return nil, fmt.Errorf("could not determine Storage domain suffix for environment %q", environment.Name)
+			return nil, fmt.Errorf("could not determine Storage domain suffix for environment `%s`", environment.Name)
 		}
 
 		id := rawState["id"].(string)
@@ -56,7 +56,7 @@ func (TableV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		environment := account.From(meta).Environment
 		storageDomainSuffix, ok := environment.Storage.DomainSuffix()
 		if !ok {
-			return nil, fmt.Errorf("could not determine Storage domain suffix for environment %q", environment.Name)
+			return nil, fmt.Errorf("could not determine Storage domain suffix for environment `%s`", environment.Name)
 		}
 
 		id := rawState["id"].(string)

@@ -36,13 +36,13 @@ func (k Resource) Read() sdk.ResourceFunc {
 
 			domainSuffix, ok := account.From(metadata.Client).Environment.AppConfiguration.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine AppConfiguration domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine AppConfiguration domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
 			configurationStoreIdRaw, err := appconfigurationclient.From(metadata.Client).ConfigurationStoreIDFromEndpoint(ctx, subscriptionId, nestedItemId.ConfigurationStoreEndpoint, *domainSuffix)
 			if err != nil {
-				return fmt.Errorf("while retrieving the Resource ID of Configuration Store at Endpoint: %q: %s", nestedItemId.ConfigurationStoreEndpoint, err)
+				return fmt.Errorf("while retrieving the Resource ID of Configuration Store at Endpoint: `%s`: %+v", nestedItemId.ConfigurationStoreEndpoint, err)
 			}
 			if configurationStoreIdRaw == nil {
 				// if the AppConfiguration is gone then all the data inside it is too
@@ -57,7 +57,7 @@ func (k Resource) Read() sdk.ResourceFunc {
 
 			exists, err := appconfigurationclient.From(metadata.Client).Exists(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("while checking Configuration Store %q for feature %q existence: %v", *configurationStoreId, *nestedItemId, err)
+				return fmt.Errorf("while checking Configuration Store %q for feature %q existence: %+v", *configurationStoreId, *nestedItemId, err)
 			}
 			if !exists {
 				log.Printf("[DEBUG] Configuration Store %q for feature %q was not found - removing from state", *configurationStoreId, *nestedItemId)

@@ -126,7 +126,7 @@ func (r Resource) flattenRepoNotifications(input []string) ([]RepositoryNotifica
 	for _, e := range input {
 		notification, err := parse.ParseRepositoryNotification(e)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q: %+v", e, err)
+			return nil, fmt.Errorf("parsing `%s`: %+v", e, err)
 		}
 		output = append(output, RepositoryNotification{
 			Name:   notification.Name,

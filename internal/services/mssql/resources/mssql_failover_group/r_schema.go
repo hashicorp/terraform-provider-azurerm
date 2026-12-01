@@ -116,10 +116,10 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 
 			if rwPolicy := model.ReadWriteEndpointFailurePolicy; len(rwPolicy) > 0 {
 				if rwPolicy[0].Mode == string(failovergroups.ReadWriteEndpointFailoverPolicyAutomatic) && rwPolicy[0].GraceMinutes < 60 {
-					return fmt.Errorf("`grace_minutes` should be %d or greater when `mode` is %q", 60, failovergroups.ReadWriteEndpointFailoverPolicyAutomatic)
+					return fmt.Errorf("`grace_minutes` should be %d or greater when `mode` is `%s`", 60, failovergroups.ReadWriteEndpointFailoverPolicyAutomatic)
 				}
 				if rwPolicy[0].Mode == string(failovergroups.ReadWriteEndpointFailoverPolicyManual) && rwPolicy[0].GraceMinutes > 0 {
-					return fmt.Errorf("`grace_minutes` should not be specified when `mode` is %q", failovergroups.ReadWriteEndpointFailoverPolicyManual)
+					return fmt.Errorf("`grace_minutes` should not be specified when `mode` is `%s`", failovergroups.ReadWriteEndpointFailoverPolicyManual)
 				}
 			}
 

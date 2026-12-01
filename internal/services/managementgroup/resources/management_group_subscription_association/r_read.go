@@ -35,7 +35,7 @@ func resourceManagementGroupSubscriptionAssociationRead(d *pluginsdk.ResourceDat
 		Recurse:      pointer.To(false),
 	})
 	if err != nil {
-		return fmt.Errorf("reading Management Group %q for Subscription Associations: %+v", id.GroupId, err)
+		return fmt.Errorf("reading Management Group `%s` for Subscription Associations: %+v", id.GroupId, err)
 	}
 	found := false
 	if model := managementGroup.Model; model != nil {
@@ -72,7 +72,7 @@ func subscriptionAssociationRefreshFunc(ctx context.Context, client *managementg
 			Recurse:      pointer.To(false),
 		})
 		if err != nil {
-			return nil, "", fmt.Errorf("reading Management Group %q for Subscription Associations: %+v", id.GroupId, err)
+			return nil, "", fmt.Errorf("reading Management Group `%s` for Subscription Associations: %+v", id.GroupId, err)
 		}
 
 		if model := managementGroup.Model; model != nil {

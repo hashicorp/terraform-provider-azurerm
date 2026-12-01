@@ -24,7 +24,7 @@ func (e ManagedHSMDataPlaneEndpoint) BaseURI() string {
 func ManagedHSMEndpoint(input string, domainSuffix *string) (*ManagedHSMDataPlaneEndpoint, error) {
 	uri, err := url.Parse(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s`: %+v", input, err)
 	}
 
 	return parseDataPlaneEndpoint(uri, domainSuffix)
@@ -32,30 +32,30 @@ func ManagedHSMEndpoint(input string, domainSuffix *string) (*ManagedHSMDataPlan
 
 func parseDataPlaneEndpoint(input *url.URL, domainSuffix *string) (*ManagedHSMDataPlaneEndpoint, error) {
 	if input.Scheme != "https" {
-		return nil, fmt.Errorf("expected the scheme to be `https` but got %q", input.Scheme)
+		return nil, fmt.Errorf("expected the scheme to be `https` but got `%s`", input.Scheme)
 	}
 
 	hostname := strings.ToLower(input.Host)
 	if port := input.Port(); port != "" {
 		if port != "443" {
-			return nil, fmt.Errorf("expected port to be '443' but got %q", port)
+			return nil, fmt.Errorf("expected port to be '443' but got `%s`", port)
 		}
 		hostname = strings.TrimSuffix(hostname, ":"+input.Port())
 	}
 	hostnameComponents := strings.Split(hostname, ".")
 	if len(hostnameComponents) <= 2 {
-		return nil, fmt.Errorf("expected the hostname to be in the format `{name}.{managedhsm}.{domain}` but got %q - please check this is a Managed HSM ID", hostname)
+		return nil, fmt.Errorf("expected the hostname to be in the format `{name}.{managedhsm}.{domain}` but got `%s` - please check this is a Managed HSM ID", hostname)
 	}
 
 	managedHSMName := hostnameComponents[0]
 	if hostnameComponents[1] != "managedhsm" {
-		return nil, fmt.Errorf("expected the hostname to contain `.managedhsm.` but got %q - please check this is a Managed HSM ID", hostname)
+		return nil, fmt.Errorf("expected the hostname to contain `.managedhsm.` but got `%s` - please check this is a Managed HSM ID", hostname)
 	}
 
 	parsedDomainSuffix := strings.Join(hostnameComponents[1:], ".")
 	if domainSuffix != nil && parsedDomainSuffix != *domainSuffix {
 		// if we know the domain suffix, let's check that's what we're expecting
-		return nil, fmt.Errorf("expected the hostname to end be in the format `{name}.%s` but got %q", *domainSuffix, hostname)
+		return nil, fmt.Errorf("expected the hostname to end be in the format `{name}.%s` but got `%s`", *domainSuffix, hostname)
 	}
 
 	return &ManagedHSMDataPlaneEndpoint{
@@ -80,24 +80,24 @@ func parseDataPlaneResource(input *url.URL, expectedType string, requireVersion 
 	// then we want to check the path, which should be in the format described above
 	path := strings.Split(strings.TrimPrefix(input.Path, "/"), "/")
 	if len(path) != expectedSegments {
-		return nil, fmt.Errorf("expected the path to be in the format %q but got %q", expectedFormatExample, input.Path)
+		return nil, fmt.Errorf("expected the path to be in the format `%s` but got `%s`", expectedFormatExample, input.Path)
 	}
 
 	nestedItemType := path[0]
 	if nestedItemType != expectedType {
-		return nil, fmt.Errorf("expected the Nested Item Type to be %q but got %q", expectedType, nestedItemType)
+		return nil, fmt.Errorf("expected the Nested Item Type to be `%s` but got `%s`", expectedType, nestedItemType)
 	}
 	output := dataPlaneResource{
 		itemName: path[1],
 	}
 	if err := validateSegment(output.itemName); err != nil {
-		return nil, fmt.Errorf("expected the path to be in the format %q but %+v", expectedFormatExample, err)
+		return nil, fmt.Errorf("expected the path to be in the format `%s` but %+v", expectedFormatExample, err)
 	}
 
 	if requireVersion {
 		itemVersion := path[2]
 		if err := validateSegment(itemVersion); err != nil {
-			return nil, fmt.Errorf("expected the path to be in the format %q but %+v", expectedFormatExample, err)
+			return nil, fmt.Errorf("expected the path to be in the format `%s` but %+v", expectedFormatExample, err)
 		}
 		output.itemVersion = pointer.To(itemVersion)
 	}

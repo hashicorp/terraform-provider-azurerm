@@ -371,7 +371,7 @@ func dataSourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 			}
 			if err := d.Set("read_endpoints", readEndpoints); err != nil {
-				return fmt.Errorf("setting `read_endpoints`: %s", err)
+				return fmt.Errorf("setting `read_endpoints`: %+v", err)
 			}
 
 			writeEndpoints := make([]string, 0)
@@ -385,7 +385,7 @@ func dataSourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 			}
 			if err := d.Set("write_endpoints", writeEndpoints); err != nil {
-				return fmt.Errorf("setting `write_endpoints`: %s", err)
+				return fmt.Errorf("setting `write_endpoints`: %+v", err)
 			}
 		}
 

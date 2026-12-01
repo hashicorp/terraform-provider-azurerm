@@ -48,7 +48,7 @@ func (id TrustedRootCertificateId) ID() string {
 func TrustedRootCertificateID(input string) (*TrustedRootCertificateId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an TrustedRootCertificate ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an TrustedRootCertificate ID: %+v", input, err)
 	}
 
 	resourceId := TrustedRootCertificateId{

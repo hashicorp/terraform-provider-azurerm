@@ -112,16 +112,16 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 			account, err := storageclient.From(metadata.Client).GetAccount(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving Storage Account %q: %v", id.StorageAccountName, err)
+				return fmt.Errorf("retrieving Storage Account `%s`: %+v", id.StorageAccountName, err)
 			}
 			if account == nil {
-				return fmt.Errorf("locating Storage Account %q", id.StorageAccountName)
+				return fmt.Errorf("locating Storage Account `%s`", id.StorageAccountName)
 			}
 
 			// Determine the blob endpoint, so we can build a data plane ID
 			endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 			if err != nil {
-				return fmt.Errorf("determining Blob endpoint: %v", err)
+				return fmt.Errorf("determining Blob endpoint: %+v", err)
 			}
 
 			// Parse the blob endpoint as a data plane account ID

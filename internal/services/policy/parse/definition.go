@@ -22,19 +22,19 @@ func PolicyDefinitionID(input string) (*PolicyDefinitionId, error) {
 	// /providers/Microsoft.Authorization/policyDefinitions/{name}
 	regex := regexp.MustCompile(`/providers/[Mm]icrosoft\.[Aa]uthorization/policy[Dd]efinitions/`)
 	if !regex.MatchString(input) {
-		return nil, fmt.Errorf("unable to parse Policy Definition ID %q", input)
+		return nil, fmt.Errorf("unable to parse Policy Definition ID `%s`", input)
 	}
 
 	segments := regex.Split(input, -1)
 
 	if len(segments) != 2 {
-		return nil, fmt.Errorf("unable to parse Policy Definition ID %q: Expected 2 segments after split", input)
+		return nil, fmt.Errorf("unable to parse Policy Definition ID `%s`: Expected 2 segments after split", input)
 	}
 
 	scope := segments[0]
 	name := segments[1]
 	if name == "" {
-		return nil, fmt.Errorf("unable to parse Policy Definition ID %q: definition name is empty", input)
+		return nil, fmt.Errorf("unable to parse Policy Definition ID `%s`: definition name is empty", input)
 	}
 
 	if scope == "" {
@@ -46,7 +46,7 @@ func PolicyDefinitionID(input string) (*PolicyDefinitionId, error) {
 
 	scopeId, err := PolicyScopeID(scope)
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Policy Definition ID %q: %+v", input, err)
+		return nil, fmt.Errorf("unable to parse Policy Definition ID `%s`: %+v", input, err)
 	}
 
 	return &PolicyDefinitionId{

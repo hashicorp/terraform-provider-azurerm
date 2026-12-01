@@ -179,20 +179,20 @@ func resourceVirtualMachineDeleteVhd(ctx context.Context, storageClient *storage
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %s", id.AccountId.AccountName, id.BlobName, id.ContainerName, err)
+		return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", id.AccountId.AccountName, id.BlobName, id.ContainerName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("unable to locate Storage Account %q (Disk %q)", id.AccountId.AccountName, uri)
+		return fmt.Errorf("unable to locate Storage Account `%s` (Disk `%s`)", id.AccountId.AccountName, uri)
 	}
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %s", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	input := blobs.DeleteInput{}
 	if _, err := blobsClient.Delete(ctx, id.ContainerName, id.BlobName, input); err != nil {
-		return fmt.Errorf("deleting Blob %q (Container %q in %s): %+v", id.BlobName, id.ContainerName, id.AccountId, err)
+		return fmt.Errorf("deleting Blob `%s` (Container `%s` in %s): %+v", id.BlobName, id.ContainerName, id.AccountId, err)
 	}
 
 	return nil
@@ -345,7 +345,7 @@ func determineVirtualMachineIPAddress(ctx context.Context, meta any, props *virt
 	}
 
 	if networkInterface == nil {
-		return "", errors.New("a Network Interface wasn't found on the Virtual Machine")
+		return "", errors.New("a Network Interface was not found on the Virtual Machine")
 	}
 
 	if props := networkInterface.Properties; props != nil {

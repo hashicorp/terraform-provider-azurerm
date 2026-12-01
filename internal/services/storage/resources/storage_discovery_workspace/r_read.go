@@ -145,7 +145,7 @@ func validateStorageDiscoveryScopes(raw any) error {
 		}
 
 		if _, exists := displayNames[displayName]; exists {
-			return fmt.Errorf("the `display_name` %q must be unique across all `scope` blocks", displayName)
+			return fmt.Errorf("the `display_name` `%s` must be unique across all `scope` blocks", displayName)
 		}
 
 		displayNames[displayName] = struct{}{}

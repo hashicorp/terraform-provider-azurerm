@@ -99,7 +99,7 @@ func Build(ctx context.Context, builder ClientBuilder) (*Client, error) {
 	authorizerFunc := common.ApiAuthorizerFunc(func(api environments.Api) (auth.Authorizer, error) {
 		authorizer, err := auth.NewAuthorizerFromCredentials(ctx, *builder.AuthConfig, api)
 		if err != nil {
-			return nil, fmt.Errorf("building custom authorizer for API %q: %+v", api.Name(), err)
+			return nil, fmt.Errorf("building custom authorizer for API `%s`: %+v", api.Name(), err)
 		}
 
 		return authorizer, nil

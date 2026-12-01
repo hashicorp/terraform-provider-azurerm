@@ -86,7 +86,7 @@ func GetJobScheduleFromTFID(ctx context.Context, client *jobschedule.JobSchedule
 		if response.WasNotFound(jsList.LatestHttpResponse) {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("loading Automation Account %q Job Schedule List: %+v", accountID.AutomationAccountName, err)
+		return nil, fmt.Errorf("loading Automation Account `%s` Job Schedule List: %+v", accountID.AutomationAccountName, err)
 	}
 
 	if len(jsList.Items) > 0 {

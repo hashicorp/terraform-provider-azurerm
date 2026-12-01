@@ -290,7 +290,7 @@ func ValidateRoutesCustomDomainProfile(customDomains []any, routeProfile string)
 		}
 
 		if len(wrongProfile) > 0 {
-			return fmt.Errorf("the following CDN FrontDoor Custom Domain(s) do not belong to the expected CDN FrontDoor Profile(Name: %q). Please remove the following CDN FrontDoor Custom Domain(s) from your CDN FrontDoor Route configuration block: %s", routeProfile, strings.Join(wrongProfile, ", "))
+			return fmt.Errorf("the following CDN FrontDoor Custom Domain(s) do not belong to the expected CDN FrontDoor Profile(Name: `%s`). Please remove the following CDN FrontDoor Custom Domain(s) from your CDN FrontDoor Route configuration block: %s", routeProfile, strings.Join(wrongProfile, ", "))
 		}
 	}
 
@@ -311,7 +311,7 @@ func ValidateCustomDomainRoutes(input *[]routes.RouteId, customDomainID *afddoma
 	for i, route := range *input {
 		// the route and custom domain profiles must match...
 		if customDomainID.ProfileName != route.ProfileName {
-			return fmt.Errorf("the CDN FrontDoor Custom Domain(Name: %q, Profile: %q) and the CDN FrontDoor Route(Name: %q, Profile: %q) must belong to the same CDN FrontDoor Profile", customDomainID.CustomDomainName, customDomainID.ProfileName, route.RouteName, route.ProfileName)
+			return fmt.Errorf("the CDN FrontDoor Custom Domain(Name: `%s`, Profile: `%s`) and the CDN FrontDoor Route(Name: `%s`, Profile: `%s`) must belong to the same CDN FrontDoor Profile", customDomainID.CustomDomainName, customDomainID.ProfileName, route.RouteName, route.ProfileName)
 		}
 
 		// validate all routes are using the same endpoint because a custom domain can not
@@ -322,7 +322,7 @@ func ValidateCustomDomainRoutes(input *[]routes.RouteId, customDomainID *afddoma
 			}
 
 			if route.AfdEndpointName != v.AfdEndpointName {
-				return fmt.Errorf("the CDN FrontDoor Route(Name: %q) and CDN FrontDoor Route(Name: %q) do not reference the same CDN FrontDoor Endpoint(Name: %q). All CDN FrontDoor Routes must reference the same CDN FrontDoor Endpoint %q to associate the CDN FrontDoor Custom Domain(Name: %q) with more than one CDN FrontDoor Route", route.RouteName, v.RouteName, route.AfdEndpointName, route.AfdEndpointName, customDomainID.CustomDomainName)
+				return fmt.Errorf("the CDN FrontDoor Route(Name: `%s`) and CDN FrontDoor Route(Name: `%s`) do not reference the same CDN FrontDoor Endpoint(Name: `%s`). All CDN FrontDoor Routes must reference the same CDN FrontDoor Endpoint `%s` to associate the CDN FrontDoor Custom Domain(Name: `%s`) with more than one CDN FrontDoor Route", route.RouteName, v.RouteName, route.AfdEndpointName, route.AfdEndpointName, customDomainID.CustomDomainName)
 			}
 		}
 	}

@@ -52,12 +52,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: func(i any, k string) (warnings []string, errors []error) {
 				v, ok := i.(string)
 				if !ok {
-					errors = append(errors, fmt.Errorf("expected type of %q to be string", k))
+					errors = append(errors, fmt.Errorf("expected type of `%s` to be string", k))
 					return warnings, errors
 				}
 
 				if _, err := time.Parse("2006-01-02", v); err != nil {
-					errors = append(errors, fmt.Errorf("expected %q to be a valid date in the format YYYY-MM-DD, got %q: %+v", k, i, err))
+					errors = append(errors, fmt.Errorf("expected `%s` to be a valid date in the format YYYY-MM-DD, got %q: %+v", k, i, err))
 				}
 
 				return warnings, errors

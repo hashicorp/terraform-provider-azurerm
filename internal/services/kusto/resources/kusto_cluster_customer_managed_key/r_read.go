@@ -93,7 +93,7 @@ func resourceKustoClusterCustomerManagedKeyRead(d *pluginsdk.ResourceData, meta 
 			subscriptionResourceId := commonids.NewSubscriptionID(id.SubscriptionId)
 			keyVaultID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, keyVaultURI)
 			if err != nil {
-				return fmt.Errorf("retrieving Key Vault ID from the Base URI %q: %+v", keyVaultURI, err)
+				return fmt.Errorf("retrieving Key Vault ID from the Base URI `%s`: %+v", keyVaultURI, err)
 			}
 			d.Set("key_vault_id", keyVaultID)
 			d.Set("key_name", keyName)

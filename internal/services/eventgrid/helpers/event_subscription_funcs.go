@@ -335,7 +335,7 @@ func ExpandEventSubscriptionIdentity(input []any) (*eventsubscriptions.EventSubs
 	if identityType == eventsubscriptions.EventSubscriptionIdentityTypeUserAssigned {
 		eventgridIdentity.UserAssignedIdentity = pointer.To(userAssignedIdentity)
 	} else if len(userAssignedIdentity) > 0 {
-		return nil, fmt.Errorf("`user_assigned_identity` can only be specified when `type` is `UserAssigned`; but `type` is currently %q", identityType)
+		return nil, fmt.Errorf("`user_assigned_identity` can only be specified when `type` is `UserAssigned`; but `type` is currently `%s`", identityType)
 	}
 
 	return &eventgridIdentity, nil
@@ -719,7 +719,7 @@ func ExpandEventSubscriptionAdvancedFilter(operatorType string, config map[strin
 			Values: v,
 		}, nil
 	default:
-		return nil, fmt.Errorf("invalid `advanced_filter` operator_type %q used", operatorType)
+		return nil, fmt.Errorf("invalid `advanced_filter` operator_type `%s` used", operatorType)
 	}
 }
 

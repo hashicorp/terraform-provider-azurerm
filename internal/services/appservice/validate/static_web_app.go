@@ -16,7 +16,7 @@ func StaticWebAppName(v any, k string) (warnings []string, errors []error) {
 	}
 
 	if matched := regexp.MustCompile(`^[0-9a-zA-Z-]{1,60}$`).Match([]byte(value)); !matched {
-		errors = append(errors, fmt.Errorf("%q may only contain alphanumeric characters and dashes and up to 60 characters in length", k))
+		errors = append(errors, fmt.Errorf("`%s` may only contain alphanumeric characters and dashes and up to 60 characters in length", k))
 	}
 
 	return warnings, errors

@@ -43,7 +43,7 @@ func resourceDataFactoryLinkedServiceMySQLRead(d *pluginsdk.ResourceData, meta a
 
 	mysql, ok := resp.Properties.AsMySQLLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory MySQL %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeMySQL, *resp.Type)
+		return fmt.Errorf("classifying Data Factory MySQL %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeMySQL, *resp.Type)
 	}
 
 	d.Set("additional_properties", mysql.AdditionalProperties)

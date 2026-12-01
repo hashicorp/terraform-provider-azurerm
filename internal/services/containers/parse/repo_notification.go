@@ -45,12 +45,12 @@ func ParseRepositoryNotification(v string) (*RepositoryNotification, error) {
 	}
 	artifact, err := parseArtifact(v[:idx])
 	if err != nil {
-		return nil, fmt.Errorf("parsing artifact %q: %w", v[:idx], err)
+		return nil, fmt.Errorf("parsing artifact `%s`: %w", v[:idx], err)
 	}
 	action := RepositoryNotificationAction(v[idx+1:])
 	isAllowedAction := slices.Contains(allowedRepositoryNotificationActions, action)
 	if !isAllowedAction {
-		return nil, fmt.Errorf("invalid action %q found", action)
+		return nil, fmt.Errorf("invalid action `%s` found", action)
 	}
 	return &RepositoryNotification{
 		Artifact: *artifact,

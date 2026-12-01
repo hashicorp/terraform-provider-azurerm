@@ -64,7 +64,7 @@ func validatePrivateLinkServiceId(endpoints []privateendpoints.PrivateLinkServic
 		}
 		_, errors = validate.PrivateConnectionResourceAlias(*connection.Properties.PrivateLinkServiceId, "PrivateLinkServiceID")
 		if len(errors) != 0 {
-			return fmt.Errorf("PrivateLinkServiceId Invalid: %q", *connection.Properties.PrivateLinkServiceId)
+			return fmt.Errorf("PrivateLinkServiceId Invalid: `%s`", *connection.Properties.PrivateLinkServiceId)
 		}
 	}
 	return nil

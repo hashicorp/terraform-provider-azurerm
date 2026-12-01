@@ -48,7 +48,7 @@ func (id ServerSecurityAlertPolicyId) ID() string {
 func ServerSecurityAlertPolicyID(input string) (*ServerSecurityAlertPolicyId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an ServerSecurityAlertPolicy ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an ServerSecurityAlertPolicy ID: %+v", input, err)
 	}
 
 	resourceId := ServerSecurityAlertPolicyId{

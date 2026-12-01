@@ -39,7 +39,7 @@ func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("making Read request on AzureRM Automation Runbook %q (Account %q / Resource Group %q): %+v", id.RunbookName, id.AutomationAccountName, id.ResourceGroupName, err)
+		return fmt.Errorf("making Read request on AzureRM Automation Runbook `%s` (Account `%s` / Resource Group `%s`): %+v", id.RunbookName, id.AutomationAccountName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.RunbookName)
@@ -75,16 +75,16 @@ func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
 	filter := fmt.Sprintf("properties/runbook/name eq '%s'", id.RunbookName)
 	jsIterator, err := jsClient.ListByAutomationAccount(ctx, automationAccountId, jobschedule.ListByAutomationAccountOperationOptions{Filter: &filter})
 	if err != nil {
-		return fmt.Errorf("loading Automation Account %q Job Schedule List: %+v", id.AutomationAccountName, err)
+		return fmt.Errorf("loading Automation Account `%s` Job Schedule List: %+v", id.AutomationAccountName, err)
 	}
 	for _, item := range pointer.From(jsIterator.Model) {
 		if itemProps := item.Properties; itemProps != nil {
 			if itemProps.JobScheduleId == nil || *itemProps.JobScheduleId == "" {
-				return fmt.Errorf("job schedule Id is nil or empty listed by Automation Account %q Job Schedule List: %+v", id.AutomationAccountName, err)
+				return fmt.Errorf("job schedule Id is nil or empty listed by Automation Account `%s` Job Schedule List: %+v", id.AutomationAccountName, err)
 			}
 			jsId, err := uuid.FromString(*itemProps.JobScheduleId)
 			if err != nil {
-				return fmt.Errorf("parsing job schedule Id listed by Automation Account %q Job Schedule List: %v", id.AutomationAccountName, err)
+				return fmt.Errorf("parsing job schedule Id listed by Automation Account `%s` Job Schedule List: %+v", id.AutomationAccountName, err)
 			}
 			// get job schedule from GET API, `ListByAutomationAccountComplete` lost parameters
 			jobscheduleID, err := jobschedule.ParseJobScheduleID(pointer.From(item.Id))
@@ -93,7 +93,7 @@ func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 			jsResult, err := jsClient.Get(ctx, *jobscheduleID)
 			if err != nil {
-				return fmt.Errorf("retrieving job schedule by %s: %v", *jobscheduleID, err)
+				return fmt.Errorf("retrieving job schedule by %s: %+v", *jobscheduleID, err)
 			}
 			if jsResult.Model != nil && jsResult.Model.Properties != nil {
 				jsMap[jsId] = *jsResult.Model.Properties
@@ -120,7 +120,7 @@ func updatedLinkedJobSchedules(ctx context.Context, subscriptionID string, clien
 	filter := fmt.Sprintf("properties/runbook/name eq '%s'", id.RunbookName)
 	jsIterator, err := client.ListByAutomationAccount(ctx, automationAccountId, jobschedule.ListByAutomationAccountOperationOptions{Filter: &filter})
 	if err != nil {
-		return fmt.Errorf("loading Automation Account %q Job Schedule List: %+v", id.AutomationAccountName, err)
+		return fmt.Errorf("loading Automation Account `%s` Job Schedule List: %+v", id.AutomationAccountName, err)
 	}
 
 	for _, item := range pointer.From(jsIterator.Model) {
@@ -136,7 +136,7 @@ func updatedLinkedJobSchedules(ctx context.Context, subscriptionID string, clien
 			parsedId := jobschedule.NewJobScheduleID(id.SubscriptionId, id.ResourceGroupName, id.AutomationAccountName, pointer.From(item.Properties.JobScheduleId))
 			if resp, err := client.Delete(ctx, parsedId); err != nil {
 				if !response.WasNotFound(resp.HttpResponse) {
-					return fmt.Errorf("deleting job schedule Id listed by %s Job Schedule List:%v", id, err)
+					return fmt.Errorf("deleting job schedule Id listed by %s Job Schedule List:%+v", id, err)
 				}
 			}
 		}

@@ -139,7 +139,7 @@ func ExpandStreamAnalyticsOutputSerialization(input []any) (outputs.Serializatio
 		}, nil
 	}
 
-	return nil, fmt.Errorf("unsupported Output Type %q", outputType)
+	return nil, fmt.Errorf("unsupported Output Type `%s`", outputType)
 }
 
 func FlattenStreamAnalyticsOutputSerialization(input outputs.Serialization) []any {

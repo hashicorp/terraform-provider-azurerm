@@ -319,18 +319,18 @@ func (r MachineLearningDataStoreFileShare) Read() sdk.ResourceFunc {
 				}
 				storageAccount, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(shareId.SubscriptionId, shareId.ResourceGroupName, shareId.StorageAccountName))
 				if err != nil {
-					return fmt.Errorf("retrieving Account %q for Share %q: %s", data.AccountName, data.FileShareName, err)
+					return fmt.Errorf("retrieving Account `%s` for Share `%s`: %+v", data.AccountName, data.FileShareName, err)
 				}
 			} else {
 				// In the case of import, we cannot rely on having a value for `storage_container_id` so we need to fallback on listing the accounts to search.
 				storageAccount, err = storageClient.FindAccount(ctx, subscriptionId, data.AccountName)
 				if err != nil {
-					return fmt.Errorf("retrieving Account %q for Share %q: %s", data.AccountName, data.FileShareName, err)
+					return fmt.Errorf("retrieving Account `%s` for Share `%s`: %+v", data.AccountName, data.FileShareName, err)
 				}
 			}
 
 			if storageAccount == nil {
-				return fmt.Errorf("unable to locate Storage Account %q", data.AccountName)
+				return fmt.Errorf("unable to locate Storage Account `%s`", data.AccountName)
 			}
 
 			model.StorageFileShareID = fileshares.NewShareID(storageAccount.StorageAccountId.SubscriptionId, storageAccount.StorageAccountId.ResourceGroupName, data.AccountName, data.FileShareName).ID()

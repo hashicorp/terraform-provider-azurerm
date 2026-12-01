@@ -52,7 +52,7 @@ func resourceArmLoadBalancerNatPoolDelete(d *pluginsdk.ResourceData, meta any) e
 			props.InboundNatPools = &natPools
 
 			if err := client.CreateOrUpdateThenPoll(ctx, plbId, *model); err != nil {
-				return fmt.Errorf("updating Load Balancer %q (Resource Group %q) for Nat Pool %q: %+v", id.LoadBalancerName, id.ResourceGroup, id.InboundNatPoolName, err)
+				return fmt.Errorf("updating Load Balancer `%s` (Resource Group `%s`) for Nat Pool `%s`: %+v", id.LoadBalancerName, id.ResourceGroup, id.InboundNatPoolName, err)
 			}
 		}
 	}

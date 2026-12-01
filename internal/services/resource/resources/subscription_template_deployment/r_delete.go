@@ -28,12 +28,12 @@ func subscriptionTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, met
 
 	future, err := client.DeleteAtSubscriptionScope(ctx, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("deleting Subscription Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("deleting Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deletion of Subscription Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for deletion of Subscription Template Deployment %q: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for deletion of Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
 	}
 
 	return nil

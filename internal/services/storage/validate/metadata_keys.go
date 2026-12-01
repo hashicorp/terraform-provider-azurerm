@@ -19,13 +19,13 @@ func MetaDataKeys(value any, _ string) (warnings []string, errors []error) {
 	for k := range v {
 		isCSharpKeyword := cSharpKeywords[strings.ToLower(k)] != nil
 		if isCSharpKeyword {
-			errors = append(errors, fmt.Errorf("%q is not a valid key (C# keyword)", k))
+			errors = append(errors, fmt.Errorf("`%s` is not a valid key (C# keyword)", k))
 		}
 
 		// must begin with a letter, underscore
 		// the rest: letters, digits and underscores
 		if !regexp.MustCompile(`^([a-z_]{1}[a-z0-9_]{1,})$`).MatchString(k) {
-			errors = append(errors, fmt.Errorf("'MetaData' must start with letters or an underscores and be all lowercase. Got %q", k))
+			errors = append(errors, fmt.Errorf("'MetaData' must start with letters or an underscores and be all lowercase. Got `%s`", k))
 		}
 	}
 

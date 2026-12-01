@@ -43,7 +43,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing Role Definition ID for %q (Scope %q)", config.Name, config.Scope)
+					return fmt.Errorf("checking for presence of existing Role Definition ID for `%s` (Scope `%s`)", config.Name, config.Scope)
 				}
 				if !response.WasNotFound(existing.HttpResponse) {
 					importID := parse.RoleDefinitionID{
@@ -74,7 +74,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if read.Model == nil || read.Model.Id == nil || *read.Model.Id == "" {
-				return fmt.Errorf("cannot read Role Definition ID for %q (Scope %q)", config.Name, config.Scope)
+				return fmt.Errorf("cannot read Role Definition ID for `%s` (Scope `%s`)", config.Name, config.Scope)
 			}
 
 			stateId := parse.RoleDefinitionID{

@@ -42,7 +42,7 @@ func NewScalingPlanHostPoolAssociationId(scalingplan scalingplan.ScalingPlanId, 
 func ScalingPlanHostPoolAssociationID(input string) (*ScalingPlanHostPoolAssociationId, error) {
 	segments := strings.Split(input, "|")
 	if len(segments) != 2 {
-		return nil, fmt.Errorf("expected an ID in the format {scalingplanID}|{hostPoolID} but got %q", input)
+		return nil, fmt.Errorf("expected an ID in the format {scalingplanID}|{hostPoolID} but got `%s`", input)
 	}
 
 	scalingplanId, err := scalingplan.ParseScalingPlanID(segments[0])

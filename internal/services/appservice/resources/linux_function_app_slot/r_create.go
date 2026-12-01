@@ -31,7 +31,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
 			}
 
 			var functionAppSlot LinuxFunctionAppSlotModel
@@ -145,7 +145,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("checking name availability for Linux %s: %+v", id, err)
 			}
 			if checkName.Model.NameAvailable != nil && !*checkName.Model.NameAvailable {
-				return fmt.Errorf("the Site Name %q failed the availability check: %+v", id.SiteName, *checkName.Model.Message)
+				return fmt.Errorf("the Site Name `%s` failed the availability check: %+v", id.SiteName, *checkName.Model.Message)
 			}
 
 			storageString := functionAppSlot.StorageAccountName

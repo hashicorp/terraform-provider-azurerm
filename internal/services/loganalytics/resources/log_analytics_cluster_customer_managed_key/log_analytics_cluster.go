@@ -34,13 +34,13 @@ func logAnalyticsClusterRefresh(ctx context.Context, client *clusters.ClustersCl
 
 		resp, err := client.Get(ctx, clusterId)
 		if err != nil {
-			return nil, "nil", fmt.Errorf("polling for the status of %q: %v", clusterId, err)
+			return nil, "nil", fmt.Errorf("polling for the status of %q: %+v", clusterId, err)
 		}
 
 		if resp.Model != nil && resp.Model.Properties != nil {
 			if resp.Model.Properties.ProvisioningState != nil {
 				if *resp.Model.Properties.ProvisioningState != clusters.ClusterEntityStatusUpdating && *resp.Model.Properties.ProvisioningState != clusters.ClusterEntityStatusSucceeded {
-					return nil, "nil", fmt.Errorf("%q unexpected Provisioning State encountered: %q", clusterId, string(*resp.Model.Properties.ProvisioningState))
+					return nil, "nil", fmt.Errorf("%q unexpected Provisioning State encountered: `%s`", clusterId, string(*resp.Model.Properties.ProvisioningState))
 				}
 				return resp, string(*resp.Model.Properties.ProvisioningState), nil
 			}

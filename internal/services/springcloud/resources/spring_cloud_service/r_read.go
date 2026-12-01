@@ -45,7 +45,7 @@ func resourceSpringCloudServiceRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("unable to read Spring Cloud Service %q (Resource Group %q): %+v", id.ServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("unable to read Spring Cloud Service `%s` (Resource Group `%s`): %+v", id.ServiceName, id.ResourceGroupName, err)
 	}
 
 	monitoringSettings, err := monitoringSettingsClient.Get(ctx, id.ResourceGroupName, id.ServiceName)

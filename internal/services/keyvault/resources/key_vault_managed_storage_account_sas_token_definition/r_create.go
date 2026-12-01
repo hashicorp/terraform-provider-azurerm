@@ -40,7 +40,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionCreateUpdate(d *plug
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, storageAccount.KeyVaultBaseURL)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID of the Key Vault at URL %q: %s", storageAccount.KeyVaultBaseURL, err)
+		return fmt.Errorf("retrieving the Resource ID of the Key Vault at URL `%s`: %+v", storageAccount.KeyVaultBaseURL, err)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {
@@ -57,7 +57,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionCreateUpdate(d *plug
 			existing, err := client.GetSasDefinition(ctx, *keyVaultBaseUri, storageAccount.Name, name)
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Managed Storage Account Sas Definition %q (Storage Account %q, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
+					return fmt.Errorf("checking for presence of existing Managed Storage Account Sas Definition `%s` (Storage Account `%s`, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
 				}
 			}
 
@@ -84,7 +84,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionCreateUpdate(d *plug
 		if features.From(meta).KeyVault.RecoverSoftDeletedKeyVaults && response.WasConflict(resp.Response.Response) {
 			recoveredStorageAccount, err := client.RecoverDeletedSasDefinition(ctx, *keyVaultBaseUri, storageAccount.Name, name)
 			if err != nil {
-				return fmt.Errorf("recovery of Managed Storage Account SAS Definition %q (Storage Account %q, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
+				return fmt.Errorf("recovery of Managed Storage Account SAS Definition `%s` (Storage Account `%s`, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
 			}
 			log.Printf("[DEBUG] Recovering Managed Storage Account Sas Definition %q (Storage Account %q, Key Vault %q)", name, storageAccount.Name, *keyVaultId)
 			// We need to wait for consistency, recovered Key Vault Child items are not as readily available as newly created
@@ -100,16 +100,16 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionCreateUpdate(d *plug
 				}
 
 				if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-					return fmt.Errorf("waiting for Key Vault Managed Storage Account Sas Definition %q (Storage Account %q, Key Vault %q) to become available: %s", name, storageAccount.Name, *keyVaultId, err)
+					return fmt.Errorf("waiting for Key Vault Managed Storage Account Sas Definition `%s` (Storage Account `%s`, Key Vault %q) to become available: %+v", name, storageAccount.Name, *keyVaultId, err)
 				}
 				log.Printf("[DEBUG] Managed Storage Account Sas Definition %q (Storage Account %q, Key Vault %q) recovered", name, storageAccount.Name, *keyVaultId)
 
 				if _, err := client.SetSasDefinition(ctx, *keyVaultBaseUri, storageAccount.Name, name, parameters); err != nil {
-					return fmt.Errorf("creation of Managed Storage Account SAS Definition %q (Storage Account %q, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
+					return fmt.Errorf("creation of Managed Storage Account SAS Definition `%s` (Storage Account `%s`, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
 				}
 			}
 		} else {
-			return fmt.Errorf("creation of Managed Storage Account SAS Definition %q (Storage Account %q, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
+			return fmt.Errorf("creation of Managed Storage Account SAS Definition `%s` (Storage Account `%s`, Key Vault %q): %+v", name, storageAccount.Name, *keyVaultId, err)
 		}
 	}
 
@@ -119,7 +119,7 @@ func resourceKeyVaultManagedStorageAccountSasTokenDefinitionCreateUpdate(d *plug
 	}
 
 	if read.ID == nil {
-		return fmt.Errorf("cannot read Managed Storage Account Sas Definition  %q (Storage Account %q, Key Vault %q)", name, storageAccount.Name, *keyVaultId)
+		return fmt.Errorf("cannot read Managed Storage Account Sas Definition  `%s` (Storage Account `%s`, Key Vault %q)", name, storageAccount.Name, *keyVaultId)
 	}
 
 	sasId, err := parse.SasDefinitionID(*read.ID)

@@ -105,7 +105,7 @@ func dataSourceApiManagementGatewayHostnameConfigurationRead(d *pluginsdk.Resour
 	if model := resp.Model; model != nil {
 		d.Set("name", pointer.From(model.Name))
 		if _, err = gatewayhostnameconfiguration.ParseHostnameConfigurationID(*model.Id); err != nil {
-			return fmt.Errorf("parsing GatewayHostnameConfiguration ID %q", *model.Id)
+			return fmt.Errorf("parsing GatewayHostnameConfiguration ID `%s`", *model.Id)
 		}
 		if props := model.Properties; props != nil {
 			d.Set("host_name", props.Hostname)

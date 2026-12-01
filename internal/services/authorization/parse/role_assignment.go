@@ -59,7 +59,7 @@ func RoleAssignmentID(input string) (*RoleAssignmentId, error) {
 	case strings.HasPrefix(input, "/subscriptions/"):
 		id, err := azure.ParseAzureResourceID(input)
 		if err != nil {
-			return nil, fmt.Errorf("could not parse %q as Azure resource ID", input)
+			return nil, fmt.Errorf("could not parse `%s` as Azure resource ID", input)
 		}
 		roleAssignmentId.SubscriptionID = id.SubscriptionID
 		roleAssignmentId.ResourceGroup = id.ResourceGroup
@@ -78,7 +78,7 @@ func RoleAssignmentID(input string) (*RoleAssignmentId, error) {
 	case strings.HasPrefix(input, "/providers/Microsoft.Subscription/"):
 		idParts := strings.Split(input, "/providers/Microsoft.Authorization/roleAssignments/")
 		if len(idParts) != 2 {
-			return nil, fmt.Errorf("could not parse Role Assignment ID %q for subscription scope", input)
+			return nil, fmt.Errorf("could not parse Role Assignment ID `%s` for subscription scope", input)
 		}
 		if strings.Contains(input, "/aliases/") {
 			roleAssignmentId.IsSubscriptionAliasLevel = true
@@ -94,7 +94,7 @@ func RoleAssignmentID(input string) (*RoleAssignmentId, error) {
 	case strings.HasPrefix(input, "/providers/Microsoft.Management/"):
 		idParts := strings.Split(input, "/providers/Microsoft.Authorization/roleAssignments/")
 		if len(idParts) != 2 {
-			return nil, fmt.Errorf("could not parse Role Assignment ID %q for Management Group", input)
+			return nil, fmt.Errorf("could not parse Role Assignment ID `%s` for Management Group", input)
 		}
 		if idParts[1] == "" {
 			return nil, errors.New("ID was missing a value for the roleAssignments element")
@@ -104,7 +104,7 @@ func RoleAssignmentID(input string) (*RoleAssignmentId, error) {
 	case strings.HasPrefix(input, "/providers/") && !strings.HasPrefix(input, "/providers/Microsoft.Authorization/roleAssignments"):
 		idParts := strings.Split(input, "/providers/Microsoft.Authorization/roleAssignments/")
 		if len(idParts) != 2 {
-			return nil, fmt.Errorf("could not parse Role Assignment ID %q for Resource Provider", input)
+			return nil, fmt.Errorf("could not parse Role Assignment ID `%s` for Resource Provider", input)
 		}
 		if idParts[1] == "" {
 			return nil, errors.New("ID was missing a value for the roleAssignments element")
@@ -118,7 +118,7 @@ func RoleAssignmentID(input string) (*RoleAssignmentId, error) {
 		}
 		roleAssignmentId.Name = name
 	default:
-		return nil, fmt.Errorf("could not parse Role Assignment ID %q", input)
+		return nil, fmt.Errorf("could not parse Role Assignment ID `%s`", input)
 	}
 
 	return &roleAssignmentId, nil
@@ -139,7 +139,7 @@ func RoleAssignmentName(scope string, principalId string, roleDefinitionId strin
 	parts := strings.Split(normalizedRoleDefinitionId, "/")
 	normalizedRoleDefinitionId = parts[len(parts)-1]
 	if _, err := uuid.FromString(normalizedRoleDefinitionId); err != nil {
-		return "", fmt.Errorf("parsing role definition ID %q: %+v", roleDefinitionId, err)
+		return "", fmt.Errorf("parsing role definition ID `%s`: %+v", roleDefinitionId, err)
 	}
 
 	str := fmt.Sprintf("%s-%s-%s", normalizedScope, normalizedPrincipalId, normalizedRoleDefinitionId)

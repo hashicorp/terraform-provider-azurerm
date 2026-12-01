@@ -125,12 +125,12 @@ func expandAzureRmMonitorAutoScaleSettingFixedDate(input []any) (*autoscalesetti
 	startString := raw["start"].(string)
 	startTime, err := date.ParseTime(time.RFC3339, startString)
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse `start` time %q as an RFC3339 date: %+v", startString, err)
+		return nil, fmt.Errorf("failed to parse `start` time `%s` as an RFC3339 date: %+v", startString, err)
 	}
 	endString := raw["end"].(string)
 	endTime, err := date.ParseTime(time.RFC3339, endString)
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse `end` time %q as an RFC3339 date: %+v", endString, err)
+		return nil, fmt.Errorf("failed to parse `end` time `%s` as an RFC3339 date: %+v", endString, err)
 	}
 
 	timeZone := raw["timezone"].(string)

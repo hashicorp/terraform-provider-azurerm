@@ -68,7 +68,7 @@ func azureProvider(supportLegacyTestSuite bool, testName string) *schema.Provide
 			wrapper := sdk.NewDataSourceWrapper(ds)
 			dataSource, err := wrapper.DataSource()
 			if err != nil {
-				panic(fmt.Errorf("creating Wrapper for Data Source %q: %+v", key, err))
+				panic(fmt.Errorf("creating Wrapper for Data Source `%s`: %+v", key, err))
 			}
 
 			dataSources[key] = dataSource
@@ -84,7 +84,7 @@ func azureProvider(supportLegacyTestSuite bool, testName string) *schema.Provide
 			wrapper := sdk.NewResourceWrapper(r)
 			resource, err := wrapper.Resource()
 			if err != nil {
-				panic(fmt.Errorf("creating Wrapper for Resource %q: %+v", key, err))
+				panic(fmt.Errorf("creating Wrapper for Resource `%s`: %+v", key, err))
 			}
 			resources[key] = resource
 		}

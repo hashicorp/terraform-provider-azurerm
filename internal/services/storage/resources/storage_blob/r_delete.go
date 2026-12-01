@@ -37,7 +37,7 @@ func resourceStorageBlobDelete(d *pluginsdk.ResourceData, meta any) error {
 
 		account, err = storageClient.FindAccount(ctx, subscriptionId, accountName)
 		if err != nil {
-			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, id.BlobName, containerName, err)
+			return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", accountName, id.BlobName, containerName, err)
 		}
 	} else {
 		containerId, err := commonids.ParseStorageContainerID(containerIdStr)
@@ -49,17 +49,17 @@ func resourceStorageBlobDelete(d *pluginsdk.ResourceData, meta any) error {
 
 		account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 		if err != nil {
-			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, id.BlobName, containerName, err)
+			return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", accountName, id.BlobName, containerName, err)
 		}
 	}
 
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", accountName)
+		return fmt.Errorf("locating Storage Account `%s`", accountName)
 	}
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %v", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	input := blobs.DeleteInput{
@@ -69,7 +69,7 @@ func resourceStorageBlobDelete(d *pluginsdk.ResourceData, meta any) error {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil
 		}
-		return fmt.Errorf("deleting %s: %v", id, err)
+		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
 	return nil

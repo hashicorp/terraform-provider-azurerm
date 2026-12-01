@@ -40,16 +40,16 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, id.BlobName, containerName, err)
+		return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", accountName, id.BlobName, containerName, err)
 	}
 
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", accountName)
+		return fmt.Errorf("locating Storage Account `%s`", accountName)
 	}
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %v", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	input := blobs.GetPropertiesInput{}
@@ -61,7 +61,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("retrieving properties for %s: %v", id, err)
+		return fmt.Errorf("retrieving properties for %s: %+v", id, err)
 	}
 
 	if d.HasChanges("content_type", "cache_control") {
@@ -74,12 +74,12 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 		if contentMD5 := d.Get("content_md5").(string); contentMD5 != "" {
 			data, err := helpers.ConvertHexToBase64Encoding(contentMD5)
 			if err != nil {
-				return fmt.Errorf("converting hex to base64 encoding for content_md5: %v", err)
+				return fmt.Errorf("converting hex to base64 encoding for content_md5: %+v", err)
 			}
 			input.ContentMD5 = pointer.To(data)
 		}
 		if _, err = blobsClient.SetProperties(ctx, id.ContainerName, id.BlobName, input); err != nil {
-			return fmt.Errorf("updating Properties for %s: %v", id, err)
+			return fmt.Errorf("updating Properties for %s: %+v", id, err)
 		}
 	}
 
@@ -93,7 +93,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 			input.EncryptionScope = pointer.To(props.EncryptionScope)
 		}
 		if _, err = blobsClient.SetMetaData(ctx, id.ContainerName, id.BlobName, input); err != nil {
-			return fmt.Errorf("updating MetaData for %s: %v", id, err)
+			return fmt.Errorf("updating MetaData for %s: %+v", id, err)
 		}
 	}
 
@@ -102,7 +102,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 		accessTier := blobs.AccessTier(d.Get("access_tier").(string))
 
 		if _, err := blobsClient.SetTier(ctx, id.ContainerName, id.BlobName, blobs.SetTierInput{Tier: accessTier}); err != nil {
-			return fmt.Errorf("updating Access Tier for %s: %v", id, err)
+			return fmt.Errorf("updating Access Tier for %s: %+v", id, err)
 		}
 	}
 

@@ -32,7 +32,7 @@ func resourceSpringCloudCertificateRead(d *pluginsdk.ResourceData, meta any) err
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Spring Cloud Certificate %q (Spring Cloud Service %q / Resource Group %q): %+v", id.CertificateName, id.SpringName, id.ResourceGroupName, err)
+		return fmt.Errorf("reading Spring Cloud Certificate `%s` (Spring Cloud Service `%s` / Resource Group `%s`): %+v", id.CertificateName, id.SpringName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.CertificateName)

@@ -20,7 +20,7 @@ func parseAzureResourceID(id string) (*azure.ResourceID, error) {
 
 	// We should have an even number of key-value pairs.
 	if len(components)%2 != 0 {
-		return nil, fmt.Errorf("the number of path segments is not divisible by 2 in %q", id)
+		return nil, fmt.Errorf("the number of path segments is not divisible by 2 in `%s`", id)
 	}
 
 	var subscriptionID string
@@ -32,12 +32,12 @@ func parseAzureResourceID(id string) (*azure.ResourceID, error) {
 		key := components[current]
 		value, err := url.QueryUnescape(components[current+1])
 		if err != nil {
-			return nil, fmt.Errorf("parsing value of id components %q: %+v", value, err)
+			return nil, fmt.Errorf("parsing value of id components `%s`: %+v", value, err)
 		}
 
 		// Check key/value for empty strings.
 		if key == "" || value == "" {
-			return nil, fmt.Errorf("Key/Value cannot be empty strings. Key: '%s', Value: '%s'", key, value)
+			return nil, fmt.Errorf("key/value cannot be empty strings. Key: '%s', Value: '%s'", key, value)
 		}
 
 		switch {
@@ -61,7 +61,7 @@ func parseAzureResourceID(id string) (*azure.ResourceID, error) {
 	if subscriptionID != "" {
 		idObj.SubscriptionID = subscriptionID
 	} else {
-		return nil, fmt.Errorf("no subscription ID found in: %q", id)
+		return nil, fmt.Errorf("no subscription ID found in: `%s`", id)
 	}
 
 	if resourceGroup, ok := componentMap["resourceGroups"]; ok {

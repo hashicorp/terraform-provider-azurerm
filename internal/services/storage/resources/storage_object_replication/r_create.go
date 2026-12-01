@@ -74,20 +74,20 @@ func resourceStorageObjectReplicationCreate(d *pluginsdk.ResourceData, meta any)
 	// create in dest storage account
 	dstResp, err := client.ObjectReplicationPoliciesCreateOrUpdate(ctx, dstId, props)
 	if err != nil {
-		return fmt.Errorf("creating Storage Object Replication for destination storage account name %q: %+v", dstId.StorageAccountName, err)
+		return fmt.Errorf("creating Storage Object Replication for destination storage account name `%s`: %+v", dstId.StorageAccountName, err)
 	}
 
 	if dstResp.Model == nil {
-		return fmt.Errorf("nil model returned for Storage Object Replication for destination storage account name %q ID", dstId.StorageAccountName)
+		return fmt.Errorf("nil model returned for Storage Object Replication for destination storage account name `%s` ID", dstId.StorageAccountName)
 	}
 	if dstResp.Model.Id == nil || *dstResp.Model.Id == "" {
-		return fmt.Errorf("empty or nil ID returned for Storage Object Replication for destination storage account name %q ID", dstId.StorageAccountName)
+		return fmt.Errorf("empty or nil ID returned for Storage Object Replication for destination storage account name `%s` ID", dstId.StorageAccountName)
 	}
 	if dstResp.Model.Name == nil || *dstResp.Model.Name == "" {
-		return fmt.Errorf("empty or nil Name returned for Storage Object Replication for destination storage account name %q ID", dstAccount.StorageAccountName)
+		return fmt.Errorf("empty or nil Name returned for Storage Object Replication for destination storage account name `%s` ID", dstAccount.StorageAccountName)
 	}
 	if dstResp.Model.Properties == nil {
-		return fmt.Errorf("nil properties returned for Storage Object Replication for destination storage account name %q ID", dstAccount.StorageAccountName)
+		return fmt.Errorf("nil properties returned for Storage Object Replication for destination storage account name `%s` ID", dstAccount.StorageAccountName)
 	}
 
 	// Update the srcId and dstId using the returned computed object replication policy ID.
@@ -97,7 +97,7 @@ func resourceStorageObjectReplicationCreate(d *pluginsdk.ResourceData, meta any)
 	// create in source storage account, update policy Id and ruleId which are computed from destination ORP
 	props.Properties.Rules = dstResp.Model.Properties.Rules
 	if _, err := client.ObjectReplicationPoliciesCreateOrUpdate(ctx, srcId, props); err != nil {
-		return fmt.Errorf("creating Storage Object Replication %q for source storage account name %q: %+v", srcId.ObjectReplicationPolicyId, srcId.StorageAccountName, err)
+		return fmt.Errorf("creating Storage Object Replication `%s` for source storage account name `%s`: %+v", srcId.ObjectReplicationPolicyId, srcId.StorageAccountName, err)
 	}
 
 	d.SetId(parse.NewObjectReplicationID(srcId, dstId).ID())

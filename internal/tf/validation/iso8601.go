@@ -54,12 +54,12 @@ func ISO8601DurationBetween(min string, max string) func(i any, k string) (warni
 func ISO8601DateTime(i any, k string) (warnings []string, errors []error) {
 	v, ok := i.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected type of %q to be string", k))
+		errors = append(errors, fmt.Errorf("expected type of `%s` to be string", k))
 		return
 	}
 
 	if _, err := iso8601.Parse(v, time.UTC); err != nil {
-		errors = append(errors, fmt.Errorf("%q has the invalid ISO8601 date format %q: %+v", k, i, err))
+		errors = append(errors, fmt.Errorf("`%s` has the invalid ISO8601 date format %q: %+v", k, i, err))
 	}
 
 	return warnings, errors
@@ -88,7 +88,7 @@ func ISO8601RepeatingTime(i any, k string) (warnings []string, errors []error) {
 	dateTime := partsWithoutPrefix[:pIndex]
 
 	if _, err := iso8601.Parse(dateTime, time.UTC); err != nil {
-		errors = append(errors, fmt.Errorf("%q has the invalid ISO8601 date format %q: %+v", k, i, err))
+		errors = append(errors, fmt.Errorf("`%s` has the invalid ISO8601 date format %q: %+v", k, i, err))
 		return
 	}
 

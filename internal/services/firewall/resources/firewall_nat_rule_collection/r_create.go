@@ -34,7 +34,7 @@ func resourceFirewallNatRuleCollectionCreateUpdate(d *pluginsdk.ResourceData, me
 
 	firewall, err := client.Get(ctx, firewallId)
 	if err != nil {
-		return fmt.Errorf("retrieving Firewall %q (Resource Group %q): %+v", firewallName, resourceGroup, err)
+		return fmt.Errorf("retrieving Firewall `%s` (Resource Group `%s`): %+v", firewallName, resourceGroup, err)
 	}
 
 	if firewall.Model == nil {
@@ -84,7 +84,7 @@ func resourceFirewallNatRuleCollectionCreateUpdate(d *pluginsdk.ResourceData, me
 
 	if !d.IsNewResource() {
 		if index == -1 {
-			return fmt.Errorf("locating NAT Rule Collection %q (Firewall %q / Resource Group %q)", name, firewallName, resourceGroup)
+			return fmt.Errorf("locating NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`)", name, firewallName, resourceGroup)
 		}
 
 		ruleCollections[index] = newRuleCollection
@@ -106,12 +106,12 @@ func resourceFirewallNatRuleCollectionCreateUpdate(d *pluginsdk.ResourceData, me
 	firewall.Model.Properties.NatRuleCollections = &ruleCollections
 	// TODO: implement `CallbackThenPoll`, requires migrating to an ID that implements `resourceids.ResourceId`
 	if err = client.CreateOrUpdateThenPoll(ctx, firewallId, *firewall.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("creating/updating NAT Rule Collection %q in Firewall %q (Resource Group %q): %+v", name, firewallName, resourceGroup, err)
+		return fmt.Errorf("creating/updating NAT Rule Collection `%s` in Firewall `%s` (Resource Group `%s`): %+v", name, firewallName, resourceGroup, err)
 	}
 
 	read, err := client.Get(ctx, firewallId)
 	if err != nil {
-		return fmt.Errorf("retrieving Firewall %q (Resource Group %q): %+v", firewallName, resourceGroup, err)
+		return fmt.Errorf("retrieving Firewall `%s` (Resource Group `%s`): %+v", firewallName, resourceGroup, err)
 	}
 
 	if read.Model == nil {
@@ -135,7 +135,7 @@ func resourceFirewallNatRuleCollectionCreateUpdate(d *pluginsdk.ResourceData, me
 	}
 
 	if collectionID == "" {
-		return fmt.Errorf("cannot find ID for NAT Rule Collection %q (Azure Firewall %q / Resource Group %q)", name, firewallName, resourceGroup)
+		return fmt.Errorf("cannot find ID for NAT Rule Collection `%s` (Azure Firewall `%s` / Resource Group `%s`)", name, firewallName, resourceGroup)
 	}
 	d.SetId(collectionID)
 
@@ -162,7 +162,7 @@ func expandFirewallNatRules(input []any) (*[]azurefirewalls.AzureFirewallNatRule
 		}
 
 		if len(sourceAddresses) == 0 && len(sourceIpGroups) == 0 {
-			return nil, fmt.Errorf("at least one of %q and %q must be specified for each rule", "source_addresses", "source_ip_groups")
+			return nil, fmt.Errorf("at least one of `%s` and `%s` must be specified for each rule", "source_addresses", "source_ip_groups")
 		}
 
 		destinationAddresses := make([]string, 0)

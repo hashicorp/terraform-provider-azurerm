@@ -40,7 +40,7 @@ func resourceArmBotConnectionUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := client.Update(ctx, id.ResourceGroup, id.BotServiceName, id.ConnectionName, connection); err != nil {
-		return fmt.Errorf("updating Bot Connection %q (Bot %q / Resource Group %q): %+v", id.ConnectionName, id.BotServiceName, id.ResourceGroup, err)
+		return fmt.Errorf("updating Bot Connection `%s` (Bot `%s` / Resource Group `%s`): %+v", id.ConnectionName, id.BotServiceName, id.ResourceGroup, err)
 	}
 
 	return resourceArmBotConnectionRead(d, meta)

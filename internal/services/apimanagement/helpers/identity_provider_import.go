@@ -19,7 +19,7 @@ func IdentityProviderImportFunc(providerType identityprovider.IdentityProviderTy
 		}
 
 		if parsed.IdentityProviderName != providerType {
-			return fmt.Errorf("this resource only supports Identity Provider Type %q", string(providerType))
+			return fmt.Errorf("this resource only supports Identity Provider Type `%s`", string(providerType))
 		}
 
 		return nil

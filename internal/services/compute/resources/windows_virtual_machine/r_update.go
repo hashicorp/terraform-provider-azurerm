@@ -578,7 +578,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 		}
 
 		if err := disksClient.UpdateThenPoll(ctx, id, update); err != nil {
-			return fmt.Errorf("resizing OS Disk %q for Windows Virtual Machine %q (Resource Group %q): %+v", diskName, id.DiskName, id.ResourceGroupName, err)
+			return fmt.Errorf("resizing OS Disk `%s` for Windows Virtual Machine `%s` (Resource Group `%s`): %+v", diskName, id.DiskName, id.ResourceGroupName, err)
 		}
 
 		log.Printf("[DEBUG] Resized OS Disk %q for Windows Virtual Machine %q (Resource Group %q) to %dGB.", diskName, id.DiskName, id.ResourceGroupName, newSize)
@@ -607,7 +607,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 			}
 
 			if err = disksClient.UpdateThenPoll(ctx, id, update); err != nil {
-				return fmt.Errorf("updating encryption settings of OS Disk %q for Windows Virtual Machine %q (Resource Group %q): %+v", diskName, id.DiskName, id.ResourceGroupName, err)
+				return fmt.Errorf("updating encryption settings of OS Disk `%s` for Windows Virtual Machine `%s` (Resource Group `%s`): %+v", diskName, id.DiskName, id.ResourceGroupName, err)
 			}
 		} else {
 			return errors.New("once a customer-managed key is used, you can’t change the selection back to a platform-managed key")

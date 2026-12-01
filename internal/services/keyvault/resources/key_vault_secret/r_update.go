@@ -38,7 +38,7 @@ func resourceKeyVaultSecretUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if key vault %q for Secret %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+		return fmt.Errorf("checking if key vault %q for Secret `%s` in Vault at url `%s` exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Secret %q Key Vault %q was not found in Key Vault at URI %q - removing from state", id.Name, *keyVaultId, id.KeyVaultBaseURL)
@@ -100,7 +100,7 @@ func resourceKeyVaultSecretUpdate(d *pluginsdk.ResourceData, meta any) error {
 	// "" indicates the latest version
 	read, err := client.GetSecret(ctx, secretVersionId)
 	if err != nil {
-		return fmt.Errorf("getting Key Vault Secret %q : %+v", id.Name, err)
+		return fmt.Errorf("getting Key Vault Secret `%s` : %+v", id.Name, err)
 	}
 
 	if read.Model == nil || read.Model.Id == nil {

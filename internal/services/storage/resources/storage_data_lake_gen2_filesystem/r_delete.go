@@ -28,22 +28,22 @@ func resourceStorageDataLakeGen2FileSystemDelete(d *pluginsdk.ResourceData, meta
 	// Retrieve the storage account properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %v", id.AccountId.AccountName, id.FileSystemName, err)
+		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
 	}
 
 	// Build the data plane client
 	dataPlaneFilesystemsClient, err := storageClient.DataLakeFilesystemsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 	}
 
 	resp, err := dataPlaneFilesystemsClient.Delete(ctx, id.FileSystemName)
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting %s: %v", id, err)
+			return fmt.Errorf("deleting %s: %+v", id, err)
 		}
 	}
 

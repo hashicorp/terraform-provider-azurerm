@@ -48,7 +48,7 @@ func (id DataSetId) ID() string {
 func DataSetID(input string) (*DataSetId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing %q as an DataSet ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing `%s` as an DataSet ID: %+v", input, err)
 	}
 
 	resourceId := DataSetId{

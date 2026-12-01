@@ -41,7 +41,7 @@ func resourceLogicAppActionHTTPRead(d *pluginsdk.ResourceData, meta any) error {
 
 	actionType := action["type"].(string)
 	if !strings.EqualFold(actionType, "http") {
-		return fmt.Errorf("expected an HTTP Action for Action %s - got %q", id, actionType)
+		return fmt.Errorf("expected an HTTP Action for Action %s - got `%s`", id, actionType)
 	}
 
 	v := action["inputs"]
@@ -65,7 +65,7 @@ func resourceLogicAppActionHTTPRead(d *pluginsdk.ResourceData, meta any) error {
 				// if user edit workflow in portal, the body becomes json object
 				v, err := json.Marshal(body)
 				if err != nil {
-					return fmt.Errorf("serializing `body` for Action %q: %+v", id.Name, err)
+					return fmt.Errorf("serializing `body` for Action `%s`: %+v", id.Name, err)
 				}
 				d.Set("body", string(v))
 			case string:
@@ -75,13 +75,13 @@ func resourceLogicAppActionHTTPRead(d *pluginsdk.ResourceData, meta any) error {
 
 		if headers := inputs["headers"]; headers != nil {
 			if err := d.Set("headers", headers.(map[string]any)); err != nil {
-				return fmt.Errorf("setting `headers` for HTTP Action %q: %+v", id.Name, err)
+				return fmt.Errorf("setting `headers` for HTTP Action `%s`: %+v", id.Name, err)
 			}
 		}
 
 		if queries := inputs["queries"]; queries != nil {
 			if err := d.Set("queries", queries.(map[string]any)); err != nil {
-				return fmt.Errorf("setting `queries` for HTTP Action %q: %+v", id.Name, err)
+				return fmt.Errorf("setting `queries` for HTTP Action `%s`: %+v", id.Name, err)
 			}
 		}
 	}
@@ -93,7 +93,7 @@ func resourceLogicAppActionHTTPRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("parsing `runAfter` for HTTP Action %s", id)
 		}
 		if err := d.Set("run_after", flattenLogicAppActionRunAfter(runAfter)); err != nil {
-			return fmt.Errorf("setting `runAfter` for HTTP Action %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `runAfter` for HTTP Action `%s`: %+v", id.Name, err)
 		}
 	}
 

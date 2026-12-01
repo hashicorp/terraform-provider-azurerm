@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetSnowflakeRead(d *pluginsdk.ResourceData, meta any
 
 	snowflakeTable, ok := resp.Properties.AsSnowflakeDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset Snowflake %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeSnowflakeTable, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset Snowflake %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeSnowflakeTable, resp.Properties)
 	}
 
 	d.Set("additional_properties", snowflakeTable.AdditionalProperties)

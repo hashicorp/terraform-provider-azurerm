@@ -34,7 +34,7 @@ func customizeHttpsConfigurationCustomizeDiff(ctx context.Context, d *pluginsdk.
 		}
 
 		if err := customHttpsSettings(d); err != nil {
-			return fmt.Errorf("validating Front Door Custom Https Configuration for Endpoint %q (Front Door %q / Resource Group %q): %+v", id.FrontendEndpointName, id.FrontDoorName, id.ResourceGroupName, err)
+			return fmt.Errorf("validating Front Door Custom Https Configuration for Endpoint `%s` (Front Door `%s` / Resource Group `%s`): %+v", id.FrontendEndpointName, id.FrontDoorName, id.ResourceGroupName, err)
 		}
 	}
 

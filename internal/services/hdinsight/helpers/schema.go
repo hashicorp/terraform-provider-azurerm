@@ -1078,7 +1078,7 @@ func ExpandHDInsightsStorageAccounts(storageAccounts []any, gen2storageAccounts 
 
 		uri, err := url.Parse(storageContainerURL)
 		if err != nil {
-			return nil, nil, fmt.Errorf("parsing %q: %s", storageContainerURL, err)
+			return nil, nil, fmt.Errorf("parsing `%s`: %+v", storageContainerURL, err)
 		}
 
 		result := clusters.StorageAccount{
@@ -1102,7 +1102,7 @@ func ExpandHDInsightsStorageAccounts(storageAccounts []any, gen2storageAccounts 
 
 		uri, err := url.Parse(fileSystemID)
 		if err != nil {
-			return nil, nil, fmt.Errorf("parsing %q: %s", fileSystemID, err)
+			return nil, nil, fmt.Errorf("parsing `%s`: %+v", fileSystemID, err)
 		}
 
 		if clusterIdentity == nil {

@@ -44,7 +44,7 @@ func resourceIotHubRead(d *pluginsdk.ResourceData, meta any) error {
 	if keysResp, err := client.ListKeys(ctx, id.ResourceGroup, id.Name); err == nil {
 		keyList := keysResp.Response()
 		if err := d.Set("shared_access_policy", flattenIoTHubSharedAccessPolicy(keyList.Value)); err != nil {
-			return fmt.Errorf("setting `shared_access_policy` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `shared_access_policy` in IoTHub `%s`: %+v", id.Name, err)
 		}
 	}
 
@@ -77,27 +77,27 @@ func resourceIotHubRead(d *pluginsdk.ResourceData, meta any) error {
 		d.Set("hostname", properties.HostName)
 
 		if err := d.Set("endpoint", flattenIoTHubEndpoint(properties.Routing)); err != nil {
-			return fmt.Errorf("setting `endpoint` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `endpoint` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		if err := d.Set("route", flattenIoTHubRoute(properties.Routing)); err != nil {
-			return fmt.Errorf("setting `route` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `route` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		if err := d.Set("enrichment", flattenIoTHubEnrichment(properties.Routing)); err != nil {
-			return fmt.Errorf("setting `enrichment` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `enrichment` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		if err := d.Set("fallback_route", flattenIoTHubFallbackRoute(properties.Routing)); err != nil {
-			return fmt.Errorf("setting `fallbackRoute` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `fallbackRoute` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		if err := d.Set("network_rule_set", flattenNetworkRuleSetProperties(properties.NetworkRuleSets)); err != nil {
-			return fmt.Errorf("setting `network_rule_set` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `network_rule_set` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		if err := d.Set("file_upload", flattenIoTHubFileUpload(properties.StorageEndpoints, properties.MessagingEndpoints, properties.EnableFileUploadNotifications)); err != nil {
-			return fmt.Errorf("setting `file_upload` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `file_upload` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		if enabled := properties.PublicNetworkAccess; enabled != "" {
@@ -105,7 +105,7 @@ func resourceIotHubRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if err := d.Set("cloud_to_device", flattenIoTHubCloudToDevice(properties.CloudToDevice)); err != nil {
-			return fmt.Errorf("setting `cloudToDevice` in IoTHub %q: %+v", id.Name, err)
+			return fmt.Errorf("setting `cloudToDevice` in IoTHub `%s`: %+v", id.Name, err)
 		}
 
 		d.Set("min_tls_version", properties.MinTLSVersion)

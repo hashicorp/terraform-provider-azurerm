@@ -31,23 +31,23 @@ func existsFunc(shouldExist bool) func(*clients.Client, types.TestResource, stri
 
 			rs, ok := s.RootModule().Resources[resourceName]
 			if !ok {
-				return fmt.Errorf("%q was not found in the state", resourceName)
+				return fmt.Errorf("`%s` was not found in the state", resourceName)
 			}
 
 			result, err := testResource.Exists(ctx, client, rs.Primary)
 			if err != nil {
-				return fmt.Errorf("running exists func for %q: %+v", resourceName, err)
+				return fmt.Errorf("running exists func for `%s`: %+v", resourceName, err)
 			}
 			if result == nil {
-				return fmt.Errorf("received nil for exists for %q", resourceName)
+				return fmt.Errorf("received nil for exists for `%s`", resourceName)
 			}
 
 			if *result != shouldExist {
 				if !shouldExist {
-					return fmt.Errorf("%q still exists", resourceName)
+					return fmt.Errorf("`%s` still exists", resourceName)
 				}
 
-				return fmt.Errorf("%q did not exist", resourceName)
+				return fmt.Errorf("`%s` did not exist", resourceName)
 			}
 
 			return nil

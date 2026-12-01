@@ -36,7 +36,7 @@ func resourceSpringCloudCertificateCreate(d *pluginsdk.ResourceData, meta any) e
 		existing, err := client.Get(ctx, resourceGroup, serviceName, name)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Spring Cloud Service Certificate %q (Spring Cloud Service %q / Resource Group %q): %+v", name, serviceName, resourceGroup, err)
+				return fmt.Errorf("checking for presence of existing Spring Cloud Service Certificate `%s` (Spring Cloud Service `%s` / Resource Group `%s`): %+v", name, serviceName, resourceGroup, err)
 			}
 		}
 		if !response.WasNotFound(existing.Response.Response) {
@@ -64,13 +64,13 @@ func resourceSpringCloudCertificateCreate(d *pluginsdk.ResourceData, meta any) e
 
 	future, err := client.CreateOrUpdate(ctx, resourceGroup, serviceName, name, cert)
 	if err != nil {
-		return fmt.Errorf("creating Spring Cloud Certificate %q (Spring Cloud Service %q / Resource Group %q): %+v", name, serviceName, resourceGroup, err)
+		return fmt.Errorf("creating Spring Cloud Certificate `%s` (Spring Cloud Service `%s` / Resource Group `%s`): %+v", name, serviceName, resourceGroup, err)
 	}
 
 	d.SetId(resourceId)
 
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation/update of %q(Spring Cloud Service %q / Resource Group %q): %+v", name, serviceName, resourceGroup, err)
+		return fmt.Errorf("waiting for creation/update of `%s`(Spring Cloud Service `%s` / Resource Group `%s`): %+v", name, serviceName, resourceGroup, err)
 	}
 
 	return resourceSpringCloudCertificateRead(d, meta)

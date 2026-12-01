@@ -160,7 +160,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					configResp, err := client.GetConfigurationSlot(ctx, *id)
 					if err != nil || configResp.Model == nil {
-						return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: %+v", id.SiteName, err)
+						return fmt.Errorf("making Read request on AzureRM Function App Configuration `%s`: %+v", id.SiteName, err)
 					}
 
 					siteConfig, err := FlattenSiteConfigLinuxFunctionAppSlot(configResp.Model.Properties)

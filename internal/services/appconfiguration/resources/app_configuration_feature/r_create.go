@@ -40,7 +40,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 
 			configurationStoreEndpoint, err := appconfigurationclient.From(metadata.Client).EndpointForConfigurationStore(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %s", model.Name, *configurationStoreId, err)
+				return fmt.Errorf("retrieving Endpoint for feature `%s` in %q: %+v", model.Name, *configurationStoreId, err)
 			}
 
 			client, err := appconfigurationclient.From(metadata.Client).DataPlaneClientWithEndpoint(*configurationStoreEndpoint)
@@ -77,7 +77,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err = stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for App Configuration Feature %q read permission to be propagated: %+v", featureKey, err)
+				return fmt.Errorf("waiting for App Configuration Feature `%s` read permission to be propagated: %+v", featureKey, err)
 			}
 
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
@@ -85,10 +85,10 @@ func (k Resource) Create() sdk.ResourceFunc {
 				if err != nil {
 					if v, ok := err.(autorest.DetailedError); ok {
 						if !response.WasNotFound(v.Response) {
-							return fmt.Errorf("got http status code %d while checking for key's %q existence: %+v", v.Response.StatusCode, featureKey, v.Error())
+							return fmt.Errorf("got http status code %d while checking for key's `%s` existence: %+v", v.Response.StatusCode, featureKey, v.Error())
 						}
 					} else {
-						return fmt.Errorf("while checking for key's %q existence: %+v", featureKey, err)
+						return fmt.Errorf("while checking for key's `%s` existence: %+v", featureKey, err)
 					}
 				} else if kv.StatusCode == 200 {
 					return tf.ImportAsExistsError(k.ResourceType(), nestedItemId.ID())
@@ -175,7 +175,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err = stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for App Configuration Feature %q to be provisioned: %+v", featureKey, err)
+				return fmt.Errorf("waiting for App Configuration Feature `%s` to be provisioned: %+v", featureKey, err)
 			}
 
 			metadata.SetID(nestedItemId)

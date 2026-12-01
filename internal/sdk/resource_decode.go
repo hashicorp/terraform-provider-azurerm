@@ -60,7 +60,7 @@ func decodeReflectedType(input any, stateRetriever stateRetriever, debugLogger L
 
 		structTags, err := parseStructTags(field.Tag)
 		if err != nil {
-			return fmt.Errorf("parsing struct tags for %q: %+v", field.Name, err)
+			return fmt.Errorf("parsing struct tags for `%s`: %+v", field.Name, err)
 		}
 
 		if structTags != nil {
@@ -73,7 +73,7 @@ func decodeReflectedType(input any, stateRetriever stateRetriever, debugLogger L
 			debugLogger.Infof("Input Type: %+v", reflect.ValueOf(input).Elem().Field(i).Type())
 
 			if err := setValue(input, tfschemaValue, i, field.Name, debugLogger); err != nil {
-				return fmt.Errorf("while setting value %+v of model field %q: %+v", tfschemaValue, field.Name, err)
+				return fmt.Errorf("while setting value %+v of model field `%s`: %+v", tfschemaValue, field.Name, err)
 			}
 		}
 	}

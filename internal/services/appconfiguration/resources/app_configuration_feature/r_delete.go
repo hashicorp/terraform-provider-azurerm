@@ -29,7 +29,7 @@ func (k Resource) Delete() sdk.ResourceFunc {
 
 			kv, err := client.GetKeyValues(ctx, nestedItemId.Key, nestedItemId.Label, "", "", []appconfiguration.KeyValueFields{})
 			if err != nil {
-				return fmt.Errorf("while checking for feature's %q existence: %+v", nestedItemId.Key, err)
+				return fmt.Errorf("while checking for feature's `%s` existence: %+v", nestedItemId.Key, err)
 			}
 			keysFound := kv.Values()
 			if len(keysFound) == 0 {

@@ -344,7 +344,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				existing := make(map[string]bool)
 				for _, str := range state.PreviewFeatures {
 					if existing[str] {
-						return fmt.Errorf("`preview_features` contains the duplicate value %q", str)
+						return fmt.Errorf("`preview_features` contains the duplicate value `%s`", str)
 					}
 					existing[str] = true
 				}

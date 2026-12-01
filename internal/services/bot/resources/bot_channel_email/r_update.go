@@ -49,7 +49,7 @@ func resourceBotChannelEmailUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := client.Update(ctx, *id, parameters); err != nil {
-		return fmt.Errorf("updating Email Channel for Bot %q (Resource Group %q): %+v", id.ResourceGroupName, id.BotServiceName, err)
+		return fmt.Errorf("updating Email Channel for Bot `%s` (Resource Group `%s`): %+v", id.ResourceGroupName, id.BotServiceName, err)
 	}
 
 	return resourceBotChannelEmailRead(d, meta)

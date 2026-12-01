@@ -19,19 +19,19 @@ func ResourcePolicyRemediationID(input string) (*ResourcePolicyRemediationId, er
 	// {scope}/providers/Microsoft.PolicyInsights/remediations/{name}
 	regex := regexp.MustCompile(`/providers/[Mm]icrosoft\.[Pp]olicy[Ii]nsights/remediations/`)
 	if !regex.MatchString(input) {
-		return nil, fmt.Errorf("unable to parse Resource Policy Remediation ID %q", input)
+		return nil, fmt.Errorf("unable to parse Resource Policy Remediation ID `%s`", input)
 	}
 
 	segments := regex.Split(input, -1)
 
 	if len(segments) != 2 {
-		return nil, fmt.Errorf("unable to parse Resource Policy Remediation ID %q: Expected 2 segments after split", input)
+		return nil, fmt.Errorf("unable to parse Resource Policy Remediation ID `%s`: Expected 2 segments after split", input)
 	}
 
 	resourceId := segments[0]
 	name := segments[1]
 	if name == "" {
-		return nil, fmt.Errorf("unable to parse Resource Policy Remediation ID %q: assignment name is empty", input)
+		return nil, fmt.Errorf("unable to parse Resource Policy Remediation ID `%s`: assignment name is empty", input)
 	}
 
 	return &ResourcePolicyRemediationId{

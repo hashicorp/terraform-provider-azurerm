@@ -101,7 +101,7 @@ func dataSourceMonitorDiagnosticCategoriesRead(d *pluginsdk.ResourceData, meta a
 				case diagnosticsettingscategories.CategoryTypeMetrics:
 					metrics = append(metrics, *v.Name)
 				default:
-					return fmt.Errorf("unsupported category type %q", string(*category.CategoryType))
+					return fmt.Errorf("unsupported category type `%s`", string(*category.CategoryType))
 				}
 			}
 		}

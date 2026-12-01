@@ -35,7 +35,7 @@ func resourceSynapseWorkspaceKeyRead(d *pluginsdk.ResourceData, meta any) error 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving Synapse Workspace Key %q (Workspace %q): %+v", id.KeyName, id.WorkspaceName, err)
+		return fmt.Errorf("retrieving Synapse Workspace Key `%s` (Workspace `%s`): %+v", id.KeyName, id.WorkspaceName, err)
 	}
 
 	workspaceID := workspaces.NewWorkspaceID(id.SubscriptionId, id.ResourceGroup, id.WorkspaceName)
@@ -67,7 +67,7 @@ func synapseKeysRefresh(ctx context.Context, meta any, resourceGroup string, wor
 
 		resp, err := client.Get(ctx, resourceGroup, workspaceName, keyName)
 		if err != nil {
-			return nil, "nil", fmt.Errorf("polling for the status of encryption key '%q' (Workspace %q): %v", keyName, workspaceName, err)
+			return nil, "nil", fmt.Errorf("polling for the status of encryption key `%s` (Workspace `%s`): %+v", keyName, workspaceName, err)
 		}
 
 		if resp.KeyProperties != nil && resp.IsActiveCMK != nil {

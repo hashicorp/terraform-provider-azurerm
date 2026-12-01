@@ -60,7 +60,7 @@ func resourceHDInsightInteractiveQueryClusterCreate(d *pluginsdk.ResourceData, m
 	storageAccountsGen2Raw := d.Get("storage_account_gen2").([]any)
 	storageAccounts, expandedIdentity, err := helpers.ExpandHDInsightsStorageAccounts(storageAccountsRaw, storageAccountsGen2Raw)
 	if err != nil {
-		return fmt.Errorf("expanding `storage_account`: %s", err)
+		return fmt.Errorf("expanding `storage_account`: %+v", err)
 	}
 
 	interactiveQueryRoles := helpers.HdInsightRoleDefinition{
@@ -80,7 +80,7 @@ func resourceHDInsightInteractiveQueryClusterCreate(d *pluginsdk.ResourceData, m
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing HDInsight InteractiveQuery Cluster %q (Resource Group %q): %+v", name, resourceGroup, err)
+				return fmt.Errorf("checking for presence of existing HDInsight InteractiveQuery Cluster `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
 			}
 		}
 

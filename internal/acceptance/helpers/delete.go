@@ -25,19 +25,19 @@ func DeleteResourceFunc(client *clients.Client, testResource types.TestResourceV
 
 		rs, ok := state.RootModule().Resources[resourceName]
 		if !ok {
-			return fmt.Errorf("%q was not found in the state", resourceName)
+			return fmt.Errorf("`%s` was not found in the state", resourceName)
 		}
 
 		result, err := testResource.Destroy(ctx, client, rs.Primary)
 		if err != nil {
-			return fmt.Errorf("running destroy func for %q: %+v", resourceName, err)
+			return fmt.Errorf("running destroy func for `%s`: %+v", resourceName, err)
 		}
 		if result == nil {
-			return fmt.Errorf("received nil for destroy result for %q", resourceName)
+			return fmt.Errorf("received nil for destroy result for `%s`", resourceName)
 		}
 
 		if !*result {
-			return fmt.Errorf("deleting %q but no error", resourceName)
+			return fmt.Errorf("deleting `%s` but no error", resourceName)
 		}
 
 		return nil

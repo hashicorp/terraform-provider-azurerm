@@ -69,11 +69,11 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		future, err := client.Update(ctx, id.ResourceGroupName, id.WorkspaceName, workspacePatchInfo)
 		if err != nil {
-			return fmt.Errorf("updating Synapse Workspace %q (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroupName, err)
+			return fmt.Errorf("updating Synapse Workspace `%s` (Resource Group `%s`): %+v", id.WorkspaceName, id.ResourceGroupName, err)
 		}
 
 		if err = future.WaitForCompletionRef(ctx, client.Client); err != nil {
-			return fmt.Errorf("waiting on updating future for Synapse Workspace %q (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroupName, err)
+			return fmt.Errorf("waiting on updating future for Synapse Workspace `%s` (Resource Group `%s`): %+v", id.WorkspaceName, id.ResourceGroupName, err)
 		}
 
 		if err := waitSynapseWorkspaceCMKState(ctx, client, id); err != nil {

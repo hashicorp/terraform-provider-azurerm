@@ -991,7 +991,7 @@ func dataSourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("metadata", FlattenBatchMetaData(props.Metadata))
 
 			if err := d.Set("network_configuration", flattenBatchPoolNetworkConfiguration(props.NetworkConfiguration)); err != nil {
-				return fmt.Errorf("setting `network_configuration`: %v", err)
+				return fmt.Errorf("setting `network_configuration`: %+v", err)
 			}
 		}
 	}

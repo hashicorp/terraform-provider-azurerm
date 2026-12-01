@@ -76,7 +76,7 @@ func resourceSearchServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if pointer.From(model.Sku.Name) != services.SkuNameStandardThree && strings.EqualFold(string(hostingMode), string(services.HostingModeHighDensity)) {
-			return fmt.Errorf("'hosting_mode' can only be set to %q if the 'sku' is %q, got %q", services.HostingModeHighDensity, services.SkuNameStandardThree, pointer.From(model.Sku.Name))
+			return fmt.Errorf("'hosting_mode' can only be set to `%s` if the 'sku' is `%s`, got `%s`", services.HostingModeHighDensity, services.SkuNameStandardThree, pointer.From(model.Sku.Name))
 		}
 
 		model.Properties.HostingMode = pointer.To(hostingMode)
@@ -142,17 +142,17 @@ func resourceSearchServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
 		partitionCount := int64(d.Get("partition_count").(int))
 		// NOTE: 'partition_count' values greater than 1 are not valid for 'free' SKUs...
 		if (pointer.From(model.Sku.Name) == services.SkuNameFree) && partitionCount > 1 {
-			return fmt.Errorf("'partition_count' values greater than 1 cannot be set for the %q SKU, got %d)", pointer.From(model.Sku.Name), partitionCount)
+			return fmt.Errorf("'partition_count' values greater than 1 cannot be set for the `%s` SKU, got %d)", pointer.From(model.Sku.Name), partitionCount)
 		}
 		// NOTE: 'partition_count' values greater than 3 are not valid for 'basic' SKUs...
 		if (pointer.From(model.Sku.Name) == services.SkuNameBasic) && partitionCount > 3 {
-			return fmt.Errorf("'partition_count' values greater than 3 cannot be set for the %q SKU, got %d)", pointer.From(model.Sku.Name), partitionCount)
+			return fmt.Errorf("'partition_count' values greater than 3 cannot be set for the `%s` SKU, got %d)", pointer.From(model.Sku.Name), partitionCount)
 		}
 
 		// NOTE: If SKU is 'standard3' and the 'hosting_mode' is set to 'highDensity' the maximum number of partitions allowed is 3
 		// where if 'hosting_mode' is set to 'default' the maximum number of partitions is 12...
 		if pointer.From(model.Sku.Name) == services.SkuNameStandardThree && partitionCount > 3 && pointer.From(model.Properties.HostingMode) == services.HostingModeHighDensity {
-			return fmt.Errorf("%q SKUs in %q mode can have a maximum of 3 partitions, got %d", string(services.SkuNameStandardThree), string(services.HostingModeHighDensity), partitionCount)
+			return fmt.Errorf("`%s` SKUs in `%s` mode can have a maximum of 3 partitions, got %d", string(services.SkuNameStandardThree), string(services.HostingModeHighDensity), partitionCount)
 		}
 
 		model.Properties.PartitionCount = pointer.To(partitionCount)
@@ -183,7 +183,7 @@ func resourceSearchServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		// NOTE: Semantic Search SKU cannot be set if the SKU is 'free'
 		if pointer.From(model.Sku.Name) == services.SkuNameFree && semanticSearchSku != services.SearchSemanticSearchDisabled {
-			return fmt.Errorf("`semantic_search_sku` can only be specified when `sku` is not set to %q", string(services.SkuNameFree))
+			return fmt.Errorf("`semantic_search_sku` can only be specified when `sku` is not set to `%s`", string(services.SkuNameFree))
 		}
 
 		model.Properties.SemanticSearch = pointer.To(semanticSearchSku)

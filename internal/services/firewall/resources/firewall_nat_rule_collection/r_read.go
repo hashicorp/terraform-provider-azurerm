@@ -39,17 +39,17 @@ func resourceFirewallNatRuleCollectionRead(d *pluginsdk.ResourceData, meta any) 
 	}
 
 	if read.Model == nil {
-		return fmt.Errorf("retrieving NAT Rule Collection %q (Firewall %q / Resource Group %q): `model` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `model` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	if read.Model.Properties == nil {
-		return fmt.Errorf("retrieving NAT Rule Collection %q (Firewall %q / Resource Group %q): `props` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	props := *read.Model.Properties
 
 	if props.NatRuleCollections == nil {
-		return fmt.Errorf("retrieving NAT Rule Collection %q (Firewall %q / Resource Group %q): `props.NetworkRuleCollections` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props.NetworkRuleCollections` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	var rule *azurefirewalls.AzureFirewallNatRuleCollection

@@ -157,7 +157,7 @@ func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) erro
 		existing, err := client.ComputeGet(ctx, computeId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existing Inference Cluster %q in Workspace %q (Resource Group %q): %s", name, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
+				return fmt.Errorf("checking for existing Inference Cluster `%s` in Workspace `%s` (Resource Group `%s`): %+v", name, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
 			}
 		}
 		if existing.Model != nil && *existing.Model.Id != "" {
@@ -195,7 +195,7 @@ func resourceAksInferenceClusterCreate(d *pluginsdk.ResourceData, meta any) erro
 	id := machinelearningcomputes.NewComputeID(account.From(meta).SubscriptionId, workspaceID.ResourceGroupName, workspaceID.WorkspaceName, name)
 
 	if err := client.ComputeCreateOrUpdateCallbackThenPoll(ctx, computeId, inferenceClusterParameters, sdk.SetIDCallback(meta, &id, d)); err != nil {
-		return fmt.Errorf("creating Inference Cluster %q in workspace %q (Resource Group %q): %+v", name, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
+		return fmt.Errorf("creating Inference Cluster `%s` in workspace `%s` (Resource Group `%s`): %+v", name, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
 	}
 	d.SetId(id.ID())
 
@@ -221,7 +221,7 @@ func resourceAksInferenceClusterRead(d *pluginsdk.ResourceData, meta any) error 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on Inference Cluster %q in Workspace %q (Resource Group %q): %+v",
+		return fmt.Errorf("making Read request on Inference Cluster `%s` in Workspace `%s` (Resource Group `%s`): %+v",
 			id.ComputeName, id.WorkspaceName, id.ResourceGroupName, err)
 	}
 
@@ -275,11 +275,11 @@ func resourceAksInferenceClusterDelete(d *pluginsdk.ResourceData, meta any) erro
 		UnderlyingResourceAction: pointer.To(machinelearningcomputes.UnderlyingResourceActionDetach),
 	})
 	if err != nil {
-		return fmt.Errorf("deleting Inference Cluster %q in workspace %q (Resource Group %q): %+v",
+		return fmt.Errorf("deleting Inference Cluster `%s` in workspace `%s` (Resource Group `%s`): %+v",
 			id.ComputeName, id.WorkspaceName, id.ResourceGroupName, err)
 	}
 	if err := future.Poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for deletion of Inference Cluster %q in workspace %q (Resource Group %q): %+v",
+		return fmt.Errorf("waiting for deletion of Inference Cluster `%s` in workspace `%s` (Resource Group `%s`): %+v",
 			id.ComputeName, id.WorkspaceName, id.ResourceGroupName, err)
 	}
 	return nil

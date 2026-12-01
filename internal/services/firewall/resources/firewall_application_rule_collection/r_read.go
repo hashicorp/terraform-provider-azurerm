@@ -39,16 +39,16 @@ func resourceFirewallApplicationRuleCollectionRead(d *pluginsdk.ResourceData, me
 	}
 
 	if read.Model == nil {
-		return fmt.Errorf("retrieving Application Rule Collection %q (Firewall %q / Resource Group %q): `model` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `model` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	if read.Model.Properties == nil {
-		return fmt.Errorf("retrieving Application Rule Collection %q (Firewall %q / Resource Group %q): `props` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 	props := *read.Model.Properties
 
 	if props.ApplicationRuleCollections == nil {
-		return fmt.Errorf("retrieving Application Rule Collection %q (Firewall %q / Resource Group %q): `props.ApplicationRuleCollections` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props.ApplicationRuleCollections` was nil", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	var rule *azurefirewalls.AzureFirewallApplicationRuleCollection

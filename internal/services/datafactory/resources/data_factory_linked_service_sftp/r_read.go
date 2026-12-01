@@ -45,7 +45,7 @@ func resourceDataFactoryLinkedServiceSFTPRead(d *pluginsdk.ResourceData, meta an
 	if resp.Properties != nil {
 		sftp, ok := resp.Properties.AsSftpServerLinkedService()
 		if !ok {
-			return fmt.Errorf("classifying Data Factory Linked Service SFTP %s: Expected: %q Received: %q", id, datafactory.TypeBasicLinkedServiceTypeSftp, pointer.From(resp.Type))
+			return fmt.Errorf("classifying Data Factory Linked Service SFTP %s: Expected: `%s` Received: `%s`", id, datafactory.TypeBasicLinkedServiceTypeSftp, pointer.From(resp.Type))
 		}
 
 		d.Set("authentication_type", sftp.AuthenticationType)

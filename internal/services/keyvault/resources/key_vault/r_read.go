@@ -65,13 +65,13 @@ func keyVaultRefreshFunc(ctx context.Context, vaultUri string) pluginsdk.StateRe
 
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, vaultUri, nil)
 		if err != nil {
-			return nil, "pending", fmt.Errorf("building request to check %q: %s", vaultUri, err)
+			return nil, "pending", fmt.Errorf("building request to check `%s`: %+v", vaultUri, err)
 		}
 
 		conn, err := client.Do(req)
 		if err != nil {
 			log.Printf("[DEBUG] Didn't find KeyVault at %q", vaultUri)
-			return nil, "pending", fmt.Errorf("connecting to %q: %s", vaultUri, err)
+			return nil, "pending", fmt.Errorf("connecting to `%s`: %+v", vaultUri, err)
 		}
 
 		defer conn.Body.Close()

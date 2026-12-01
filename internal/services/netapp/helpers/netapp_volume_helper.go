@@ -424,7 +424,7 @@ func FlattenNetAppVolumeGroupSAPHanaVolumes(ctx context.Context, input *[]volume
 
 		standaloneVol, err := volumeClient.Get(ctx, pointer.From(id))
 		if err != nil {
-			return []models.NetAppVolumeGroupSAPHanaVolume{}, fmt.Errorf("retrieving %s: %v", id, err)
+			return []models.NetAppVolumeGroupSAPHanaVolume{}, fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
 		if standaloneVol.Model.Properties.DataProtection != nil && standaloneVol.Model.Properties.DataProtection.Replication != nil {
@@ -506,7 +506,7 @@ func FlattenNetAppVolumeGroupOracleVolumes(ctx context.Context, input *[]volumeg
 
 		standaloneVol, err := volumeClient.Get(ctx, pointer.From(id))
 		if err != nil {
-			return []models.NetAppVolumeGroupOracleVolume{}, fmt.Errorf("retrieving %s: %v", id, err)
+			return []models.NetAppVolumeGroupOracleVolume{}, fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
 		if standaloneVol.Model.Properties.DataProtection != nil && standaloneVol.Model.Properties.DataProtection.Replication != nil {
@@ -625,7 +625,7 @@ func DeleteVolume(ctx context.Context, metadata sdk.ResourceMetaData, volumeId s
 		if response.WasNotFound(existing.HttpResponse) {
 			return metadata.MarkAsGone(id)
 		}
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	// Removing replication if present
@@ -821,7 +821,7 @@ func WaitForReplMirrorState(ctx context.Context, client *volumes.VolumesClient, 
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to be in the state %q: %+v", id, desiredState, err)
+		return fmt.Errorf("waiting for %s to be in the state `%s`: %+v", id, desiredState, err)
 	}
 
 	return nil
@@ -877,7 +877,7 @@ func NetappVolumeStateRefreshFunc(ctx context.Context, client *volumes.VolumesCl
 		res, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("retrieving %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 		}
 
@@ -894,7 +894,7 @@ func NetappVolumeGroupStateRefreshFunc(ctx context.Context, client *volumegroups
 		res, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("retrieving %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 		}
 
@@ -942,9 +942,9 @@ func NetappVolumeReplicationMirrorStateRefreshFunc(ctx context.Context, client *
 				if strings.EqualFold(desiredState, "broken") {
 					return res, "204", nil
 				}
-				return nil, "", fmt.Errorf("retrieving replication status from %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving replication status from %s: %+v", id, err)
 			}
-			return nil, "", fmt.Errorf("retrieving replication status from %s: %s", id, err)
+			return nil, "", fmt.Errorf("retrieving replication status from %s: %+v", id, err)
 		}
 
 		if res.Model != nil && res.Model.MirrorState != nil {
@@ -974,7 +974,7 @@ func NetappVolumeReplicationStateRefreshFunc(ctx context.Context, client *volume
 				// This error can be ignored until a bug is fixed on RP side that it is returning 400 while the replication is in "Deleting" process
 				// TODO: remove this workaround when above bug is fixed
 			} else if !response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("retrieving replication status from %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving replication status from %s: %+v", id, err)
 			}
 		}
 		statusCode := "dropped connection"
@@ -1036,7 +1036,7 @@ func AuthorizeVolumeReplication(ctx context.Context, volumeList *[]volumegroups.
 				if err := client.AuthorizeReplicationThenPoll(ctx, pointer.From(primaryId), volumes.AuthorizeRequest{
 					RemoteVolumeResourceId: pointer.To(secondaryId.ID()),
 				}); err != nil {
-					return fmt.Errorf("authorizing volume replication for volume %q: %+v", secondaryId.ID(), err)
+					return fmt.Errorf("authorizing volume replication for volume `%s`: %+v", secondaryId.ID(), err)
 				}
 			}
 		}

@@ -34,7 +34,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := client.DatabaseAccountsGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if existing.Model == nil {
@@ -85,7 +85,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 				// Update Database 'backup'...
 				if err := client.DatabaseAccountsUpdateThenPoll(ctx, *id, updateParameters); err != nil {
-					return fmt.Errorf("updating CosmosDB Account %q (Resource Group %q): %+v", id.DatabaseAccountName, id.ResourceGroupName, err)
+					return fmt.Errorf("updating CosmosDB Account `%s` (Resource Group `%s`): %+v", id.DatabaseAccountName, id.ResourceGroupName, err)
 				}
 
 				backup = newBackup
@@ -219,7 +219,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 			if pointer.From(configLoc.FailoverPriority) != pointer.From(cosmosLoc.FailoverPriority) {
 				// The Failover Priority has been changed in the config...
 				if pointer.From(configLoc.FailoverPriority) == 0 {
-					return fmt.Errorf("cannot change the failover priority of %q location %q to %d", id, pointer.From(configLoc.LocationName), pointer.From(configLoc.FailoverPriority))
+					return fmt.Errorf("cannot change the failover priority of %q location `%s` to %d", id, pointer.From(configLoc.LocationName), pointer.From(configLoc.FailoverPriority))
 				}
 
 				// since the Locations FailoverPriority changed remove it from the map because

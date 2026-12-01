@@ -12,7 +12,7 @@ import (
 func ConvertHexToBase64Encoding(str string) (string, error) {
 	data, err := hex.DecodeString(str)
 	if err != nil {
-		return "", fmt.Errorf("converting %q from Hex to Base64 Encoding: %+v", str, err)
+		return "", fmt.Errorf("converting `%s` from Hex to Base64 Encoding: %+v", str, err)
 	}
 
 	return base64.StdEncoding.EncodeToString(data), nil
@@ -21,7 +21,7 @@ func ConvertHexToBase64Encoding(str string) (string, error) {
 func ConvertBase64ToHexEncoding(str string) (string, error) {
 	data, err := base64.StdEncoding.DecodeString(str)
 	if err != nil {
-		return "", fmt.Errorf("converting %q from Base64 to Hex Encoding: %+v", str, err)
+		return "", fmt.Errorf("converting `%s` from Base64 to Hex Encoding: %+v", str, err)
 	}
 
 	return hex.EncodeToString(data), nil

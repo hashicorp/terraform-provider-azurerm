@@ -30,7 +30,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return func(input any, key string) (warnings []string, errors []error) {
 		v, ok := input.(string)
 		if !ok {
-			errors = append(errors, fmt.Errorf("expected %q to be a string", key))
+			errors = append(errors, fmt.Errorf("expected `%s` to be a string", key))
 			return
 		}
 

@@ -20,7 +20,7 @@ func resourceSynapseRoleAssignmentDelete(d *pluginsdk.ResourceData, meta any) er
 	env := account.From(meta).Environment
 	synapseDomainSuffix, ok := env.Synapse.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine the domain suffix for synapse in environment %q: %+v", env.Name, env.Storage)
+		return fmt.Errorf("could not determine the domain suffix for synapse in environment `%s`: %+v", env.Name, env.Storage)
 	}
 
 	id, err := parse.RoleAssignmentID(d.Id())
@@ -38,7 +38,7 @@ func resourceSynapseRoleAssignmentDelete(d *pluginsdk.ResourceData, meta any) er
 		return err
 	}
 	if _, err := client.DeleteRoleAssignmentByID(ctx, id.DataPlaneAssignmentId, scope); err != nil {
-		return fmt.Errorf("deleting Synapse RoleAssignment %q (workspace %q): %+v", id, workspaceName, err)
+		return fmt.Errorf("deleting Synapse RoleAssignment %q (workspace `%s`): %+v", id, workspaceName, err)
 	}
 
 	return nil

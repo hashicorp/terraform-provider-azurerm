@@ -164,7 +164,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 
 		elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 		if err != nil {
-			return fmt.Errorf("retrieving %s: %v", elasticId, err)
+			return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 		}
 
 		if elasticPool.Model != nil {
@@ -173,7 +173,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 				databaseEnclaveType := string(enclaveType)
 
 				if !strings.EqualFold(elasticEnclaveType, databaseEnclaveType) {
-					return fmt.Errorf("adding the %s with enclave type %q to the %s with enclave type %q is not supported. Before adding a database to an elastic pool please ensure that the 'enclave_type' is the same for both the database and the elastic pool", id, databaseEnclaveType, elasticId, elasticEnclaveType)
+					return fmt.Errorf("adding the %s with enclave type `%s` to the %s with enclave type `%s` is not supported. Before adding a database to an elastic pool please ensure that the 'enclave_type' is the same for both the database and the elastic pool", id, databaseEnclaveType, elasticId, elasticEnclaveType)
 				}
 			}
 
@@ -219,7 +219,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 	switch databases.CreateMode(createMode) {
 	case databases.CreateModeCopy, databases.CreateModePointInTimeRestore, databases.CreateModeSecondary, databases.CreateModeOnlineSecondary:
 		if creationSourceDatabaseId, dbok := d.GetOk("creation_source_database_id"); !dbok {
-			return fmt.Errorf("'creation_source_database_id' is required for 'create_mode' %q", createMode)
+			return fmt.Errorf("'creation_source_database_id' is required for 'create_mode' `%s`", createMode)
 		} else {
 			// We need to make sure the enclave types match...
 			primaryDatabaseId, err := commonids.ParseSqlDatabaseID(creationSourceDatabaseId.(string))
@@ -233,7 +233,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			if model := primaryDatabase.Model; model != nil && model.Properties != nil && model.Properties.PreferredEnclaveType != nil && enclaveType != *model.Properties.PreferredEnclaveType {
-				return fmt.Errorf("specifying different 'enclave_type' properties for 'create_mode' %q is not supported, primary 'enclave_type' %q does not match current 'enclave_type' %q. please ensure that the 'enclave_type' is the same for both databases", createMode, string(*model.Properties.PreferredEnclaveType), string(enclaveType))
+				return fmt.Errorf("specifying different 'enclave_type' properties for 'create_mode' `%s` is not supported, primary 'enclave_type' `%s` does not match current 'enclave_type' `%s`. please ensure that the 'enclave_type' is the same for both databases", createMode, string(*model.Properties.PreferredEnclaveType), string(enclaveType))
 			}
 		}
 	case databases.CreateModeRecovery:
@@ -286,7 +286,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if v, ok := d.GetOk("restore_point_in_time"); ok {
 		if cm, ok := d.GetOk("create_mode"); ok && cm.(string) != string(databases.CreateModePointInTimeRestore) {
-			return fmt.Errorf("'restore_point_in_time' is supported only for 'create_mode' %q", string(databases.CreateModePointInTimeRestore))
+			return fmt.Errorf("'restore_point_in_time' is supported only for 'create_mode' `%s`", string(databases.CreateModePointInTimeRestore))
 		}
 
 		input.Properties.RestorePointInTime = pointer.To(v.(string))
@@ -416,7 +416,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			if err := transparentEncryptionClient.CreateOrUpdateThenPoll(ctx, id, tdePayload); err != nil {
-				return fmt.Errorf("while enabling Transparent Data Encryption for %q: %+v", id.String(), err)
+				return fmt.Errorf("while enabling Transparent Data Encryption for `%s`: %+v", id.String(), err)
 			}
 
 			// NOTE: Internal x-ref, this is another case of hashicorp/go-azure-sdk#307 so this can be removed once that's fixed

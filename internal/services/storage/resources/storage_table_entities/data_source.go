@@ -135,7 +135,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			storageAccountId := commonids.NewStorageAccountID(storageTableId.SubscriptionId, storageTableId.ResourceGroupName, storageTableId.StorageAccountName)
 			account, err = storageClient.GetAccount(ctx, storageAccountId)
 			if err != nil {
-				return fmt.Errorf("retrieving Account %q for Table %q: %v", accountName, tableName, err)
+				return fmt.Errorf("retrieving Account `%s` for Table `%s`: %+v", accountName, tableName, err)
 			}
 
 			if account == nil {
@@ -159,7 +159,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			result, err := client.Query(ctx, tableName, input)
 			if err != nil {
-				return fmt.Errorf("retrieving Entities (Filter %q) (Table %q in %s): %+v", model.Filter, tableName, account.StorageAccountId, err)
+				return fmt.Errorf("retrieving Entities (Filter `%s`) (Table `%s` in %s): %+v", model.Filter, tableName, account.StorageAccountId, err)
 			}
 
 			var flattenedEntities []TableEntityDataSourceModel

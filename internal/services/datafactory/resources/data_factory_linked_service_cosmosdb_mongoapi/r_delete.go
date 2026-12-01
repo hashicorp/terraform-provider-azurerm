@@ -26,7 +26,7 @@ func resourceDataFactoryLinkedServiceCosmosDbMongoAPIDelete(d *pluginsdk.Resourc
 	resp, err := client.Delete(ctx, id.ResourceGroup, id.FactoryName, id.Name)
 	if err != nil {
 		if !response.WasNotFound(resp.Response) {
-			return fmt.Errorf("deleting Data Factory Linked Service CosmosDb %q (Data Factory %q / Resource Group %q): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
+			return fmt.Errorf("deleting Data Factory Linked Service CosmosDb `%s` (Data Factory `%s` / Resource Group `%s`): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
 		}
 	}
 

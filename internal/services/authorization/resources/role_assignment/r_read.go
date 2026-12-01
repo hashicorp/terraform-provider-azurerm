@@ -77,7 +77,7 @@ func resourceArmRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				roleResp, err := roleDefinitionsClient.Get(ctx, *parsedRoleDefId)
 				if err != nil {
-					return fmt.Errorf("retrieving Role Definition %q: %+v", roleDefResourceId, err)
+					return fmt.Errorf("retrieving Role Definition `%s`: %+v", roleDefResourceId, err)
 				}
 				if roleResp.Model != nil && roleResp.Model.Properties != nil {
 					d.Set("role_definition_name", pointer.From(roleResp.Model.Properties.RoleName))

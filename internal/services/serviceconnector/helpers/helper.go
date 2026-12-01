@@ -162,7 +162,7 @@ func ExpandServiceConnectorAuthInfoForCreate(input []AuthInfoModel) (servicelink
 		}, nil
 	}
 
-	return nil, fmt.Errorf("unrecognised authentication type: %q", in.Type)
+	return nil, fmt.Errorf("unrecognised authentication type: `%s`", in.Type)
 }
 
 func ExpandServiceConnectorAuthInfoForUpdate(input []AuthInfoModel) (links.AuthInfoBase, error) {
@@ -208,7 +208,7 @@ func ExpandServiceConnectorAuthInfoForUpdate(input []AuthInfoModel) (links.AuthI
 		}, nil
 	}
 
-	return nil, fmt.Errorf("unrecognised authentication type: %q", in.Type)
+	return nil, fmt.Errorf("unrecognised authentication type: `%s`", in.Type)
 }
 
 func ValidateServiceConnectorAuthInfo(input []AuthInfoModel) error {

@@ -37,7 +37,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	keyVaultBaseUrl, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, *keyVaultId, err)
+		return fmt.Errorf("looking up Secret `%s` vault url from id %q: %+v", name, *keyVaultId, err)
 	}
 
 	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Secrets.Clone(*keyVaultBaseUrl)
@@ -48,7 +48,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.GetSecret(ctx, secretVersionId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Secret %q (Key Vault %q): %s", name, *keyVaultBaseUrl, err)
+				return fmt.Errorf("checking for presence of existing Secret `%s` (Key Vault `%s`): %+v", name, *keyVaultBaseUrl, err)
 			}
 		}
 
@@ -113,7 +113,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 					}
 
 					if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-						return fmt.Errorf("waiting for Key Vault Secret %q to become available: %s", name, err)
+						return fmt.Errorf("waiting for Key Vault Secret `%s` to become available: %+v", name, err)
 					}
 					log.Printf("[DEBUG] Secret %q recovered with ID: %q", name, *secretIdStr)
 

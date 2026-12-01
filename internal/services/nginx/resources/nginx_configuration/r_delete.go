@@ -25,7 +25,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			client := nginxclient.From(meta.Client).NginxConfiguration
 
 			if err := client.ConfigurationsDeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %s: %v", id, err)
+				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 
 			return nil

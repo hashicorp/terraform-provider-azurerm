@@ -31,11 +31,11 @@ func EnhancedValidate(i any, k string) ([]string, []error) {
 func enhancedValidation(i any, k string) ([]string, []error) {
 	v, ok := i.(string)
 	if !ok {
-		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
+		return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
 	}
 
 	if v == "" {
-		return nil, []error{fmt.Errorf("%q must not be empty", k)}
+		return nil, []error{fmt.Errorf("`%s` must not be empty", k)}
 	}
 
 	// enhanced validation is unavailable, but we're in this method..
@@ -53,7 +53,7 @@ func enhancedValidation(i any, k string) ([]string, []error) {
 	if !found {
 		providersJoined := strings.Join(*cachedResourceProviders, ", ")
 		return nil, []error{
-			fmt.Errorf("%q was not found in the list of supported Resource Providers: %q", v, providersJoined),
+			fmt.Errorf("`%s` was not found in the list of supported Resource Providers: `%s`", v, providersJoined),
 		}
 	}
 

@@ -53,7 +53,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				existing, err := client.AccountsGet(ctx, pointer.From(accountID))
 				if err != nil {
 					if response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("not found %s: %s", accountID.ID(), err)
+						return fmt.Errorf("not found %s: %+v", accountID.ID(), err)
 					}
 				}
 
@@ -109,11 +109,11 @@ func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyvau
 		// Same-tenant scenario: lookup the key vault ID
 		keyVaultID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionID, keyId.KeyVaultBaseURL)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving the resource id the key vault at url %q: %s", keyId.KeyVaultBaseURL, err)
+			return nil, fmt.Errorf("retrieving the resource id the key vault at url `%s`: %+v", keyId.KeyVaultBaseURL, err)
 		}
 
 		if keyVaultID == nil {
-			return nil, fmt.Errorf("keyVaultID is nil for key vault url %q", keyId.KeyVaultBaseURL)
+			return nil, fmt.Errorf("keyVaultID is nil for key vault url `%s`", keyId.KeyVaultBaseURL)
 		}
 
 		keyVaultResourceID = pointer.From(keyVaultID)

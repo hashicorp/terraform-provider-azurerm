@@ -43,7 +43,7 @@ func resourceDataFactoryLinkedServiceOdbcRead(d *pluginsdk.ResourceData, meta an
 
 	odbc, ok := resp.Properties.AsOdbcLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory ODBC %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeOdbc, *resp.Type)
+		return fmt.Errorf("classifying Data Factory ODBC %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeOdbc, *resp.Type)
 	}
 
 	props := odbc.OdbcLinkedServiceTypeProperties

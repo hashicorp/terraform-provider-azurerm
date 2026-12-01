@@ -55,7 +55,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				CountryCode: &model.CountryCode,
 			})
 			if err != nil {
-				return fmt.Errorf("checking availability of `domain_name`: %v", err)
+				return fmt.Errorf("checking availability of `domain_name`: %+v", err)
 			}
 
 			if availabilityResult.Model != nil {
@@ -67,7 +67,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					if availabilityResult.Model.Message != nil {
 						reason = fmt.Sprintf("%s (%s)", reason, *availabilityResult.Model.Message)
 					}
-					return fmt.Errorf("checking availability of `domain_name`: the specified domain %q is unavailable: %s", model.DomainName, reason)
+					return fmt.Errorf("checking availability of `domain_name`: the specified domain `%s` is unavailable: %s", model.DomainName, reason)
 				}
 			}
 

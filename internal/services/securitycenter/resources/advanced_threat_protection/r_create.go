@@ -30,7 +30,7 @@ func resourceAdvancedThreatProtectionCreateUpdate(d *pluginsdk.ResourceData, met
 			server, err := client.Get(ctx, id.TargetResourceID)
 			if err != nil {
 				if !response.WasNotFound(server.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Advanced Threat Protection for %q: %+v", id.TargetResourceID, err)
+					return fmt.Errorf("checking for presence of existing Advanced Threat Protection for `%s`: %+v", id.TargetResourceID, err)
 				}
 			}
 
@@ -47,7 +47,7 @@ func resourceAdvancedThreatProtectionCreateUpdate(d *pluginsdk.ResourceData, met
 	}
 
 	if _, err := client.Create(ctx, id.TargetResourceID, setting); err != nil {
-		return fmt.Errorf("updating Advanced Threat protection for %q: %+v", id.TargetResourceID, err)
+		return fmt.Errorf("updating Advanced Threat protection for `%s`: %+v", id.TargetResourceID, err)
 	}
 
 	deadline, ok := ctx.Deadline()

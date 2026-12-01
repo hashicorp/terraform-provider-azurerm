@@ -54,7 +54,7 @@ func resourceSpringCloudContainerDeploymentCreateUpdate(d *pluginsdk.ResourceDat
 		return fmt.Errorf("checking for presence of existing %s: %+v", appId, err)
 	}
 	if service.Sku == nil || service.Sku.Name == nil || service.Sku.Tier == nil {
-		return fmt.Errorf("invalid `sku` for Spring Cloud Service %q (Resource Group %q)", appId.SpringName, appId.ResourceGroupName)
+		return fmt.Errorf("invalid `sku` for Spring Cloud Service `%s` (Resource Group `%s`)", appId.SpringName, appId.ResourceGroupName)
 	}
 
 	addonConfig, err := helpers.ExpandSpringCloudAppAddon(d.Get("addon_json").(string))

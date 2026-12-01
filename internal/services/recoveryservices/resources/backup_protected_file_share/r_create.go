@@ -77,7 +77,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 	// When using `hashicorp/go-azure-sdk`: https://github.com/hashicorp/go-azure-sdk/blob/02376e1c45321faa0a561e0c9b43463f1acbc3bb/sdk/client/resourcemanager/poller.go#L16
 	locationURL, err := respContainer.HttpResponse.Location()
 	if err != nil || locationURL == nil {
-		return fmt.Errorf("inquire all unprotected files shares %q (Vault %q): Location header missing or empty", containerName, vaultName)
+		return fmt.Errorf("inquire all unprotected files shares `%s` (Vault `%s`): Location header missing or empty", containerName, vaultName)
 	}
 
 	opResourceID := helpers.HandleAzureSdkForGoBug2824(locationURL.Path)
@@ -106,7 +106,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 	}
 
 	if _, err := state.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for Recovery Service Protection Container operation %q (Vault %q in Resource Group %q): %+v", operationID, vaultName, resourceGroup, err)
+		return fmt.Errorf("waiting for Recovery Service Protection Container operation `%s` (Vault `%s` in Resource Group `%s`): %+v", operationID, vaultName, resourceGroup, err)
 	}
 
 	backupProtectableItemsListOptions := backupprotectableitems.ListOperationOptions{
@@ -114,7 +114,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 	}
 	backupProtectableItemsResponse, err := protectableClient.List(ctx, vaultId, backupProtectableItemsListOptions)
 	if err != nil {
-		return fmt.Errorf("checking for protectable fileshares in Recovery Service Vault %q (Resource Group %q): %+v", vaultName, resourceGroup, err)
+		return fmt.Errorf("checking for protectable fileshares in Recovery Service Vault `%s` (Resource Group `%s`): %+v", vaultName, resourceGroup, err)
 	}
 
 	if backupProtectableItemsResponse.Model != nil {
@@ -137,7 +137,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 		vaultId := backupprotecteditems.NewVaultID(subscriptionId, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string))
 		backupProtectedItemsResponse, err := protectedClient.List(ctx, vaultId, backupprotecteditems.ListOperationOptions{})
 		if err != nil {
-			return fmt.Errorf("checking for protected fileshares in Recovery Service Vault %q (Resource Group %q): %+v", vaultName, resourceGroup, err)
+			return fmt.Errorf("checking for protected fileshares in Recovery Service Vault `%s` (Resource Group `%s`): %+v", vaultName, resourceGroup, err)
 		}
 
 		if model := backupProtectedItemsResponse.Model; model != nil {
@@ -156,7 +156,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 		}
 	}
 	if fileShareSystemName == "" {
-		return fmt.Errorf("[ERROR] fileshare '%s' not found in protectable or protected fileshares, make sure Storage Account %q is registered with Recovery Service Vault %q (Resource Group %q)", fileShareName, parsedStorageAccountID.StorageAccountName, vaultName, resourceGroup)
+		return fmt.Errorf("[ERROR] fileshare '%s' not found in protectable or protected fileshares, make sure Storage Account `%s` is registered with Recovery Service Vault `%s` (Resource Group `%s`)", fileShareName, parsedStorageAccountID.StorageAccountName, vaultName, resourceGroup)
 	}
 
 	id := protecteditems.NewProtectedItemID(subscriptionId, d.Get("resource_group_name").(string), d.Get("recovery_vault_name").(string), "Azure", containerName, fileShareSystemName)
@@ -166,7 +166,7 @@ func resourceBackupProtectedFileShareCreateUpdate(d *pluginsdk.ResourceData, met
 			existing, err2 := client.Get(ctx, id, protecteditems.GetOperationOptions{})
 			if err2 != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing Recovery Service Protected File Share %q (Resource Group %q): %+v", fileShareName, resourceGroup, err2)
+					return fmt.Errorf("checking for presence of existing Recovery Service Protected File Share `%s` (Resource Group `%s`): %+v", fileShareName, resourceGroup, err2)
 				}
 			}
 

@@ -59,25 +59,25 @@ func run(serviceName string, oldApiVersion string, newApiVersion string, working
 	configDirectory := path.Join(workingDirectory, "clients")
 	logger.Debug(fmt.Sprintf("Updating Imports in the 'config' directory %q..", configDirectory))
 	if err := updateImportsWithinDirectory(serviceName, oldApiVersion, newApiVersion, configDirectory); err != nil {
-		return fmt.Errorf("updating the imports within the config directory %q: %+v", configDirectory, err)
+		return fmt.Errorf("updating the imports within the config directory `%s`: %+v", configDirectory, err)
 	}
 
 	serviceDirectory := path.Join(workingDirectory, "services", serviceName)
 	logger.Debug(fmt.Sprintf("Updating Imports in the top-level directory %q..", serviceDirectory))
 	if err := updateImportsWithinDirectory(serviceName, oldApiVersion, newApiVersion, serviceDirectory); err != nil {
-		return fmt.Errorf("updating the imports within the top-level directory %q: %+v", serviceDirectory, err)
+		return fmt.Errorf("updating the imports within the top-level directory `%s`: %+v", serviceDirectory, err)
 	}
 
 	logger.Debug(fmt.Sprintf("Updating Imports in the directories within directory %q..", serviceDirectory))
 	entries, err := os.ReadDir(serviceDirectory)
 	if err != nil {
-		return fmt.Errorf("opening the working directory at %q: %+v", serviceDirectory, err)
+		return fmt.Errorf("opening the working directory at `%s`: %+v", serviceDirectory, err)
 	}
 	directories := make([]string, 0)
 	for _, entry := range entries {
 		info, err := entry.Info()
 		if err != nil {
-			return fmt.Errorf("retrieving information for %q: %+v", entry.Name(), err)
+			return fmt.Errorf("retrieving information for `%s`: %+v", entry.Name(), err)
 		}
 		if info.IsDir() {
 			directories = append(directories, info.Name())
@@ -87,7 +87,7 @@ func run(serviceName string, oldApiVersion string, newApiVersion string, working
 		path := filepath.Join(serviceDirectory, directory)
 		logger.Debug(fmt.Sprintf("Updating Imports within the nested directory %q..", path))
 		if err := updateImportsWithinDirectory(serviceName, oldApiVersion, newApiVersion, path); err != nil {
-			return fmt.Errorf("updating the imports within %q: %+v", path, err)
+			return fmt.Errorf("updating the imports within `%s`: %+v", path, err)
 		}
 	}
 
@@ -98,7 +98,7 @@ func updateImportsWithinDirectory(serviceName string, oldApiVersion string, newA
 	fileSet := token.NewFileSet()
 	entries, err := os.ReadDir(workingDirectory)
 	if err != nil {
-		return fmt.Errorf("reading directory %q: %+v", workingDirectory, err)
+		return fmt.Errorf("reading directory `%s`: %+v", workingDirectory, err)
 	}
 
 	for _, entry := range entries {
@@ -109,7 +109,7 @@ func updateImportsWithinDirectory(serviceName string, oldApiVersion string, newA
 		fileName := filepath.Join(workingDirectory, entry.Name())
 		file, err := parser.ParseFile(fileSet, fileName, nil, parser.ParseComments)
 		if err != nil {
-			return fmt.Errorf("parsing file %q: %+v", fileName, err)
+			return fmt.Errorf("parsing file `%s`: %+v", fileName, err)
 		}
 
 		logger.Info(fmt.Sprintf("Updating imports for File %q..", fileName))

@@ -38,22 +38,22 @@ func resourceStorageDataLakeGen2PathCreate(d *pluginsdk.ResourceData, meta any) 
 	// Confirm the storage account exists and retrieve its properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, accountResourceManagerId.StorageAccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %v", accountResourceManagerId.StorageAccountName, filesystemName, err)
+		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", accountResourceManagerId.StorageAccountName, filesystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account %q", accountResourceManagerId.StorageAccountName)
+		return fmt.Errorf("locating Storage Account `%s`", accountResourceManagerId.StorageAccountName)
 	}
 
 	// Build the data plane client
 	dataPlanePathsClient, err := storageClient.DataLakePathsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Paths Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Paths Client: %+v", err)
 	}
 
 	// Determine the dfs endpoint, so we can build a data plane ID
 	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeDfs)
 	if err != nil {
-		return fmt.Errorf("determining Data Lake Gen2 Filesystems endpoint: %v", err)
+		return fmt.Errorf("determining Data Lake Gen2 Filesystems endpoint: %+v", err)
 	}
 
 	// Parse the dfs endpoint as a data plane account ID
@@ -68,7 +68,7 @@ func resourceStorageDataLakeGen2PathCreate(d *pluginsdk.ResourceData, meta any) 
 		resp, err := dataPlanePathsClient.GetProperties(ctx, filesystemName, path, paths.GetPropertiesInput{Action: paths.GetPropertiesActionGetStatus})
 		if err != nil {
 			if !response.WasNotFound(resp.HttpResponse) {
-				return fmt.Errorf("checking for existence of existing Path %q in File System %q in %s: %v", path, filesystemName, accountResourceManagerId, err)
+				return fmt.Errorf("checking for existence of existing Path `%s` in File System `%s` in %s: %+v", path, filesystemName, accountResourceManagerId, err)
 			}
 		}
 		if !response.WasNotFound(resp.HttpResponse) {
@@ -82,12 +82,12 @@ func resourceStorageDataLakeGen2PathCreate(d *pluginsdk.ResourceData, meta any) 
 	case "directory":
 		resource = paths.PathResourceDirectory
 	default:
-		return fmt.Errorf("unhandled resource type %q", resourceString)
+		return fmt.Errorf("unhandled resource type `%s`", resourceString)
 	}
 	aceRaw := d.Get("ace").(*pluginsdk.Set).List()
 	acl, err := helpers.ExpandDataLakeGen2AceList(aceRaw)
 	if err != nil {
-		return fmt.Errorf("parsing ace list: %v", err)
+		return fmt.Errorf("parsing ace list: %+v", err)
 	}
 
 	var owner *string
@@ -104,7 +104,7 @@ func resourceStorageDataLakeGen2PathCreate(d *pluginsdk.ResourceData, meta any) 
 	}
 
 	if _, err = dataPlanePathsClient.Create(ctx, filesystemName, path, input); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
 

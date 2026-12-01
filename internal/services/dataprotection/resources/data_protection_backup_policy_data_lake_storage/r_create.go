@@ -32,7 +32,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			for _, rule := range model.RetentionRules {
 				if rule.AbsoluteCriteria == "" && len(rule.DaysOfWeek) == 0 {
-					return fmt.Errorf("`retention_rule` %q requires at least one of `absolute_criteria` and `days_of_week` to be specified", rule.Name)
+					return fmt.Errorf("`retention_rule` `%s` requires at least one of `absolute_criteria` and `days_of_week` to be specified", rule.Name)
 				}
 			}
 

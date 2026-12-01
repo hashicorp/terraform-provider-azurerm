@@ -45,13 +45,13 @@ func RegisterResource() *pluginsdk.Resource {
 			resp, err := client.Get(ctx, id.ResourceGroupName, id.BotServiceName)
 			if err != nil {
 				if response.WasNotFound(resp.Response.Response) {
-					return nil, fmt.Errorf("the Web App Bot %q was not found in Resource Group %q", id.BotServiceName, id.ResourceGroupName)
+					return nil, fmt.Errorf("the Web App Bot `%s` was not found in Resource Group `%s`", id.BotServiceName, id.ResourceGroupName)
 				}
 
 				return nil, fmt.Errorf("retrieving Web App %s: %+v", id, err)
 			}
 			if resp.Kind != botservice.KindSdk {
-				return nil, fmt.Errorf("%s was not a Web App - got %q", id, string(resp.Kind))
+				return nil, fmt.Errorf("%s was not a Web App - got `%s`", id, string(resp.Kind))
 			}
 
 			return []*pluginsdk.ResourceData{d}, nil

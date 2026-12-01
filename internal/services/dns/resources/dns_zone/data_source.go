@@ -123,7 +123,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 				}
 
 				if resourceGroupName == nil {
-					return fmt.Errorf("unable to locate the Resource Group for DNS Zone %q in Subscription %q", id.DnsZoneName, subscriptionId)
+					return fmt.Errorf("unable to locate the Resource Group for DNS Zone `%s` in Subscription `%s`", id.DnsZoneName, subscriptionId)
 				}
 
 				zone = result
@@ -161,14 +161,14 @@ func findZone(ctx context.Context, client *zones.ZonesClient, subscriptionId, na
 	for _, zone := range zonesIterator.Items {
 		if zone.Name != nil && *zone.Name == name {
 			if found.Id != nil {
-				return nil, nil, fmt.Errorf("found multiple DNS zones with name %q, please specify the resource group", name)
+				return nil, nil, fmt.Errorf("found multiple DNS zones with name `%s`, please specify the resource group", name)
 			}
 			found = zone
 		}
 	}
 
 	if found.Id == nil {
-		return nil, nil, fmt.Errorf("could not find DNS zone with name: %q", name)
+		return nil, nil, fmt.Errorf("could not find DNS zone with name: `%s`", name)
 	}
 
 	id, err := zones.ParseDnsZoneIDInsensitively(*found.Id)

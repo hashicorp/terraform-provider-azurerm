@@ -23,7 +23,7 @@ func resourceHealthcareServiceDelete(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if err = client.ServicesDeleteThenPoll(ctx, *id); err != nil {
-		return fmt.Errorf("deleting Healthcare Service %q (Resource Group %q): %+v", id.ServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Healthcare Service `%s` (Resource Group `%s`): %+v", id.ServiceName, id.ResourceGroupName, err)
 	}
 	return nil
 }

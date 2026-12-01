@@ -42,7 +42,7 @@ func resourcePolicyDefinitionDelete(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("deleting Policy Definition %q: %+v", id.Name, err)
+		return fmt.Errorf("deleting Policy Definition `%s`: %+v", id.Name, err)
 	}
 
 	return nil
