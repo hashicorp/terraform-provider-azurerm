@@ -6,7 +6,7 @@
 function runTests {
   echo "==> Running Unit Tests..."
   # shellcheck disable=SC2086
-  go test -v $TEST "$TESTARGS" -tags=externalprovider -ldflags="-s -w" -timeout=30s -parallel=20
+  go test -v $TEST "$TESTARGS" -tags=externalprovider -ldflags="-w" -timeout=30s -parallel=20
 }
 
 function main {
