@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/managedservices/2022-10-01/registrationassignments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	lighthouseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -113,7 +114,7 @@ func TestAccLighthouseAssignment_eligibleAuthorization(t *testing.T) {
 	})
 }
 
-func (LighthouseAssignmentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (LighthouseAssignmentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := registrationassignments.ParseScopedRegistrationAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
@@ -122,7 +123,7 @@ func (LighthouseAssignmentResource) Exists(ctx context.Context, clients *clients
 	options := registrationassignments.GetOperationOptions{
 		ExpandRegistrationDefinition: pointer.To(false),
 	}
-	resp, err := clients.Lighthouse.AssignmentsClient.Get(ctx, *id, options)
+	resp, err := lighthouseclient.From(clients).AssignmentsClient.Get(ctx, *id, options)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

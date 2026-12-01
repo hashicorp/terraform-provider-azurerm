@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall/parse"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -397,7 +398,7 @@ func TestAccFirewallApplicationRuleCollection_noSource(t *testing.T) {
 	})
 }
 
-func (FirewallApplicationRuleCollectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (FirewallApplicationRuleCollectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.FirewallApplicationRuleCollectionID(state.ID)
 	if err != nil {
 		return nil, err
@@ -405,7 +406,7 @@ func (FirewallApplicationRuleCollectionResource) Exists(ctx context.Context, cli
 
 	firewallId := azurefirewalls.NewAzureFirewallID(id.SubscriptionId, id.ResourceGroup, id.AzureFirewallName)
 
-	resp, err := clients.Network.AzureFirewalls.Get(ctx, firewallId)
+	resp, err := networkclient.From(clients).AzureFirewalls.Get(ctx, firewallId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Firewall Application Rule Collection %q (Firewall %q / Resource Group %q): %v", id.ApplicationRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
 	}
@@ -426,7 +427,7 @@ func (FirewallApplicationRuleCollectionResource) Exists(ctx context.Context, cli
 	return pointer.To(false), nil
 }
 
-func (t FirewallApplicationRuleCollectionResource) doesNotExist(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (t FirewallApplicationRuleCollectionResource) doesNotExist(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := parse.FirewallApplicationRuleCollectionID(state.ID)
 	if err != nil {
 		return err
@@ -444,8 +445,8 @@ func (t FirewallApplicationRuleCollectionResource) doesNotExist(ctx context.Cont
 	return nil
 }
 
-func (t FirewallApplicationRuleCollectionResource) disappears(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	client := clients.Network.AzureFirewalls
+func (t FirewallApplicationRuleCollectionResource) disappears(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	client := networkclient.From(clients).AzureFirewalls
 	ctx, cancel := context.WithDeadline(ctx, time.Now().Add(15*time.Minute))
 	defer cancel()
 	id, err := parse.FirewallApplicationRuleCollectionID(state.ID)

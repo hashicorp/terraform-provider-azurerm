@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2026-03-01/expressrouteports"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmExpressRoutePortRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ExpressRoute.ExpressRoutePorts
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := expressrouteclient.From(meta).ExpressRoutePorts
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := expressrouteports.ParseExpressRoutePortID(d.Id())

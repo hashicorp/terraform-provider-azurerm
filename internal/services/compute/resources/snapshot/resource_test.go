@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/snapshots"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -185,7 +186,7 @@ func TestAccSnapshot_importCompleteStorageAccountId(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_id").Exists(),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -235,13 +236,13 @@ func TestAccSnapshot_copyStart(t *testing.T) {
 	})
 }
 
-func (t SnapshotResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t SnapshotResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := snapshots.ParseSnapshotID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.SnapshotsClient.Get(ctx, *id)
+	resp, err := computeclient.From(clients).SnapshotsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Compute Shared Image Gallery %q", id)
 	}
@@ -601,11 +602,26 @@ provider "azurerm" {
 
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-%[1]d"
-  location = "%[2]s"
+  location = "%[3]s"
+}
+
+resource "azurerm_managed_disk" "test" {
+  name                 = "acctestdisk-%[1]d"
+  location             = azurerm_resource_group.test.location
+  resource_group_name  = azurerm_resource_group.test.name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = "1"
+}
+
+resource "azurerm_managed_disk_sas_token" "test" {
+  managed_disk_id     = azurerm_managed_disk.test.id
+  duration_in_seconds = 3600
+  access_level        = "Read"
 }
 
 resource "azurerm_storage_account" "test" {
-  name                     = "acctest%[1]d"
+  name                     = "acctest%[2]s"
   resource_group_name      = azurerm_resource_group.test.name
   location                 = azurerm_resource_group.test.location
   account_tier             = "Standard"
@@ -619,11 +635,10 @@ resource "azurerm_storage_container" "test" {
 }
 
 resource "azurerm_storage_blob" "test" {
-  name                   = "acctestblob.vhd"
-  storage_account_name   = azurerm_storage_account.test.name
-  storage_container_name = azurerm_storage_container.test.name
-  type                   = "Page"
-  size                   = 5120
+  name                 = "acctestblob.vhd"
+  storage_container_id = azurerm_storage_container.test.id
+  type                 = "Page"
+  source_uri           = azurerm_managed_disk_sas_token.test.sas_url
 }
 
 resource "azurerm_snapshot" "test" {
@@ -635,7 +650,7 @@ resource "azurerm_snapshot" "test" {
   storage_account_id  = azurerm_storage_account.test.id
   disk_size_gb        = 10
 }
-`, data.RandomInteger, data.Locations.Primary)
+`, data.RandomInteger, data.RandomString, data.Locations.Primary)
 }
 
 func (SnapshotResource) incrementalEnabled(data acceptance.TestData) string {
