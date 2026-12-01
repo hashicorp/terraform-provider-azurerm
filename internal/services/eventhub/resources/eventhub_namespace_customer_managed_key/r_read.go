@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/namespaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceCustomerManagedKeyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Eventhub.NamespacesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := eventhubclient.From(meta).NamespacesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := namespaces.ParseNamespaceID(d.Id())
@@ -59,7 +59,7 @@ func resourceEventHubNamespaceCustomerManagedKeyRead(d *pluginsdk.ResourceData, 
 				if item.Identity != nil && item.Identity.UserAssignedIdentity != nil {
 					userAssignedId, err := commonids.ParseUserAssignedIdentityIDInsensitively(*item.Identity.UserAssignedIdentity)
 					if err != nil {
-						return fmt.Errorf("parsing `user_assigned_identity_id`: %+v", err)
+						return err
 					}
 					if err := d.Set("user_assigned_identity_id", userAssignedId.ID()); err != nil {
 						return fmt.Errorf("setting `user_assigned_identity_id`: %+v", err)

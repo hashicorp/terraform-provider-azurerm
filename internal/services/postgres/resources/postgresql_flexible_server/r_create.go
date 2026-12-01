@@ -4,6 +4,7 @@
 package postgresql_flexible_server
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -13,26 +14,28 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2025-08-01/servers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any) error {
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	client := meta.(*clients.Client).Postgres.FlexibleServersClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	subscriptionId := account.From(meta).SubscriptionId
+	client := postgresclient.From(meta).FlexibleServersClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := servers.NewFlexibleServerID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -47,7 +50,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 	createMode := d.Get("create_mode").(string)
 
 	if _, ok := d.GetOk("replication_role"); ok {
-		return fmt.Errorf("`replication_role` cannot be set while creating")
+		return errors.New("`replication_role` cannot be set while creating")
 	}
 
 	if servers.CreateMode(createMode) == servers.CreateModePointInTimeRestore || servers.CreateMode(createMode) == servers.CreateModeGeoRestore {
@@ -61,7 +64,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 
 	if servers.CreateMode(createMode) == servers.CreateModeReplica {
 		if _, ok := d.GetOk("source_server_id"); !ok {
-			return fmt.Errorf("`source_server_id` is required when `create_mode` is `Replica`")
+			return errors.New("`source_server_id` is required when `create_mode` is `Replica`")
 		}
 	}
 
@@ -84,22 +87,22 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 
 		if pwdEnabled {
 			if !adminLoginSet {
-				return fmt.Errorf("`administrator_login` is required when `create_mode` is `Default` and `authentication.password_auth_enabled` is set to `true`")
+				return errors.New("`administrator_login` is required when `create_mode` is `Default` and `authentication.password_auth_enabled` is set to `true`")
 			}
 
 			if !adminPwdSet && woPassword.IsNull() {
-				return fmt.Errorf("`administrator_password` or `administrator_password_wo` is required when `create_mode` is `Default` and `authentication.password_auth_enabled` is set to `true`")
+				return errors.New("`administrator_password` or `administrator_password_wo` is required when `create_mode` is `Default` and `authentication.password_auth_enabled` is set to `true`")
 			}
 		} else if adminLoginSet || adminPwdSet || !woPassword.IsNull() {
-			return fmt.Errorf("`administrator_login`, `administrator_password` and `administrator_password_wo` cannot be set during creation when `authentication.password_auth_enabled` is set to `false`")
+			return errors.New("`administrator_login`, `administrator_password` and `administrator_password_wo` cannot be set during creation when `authentication.password_auth_enabled` is set to `false`")
 		}
 
 		if _, ok := d.GetOk("sku_name"); !ok {
-			return fmt.Errorf("`sku_name` is required when `create_mode` is `Default`")
+			return errors.New("`sku_name` is required when `create_mode` is `Default`")
 		}
 
 		if _, ok := d.GetOk("version"); !ok {
-			return fmt.Errorf("`version` is required when `create_mode` is `Default`")
+			return errors.New("`version` is required when `create_mode` is `Default`")
 		}
 	}
 
@@ -158,7 +161,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 	}
 
 	if v, ok := d.GetOk("version"); ok && v.(string) != "" {
-		parameters.Properties.Version = pointer.ToEnum[servers.PostgresMajorVersion](v.(string))
+		parameters.Properties.Version = pointer.To(v.(string))
 	}
 
 	if v, ok := d.GetOk("zone"); ok && v.(string) != "" {
@@ -178,7 +181,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 	if pointInTimeUTC != "" {
 		v, err := time.Parse(time.RFC3339, pointInTimeUTC)
 		if err != nil {
-			return fmt.Errorf("unable to parse `point_in_time_restore_time_in_utc` value")
+			return errors.New("unable to parse `point_in_time_restore_time_in_utc` value")
 		}
 		parameters.Properties.SetPointInTimeUTCAsTime(v)
 	}
@@ -189,7 +192,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 
 	identity, err := identity.ExpandLegacySystemAndUserAssignedMap(d.Get("identity").([]any))
 	if err != nil {
-		return fmt.Errorf("expanding `identity`")
+		return errors.New("expanding `identity`")
 	}
 	parameters.Identity = identity
 

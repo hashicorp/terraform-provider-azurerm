@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2026-07-01/basebackuppolicyresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -31,6 +32,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_data_protection_backup_policy_cosmosdb_account"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Data Protection (Backup Vault) Backup Policy for Cosmos DB Database Accounts."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return basebackuppolicyresources.ValidateBackupPolicyID
 }
@@ -42,7 +47,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return err
 		}
 
-		client := metadata.Client.DataProtection.BackupPolicyClient20260701
+		client := dataprotectionclient.From(metadata.Client).BackupPolicyClient20260701
 		resp, err := client.BackupPoliciesGet(ctx, *id)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", *id, err)

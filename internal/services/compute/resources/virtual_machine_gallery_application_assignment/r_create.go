@@ -13,15 +13,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-03/galleryapplicationversions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Compute.VirtualMachinesClient
+			client := computeclient.From(metadata.Client).VirtualMachinesClient
 			var state VirtualMachineGalleryApplicationAssignmentResourceResourceModel
 			if err := metadata.Decode(&state); err != nil {
 				return err
@@ -29,7 +31,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			virtualMachineID, err := virtualmachines.ParseVirtualMachineID(state.VirtualMachineId)
 			if err != nil {
-				return fmt.Errorf("parsing `virtual_machine_id`, %+v", err)
+				return err
 			}
 
 			locks.ByID(virtualMachineID.ID())
@@ -57,7 +59,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			galleryApplicationVersionId, err := galleryapplicationversions.ParseApplicationVersionID(state.GalleryApplicationVersionId)
 			if err != nil {
-				return fmt.Errorf("parsing `gallery_application_version_id`: %+v", err)
+				return err
 			}
 
 			applications := virtualMachine.Properties.ApplicationProfile.GalleryApplications
@@ -65,7 +67,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			for _, application := range pointer.From(applications) {
 				if strings.EqualFold(galleryApplicationVersionId.ID(), application.PackageReferenceId) {
 					exists = true
-					if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+					if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 						return tf.ImportAsExistsError(r.ResourceType(), virtualMachineID.ID())
 					}
 				}

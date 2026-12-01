@@ -12,14 +12,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2025-08-01/servers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -843,13 +844,13 @@ func TestAccPostgresqlFlexibleServer_basicConfidential(t *testing.T) {
 	})
 }
 
-func (PostgresqlFlexibleServerResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (PostgresqlFlexibleServerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := servers.ParseFlexibleServerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Postgres.FlexibleServersClient.Get(ctx, *id)
+	resp, err := postgresclient.From(clients).FlexibleServersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -895,7 +896,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   storage_mb             = 65536
   storage_tier           = "%s"
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger, storageTier)
@@ -912,7 +913,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   storage_mb             = 65536
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger)
@@ -929,7 +930,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   storage_mb             = %s
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger, storageMb)
@@ -946,7 +947,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_login    = "adminTerraform"
   administrator_password = "QAZwsx123"
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger)
@@ -986,7 +987,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   version                = "%d"
   %s
-  sku_name = "GP_Standard_D2s_v3"
+  sku_name = "GP_Standard_D2ads_v5"
 }
 `, r.templateWithLocationOverride(data, "northcentralus"), data.RandomInteger, versionNum, createModeProp)
 }
@@ -1002,7 +1003,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_login    = "adminTerraform"
   administrator_password = "QAZwsx123"
   version                = "17"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   storage_type           = "PremiumV2_LRS"
   storage_iops           = 3000
   storage_throughput     = 125
@@ -1022,7 +1023,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_login    = "adminTerraform"
   administrator_password = "QAZwsx123"
   version                = "17"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   storage_type           = "PremiumV2_LRS"
   storage_mb             = 1049600
   storage_iops           = 3001
@@ -1051,7 +1052,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password       = "QAZwsx123"
   storage_mb                   = 32768
   version                      = "16"
-  sku_name                     = "GP_Standard_D2s_v3"
+  sku_name                     = "GP_Standard_D2ads_v5"
   zone                         = "1"
   geo_redundant_backup_enabled = true
 }
@@ -1146,7 +1147,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   delegated_subnet_id           = azurerm_subnet.test.id
   private_dns_zone_id           = azurerm_private_dns_zone.test.id
   public_network_access_enabled = false
-  sku_name                      = "GP_Standard_D2s_v3"
+  sku_name                      = "GP_Standard_D2ads_v5"
   zone                          = "1"
 
   high_availability {
@@ -1225,7 +1226,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   delegated_subnet_id           = azurerm_subnet.test.id
   private_dns_zone_id           = azurerm_private_dns_zone.test.id
   public_network_access_enabled = false
-  sku_name                      = "GP_Standard_D2s_v3"
+  sku_name                      = "GP_Standard_D2ads_v5"
   zone                          = "2"
 
   high_availability {
@@ -1260,7 +1261,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   version                = "16"
   storage_mb             = 32768
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 
   maintenance_window {
@@ -1284,7 +1285,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   version                = "16"
   storage_mb             = 32768
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 
   maintenance_window {
@@ -1308,7 +1309,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   version                = "16"
   storage_mb             = 32768
-  sku_name               = "MO_Standard_E2s_v3"
+  sku_name               = "MO_Standard_E2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger)
@@ -1344,7 +1345,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   zone                   = "%s"
   backup_retention_days  = 10
   storage_mb             = 131072
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
 
   maintenance_window {
     day_of_week  = 0
@@ -1374,7 +1375,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   zone                   = "%s"
   backup_retention_days  = 10
   storage_mb             = 131072
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
 
   maintenance_window {
     day_of_week  = 0
@@ -1397,7 +1398,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password       = "QAZwsx123"
   storage_mb                   = 32768
   version                      = "16"
-  sku_name                     = "GP_Standard_D2s_v3"
+  sku_name                     = "GP_Standard_D2ads_v5"
   zone                         = "2"
   backup_retention_days        = 7
   geo_redundant_backup_enabled = true
@@ -1425,7 +1426,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   storage_mb             = 32768
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "1"
 
   authentication {
@@ -1478,7 +1479,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_login    = "adminTerraform"
   administrator_password = "QAZwsx123"
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 
   %s
@@ -1564,7 +1565,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   storage_mb             = 32768
   version                = "16"
-  sku_name               = "B_Standard_B1ms"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "1"
 
   identity {
@@ -1592,7 +1593,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password = "QAZwsx123"
   storage_mb             = 32768
   version                = "16"
-  sku_name               = "B_Standard_B1ms"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "1"
 
   identity {
@@ -1634,7 +1635,7 @@ resource "azurerm_postgresql_flexible_server" "replica" {
   zone                = "2"
   create_mode         = "Replica"
   source_server_id    = azurerm_postgresql_flexible_server.test.id
-  sku_name            = "GP_Standard_D2s_v3"
+  sku_name            = "GP_Standard_D2ads_v5"
 }
 `, r.cluster(data, 2), data.RandomInteger)
 }
@@ -1718,7 +1719,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password       = "QAZwsx123"
   storage_mb                   = 32768
   version                      = "16"
-  sku_name                     = "B_Standard_B1ms"
+  sku_name                     = "GP_Standard_D2ads_v5"
   zone                         = "2"
   geo_redundant_backup_enabled = true
 
@@ -1800,7 +1801,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password       = "QAZwsx123"
   storage_mb                   = 32768
   version                      = "16"
-  sku_name                     = "B_Standard_B1ms"
+  sku_name                     = "GP_Standard_D2ads_v5"
   zone                         = "2"
   geo_redundant_backup_enabled = true
 
@@ -1832,7 +1833,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   storage_mb             = 32768
   auto_grow_enabled      = %t
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger, autoGrowEnabled)
@@ -1851,7 +1852,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   storage_mb             = 65536
   storage_tier           = "P4"
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger)
@@ -1870,7 +1871,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   storage_mb             = %s
   storage_tier           = "%s"
   version                = "16"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 }
 `, r.template(data), data.RandomInteger, storageMb, storageTier)
@@ -1886,7 +1887,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_login           = "adminTerraform"
   administrator_password        = "QAZwsx123"
   version                       = "16"
-  sku_name                      = "GP_Standard_D2s_v3"
+  sku_name                      = "GP_Standard_D2ads_v5"
   zone                          = "2"
   public_network_access_enabled = %t
 }
@@ -1907,7 +1908,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   administrator_password_wo         = ephemeral.azurerm_key_vault_secret.test.value
   administrator_password_wo_version = %[4]d
   version                           = "16"
-  sku_name                          = "GP_Standard_D2s_v3"
+  sku_name                          = "GP_Standard_D2ads_v5"
   zone                              = "2"
 }
 `, r.template(data), acceptance.WriteOnlyKeyVaultSecretTemplate(data, secret), data.RandomInteger, version)
@@ -1962,7 +1963,7 @@ resource "azurerm_postgresql_flexible_server" "test" {
   storage_mb             = 32768
   storage_tier           = "P4"
   version                = "17"
-  sku_name               = "GP_Standard_D2s_v3"
+  sku_name               = "GP_Standard_D2ads_v5"
   zone                   = "2"
 
   cluster {

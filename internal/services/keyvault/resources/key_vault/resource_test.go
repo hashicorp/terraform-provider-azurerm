@@ -7,13 +7,15 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -396,13 +398,13 @@ func TestAccKeyVault_purgeProtectionAttemptToDisable(t *testing.T) {
 	})
 }
 
-func (KeyVaultResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseKeyVaultID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.KeyVault.VaultsClient.Get(ctx, *id)
+	resp, err := keyvaultclient.From(clients).VaultsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -410,13 +412,13 @@ func (KeyVaultResource) Exists(ctx context.Context, clients *clients.Client, sta
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (KeyVaultResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseKeyVaultID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err := client.KeyVault.VaultsClient.Delete(ctx, *id); err != nil {
+	if _, err := keyvaultclient.From(client).VaultsClient.Delete(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
@@ -893,13 +895,14 @@ resource "azurerm_key_vault" "test" {
 }
 
 func (KeyVaultResource) accessPolicyUpperLimit(data acceptance.TestData) string {
-	var storageAccountConfigs string
-	var accessPoliciesConfigs string
-
+	var storageAccountConfigsBuilder strings.Builder
+	var accessPoliciesConfigsBuilder strings.Builder
 	for i := 1; i <= 20; i++ {
-		storageAccountConfigs += testAccKeyVault_generateStorageAccountConfigs(i, data.RandomString)
-		accessPoliciesConfigs += testAccKeyVault_generateAccessPolicyConfigs(i)
+		storageAccountConfigsBuilder.WriteString(testAccKeyVault_generateStorageAccountConfigs(i, data.RandomString))
+		accessPoliciesConfigsBuilder.WriteString(testAccKeyVault_generateAccessPolicyConfigs(i))
 	}
+	storageAccountConfigs := storageAccountConfigsBuilder.String()
+	accessPoliciesConfigs := accessPoliciesConfigsBuilder.String()
 
 	return fmt.Sprintf(`
 provider "azurerm" {
