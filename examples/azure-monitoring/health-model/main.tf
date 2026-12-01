@@ -15,6 +15,14 @@ resource "azurerm_storage_account" "example" {
   account_replication_type = "LRS"
 }
 
+resource "azurerm_storage_account" "discovered" {
+  name                     = "${var.prefix}ds"
+  resource_group_name      = azurerm_resource_group.example.name
+  location                 = azurerm_resource_group.example.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+}
+
 resource "azurerm_monitor_health_model" "example" {
   name                = "${var.prefix}-health-model"
   resource_group_name = azurerm_resource_group.example.name
@@ -29,6 +37,7 @@ resource "azurerm_role_assignment" "example" {
   scope                = azurerm_resource_group.example.id
   role_definition_name = "Reader"
   principal_id         = azurerm_monitor_health_model.example.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
 }
 
 resource "azurerm_monitor_health_model_authentication_setting" "example" {
@@ -36,6 +45,8 @@ resource "azurerm_monitor_health_model_authentication_setting" "example" {
   health_model_id  = azurerm_monitor_health_model.example.id
   display_name     = "System Assigned Identity"
   managed_identity = "SystemAssigned"
+
+  depends_on = [azurerm_role_assignment.example]
 }
 
 resource "azurerm_monitor_health_model_entity" "storage" {
@@ -56,26 +67,8 @@ resource "azurerm_monitor_health_model_entity" "storage" {
       resource_health_enabled     = true
 
       signal {
-        name             = "availability"
-        display_name     = "Availability"
-        metric_namespace = "Microsoft.Storage/storageAccounts"
-        metric_name      = "Availability"
-        aggregation_type = "Average"
-        time_grain       = "PT5M"
-        refresh_interval = "PT5M"
-        data_unit        = "Percent"
-
-        evaluation_rule {
-          degraded {
-            operator  = "LessThan"
-            threshold = 99.9
-          }
-
-          unhealthy {
-            operator  = "LessThan"
-            threshold = 99
-          }
-        }
+        name                   = "availability"
+        signal_definition_name = azurerm_monitor_health_model_signal_definition.storage_availability.name
       }
     }
   }
@@ -95,14 +88,14 @@ resource "azurerm_monitor_health_model_signal_definition" "storage_availability"
   name             = "${var.prefix}-storage-availability"
   health_model_id  = azurerm_monitor_health_model.example.id
   display_name     = "Storage Account Availability"
-  refresh_interval = "PT5M"
+  refresh_interval = "PT1M"
   data_unit        = "Percent"
 
   azure_resource_metric {
     metric_namespace = "Microsoft.Storage/storageAccounts"
     metric_name      = "Availability"
     aggregation_type = "Average"
-    time_grain       = "PT5M"
+    time_grain       = "PT1M"
   }
 
   evaluation_rule {
@@ -124,7 +117,7 @@ resource "azurerm_monitor_health_model_discovery_rule" "example" {
   display_name                = "Discover workload resources"
   authentication_setting_name = azurerm_monitor_health_model_authentication_setting.example.name
 
-  resource_graph_query = "resources | where resourceGroup == '${azurerm_resource_group.example.name}' | project id"
+  resource_graph_query = "resources | where id =~ '${azurerm_storage_account.discovered.id}' | project id"
 
   relationship_discovery_enabled = true
   recommended_signals_enabled    = true
