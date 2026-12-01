@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package machinelearning
@@ -17,9 +17,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/validate"
-	storageAccountHelper "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -117,9 +120,9 @@ func (r MachineLearningDataStoreDataLakeGen2) Arguments() map[string]*pluginsdk.
 		"service_data_identity": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
+			Default:  string(datastore.ServiceDataAccessAuthIdentityNone),
 			ValidateFunc: validation.StringInSlice(datastore.PossibleValuesForServiceDataAccessAuthIdentity(),
 				false),
-			Default: string(datastore.ServiceDataAccessAuthIdentityNone),
 		},
 
 		"authority_url": {
@@ -136,8 +139,8 @@ func (r MachineLearningDataStoreDataLakeGen2) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.Datastore
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := machinelearningclient.From(metadata.Client).Datastore
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model MachineLearningDataStoreDataLakeGen2Model
 			if err := metadata.Decode(&model); err != nil {
@@ -151,7 +154,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Create() sdk.ResourceFunc {
 
 			id := datastore.NewDataStoreID(subscriptionId, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -178,7 +181,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Create() sdk.ResourceFunc {
 				ResourceGroup:                 &containerId.ResourceGroupName,
 				AccountName:                   containerId.StorageAccountName,
 				Filesystem:                    containerId.ContainerName,
-				Endpoint:                      pointer.To(metadata.Client.Storage.StorageDomainSuffix),
+				Endpoint:                      pointer.To(storageclient.From(metadata.Client).StorageDomainSuffix),
 				Description:                   pointer.To(model.Description),
 				ServiceDataAccessAuthIdentity: pointer.ToEnum[datastore.ServiceDataAccessAuthIdentity](model.ServiceDataIdentity),
 				Tags:                          pointer.To(model.Tags),
@@ -187,9 +190,9 @@ func (r MachineLearningDataStoreDataLakeGen2) Create() sdk.ResourceFunc {
 			var creds datastore.DatastoreCredentials = datastore.NoneDatastoreCredentials{}
 
 			if len(model.TenantID) != 0 && len(model.ClientID) != 0 && len(model.ClientSecret) != 0 {
-				resourceId, ok := metadata.Client.Account.Environment.DataLake.ResourceIdentifier()
+				resourceId, ok := account.From(metadata.Client).Environment.DataLake.ResourceIdentifier()
 				if !ok {
-					return fmt.Errorf("could not determine resource identifier for DataLake in the %q cloud environment", metadata.Client.Account.Environment.Name)
+					return fmt.Errorf("could not determine resource identifier for DataLake in the %q cloud environment", account.From(metadata.Client).Environment.Name)
 				}
 				creds = datastore.ServicePrincipalDatastoreCredentials{
 					AuthorityURL: pointer.To(model.AuthorityURL),
@@ -218,7 +221,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.Datastore
+			client := machinelearningclient.From(metadata.Client).Datastore
 
 			id, err := datastore.ParseDataStoreID(metadata.ResourceData.Id())
 			if err != nil {
@@ -252,9 +255,9 @@ func (r MachineLearningDataStoreDataLakeGen2) Update() sdk.ResourceFunc {
 			var creds datastore.DatastoreCredentials = datastore.NoneDatastoreCredentials{}
 
 			if len(state.TenantID) != 0 && len(state.ClientID) != 0 && len(state.ClientSecret) != 0 {
-				resourceId, ok := metadata.Client.Account.Environment.DataLake.ResourceIdentifier()
+				resourceId, ok := account.From(metadata.Client).Environment.DataLake.ResourceIdentifier()
 				if !ok {
-					return fmt.Errorf("could not determine resource identifier for DataLake in the %q cloud environment", metadata.Client.Account.Environment.Name)
+					return fmt.Errorf("could not determine resource identifier for DataLake in the %q cloud environment", account.From(metadata.Client).Environment.Name)
 				}
 				creds = datastore.ServicePrincipalDatastoreCredentials{
 					AuthorityURL: pointer.To(state.AuthorityURL),
@@ -282,9 +285,9 @@ func (r MachineLearningDataStoreDataLakeGen2) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.Datastore
-			storageClient := metadata.Client.Storage
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := machinelearningclient.From(metadata.Client).Datastore
+			storageClient := storageclient.From(metadata.Client)
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id, err := datastore.ParseDataStoreID(metadata.ResourceData.Id())
 			if err != nil {
@@ -312,7 +315,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Read() sdk.ResourceFunc {
 			}
 			model.ServiceDataIdentity = serviceDataIdentity
 
-			var storageAccount *storageAccountHelper.AccountDetails
+			var storageAccount *storageclient.AccountDetails
 			if containerIdRaw := metadata.ResourceData.Get("storage_container_id").(string); containerIdRaw != "" {
 				containerId, err := commonids.ParseStorageContainerID(containerIdRaw)
 				if err != nil {
@@ -366,7 +369,7 @@ func (r MachineLearningDataStoreDataLakeGen2) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MachineLearning.Datastore
+			client := machinelearningclient.From(metadata.Client).Datastore
 
 			id, err := datastore.ParseDataStoreID(metadata.ResourceData.Id())
 			if err != nil {

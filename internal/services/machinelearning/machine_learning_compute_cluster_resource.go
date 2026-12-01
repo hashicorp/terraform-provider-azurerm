@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package machinelearning
@@ -15,8 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/machinelearningcomputes"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -98,15 +99,15 @@ func resourceComputeCluster() *pluginsdk.Resource {
 			"local_auth_enabled": {
 				Type:     pluginsdk.TypeBool,
 				Optional: true,
-				Default:  true,
 				ForceNew: true,
+				Default:  true,
 			},
 
 			"node_public_ip_enabled": {
 				Type:     pluginsdk.TypeBool,
 				Optional: true,
-				Default:  true,
 				ForceNew: true,
+				Default:  true,
 			},
 
 			"ssh": {
@@ -165,9 +166,9 @@ func resourceComputeCluster() *pluginsdk.Resource {
 }
 
 func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	mlWorkspacesClient := meta.(*clients.Client).MachineLearning.Workspaces
-	client := meta.(*clients.Client).MachineLearning.MachineLearningComputes
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	mlWorkspacesClient := machinelearningclient.From(meta).Workspaces
+	client := machinelearningclient.From(meta).MachineLearningComputes
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceID, err := workspaces.ParseWorkspaceID(d.Get("machine_learning_workspace_id").(string))
@@ -200,7 +201,7 @@ func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("expanding `identity`: %+v", err)
 	}
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.ComputeGet(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -262,13 +263,13 @@ func resourceComputeClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.MachineLearningComputes
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).MachineLearningComputes
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
 	if err != nil {
-		return fmt.Errorf("parsing Compute Cluster ID `%q`: %+v", d.Id(), err)
+		return err
 	}
 
 	computeResource, err := client.ComputeGet(ctx, *id)
@@ -332,8 +333,8 @@ func resourceComputeClusterRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.MachineLearningComputes
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).MachineLearningComputes
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())
@@ -377,8 +378,8 @@ func resourceComputeClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceComputeClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.MachineLearningComputes
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).MachineLearningComputes
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := machinelearningcomputes.ParseComputeID(d.Id())

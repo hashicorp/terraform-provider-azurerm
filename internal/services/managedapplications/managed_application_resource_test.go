@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package managedapplications_test
@@ -16,7 +16,10 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	managedapplicationsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedapplications/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -219,13 +222,13 @@ func TestAccManagedApplication_systemAssignedUserAssignedIdentity(t *testing.T) 
 	})
 }
 
-func (ManagedApplicationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ManagedApplicationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := applications.ParseApplicationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ManagedApplication.ApplicationClient.Get(ctx, *id)
+	resp, err := managedapplicationsclient.From(clients).ApplicationClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", *id, err)
 	}
@@ -732,11 +735,11 @@ func (ManagedApplicationResource) cancelExistingAgreement(t *testing.T, publishe
 		t.Fatalf("building client: %+v", err)
 	}
 
-	ctx, cancel := context.WithDeadline(clientManager.StopContext, time.Now().Add(15*time.Minute))
+	ctx, cancel := context.WithDeadline(account.StopContext(clientManager), time.Now().Add(15*time.Minute))
 	defer cancel()
 
-	client := clientManager.Compute.MarketplaceAgreementsClient
-	subscriptionId := clientManager.Account.SubscriptionId
+	client := computeclient.From(clientManager).MarketplaceAgreementsClient
+	subscriptionId := account.From(clientManager).SubscriptionId
 
 	idGet := agreements.NewOfferPlanID(subscriptionId, publisher, offer, plan)
 	idCancel := agreements.NewPlanID(subscriptionId, publisher, offer, plan)

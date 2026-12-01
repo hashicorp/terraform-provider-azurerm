@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -30,7 +30,7 @@ func (id AppConfigurationFeatureId) String() string {
 		fmt.Sprintf("Label %q", id.Label),
 		fmt.Sprintf("Name %q", id.Name),
 	}
-	return fmt.Sprintf("Feature: %s", strings.Join(components, " / "))
+	return "Feature: " + strings.Join(components, " / ")
 }
 
 func FeatureId(input string) (*AppConfigurationFeatureId, error) {

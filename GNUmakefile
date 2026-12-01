@@ -114,9 +114,14 @@ golangci-fix: ## renamed to lint-fix
 tools: $(ACTIONLINT) $(CHANGELOGGY) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
-	go install
+	go install -ldflags="-w"
 
+# Generated files are deleted first, so one that has lost its go:generate line shows up as a deleted file in gencheck.
 generate: $(GOFUMPT) $(GOIMPORTS) $(TERRAFMT) ## Regenerate auto-generated code
+	find ./internal/services -name '*resource_identity_gen_test.go' -delete
+	find ./internal/services ./internal/preflight ./internal/clients -name 'provider_gen.go' -delete
+	grep -rl --include='*.go' "NOTE: this file is generated via 'go:generate'" ./internal/services | xargs rm
+	go generate ./internal/clients/
 	go generate ./internal/services/...
 	go generate ./internal/provider/
 
@@ -227,6 +232,7 @@ typos-fix: $(TYPOS) ## Fix spelling errors found by typos
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 	@echo "==> Checking dependencies.."
 	@./scripts/checks/track2-check.sh
+	@./scripts/checks/client-imports-check.sh
 	@echo "==> Checking source code with go mod tidy..."
 	@go mod tidy
 	@git diff --exit-code -- go.mod go.sum || \
@@ -251,10 +257,10 @@ test: ## Run the unit tests
 	@TEST=$(TEST) ./scripts/checks/test.sh
 
 testacc: ## Run acceptance tests for a package (TEST=./internal/services/<service>)
-	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
+	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
 
 acctests: ## Run acceptance tests for a service (SERVICE=<service>)
-	TF_ACC=1 go test -v ./internal/services/$(SERVICE)/... $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
+	TF_ACC=1 go test -v ./internal/services/$(SERVICE)/... $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
 
 debugacc: ## Run acceptance tests under the delve debugger (TEST=./internal/services/<service>)
 	TF_ACC=1 dlv test $(TEST) --headless --listen=:2345 --api-version=2 -- -test.v $(TESTARGS)
@@ -340,6 +346,9 @@ changelog: $(CHANGELOGGY) ## Add a changelog entry (TYPE=<type> BODY='<body>' [P
 
 changelog-types: $(CHANGELOGGY) ## Lists accepted changelog entry types
 	@$(CHANGELOGGY) types
+
+release-changelog: $(CHANGELOGGY) ## Prepare a release: generate the changelog, export the provider schema and set version/VERSION
+	@./scripts/release-update-changelog-and-export-schema.sh
 
 ##@ Other
 teamcity-test: ## Test the TeamCity configuration

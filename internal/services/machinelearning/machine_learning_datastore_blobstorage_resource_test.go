@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package machinelearning_test
@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/datastore"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type MachineLearningDataStoreBlobStorage struct{}
+type MachineLearningDatastoreBlobstorageResource struct{}
 
 func TestAccMachineLearningDataStoreBlobStorage_accountKey(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_datastore_blobstorage", "test")
-	r := MachineLearningDataStoreBlobStorage{}
+	r := MachineLearningDatastoreBlobstorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +37,7 @@ func TestAccMachineLearningDataStoreBlobStorage_accountKey(t *testing.T) {
 
 func TestAccMachineLearningDataStoreBlobStorage_serviceDataAuthIdentity(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_datastore_blobstorage", "test")
-	r := MachineLearningDataStoreBlobStorage{}
+	r := MachineLearningDatastoreBlobstorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +66,7 @@ func TestAccMachineLearningDataStoreBlobStorage_serviceDataAuthIdentity(t *testi
 
 func TestAccMachineLearningDataStoreBlobStorage_sasToken(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_datastore_blobstorage", "test")
-	r := MachineLearningDataStoreBlobStorage{}
+	r := MachineLearningDatastoreBlobstorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -80,7 +81,7 @@ func TestAccMachineLearningDataStoreBlobStorage_sasToken(t *testing.T) {
 
 func TestAccMachineLearningDataStoreBlobStorage_Update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_datastore_blobstorage", "test")
-	r := MachineLearningDataStoreBlobStorage{}
+	r := MachineLearningDatastoreBlobstorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -102,7 +103,7 @@ func TestAccMachineLearningDataStoreBlobStorage_Update(t *testing.T) {
 
 func TestAccMachineLearningDataStoreBlobStorage_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_machine_learning_datastore_blobstorage", "test")
-	r := MachineLearningDataStoreBlobStorage{}
+	r := MachineLearningDatastoreBlobstorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -115,8 +116,8 @@ func TestAccMachineLearningDataStoreBlobStorage_requiresImport(t *testing.T) {
 	})
 }
 
-func (r MachineLearningDataStoreBlobStorage) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	dataStoreClient := client.MachineLearning.Datastore
+func (r MachineLearningDatastoreBlobstorageResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	dataStoreClient := machinelearningclient.From(client).Datastore
 	id, err := datastore.ParseDataStoreID(state.ID)
 	if err != nil {
 		return nil, err
@@ -133,7 +134,7 @@ func (r MachineLearningDataStoreBlobStorage) Exists(ctx context.Context, client 
 	return pointer.To(resp.Model.Properties != nil), nil
 }
 
-func (r MachineLearningDataStoreBlobStorage) blobStorageAccountKey(data acceptance.TestData) string {
+func (r MachineLearningDatastoreBlobstorageResource) blobStorageAccountKey(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -153,7 +154,7 @@ resource "azurerm_machine_learning_datastore_blobstorage" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r MachineLearningDataStoreBlobStorage) serviceDataAuthIdentity(data acceptance.TestData) string {
+func (r MachineLearningDatastoreBlobstorageResource) serviceDataAuthIdentity(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -173,7 +174,7 @@ resource "azurerm_machine_learning_datastore_blobstorage" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r MachineLearningDataStoreBlobStorage) serviceDataAuthIdentityUpdate(data acceptance.TestData) string {
+func (r MachineLearningDatastoreBlobstorageResource) serviceDataAuthIdentityUpdate(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -231,7 +232,7 @@ resource "azurerm_machine_learning_datastore_blobstorage" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r MachineLearningDataStoreBlobStorage) blobStorageSas(data acceptance.TestData) string {
+func (r MachineLearningDatastoreBlobstorageResource) blobStorageSas(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -286,7 +287,7 @@ resource "azurerm_machine_learning_datastore_blobstorage" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r MachineLearningDataStoreBlobStorage) requiresImport(data acceptance.TestData) string {
+func (r MachineLearningDatastoreBlobstorageResource) requiresImport(data acceptance.TestData) string {
 	template := r.blobStorageAccountKey(data)
 	return fmt.Sprintf(`
 
@@ -302,7 +303,7 @@ resource "azurerm_machine_learning_datastore_blobstorage" "import" {
 `, template)
 }
 
-func (r MachineLearningDataStoreBlobStorage) template(data acceptance.TestData) string {
+func (r MachineLearningDatastoreBlobstorageResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
