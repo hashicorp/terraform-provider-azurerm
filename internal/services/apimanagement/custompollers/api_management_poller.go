@@ -132,7 +132,7 @@ func (p apiManagementPoller) Poll(ctx context.Context) (*pollers.PollResult, err
 					return nil, fmt.Errorf("unmarshalling response body: %+v", err)
 				}
 			} else {
-				return nil, fmt.Errorf("internal-error: polling support for the Content-Type %q was not implemented: %+v", contentType, err)
+				return nil, fmt.Errorf("internal-error: polling support for the Content-Type %q was not implemented", contentType)
 			}
 
 			switch string(op.Status) {

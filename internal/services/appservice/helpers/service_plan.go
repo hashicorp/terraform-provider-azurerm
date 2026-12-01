@@ -228,7 +228,7 @@ func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, i
 	}
 	props := *site.Model.Properties
 	if props.ServerFarmId == nil {
-		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: %+v", id, err)
+		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 	}
 	servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
 	if err != nil {
@@ -264,7 +264,7 @@ func ServicePlanInfoForAppSlot(ctx context.Context, metadata sdk.ResourceMetaDat
 	}
 	props := *site.Model.Properties
 	if props.ServerFarmId == nil {
-		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: %+v", id, err)
+		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 	}
 	servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
 	if err != nil {

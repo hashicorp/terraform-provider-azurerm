@@ -43,7 +43,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			model := existing.Model
 			if model.Properties == nil {
-				return fmt.Errorf("reading properties for Linux %s: %+v", id, err)
+				return fmt.Errorf("reading properties for Linux %s: `properties` was nil", id)
 			}
 
 			servicePlanChange := metadata.ResourceData.HasChange("service_plan_id")

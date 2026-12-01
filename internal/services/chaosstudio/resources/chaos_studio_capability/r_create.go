@@ -44,12 +44,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", targetId, err)
 			}
 
-			if existingTarget.Model == nil {
-				return fmt.Errorf("retrieving %s: `model` was nil", targetId)
-			}
-
-			if existingTarget.Model.Location == nil {
-				return fmt.Errorf("retrieving %s: `location` was nil", targetId)
+			if existingTarget.Model == nil || existingTarget.Model.Location == nil {
+				return fmt.Errorf("location for %s was nil", targetId)
 			}
 
 			targetTypeId := capabilitytypes.NewTargetTypeID(subscriptionId, *existingTarget.Model.Location, targetId.TargetName)

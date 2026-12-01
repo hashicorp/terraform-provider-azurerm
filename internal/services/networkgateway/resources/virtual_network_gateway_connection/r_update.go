@@ -53,7 +53,7 @@ func resourceVirtualNetworkGatewayConnectionUpdate(d *pluginsdk.ResourceData, me
 		}
 
 		if resp.Model == nil {
-			return fmt.Errorf("retrieving %s: %+v", gwid, err)
+			return fmt.Errorf("retrieving %s: `model` was nil", gwid)
 		}
 
 		virtualNetworkGateway = *resp.Model

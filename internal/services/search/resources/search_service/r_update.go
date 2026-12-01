@@ -33,7 +33,7 @@ func resourceSearchServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if resp.Model == nil {
-		return fmt.Errorf("retrieving existing %s: %+v", id, err)
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
 
 	model := *resp.Model
