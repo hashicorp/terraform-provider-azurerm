@@ -101,6 +101,7 @@ func TestAccContainerRegistry_basic2Premium2basic(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("Basic"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicManaged(data, "Premium"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -108,6 +109,7 @@ func TestAccContainerRegistry_basic2Premium2basic(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("Premium"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -115,6 +117,7 @@ func TestAccContainerRegistry_basic2Premium2basic(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("Basic"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

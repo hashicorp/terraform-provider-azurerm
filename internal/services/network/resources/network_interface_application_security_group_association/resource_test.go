@@ -72,7 +72,7 @@ func TestAccNetworkInterfaceApplicationSecurityGroupAssociation_deleted(t *testi
 	r := NetworkInterfaceApplicationSecurityGroupAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),

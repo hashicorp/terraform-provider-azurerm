@@ -127,6 +127,7 @@ func TestAccSubnet_WriteOnly_migration(t *testing.T) {
 				check.That("data.azurerm_subnet.test").Key("route_table_id").IsNotEmpty(),
 			),
 		},
+		data.ImportStep("network_security_group_id_wo_version", "route_table_id_wo_version"),
 		{
 			// Update an unrelated property to ensure we don't unintentionally remove the association managed by
 			// the separated resources.
@@ -137,6 +138,7 @@ func TestAccSubnet_WriteOnly_migration(t *testing.T) {
 				check.That("data.azurerm_subnet.test").Key("route_table_id").IsNotEmpty(),
 			),
 		},
+		data.ImportStep("network_security_group_id_wo_version", "route_table_id_wo_version"),
 	})
 }
 
@@ -277,6 +279,7 @@ func TestAccSubnet_defaultOutbound(t *testing.T) {
 		{
 			Config: r.defaultOutbound(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_outbound_access_enabled").HasValue("false"),
 			),
 		},
@@ -605,6 +608,7 @@ func TestAccSubnet_serviceEndpointPolicy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -633,6 +637,7 @@ func TestAccSubnet_sharingScopeUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

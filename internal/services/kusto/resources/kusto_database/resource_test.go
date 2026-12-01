@@ -78,6 +78,7 @@ func TestAccKustoDatabase_softDeletePeriod(t *testing.T) {
 				check.That(data.ResourceName).Key("soft_delete_period").HasValue("P7D"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.softDeletePeriodUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -85,6 +86,7 @@ func TestAccKustoDatabase_softDeletePeriod(t *testing.T) {
 				check.That(data.ResourceName).Key("soft_delete_period").HasValue("P31D"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -100,6 +102,7 @@ func TestAccKustoDatabase_hotCachePeriod(t *testing.T) {
 				check.That(data.ResourceName).Key("hot_cache_period").HasValue("P7D"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.hotCachePeriodUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -107,6 +110,7 @@ func TestAccKustoDatabase_hotCachePeriod(t *testing.T) {
 				check.That(data.ResourceName).Key("hot_cache_period").HasValue("P14DT12H"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

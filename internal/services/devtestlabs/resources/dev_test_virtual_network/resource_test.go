@@ -114,6 +114,7 @@ func TestAccDevTestVirtualNetwork_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.subnets(data),
 			Check: acceptance.ComposeTestCheckFunc(

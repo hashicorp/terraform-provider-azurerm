@@ -34,7 +34,7 @@ func TestAccManagedDiskSASToken_basic(t *testing.T) {
 	r := ManagedDiskSASTokenResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the token is not read back, so an import has nothing to compare
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
