@@ -49,7 +49,7 @@ func TestAccMarketplaceAgreement_basic(t *testing.T) {
 	offer := "waf"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(offer)),
@@ -73,7 +73,7 @@ func TestAccMarketplaceAgreement_requiresImport(t *testing.T) {
 	offer := "barracuda-ng-firewall"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(offer)),

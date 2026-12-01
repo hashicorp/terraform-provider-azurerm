@@ -434,10 +434,16 @@ func TestAccRecoveryServicesVault_turnOnEncryptionWithKeyVaultKey(t *testing.T) 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicWithIdentity(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -450,6 +456,9 @@ func TestAccRecoveryServicesVault_turnOffEncryptionWithKeyVaultKeyShouldHaveClea
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
@@ -466,6 +475,9 @@ func TestAccRecoveryServicesVault_changeInfrastructureEncryptionEnabledShouldHav
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
@@ -497,10 +509,16 @@ func TestAccRecoveryServicesVault_switchEncryptionKeyVaultKey(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, false, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})

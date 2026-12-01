@@ -67,6 +67,7 @@ func TestAccIoTCentralOrganization_updateDisplayName(t *testing.T) {
 				check.That(data.ResourceName).Key("display_name").HasValue("Org basic"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicUpdatedDisplayName(data),
 			Check: acceptance.ComposeTestCheckFunc(

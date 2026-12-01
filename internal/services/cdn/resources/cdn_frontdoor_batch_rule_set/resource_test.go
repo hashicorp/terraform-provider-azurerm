@@ -65,7 +65,7 @@ func TestAccCdnFrontDoorBatchRuleSet_importNonBatchRuleSet(t *testing.T) {
 	r := CdnFrontdoorBatchRuleSetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: CdnFrontDoorRuleSetResource{}.basic(data, false),
 		},
 		{
@@ -284,6 +284,7 @@ func TestAccCdnFrontDoorBatchRuleSet_originGroupIdOptionalUpdate_unattachedRoute
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.originGroupIdOptionalWithoutOrigin(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -374,12 +375,14 @@ func TestAccCdnFrontDoorBatchRuleSet_collectionReorderUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.deleteAndReorder(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
