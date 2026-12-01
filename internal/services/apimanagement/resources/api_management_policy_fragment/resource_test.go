@@ -74,7 +74,7 @@ func TestAccApiManagementPolicyFragment_updateDescriptionAndFormat(t *testing.T)
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the import reads the policy as `xml`, so `rawxml` would not match
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -82,7 +82,6 @@ func TestAccApiManagementPolicyFragment_updateDescriptionAndFormat(t *testing.T)
 				check.That(data.ResourceName).Key("format").HasValue("rawxml"),
 			),
 		},
-		data.ImportStep(),
 		// `data.ImportStep()` must be omitted for this test because of the behaviour of the API and the import function
 	})
 }
@@ -92,14 +91,13 @@ func TestAccApiManagementPolicyFragment_rawxml(t *testing.T) {
 	r := ApiManagementPolicyFragmentResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the import reads the policy as `xml`, so `rawxml` would not match
 			Config: r.rawxml(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("format").HasValue("rawxml"),
 			),
 		},
-		data.ImportStep(),
 		// `data.ImportStep()` must be omitted for this test because of the behaviour of the API and the import function
 	})
 }

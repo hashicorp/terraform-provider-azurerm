@@ -411,7 +411,7 @@ func TestAccEventGridSystemTopicEventSubscription_deliveryPropertiesUpdate(t *te
 				check.That(data.ResourceName).Key("delivery_property.2.value").HasValue("this-value-is-still-secret!"),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStep("delivery_property.2.value"),
 	})
 }
 

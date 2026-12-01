@@ -1008,43 +1008,39 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 
 	nodeOsUpgradeChannel := "node_os_upgrade_channel"
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the import is skipped for now because of the behaviour of this feature
 			Config: r.nodeOsUpgradeChannel(data, "Unmanaged"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("Unmanaged"),
 			),
 		},
-		data.ImportStep(),
 		// TODO add this back in when upgrading to 2023-06-02-preview
 		// temporarily skip the import check because of the behaviour of this feature
 		// data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the import is skipped for now because of the behaviour of this feature
 			Config: r.nodeOsUpgradeChannel(data, "SecurityPatch"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("SecurityPatch"),
 			),
 		},
-		data.ImportStep(),
 		// data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the import is skipped for now because of the behaviour of this feature
 			Config: r.nodeOsUpgradeChannel(data, "NodeImage"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("NodeImage"),
 			),
 		},
-		data.ImportStep(),
 		// data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the import is skipped for now because of the behaviour of this feature
 			Config: r.nodeOsUpgradeChannel(data, "None"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("None"),
 			),
 		},
-		data.ImportStep(),
 		// data.ImportStep(),
 	})
 }

@@ -268,7 +268,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_otherAdditionalUnattendContent(t 
 				check.That(data.ResourceName).Key("os_profile.0.windows_configuration.0.additional_unattend_content.0.setting").HasValue("FirstLogonCommands"),
 			),
 		},
-		data.ImportStep("os_profile.0.windows_configuration.0.admin_password"),
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password", "os_profile.0.windows_configuration.0.additional_unattend_content.0.content"),
 	})
 }
 

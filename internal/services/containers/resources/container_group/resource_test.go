@@ -422,7 +422,7 @@ func TestAccContainerGroup_virtualNetworkParallel(t *testing.T) {
 	r := ContainerGroupResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - every instance is checked, and an import step cannot handle several
 			Config: r.virtualNetworkParallel(data, 4),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName+".0").ExistsInAzure(r),
@@ -431,7 +431,6 @@ func TestAccContainerGroup_virtualNetworkParallel(t *testing.T) {
 				check.That(data.ResourceName+".3").ExistsInAzure(r),
 			),
 		},
-		data.ImportStep(),
 	})
 }
 

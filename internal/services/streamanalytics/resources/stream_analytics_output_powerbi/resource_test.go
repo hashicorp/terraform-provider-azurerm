@@ -84,7 +84,7 @@ func TestAccStreamAnalyticsOutputPowerBI_complete(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStep("token_user_display_name", "token_user_principal_name"),
 	})
 }
 

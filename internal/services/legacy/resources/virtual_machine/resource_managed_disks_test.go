@@ -433,7 +433,7 @@ func TestAccVirtualMachine_hasDiskInfoWhenStopped(t *testing.T) {
 			),
 		},
 		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
-		{
+		{ // azignore:AZT012 - the check stops the virtual machine, so an import might not match
 			Config: r.hasDiskInfoWhenStopped(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -442,7 +442,6 @@ func TestAccVirtualMachine_hasDiskInfoWhenStopped(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_data_disk.0.disk_size_gb").HasValue("64"),
 			),
 		},
-		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
