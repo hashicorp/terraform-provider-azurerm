@@ -209,13 +209,11 @@ func resourceKubernetesClusterNodePoolUpdate(d *pluginsdk.ResourceData, meta any
 	}
 
 	if d.HasChange("dranet_mode") {
-		if dranetMode := d.Get("dranet_mode").(string); dranetMode != "" {
-			if props.NetworkProfile == nil {
-				props.NetworkProfile = &agentpools.AgentPoolNetworkProfile{}
-			}
-			props.NetworkProfile.Dranet = &agentpools.DRANETProfile{
-				Mode: pointer.ToEnum[agentpools.DRANETMode](dranetMode),
-			}
+		if props.NetworkProfile == nil {
+			props.NetworkProfile = &agentpools.AgentPoolNetworkProfile{}
+		}
+		props.NetworkProfile.Dranet = &agentpools.DRANETProfile{
+			Mode: pointer.ToEnum[agentpools.DRANETMode](d.Get("dranet_mode").(string)),
 		}
 	}
 

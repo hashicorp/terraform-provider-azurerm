@@ -381,7 +381,7 @@ A `default_node_pool` block supports the following:
 
 * `capacity_reservation_group_id` - (Optional) Specifies the ID of the Capacity Reservation Group within which this AKS Cluster should be created. Changing this forces a new resource to be created.
 
-* `dranet_mode` - (Optional) Whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. If omitted, AKS leaves DRANET unmanaged on creation and preserves the current mode on updates. Set this to `Unmanaged` to disable managed DRANET.
+* `dranet_mode` - (Optional) Whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. Defaults to `Unmanaged`. Omitting this property on an existing `Managed` Node Pool disables managed DRANET.
 
 -> **Note:** See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
 

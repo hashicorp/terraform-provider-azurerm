@@ -175,8 +175,8 @@ func resourceKubernetesClusterNodePoolFlatten(d *pluginsdk.ResourceData, id *age
 			return fmt.Errorf("setting `windows_profile`: %+v", err)
 		}
 
-		dranetMode := ""
-		if props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil {
+		dranetMode := string(agentpools.DRANETModeUnmanaged)
+		if props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil && props.NetworkProfile.Dranet.Mode != nil {
 			dranetMode = pointer.FromEnum(props.NetworkProfile.Dranet.Mode)
 		}
 		d.Set("dranet_mode", dranetMode)

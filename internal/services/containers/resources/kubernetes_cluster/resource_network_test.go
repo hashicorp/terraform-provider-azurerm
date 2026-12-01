@@ -1111,13 +1111,6 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 			Config: r.dranetConfig(data, meta.CurrentKubernetesVersionAlias, ""),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("default_node_pool.0.dranet_mode").HasValue("Managed"),
-			),
-		},
-		{
-			Config: r.dranetWithMode(data, meta.CurrentKubernetesVersionAlias, "Unmanaged"),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.dranet_mode").HasValue("Unmanaged"),
 			),
 		},

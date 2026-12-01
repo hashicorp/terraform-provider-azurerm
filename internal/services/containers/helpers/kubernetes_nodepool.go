@@ -625,11 +625,10 @@ func SchemaNodePoolSysctlConfig() *pluginsdk.Schema {
 
 func SchemaNodePoolDranetMode() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
-		Description: "Whether AKS manages DRANET for this Node Pool.",
-		Type:        pluginsdk.TypeString,
-		Optional:    true,
-		// NOTE: O+C Omitting the mode must preserve the current AKS setting, including pools enabled outside Terraform.
-		Computed:     true,
+		Description:  "Whether AKS manages DRANET for this Node Pool.",
+		Type:         pluginsdk.TypeString,
+		Optional:     true,
+		Default:      string(agentpools.DRANETModeUnmanaged),
 		ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForDRANETMode(), false),
 	}
 }
@@ -1071,12 +1070,13 @@ func ExpandDefaultNodePool(d *pluginsdk.ResourceData) (*[]managedclusters.Manage
 		profile.NetworkProfile = ExpandClusterPoolNetworkProfile(networkProfile)
 	}
 
-	if dranetMode := raw["dranet_mode"].(string); dranetMode != "" {
+	dranetMode := managedclusters.DRANETMode(raw["dranet_mode"].(string))
+	if dranetMode == managedclusters.DRANETModeManaged || (!d.IsNewResource() && d.HasChange("default_node_pool.0.dranet_mode")) {
 		if profile.NetworkProfile == nil {
 			profile.NetworkProfile = &managedclusters.AgentPoolNetworkProfile{}
 		}
 		profile.NetworkProfile.Dranet = &managedclusters.DRANETProfile{
-			Mode: pointer.ToEnum[managedclusters.DRANETMode](dranetMode),
+			Mode: pointer.To(dranetMode),
 		}
 	}
 
@@ -1398,8 +1398,8 @@ func FlattenDefaultNodePool(input *[]managedclusters.ManagedClusterAgentPoolProf
 		return nil, err
 	}
 
-	dranetMode := ""
-	if agentPool.NetworkProfile != nil && agentPool.NetworkProfile.Dranet != nil {
+	dranetMode := string(managedclusters.DRANETModeUnmanaged)
+	if agentPool.NetworkProfile != nil && agentPool.NetworkProfile.Dranet != nil && agentPool.NetworkProfile.Dranet.Mode != nil {
 		dranetMode = pointer.FromEnum(agentPool.NetworkProfile.Dranet.Mode)
 	}
 
