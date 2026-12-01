@@ -5,6 +5,7 @@ package site_recovery_replication_recovery_plan
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -12,7 +13,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryplans"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 )
 
@@ -25,8 +29,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := metadata.Client.RecoveryServices.ReplicationRecoveryPlansClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := recoveryservicesclient.From(metadata.Client).ReplicationRecoveryPlansClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			vaultId, err := replicationrecoveryplans.ParseVaultID(model.RecoveryVaultId)
 			if err != nil {
@@ -35,7 +39,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := replicationrecoveryplans.NewReplicationRecoveryPlanID(subscriptionId, vaultId.ResourceGroupName, vaultId.VaultName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					// NOTE: Bad Request due to https://github.com/Azure/azure-rest-api-specs/issues/12759
@@ -158,7 +162,7 @@ func expandAction(input []ActionModel) ([]replicationrecoveryplans.RecoveryPlanA
 		}
 
 		if action.ActionDetailType == "ManualActionDetails" && action.FabricLocation != "" {
-			return nil, fmt.Errorf("`fabric_location` must not be specified for `recovery_group` with `ManualActionDetails` type")
+			return nil, errors.New("`fabric_location` must not be specified for `recovery_group` with `ManualActionDetails` type")
 		}
 
 		output = append(output, replicationrecoveryplans.RecoveryPlanAction{

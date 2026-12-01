@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/loadtestservice/2022-12-01/loadtests"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadtestserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadtestservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -42,11 +44,16 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_load_test"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about a Load Test Service."
+}
+
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the Load Test Service.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 
 		"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -56,15 +63,17 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"data_plane_uri": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Resource data plane URI.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"location": commonschema.LocationComputed(),
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Description of the resource.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
@@ -75,8 +84,9 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"key_url": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The URI specifying the Key Vault and key to be used to encrypt data in this resource.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"identity": {
 						Type:     pluginsdk.TypeList,
@@ -106,8 +116,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.LoadTestService.V20221201.LoadTests
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := loadtestserviceclient.From(metadata.Client).V20221201.LoadTests
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var loadTest LoadTestDataSourceModel
 			if err := metadata.Decode(&loadTest); err != nil {

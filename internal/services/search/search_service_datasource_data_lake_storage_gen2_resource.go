@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/data-plane/search/2025-09-01/datasources"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/search/schema"
 	searchValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/validate"
 	storageValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
@@ -129,10 +131,10 @@ func (r SearchServiceDatasourceDataLakeStorageGen2Resource) Create() sdk.Resourc
 			}
 
 			endpoint := model.SearchServiceEndpoint
-			client := metadata.Client.Search.SearchDataPlaneClient.DataSources.Clone(endpoint)
+			client := searchclient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(endpoint)
 			id := datasources.NewDatasourceID(endpoint, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id, datasources.DefaultGetOperationOptions())
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -200,7 +202,7 @@ func (r SearchServiceDatasourceDataLakeStorageGen2Resource) Read() sdk.ResourceF
 			}
 
 			endpoint := resourceId.BaseURI
-			client := metadata.Client.Search.SearchDataPlaneClient.DataSources.Clone(endpoint)
+			client := searchclient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(endpoint)
 			resp, err := client.Get(ctx, *resourceId, datasources.DefaultGetOperationOptions())
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
@@ -249,7 +251,7 @@ func (r SearchServiceDatasourceDataLakeStorageGen2Resource) Update() sdk.Resourc
 
 			endpoint := resourceId.BaseURI
 
-			client := metadata.Client.Search.SearchDataPlaneClient.DataSources.Clone(endpoint)
+			client := searchclient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(endpoint)
 
 			var state SearchServiceDatasourceDataLakeStorageGen2Model
 			if err := metadata.Decode(&state); err != nil {
@@ -331,7 +333,7 @@ func (r SearchServiceDatasourceDataLakeStorageGen2Resource) Delete() sdk.Resourc
 				return err
 			}
 
-			client := metadata.Client.Search.SearchDataPlaneClient.DataSources.Clone(resourceId.BaseURI)
+			client := searchclient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(resourceId.BaseURI)
 
 			if _, err := client.Delete(ctx, *resourceId, datasources.DefaultDeleteOperationOptions()); err != nil {
 				return fmt.Errorf("deleting %s: %+v", *resourceId, err)

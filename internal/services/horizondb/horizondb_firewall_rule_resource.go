@@ -16,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/firewallrules"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	horizondbclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -45,6 +47,10 @@ func (HorizondbFirewallRuleResource) ResourceType() string {
 	return "azurerm_horizondb_firewall_rule"
 }
 
+func (HorizondbFirewallRuleResource) Description() string {
+	return "Manages a HorizonDB Firewall Rule."
+}
+
 func (HorizondbFirewallRuleResource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return firewallrules.ValidateFirewallRuleID
 }
@@ -56,24 +62,27 @@ func (HorizondbFirewallRuleResource) Identity() resourceids.ResourceId {
 func (HorizondbFirewallRuleResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the HorizonDB Firewall Rule.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.All(
 				validation.StringLenBetween(1, 80),
 				validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9][-a-zA-Z0-9]*[a-zA-Z0-9]$`), "must contain only alphanumeric characters and hyphens and start and end with an alphanumeric character"),
 			),
 		},
 
-		"horizondb_pool_id": commonschema.ResourceIDReferenceRequiredForceNew(&firewallrules.PoolId{}),
+		"horizondb_pool_id": commonschema.ResourceIDReferenceRequiredForceNew(&firewallrules.PoolId{}, "HorizonDB Pool"),
 
 		"end_ip_address": {
+			Description:  "The last IPv4 address in the allowed range.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsIPv4Address,
 		},
 
 		"start_ip_address": {
+			Description:  "The first IPv4 address in the allowed range.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsIPv4Address,
@@ -119,8 +128,8 @@ func (r HorizondbFirewallRuleResource) Create() sdk.ResourceFunc {
 			}
 
 			id := firewallrules.NewFirewallRuleID(poolId.SubscriptionId, poolId.ResourceGroupName, poolId.ClusterName, poolId.PoolName, state.Name)
-			client := metadata.Client.HorizonDB.FirewallRulesClient
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			client := horizondbclient.From(metadata.Client).FirewallRulesClient
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -150,7 +159,7 @@ func (r HorizondbFirewallRuleResource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			resp, err := metadata.Client.HorizonDB.FirewallRulesClient.Get(ctx, *id)
+			resp, err := horizondbclient.From(metadata.Client).FirewallRulesClient.Get(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
 					return metadata.MarkAsGone(*id)
@@ -177,7 +186,7 @@ func (HorizondbFirewallRuleResource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := metadata.Client.HorizonDB.FirewallRulesClient
+			client := horizondbclient.From(metadata.Client).FirewallRulesClient
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
 				return fmt.Errorf("retrieving %s: %+v", id, err)
@@ -219,7 +228,7 @@ func (HorizondbFirewallRuleResource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			if err := metadata.Client.HorizonDB.FirewallRulesClient.DeleteThenPoll(ctx, *id); err != nil {
+			if err := horizondbclient.From(metadata.Client).FirewallRulesClient.DeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 
