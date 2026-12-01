@@ -73,7 +73,7 @@ func virtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"license_type": {
-			Description: "(Optional, when a Windows machine) Specifies the Windows OS license type. If supplied, the only.",
+			Description: "The Windows OS license type.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Computed:    true, // azignore:AZS007 - pre-existing violation
@@ -238,7 +238,7 @@ func virtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"certificate_url": {
-									Description: "It is the Base64 encoding of a JSON Object that which is encoded in UTF-8 of which the contents need to be `data`, `dataType` and `password`.",
+									Description: "It is the Base64 encoding of a JSON Object which is encoded in UTF-8 of which the contents need to be `data`, `dataType` and `password`.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 								},
@@ -278,12 +278,12 @@ func virtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"protocol": {
-									Description: "The protocol of listener.",
+									Description: "The protocol of the listener.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 								},
 								"certificate_url": {
-									Description: "The URL of the certificate with which new Virtual Machines is provisioned.",
+									Description: "The URL of the certificate with which new Virtual Machines are provisioned.",
 									Type:        pluginsdk.TypeString,
 									Optional:    true,
 								},

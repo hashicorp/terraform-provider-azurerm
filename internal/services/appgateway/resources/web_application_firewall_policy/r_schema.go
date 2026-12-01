@@ -115,7 +115,7 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForWebApplicationFirewallRuleType(), false),
 					},
 					"name": {
-						Description: "Gets name of the resource that is unique within a policy. This name can be used to access the resource.",
+						Description: "The name of the resource that is unique within a policy. This name can be used to access the resource.",
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 					},
@@ -409,14 +409,14 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"request_body_enforcement": {
-						Description: "Whether the firewall should block a request with body size greater then `max_request_body_size_in_kb`.",
+						Description: "Whether the firewall should block a request with body size greater than `max_request_body_size_in_kb`.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     true,
 					},
 
 					"file_upload_enforcement": {
-						Description: "Whether the firewall should block a request with upload size greater then `file_upload_limit_in_mb`.",
+						Description: "Whether the firewall should block a request with upload size greater than `file_upload_limit_in_mb`.",
 						Type:        pluginsdk.TypeBool,
 						/*
 							NOTE: O+C: This value defaults to true but is only available under certain conditions (i.e. when version is 3.2)

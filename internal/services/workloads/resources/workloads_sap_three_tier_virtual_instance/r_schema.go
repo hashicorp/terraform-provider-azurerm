@@ -163,7 +163,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_private_key": {
-															Description:  "The SSH public key that is used to authenticate with the Virtual Machine.",
+															Description:  "The SSH private key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -172,7 +172,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_public_key": {
-															Description:  "The SSH private key that is used to authenticate with the Virtual Machine.",
+															Description:  "The SSH public key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,

@@ -1013,7 +1013,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"cipher_suites": {
-							Description: "A List of accepted cipher suites.",
+							Description: "A list of accepted cipher suites.",
 							Type:        pluginsdk.TypeList,
 							Computed:    true,
 							Elem: &pluginsdk.Schema{
@@ -1406,7 +1406,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 									},
 
 									"cipher_suites": {
-										Description: "A List of accepted cipher suites.",
+										Description: "A list of accepted cipher suites.",
 										Type:        pluginsdk.TypeList,
 										Computed:    true,
 										Elem: &pluginsdk.Schema{

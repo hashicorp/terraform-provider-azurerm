@@ -459,7 +459,7 @@ func virtualMachineSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"protocol": {
-									Description: "The protocol of listener.",
+									Description: "The protocol of the listener.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{

@@ -45,7 +45,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"fqdns": {
-						Description: "A list of FQDN's which should be part of the Backend Address Pool.",
+						Description: "A list of FQDNs which should be part of the Backend Address Pool.",
 						Type:        pluginsdk.TypeSet,
 						Optional:    true,
 						Elem: &pluginsdk.Schema{
@@ -470,7 +470,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"frontend_port_name": {
-						Description: "The Name of the Frontend Port use for this HTTP Listener.",
+						Description: "The name of the Frontend Port to use for this HTTP Listener.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
@@ -492,7 +492,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"host_names": {
-						Description: "A list of Hostname(s) should be used for this HTTP Listener. It allows special wildcard characters.",
+						Description: "A list of Hostnames which should be used for this HTTP Listener. It allows special wildcard characters.",
 						Type:        pluginsdk.TypeSet,
 						Optional:    true,
 						Elem: &pluginsdk.Schema{
@@ -508,7 +508,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"require_sni": {
-						Description: "Whether Server Name Indication should be Required.",
+						Description: "Whether Server Name Indication should be required.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 					},
@@ -548,14 +548,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"status_code": {
-									Description:  "Status code of the Application Gateway customer error.",
+									Description:  "Status code of the Application Gateway custom error.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayCustomErrorStatusCode(), false),
 								},
 
 								"custom_error_page_url": {
-									Description: "Error page URL of the Application Gateway customer error.",
+									Description: "Error page URL of the Application Gateway custom error.",
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 								},
@@ -607,7 +607,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"frontend_port_name": {
-						Description:  "The Name of the Frontend Port use for this Listener.",
+						Description:  "The name of the Frontend Port used for this Listener.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.ApplicationGatewayName,
@@ -624,7 +624,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"host_names": {
-						Description: "A list of Hostname(s) should be used for this Listener. It allows special wildcard characters.",
+						Description: "A list of Hostnames which should be used for this Listener. It allows special wildcard characters.",
 						Type:        pluginsdk.TypeSet,
 						Optional:    true,
 						Elem: &pluginsdk.Schema{
@@ -1151,7 +1151,7 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 					},
 
 					"host": {
-						Description:  "The hostname used for this Probe. If the Application Gateway is configured for a single site, by default the hostname should be specified as `127.0.0.1`, unless otherwise configured in custom Probe.",
+						Description:  "The hostname used for this Probe. If the Application Gateway is configured for a single site, by default the hostname should be specified as `127.0.0.1`, unless otherwise configured in a custom Probe.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -1789,14 +1789,14 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"status_code": {
-						Description:  "Status code of the Application Gateway customer error.",
+						Description:  "Status code of the Application Gateway custom error.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(applicationgateways.PossibleValuesForApplicationGatewayCustomErrorStatusCode(), false),
 					},
 
 					"custom_error_page_url": {
-						Description: "Error page URL of the Application Gateway customer error.",
+						Description: "Error page URL of the Application Gateway custom error.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 					},
@@ -1846,7 +1846,7 @@ func sslProfileSchema(computed bool) *pluginsdk.Schema {
 				},
 
 				"cipher_suites": {
-					Description: "A List of accepted cipher suites.",
+					Description: "A list of accepted cipher suites.",
 					Type:        pluginsdk.TypeList,
 					Optional:    true,
 					Elem: &pluginsdk.Schema{

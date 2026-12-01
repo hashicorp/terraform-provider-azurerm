@@ -178,14 +178,14 @@ func ConflictResolutionPolicy() *pluginsdk.Schema {
 				},
 
 				"conflict_resolution_path": {
-					Description:  "The conflict resolution path in the case of LastWriterWins mode.",
+					Description:  "The conflict resolution path in the case of `LastWriterWins` mode.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
 				},
 
 				"conflict_resolution_procedure": {
-					Description:  "The procedure to resolve conflicts in the case of custom mode.",
+					Description:  "The procedure to resolve conflicts in the case of `Custom` mode.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -208,7 +208,7 @@ func CosmosDbIndexingPolicyCompositeIndexSchema() *pluginsdk.Schema {
 					Elem: &pluginsdk.Resource{
 						Schema: map[string]*pluginsdk.Schema{
 							"path": {
-								Description:  "Path for which the indexing behaviour applies to.",
+								Description:  "Path to apply the indexing behaviour to.",
 								Type:         pluginsdk.TypeString,
 								Required:     true,
 								ValidateFunc: validation.StringIsNotEmpty,

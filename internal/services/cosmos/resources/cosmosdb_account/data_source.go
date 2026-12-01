@@ -44,7 +44,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"tags": commonschema.TagsDataSource(),
 
 			"offer_type": {
-				Description: "The Offer Type to used by this CosmosDB Account.",
+				Description: "The Offer Type to be used by this CosmosDB Account.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -65,13 +65,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"free_tier_enabled": {
-				Description: "If Free Tier pricing option is enabled for this CosmosDB Account. You can have up to one free tier Azure Cosmos DB account per Azure subscription.",
+				Description: "Whether the Free Tier pricing option is enabled for this CosmosDB Account. You can have up to one free tier Azure Cosmos DB account per Azure subscription.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
 			"automatic_failover_enabled": {
-				Description: "If automatic failover is enabled for this CosmosDB Account.",
+				Description: "Whether automatic failover is enabled for this CosmosDB Account.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -82,18 +82,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"consistency_level": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The consistency level used by this CosmosDB Account.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"max_interval_in_seconds": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The amount of staleness in seconds tolerated by the CosmosDB Account.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"max_staleness_prefix": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The number of stale requests tolerated by the CosmosDB Account.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -105,18 +108,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the location.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"location": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Azure region hosting replicated data.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"failover_priority": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The location's failover priority.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -129,15 +135,16 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the capability.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"is_virtual_network_filter_enabled": {
-				Description: "If Virtual Network filtering is enabled for this Cosmos DB account.",
+				Description: "Whether Virtual Network filtering is enabled for this Cosmos DB account.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -163,7 +170,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"multiple_write_locations_enabled": {
-				Description: "If multiple write locations are enabled for this Cosmos DB account.",
+				Description: "Whether multiple write locations are enabled for this Cosmos DB account.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
