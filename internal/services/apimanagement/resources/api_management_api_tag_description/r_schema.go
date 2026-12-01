@@ -4,6 +4,7 @@
 package api_management_api_tag_description
 
 import (
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/apitag"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -56,5 +57,5 @@ func apiTagIdDiffSuppress(k, old, new string, d *pluginsdk.ResourceData) bool {
 	oldId.ApiId = helpers.GetApiName(oldId.ApiId)
 	newId.ApiId = helpers.GetApiName(newId.ApiId)
 
-	return oldId.ID() == newId.ID()
+	return resourceids.Match(oldId, newId)
 }
