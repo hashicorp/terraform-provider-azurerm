@@ -71,7 +71,7 @@ func findMatchingPackages(mode, rootPath, runExpr string) ([]string, error) {
 
 			re, err := regexp.Compile(branch[0])
 			if err != nil {
-				return []string{formatRelPkg(cleanRoot)}, nil //nolint:nilerr // intentional: fall back to root pkg so go test reports invalid -run via teamcity-test-reporter
+				return nil, fmt.Errorf("-run %q is not a valid pattern: %w", runExpr, err)
 			}
 
 			topMatchers = append(topMatchers, re)
