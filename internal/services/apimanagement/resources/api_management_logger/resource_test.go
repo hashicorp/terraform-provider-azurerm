@@ -219,6 +219,7 @@ func TestAccApiManagementLogger_applicationInsightsUpdateWithUserAssignedIdentit
 				check.That(data.ResourceName).Key("resource_id").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 		{
 			Config: r.applicationInsightsUserAssignedIdentity(data),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -282,6 +283,7 @@ func TestAccApiManagementLogger_update(t *testing.T) {
 				check.That(data.ResourceName).Key("application_insights.0.instrumentation_key").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 		{
 			Config: r.applicationInsightsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -293,6 +295,7 @@ func TestAccApiManagementLogger_update(t *testing.T) {
 				check.That(data.ResourceName).Key("application_insights.0.instrumentation_key").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.instrumentation_key", "application_insights.0.%"),
 		{
 			Config: r.basicApplicationInsights(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -304,6 +307,7 @@ func TestAccApiManagementLogger_update(t *testing.T) {
 				check.That(data.ResourceName).Key("application_insights.0.instrumentation_key").Exists(),
 			),
 		},
+		data.ImportStep("application_insights.#", "application_insights.0.connection_string", "application_insights.0.instrumentation_key", "application_insights.0.identity_client_id", "application_insights.0.%"),
 	})
 }
 

@@ -143,6 +143,7 @@ func TestAccIotHubDPS_ipFilterRules(t *testing.T) {
 				check.That(data.ResourceName).Key("ip_filter_rule.1.target").HasValue("serviceApi"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.ipFilterRulesUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(

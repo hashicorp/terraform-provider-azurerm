@@ -193,6 +193,7 @@ func TestAccKubernetesCluster_nodeLabels(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_labels.key").HasValue("value"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels2),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -200,6 +201,7 @@ func TestAccKubernetesCluster_nodeLabels(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_labels.key2").HasValue("value2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -207,6 +209,7 @@ func TestAccKubernetesCluster_nodeLabels(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_labels.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -302,6 +305,7 @@ func TestAccKubernetesCluster_upgrade(t *testing.T) {
 				check.That(data.ResourceName).Key("current_kubernetes_version").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.upgradeConfig(data, meta.CurrentKubernetesVersion),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -310,6 +314,7 @@ func TestAccKubernetesCluster_upgrade(t *testing.T) {
 				check.That(data.ResourceName).Key("current_kubernetes_version").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1010,6 +1015,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("Unmanaged"),
 			),
 		},
+		data.ImportStep(),
 		// TODO add this back in when upgrading to 2023-06-02-preview
 		// temporarily skip the import check because of the behaviour of this feature
 		// data.ImportStep(),
@@ -1020,6 +1026,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("SecurityPatch"),
 			),
 		},
+		data.ImportStep(),
 		// data.ImportStep(),
 		{
 			Config: r.nodeOsUpgradeChannel(data, "NodeImage"),
@@ -1028,6 +1035,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("NodeImage"),
 			),
 		},
+		data.ImportStep(),
 		// data.ImportStep(),
 		{
 			Config: r.nodeOsUpgradeChannel(data, "None"),
@@ -1036,6 +1044,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("None"),
 			),
 		},
+		data.ImportStep(),
 		// data.ImportStep(),
 	})
 }
@@ -1045,7 +1054,7 @@ func TestAccKubernetesCluster_snapshotId(t *testing.T) {
 	r := KubernetesClusterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
@@ -1083,7 +1092,7 @@ func TestAccKubernetesCluster_snapshotId(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {

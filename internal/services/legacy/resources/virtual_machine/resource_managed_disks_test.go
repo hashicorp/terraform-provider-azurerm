@@ -27,6 +27,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_standardSSD(t *testing.
 				check.That(data.ResourceName).Key("storage_os_disk.0.managed_disk_type").HasValue("StandardSSD_LRS"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -59,6 +60,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_explicit(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -73,6 +75,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_implicit(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -87,6 +90,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_attach(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 		// Remove the attached disk so that we can set `delete_data_disks_on_termination` to `true` to delete the first empty data disk
 		{
 			Config: r.basicLinuxMachine_managedDisk_removeAttach(data),
@@ -94,6 +98,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_attach(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -108,6 +113,7 @@ func TestAccVirtualMachine_withDataDisk_managedDisk_explicit(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -122,6 +128,7 @@ func TestAccVirtualMachine_withDataDisk_managedDisk_implicit(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -142,7 +149,8 @@ func TestAccVirtualMachine_deleteManagedDiskOptOut(t *testing.T) {
 				data.CheckWithClient(r.findManagedDiskID("storage_data_disk.0.name", &dataDiskId)),
 			),
 		},
-		{
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.basicLinuxMachine_deleteManagedDiskOptOut_deleteVM(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.managedDiskExists(&osDiskId, true)),
@@ -171,7 +179,8 @@ func TestAccVirtualMachine_deleteManagedDiskOptIn(t *testing.T) {
 				data.CheckWithClient(r.findManagedDiskID("storage_data_disk.0.name", &dataDiskId)),
 			),
 		},
-		{
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.basicLinuxMachine_managedDisk_DestroyDisksAfter(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.managedDiskExists(&osDiskId, false)),
@@ -212,7 +221,11 @@ func TestAccVirtualMachine_bug33(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.bug33(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -228,6 +241,7 @@ func TestAccVirtualMachine_attachSecondDataDiskWithAttachOption(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_data_disk.0.create_option").HasValue("Empty"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 		{
 			Config: r.basicLinuxMachine_managedDisk_attach(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -236,6 +250,7 @@ func TestAccVirtualMachine_attachSecondDataDiskWithAttachOption(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_data_disk.1.create_option").HasValue("Attach"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 		// Remove the attached disk so that we can set `delete_data_disks_on_termination` to `true` to delete the first empty data disk
 		{
 			Config: r.basicLinuxMachine_managedDisk_removeAttach(data),
@@ -244,6 +259,7 @@ func TestAccVirtualMachine_attachSecondDataDiskWithAttachOption(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_data_disk.0.create_option").HasValue("Empty"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -283,10 +299,12 @@ func TestAccVirtualMachine_multipleNICs(t *testing.T) {
 		{
 			Config: r.multipleNICs(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("network_interface_ids.0").HasValue(firstNicName),
 				check.That(data.ResourceName).Key("network_interface_ids.1").HasValue(secondNicName),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -303,6 +321,7 @@ func TestAccVirtualMachine_managedServiceIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -317,6 +336,7 @@ func TestAccVirtualMachine_enableAnWithVM(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -332,6 +352,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_changeOsWriteAccelerato
 				check.That(data.ResourceName).Key("storage_os_disk.0.write_accelerator_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 		{
 			Config: r.basicLinuxMachine_managedDisk_withOsWriteAcceleratorEnabled(data, "false"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -339,6 +360,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_changeOsWriteAccelerato
 				check.That(data.ResourceName).Key("storage_os_disk.0.write_accelerator_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -354,6 +376,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_withWriteAcceleratorEna
 				check.That(data.ResourceName).Key("storage_data_disk.0.write_accelerator_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -369,6 +392,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_changeWriteAcceleratorE
 				check.That(data.ResourceName).Key("storage_data_disk.0.write_accelerator_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 		{
 			Config: r.basicLinuxMachine_managedDisk_withWriteAcceleratorEnabled(data, "true"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -376,6 +400,7 @@ func TestAccVirtualMachine_basicLinuxMachine_managedDisk_changeWriteAcceleratorE
 				check.That(data.ResourceName).Key("storage_data_disk.0.write_accelerator_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -390,6 +415,7 @@ func TestAccVirtualMachine_winRMCerts(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -406,14 +432,17 @@ func TestAccVirtualMachine_hasDiskInfoWhenStopped(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_data_disk.0.disk_size_gb").HasValue("64"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 		{
 			Config: r.hasDiskInfoWhenStopped(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.deallocate),
 				check.That(data.ResourceName).Key("storage_os_disk.0.managed_disk_type").HasValue("Standard_LRS"),
 				check.That(data.ResourceName).Key("storage_data_disk.0.disk_size_gb").HasValue("64"),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -424,6 +453,9 @@ func TestAccVirtualMachine_importBasic_withZone(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicLinuxMachine_managedDisk_implicit_withZone(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 
 		data.ImportStep(
@@ -446,6 +478,7 @@ func TestAccVirtualMachine_ultraSSD(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 

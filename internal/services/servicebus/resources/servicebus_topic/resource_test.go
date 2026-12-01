@@ -127,6 +127,7 @@ func TestAccServiceBusTopic_update(t *testing.T) {
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("batched_operations_enabled").HasValue("true"),
 				check.That(data.ResourceName).Key("express_enabled").HasValue("true"),
 			),
@@ -143,6 +144,7 @@ func TestAccServiceBusTopic_enablePartitioningStandard(t *testing.T) {
 		{
 			Config: r.enablePartitioningStandard(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("partitioning_enabled").HasValue("true"),
 				// Ensure size is read back in its original value and not the x16 value returned by Azure
 				check.That(data.ResourceName).Key("max_size_in_megabytes").HasValue("5120"),
@@ -182,6 +184,7 @@ func TestAccServiceBusTopic_enablePartitioningPremium(t *testing.T) {
 		{
 			Config: r.enablePartitioningPremium(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("partitioning_enabled").HasValue("false"),
 				check.That(data.ResourceName).Key("max_size_in_megabytes").HasValue("81920"),
 			),
@@ -198,6 +201,7 @@ func TestAccServiceBusTopic_enableDuplicateDetection(t *testing.T) {
 		{
 			Config: r.enableDuplicateDetection(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("requires_duplicate_detection").HasValue("true"),
 			),
 		},

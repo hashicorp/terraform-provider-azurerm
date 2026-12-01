@@ -347,6 +347,7 @@ func TestAccKubernetesCluster_addonProfileServiceMeshProfile_revisions(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

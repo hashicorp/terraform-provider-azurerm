@@ -74,6 +74,7 @@ func TestAccNetworkSecurityRule_addingRules(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.updateExtraRule(data),
@@ -81,6 +82,7 @@ func TestAccNetworkSecurityRule_addingRules(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
