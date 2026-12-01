@@ -1252,7 +1252,7 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 									},
 								},
 								"sku": {
-									Description: "The SKU of the managed cluster NAT Gateway. Defaults to 'StandardV2' where available in the region, otherwise 'Standard'.",
+									Description: "The SKU of the managed cluster NAT Gateway.",
 									Type:        pluginsdk.TypeString,
 									Optional:    true,
 									// NOTE: O+C Azure sets a region-specific default if not provided
