@@ -5,6 +5,7 @@ package api_management_api_tag_description
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/apitag"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -12,11 +13,12 @@ import (
 func apiManagementApiTagDescriptionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"api_tag_id": {
-			Description:  "The ID of the API Management API Tag.",
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: apitag.ValidateApiTagID,
+			Description:      "The ID of the API Management API Tag.",
+			Type:             pluginsdk.TypeString,
+			Required:         true,
+			ForceNew:         true,
+			DiffSuppressFunc: apiTagIdDiffSuppress,
+			ValidateFunc:     apitag.ValidateApiTagID,
 		},
 
 		"description": {
@@ -38,4 +40,21 @@ func apiManagementApiTagDescriptionSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 		},
 	}
+}
+
+func apiTagIdDiffSuppress(k, old, new string, d *pluginsdk.ResourceData) bool {
+	oldId, err := apitag.ParseApiTagIDInsensitively(old)
+	if err != nil {
+		return false
+	}
+
+	newId, err := apitag.ParseApiTagIDInsensitively(new)
+	if err != nil {
+		return false
+	}
+
+	oldId.ApiId = helpers.GetApiName(oldId.ApiId)
+	newId.ApiId = helpers.GetApiName(newId.ApiId)
+
+	return oldId.ID() == newId.ID()
 }
