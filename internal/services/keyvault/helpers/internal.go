@@ -5,6 +5,7 @@ package helpers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -15,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,7 +31,7 @@ type DeleteAndPurgeNestedItem interface {
 func DeleteAndOptionallyPurge(ctx context.Context, description string, shouldPurge bool, helper DeleteAndPurgeNestedItem) error {
 	timeout, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("context is missing a timeout")
+		return errors.New("context is missing a timeout")
 	}
 
 	log.Printf("[DEBUG] Deleting %s..", description)
@@ -141,11 +143,11 @@ func KeyVaultChildItemRefreshFunc(ctx context.Context, secretUri string) plugins
 }
 
 func NestedItemResourceImporter(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	keyVaultsClient := keyvaultclient.From(meta)
+	subscriptionId := account.From(meta).SubscriptionId
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeAny, keyvault.NestedItemTypeAny)
 	if err != nil {
-		return []*pluginsdk.ResourceData{d}, fmt.Errorf("parsing ID %q for Key Vault Child import: %v", d.Id(), err)
+		return []*pluginsdk.ResourceData{d}, err
 	}
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)

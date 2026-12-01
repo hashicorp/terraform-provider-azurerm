@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -34,8 +35,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ExactlyOneOf: []string{"name", "display_name"},
 				ValidateFunc: validate.ManagementGroupName,
+				ExactlyOneOf: []string{"name", "display_name"},
 			},
 
 			"display_name": {
@@ -90,9 +91,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ManagementGroups.GroupsClient
-	accountClient := meta.(*clients.Client)
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := managementgroupclient.From(meta).GroupsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	groupName := ""
@@ -127,7 +127,7 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 	d.Set("name", groupName)
 
-	tenantID := accountClient.Account.TenantId
+	tenantID := account.From(meta).TenantId
 	tenantScopedID := parse.NewTenantScopedManagementGroupID(tenantID, id.Name)
 	d.Set("tenant_scoped_id", tenantScopedID.TenantScopedID())
 
@@ -219,13 +219,13 @@ func flattenManagementGroupDataSourceChildren(subscriptionIds, mgmtgroupIds *[]a
 		case managementgroups.ManagementGroupChildTypeMicrosoftPointManagementManagementGroups:
 			id, err := commonids.ParseManagementGroupID(*child.Id)
 			if err != nil {
-				return fmt.Errorf("unable to parse child Management Group ID %+v", err)
+				return err
 			}
 			*mgmtgroupIds = append(*mgmtgroupIds, id.ID())
 		case managementgroups.ManagementGroupChildTypeSubscriptions:
 			id, err := commonids.ParseSubscriptionID(*child.Id)
 			if err != nil {
-				return fmt.Errorf("unable to parse child Subscription ID %+v", err)
+				return err
 			}
 			*subscriptionIds = append(*subscriptionIds, id.SubscriptionId)
 		default:

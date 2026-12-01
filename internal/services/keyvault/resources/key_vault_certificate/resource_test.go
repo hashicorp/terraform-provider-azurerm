@@ -5,6 +5,7 @@ package key_vault_certificate_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 
@@ -13,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -424,9 +427,9 @@ func TestAccKeyVaultCertificate_updatedImportedCertificate(t *testing.T) {
 	})
 }
 
-func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.KeyVault
-	subscriptionId := clients.Account.SubscriptionId
+func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := keyvaultclient.From(clients)
+	subscriptionId := account.From(clients).SubscriptionId
 
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)
 	if err != nil {
@@ -455,32 +458,32 @@ func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients *client
 	return pointer.To(cert.ID != nil), nil
 }
 
-func (KeyVaultCertificateResource) destroyParentKeyVault(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (KeyVaultCertificateResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ok, err := KeyVaultResource{}.Destroy(ctx, client, state)
 	if err != nil {
 		return err
 	}
 
 	if ok == nil || !*ok {
-		return fmt.Errorf("deleting parent key vault failed")
+		return errors.New("deleting parent key vault failed")
 	}
 
 	return nil
 }
 
-func (KeyVaultCertificateResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultCertificateResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	name := state.Attributes["name"]
 	keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])
 	if err != nil {
 		return nil, err
 	}
 
-	vaultBaseUrl, err := client.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+	vaultBaseUrl, err := keyvaultclient.From(client).BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
 		return nil, fmt.Errorf("looking up base uri for Secret %q from id %q: %+v", name, keyVaultId, err)
 	}
 
-	if _, err := client.KeyVault.ManagementClient.DeleteCertificate(ctx, *vaultBaseUrl, name); err != nil {
+	if _, err := keyvaultclient.From(client).ManagementClient.DeleteCertificate(ctx, *vaultBaseUrl, name); err != nil {
 		return nil, fmt.Errorf("Bad: Delete on keyVaultManagementClient: %+v", err)
 	}
 

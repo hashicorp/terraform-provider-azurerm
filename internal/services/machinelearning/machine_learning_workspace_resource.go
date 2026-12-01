@@ -4,6 +4,7 @@
 package machinelearning
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -19,8 +20,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	machinelearningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/machinelearning/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -97,11 +100,11 @@ func resourceMachineLearningWorkspace() *pluginsdk.Resource {
 			"kind": {
 				Type:     pluginsdk.TypeString,
 				Optional: true,
+				Default:  "Default",
 				ValidateFunc: validation.StringInSlice([]string{
 					"Default",
 					"FeatureStore",
 				}, false),
-				Default: "Default",
 			},
 
 			"feature_store": {
@@ -283,14 +286,14 @@ func resourceMachineLearningWorkspace() *pluginsdk.Resource {
 }
 
 func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.Workspaces
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).Workspaces
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := workspaces.NewWorkspaceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -344,7 +347,7 @@ func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any)
 	serverlessCompute := expandMachineLearningWorkspaceServerlessCompute(d.Get("serverless_compute").([]any))
 	if serverlessCompute != nil {
 		if *serverlessCompute.ServerlessComputeNoPublicIP && serverlessCompute.ServerlessComputeCustomSubnet == nil && networkAccessBehindVnetEnabled == workspaces.PublicNetworkAccessDisabled {
-			return fmt.Errorf("`public_ip_enabled` must be set to  `true` if `subnet_id` is not set and `public_network_access_enabled` is `false`")
+			return errors.New("`public_ip_enabled` must be set to  `true` if `subnet_id` is not set and `public_network_access_enabled` is `false`")
 		}
 	}
 
@@ -377,11 +380,11 @@ func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any)
 	featureStore := expandMachineLearningWorkspaceFeatureStore(d.Get("feature_store").([]any))
 	if strings.EqualFold(*workspace.Kind, "Default") {
 		if featureStore != nil {
-			return fmt.Errorf("`feature_store` can only be set when `kind` is `FeatureStore`")
+			return errors.New("`feature_store` can only be set when `kind` is `FeatureStore`")
 		}
 	} else {
 		if featureStore == nil {
-			return fmt.Errorf("`feature_store` can not be empty when `kind` is `FeatureStore`")
+			return errors.New("`feature_store` can not be empty when `kind` is `FeatureStore`")
 		}
 		workspace.Properties.FeatureStoreSettings = featureStore
 	}
@@ -395,8 +398,8 @@ func resourceMachineLearningWorkspaceCreate(d *pluginsdk.ResourceData, meta any)
 }
 
 func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.Workspaces
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).Workspaces
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -435,11 +438,11 @@ func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any)
 		featureStore := expandMachineLearningWorkspaceFeatureStore(d.Get("feature_store").([]any))
 		if strings.EqualFold(*payload.Kind, "Default") {
 			if featureStore != nil {
-				return fmt.Errorf("`feature_store` can only be set when `kind` is `FeatureStore`")
+				return errors.New("`feature_store` can only be set when `kind` is `FeatureStore`")
 			}
 		} else {
 			if featureStore == nil {
-				return fmt.Errorf("`feature_store` can not be empty when `kind` is `FeatureStore`")
+				return errors.New("`feature_store` can not be empty when `kind` is `FeatureStore`")
 			}
 			payload.Properties.FeatureStoreSettings = featureStore
 		}
@@ -496,13 +499,13 @@ func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any)
 				networkAccessBehindVnetEnabled = true
 			}
 			if *serverlessCompute.ServerlessComputeNoPublicIP && serverlessCompute.ServerlessComputeCustomSubnet == nil && !networkAccessBehindVnetEnabled {
-				return fmt.Errorf("`public_ip_enabled` must be set to  `true` if `subnet_id` is not set and `public_network_access_enabled` is `false`")
+				return errors.New("`public_ip_enabled` must be set to  `true` if `subnet_id` is not set and `public_network_access_enabled` is `false`")
 			}
 
 			if serverlessCompute.ServerlessComputeCustomSubnet == nil {
 				oldVal, newVal := d.GetChange("serverless_compute.0.public_ip_enabled")
 				if oldVal.(bool) && !newVal.(bool) {
-					return fmt.Errorf("`public_ip_enabled` cannot be updated from `true` to `false` when `subnet_id` is null or empty")
+					return errors.New("`public_ip_enabled` cannot be updated from `true` to `false` when `subnet_id` is null or empty")
 				}
 			}
 		}
@@ -522,8 +525,8 @@ func resourceMachineLearningWorkspaceUpdate(d *pluginsdk.ResourceData, meta any)
 }
 
 func resourceMachineLearningWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.Workspaces
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).Workspaces
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -611,17 +614,17 @@ func resourceMachineLearningWorkspaceRead(d *pluginsdk.ResourceData, meta any) e
 }
 
 func resourceMachineLearningWorkspaceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MachineLearning.Workspaces
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := machinelearningclient.From(meta).Workspaces
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
 	if err != nil {
-		return fmt.Errorf("parsing Machine Learning Workspace ID `%q`: %+v", d.Id(), err)
+		return err
 	}
 
 	options := workspaces.DefaultDeleteOperationOptions()
-	if meta.(*clients.Client).Features.MachineLearning.PurgeSoftDeletedWorkspaceOnDestroy {
+	if features.From(meta).MachineLearning.PurgeSoftDeletedWorkspaceOnDestroy {
 		options = workspaces.DeleteOperationOptions{
 			ForceToPurge: pointer.To(true),
 		}
@@ -734,7 +737,7 @@ func flattenMachineLearningWorkspaceEncryption(input *workspaces.EncryptionPrope
 	if input.Identity != nil && input.Identity.UserAssignedIdentity != nil {
 		id, err := commonids.ParseUserAssignedIdentityIDInsensitively(*input.Identity.UserAssignedIdentity)
 		if err != nil {
-			return nil, fmt.Errorf("parsing userAssignedIdentityId %q: %+v", *input.Identity.UserAssignedIdentity, err)
+			return nil, err
 		}
 
 		userAssignedIdentityId = id.ID()

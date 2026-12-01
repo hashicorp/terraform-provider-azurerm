@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -48,38 +48,38 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"primary_key": {
 				Description: "The primary key used to create the authentication token.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"primary_connection_string": {
 				Description: "The primary connection string of the Shared Access Policy.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"secondary_key": {
 				Description: "The secondary key used to create the authentication token.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"secondary_connection_string": {
 				Description: "The secondary connection string of the Shared Access Policy.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 		},
 	}
 }
 
 func dataSourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).IoTHub.ResourceClient
-	subscriptionId := meta.(*clients.Client).IoTHub.ResourceClient.SubscriptionID
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := iothubclient.From(meta).ResourceClient
+	subscriptionId := iothubclient.From(meta).ResourceClient.SubscriptionID
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := parse.NewSharedAccessPolicyID(subscriptionId, d.Get("resource_group_name").(string), d.Get("iothub_name").(string), d.Get("name").(string))
