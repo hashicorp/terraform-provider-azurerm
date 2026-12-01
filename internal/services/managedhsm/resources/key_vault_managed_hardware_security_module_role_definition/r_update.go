@@ -40,7 +40,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
@@ -56,7 +56,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if response.WasNotFound(existing.Response.Response) {
 					return fmt.Errorf("not found resource to update: %s", id)
 				}
-				return fmt.Errorf("retrieving role definition by name %s: %v", model.Name, err)
+				return fmt.Errorf("retrieving role definition by name %s: %+v", model.Name, err)
 			}
 
 			payload := keyvault.RoleDefinitionCreateParameters{
@@ -69,7 +69,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.CreateOrUpdate(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName, payload); err != nil {
-				return fmt.Errorf("updating %s: %v", id.ID(), err)
+				return fmt.Errorf("updating %s: %+v", id.ID(), err)
 			}
 
 			metadata.SetID(id)

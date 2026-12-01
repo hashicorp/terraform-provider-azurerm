@@ -69,13 +69,13 @@ func resourceEventHubNamespaceDisasterRecoveryConfigWaitForState(ctx context.Con
 					}
 
 					if *props.ProvisioningState == disasterrecoveryconfigs.ProvisioningStateDRFailed {
-						return read, "failed", fmt.Errorf("replication failed for %s: %+v", id, err)
+						return read, "failed", fmt.Errorf("replication failed for %s", id)
 					}
 					return read, string(*props.ProvisioningState), nil
 				}
 			}
 
-			return read, "nil", fmt.Errorf("waiting for replication of %s: %+v", id, err)
+			return read, "nil", fmt.Errorf("waiting for replication of %s: `properties` was nil", id)
 		},
 	}
 

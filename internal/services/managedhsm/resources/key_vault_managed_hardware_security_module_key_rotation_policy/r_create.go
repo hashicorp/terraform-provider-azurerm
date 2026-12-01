@@ -48,7 +48,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				switch {
 				case response.WasForbidden(respPolicy.Response.Response):
 					// If client is not authorized to access the policy:
-					return fmt.Errorf("current client lacks permissions to read Key Rotation Policy for Key %q: %v", keyID, err)
+					return fmt.Errorf("current client lacks permissions to read Key Rotation Policy for Key %q: %+v", keyID, err)
 
 				case response.WasNotFound(respPolicy.Response.Response):
 					break
@@ -66,7 +66,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err := client.UpdateKeyRotationPolicy(ctx, keyID.BaseUri(), keyID.KeyName, expandKeyRotationPolicy(config)); err != nil {
-				return fmt.Errorf("creating HSM Key Rotation Policy for Key %q: %v", keyID, err)
+				return fmt.Errorf("creating HSM Key Rotation Policy for Key %q: %+v", keyID, err)
 			}
 
 			metadata.SetID(keyID)

@@ -32,11 +32,11 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				},
 			}
 			if _, err := client.UpdateSlot(ctx, *id, sitePatch); err != nil {
-				return fmt.Errorf("setting App Source Control Type for %s: %v", id, err)
+				return fmt.Errorf("setting App Source Control Type for %s: %+v", id, err)
 			}
 
 			if _, err := client.DeleteSourceControlSlot(ctx, *id, webapps.DefaultDeleteSourceControlSlotOperationOptions()); err != nil {
-				return fmt.Errorf("deleting Source Control for %s: %v", id, err)
+				return fmt.Errorf("deleting Source Control for %s: %+v", id, err)
 			}
 
 			return nil

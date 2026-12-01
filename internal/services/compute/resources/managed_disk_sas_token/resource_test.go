@@ -55,7 +55,7 @@ func (t ManagedDiskSASTokenResource) Exists(ctx context.Context, clients sdk.Cli
 	}
 
 	if string(*resp.Model.Properties.DiskState) != "ActiveSAS" {
-		return nil, fmt.Errorf("Disk SAS token %s (resource group %s): %s", id.DiskName, id.ResourceGroupName, err)
+		return nil, fmt.Errorf("Disk SAS token %s (resource group %s) was not active", id.DiskName, id.ResourceGroupName)
 	}
 
 	return pointer.To(resp.Model != nil), nil

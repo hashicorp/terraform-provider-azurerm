@@ -37,7 +37,7 @@ func resourceStorageShareRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", *id, err)
+		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
 	d.Set("storage_account_id", commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName).ID())
@@ -61,13 +61,13 @@ func resourceStorageShareRead(d *pluginsdk.ResourceData, meta any) error {
 	// TODO - The following section for `url` will need to be updated to go-azure-sdk when the Giovanni Deprecation process has been completed
 	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account for Share %q: %v", id, err)
+		return fmt.Errorf("retrieving Account for Share %q: %+v", id, err)
 	}
 
 	// Determine the file endpoint, so we can build a data plane ID
 	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeFile)
 	if err != nil {
-		return fmt.Errorf("determining File endpoint: %v", err)
+		return fmt.Errorf("determining File endpoint: %+v", err)
 	}
 
 	// Parse the file endpoint as a data plane account ID

@@ -66,7 +66,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				existing, err := client.Get(ctx, endpoint.BaseURI(), config.Scope, config.Name)
 				if !response.WasNotFound(existing.Response.Response) {
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %v", id.ID(), err)
+						return fmt.Errorf("retrieving %s: %+v", id.ID(), err)
 					}
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
@@ -83,7 +83,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			// TODO: @manicminer: when migrating to go-azure-sdk, the SDK should auto-retry on 400 responses with code "BadParameter" and message "Unkown role definition" (note the misspelling)
 
 			if _, err = client.Create(ctx, endpoint.BaseURI(), config.Scope, config.Name, param); err != nil {
-				return fmt.Errorf("creating %s: %v", id.ID(), err)
+				return fmt.Errorf("creating %s: %+v", id.ID(), err)
 			}
 
 			metadata.SetID(id)

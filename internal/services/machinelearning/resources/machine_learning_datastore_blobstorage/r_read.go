@@ -61,13 +61,13 @@ func (r Resource) Read() sdk.ResourceFunc {
 				}
 				storageAccount, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 				if err != nil {
-					return fmt.Errorf("retrieving Account %q for Container %q: %s", *data.AccountName, *data.ContainerName, err)
+					return fmt.Errorf("retrieving Account %q for Container %q: %+v", *data.AccountName, *data.ContainerName, err)
 				}
 			} else {
 				// In the case of import, we cannot rely on having a value for `storage_container_id` so we need to fallback on listing the accounts to search.
 				storageAccount, err = storageClient.FindAccount(ctx, subscriptionId, *data.AccountName)
 				if err != nil {
-					return fmt.Errorf("retrieving Account %q for Container %q: %s", *data.AccountName, *data.ContainerName, err)
+					return fmt.Errorf("retrieving Account %q for Container %q: %+v", *data.AccountName, *data.ContainerName, err)
 				}
 			}
 

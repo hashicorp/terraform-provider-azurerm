@@ -41,14 +41,14 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
 			defer locks.UnlockByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
 
 			if _, err := client.Delete(ctx, id.BaseURI(), id.Scope, id.RoleAssignmentName); err != nil {
-				return fmt.Errorf("deleting %s: %v", id.ID(), err)
+				return fmt.Errorf("deleting %s: %+v", id.ID(), err)
 			}
 
 			poller := custompollers.NewEventualConsistencyPoller(5, func(pollerCtx context.Context) (*http.Response, error) {

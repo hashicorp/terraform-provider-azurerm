@@ -33,7 +33,7 @@ func resourceEventGridDomainCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 
@@ -79,7 +79,7 @@ func resourceEventGridDomainCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, domain, sdk.SetIDCallback(meta, &id, d)); err != nil {
-		return fmt.Errorf("creating %s: %s", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

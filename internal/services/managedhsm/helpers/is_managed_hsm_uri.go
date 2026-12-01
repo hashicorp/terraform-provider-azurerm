@@ -17,7 +17,7 @@ func IsManagedHSMURI(env environments.Environment, uri string) (bool, string, st
 	// is merged (`./internal/customermanagedkeys/key_vault_or_managed_hsm_key.go` replaces this)
 	expectedDomainSuffix, ok := env.ManagedHSM.DomainSuffix()
 	if !ok {
-		return false, "", "", errors.New("managed HSM isn't supported in this environment")
+		return false, "", "", errors.New("managed HSM is not supported in this environment")
 	}
 
 	url, err := url.Parse(uri)

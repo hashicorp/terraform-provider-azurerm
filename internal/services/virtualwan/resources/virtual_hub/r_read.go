@@ -108,7 +108,7 @@ func virtualHubCreateRefreshFunc(ctx context.Context, client *virtualwans.Virtua
 		res, err := client.VirtualHubsGet(ctx, id)
 		if err != nil {
 			if response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("%s doesn't exist", id)
+				return nil, "", fmt.Errorf("%s does not exist", id)
 			}
 			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}

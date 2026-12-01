@@ -44,7 +44,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil || existing.Model == nil {
-				return fmt.Errorf("reading Windows %s: %v", id, err)
+				return fmt.Errorf("reading Windows %s: %+v", id, err)
 			}
 
 			model := *existing.Model

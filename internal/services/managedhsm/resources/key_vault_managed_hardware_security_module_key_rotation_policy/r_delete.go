@@ -37,7 +37,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				LifetimeActions: pointer.To([]keyvault.LifetimeActions{}),
 				Attributes:      &keyvault.KeyRotationPolicyAttributes{},
 			}); err != nil {
-				return fmt.Errorf("deleting HSM Key Rotation Policy for Key %q: %v", id, err)
+				return fmt.Errorf("deleting HSM Key Rotation Policy for Key %q: %+v", id, err)
 			}
 
 			return nil

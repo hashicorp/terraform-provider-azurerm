@@ -38,7 +38,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			resp, err := client.UpdateKeyRotationPolicy(ctx, id.BaseUri(), id.KeyName, expandKeyRotationPolicy(config))
 			if err != nil {
-				return fmt.Errorf("updating HSM Key Rotation Policy for Key %q: %v", id, err)
+				return fmt.Errorf("updating HSM Key Rotation Policy for Key %q: %+v", id, err)
 			}
 
 			// Managed HSM serves the data plane from multiple partitions; a read immediately after an update

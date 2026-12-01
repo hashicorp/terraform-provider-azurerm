@@ -135,7 +135,7 @@ func resourceApplicationGatewayUpdate(d *pluginsdk.ResourceData, meta any) error
 	if d.HasChange("rewrite_rule_set") {
 		rewriteRuleSets, err := expandApplicationGatewayRewriteRuleSets(d)
 		if err != nil {
-			return fmt.Errorf("expanding `rewrite_rule_set`: %v", err)
+			return fmt.Errorf("expanding `rewrite_rule_set`: %+v", err)
 		}
 
 		payload.Properties.RewriteRuleSets = rewriteRuleSets

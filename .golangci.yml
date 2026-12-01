@@ -125,6 +125,9 @@ linters:
             - AZS010 # resources, properties and blocks with no description - most have none until the docs are generated from the schema
             - AZS022 # TODO 6.0 - enable and fix the schema: strings that only take Enabled/Disabled, On/Off or true/false should be booleans
             - AZS023 # TODO 6.0 - enable and fix the schema: property names should not start with is_
+            - AZS024 # TODO 6.0 - enable and fix the schema: strings with no validation should get at least a not-empty check
+            - AZS025 # TODO 6.0 - enable and fix the schema: numbers with no validation should get at least a lower bound
+            - AZT012 # test steps with no exists check or import - new in v0.19.0, to fix in a pr of its own
           AZG002:
             use: pointer.To # rather than the go1.26 new(<expr>) builtin
           AZG006:
@@ -136,6 +139,29 @@ linters:
               - '^v\d{4}_\d{2}_\d{2}' # versioned SDK packages (v2021_03_01) keep their descriptive alias
             allow-pattern:
               - '^[a-z0-9]+client$' # a service's client package is always imported as <service>client, so every file reads the same
+          AZG014:
+            rule:
+              # only the packages that build or hand out the provider's client may reach internal/clients, as it links every service's client
+              - package: [github.com/hashicorp/terraform-provider-azurerm/internal/clients]
+                allow:
+                  - github.com/hashicorp/terraform-provider-azurerm
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/tools/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
+                tests: false # every acceptance test reaches internal/clients through the test framework
+          AZG015:
+            rule:
+              # resources get a service's clients from its From helper, not from the provider's client type
+              - type: [github.com/hashicorp/terraform-provider-azurerm/internal/clients.Client]
+                allow:
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/clients/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
+                instead: use the client's From(meta)
+          AZP008:
+            quoted-error: none # disabled as the check cannot tell a value (%q) from a name (backticks) - todo improve linter and turn back on
           AZS004:
             # exact-match only: report hand-written lists that exactly match the enum (a pure
             # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone

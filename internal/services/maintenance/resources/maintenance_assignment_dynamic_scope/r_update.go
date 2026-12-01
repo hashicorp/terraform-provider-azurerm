@@ -79,7 +79,7 @@ func (Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.ForSubscriptionsCreateOrUpdate(ctx, pointer.From(id), *existing); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 			return nil
 		},

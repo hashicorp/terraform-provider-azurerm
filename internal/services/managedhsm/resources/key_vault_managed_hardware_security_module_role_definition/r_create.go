@@ -91,7 +91,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			// TODO: @manicminer: when migrating to go-azure-sdk, the SDK should auto-retry on 409 responses and should consider manually polling afterwards
 
 			if _, err = client.CreateOrUpdate(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName, payload); err != nil {
-				return fmt.Errorf("creating %s: %v", id.ID(), err)
+				return fmt.Errorf("creating %s: %+v", id.ID(), err)
 			}
 
 			poller := custompollers.NewEventualConsistencyPoller(5, func(pollerCtx context.Context) (*http.Response, error) {

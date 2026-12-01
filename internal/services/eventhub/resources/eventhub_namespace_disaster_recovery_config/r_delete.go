@@ -92,7 +92,7 @@ func resourceEventHubNamespaceDisasterRecoveryConfigDelete(d *pluginsdk.Resource
 			}
 			resp, err := availabilityClient.DisasterRecoveryConfigsCheckNameAvailability(ctx, parentNamespaceId, input)
 			if err != nil {
-				return resp, "Error", fmt.Errorf("waiting for the name of %s to become free: %v", *id, err)
+				return resp, "Error", fmt.Errorf("waiting for the name of %s to become free: %+v", *id, err)
 			}
 			if resp.Model == nil || resp.Model.Reason == nil {
 				return resp, "Error", errors.New("`model` or `model.Reason` was nil")

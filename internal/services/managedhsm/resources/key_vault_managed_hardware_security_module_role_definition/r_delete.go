@@ -40,7 +40,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return fmt.Errorf("determining the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
 			}
 			if managedHsmId == nil {
-				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q: %+v", id.BaseURI(), err)
+				return fmt.Errorf("unable to determine the Managed HSM ID from the Base URI %q", id.BaseURI())
 			}
 
 			locks.ByName(managedHsmId.ID(), "azurerm_key_vault_managed_hardware_security_module")
@@ -50,7 +50,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			// (these occur when a recently deleted assignment for the role has not yet fully replicated)
 
 			if _, err = client.Delete(ctx, id.BaseURI(), id.Scope, id.RoleDefinitionName); err != nil {
-				return fmt.Errorf("deleting %+v: %v", id, err)
+				return fmt.Errorf("deleting %+v: %+v", id, err)
 			}
 
 			poller := custompollers.NewEventualConsistencyPoller(5, func(pollerCtx context.Context) (*http.Response, error) {

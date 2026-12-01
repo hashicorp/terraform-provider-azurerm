@@ -90,7 +90,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err = client.ForSubscriptionsCreateOrUpdate(ctx, id, configurationAssignment); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)
