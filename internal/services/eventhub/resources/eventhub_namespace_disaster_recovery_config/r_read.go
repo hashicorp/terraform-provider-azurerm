@@ -5,19 +5,20 @@ package eventhub_namespace_disaster_recovery_config
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/disasterrecoveryconfigs"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceDisasterRecoveryConfigRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Eventhub.DisasterRecoveryConfigsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := eventhubclient.From(meta).DisasterRecoveryConfigsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := disasterrecoveryconfigs.ParseDisasterRecoveryConfigID(d.Id())
@@ -48,7 +49,7 @@ func resourceEventHubNamespaceDisasterRecoveryConfigRead(d *pluginsdk.ResourceDa
 func resourceEventHubNamespaceDisasterRecoveryConfigWaitForState(ctx context.Context, client *disasterrecoveryconfigs.DisasterRecoveryConfigsClient, id disasterrecoveryconfigs.DisasterRecoveryConfigId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		Pending:    []string{string(disasterrecoveryconfigs.ProvisioningStateDRAccepted)},
@@ -64,7 +65,7 @@ func resourceEventHubNamespaceDisasterRecoveryConfigWaitForState(ctx context.Con
 			if model := read.Model; model != nil {
 				if props := model.Properties; props != nil {
 					if props.ProvisioningState == nil {
-						return read, "failed", fmt.Errorf("provisioningState was empty")
+						return read, "failed", errors.New("provisioningState was empty")
 					}
 
 					if *props.ProvisioningState == disasterrecoveryconfigs.ProvisioningStateDRFailed {

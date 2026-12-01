@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/appserviceenvironments"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -23,6 +24,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the App Service Environment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -32,6 +34,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"subnet_id": { // (@jackofallops) - This _should_ be updatable via `ChangeVnet`, but the service returns Code="NotImplemented" Message="The requested method is not implemented."
+			Description:  "The ID of the Subnet which the App Service Environment should be connected to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -39,9 +42,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"allow_new_private_endpoint_connections": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether new Private Endpoint Connections should be allowed.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"cluster_setting": {
@@ -51,20 +55,23 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The name of the Cluster Setting.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"value": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The value for the Cluster Setting.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 				},
 			},
 		},
 
 		"dedicated_host_count": {
+			Description:  "This ASEv3 should use Dedicated Hosts.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
@@ -75,10 +82,11 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"internal_load_balancing_mode": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
-			Default:  string(appserviceenvironments.LoadBalancingModeNone),
+			Description: "Which endpoints to serve internally in the Virtual Network for the App Service Environment.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     string(appserviceenvironments.LoadBalancingModeNone),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(appserviceenvironments.LoadBalancingModeNone),
 				string(appserviceenvironments.LoadBalancingModeWebPublishing),
@@ -86,16 +94,18 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"remote_debugging_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable remote debug.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"zone_redundant": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
-			Default:  false,
+			Description: "Set to `true` to deploy the ASEv3 with Availability Zones supported. Zonal ASEs can be deployed in some regions, you can refer to [Availability Zone support for App Service Environments](https://learn.microsoft.com/azure/app-service/environment/zone-redundancy). You can only set either `dedicated_host_count` or `zone_redundant` but not both.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     false,
 			ConflictsWith: []string{
 				"dedicated_host_count",
 			},
@@ -108,52 +118,60 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	schema := map[string]*pluginsdk.Schema{
 		"dns_suffix": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The DNS suffix for this App Service Environment V3.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"external_inbound_ip_addresses": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "The external inbound IP addresses of the App Service Environment V3.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"internal_inbound_ip_addresses": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "The internal inbound IP addresses of the App Service Environment V3.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"ip_ssl_address_count": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The number of IP SSL addresses reserved for the App Service Environment V3.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"linux_outbound_ip_addresses": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "Outbound addresses of Linux based Apps in this App Service Environment V3.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"location": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The location where the App Service Environment exists.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"pricing_tier": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Pricing tier for the front end instances.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"windows_outbound_ip_addresses": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "Outbound addresses of Windows based Apps in this App Service Environment V3.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -203,7 +221,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			}
 
 			// Only run preflight validation when it's enabled and the diff contains changes (or this is a new resource).
-			if metadata.Client.Features.EnhancedValidation.PreflightEnabled {
+			if features.From(metadata.Client).EnhancedValidation.PreflightEnabled {
 				if len(rd.GetChangedKeysPrefix("")) > 0 || rd.Id() == "" {
 					var model AppServiceEnvironmentV3Model
 					if err := metadata.DecodeDiff(&model); err != nil {
@@ -216,7 +234,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					}
 
 					req := expandCreateForAppServiceEnvironmentV3(model, vnetLoc)
-					id := commonids.NewAppServiceEnvironmentID(metadata.Client.Account.SubscriptionId, model.ResourceGroup, model.Name)
+					id := commonids.NewAppServiceEnvironmentID(account.From(metadata.Client).SubscriptionId, model.ResourceGroup, model.Name)
 
 					preflightValidate, err := preflight.NewValidationRequest(pointer.To(vnetLoc), pointer.To(id), "2023-01-01", req)
 					if err != nil {

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -94,13 +95,13 @@ func TestAccVirtualMachineGalleryApplicationAssignment_order(t *testing.T) {
 	})
 }
 
-func (r VirtualMachineGalleryApplicationAssignmentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualMachineGalleryApplicationAssignmentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.VirtualMachineGalleryApplicationAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	virtualMachine, err := client.Compute.VirtualMachinesClient.Get(ctx, id.VirtualMachineId, virtualmachines.GetOperationOptions{})
+	virtualMachine, err := computeclient.From(client).VirtualMachinesClient.Get(ctx, id.VirtualMachineId, virtualmachines.GetOperationOptions{})
 	if err != nil {
 		if response.WasNotFound(virtualMachine.HttpResponse) {
 			return pointer.To(false), nil
