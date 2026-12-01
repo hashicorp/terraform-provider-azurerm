@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_workloads_sap_single_node_virtual_instance"
 }
 
+func (r Resource) Description() string {
+	return "Manages an SAP Single Node Virtual Instance with new SAP System."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return sapvirtualinstances.ValidateSapVirtualInstanceID
 }
