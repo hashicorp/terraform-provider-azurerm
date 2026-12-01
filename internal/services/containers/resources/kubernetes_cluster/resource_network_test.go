@@ -1099,12 +1099,9 @@ func TestAccKubernetesCluster_defaultNodePoolDranet(t *testing.T) {
 	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.dranetConfig(data, meta.CurrentKubernetesVersionAlias, "Managed"),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
+		data.ApplyStep(func(data acceptance.TestData) string {
+			return r.dranetConfig(data, meta.CurrentKubernetesVersionAlias, "Managed")
+		}, r),
 		data.ImportStep(),
 		{
 			Config: r.dranetConfig(data, meta.CurrentKubernetesVersionAlias, ""),
