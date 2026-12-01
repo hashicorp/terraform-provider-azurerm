@@ -29,10 +29,10 @@ func tenantTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, meta any)
 
 	template, err := client.GetAtTenantScope(ctx, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 	if template.Properties == nil {
-		return fmt.Errorf("retrieving Tenant Template Deployment `%s`: `properties` was nil", id.DeploymentName)
+		return fmt.Errorf("retrieving Tenant Template Deployment %q: `properties` was nil", id.DeploymentName)
 	}
 
 	// the API doesn't have a Patch operation, so we'll need to build one
@@ -68,7 +68,7 @@ func tenantTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, meta any)
 		// retrieve the existing content and reuse that
 		exportedTemplate, err := client.ExportTemplateAtTenantScope(ctx, id.DeploymentName)
 		if err != nil {
-			return fmt.Errorf("retrieving Contents for Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+			return fmt.Errorf("retrieving Contents for Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 		}
 
 		deployment.Properties.Template = exportedTemplate.Template
@@ -90,19 +90,19 @@ func tenantTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, meta any)
 
 	log.Printf("[DEBUG] Running validation of Tenant Template Deployment %q..", id.DeploymentName)
 	if err := validateTenantTemplateDeployment(ctx, *id, deployment, client); err != nil {
-		return fmt.Errorf("validating Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("validating Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 	log.Printf("[DEBUG] Validated Tenant Template Deployment %q..", id.DeploymentName)
 
 	log.Printf("[DEBUG] Provisioning Tenant Template Deployment %q)..", id.DeploymentName)
 	future, err := client.CreateOrUpdateAtTenantScope(ctx, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("creating Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deployment of Tenant Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for creation of Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	return tenantTemplateDeploymentResourceRead(d, meta)

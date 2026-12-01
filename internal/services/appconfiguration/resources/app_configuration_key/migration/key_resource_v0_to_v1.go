@@ -43,7 +43,7 @@ func (KeyResourceV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 		parsedNewId, err := parse.KeyId(oldId)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing existing Key Resource `%s`: %+v", oldId, err)
+			return rawState, fmt.Errorf("parsing existing Key Resource %q: %+v", oldId, err)
 		}
 		rawState["id"] = parsedNewId.ID()
 

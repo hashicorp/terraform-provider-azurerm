@@ -39,7 +39,7 @@ func (id IotSecurityDeviceGroupId) ID() string {
 func IotSecurityDeviceGroupID(input string) (*IotSecurityDeviceGroupId, error) {
 	id, err := azure.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing Iot Security Device Group ID `%s`: %+v", input, err)
+		return nil, fmt.Errorf("parsing Iot Security Device Group ID %q: %+v", input, err)
 	}
 
 	parts := strings.Split(input, "/providers/Microsoft.Security/deviceSecurityGroups/")

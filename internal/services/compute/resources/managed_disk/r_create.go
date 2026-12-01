@@ -38,7 +38,7 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Managed Disk `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
+				return fmt.Errorf("checking for presence of existing Managed Disk %q (Resource Group %q): %+v", name, resourceGroup, err)
 			}
 		}
 
@@ -214,7 +214,7 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 		case disks.DiskCreateOptionImport:
 		case disks.DiskCreateOptionImportSecure:
 		default:
-			return fmt.Errorf("trusted_launch_enabled cannot be set to true with create_option `%s`. Supported Create Options when Trusted Launch is enabled are `FromImage`, `Import`, `ImportSecure`", createOption)
+			return fmt.Errorf("trusted_launch_enabled cannot be set to true with create_option %q. Supported Create Options when Trusted Launch is enabled are `FromImage`, `Import`, `ImportSecure`", createOption)
 		}
 	}
 
@@ -286,7 +286,7 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, createDisk, sdk.SetIDAndIdentityCallback(meta, &id, d)); err != nil {
-		return fmt.Errorf("creating Managed Disk `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
+		return fmt.Errorf("creating Managed Disk %q (Resource Group %q): %+v", name, resourceGroup, err)
 	}
 
 	d.SetId(id.ID())

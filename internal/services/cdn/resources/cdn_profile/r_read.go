@@ -31,7 +31,7 @@ func resourceCdnProfileRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on Azure CDN Profile `%s` (Resource Group `%s`): %+v", id.ProfileName, id.ResourceGroupName, err)
+		return fmt.Errorf("making Read request on Azure CDN Profile %q (Resource Group %q): %+v", id.ProfileName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.ProfileName)

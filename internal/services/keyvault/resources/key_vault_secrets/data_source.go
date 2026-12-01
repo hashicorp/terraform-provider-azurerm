@@ -125,7 +125,7 @@ func parseNameFromSecretUrl(input string) (*string, error) {
 	// https://favoretti-keyvault.vault.azure.net/secrets/secret-name
 	segments := strings.Split(uri.Path, "/")
 	if len(segments) != 3 {
-		return nil, fmt.Errorf("expected a Path in the format `/secrets/secret-name` but got `%s`", uri.Path)
+		return nil, fmt.Errorf("expected a Path in the format `/secrets/secret-name` but got %q", uri.Path)
 	}
 	return &segments[2], nil
 }

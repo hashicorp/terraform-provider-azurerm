@@ -26,7 +26,7 @@ func resourceArmBotConnectionDelete(d *pluginsdk.ResourceData, meta any) error {
 	resp, err := client.Delete(ctx, id.ResourceGroup, id.BotServiceName, id.ConnectionName)
 	if err != nil {
 		if !response.WasNotFound(resp.Response) {
-			return fmt.Errorf("deleting Bot Connection `%s` (Bot `%s` / Resource Group `%s`): %+v", id.ConnectionName, id.BotServiceName, id.ResourceGroup, err)
+			return fmt.Errorf("deleting Bot Connection %q (Bot %q / Resource Group %q): %+v", id.ConnectionName, id.BotServiceName, id.ResourceGroup, err)
 		}
 	}
 

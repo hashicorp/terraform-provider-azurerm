@@ -48,11 +48,11 @@ func resourceIotCentralAppCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	resp, err := client.CheckNameAvailability(ctx, commonids.NewSubscriptionID(id.SubscriptionId), inputs)
 	if err != nil {
-		return fmt.Errorf("checking if the name `%s` was globally available: %+v", id.IotAppName, err)
+		return fmt.Errorf("checking if the name %q was globally available: %+v", id.IotAppName, err)
 	}
 	if model := resp.Model; model != nil {
 		if !*model.NameAvailable {
-			return fmt.Errorf("the name `%s` cannot be used. Reason: `%s` Message: `%s`", id.IotAppName, *model.Reason, *model.Message)
+			return fmt.Errorf("the name %q cannot be used. Reason: %q Message: %q", id.IotAppName, *model.Reason, *model.Message)
 		}
 	}
 

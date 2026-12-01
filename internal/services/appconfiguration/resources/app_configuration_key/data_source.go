@@ -114,7 +114,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			configurationStoreEndpoint, err := appconfigurationclient.From(metadata.Client).EndpointForConfigurationStore(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("retrieving Endpoint for feature `%s` in %q: %+v", model.Key, *configurationStoreId, err)
+				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %+v", model.Key, *configurationStoreId, err)
 			}
 
 			client, err := appconfigurationclient.From(metadata.Client).DataPlaneClientWithEndpoint(*configurationStoreEndpoint)
@@ -134,9 +134,9 @@ func (k DataSource) Read() sdk.ResourceFunc {
 						return fmt.Errorf("key %s was not found", model.Key)
 					}
 				} else {
-					return fmt.Errorf("while checking for key's `%s` existence: %+v", model.Key, err)
+					return fmt.Errorf("while checking for key's %q existence: %+v", model.Key, err)
 				}
-				return fmt.Errorf("while checking for key's `%s` existence: %+v", model.Key, err)
+				return fmt.Errorf("while checking for key's %q existence: %+v", model.Key, err)
 			}
 
 			if contentType := pointer.From(kv.ContentType); contentType != VaultKeyContentType {

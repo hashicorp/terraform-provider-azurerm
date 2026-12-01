@@ -45,7 +45,7 @@ func resourceKeyVaultAccessPolicyDelete(d *pluginsdk.ResourceData, meta any) err
 		accessPolicyRaw = findKeyVaultAccessPolicy(model.Properties.AccessPolicies, id.ObjectID(), id.ApplicationId())
 	}
 	if accessPolicyRaw == nil {
-		return fmt.Errorf("unable to find Access Policy (Object ID `%s` / Application ID `%s`) on %s", id.ObjectID(), id.ApplicationId(), vaultId)
+		return fmt.Errorf("unable to find Access Policy (Object ID %q / Application ID %q) on %s", id.ObjectID(), id.ApplicationId(), vaultId)
 	}
 	accessPolicy := *accessPolicyRaw
 	if id.ApplicationId() != "" {
@@ -63,7 +63,7 @@ func resourceKeyVaultAccessPolicyDelete(d *pluginsdk.ResourceData, meta any) err
 	keyVaultId := id.KeyVaultId()
 	updateId := vaults.NewOperationKindID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, vaults.AccessPolicyUpdateKindRemove)
 	if _, err = client.UpdateAccessPolicy(ctx, updateId, parameters); err != nil {
-		return fmt.Errorf("removing Access Policy (Object ID `%s` / Application ID `%s`) for %s: %+v", id.ObjectID(), id.ApplicationId(), vaultId, err)
+		return fmt.Errorf("removing Access Policy (Object ID %q / Application ID %q) for %s: %+v", id.ObjectID(), id.ApplicationId(), vaultId, err)
 	}
 	deadline, ok := ctx.Deadline()
 	if !ok {
@@ -78,7 +78,7 @@ func resourceKeyVaultAccessPolicyDelete(d *pluginsdk.ResourceData, meta any) err
 		Timeout:                   time.Until(deadline),
 	}
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for removal of Access Policy (Object ID: `%s`) from %s: %+v", id.ObjectID(), keyVaultId, err)
+		return fmt.Errorf("waiting for removal of Access Policy (Object ID: %q) from %s: %+v", id.ObjectID(), keyVaultId, err)
 	}
 
 	return nil

@@ -37,12 +37,12 @@ func tenantTemplateDeploymentResourceRead(d *pluginsdk.ResourceData, meta any) e
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	templateContents, err := client.ExportTemplateAtTenantScope(ctx, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Template Content for Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Template Content for Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	d.Set("name", id.DeploymentName)

@@ -76,7 +76,7 @@ func resourceBotChannelsRegistrationUpdate(d *pluginsdk.ResourceData, meta any) 
 	}
 
 	if _, err := client.Update(ctx, id.ResourceGroupName, id.BotServiceName, bot); err != nil {
-		return fmt.Errorf("updating Bot Channels Registration `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("updating Bot Channels Registration %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
 	}
 
 	return resourceBotChannelsRegistrationRead(d, meta)

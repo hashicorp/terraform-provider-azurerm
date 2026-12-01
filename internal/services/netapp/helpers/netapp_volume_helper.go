@@ -821,7 +821,7 @@ func WaitForReplMirrorState(ctx context.Context, client *volumes.VolumesClient, 
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to be in the state `%s`: %+v", id, desiredState, err)
+		return fmt.Errorf("waiting for %s to be in the state %q: %+v", id, desiredState, err)
 	}
 
 	return nil
@@ -1036,7 +1036,7 @@ func AuthorizeVolumeReplication(ctx context.Context, volumeList *[]volumegroups.
 				if err := client.AuthorizeReplicationThenPoll(ctx, pointer.From(primaryId), volumes.AuthorizeRequest{
 					RemoteVolumeResourceId: pointer.To(secondaryId.ID()),
 				}); err != nil {
-					return fmt.Errorf("authorizing volume replication for volume `%s`: %+v", secondaryId.ID(), err)
+					return fmt.Errorf("authorizing volume replication for volume %q: %+v", secondaryId.ID(), err)
 				}
 			}
 		}

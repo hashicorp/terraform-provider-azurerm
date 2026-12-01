@@ -96,7 +96,7 @@ func ResourceLogicAppComponentUpdate(d *pluginsdk.ResourceData, meta any, kind s
 		Tags:     read.Model.Tags,
 	}
 	if _, err = client.CreateOrUpdate(ctx, workflowId, properties); err != nil {
-		return fmt.Errorf("updating Logic App Workflow %s for %s `%s`: %+v", workflowId, kind, name, err)
+		return fmt.Errorf("updating Logic App Workflow %s for %s %q: %+v", workflowId, kind, name, err)
 	}
 
 	if d.IsNewResource() {
@@ -168,7 +168,7 @@ func ResourceLogicAppComponentRemove(d *pluginsdk.ResourceData, meta any, kind, 
 	}
 
 	if _, err = client.CreateOrUpdate(ctx, id, properties); err != nil {
-		return fmt.Errorf("removing %s `%s` from %s: %+v", kind, name, id.ID(), err)
+		return fmt.Errorf("removing %s %q from %s: %+v", kind, name, id.ID(), err)
 	}
 
 	return nil

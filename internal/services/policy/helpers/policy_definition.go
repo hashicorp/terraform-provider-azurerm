@@ -127,7 +127,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 		if displayName != "" {
 			policyDefinition, err = GetPolicyDefinitionByDisplayName(ctx, client, displayName, managementGroupName, builtInOnly)
 			if err != nil {
-				return fmt.Errorf("reading Policy Definition (Display Name `%s`): %+v", displayName, err)
+				return fmt.Errorf("reading Policy Definition (Display Name %q): %+v", displayName, err)
 			}
 		}
 		if name != "" {
@@ -137,13 +137,13 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 				policyDefinition, err = GetPolicyDefinitionByName(ctx, client, name, managementGroupName)
 			}
 			if err != nil {
-				return fmt.Errorf("reading Policy Definition `%s`: %+v", name, err)
+				return fmt.Errorf("reading Policy Definition %q: %+v", name, err)
 			}
 		}
 
 		id, err := parse.PolicyDefinitionID(*policyDefinition.ID)
 		if err != nil {
-			return fmt.Errorf("parsing Policy Definition `%s`: %+v", *policyDefinition.ID, err)
+			return fmt.Errorf("parsing Policy Definition %q: %+v", *policyDefinition.ID, err)
 		}
 
 		d.SetId(id.Id)
@@ -159,7 +159,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 			roleIDs, _ := GetPolicyRoleDefinitionIDs(policyRuleStr)
 			d.Set("role_definition_ids", roleIDs)
 		} else {
-			return fmt.Errorf("flattening Policy Definition Rule `%s`: %+v", name, err)
+			return fmt.Errorf("flattening Policy Definition Rule %q: %+v", name, err)
 		}
 
 		if metadataStr := FlattenJSON(policyDefinition.Metadata); metadataStr != "" {
@@ -169,7 +169,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 		if parametersStr, err := FlattenParameterDefinitionsValueToStringTrack1(policyDefinition.Parameters); err == nil {
 			d.Set("parameters", parametersStr)
 		} else {
-			return fmt.Errorf("failed to flatten Policy Parameters `%s`: %+v", name, err)
+			return fmt.Errorf("failed to flatten Policy Parameters %q: %+v", name, err)
 		}
 
 		return nil

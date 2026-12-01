@@ -79,7 +79,7 @@ func (r Resource) mapLoadTestResourceSchemaToLoadTestResource(input LoadTestReso
 		output.Properties = &loadtests.LoadTestProperties{}
 	}
 	if err := r.mapLoadTestResourceSchemaToLoadTestProperties(input, output.Properties); err != nil {
-		return fmt.Errorf("mapping Schema to SDK Field `%s` / Model `%s`: %+v", "LoadTestProperties", "Properties", err)
+		return fmt.Errorf("mapping Schema to SDK Field %q / Model %q: %+v", "LoadTestProperties", "Properties", err)
 	}
 
 	return nil

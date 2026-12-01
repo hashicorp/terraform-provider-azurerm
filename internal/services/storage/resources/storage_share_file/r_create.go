@@ -41,10 +41,10 @@ func resourceStorageShareFileCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, storageShareId.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for File `%s` (Share `%s`): %+v", storageShareId.AccountId.AccountName, fileName, storageShareId.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for File %q (Share %q): %+v", storageShareId.AccountId.AccountName, fileName, storageShareId.ShareName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", storageShareId.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account %q", storageShareId.AccountId.AccountName)
 	}
 
 	accountId, err := accounts.ParseAccountID(storageShareId.ID(), storageClient.StorageDomainSuffix)
@@ -111,23 +111,23 @@ func resourceStorageShareFileCreate(d *pluginsdk.ResourceData, meta any) error {
 	if file != nil {
 		info, err := file.Stat()
 		if err != nil {
-			return fmt.Errorf("'stat'-ing File `%s` (File Share `%s` / Account `%s`): %+v", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName, err)
+			return fmt.Errorf("'stat'-ing File %q (File Share %q / Account %q): %+v", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName, err)
 		}
 
 		if info.Size() == 0 {
-			return fmt.Errorf("file `%s` (File Share `%s` / Account `%s`) is empty", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName)
+			return fmt.Errorf("file %q (File Share %q / Account %q) is empty", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName)
 		}
 
 		input.ContentLength = info.Size()
 	}
 
 	if _, err = client.Create(ctx, storageShareId.ShareName, path, fileName, input); err != nil {
-		return fmt.Errorf("creating File `%s` (File Share `%s` / Account `%s`): %+v", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName, err)
+		return fmt.Errorf("creating File %q (File Share %q / Account %q): %+v", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName, err)
 	}
 
 	if file != nil {
 		if err = client.PutFile(ctx, storageShareId.ShareName, path, fileName, file, 4); err != nil {
-			return fmt.Errorf("uploading File: `%s` (File Share `%s` / Account `%s`): %+v", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName, err)
+			return fmt.Errorf("uploading File: %q (File Share %q / Account %q): %+v", fileName, storageShareId.ShareName, storageShareId.AccountId.AccountName, err)
 		}
 	}
 

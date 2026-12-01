@@ -23,7 +23,7 @@ func resourceIotSecuritySolutionDelete(d *pluginsdk.ResourceData, meta any) erro
 	}
 
 	if _, err := client.Delete(ctx, id.ResourceGroup, id.Name); err != nil {
-		return fmt.Errorf("deleting Security Center Iot Security Solution `%s` (Resource Group `%s`): %+v", id.Name, id.ResourceGroup, err)
+		return fmt.Errorf("deleting Security Center Iot Security Solution %q (Resource Group %q): %+v", id.Name, id.ResourceGroup, err)
 	}
 
 	return nil

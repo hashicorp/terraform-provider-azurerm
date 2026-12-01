@@ -25,7 +25,7 @@ func frontDoorCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceDiff, v an
 	}
 
 	if err := frontDoorSettings(d); err != nil {
-		return fmt.Errorf("validating Front Door `%s` (Resource Group `%s`): %+v", d.Get("name").(string), d.Get("resource_group_name").(string), err)
+		return fmt.Errorf("validating Front Door %q (Resource Group %q): %+v", d.Get("name").(string), d.Get("resource_group_name").(string), err)
 	}
 
 	return nil

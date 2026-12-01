@@ -85,7 +85,7 @@ func (sbu BlobUpload) Create(ctx context.Context) error {
 		return sbu.createEmptyPageBlob(ctx)
 	}
 
-	return fmt.Errorf("unsupported Blob Type: `%s`", blobType)
+	return fmt.Errorf("unsupported Blob Type: %q", blobType)
 }
 
 func (sbu BlobUpload) copy(ctx context.Context) error {
@@ -221,7 +221,7 @@ func (sbu BlobUpload) uploadPageBlob(ctx context.Context) error {
 	// determine the details about the file
 	file, err := os.Open(sbu.Source)
 	if err != nil {
-		return fmt.Errorf("opening source file for upload `%s`: %+v", sbu.Source, err)
+		return fmt.Errorf("opening source file for upload %q: %+v", sbu.Source, err)
 	}
 	defer file.Close()
 
@@ -229,7 +229,7 @@ func (sbu BlobUpload) uploadPageBlob(ctx context.Context) error {
 
 	info, err := file.Stat()
 	if err != nil {
-		return fmt.Errorf("could not stat file `%s`: %+v", file.Name(), err)
+		return fmt.Errorf("could not stat file %q: %+v", file.Name(), err)
 	}
 
 	fileSize := info.Size()
@@ -267,7 +267,7 @@ func (sbu BlobUpload) pageUploadFromSource(ctx context.Context, file io.ReaderAt
 	// first we chunk the file and assign them to 'pages'
 	pageList, err := sbu.storageBlobPageSplit(file, fileSize)
 	if err != nil {
-		return fmt.Errorf("splitting source file `%s` into pages: %+v", sbu.Source, err)
+		return fmt.Errorf("splitting source file %q into pages: %+v", sbu.Source, err)
 	}
 
 	// finally we upload the contents of said file
@@ -295,7 +295,7 @@ func (sbu BlobUpload) pageUploadFromSource(ctx context.Context, file io.ReaderAt
 	wg.Wait()
 
 	if len(errs) > 0 {
-		return fmt.Errorf("while uploading source file `%s`: %+v", sbu.Source, <-errs)
+		return fmt.Errorf("while uploading source file %q: %+v", sbu.Source, <-errs)
 	}
 
 	return nil
@@ -374,7 +374,7 @@ func (sbu BlobUpload) blobPageUploadWorker(ctx context.Context, uploadCtx blobPa
 
 		chunk := make([]byte, size)
 		if _, err := page.section.Read(chunk); err != nil && err != io.EOF {
-			uploadCtx.errors <- fmt.Errorf("reading source file `%s` at offset %d: %+v", sbu.Source, page.offset, err)
+			uploadCtx.errors <- fmt.Errorf("reading source file %q at offset %d: %+v", sbu.Source, page.offset, err)
 			uploadCtx.wg.Done()
 			continue
 		}
@@ -386,7 +386,7 @@ func (sbu BlobUpload) blobPageUploadWorker(ctx context.Context, uploadCtx blobPa
 		}
 
 		if _, err := sbu.Client.PutPageUpdate(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-			uploadCtx.errors <- fmt.Errorf("writing page at offset %d for file `%s`: %+v", page.offset, sbu.Source, err)
+			uploadCtx.errors <- fmt.Errorf("writing page at offset %d for file %q: %+v", page.offset, sbu.Source, err)
 			uploadCtx.wg.Done()
 			continue
 		}

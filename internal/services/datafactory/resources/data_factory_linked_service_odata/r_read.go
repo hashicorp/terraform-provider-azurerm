@@ -43,7 +43,7 @@ func resourceArmDataFactoryLinkedServiceODataRead(d *pluginsdk.ResourceData, met
 
 	odata, ok := resp.Properties.AsODataLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory OData %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeOData, *resp.Type)
+		return fmt.Errorf("classifying Data Factory OData %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeOData, *resp.Type)
 	}
 
 	props := odata.ODataLinkedServiceTypeProperties

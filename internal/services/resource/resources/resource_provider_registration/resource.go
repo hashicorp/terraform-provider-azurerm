@@ -64,7 +64,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			}
 		}
 		if namespace != id.ProviderName {
-			return fmt.Errorf("importing %s: expected `%s` but got `%s`", *id, id.ProviderName, namespace)
+			return fmt.Errorf("importing %s: expected %q but got %q", *id, id.ProviderName, namespace)
 		}
 
 		if !strings.EqualFold(registrationState, "Registered") {

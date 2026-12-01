@@ -31,7 +31,7 @@ func resourceServiceBusTopicAuthorizationRuleDelete(d *pluginsdk.ResourceData, m
 	namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
 
 	if err := helpers.WaitForPairedNamespaceReplication(ctx, meta, namespaceId, d.Timeout(pluginsdk.TimeoutUpdate)); err != nil {
-		return fmt.Errorf("waiting for replication to complete for Service Bus Namespace Disaster Recovery Configs (Namespace `%s` / Resource Group `%s`): %+v", id.NamespaceName, id.ResourceGroupName, err)
+		return fmt.Errorf("waiting for replication to complete for Service Bus Namespace Disaster Recovery Configs (Namespace %q / Resource Group %q): %+v", id.NamespaceName, id.ResourceGroupName, err)
 	}
 
 	return nil

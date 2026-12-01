@@ -301,7 +301,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	if d.HasChange("blob_properties") {
 		if !supportLevel.SupportBlob {
-			return fmt.Errorf("`blob_properties` are not supported for account kind `%s` in sku tier `%s`", accountKind, accountTier)
+			return fmt.Errorf("`blob_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		blobProperties, err := expandAccountBlobServiceProperties(accountKind, d.Get("blob_properties").([]any))
@@ -323,7 +323,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 				},
 			}
 			if _, err := storageClient.BlobServices.SetServiceProperties(ctx, *id, blobPayload); err != nil {
-				return fmt.Errorf("updating Azure Storage Account blob restore policy `%s`: %+v", id.StorageAccountName, err)
+				return fmt.Errorf("updating Azure Storage Account blob restore policy %q: %+v", id.StorageAccountName, err)
 			}
 		}
 
@@ -343,7 +343,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	if d.HasChange("share_properties") {
 		if !supportLevel.SupportShare {
-			return fmt.Errorf("`share_properties` are not supported for account kind `%s` in sku tier `%s`", accountKind, accountTier)
+			return fmt.Errorf("`share_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		sharePayload := expandAccountShareProperties(d.Get("share_properties").([]any))

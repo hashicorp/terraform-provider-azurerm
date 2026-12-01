@@ -20,22 +20,22 @@ import (
 func SSHKey(i any, k string) (warnings []string, errs []error) {
 	v, ok := i.(string)
 	if !ok {
-		return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
+		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
 	}
 
 	if strings.TrimSpace(v) == "" {
-		return nil, []error{fmt.Errorf("expected `%s` to not be an empty string or whitespace", k)}
+		return nil, []error{fmt.Errorf("expected %q to not be an empty string or whitespace", k)}
 	}
 
 	keyParts := strings.Fields(v)
 	if len(keyParts) > 1 {
 		byteStr, err := base64.StdEncoding.DecodeString(keyParts[1])
 		if err != nil {
-			return nil, []error{fmt.Errorf("decoding `%s` for public key data", k)}
+			return nil, []error{fmt.Errorf("decoding %q for public key data", k)}
 		}
 		pubKey, err := ssh.ParsePublicKey(byteStr)
 		if err != nil {
-			return nil, []error{fmt.Errorf("parsing `%s` as a public key object", k)}
+			return nil, []error{fmt.Errorf("parsing %q as a public key object", k)}
 		}
 
 		switch pubKey.Type() {
@@ -57,7 +57,7 @@ func SSHKey(i any, k string) (warnings []string, errs []error) {
 			return nil, []error{fmt.Errorf("- the provided %s SSH key is not supported. Only RSA and ED25519 SSH keys are supported by Azure", pubKey.Type())}
 		}
 	} else {
-		return nil, []error{fmt.Errorf("`%s` is not a complete SSH2 Public Key", k)}
+		return nil, []error{fmt.Errorf("%q is not a complete SSH2 Public Key", k)}
 	}
 
 	return warnings, errs

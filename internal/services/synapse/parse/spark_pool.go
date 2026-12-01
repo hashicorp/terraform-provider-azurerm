@@ -48,7 +48,7 @@ func (id SparkPoolId) ID() string {
 func SparkPoolID(input string) (*SparkPoolId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an SparkPool ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an SparkPool ID: %+v", input, err)
 	}
 
 	resourceId := SparkPoolId{

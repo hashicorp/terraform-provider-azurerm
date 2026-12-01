@@ -126,7 +126,7 @@ func resourceLinuxVirtualMachineScaleSetUpdate(d *pluginsdk.ResourceData, meta a
 	if d.HasChange("single_placement_group") {
 		singlePlacementGroup := d.Get("single_placement_group").(bool)
 		if singlePlacementGroup {
-			return fmt.Errorf("`%s` can not be set to `%s` once it has been set to `%s`", "single_placement_group", "true", "false")
+			return fmt.Errorf("%q can not be set to %q once it has been set to %q", "single_placement_group", "true", "false")
 		}
 		updateProps.SinglePlacementGroup = pointer.To(singlePlacementGroup)
 	}

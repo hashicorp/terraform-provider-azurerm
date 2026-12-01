@@ -37,5 +37,5 @@ func ValidateStrataCloudManagerTenantNameExists(ctx context.Context, client sdk.
 		}
 	}
 
-	return fmt.Errorf("strata cloud manager tenant `%s` is not available. Available tenants are: %s", tenantName, strings.Join(availableTenants, ", "))
+	return fmt.Errorf("strata cloud manager tenant %q is not available. Available tenants are: %s", tenantName, strings.Join(availableTenants, ", "))
 }

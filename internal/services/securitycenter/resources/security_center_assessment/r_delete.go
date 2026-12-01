@@ -23,7 +23,7 @@ func resourceSecurityCenterAssessmentDelete(d *pluginsdk.ResourceData, meta any)
 	}
 
 	if _, err := client.Delete(ctx, id.TargetResourceID, id.Name); err != nil {
-		return fmt.Errorf("deleting Security Center Assessment `%s` (target resource id `%s`) : %+v", id.Name, id.TargetResourceID, err)
+		return fmt.Errorf("deleting Security Center Assessment %q (target resource id %q) : %+v", id.Name, id.TargetResourceID, err)
 	}
 
 	return nil

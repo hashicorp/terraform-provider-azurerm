@@ -42,7 +42,7 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 	// Get subscription details for later
 	alias, err := aliasClient.AliasGet(ctx, *id)
 	if err != nil || alias.Model == nil || alias.Model.Properties == nil {
-		return fmt.Errorf("could not read Alias `%s` for Subscription: %+v", id.AliasName, err)
+		return fmt.Errorf("could not read Alias %q for Subscription: %+v", id.AliasName, err)
 	}
 	subscriptionId := pointer.From(alias.Model.Properties.SubscriptionId)
 	locks.ByID(subscriptionId)
@@ -63,19 +63,19 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if subscriptionName == "" || subscriptionId == "" {
-		return fmt.Errorf("one or both of Subscription Name (`%s`) and Subscription ID (`%s`) could not be determined", subscriptionName, subscriptionId)
+		return fmt.Errorf("one or both of Subscription Name (%q) and Subscription ID (%q) could not be determined", subscriptionName, subscriptionId)
 	}
 	// remove the alias
 	if _, count, err := checkExistingAliases(ctx, *aliasClient, subscriptionId); err != nil {
 		if count > 1 {
-			return fmt.Errorf("multiple Aliases found for Subscription `%s`, cannot remove", subscriptionId)
+			return fmt.Errorf("multiple Aliases found for Subscription %q, cannot remove", subscriptionId)
 		}
 	}
 
 	resp, err := aliasClient.AliasDelete(ctx, *id)
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("could not delete Alias `%s` for Subscription `%s` (ID: `%s`): %+v", id.AliasName, subscriptionName, subscriptionId, err)
+			return fmt.Errorf("could not delete Alias %q for Subscription %q (ID: %q): %+v", id.AliasName, subscriptionName, subscriptionId, err)
 		}
 	}
 
@@ -94,7 +94,7 @@ func resourceSubscriptionDelete(d *pluginsdk.ResourceData, meta any) error {
 		deleteDeadline := time.Until(deadline)
 
 		if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Cancelled", deleteDeadline); err != nil {
-			return fmt.Errorf("failed to cancel Subscription `%s` (Alias `%s`): %+v", subscriptionId, id.AliasName, err)
+			return fmt.Errorf("failed to cancel Subscription %q (Alias %q): %+v", subscriptionId, id.AliasName, err)
 		}
 	} else {
 		log.Printf("[DEBUG] Skipping subscription %s cancellation due to feature flag.", *id)

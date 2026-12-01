@@ -32,13 +32,13 @@ func expandApplicationGatewayTrustedRootCertificates(certs []any) (*[]applicatio
 
 		switch {
 		case data != "" && kvsid != "":
-			return nil, fmt.Errorf("only one of `key_vault_secret_id` or `data` must be specified for the `trusted_root_certificate` block `%s`", name)
+			return nil, fmt.Errorf("only one of `key_vault_secret_id` or `data` must be specified for the `trusted_root_certificate` block %q", name)
 		case data != "":
 			output.Properties.Data = pointer.To(base64.EncodeIfNot(data))
 		case kvsid != "":
 			output.Properties.KeyVaultSecretId = pointer.To(kvsid)
 		default:
-			return nil, fmt.Errorf("either `key_vault_secret_id` or `data` must be specified for the `trusted_root_certificate` block `%s`", name)
+			return nil, fmt.Errorf("either `key_vault_secret_id` or `data` must be specified for the `trusted_root_certificate` block %q", name)
 		}
 
 		results = append(results, output)
@@ -944,7 +944,7 @@ func expandApplicationGatewaySslCertificates(d *pluginsdk.ResourceData) (*[]appl
 
 		//nolint:gocritic
 		if data != "" && kvsid != "" {
-			return nil, fmt.Errorf("only one of `key_vault_secret_id` or `data` must be specified for the `ssl_certificate` block `%s`", name)
+			return nil, fmt.Errorf("only one of `key_vault_secret_id` or `data` must be specified for the `ssl_certificate` block %q", name)
 		} else if data != "" {
 			// data must be base64 encoded
 			output.Properties.Data = pointer.To(base64.EncodeIfNot(data))
@@ -952,14 +952,14 @@ func expandApplicationGatewaySslCertificates(d *pluginsdk.ResourceData) (*[]appl
 			output.Properties.Password = pointer.To(password)
 		} else if kvsid != "" {
 			if password != "" {
-				return nil, fmt.Errorf("only one of `key_vault_secret_id` or `password` must be specified for the `ssl_certificate` block `%s`", name)
+				return nil, fmt.Errorf("only one of `key_vault_secret_id` or `password` must be specified for the `ssl_certificate` block %q", name)
 			}
 
 			output.Properties.KeyVaultSecretId = pointer.To(kvsid)
 		} else if cert != "" {
 			output.Properties.PublicCertData = pointer.To(cert)
 		} else {
-			return nil, fmt.Errorf("either `key_vault_secret_id` or `data` must be specified for the `ssl_certificate` block `%s`", name)
+			return nil, fmt.Errorf("either `key_vault_secret_id` or `data` must be specified for the `ssl_certificate` block %q", name)
 		}
 
 		results = append(results, output)
@@ -987,7 +987,7 @@ func expandApplicationGatewayTrustedClientCertificates(d *pluginsdk.ResourceData
 			// data must be base64 encoded
 			output.Properties.Data = pointer.To(base64.EncodeIfNot(data))
 		} else {
-			return nil, fmt.Errorf("`data` must be specified for the `trusted_client_certificate` block `%s`", name)
+			return nil, fmt.Errorf("`data` must be specified for the `trusted_client_certificate` block %q", name)
 		}
 
 		results = append(results, output)

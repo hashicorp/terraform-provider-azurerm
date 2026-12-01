@@ -31,10 +31,10 @@ func resourceStorageDataLakeGen2FileSystemUpdate(d *pluginsdk.ResourceData, meta
 	// Retrieve the storage account properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", id.AccountId.AccountName, id.FileSystemName, err)
+		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
 	}
 
 	// Build the data plane clients
@@ -88,7 +88,7 @@ func resourceStorageDataLakeGen2FileSystemUpdate(d *pluginsdk.ResourceData, meta
 			Group: group,
 		}
 		if _, err = dataPlanePathsClient.SetAccessControl(ctx, id.FileSystemName, "/", accessControlInput); err != nil {
-			return fmt.Errorf("setting access control for root path in File System `%s` in Storage Account `%s`: %+v", id.FileSystemName, id.AccountId.AccountName, err)
+			return fmt.Errorf("setting access control for root path in File System %q in Storage Account %q: %+v", id.FileSystemName, id.AccountId.AccountName, err)
 		}
 	}
 

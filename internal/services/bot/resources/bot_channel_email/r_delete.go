@@ -26,7 +26,7 @@ func resourceBotChannelEmailDelete(d *pluginsdk.ResourceData, meta any) error {
 	resp, err := client.Delete(ctx, *id)
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting Email Channel for Bot `%s` (Resource Group `%s`): %+v", id.ResourceGroupName, id.BotServiceName, err)
+			return fmt.Errorf("deleting Email Channel for Bot %q (Resource Group %q): %+v", id.ResourceGroupName, id.BotServiceName, err)
 		}
 	}
 

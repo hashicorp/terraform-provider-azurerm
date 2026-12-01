@@ -41,7 +41,7 @@ func (QueueV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		environment := account.From(meta).Environment
 		storageDomainSuffix, ok := environment.Storage.DomainSuffix()
 		if !ok {
-			return nil, fmt.Errorf("could not determine Storage domain suffix for environment `%s`", environment.Name)
+			return nil, fmt.Errorf("could not determine Storage domain suffix for environment %q", environment.Name)
 		}
 
 		queueName := rawState["name"]

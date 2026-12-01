@@ -32,7 +32,7 @@ func resourceKeyVaultManagedStorageAccountRead(d *pluginsdk.ResourceData, meta a
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID of the Key Vault at URL `%s`: %+v", id.KeyVaultBaseURL, err)
+		return fmt.Errorf("retrieving the Resource ID of the Key Vault at URL %q: %+v", id.KeyVaultBaseURL, err)
 	}
 	if keyVaultIdRaw == nil {
 		log.Printf("[DEBUG] Unable to determine the Resource ID for the Key Vault at URL %q - removing from state!", id.KeyVaultBaseURL)
@@ -47,7 +47,7 @@ func resourceKeyVaultManagedStorageAccountRead(d *pluginsdk.ResourceData, meta a
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if Key Vault %q for Managed Storage Account `%s` exists: %+v", *keyVaultId, id.Name, err)
+		return fmt.Errorf("checking if Key Vault %q for Managed Storage Account %q exists: %+v", *keyVaultId, id.Name, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Managed Storage Account %q (Key Vault %q) was not found - removing from state", id.Name, *keyVaultId)
@@ -62,7 +62,7 @@ func resourceKeyVaultManagedStorageAccountRead(d *pluginsdk.ResourceData, meta a
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on Managed Storage Account `%s` (Key Vault %q): %+v", id.Name, *keyVaultId, err)
+		return fmt.Errorf("making Read request on Managed Storage Account %q (Key Vault %q): %+v", id.Name, *keyVaultId, err)
 	}
 
 	d.Set("name", id.Name)

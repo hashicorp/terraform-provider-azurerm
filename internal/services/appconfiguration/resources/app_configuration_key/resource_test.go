@@ -136,7 +136,7 @@ func TestAccAppConfigurationKey_errorTypeVaultWithValue(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.errorTypeVaultWithValue(data),
-			ExpectError: regexp.MustCompile("'value' should only be set when key type is set to `kv`"),
+			ExpectError: regexp.MustCompile("'value' should only be set when key type is set to \"kv\""),
 		},
 	})
 }
@@ -147,7 +147,7 @@ func TestAccAppConfigurationKey_errorTypeWithVaultKeyReference(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.errorTypeWithVaultKeyReference(data),
-			ExpectError: regexp.MustCompile("'vault_key_reference' should only be set when key type is set to `vault`"),
+			ExpectError: regexp.MustCompile("'vault_key_reference' should only be set when key type is set to \"vault\""),
 		},
 	})
 }
@@ -158,7 +158,7 @@ func TestAccAppConfigurationKey_errorTypeWithContentType(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.errorTypeWithContentType(data),
-			ExpectError: regexp.MustCompile("key type `vault` cannot have content type other than"),
+			ExpectError: regexp.MustCompile("key type \"vault\" cannot have content type other than"),
 		},
 	})
 }

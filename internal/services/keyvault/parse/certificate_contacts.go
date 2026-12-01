@@ -17,7 +17,7 @@ func NewCertificateContactsID(keyVaultBaseUrl string) (*CertificateContactsId, e
 	// example: https://example-keyvault.vault.azure.net/certificates/contacts
 	keyVaultUrl, err := url.Parse(keyVaultBaseUrl)
 	if err != nil || keyVaultBaseUrl == "" {
-		return nil, fmt.Errorf("parsing `%s`: %+v", keyVaultBaseUrl, err)
+		return nil, fmt.Errorf("parsing %q: %+v", keyVaultBaseUrl, err)
 	}
 
 	if hostParts := strings.Split(keyVaultUrl.Host, ":"); len(hostParts) > 1 {
@@ -56,7 +56,7 @@ func CertificateContactsID(input string) (*CertificateContactsId, error) {
 	path = strings.TrimSuffix(path, "/")
 
 	if path != "/certificates/contacts" {
-		return nil, fmt.Errorf("keyVault Certificate Contacts ID path must be '/certificates/contacts', got `%s`", path)
+		return nil, fmt.Errorf("keyVault Certificate Contacts ID path must be '/certificates/contacts', got %q", path)
 	}
 
 	id := CertificateContactsId{

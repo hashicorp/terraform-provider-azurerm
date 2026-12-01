@@ -109,7 +109,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("checking name availability for %s: %+v", id, err)
 			}
 			if !*checkName.Model.NameAvailable {
-				return fmt.Errorf("the Site Name `%s` failed the availability check: %+v", id.SiteName, *checkName.Model.Message)
+				return fmt.Errorf("the Site Name %q failed the availability check: %+v", id.SiteName, *checkName.Model.Message)
 			}
 
 			siteConfig, err := sc.ExpandForCreate(webApp.AppSettings)

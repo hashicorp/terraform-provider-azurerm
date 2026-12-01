@@ -27,7 +27,7 @@ func Protocol(input any, k string) (warnings []string, errors []error) {
 	}
 
 	if !strings.Contains(v, ":") {
-		errors = append(errors, fmt.Errorf("expected %s to be `any`, `application-default`, or a two part string separated by a `:`, e.g. `TCP:80` or `TCP:1024-1206`, got `%s`", k, v))
+		errors = append(errors, fmt.Errorf("expected %s to be `any`, `application-default`, or a two part string separated by a `:`, e.g. `TCP:80` or `TCP:1024-1206`, got %q", k, v))
 		return
 	}
 
@@ -45,12 +45,12 @@ func ProtocolWithPort(input any, k string) (warnings []string, errors []error) {
 
 	parts := strings.SplitN(v, ":", 2)
 	if len(parts) != 2 {
-		errors = append(errors, fmt.Errorf("expected %s to be a two part string separated by a `:`, e.g. `TCP:80` or `TCP:1024-1206`, got `%s`", k, v))
+		errors = append(errors, fmt.Errorf("expected %s to be a two part string separated by a `:`, e.g. `TCP:80` or `TCP:1024-1206`, got %q", k, v))
 		return
 	}
 
 	if parts[0] != "TCP" && parts[0] != "UDP" {
-		errors = append(errors, fmt.Errorf("protocol portion of %s must be one of `TCP` or `UDP`, got `%s`", k, parts[0]))
+		errors = append(errors, fmt.Errorf("protocol portion of %s must be one of `TCP` or `UDP`, got %q", k, parts[0]))
 	}
 
 	if err := validatePortOrPortRange(parts[1]); err != nil {
@@ -80,7 +80,7 @@ func validatePortOrPortRange(input string) error {
 	}
 
 	if start > end {
-		return fmt.Errorf("range `%s` must start at or before its end", input)
+		return fmt.Errorf("range %q must start at or before its end", input)
 	}
 
 	return nil
@@ -89,7 +89,7 @@ func validatePortOrPortRange(input string) error {
 func parsePort(input string) (int, error) {
 	port, err := strconv.Atoi(input)
 	if err != nil || port < 1 || port > 65535 {
-		return 0, fmt.Errorf("must be an integer value between 1 and 65535, got `%s`", input)
+		return 0, fmt.Errorf("must be an integer value between 1 and 65535, got %q", input)
 	}
 	return port, nil
 }

@@ -90,7 +90,7 @@ func (BlobV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		environment := account.From(meta).Environment
 		storageDomainSuffix, ok := environment.Storage.DomainSuffix()
 		if !ok {
-			return nil, fmt.Errorf("could not determine storage endpoint suffix for environment `%s`", environment.Name)
+			return nil, fmt.Errorf("could not determine storage endpoint suffix for environment %q", environment.Name)
 		}
 
 		blobName := rawState["name"]

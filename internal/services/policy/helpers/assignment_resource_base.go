@@ -122,7 +122,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			if config.Parameters != "" {
 				expandedParams, err := ExpandParameterValuesValueFromString(config.Parameters)
 				if err != nil {
-					return fmt.Errorf("expanding JSON for `parameters` `%s`: %+v", config.Parameters, err)
+					return fmt.Errorf("expanding JSON for `parameters` %q: %+v", config.Parameters, err)
 				}
 
 				if expandedParams != nil {
@@ -357,7 +357,7 @@ func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 				if config.Parameters != "" {
 					m, err = ExpandParameterValuesValueFromString(config.Parameters)
 					if err != nil {
-						return fmt.Errorf("expanding JSON for `parameters` `%s`: %+v", config.Parameters, err)
+						return fmt.Errorf("expanding JSON for `parameters` %q: %+v", config.Parameters, err)
 					}
 				}
 				update.Properties.Parameters = &m

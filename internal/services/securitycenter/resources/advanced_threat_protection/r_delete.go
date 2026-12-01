@@ -32,7 +32,7 @@ func resourceAdvancedThreatProtectionDelete(d *pluginsdk.ResourceData, meta any)
 	}
 
 	if _, err := client.Create(ctx, id.TargetResourceID, setting); err != nil {
-		return fmt.Errorf("removing Advanced Threat Protection for `%s`: %+v", id.TargetResourceID, err)
+		return fmt.Errorf("removing Advanced Threat Protection for %q: %+v", id.TargetResourceID, err)
 	}
 
 	return nil

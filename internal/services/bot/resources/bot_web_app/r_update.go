@@ -59,7 +59,7 @@ func resourceBotWebAppUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := client.Update(ctx, id.ResourceGroupName, id.BotServiceName, bot); err != nil {
-		return fmt.Errorf("updating Web App Bot `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("updating Web App Bot %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
 	}
 
 	return resourceBotWebAppRead(d, meta)

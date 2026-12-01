@@ -38,7 +38,7 @@ func resourceKeyVaultKeyUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if key vault %q for Key `%s` in Vault at url `%s` exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+		return fmt.Errorf("checking if key vault %q for Key %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Key %q Key Vault %q was not found in Key Vault at URI %q - removing from state", id.Name, *keyVaultId, id.KeyVaultBaseURL)
@@ -79,7 +79,7 @@ func resourceKeyVaultKeyUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("rotation_policy") {
 		if respPolicy, err := client.UpdateKeyRotationPolicy(ctx, keyId, expandKeyVaultKeyRotationPolicy(d.Get("rotation_policy").([]any))); err != nil {
 			if response.WasForbidden(respPolicy.HttpResponse) {
-				return fmt.Errorf("current client lacks permissions to update Key Rotation Policy for Key `%s` (%q, Vault url: `%s`), please update this as described here: %s : %+v", id.Name, *keyVaultId, id.KeyVaultBaseURL, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
+				return fmt.Errorf("current client lacks permissions to update Key Rotation Policy for Key %q (%q, Vault url: %q), please update this as described here: %s : %+v", id.Name, *keyVaultId, id.KeyVaultBaseURL, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
 			}
 			return fmt.Errorf("creating Key Rotation Policy: %+v", err)
 		}

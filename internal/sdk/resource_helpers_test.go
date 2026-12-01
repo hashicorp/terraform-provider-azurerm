@@ -109,7 +109,7 @@ func TestParseStructTags_WithValue(t *testing.T) {
 			// invalid, unknown struct tags
 			input:    `tfschema:"hello,world"`,
 			expected: nil,
-			error:    pointer.To("internal-error: the struct-tag `world` is not implemented - struct tags are `hello,world`"),
+			error:    pointer.To(`internal-error: the struct-tag "world" is not implemented - struct tags are "hello,world"`),
 		},
 	}
 	for i, data := range testData {

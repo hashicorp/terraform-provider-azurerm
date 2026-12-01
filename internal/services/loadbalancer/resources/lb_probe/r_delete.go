@@ -50,7 +50,7 @@ func resourceArmLoadBalancerProbeDelete(d *pluginsdk.ResourceData, meta any) err
 			props.Probes = &probes
 
 			if err := client.CreateOrUpdateThenPoll(ctx, plbId, *model); err != nil {
-				return fmt.Errorf("updating Load Balancer `%s` (Resource Group `%s`) for deletion of Probe `%s`: %+v", id.LoadBalancerName, id.ResourceGroupName, id.ProbeName, err)
+				return fmt.Errorf("updating Load Balancer %q (Resource Group %q) for deletion of Probe %q: %+v", id.LoadBalancerName, id.ResourceGroupName, id.ProbeName, err)
 			}
 		}
 	}

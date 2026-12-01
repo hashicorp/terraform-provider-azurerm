@@ -88,7 +88,7 @@ func dataSourcePrivateDnsZoneRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if zoneId == nil {
-			return fmt.Errorf("unable to determine the Resource Group for Private DNS Zone `%s` in Subscription `%s`", id.PrivateDnsZoneName, id.SubscriptionId)
+			return fmt.Errorf("unable to determine the Resource Group for Private DNS Zone %q in Subscription %q", id.PrivateDnsZoneName, id.SubscriptionId)
 		}
 
 		id.ResourceGroupName = zoneId.ResourceGroupName

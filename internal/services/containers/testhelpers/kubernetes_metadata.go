@@ -66,7 +66,7 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 	// 1. Query Kubernetes versions for location
 	k8sResp, err := client.Containers.KubernetesClustersClient.ListKubernetesVersions(ctx, locId)
 	if err != nil {
-		return AKSTestMetadata{}, fmt.Errorf("listing kubernetes versions for location `%s`: %+v", norm, err)
+		return AKSTestMetadata{}, fmt.Errorf("listing kubernetes versions for location %q: %+v", norm, err)
 	}
 
 	var parsedVersions []*version.Version
@@ -87,7 +87,7 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 
 	sort.Sort(version.Collection(parsedVersions))
 	if len(parsedVersions) < 2 {
-		return AKSTestMetadata{}, fmt.Errorf("expected at least 2 non-preview Kubernetes versions in `%s`, got %d", norm, len(parsedVersions))
+		return AKSTestMetadata{}, fmt.Errorf("expected at least 2 non-preview Kubernetes versions in %q, got %d", norm, len(parsedVersions))
 	}
 
 	oldestK8s := parsedVersions[0]
@@ -108,7 +108,7 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 	// 2. Query Service Mesh revisions for location
 	meshResult, err := client.Containers.KubernetesClustersClient.ListMeshRevisionProfilesComplete(ctx, locId)
 	if err != nil {
-		return AKSTestMetadata{}, fmt.Errorf("listing mesh revision profiles for location `%s`: %+v", norm, err)
+		return AKSTestMetadata{}, fmt.Errorf("listing mesh revision profiles for location %q: %+v", norm, err)
 	}
 
 	type parsedMeshRevision struct {
@@ -153,7 +153,7 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 	})
 
 	if len(parsedMeshRevisions) < 2 {
-		return AKSTestMetadata{}, fmt.Errorf("expected at least 2 service mesh revisions in `%s`, got %d", norm, len(parsedMeshRevisions))
+		return AKSTestMetadata{}, fmt.Errorf("expected at least 2 service mesh revisions in %q, got %d", norm, len(parsedMeshRevisions))
 	}
 
 	metadata := AKSTestMetadata{

@@ -88,7 +88,7 @@ func TestAccAadB2cDirectoryResource_domainNameUnavailable(t *testing.T) {
 		},
 		{
 			Config:      r.domainNameUnavailable(data),
-			ExpectError: regexp.MustCompile("checking availability of `domain_name`: the specified domain `[^`]+` is unavailable"),
+			ExpectError: regexp.MustCompile("checking availability of `domain_name`: the specified domain \"[^\"]+\" is unavailable"),
 		},
 	})
 }

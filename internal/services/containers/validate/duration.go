@@ -11,18 +11,18 @@ import (
 func Duration(i any, k string) (warnings []string, errors []error) {
 	value, ok := i.(string)
 	if !ok {
-		return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
+		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
 	}
 
 	duration, err := time.ParseDuration(value)
 	if err != nil {
 		errors = append(errors, fmt.Errorf(
-			"`%s` cannot be parsed as a duration: %+v", k, err,
+			"%q cannot be parsed as a duration: %+v", k, err,
 		))
 	}
 	if duration < 0 {
 		errors = append(errors, fmt.Errorf(
-			"`%s` must not be negative", k,
+			"%q must not be negative", k,
 		))
 	}
 	return warnings, errors

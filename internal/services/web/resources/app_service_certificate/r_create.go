@@ -72,10 +72,10 @@ func resourceAppServiceCertificateCreate(d *pluginsdk.ResourceData, meta any) er
 			subscriptionResourceId := commonids.NewSubscriptionID(id.SubscriptionId)
 			keyVaultId, err = keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, keyVaultBaseUrl)
 			if err != nil {
-				return fmt.Errorf("retrieving the Resource ID for the Key Vault at URL `%s`: %+v", keyVaultBaseUrl, err)
+				return fmt.Errorf("retrieving the Resource ID for the Key Vault at URL %q: %+v", keyVaultBaseUrl, err)
 			}
 			if keyVaultId == nil {
-				return fmt.Errorf("unable to determine the Resource ID for the Key Vault at URL `%s`", keyVaultBaseUrl)
+				return fmt.Errorf("unable to determine the Resource ID for the Key Vault at URL %q", keyVaultBaseUrl)
 			}
 		}
 

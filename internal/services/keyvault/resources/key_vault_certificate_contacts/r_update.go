@@ -34,7 +34,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.GetCertificateContacts(ctx, id.KeyVaultBaseUrl)
 			if err != nil {
-				return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault `%s`): %+v", id.KeyVaultBaseUrl, err)
+				return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %+v", id.KeyVaultBaseUrl, err)
 			}
 
 			if metadata.ResourceData.HasChange("contact") {

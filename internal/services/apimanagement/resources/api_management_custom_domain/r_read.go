@@ -27,7 +27,7 @@ func apiManagementCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
 
 	apimHostNameSuffix, ok := environment.ApiManagement.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine API Management domain suffix for environment `%s`", environment.Name)
+		return fmt.Errorf("could not determine API Management domain suffix for environment %q", environment.Name)
 	}
 
 	id, err := parse.CustomDomainID(d.Id())
@@ -56,7 +56,7 @@ func apiManagementCustomDomainRead(d *pluginsdk.ResourceData, meta any) error {
 			for key, v := range config.(map[string]any) {
 				// lintignore:R001
 				if err := d.Set(key, v); err != nil {
-					return fmt.Errorf("setting `hostname_configuration` `%s`: %+v", key, err)
+					return fmt.Errorf("setting `hostname_configuration` %q: %+v", key, err)
 				}
 			}
 		}

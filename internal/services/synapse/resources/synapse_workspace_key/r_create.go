@@ -58,7 +58,7 @@ func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta an
 	defer locks.UnlockByName(workspaceId.WorkspaceName, "azurerm_synapse_workspace")
 	keyresult, err := client.CreateOrUpdate(ctx, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, actualKeyName, synapseKey)
 	if err != nil {
-		return fmt.Errorf("creating Synapse Workspace Key `%s` (Workspace `%s`): %+v", workspaceId.WorkspaceName, workspaceId.WorkspaceName, err)
+		return fmt.Errorf("creating Synapse Workspace Key %q (Workspace %q): %+v", workspaceId.WorkspaceName, workspaceId.WorkspaceName, err)
 	}
 
 	if keyresult.ID == nil || *keyresult.ID == "" {
@@ -75,7 +75,7 @@ func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta an
 		updateWait := synapseKeysWaitForStateChange(ctx, meta, d.Timeout(pluginsdk.TimeoutUpdate), workspaceId.ResourceGroupName, workspaceId.WorkspaceName, actualKeyName, strconv.FormatBool(*keyresult.IsActiveCMK), strconv.FormatBool(isActiveCMK))
 
 		if _, err := updateWait.WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for Synapse Keys to finish updating `%s` (Workspace Group `%s`): %+v", actualKeyName, workspaceId.WorkspaceName, err)
+			return fmt.Errorf("waiting for Synapse Keys to finish updating '%q' (Workspace Group %q): %+v", actualKeyName, workspaceId.WorkspaceName, err)
 		}
 	}
 

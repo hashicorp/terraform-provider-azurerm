@@ -39,7 +39,7 @@ func SasDefinitionID(id string) (*SasDefinitionId, error) {
 	}
 
 	if components[0] != "storage" || components[2] != "sas" {
-		return nil, fmt.Errorf("key vault managed storage Sas Definition ID path must begin with `%s`", "/storage/exampleStorageAcc01/sas")
+		return nil, fmt.Errorf("key vault managed storage Sas Definition ID path must begin with %q", "/storage/exampleStorageAcc01/sas")
 	}
 
 	sasDefinitionId := SasDefinitionId{

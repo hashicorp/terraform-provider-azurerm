@@ -139,7 +139,7 @@ func (k KeyvaultMHSMRoleDefinitionDataSource) Read() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneRoleDefinitionsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			var config KeyVaultMHSMRoleDefinitionDataSourceModel

@@ -212,7 +212,7 @@ func retrieveFrontEndEndpointInformation(ctx context.Context, client *frontdoors
 		endpointID := frontdoors.NewFrontendEndpointID(frontDoorId.SubscriptionId, frontDoorId.ResourceGroupName, frontDoorId.FrontDoorName, name)
 		resp, err := client.FrontendEndpointsGet(ctx, endpointID)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving Custom HTTPS Configuration for Frontend Endpoint `%s` (FrontDoor `%s` / Resource Group `%s`): %+v", name, frontDoorId.FrontDoorName, frontDoorId.ResourceGroupName, err)
+			return nil, fmt.Errorf("retrieving Custom HTTPS Configuration for Frontend Endpoint %q (FrontDoor %q / Resource Group %q): %+v", name, frontDoorId.FrontDoorName, frontDoorId.ResourceGroupName, err)
 		}
 		if resp.Model != nil {
 			output = append(output, *resp.Model)

@@ -36,7 +36,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			var functionAppFlexConsumption FunctionAppFlexConsumptionModel
@@ -89,7 +89,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("checking name availability for %s: %+v", id, err)
 			}
 			if model := checkName.Model; model != nil && model.NameAvailable != nil && !*model.NameAvailable {
-				return fmt.Errorf("the Site Name `%s` failed the availability check: %+v", id.SiteName, *model.Message)
+				return fmt.Errorf("the Site Name %q failed the availability check: %+v", id.SiteName, *model.Message)
 			}
 
 			expandedIdentity, err := identity.ExpandSystemAndUserAssignedMapFromModel(functionAppFlexConsumption.Identity)

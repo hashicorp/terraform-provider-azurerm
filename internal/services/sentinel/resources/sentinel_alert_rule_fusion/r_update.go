@@ -34,7 +34,7 @@ func resourceSentinelAlertRuleFusionUpdate(d *pluginsdk.ResourceData, meta any) 
 
 	payload, ok := resp.Model.(alertrules.FusionAlertRule)
 	if !ok {
-		return fmt.Errorf("retrieving %s: expected an alert rule of type `Fusion`, got `%s`", id, pointer.From(resp.Model.AlertRule().Type))
+		return fmt.Errorf("retrieving %s: expected an alert rule of type `Fusion`, got %q", id, pointer.From(resp.Model.AlertRule().Type))
 	}
 
 	if payload.Properties == nil {

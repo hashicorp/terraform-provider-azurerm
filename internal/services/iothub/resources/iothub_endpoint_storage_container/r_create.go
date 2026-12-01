@@ -45,10 +45,10 @@ func resourceIotHubEndpointStorageContainerCreateUpdate(d *pluginsdk.ResourceDat
 	iothub, err := client.Get(ctx, iotHubRG, iotHubName)
 	if err != nil {
 		if response.WasNotFound(iothub.Response.Response) {
-			return fmt.Errorf("IotHub `%s` (Resource Group `%s`) was not found", iotHubName, iotHubRG)
+			return fmt.Errorf("IotHub %q (Resource Group %q) was not found", iotHubName, iotHubRG)
 		}
 
-		return fmt.Errorf("loading IotHub `%s` (Resource Group `%s`): %+v", iotHubName, iotHubRG, err)
+		return fmt.Errorf("loading IotHub %q (Resource Group %q): %+v", iotHubName, iotHubRG, err)
 	}
 
 	authenticationType := devices.AuthenticationType(d.Get("authentication_type").(string))

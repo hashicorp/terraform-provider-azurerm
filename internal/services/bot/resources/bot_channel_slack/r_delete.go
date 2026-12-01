@@ -27,7 +27,7 @@ func resourceBotChannelSlackDelete(d *pluginsdk.ResourceData, meta any) error {
 	resp, err := client.Delete(ctx, id.ResourceGroupName, id.BotServiceName, string(botservice.ChannelNameSlackChannel))
 	if err != nil {
 		if !response.WasNotFound(resp.Response) {
-			return fmt.Errorf("deleting Slack Channel for Bot `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
+			return fmt.Errorf("deleting Slack Channel for Bot %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
 		}
 	}
 

@@ -51,7 +51,7 @@ func (id HubRouteTableRouteId) ID() string {
 func HubRouteTableRouteID(input string) (*HubRouteTableRouteId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an HubRouteTableRoute ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an HubRouteTableRoute ID: %+v", input, err)
 	}
 
 	resourceId := HubRouteTableRouteId{

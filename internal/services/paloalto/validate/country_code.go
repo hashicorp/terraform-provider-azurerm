@@ -273,7 +273,7 @@ func ISO3361CountryCode(input any, k string) (warnings []string, errors []error)
 	if slices.Contains(ISO3166_1_alpha2, v) {
 		return
 	}
-	errors = append(errors, fmt.Errorf("%s (`%s`) is not a valid ISO3361-1 Alpha-2 country code, see the official Palo Alto supported list at https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA10g000000ClFFCA0 for more information", k, v))
+	errors = append(errors, fmt.Errorf("%s (%q) is not a valid ISO3361-1 Alpha-2 country code, see the official Palo Alto supported list at https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA10g000000ClFFCA0 for more information", k, v))
 
 	return
 }

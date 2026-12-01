@@ -26,7 +26,7 @@ func resourceApiManagementRedisCacheRead(d *pluginsdk.ResourceData, meta any) er
 
 	resourceManagerEndpoint, ok := account.From(meta).Environment.ResourceManager.Endpoint()
 	if !ok {
-		return fmt.Errorf("could not determine Resource Manager endpoint suffix for environment `%s`", account.From(meta).Environment.Name)
+		return fmt.Errorf("could not determine Resource Manager endpoint suffix for environment %q", account.From(meta).Environment.Name)
 	}
 
 	id, err := cache.ParseCacheID(d.Id())

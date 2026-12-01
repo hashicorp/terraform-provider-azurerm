@@ -23,7 +23,7 @@ func resourceManagedDiskDelete(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err = client.DeleteThenPoll(ctx, *id); err != nil {
-		return fmt.Errorf("deleting Managed Disk `%s` (Resource Group `%s`): %+v", id.DiskName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Managed Disk %q (Resource Group %q): %+v", id.DiskName, id.ResourceGroupName, err)
 	}
 
 	return nil

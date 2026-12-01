@@ -29,10 +29,10 @@ func resourceStorageShareFileUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for %s: %+v", id.AccountId.AccountName, id, err)
+		return fmt.Errorf("retrieving Account %q for %s: %+v", id.AccountId.AccountName, id, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
 	}
 
 	client, err := storageClient.FileShareFilesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())

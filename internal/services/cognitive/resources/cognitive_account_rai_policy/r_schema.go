@@ -46,7 +46,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				}
 
 				if slices.Contains(severityThresholdNotApplicableFilterNames, name) {
-					return fmt.Errorf("`severity_threshold` is not applicable for `content_filter[%d]` with name `%s`", i, name)
+					return fmt.Errorf("`severity_threshold` is not applicable for `content_filter[%d]` with name %q", i, name)
 				}
 			}
 

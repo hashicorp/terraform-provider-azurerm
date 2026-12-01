@@ -28,10 +28,10 @@ func resourceStorageDataLakeGen2PathDelete(d *pluginsdk.ResourceData, meta any) 
 	// Retrieve the storage account properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", id.AccountId.AccountName, id.FileSystemName, err)
+		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
 	}
 
 	// Build the data plane client

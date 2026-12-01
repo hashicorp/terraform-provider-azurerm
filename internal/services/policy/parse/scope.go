@@ -66,7 +66,7 @@ func PolicyScopeID(input string) (PolicyScopeId, error) {
 	// scope is not a management group ID, should be subscription ID, resource group ID or a resource ID
 	id, err := azure.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Policy Remediation ID `%s`: %+v", input, err)
+		return nil, fmt.Errorf("unable to parse Policy Remediation ID %q: %+v", input, err)
 	}
 	noExtraSegments := id.ValidateNoEmptySegments(input) == nil
 	if id.ResourceGroup == "" && noExtraSegments {

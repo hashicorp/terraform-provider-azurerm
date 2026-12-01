@@ -69,21 +69,21 @@ func checkSslPolicy(sslPolicy []any) error {
 func checkBasicSkuFeatures(d *pluginsdk.ResourceDiff) error {
 	_, hasAutoscaleConfig := d.GetOk("autoscale_configuration.0")
 	if hasAutoscaleConfig {
-		return fmt.Errorf("the Application Gateway does not support `autoscale_configuration` blocks for the selected SKU tier `%s`", applicationgateways.ApplicationGatewaySkuNameBasic)
+		return fmt.Errorf("the Application Gateway does not support `autoscale_configuration` blocks for the selected SKU tier %q", applicationgateways.ApplicationGatewaySkuNameBasic)
 	}
 
 	capacity, hasCapacityConfig := d.GetOk("sku.0.capacity")
 	if hasCapacityConfig {
 		if capacity.(int) > 2 || capacity.(int) < 1 {
-			return fmt.Errorf("`capacity` value %q for the selected SKU tier `%s` is invalid. Value must be between [1-2]", capacity, applicationgateways.ApplicationGatewaySkuNameBasic)
+			return fmt.Errorf("`capacity` value %q for the selected SKU tier %q is invalid. Value must be between [1-2]", capacity, applicationgateways.ApplicationGatewaySkuNameBasic)
 		}
 	} else {
-		return fmt.Errorf("the Application Gateway must specify a `capacity` value between [1-2] for the selected SKU tier `%s`", applicationgateways.ApplicationGatewaySkuNameBasic)
+		return fmt.Errorf("the Application Gateway must specify a `capacity` value between [1-2] for the selected SKU tier %q", applicationgateways.ApplicationGatewaySkuNameBasic)
 	}
 
 	_, hasMtlsConfig := d.GetOk("trusted_client_certificate")
 	if hasMtlsConfig {
-		return fmt.Errorf("the Application Gateway does not support `trusted_client_certificate` blocks for the selected SKU tier `%s`", applicationgateways.ApplicationGatewaySkuNameBasic)
+		return fmt.Errorf("the Application Gateway does not support `trusted_client_certificate` blocks for the selected SKU tier %q", applicationgateways.ApplicationGatewaySkuNameBasic)
 	}
 
 	rewriteRuleSet, hasRewriteRuleSetConfig := d.GetOk("rewrite_rule_set")
@@ -93,7 +93,7 @@ func checkBasicSkuFeatures(d *pluginsdk.ResourceDiff) error {
 			for _, rule := range rs["rewrite_rule"].([]any) {
 				r := rule.(map[string]any)
 				if len(r["url"].([]any)) > 0 {
-					return fmt.Errorf("the Application Gateway does not support `url` inside the `rewrite_rule` blocks for the selected SKU tier `%s`", applicationgateways.ApplicationGatewaySkuNameBasic)
+					return fmt.Errorf("the Application Gateway does not support `url` inside the `rewrite_rule` blocks for the selected SKU tier %q", applicationgateways.ApplicationGatewaySkuNameBasic)
 				}
 			}
 		}
@@ -112,7 +112,7 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 			return err
 		}
 	} else if !hasAutoscaleConfig && !hasCapacity {
-		return fmt.Errorf("the Application Gateway must specify either `capacity` or `autoscale_configuration` for the selected SKU tier `%s`", tier)
+		return fmt.Errorf("the Application Gateway must specify either `capacity` or `autoscale_configuration` for the selected SKU tier %q", tier)
 	}
 
 	if err := checkSslPolicy(d.Get("ssl_policy").([]any)); err != nil {
@@ -134,10 +134,10 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 
 			if v["client_authentication_mode"].(string) == string(applicationgateways.ApplicationGatewayClientAuthVerificationModesPassthrough) {
 				if v["verify_client_certificate_issuer_dn"].(bool) {
-					return fmt.Errorf("`verify_client_certificate_issuer_dn` cannot be set to `true` when `client_authentication_mode` is `Passthrough` for `ssl_profile` `%s`", v["name"].(string))
+					return fmt.Errorf("`verify_client_certificate_issuer_dn` cannot be set to `true` when `client_authentication_mode` is `Passthrough` for `ssl_profile` %q", v["name"].(string))
 				}
 				if v["verify_client_certificate_revocation"].(string) == string(applicationgateways.ApplicationGatewayClientRevocationOptionsOCSP) {
-					return fmt.Errorf("`verify_client_certificate_revocation` cannot be set to `OCSP` when `client_authentication_mode` is `Passthrough` for `ssl_profile` `%s`", v["name"].(string))
+					return fmt.Errorf("`verify_client_certificate_revocation` cannot be set to `OCSP` when `client_authentication_mode` is `Passthrough` for `ssl_profile` %q", v["name"].(string))
 				}
 			}
 		}
@@ -145,11 +145,11 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 
 	if hasCapacity {
 		if (strings.EqualFold(tier, string(applicationgateways.ApplicationGatewayTierStandard)) || strings.EqualFold(tier, string(applicationgateways.ApplicationGatewayTierWAF))) && (capacity.(int) < 1 || capacity.(int) > 32) {
-			return fmt.Errorf("the value '%d' exceeds the maximum capacity allowed for a `%s` V1 SKU, the `%s` SKU must have a capacity value between 1 and 32", capacity, tier, tier)
+			return fmt.Errorf("the value '%d' exceeds the maximum capacity allowed for a %q V1 SKU, the %q SKU must have a capacity value between 1 and 32", capacity, tier, tier)
 		}
 
 		if (strings.EqualFold(tier, string(applicationgateways.ApplicationGatewayTierStandardVTwo)) || strings.EqualFold(tier, string(applicationgateways.ApplicationGatewayTierWAFVTwo))) && (capacity.(int) < 1 || capacity.(int) > 125) {
-			return fmt.Errorf("the value '%d' exceeds the maximum capacity allowed for a `%s` V2 SKU, the `%s` SKU must have a capacity value between 1 and 125", capacity, tier, tier)
+			return fmt.Errorf("the value '%d' exceeds the maximum capacity allowed for a %q V2 SKU, the %q SKU must have a capacity value between 1 and 125", capacity, tier, tier)
 		}
 	}
 
@@ -177,24 +177,24 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 	for _, raw := range d.Get("backend").([]any) {
 		v := raw.(map[string]any)
 		if v["host_name"].(string) != "" && strings.EqualFold(v["protocol"].(string), string(applicationgateways.ApplicationGatewayProtocolTcp)) {
-			return fmt.Errorf("`host_name` cannot be set when `protocol` is `Tcp` for `backend` `%s`", v["name"].(string))
+			return fmt.Errorf("`host_name` cannot be set when `protocol` is `Tcp` for `backend` %q", v["name"].(string))
 		}
 	}
 
 	for _, raw := range d.Get("backend_http_settings").(*pluginsdk.Set).List() {
 		v := raw.(map[string]any)
 		if v["host_name"].(string) != "" && v["pick_host_name_from_backend_address"].(bool) {
-			return fmt.Errorf("only one of `host_name` or `pick_host_name_from_backend_address` can be set for `backend_http_settings` `%s`", v["name"].(string))
+			return fmt.Errorf("only one of `host_name` or `pick_host_name_from_backend_address` can be set for `backend_http_settings` %q", v["name"].(string))
 		}
 	}
 
 	for _, raw := range d.Get("listener").(*pluginsdk.Set).List() {
 		v := raw.(map[string]any)
 		if v["host_names"].(*pluginsdk.Set).Len() > 0 && strings.EqualFold(v["protocol"].(string), string(applicationgateways.ApplicationGatewayProtocolTcp)) {
-			return fmt.Errorf("`host_names` cannot be set when `protocol` is `Tcp` for `listener` `%s`", v["name"].(string))
+			return fmt.Errorf("`host_names` cannot be set when `protocol` is `Tcp` for `listener` %q", v["name"].(string))
 		}
 		if strings.EqualFold(v["protocol"].(string), string(applicationgateways.ApplicationGatewayProtocolTls)) && v["ssl_certificate_name"].(string) == "" {
-			return fmt.Errorf("`ssl_certificate_name` must be set when `protocol` is `Tls` for `listener` `%s`", v["name"].(string))
+			return fmt.Errorf("`ssl_certificate_name` must be set when `protocol` is `Tls` for `listener` %q", v["name"].(string))
 		}
 	}
 
@@ -207,11 +207,11 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 		hasHost := v["host"].(string) != ""
 		hasPickHost := v["pick_host_name_from_backend_http_settings"].(bool)
 		if isHTTPProtocol && (hasHost == hasPickHost) {
-			return fmt.Errorf("exactly one of `host` or `pick_host_name_from_backend_http_settings` must be set when `protocol` is `Http` or `Https` for `probe` `%s`", v["name"].(string))
+			return fmt.Errorf("exactly one of `host` or `pick_host_name_from_backend_http_settings` must be set when `protocol` is `Http` or `Https` for `probe` %q", v["name"].(string))
 		}
 
 		if isHTTPProtocol && v["path"].(string) == "" {
-			return fmt.Errorf("`path` must be specified when `protocol` is `Http` or `Https` for `probe` `%s`", v["name"].(string))
+			return fmt.Errorf("`path` must be specified when `protocol` is `Http` or `Https` for `probe` %q", v["name"].(string))
 		}
 
 		if isTcpTlsProtocol {
@@ -219,18 +219,18 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 			matchConfigs := v["match"].([]any)
 			hasMatch := len(matchConfigs) > 0 && matchConfigs[0] != nil
 			if hasHost || hasPickHost || hasPath || hasMatch {
-				return fmt.Errorf("`host`, `pick_host_name_from_backend_http_settings`, `path`, and `match` cannot be set when `protocol` is `Tcp` or `Tls` for `probe` `%s`", v["name"].(string))
+				return fmt.Errorf("`host`, `pick_host_name_from_backend_http_settings`, `path`, and `match` cannot be set when `protocol` is `Tcp` or `Tls` for `probe` %q", v["name"].(string))
 			}
 		}
 
 		if v["proxy_protocol_header_enabled"].(bool) && !isTcpTlsProtocol {
-			return fmt.Errorf("`proxy_protocol_header_enabled` can only be set when `protocol` is `Tcp` or `Tls` for `probe` `%s`", v["name"].(string))
+			return fmt.Errorf("`proxy_protocol_header_enabled` can only be set when `protocol` is `Tcp` or `Tls` for `probe` %q", v["name"].(string))
 		}
 
 		timeout := v["timeout"].(int)
 		interval := v["interval"].(int)
 		if timeout > interval {
-			return fmt.Errorf("`timeout` must not be greater than `interval` for `probe` `%s`", v["name"].(string))
+			return fmt.Errorf("`timeout` must not be greater than `interval` for `probe` %q", v["name"].(string))
 		}
 	}
 

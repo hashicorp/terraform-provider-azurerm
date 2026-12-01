@@ -97,7 +97,7 @@ func resourceVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) error {
 
 			for _, disk := range *dataDisks {
 				if disk.Vhd == nil && disk.ManagedDisk == nil {
-					return fmt.Errorf("unable to determine Data Disk Type to Delete it for %s / Disk `%s`", id, *disk.Name)
+					return fmt.Errorf("unable to determine Data Disk Type to Delete it for %s / Disk %q", id, *disk.Name)
 				}
 
 				if disk.Vhd != nil {

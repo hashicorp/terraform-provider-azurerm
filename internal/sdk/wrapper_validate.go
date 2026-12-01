@@ -63,10 +63,10 @@ func validateModelObjectRecursively(prefix string, objType reflect.Type, objVal 
 		fieldName := strings.TrimPrefix(fmt.Sprintf("%s.%s", prefix, field.Name), ".")
 		structTags, err := parseStructTags(field.Tag)
 		if err != nil {
-			return fmt.Errorf("parsing struct tags for `%s`", fieldName)
+			return fmt.Errorf("parsing struct tags for %q", fieldName)
 		}
 		if structTags == nil {
-			return fmt.Errorf("field `%s` is missing a struct tag for `tfschema`", fieldName)
+			return fmt.Errorf("field %q is missing a struct tag for `tfschema`", fieldName)
 		}
 	}
 

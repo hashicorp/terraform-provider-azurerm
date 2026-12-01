@@ -34,7 +34,7 @@ func resourceDnsCaaRecordCreateUpdate(d *pluginsdk.ResourceData, meta any) error
 			existing, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing DNS CAA Record `%s` (Zone `%s` / Resource Group `%s`): %+v", name, zoneName, resGroup, err)
+					return fmt.Errorf("checking for presence of existing DNS CAA Record %q (Zone %q / Resource Group %q): %+v", name, zoneName, resGroup, err)
 				}
 			}
 

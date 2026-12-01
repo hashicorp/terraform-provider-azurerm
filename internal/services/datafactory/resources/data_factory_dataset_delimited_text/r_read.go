@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetDelimitedTextRead(d *pluginsdk.ResourceData, meta
 
 	delimited_textTable, ok := resp.Properties.AsDelimitedTextDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset DelimitedText %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeDelimitedText, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset DelimitedText %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeDelimitedText, resp.Properties)
 	}
 
 	d.Set("additional_properties", delimited_textTable.AdditionalProperties)

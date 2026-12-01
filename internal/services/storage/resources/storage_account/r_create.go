@@ -236,7 +236,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if val, ok := d.GetOk("blob_properties"); ok {
 		if !supportLevel.SupportBlob {
-			return fmt.Errorf("`blob_properties` are not supported for account kind `%s` in sku tier `%s`", accountKind, accountTier)
+			return fmt.Errorf("`blob_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		blobProperties, err := expandAccountBlobServiceProperties(accountKind, val.([]any))
@@ -289,7 +289,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	if val, ok := d.GetOk("share_properties"); ok {
 		if !supportLevel.SupportShare {
-			return fmt.Errorf("`share_properties` are not supported for account kind `%s` in sku tier `%s`", accountKind, accountTier)
+			return fmt.Errorf("`share_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		sharePayload := expandAccountShareProperties(val.([]any))

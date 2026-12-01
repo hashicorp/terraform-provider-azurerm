@@ -34,7 +34,7 @@ func subscriptionTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, met
 		existing, err := client.GetAtSubscriptionScope(ctx, id.DeploymentName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
+				return fmt.Errorf("checking for presence of existing Subscription Template Deployment %q: %+v", id.DeploymentName, err)
 			}
 		}
 
@@ -76,21 +76,21 @@ func subscriptionTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, met
 
 	log.Printf("[DEBUG] Running validation of Subscription Template Deployment %q..", id.DeploymentName)
 	if err := validateSubscriptionTemplateDeployment(ctx, id, deployment, client); err != nil {
-		return fmt.Errorf("validating Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("validating Subscription Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 	log.Printf("[DEBUG] Validated Subscription Template Deployment %q..", id.DeploymentName)
 
 	log.Printf("[DEBUG] Provisioning Subscription Template Deployment %q..", id.DeploymentName)
 	future, err := client.CreateOrUpdateAtSubscriptionScope(ctx, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("creating Subscription Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	d.SetId(id.ID())
 
 	log.Printf("[DEBUG] Waiting for deployment of Subscription Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Subscription Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for creation of Subscription Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	return subscriptionTemplateDeploymentResourceRead(d, meta)

@@ -100,10 +100,10 @@ func dataSourceBlueprintPublishedVersionRead(d *pluginsdk.ResourceData, meta any
 	resp, err := client.Get(ctx, id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("the Published Blueprint Version `%s` not found: %+v", id.String(), err)
+			return fmt.Errorf("the Published Blueprint Version %q not found: %+v", id.String(), err)
 		}
 
-		return fmt.Errorf("reading Published Blueprint Version (`%s`): %+v", id.String(), err)
+		return fmt.Errorf("reading Published Blueprint Version (%q): %+v", id.String(), err)
 	}
 
 	d.SetId(id.ID())

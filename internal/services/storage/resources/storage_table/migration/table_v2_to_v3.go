@@ -103,10 +103,10 @@ func (TableV2ToV3) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		acc, err := storageClient.FindAccount(ctx, subscriptionId, accountName)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving Account `%s` for Table `%s`: %+v", accountName, tableName, err)
+			return nil, fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 		}
 		if acc == nil {
-			return nil, fmt.Errorf("locating Storage Account `%s`", accountName)
+			return nil, fmt.Errorf("locating Storage Account %q", accountName)
 		}
 
 		newID := parse.NewStorageTableResourceManagerID(subscriptionId, acc.StorageAccountId.ResourceGroupName, accountName, "default", tableName).ID()

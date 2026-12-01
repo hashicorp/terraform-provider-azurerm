@@ -38,13 +38,13 @@ func (k Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(cluster.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("while reading data for cluster `%s`: %+v", id.ManagedClusterName, err)
+				return fmt.Errorf("while reading data for cluster %q: %+v", id.ManagedClusterName, err)
 			}
 
 			clusterId := nodetype.NewManagedClusterID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName)
 			nts, err := nodeTypeClient.ListByManagedClustersComplete(ctx, clusterId)
 			if err != nil {
-				return fmt.Errorf("while listing NodeTypes for cluster `%s`: %+v", id.ManagedClusterName, err)
+				return fmt.Errorf("while listing NodeTypes for cluster %q: %+v", id.ManagedClusterName, err)
 			}
 
 			model := flattenClusterProperties(cluster.Model)
@@ -323,16 +323,16 @@ func parsePortRange(input string) (int64, int64, error) {
 	}
 	toks := strings.Split(input, "-")
 	if len(toks) != 2 {
-		return 0, 0, fmt.Errorf("invalid port range format in string `%s`", input)
+		return 0, 0, fmt.Errorf("invalid port range format in string %q", input)
 	}
 	from, err := strconv.ParseInt(toks[0], 10, 32)
 	if err != nil {
-		return 0, 0, fmt.Errorf("while parsing `%s` as integer: %+v", toks[0], err)
+		return 0, 0, fmt.Errorf("while parsing %q as integer: %+v", toks[0], err)
 	}
 
 	to, err := strconv.ParseInt(toks[1], 10, 32)
 	if err != nil {
-		return 0, 0, fmt.Errorf("while parsing `%s` as integer: %+v", toks[1], err)
+		return 0, 0, fmt.Errorf("while parsing %q as integer: %+v", toks[1], err)
 	}
 	return from, to, nil
 }

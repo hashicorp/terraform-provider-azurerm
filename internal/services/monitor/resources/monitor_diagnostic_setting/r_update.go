@@ -27,10 +27,10 @@ func resourceMonitorDiagnosticSettingUpdate(d *pluginsdk.ResourceData, meta any)
 
 	existing, err := client.Get(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving Monitor Diagnostics Setting `%s` for Resource `%s`: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
+		return fmt.Errorf("retrieving Monitor Diagnostics Setting %q for Resource %q: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 	if existing.Model == nil || existing.Model.Properties == nil {
-		return fmt.Errorf("unexpected null model of Monitor Diagnostics Setting `%s` for Resource `%s`", id.DiagnosticSettingName, id.ResourceUri)
+		return fmt.Errorf("unexpected null model of Monitor Diagnostics Setting %q for Resource %q", id.DiagnosticSettingName, id.ResourceUri)
 	}
 
 	var logs []diagnosticsettings.DiagnosticsLogSettings
@@ -127,7 +127,7 @@ func resourceMonitorDiagnosticSettingUpdate(d *pluginsdk.ResourceData, meta any)
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, *id, parameters); err != nil {
-		return fmt.Errorf("updating Monitor Diagnostics Setting `%s` for Resource `%s`: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
+		return fmt.Errorf("updating Monitor Diagnostics Setting %q for Resource %q: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 	return resourceMonitorDiagnosticSettingRead(d, meta)
 }

@@ -70,7 +70,7 @@ func expandAzureRmCosmosDBAccountGeoLocations(d *pluginsdk.ResourceData) ([]cosm
 		}
 
 		if _, ok := byName[name]; ok {
-			return nil, fmt.Errorf("each `geo_location` needs to be in unique location. Multiple instances of `%s` found", name)
+			return nil, fmt.Errorf("each `geo_location` needs to be in unique location. Multiple instances of %q found", name)
 		}
 
 		if priority > locationsCount-1 {
@@ -125,15 +125,15 @@ func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode s
 	switch attr["type"].(string) {
 	case string(cosmosdb.BackupPolicyTypeContinuous):
 		if v := attr["interval_in_minutes"].(int); v != 0 && !backupHasChange {
-			return nil, fmt.Errorf("`interval_in_minutes` cannot be defined when the `backup.type` is set to `%s`", cosmosdb.BackupPolicyTypeContinuous)
+			return nil, fmt.Errorf("`interval_in_minutes` cannot be defined when the `backup.type` is set to %q", cosmosdb.BackupPolicyTypeContinuous)
 		}
 
 		if v := attr["retention_in_hours"].(int); v != 0 && !backupHasChange {
-			return nil, fmt.Errorf("`retention_in_hours` cannot be defined when the `backup.type` is set to `%s`", cosmosdb.BackupPolicyTypeContinuous)
+			return nil, fmt.Errorf("`retention_in_hours` cannot be defined when the `backup.type` is set to %q", cosmosdb.BackupPolicyTypeContinuous)
 		}
 
 		if v := attr["storage_redundancy"].(string); v != "" && !backupHasChange {
-			return nil, fmt.Errorf("`storage_redundancy` cannot be defined when the `backup.type` is set to `%s`", cosmosdb.BackupPolicyTypeContinuous)
+			return nil, fmt.Errorf("`storage_redundancy` cannot be defined when the `backup.type` is set to %q", cosmosdb.BackupPolicyTypeContinuous)
 		}
 
 		result := cosmosdb.ContinuousModeBackupPolicy{}
@@ -148,7 +148,7 @@ func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode s
 
 	case string(cosmosdb.BackupPolicyTypePeriodic):
 		if createMode != "" {
-			return nil, fmt.Errorf("`create_mode` can only be defined when the `backup.type` is set to `%s`, got `%s`", cosmosdb.BackupPolicyTypeContinuous, cosmosdb.BackupPolicyTypePeriodic)
+			return nil, fmt.Errorf("`create_mode` can only be defined when the `backup.type` is set to %q, got %q", cosmosdb.BackupPolicyTypeContinuous, cosmosdb.BackupPolicyTypePeriodic)
 		}
 
 		if v := attr["tier"].(string); v != "" && !backupHasChange {

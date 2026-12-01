@@ -98,7 +98,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 					if inMageRcm.RunAsAccountId != nil && *inMageRcm.RunAsAccountId != "" {
 						credential, err = fetchCredentialByRunAsAccountId(ctx, runAsAccountId, *inMageRcm.RunAsAccountId)
 						if err != nil {
-							return fmt.Errorf("retrieving credential by run as account id `%s`: %+v", *inMageRcm.RunAsAccountId, err)
+							return fmt.Errorf("retrieving credential by run as account id %q: %+v", *inMageRcm.RunAsAccountId, err)
 						}
 					}
 					state.PhysicalServerCredentialName = credential
@@ -267,7 +267,7 @@ func fetchRunAsAccountsIdBySite(ctx context.Context, runAsAccountClient *runasac
 		}
 	}
 
-	return "", fmt.Errorf("retrieving `%s`: run as account %s not found", siteId, displayName)
+	return "", fmt.Errorf("retrieving %q: run as account %s not found", siteId, displayName)
 }
 
 func fetchProcessServerIdByName(ctx context.Context, fabricClient *replicationfabrics.ReplicationFabricsClient, fabricId replicationfabrics.ReplicationFabricId, processServerName string) (string, error) {
@@ -332,7 +332,7 @@ func fetchDiscoveryMachineIdBySite(ctx context.Context, machinesClient *machines
 		}
 	}
 
-	return "", fmt.Errorf("retrieving `%s`: machine %s not found", siteId, machineName)
+	return "", fmt.Errorf("retrieving %q: machine %s not found", siteId, machineName)
 }
 
 func fetchCredentialByRunAsAccountId(ctx context.Context, client *runasaccounts.RunAsAccountsClient, id string) (string, error) {
@@ -347,15 +347,15 @@ func fetchCredentialByRunAsAccountId(ctx context.Context, client *runasaccounts.
 	}
 
 	if resp.Model == nil {
-		return "", fmt.Errorf("retrieving `%s`: Model was nil", id)
+		return "", fmt.Errorf("retrieving %q: Model was nil", id)
 	}
 
 	if resp.Model.Properties == nil {
-		return "", fmt.Errorf("retrieving `%s`: Properties was nil", id)
+		return "", fmt.Errorf("retrieving %q: Properties was nil", id)
 	}
 
 	if resp.Model.Properties.DisplayName == nil {
-		return "", fmt.Errorf("retrieving `%s`: DisplayName was nil", id)
+		return "", fmt.Errorf("retrieving %q: DisplayName was nil", id)
 	}
 
 	return *resp.Model.Properties.DisplayName, nil

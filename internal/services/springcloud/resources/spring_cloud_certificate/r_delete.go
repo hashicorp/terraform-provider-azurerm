@@ -26,7 +26,7 @@ func resourceSpringCloudCertificateDelete(d *pluginsdk.ResourceData, meta any) e
 
 	future, err := client.Delete(ctx, id.ResourceGroupName, id.SpringName, id.CertificateName)
 	if err != nil {
-		return fmt.Errorf("deleting Spring Cloud Certificate `%s` (Spring Cloud Service `%s` / Resource Group `%s`): %+v", id.CertificateName, id.SpringName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Spring Cloud Certificate %q (Spring Cloud Service %q / Resource Group %q): %+v", id.CertificateName, id.SpringName, id.ResourceGroupName, err)
 	}
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
 		return fmt.Errorf("waiting for deletion of %q: %+v", id, err)

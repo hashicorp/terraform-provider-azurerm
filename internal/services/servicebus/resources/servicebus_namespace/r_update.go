@@ -83,10 +83,10 @@ func resourceServiceBusNamespaceUpdate(d *pluginsdk.ResourceData, meta any) erro
 		sku := d.Get("sku").(string)
 		if capacity := d.Get("capacity"); capacity != nil {
 			if !strings.EqualFold(sku, string(namespaces.SkuNamePremium)) && capacity.(int) > 0 {
-				return fmt.Errorf("service bus SKU `%s` only supports `capacity` of 0", sku)
+				return fmt.Errorf("service bus SKU %q only supports `capacity` of 0", sku)
 			}
 			if strings.EqualFold(sku, string(namespaces.SkuNamePremium)) && capacity.(int) == 0 {
-				return fmt.Errorf("service bus SKU `%s` only supports `capacity` of 1, 2, 4, 8 or 16", sku)
+				return fmt.Errorf("service bus SKU %q only supports `capacity` of 1, 2, 4, 8 or 16", sku)
 			}
 			payload.Sku.Capacity = pointer.To(int64(capacity.(int)))
 		}

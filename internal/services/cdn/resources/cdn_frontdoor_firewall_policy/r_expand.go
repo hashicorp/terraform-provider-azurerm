@@ -125,9 +125,9 @@ func expandCdnFrontDoorFirewallManagedRules(input []any) (*webapplicationfirewal
 		// 'DefaultRuleSet' is < 1.1 and 'Microsoft_DefaultRuleSet' >= 1.1
 		// 'AnomalyScoring' action only valid on 2.0 and above
 		if ruleType == "DefaultRuleSet" && fVersion > 1.0 {
-			return nil, fmt.Errorf("the managed rule set type `%s` and version `%s` is not supported. If you wish to use the 'DefaultRuleSet' type please update your 'version' field to be '1.0' or 'preview-0.1', got `%s`", ruleType, version, version)
+			return nil, fmt.Errorf("the managed rule set type %q and version %q is not supported. If you wish to use the 'DefaultRuleSet' type please update your 'version' field to be '1.0' or 'preview-0.1', got %q", ruleType, version, version)
 		} else if ruleType == "Microsoft_DefaultRuleSet" && fVersion < 1.1 {
-			return nil, fmt.Errorf("the managed rule set type `%s` and version `%s` is not supported. If you wish to use the 'Microsoft_DefaultRuleSet' type please update your 'version' field to be '1.1', '2.0' or '2.1', got `%s`", ruleType, version, version)
+			return nil, fmt.Errorf("the managed rule set type %q and version %q is not supported. If you wish to use the 'Microsoft_DefaultRuleSet' type please update your 'version' field to be '1.1', '2.0' or '2.1', got %q", ruleType, version, version)
 		}
 
 		ruleGroupOverrides, err := expandCdnFrontDoorFirewallManagedRuleGroupOverride(overrides, version, fVersion, ruleType)
@@ -224,13 +224,13 @@ func expandCdnFrontDoorFirewallRuleOverride(input []any, versionRaw string, vers
 		// This will still work for bot rules as well since it will be the default value of 1.0
 		switch {
 		case version < 2.0 && action == webapplicationfirewallpolicies.ActionTypeAnomalyScoring:
-			return nil, fmt.Errorf("`%s` is only valid in managed rules where 'type' is DRS and `version` is '2.0' or above, got `%s`", webapplicationfirewallpolicies.ActionTypeAnomalyScoring, versionRaw)
+			return nil, fmt.Errorf("%q is only valid in managed rules where 'type' is DRS and `version` is '2.0' or above, got %q", webapplicationfirewallpolicies.ActionTypeAnomalyScoring, versionRaw)
 
 		case version >= 2.0 && action != webapplicationfirewallpolicies.ActionTypeAnomalyScoring && action != webapplicationfirewallpolicies.ActionTypeLog:
-			return nil, fmt.Errorf("the managed rules 'action' field must be set to 'AnomalyScoring' or 'Log' if the managed rule is DRS 2.0 or above, got `%s`", action)
+			return nil, fmt.Errorf("the managed rules 'action' field must be set to 'AnomalyScoring' or 'Log' if the managed rule is DRS 2.0 or above, got %q", action)
 
 		case !strings.Contains(strings.ToLower(ruleType), "botmanagerruleset") && action == webapplicationfirewallpolicies.ActionTypeJSChallenge:
-			return nil, fmt.Errorf("`%s` is only valid if the managed rules 'type' is 'Microsoft_BotManagerRuleSet', got `%s`", webapplicationfirewallpolicies.ActionTypeJSChallenge, ruleType)
+			return nil, fmt.Errorf("%q is only valid if the managed rules 'type' is 'Microsoft_BotManagerRuleSet', got %q", webapplicationfirewallpolicies.ActionTypeJSChallenge, ruleType)
 		}
 
 		exclusions := expandCdnFrontDoorFirewallManagedRuleGroupExclusion(rule["exclusion"].([]any))
@@ -298,19 +298,19 @@ func expandCdnFrontDoorFirewallScrubbingRules(input []any) (*[]webapplicationfir
 		case item.MatchVariable == webapplicationfirewallpolicies.ScrubbingRuleEntryMatchVariableRequestIPAddress || item.MatchVariable == webapplicationfirewallpolicies.ScrubbingRuleEntryMatchVariableRequestUri:
 			// NOTE: 'RequestIPAddress' and 'RequestUri' 'match_variable's can only use the 'EqualsAny' 'operator'...
 			if item.SelectorMatchOperator != webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEqualsAny {
-				return nil, fmt.Errorf("the `%s` 'match_variable' must use the `%s` 'operator', got `%s`", item.MatchVariable, webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEqualsAny, item.SelectorMatchOperator)
+				return nil, fmt.Errorf("the %q 'match_variable' must use the %q 'operator', got %q", item.MatchVariable, webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEqualsAny, item.SelectorMatchOperator)
 			}
 
 		case item.SelectorMatchOperator == webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEquals:
 			// NOTE: If the 'operator' is set to 'Equals' the 'selector' cannot be 'nil'...
 			if pointer.From(item.Selector) == "" {
-				return nil, fmt.Errorf("the 'selector' field must be set when the `%s` 'operator' is used, got `%s`", webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEquals, "nil")
+				return nil, fmt.Errorf("the 'selector' field must be set when the %q 'operator' is used, got %q", webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEquals, "nil")
 			}
 
 		case item.SelectorMatchOperator == webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEqualsAny:
 			// NOTE: If the 'operator' is set to 'EqualsAny' the 'selector' must be 'nil'...
 			if pointer.From(item.Selector) != "" {
-				return nil, fmt.Errorf("the 'selector' field cannot be set when the `%s` 'operator' is used, got `%s`", webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEqualsAny, pointer.From(item.Selector))
+				return nil, fmt.Errorf("the 'selector' field cannot be set when the %q 'operator' is used, got %q", webapplicationfirewallpolicies.ScrubbingRuleEntryMatchOperatorEqualsAny, pointer.From(item.Selector))
 			}
 		}
 

@@ -223,11 +223,11 @@ func (r WorkspaceNetworkOutboundRuleFqdn) Delete() sdk.ResourceFunc {
 
 			future, err := client.SettingsRuleDelete(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("deleting Machine Learning Workspace FQDN Network Outbound Rule `%s` (Resource Group `%s`, Workspace `%s`): %+v", id.OutboundRuleName, id.ResourceGroupName, id.WorkspaceName, err)
+				return fmt.Errorf("deleting Machine Learning Workspace FQDN Network Outbound Rule %q (Resource Group %q, Workspace %q): %+v", id.OutboundRuleName, id.ResourceGroupName, id.WorkspaceName, err)
 			}
 
 			if err = future.Poller.PollUntilDone(ctx); err != nil {
-				return fmt.Errorf("waiting for deletion of Machine Learning Workspace FQDN Network Outbound Rule `%s` (Resource Group `%s`, Workspace `%s`): %+v", id.OutboundRuleName, id.ResourceGroupName, id.WorkspaceName, err)
+				return fmt.Errorf("waiting for deletion of Machine Learning Workspace FQDN Network Outbound Rule %q (Resource Group %q, Workspace %q): %+v", id.OutboundRuleName, id.ResourceGroupName, id.WorkspaceName, err)
 			}
 
 			return nil

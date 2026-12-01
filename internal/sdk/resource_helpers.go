@@ -64,7 +64,7 @@ func parseStructTags(input reflect.StructTag) (*decodedStructTags, error) {
 				continue
 			}
 
-			return nil, fmt.Errorf("internal-error: the struct-tag `%s` is not implemented - struct tags are `%s`", item, tag)
+			return nil, fmt.Errorf("internal-error: the struct-tag %q is not implemented - struct tags are %q", item, tag)
 		}
 	}
 

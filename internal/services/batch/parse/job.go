@@ -51,7 +51,7 @@ func (id JobId) ID() string {
 func JobID(input string) (*JobId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an Job ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an Job ID: %+v", input, err)
 	}
 
 	resourceId := JobId{

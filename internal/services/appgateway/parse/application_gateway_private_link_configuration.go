@@ -48,7 +48,7 @@ func (id ApplicationGatewayPrivateLinkConfigurationId) ID() string {
 func ApplicationGatewayPrivateLinkConfigurationID(input string) (*ApplicationGatewayPrivateLinkConfigurationId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an ApplicationGatewayPrivateLinkConfiguration ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an ApplicationGatewayPrivateLinkConfiguration ID: %+v", input, err)
 	}
 
 	resourceId := ApplicationGatewayPrivateLinkConfigurationId{

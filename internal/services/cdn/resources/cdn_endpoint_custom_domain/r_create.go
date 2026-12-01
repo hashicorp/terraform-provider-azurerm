@@ -76,7 +76,7 @@ func resourceArmCdnEndpointCustomDomainCreate(d *pluginsdk.ResourceData, meta an
 		pfClient := cdnclient.From(meta).ProfilesClient
 		cdnEndpointResp, err := pfClient.Get(ctx, id.ResourceGroupName, id.ProfileName)
 		if err != nil {
-			return fmt.Errorf("retrieving Cdn Profile `%s` (Resource Group `%s`): %+v",
+			return fmt.Errorf("retrieving Cdn Profile %q (Resource Group %q): %+v",
 				id.ResourceGroupName, id.ProfileName, err)
 		}
 		supportedSku := map[cdn.SkuName]bool{
@@ -138,10 +138,10 @@ func expandArmCdnEndpointCustomDomainUserManagedHttpsSettings(ctx context.Contex
 	subscriptionId := commonids.NewSubscriptionID(account.From(clients).SubscriptionId)
 	keyVaultIdRaw, err := keyvaultclient.From(clients).KeyVaultIDFromBaseUrl(ctx, subscriptionId, keyVaultSecretId.KeyVaultBaseURL)
 	if err != nil {
-		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL `%s`: %+v", keyVaultSecretId.KeyVaultBaseURL, err)
+		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", keyVaultSecretId.KeyVaultBaseURL, err)
 	}
 	if keyVaultIdRaw == nil {
-		return nil, fmt.Errorf("unable to find the Resource Manager ID for the Key Vault URI `%s` in %s", keyVaultSecretId.KeyVaultBaseURL, subscriptionId)
+		return nil, fmt.Errorf("unable to find the Resource Manager ID for the Key Vault URI %q in %s", keyVaultSecretId.KeyVaultBaseURL, subscriptionId)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {

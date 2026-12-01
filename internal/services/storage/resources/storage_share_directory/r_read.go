@@ -30,7 +30,7 @@ func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) erro
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for Directory `%s` (Share `%s`): %+v", id.AccountId.AccountName, id.DirectoryPath, id.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %+v", id.AccountId.AccountName, id.DirectoryPath, id.ShareName, err)
 	}
 	if account == nil {
 		log.Printf("[WARN] Unable to determine Resource Group for Storage Share Directory %q (Share %s, Account %s) - assuming removed & removing from state", id.DirectoryPath, id.ShareName, id.AccountId.AccountName)

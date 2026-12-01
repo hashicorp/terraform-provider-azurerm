@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetParquetRead(d *pluginsdk.ResourceData, meta any) 
 
 	parquetTable, ok := resp.Properties.AsParquetDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset Parquet %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeParquet, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset Parquet %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeParquet, resp.Properties)
 	}
 
 	d.Set("additional_properties", parquetTable.AdditionalProperties)

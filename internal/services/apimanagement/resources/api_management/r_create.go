@@ -81,7 +81,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	if err != nil {
 		// If Terraform lacks permission to read at the Subscription we'll get 403, not 404
 		if !response.WasNotFound(softDeleted.HttpResponse) && !response.WasForbidden(softDeleted.HttpResponse) {
-			return fmt.Errorf("checking for the presence of an existing Soft-Deleted API Management `%s` (Location `%s`): %+v", id.ServiceName, location, err)
+			return fmt.Errorf("checking for the presence of an existing Soft-Deleted API Management %q (Location %q): %+v", id.ServiceName, location, err)
 		}
 	}
 
@@ -163,7 +163,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 		if virtualNetworkType != string(apimanagementservice.VirtualNetworkTypeNone) {
 			virtualNetworkConfiguration := expandAzureRmApiManagementVirtualNetworkConfigurations(d)
 			if virtualNetworkConfiguration == nil {
-				return fmt.Errorf("you must specify 'virtual_network_configuration' when 'virtual_network_type' is `%s`", virtualNetworkType)
+				return fmt.Errorf("you must specify 'virtual_network_configuration' when 'virtual_network_type' is %q", virtualNetworkType)
 			}
 			properties.Properties.VirtualNetworkConfiguration = virtualNetworkConfiguration
 		}

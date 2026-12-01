@@ -203,11 +203,11 @@ func validateSearchServiceReplicaCount(replicaCount int64, skuName services.SkuN
 	switch skuName {
 	case services.SkuNameFree:
 		if replicaCount > 1 {
-			return 0, fmt.Errorf("'replica_count' cannot be greater than 1 for the `%s` SKU, got %d", skuName, replicaCount)
+			return 0, fmt.Errorf("'replica_count' cannot be greater than 1 for the %q SKU, got %d", skuName, replicaCount)
 		}
 	case services.SkuNameBasic:
 		if replicaCount > 3 {
-			return 0, fmt.Errorf("'replica_count' must be between 1 and 3 for the `%s` SKU, got %d)", skuName, replicaCount)
+			return 0, fmt.Errorf("'replica_count' must be between 1 and 3 for the %q SKU, got %d)", skuName, replicaCount)
 		}
 	}
 

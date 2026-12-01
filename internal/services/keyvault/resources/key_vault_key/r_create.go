@@ -37,7 +37,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	keyVaultBaseUri, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Key `%s` vault url from id %q: %+v", name, *keyVaultId, err)
+		return fmt.Errorf("looking up Key %q vault url from id %q: %+v", name, *keyVaultId, err)
 	}
 	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Keys.Clone(*keyVaultBaseUri)
 	keyId := keys.NewKeyID(*keyVaultBaseUri, name)
@@ -47,7 +47,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.GetKey(ctx, keyVersionId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Key `%s` (Key Vault `%s`): %+v", name, *keyVaultBaseUri, err)
+				return fmt.Errorf("checking for presence of existing Key %q (Key Vault %q): %+v", name, *keyVaultBaseUri, err)
 			}
 		}
 
@@ -119,7 +119,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 					}
 
 					if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-						return fmt.Errorf("waiting for Key Vault Secret `%s` to become available: %+v", name, err)
+						return fmt.Errorf("waiting for Key Vault Secret %q to become available: %+v", name, err)
 					}
 					log.Printf("[DEBUG] Key %q recovered with ID: %q", name, *kid)
 				}
@@ -132,7 +132,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 	if v, ok := d.GetOk("rotation_policy"); ok {
 		if respPolicy, err := client.UpdateKeyRotationPolicy(ctx, keyId, expandKeyVaultKeyRotationPolicy(v.([]any))); err != nil {
 			if response.WasForbidden(respPolicy.HttpResponse) {
-				return fmt.Errorf("current client lacks permissions to create Key Rotation Policy for Key `%s` (%q, Vault url: `%s`), please update this as described here: %s : %+v", name, *keyVaultId, *keyVaultBaseUri, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
+				return fmt.Errorf("current client lacks permissions to create Key Rotation Policy for Key %q (%q, Vault url: %q), please update this as described here: %s : %+v", name, *keyVaultId, *keyVaultBaseUri, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
 			}
 			return fmt.Errorf("creating Key Rotation Policy: %+v", err)
 		}

@@ -48,7 +48,7 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 	client := storageClient.StorageAccounts
 	storageDomainSuffix, ok := clientsaccount.From(meta).Environment.Storage.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine Storage domain suffix for environment `%s`", clientsaccount.From(meta).Environment.Name)
+		return fmt.Errorf("could not determine Storage domain suffix for environment %q", clientsaccount.From(meta).Environment.Name)
 	}
 
 	listKeysOpts := storageaccounts.DefaultListKeysOperationOptions()

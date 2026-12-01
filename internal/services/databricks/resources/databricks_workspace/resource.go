@@ -62,7 +62,7 @@ func RegisterResource() *pluginsdk.Resource {
 				// the same workspace configuration...
 				if !publicNetworkAccess.(bool) {
 					if requireNsgRules.(string) == string(workspaces.RequiredNsgRulesAllRules) {
-						return fmt.Errorf("having `network_security_group_rules_required` set to `%s` and `public_network_access_enabled` set to `false` is an invalid configuration", string(workspaces.RequiredNsgRulesAllRules))
+						return fmt.Errorf("having `network_security_group_rules_required` set to %q and `public_network_access_enabled` set to `false` is an invalid configuration", string(workspaces.RequiredNsgRulesAllRules))
 					}
 					if backendPool.(string) != "" {
 						return errors.New("having `load_balancer_backend_address_pool_id` defined and having `public_network_access_enabled` set to `false` is an invalid configuration")

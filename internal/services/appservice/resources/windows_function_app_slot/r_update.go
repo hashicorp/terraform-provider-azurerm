@@ -27,7 +27,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			id, err := webapps.ParseSlotID(metadata.ResourceData.Id())

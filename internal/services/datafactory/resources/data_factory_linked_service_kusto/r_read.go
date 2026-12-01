@@ -40,7 +40,7 @@ func resourceDataFactoryLinkedServiceKustoRead(d *pluginsdk.ResourceData, meta a
 
 	linkedService, ok := resp.Properties.AsAzureDataExplorerLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying %s: Expected: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeAzureDataExplorer)
+		return fmt.Errorf("classifying %s: Expected: %q", *id, datafactory.TypeBasicLinkedServiceTypeAzureDataExplorer)
 	}
 
 	d.Set("name", id.Name)

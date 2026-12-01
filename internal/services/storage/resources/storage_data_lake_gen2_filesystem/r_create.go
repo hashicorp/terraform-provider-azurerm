@@ -39,10 +39,10 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 	// Confirm the storage account exists and retrieve its properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, accountResourceManagerId.StorageAccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for Data Lake Gen2 Filesystem `%s`: %+v", accountResourceManagerId.StorageAccountName, filesystemName, err)
+		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %+v", accountResourceManagerId.StorageAccountName, filesystemName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", accountResourceManagerId.StorageAccountName)
+		return fmt.Errorf("locating Storage Account %q", accountResourceManagerId.StorageAccountName)
 	}
 
 	// Build the data plane clients
@@ -87,7 +87,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 		resp, err := dataPlaneFilesystemsClient.GetProperties(ctx, id.FileSystemName)
 		if err != nil {
 			if !response.WasNotFound(resp.HttpResponse) {
-				return fmt.Errorf("checking for existence of existing File System `%s` in %s: %+v", id.FileSystemName, accountId, err)
+				return fmt.Errorf("checking for existence of existing File System %q in %s: %+v", id.FileSystemName, accountId, err)
 			}
 		}
 
@@ -128,7 +128,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 			Group: group,
 		}
 		if _, err = dataPlanePathsClient.SetAccessControl(ctx, id.FileSystemName, "/", accessControlInput); err != nil {
-			return fmt.Errorf("setting access control for root path in File System `%s` in %s: %+v", id.FileSystemName, accountId, err)
+			return fmt.Errorf("setting access control for root path in File System %q in %s: %+v", id.FileSystemName, accountId, err)
 		}
 	}
 

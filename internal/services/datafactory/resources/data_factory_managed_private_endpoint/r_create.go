@@ -72,7 +72,7 @@ func resourceDataFactoryManagedPrivateEndpointCreate(d *pluginsdk.ResourceData, 
 		}
 
 		if len(fqdns) > 0 {
-			return fmt.Errorf("`fqdns` should not be specified for the target resource: `%s`", targetResourceId)
+			return fmt.Errorf("`fqdns` should not be specified for the target resource: %q", targetResourceId)
 		}
 	}
 

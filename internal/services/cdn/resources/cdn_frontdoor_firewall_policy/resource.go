@@ -48,17 +48,17 @@ func RegisterResource() *pluginsdk.Resource {
 					// Verify that they are not downgrading the service from Premium SKU -> Standard SKU...
 					if oldSku != "" {
 						if oldSku.(string) == premiumSku {
-							return fmt.Errorf("downgrading from the `%s` sku to the `%s` sku is not supported, got `%s`", premiumSku, standardSku, currentSku)
+							return fmt.Errorf("downgrading from the %q sku to the %q sku is not supported, got %q", premiumSku, standardSku, currentSku)
 						}
 					}
 
 					// Verify that the Standard SKU is not setting the JSChallenge or Captcha policy...
 					if v := diff.Get("js_challenge_cookie_expiration_in_minutes").(int); v > 0 {
-						return fmt.Errorf("'js_challenge_cookie_expiration_in_minutes' field is only supported with the `%s` sku, got `%s`", premiumSku, currentSku)
+						return fmt.Errorf("'js_challenge_cookie_expiration_in_minutes' field is only supported with the %q sku, got %q", premiumSku, currentSku)
 					}
 
 					if v := diff.Get("captcha_cookie_expiration_in_minutes").(int); v > 0 {
-						return fmt.Errorf("'captcha_cookie_expiration_in_minutes' field is only supported with the `%s` sku, got `%s`", premiumSku, currentSku)
+						return fmt.Errorf("'captcha_cookie_expiration_in_minutes' field is only supported with the %q sku, got %q", premiumSku, currentSku)
 					}
 
 					// Verify that the Standard SKU is not using the JSChallenge or CAPTCHA Action type for custom rules...
@@ -66,16 +66,16 @@ func RegisterResource() *pluginsdk.Resource {
 						for _, v := range *customRules.Rules {
 							switch v.Action {
 							case webapplicationfirewallpolicies.ActionTypeJSChallenge:
-								return fmt.Errorf("'custom_rule' blocks with the 'action' type of 'JSChallenge' are only supported for the `%s` sku, got action: `%s` (custom_rule.name: `%s`, sku_name: `%s`)", premiumSku, webapplicationfirewallpolicies.ActionTypeJSChallenge, *v.Name, currentSku)
+								return fmt.Errorf("'custom_rule' blocks with the 'action' type of 'JSChallenge' are only supported for the %q sku, got action: %q (custom_rule.name: %q, sku_name: %q)", premiumSku, webapplicationfirewallpolicies.ActionTypeJSChallenge, *v.Name, currentSku)
 							case webapplicationfirewallpolicies.ActionTypeCAPTCHA:
-								return fmt.Errorf("'custom_rule' blocks with the 'action' type of 'CAPTCHA' are only supported for the `%s` sku, got action: `%s` (custom_rule.name: `%s`, sku_name: `%s`)", premiumSku, webapplicationfirewallpolicies.ActionTypeCAPTCHA, *v.Name, currentSku)
+								return fmt.Errorf("'custom_rule' blocks with the 'action' type of 'CAPTCHA' are only supported for the %q sku, got action: %q (custom_rule.name: %q, sku_name: %q)", premiumSku, webapplicationfirewallpolicies.ActionTypeCAPTCHA, *v.Name, currentSku)
 							}
 						}
 					}
 
 					// Verify that the Standard SKU is not using managed rules...
 					if len(managedRules) > 0 {
-						return fmt.Errorf("'managed_rule' code block is only supported with the `%s` sku, got `%s`", premiumSku, currentSku)
+						return fmt.Errorf("'managed_rule' code block is only supported with the %q sku, got %q", premiumSku, currentSku)
 					}
 				}
 

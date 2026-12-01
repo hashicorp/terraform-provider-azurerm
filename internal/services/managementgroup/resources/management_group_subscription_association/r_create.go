@@ -43,14 +43,14 @@ func resourceManagementGroupSubscriptionAssociationCreate(d *pluginsdk.ResourceD
 	})
 	if err != nil {
 		if !response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("failed checking Management Group `%s`: %+v", id.GroupId, err)
+			return fmt.Errorf("failed checking Management Group %q: %+v", id.GroupId, err)
 		}
 	}
 
 	if model := existing.Model; model != nil {
 		props := model.Properties
 		if props == nil {
-			return fmt.Errorf("could not read properties for Management Group `%s` to check if Subscription Association for `%s` already exists", id.GroupId, id.SubscriptionId)
+			return fmt.Errorf("could not read properties for Management Group %q to check if Subscription Association for %q already exists", id.GroupId, id.SubscriptionId)
 		}
 
 		if props.Children != nil {
@@ -65,7 +65,7 @@ func resourceManagementGroupSubscriptionAssociationCreate(d *pluginsdk.ResourceD
 	}
 
 	if _, err := client.SubscriptionsCreate(ctx, id, managementgroups.SubscriptionsCreateOperationOptions{}); err != nil {
-		return fmt.Errorf("creating Management Group Subscription Association between `%s` and %q: %+v", managementGroupId.Name, subscriptionId, err)
+		return fmt.Errorf("creating Management Group Subscription Association between %q and %q: %+v", managementGroupId.Name, subscriptionId, err)
 	}
 
 	d.SetId(id.ID())

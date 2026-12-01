@@ -51,7 +51,7 @@ func IssuerID(id string) (*IssuerId, error) {
 		return nil, fmt.Errorf("key vault certificate issuer ID should have 3 segments, got %d: '%s'", len(components), path)
 	}
 	if components[0] != "certificates" || components[1] != "issuers" {
-		return nil, fmt.Errorf("key vault certificate issuer ID path must begin with `%s`", "/certificates/issuers")
+		return nil, fmt.Errorf("key vault certificate issuer ID path must begin with %q", "/certificates/issuers")
 	}
 
 	issuerId := IssuerId{

@@ -39,7 +39,7 @@ func resourceFirewallApplicationRuleCollectionCreateUpdate(d *pluginsdk.Resource
 
 	firewall, err := client.Get(ctx, firewallId)
 	if err != nil {
-		return fmt.Errorf("retrieving Firewall `%s` (Resource Group `%s`): %+v", firewallName, resourceGroup, err)
+		return fmt.Errorf("retrieving Firewall %q (Resource Group %q): %+v", firewallName, resourceGroup, err)
 	}
 
 	if firewall.Model == nil {
@@ -84,7 +84,7 @@ func resourceFirewallApplicationRuleCollectionCreateUpdate(d *pluginsdk.Resource
 
 	if !d.IsNewResource() {
 		if index == -1 {
-			return fmt.Errorf("locating Application Rule Collection `%s` (Firewall `%s` / Resource Group `%s`)", name, firewallName, resourceGroup)
+			return fmt.Errorf("locating Application Rule Collection %q (Firewall %q / Resource Group %q)", name, firewallName, resourceGroup)
 		}
 
 		ruleCollections[index] = newRuleCollection
@@ -106,12 +106,12 @@ func resourceFirewallApplicationRuleCollectionCreateUpdate(d *pluginsdk.Resource
 
 	// TODO: implement `CallbackThenPoll`, requires migrating to an ID that implements `resourceids.ResourceId`
 	if err = client.CreateOrUpdateThenPoll(ctx, firewallId, *firewall.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("creating/updating Application Rule Collection `%s` in %s: %+v", name, firewallId, err)
+		return fmt.Errorf("creating/updating Application Rule Collection %q in %s: %+v", name, firewallId, err)
 	}
 
 	read, err := client.Get(ctx, firewallId)
 	if err != nil {
-		return fmt.Errorf("retrieving Firewall `%s` (Resource Group `%s`): %+v", firewallName, resourceGroup, err)
+		return fmt.Errorf("retrieving Firewall %q (Resource Group %q): %+v", firewallName, resourceGroup, err)
 	}
 
 	if read.Model == nil {
@@ -135,7 +135,7 @@ func resourceFirewallApplicationRuleCollectionCreateUpdate(d *pluginsdk.Resource
 	}
 
 	if collectionID == "" {
-		return fmt.Errorf("cannot find ID for Application Rule Collection `%s` (Azure Firewall `%s` / Resource Group `%s`)", name, firewallName, resourceGroup)
+		return fmt.Errorf("cannot find ID for Application Rule Collection %q (Azure Firewall %q / Resource Group %q)", name, firewallName, resourceGroup)
 	}
 	d.SetId(collectionID)
 
@@ -182,7 +182,7 @@ func expandFirewallApplicationRules(inputs []any) (*[]azurefirewalls.AzureFirewa
 		}
 
 		if len(*output.SourceAddresses) == 0 && len(*output.SourceIPGroups) == 0 {
-			return nil, fmt.Errorf("at least one of `%s` and `%s` must be specified for each rule", "source_addresses", "source_ip_groups")
+			return nil, fmt.Errorf("at least one of %q and %q must be specified for each rule", "source_addresses", "source_ip_groups")
 		}
 		outputs = append(outputs, output)
 	}

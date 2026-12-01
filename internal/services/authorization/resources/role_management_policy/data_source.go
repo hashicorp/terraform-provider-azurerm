@@ -337,10 +337,10 @@ func (r DataSource) Read() sdk.ResourceFunc {
 			resp, err := client.Get(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
-					return fmt.Errorf("could not find Role Management Policy for Role Definition `%s` and Scope `%s`", config.RoleDefinitionId, config.Scope)
+					return fmt.Errorf("could not find Role Management Policy for Role Definition %q and Scope %q", config.RoleDefinitionId, config.Scope)
 				}
 
-				return fmt.Errorf("retrieving Role Management Policy for Role Definition `%s` and Scope `%s`: %+v", config.RoleDefinitionId, config.Scope, err)
+				return fmt.Errorf("retrieving Role Management Policy for Role Definition %q and Scope %q: %+v", config.RoleDefinitionId, config.Scope, err)
 			}
 
 			state := RoleManagementPolicyDataSourceModel{

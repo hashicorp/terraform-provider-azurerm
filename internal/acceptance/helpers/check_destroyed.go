@@ -31,10 +31,10 @@ func CheckDestroyedFunc(client *clients.Client, testResource types.TestResource,
 			// Destroy is unconcerned with an error checking the status, since this is going to be "not found"
 			result, err := testResource.Exists(ctx, client, resourceState.Primary)
 			if result == nil && err == nil {
-				return fmt.Errorf("should have either an error or a result when checking if `%s` has been destroyed", resourceName)
+				return fmt.Errorf("should have either an error or a result when checking if %q has been destroyed", resourceName)
 			}
 			if result != nil && *result {
-				return fmt.Errorf("`%s` still exists", resourceName)
+				return fmt.Errorf("%q still exists", resourceName)
 			}
 		}
 

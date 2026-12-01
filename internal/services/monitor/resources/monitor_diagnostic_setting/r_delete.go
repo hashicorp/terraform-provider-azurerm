@@ -31,7 +31,7 @@ func resourceMonitorDiagnosticSettingDelete(d *pluginsdk.ResourceData, meta any)
 	resp, err := client.Delete(ctx, *id)
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting Monitor Diagnostics Setting `%s` for Resource `%s`: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
+			return fmt.Errorf("deleting Monitor Diagnostics Setting %q for Resource %q: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 		}
 	}
 
@@ -45,7 +45,7 @@ func resourceMonitorDiagnosticSettingDelete(d *pluginsdk.ResourceData, meta any)
 		TargetStatusCode: pointer.To(http.StatusNotFound),
 	})
 	if err = poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for Monitor Diagnostic Setting `%s` for Resource `%s` to disappear: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
+		return fmt.Errorf("waiting for Monitor Diagnostic Setting %q for Resource %q to disappear: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 
 	return nil

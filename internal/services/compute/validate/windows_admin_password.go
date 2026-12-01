@@ -15,26 +15,26 @@ func WindowsAdminPassword(i any, k string) (warnings []string, errors []error) {
 	// adminPassword must be a string.
 	v, ok := i.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected `%s` to be a string but it was not", k))
+		errors = append(errors, fmt.Errorf("expected %q to be a string but it was not", k))
 		return warnings, errors
 	}
 
 	// adminPassword must not be empty.
 	if strings.TrimSpace(v) == "" {
-		errors = append(errors, fmt.Errorf("`%s` must not be empty", k))
+		errors = append(errors, fmt.Errorf("%q must not be empty", k))
 		return warnings, errors
 	}
 
 	// adminPassword Min-length is 8 characters and Max-length is 123 characters.
 	if len(v) < 8 || len(v) > 123 {
-		errors = append(errors, fmt.Errorf("`%s` most be between %d and %d characters, got %d", k, 8, 123, len(v)))
+		errors = append(errors, fmt.Errorf("%q most be between %d and %d characters, got %d", k, 8, 123, len(v)))
 	}
 
 	// adminPassword cannot match the following disallowed names.
 	disallowedNames := []string{"abc@123", "P@$$w0rd", "P@ssw0rd", "P@ssword123", "Pa$$word", "pass@word1", "Password!", "Password1", "Password22", "iloveyou!"}
 	for _, value := range disallowedNames {
 		if value == v {
-			errors = append(errors, fmt.Errorf("`%s` specified is not allowed, got `%s`, cannot match: `%s`", k, v, strings.Join(disallowedNames, ", ")))
+			errors = append(errors, fmt.Errorf("%q specified is not allowed, got %q, cannot match: %q", k, v, strings.Join(disallowedNames, ", ")))
 		}
 	}
 
@@ -48,7 +48,7 @@ func WindowsAdminPassword(i any, k string) (warnings []string, errors []error) {
 		}
 	}
 	if conditions < 3 {
-		errors = append(errors, fmt.Errorf("`%s` has to fulfil 3 out of these 4 conditions: Has lower characters, Has upper characters, Has a digit, Has a special character other than `_`, fulfilled only %d conditions", k, conditions))
+		errors = append(errors, fmt.Errorf("%q has to fulfil 3 out of these 4 conditions: Has lower characters, Has upper characters, Has a digit, Has a special character other than \"_\", fulfilled only %d conditions", k, conditions))
 	}
 
 	return warnings, errors

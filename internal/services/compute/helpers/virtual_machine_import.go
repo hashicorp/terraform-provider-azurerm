@@ -36,12 +36,12 @@ func ImportVirtualMachine(osType virtualmachines.OperatingSystemTypes, resourceT
 			}
 
 			if profile.OsDisk.Vhd != nil {
-				return []*pluginsdk.ResourceData{}, fmt.Errorf("the `%s` resource only supports Managed Disks - please use the `azurerm_virtual_machine` resource for Unmanaged Disks", resourceType)
+				return []*pluginsdk.ResourceData{}, fmt.Errorf("the %q resource only supports Managed Disks - please use the `azurerm_virtual_machine` resource for Unmanaged Disks", resourceType)
 			}
 		}
 
 		if !isCorrectOS {
-			return []*pluginsdk.ResourceData{}, fmt.Errorf("the `%s` resource only supports %s Virtual Machines", resourceType, string(osType))
+			return []*pluginsdk.ResourceData{}, fmt.Errorf("the %q resource only supports %s Virtual Machines", resourceType, string(osType))
 		}
 
 		if vm.Model.Properties.OsProfile != nil { // machines importing existing managed disks do not have an OSProfile

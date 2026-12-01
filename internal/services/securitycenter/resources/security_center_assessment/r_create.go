@@ -37,7 +37,7 @@ func resourceSecurityCenterAssessmentCreateUpdate(d *pluginsdk.ResourceData, met
 			existing, err := client.Get(ctx, id.TargetResourceID, id.Name, "")
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("checking for present of existing Security Center Assessments `%s` : %+v", id.ID(), err)
+					return fmt.Errorf("checking for present of existing Security Center Assessments %q : %+v", id.ID(), err)
 				}
 			}
 
@@ -58,7 +58,7 @@ func resourceSecurityCenterAssessmentCreateUpdate(d *pluginsdk.ResourceData, met
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id.TargetResourceID, id.Name, assessment); err != nil {
-		return fmt.Errorf("creating/updating Security Center Assessment `%s` (target resource id `%s`) : %+v", id.Name, id.TargetResourceID, err)
+		return fmt.Errorf("creating/updating Security Center Assessment %q (target resource id %q) : %+v", id.Name, id.TargetResourceID, err)
 	}
 
 	d.SetId(id.ID())

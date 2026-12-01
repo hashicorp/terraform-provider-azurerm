@@ -47,7 +47,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := aliasClient.AliasGet(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existence of Subscription by Alias `%s`: %+v", id.AliasName, err)
+				return fmt.Errorf("checking for existence of Subscription by Alias %q: %+v", id.AliasName, err)
 			}
 		}
 
@@ -86,9 +86,9 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 		}
 		if exists != nil {
 			if aliasCount > 1 {
-				return fmt.Errorf("multiple Aliases for Subscription `%s` already exist - to be managed via Terraform only one Alias can exist and this resource needs to be imported into the State. Please see the resource documentation for `%s` for more information", subscriptionId, "azurerm_subscription")
+				return fmt.Errorf("multiple Aliases for Subscription %q already exist - to be managed via Terraform only one Alias can exist and this resource needs to be imported into the State. Please see the resource documentation for %q for more information", subscriptionId, "azurerm_subscription")
 			}
-			return fmt.Errorf("an Alias for Subscription `%s` already exists with name `%s` - to be managed via Terraform this resource needs to be imported into the State. Please see the resource documentation for `%s` for more information", subscriptionId, *exists, "azurerm_subscription")
+			return fmt.Errorf("an Alias for Subscription %q already exists with name %q - to be managed via Terraform this resource needs to be imported into the State. Please see the resource documentation for %q for more information", subscriptionId, *exists, "azurerm_subscription")
 		}
 
 		req.Properties.SubscriptionId = pointer.To(subscriptionId)
@@ -107,12 +107,12 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 		if *existingSub.Model.State == subscriptions.SubscriptionStateDisabled || *existingSub.Model.State == subscriptions.SubscriptionStateWarned {
 			log.Printf("[DEBUG] Existing subscription in Disabled/Cancelled state Terraform will attempt to re-activate it")
 			if _, err := aliasClient.SubscriptionEnable(ctx, subscriptionResourceId); err != nil {
-				return fmt.Errorf("enabling Subscription `%s`: %+v", subscriptionId, err)
+				return fmt.Errorf("enabling Subscription %q: %+v", subscriptionId, err)
 			}
 			deadline, _ := ctx.Deadline()
 			createDeadline := time.Until(deadline)
 			if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Active", createDeadline); err != nil {
-				return fmt.Errorf("failed waiting for Subscription `%s` (Alias `%s`) to enter `%s` state: %+v", subscriptionId, id.AliasName, "Active", err)
+				return fmt.Errorf("failed waiting for Subscription %q (Alias %q) to enter %q state: %+v", subscriptionId, id.AliasName, "Active", err)
 			}
 		}
 	} else {
@@ -122,13 +122,13 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := aliasClient.AliasCreateCallbackThenPoll(ctx, id, req, sdk.SetIDCallback(meta, &id, d)); err != nil {
-		return fmt.Errorf("creating new Subscription (Alias `%s`): %+v", aliasName, err)
+		return fmt.Errorf("creating new Subscription (Alias %q): %+v", aliasName, err)
 	}
 	d.SetId(id.ID())
 
 	alias, err := aliasClient.AliasGet(ctx, id)
 	if err != nil || alias.Model == nil || alias.Model.Properties == nil || alias.Model.Properties.SubscriptionId == nil {
-		return fmt.Errorf("failed reading subscription details for Alias `%s`: %+v", id.AliasName, err)
+		return fmt.Errorf("failed reading subscription details for Alias %q: %+v", id.AliasName, err)
 	}
 
 	deadline, ok := ctx.Deadline()
@@ -139,7 +139,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	subscriptionResourceId := commonids.NewSubscriptionID(*alias.Model.Properties.SubscriptionId)
 	if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Active", createDeadline); err != nil {
-		return fmt.Errorf("failed waiting for Subscription `%s` (Alias `%s`) to enter `%s` state: %+v", *alias.Model.Properties.SubscriptionId, id.AliasName, "Active", err)
+		return fmt.Errorf("failed waiting for Subscription %q (Alias %q) to enter %q state: %+v", *alias.Model.Properties.SubscriptionId, id.AliasName, "Active", err)
 	}
 
 	if d.HasChange("tags") {

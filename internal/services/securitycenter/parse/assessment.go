@@ -41,7 +41,7 @@ func (id AssessmentId) ID() string {
 func AssessmentID(input string) (*AssessmentId, error) {
 	id, err := azure.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing Security Assessment ID `%s`: %+v", input, err)
+		return nil, fmt.Errorf("parsing Security Assessment ID %q: %+v", input, err)
 	}
 
 	parts := strings.Split(input, "/providers/Microsoft.Security/assessments/")

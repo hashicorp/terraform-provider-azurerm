@@ -70,7 +70,7 @@ func resourceDnsARecordCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id, parameters, recordsets.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("creating/updating DNS A Record `%s` (Zone `%s` / Resource Group `%s`): %+v", name, zoneName, resGroup, err)
+		return fmt.Errorf("creating/updating DNS A Record %q (Zone %q / Resource Group %q): %+v", name, zoneName, resGroup, err)
 	}
 
 	d.SetId(id.ID())

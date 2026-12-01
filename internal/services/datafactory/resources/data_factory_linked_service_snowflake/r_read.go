@@ -44,7 +44,7 @@ func resourceDataFactoryLinkedServiceSnowflakeRead(d *pluginsdk.ResourceData, me
 
 	snowflake, ok := resp.Properties.AsSnowflakeLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Snowflake %s: Expected: `%s` Received: `%s`", *id, datafactory.TypeBasicLinkedServiceTypeSnowflake, *resp.Type)
+		return fmt.Errorf("classifying Data Factory Snowflake %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeSnowflake, *resp.Type)
 	}
 
 	d.Set("additional_properties", snowflake.AdditionalProperties)

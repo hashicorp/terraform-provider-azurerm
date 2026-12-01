@@ -47,7 +47,7 @@ func (Resource) Read() sdk.ResourceFunc {
 
 			azureSqlTable, ok := resp.Properties.AsAzureSQLTableDataset()
 			if !ok {
-				return fmt.Errorf("classifying Data Factory Dataset Azure SQL Table %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeAzureSQLTable, resp.Properties)
+				return fmt.Errorf("classifying Data Factory Dataset Azure SQL Table %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeAzureSQLTable, resp.Properties)
 			}
 
 			state.Description = pointer.From(azureSqlTable.Description)

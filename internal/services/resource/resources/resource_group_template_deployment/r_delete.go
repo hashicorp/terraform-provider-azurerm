@@ -32,7 +32,7 @@ func resourceGroupTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, me
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 	if template.Properties == nil {
 		return errors.New("`properties` was nil for template`")
@@ -52,12 +52,12 @@ func resourceGroupTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, me
 
 	future, err := client.Delete(ctx, id.ResourceGroupName, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("deleting Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deletion of Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for deletion of Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("waiting for deletion of Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	return nil

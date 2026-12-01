@@ -35,7 +35,7 @@ func ContainerAppCustomDomainID(input string) (*ContainerAppCustomDomainId, erro
 	parser := resourceids.NewParserFromResourceIdType(&ContainerAppCustomDomainId{})
 	parsed, err := parser.Parse(input, false)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s`: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q: %+v", input, err)
 	}
 
 	id := ContainerAppCustomDomainId{}

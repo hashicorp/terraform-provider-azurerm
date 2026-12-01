@@ -110,7 +110,7 @@ func expandCdnFrontDoorOriginPrivateLinkSettings(input []any, skuName profiles.S
 	}
 
 	if skuName != profiles.SkuNamePremiumAzureFrontDoor {
-		return nil, fmt.Errorf("the `private_link` field can only be configured when the Frontdoor Profile is using a `Premium_AzureFrontDoor` SKU, got `%s`", skuName)
+		return nil, fmt.Errorf("the `private_link` field can only be configured when the Frontdoor Profile is using a `Premium_AzureFrontDoor` SKU, got %q", skuName)
 	}
 
 	if !enableCertNameCheck {

@@ -35,7 +35,7 @@ func resourceFrontDoorFirewallPolicyCreateUpdate(d *pluginsdk.ResourceData, meta
 			existing, err := client.PoliciesGet(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for existing Front Door Firewall Policy `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
+					return fmt.Errorf("checking for existing Front Door Firewall Policy %q (Resource Group %q): %+v", name, resourceGroup, err)
 				}
 			}
 			if existing.Model != nil && existing.Model.Id != nil && *existing.Model.Id != "" {

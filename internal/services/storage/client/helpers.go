@@ -120,7 +120,7 @@ func (ad *AccountDetails) DataPlaneEndpoint(endpointType EndpointType) (*string,
 		baseUri = ad.primaryTableEndpoint
 
 	default:
-		return nil, fmt.Errorf("internal-error: unrecognised endpoint type `%s` when building storage client", endpointType)
+		return nil, fmt.Errorf("internal-error: unrecognised endpoint type %q when building storage client", endpointType)
 	}
 
 	if baseUri == nil {

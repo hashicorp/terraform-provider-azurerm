@@ -41,7 +41,7 @@ func resourceKeyVaultCertificateIssuerCreateOrUpdate(d *pluginsdk.ResourceData, 
 			existing, err := client.GetCertificateIssuer(ctx, *keyVaultBaseUri, name)
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("failed to check for presence of existing Certificate Issuer `%s` (Key Vault `%s`): %+v", name, *keyVaultBaseUri, err)
+					return fmt.Errorf("failed to check for presence of existing Certificate Issuer %q (Key Vault %q): %+v", name, *keyVaultBaseUri, err)
 				}
 			}
 
@@ -75,7 +75,7 @@ func resourceKeyVaultCertificateIssuerCreateOrUpdate(d *pluginsdk.ResourceData, 
 	}
 
 	if _, err = client.SetCertificateIssuer(ctx, *keyVaultBaseUri, name, parameter); err != nil {
-		return fmt.Errorf("failed to set Certificate Issuer `%s` (Key Vault %q): %+v", name, keyVaultId, err)
+		return fmt.Errorf("failed to set Certificate Issuer %q (Key Vault %q): %+v", name, keyVaultId, err)
 	}
 
 	d.SetId(id.ID())

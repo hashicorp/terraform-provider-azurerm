@@ -190,7 +190,7 @@ func (s ServiceV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		oldId := rawState["id"].(string)
 		parsed, err := signalr.ParseSignalRIDInsensitively(oldId)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing Old Resource ID `%s`: %+v", oldId, err)
+			return rawState, fmt.Errorf("parsing Old Resource ID %q: %+v", oldId, err)
 		}
 
 		newId := parsed.ID()

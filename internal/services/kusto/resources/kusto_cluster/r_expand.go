@@ -47,7 +47,7 @@ func expandKustoClusterSku(input []any) (*clusters.AzureSku, error) {
 	skuNamePrefix, _, _ := strings.Cut(sku["name"].(string), "_")
 	tier, ok := skuNamePrefixToTier[skuNamePrefix]
 	if !ok {
-		return nil, fmt.Errorf("sku name begins with invalid tier, possible are Dev(No SLA) and Standard but is: `%s`", skuNamePrefix)
+		return nil, fmt.Errorf("sku name begins with invalid tier, possible are Dev(No SLA) and Standard but is: %q", skuNamePrefix)
 	}
 	capacity := sku["capacity"].(int)
 

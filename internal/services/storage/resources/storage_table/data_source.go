@@ -144,11 +144,11 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			accountName = storageAccountId.StorageAccountName
 			account, err = storageClient.GetAccount(ctx, *storageAccountId)
 			if err != nil {
-				return fmt.Errorf("retrieving Storage Account `%s` for Table `%s`: %+v", accountName, model.Name, err)
+				return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", accountName, model.Name, err)
 			}
 
 			if account == nil {
-				return fmt.Errorf("locating Storage Account `%s` for Table `%s`", accountName, model.Name)
+				return fmt.Errorf("locating Storage Account %q for Table %q", accountName, model.Name)
 			}
 
 			// Determine the table endpoint, so we can build a data plane ID

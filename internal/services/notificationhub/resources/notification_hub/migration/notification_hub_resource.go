@@ -106,7 +106,7 @@ func (NotificationHubResourceV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		oldIdRaw := rawState["id"].(string)
 		oldId, err := hubs.ParseNotificationHubIDInsensitively(oldIdRaw)
 		if err != nil {
-			return rawState, fmt.Errorf("parsing ID `%s` to upgrade: %+v", oldIdRaw, err)
+			return rawState, fmt.Errorf("parsing ID %q to upgrade: %+v", oldIdRaw, err)
 		}
 
 		rawState["id"] = oldId.ID()

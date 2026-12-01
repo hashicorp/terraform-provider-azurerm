@@ -94,7 +94,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				trigger := iter.Value()
 				triggers = append(triggers, *trigger.Name)
 				if err := iter.NextWithContext(ctx); err != nil {
-					return fmt.Errorf("fetching triggers list from Azure Data Factory `%s`, advancing iterator failed: %+v", dataFactoryId.ID(), err)
+					return fmt.Errorf("fetching triggers list from Azure Data Factory %q, advancing iterator failed: %+v", dataFactoryId.ID(), err)
 				}
 			}
 

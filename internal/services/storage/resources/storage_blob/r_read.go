@@ -40,7 +40,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 		account, err = storageClient.FindAccount(ctx, subscriptionId, accountName)
 		if err != nil {
-			return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", accountName, id.BlobName, containerName, err)
+			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %+v", accountName, id.BlobName, containerName, err)
 		}
 	} else {
 		containerId, err := commonids.ParseStorageContainerID(containerIdStr)
@@ -52,7 +52,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 		account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 		if err != nil {
-			return fmt.Errorf("retrieving Account `%s` for Blob `%s` (Container `%s`): %+v", accountName, id.BlobName, containerName, err)
+			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %+v", accountName, id.BlobName, containerName, err)
 		}
 	}
 

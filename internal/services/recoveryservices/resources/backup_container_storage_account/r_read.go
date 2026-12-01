@@ -75,7 +75,7 @@ func resourceBackupProtectionContainerStorageAccountCheckOperation(ctx context.C
 	return func() (any, string, error) {
 		resp, err := client.Get(ctx, vaultName, resourceGroup, operationID)
 		if err != nil {
-			return resp, "Error", fmt.Errorf("making Read request on Recovery Service Protection Container operation `%s` (Vault `%s` in Resource Group `%s`): %+v", operationID, vaultName, resourceGroup, err)
+			return resp, "Error", fmt.Errorf("making Read request on Recovery Service Protection Container operation %q (Vault %q in Resource Group %q): %+v", operationID, vaultName, resourceGroup, err)
 		}
 
 		if opErr := resp.Error; opErr != nil {
@@ -83,7 +83,7 @@ func resourceBackupProtectionContainerStorageAccountCheckOperation(ctx context.C
 			if opErr.Message != nil {
 				errMsg = *opErr.Message
 			}
-			err = fmt.Errorf("'Recovery Service Protection Container' operation status failed with status `%s` (Vault `%s` Resource Group `%s` Operation ID `%s`): %+v", resp.Status, vaultName, resourceGroup, operationID, errMsg)
+			err = fmt.Errorf("'Recovery Service Protection Container' operation status failed with status %q (Vault %q Resource Group %q Operation ID %q): %+v", resp.Status, vaultName, resourceGroup, operationID, errMsg)
 		}
 
 		return resp, string(resp.Status), err

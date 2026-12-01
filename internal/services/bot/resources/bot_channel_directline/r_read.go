@@ -35,12 +35,12 @@ func resourceBotChannelDirectlineRead(d *pluginsdk.ResourceData, meta any) error
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Channel Directline for Bot `%s` (Resource Group `%s`): %+v", id.ResourceGroupName, id.BotServiceName, err)
+		return fmt.Errorf("retrieving Channel Directline for Bot %q (Resource Group %q): %+v", id.ResourceGroupName, id.BotServiceName, err)
 	}
 
 	channelsResp, err := client.ListWithKeys(ctx, id.ResourceGroupName, id.BotServiceName, botservice.ChannelNameDirectLineChannel)
 	if err != nil {
-		return fmt.Errorf("listing Keys for Directline Channel for Bot `%s` (Resource Group `%s`): %+v", id.ResourceGroupName, id.BotServiceName, err)
+		return fmt.Errorf("listing Keys for Directline Channel for Bot %q (Resource Group %q): %+v", id.ResourceGroupName, id.BotServiceName, err)
 	}
 
 	d.Set("bot_name", id.BotServiceName)

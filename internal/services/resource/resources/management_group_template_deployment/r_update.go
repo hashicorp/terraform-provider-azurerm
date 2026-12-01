@@ -29,10 +29,10 @@ func managementGroupTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, 
 
 	template, err := client.GetAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 	if template.Properties == nil {
-		return fmt.Errorf("retrieving Management Group Template Deployment `%s`: `properties` was nil", id.DeploymentName)
+		return fmt.Errorf("retrieving Management Group Template Deployment %q: `properties` was nil", id.DeploymentName)
 	}
 
 	// the API doesn't have a Patch operation, so we'll need to build one
@@ -68,7 +68,7 @@ func managementGroupTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, 
 		// retrieve the existing content and reuse that
 		exportedTemplate, err := client.ExportTemplateAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName)
 		if err != nil {
-			return fmt.Errorf("retrieving Contents for Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+			return fmt.Errorf("retrieving Contents for Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 		}
 
 		deployment.Properties.Template = exportedTemplate.Template
@@ -90,19 +90,19 @@ func managementGroupTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, 
 
 	log.Printf("[DEBUG] Running validation of Management Group Template Deployment %q..", id.DeploymentName)
 	if err := validateManagementGroupTemplateDeployment(ctx, *id, deployment, client); err != nil {
-		return fmt.Errorf("validating Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("validating Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 	log.Printf("[DEBUG] Validated Management Group Template Deployment %q..", id.DeploymentName)
 
 	log.Printf("[DEBUG] Provisioning Management Group Template Deployment %q)..", id.DeploymentName)
 	future, err := client.CreateOrUpdateAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("creating Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deployment of Management Group Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for creation of Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	return managementGroupTemplateDeploymentResourceRead(d, meta)

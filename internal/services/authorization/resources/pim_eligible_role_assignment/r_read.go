@@ -259,7 +259,7 @@ func findRoleEligibilityScheduleRequest(ctx context.Context, client *roleeligibi
 			Filter: pointer.To(fmt.Sprintf("principalId eq '%s' and atScope()", *principalId)),
 		})
 		if err != nil {
-			return nil, fmt.Errorf("listing Role Eligibility Requests for principal_id `%s`: %+v", *principalId, err)
+			return nil, fmt.Errorf("listing Role Eligibility Requests for principal_id %q: %+v", *principalId, err)
 		}
 		for _, item := range requestsResult.Items {
 			if props := item.Properties; props != nil {

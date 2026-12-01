@@ -101,10 +101,10 @@ func dataSourceBlueprintDefinitionRead(d *pluginsdk.ResourceData, meta any) erro
 	resp, err := client.Get(ctx, id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("the Blueprint Definition `%s` not found in Scope (`%s`): %+v", id.BlueprintName, id.ResourceScope, err)
+			return fmt.Errorf("the Blueprint Definition %q not found in Scope (%q): %+v", id.BlueprintName, id.ResourceScope, err)
 		}
 
-		return fmt.Errorf("read failed for Blueprint Definition (`%s`) in Scope (`%s`): %+v", id.BlueprintName, id.ResourceScope, err)
+		return fmt.Errorf("read failed for Blueprint Definition (%q) in Scope (%q): %+v", id.BlueprintName, id.ResourceScope, err)
 	}
 
 	d.SetId(id.ID())

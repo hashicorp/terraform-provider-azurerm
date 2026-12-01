@@ -33,7 +33,7 @@ func getClientSecret(d *ProviderModel) (*string, error) {
 	if path := d.ClientSecretFilePath.ValueString(); path != "" {
 		fileSecretRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading Client Secret from file `%s`: %+v", path, err)
+			return nil, fmt.Errorf("reading Client Secret from file %q: %+v", path, err)
 		}
 
 		fileSecret := strings.TrimSpace(string(fileSecretRaw))
@@ -54,7 +54,7 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 	if path := getEnvStringOrDefault(d.OIDCTokenFilePath, "ARM_OIDC_TOKEN_FILE_PATH", ""); path != "" {
 		fileTokenRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading OIDC Token from file `%s`: %+v", path, err)
+			return nil, fmt.Errorf("reading OIDC Token from file %q: %+v", path, err)
 		}
 
 		fileToken := strings.TrimSpace(string(fileTokenRaw))
@@ -70,7 +70,7 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 		path := os.Getenv("AZURE_FEDERATED_TOKEN_FILE")
 		fileTokenRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading OIDC Token from file `%s` provided by AKS Workload Identity: %+v", path, err)
+			return nil, fmt.Errorf("reading OIDC Token from file %q provided by AKS Workload Identity: %+v", path, err)
 		}
 
 		fileToken := strings.TrimSpace(string(fileTokenRaw))
@@ -91,7 +91,7 @@ func getClientId(d *ProviderModel) (*string, error) {
 	if path := getEnvStringIfValueAbsent(d.ClientIdFilePath, ""); path != "" {
 		fileClientIdRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading Client ID from file `%s`: %+v", path, err)
+			return nil, fmt.Errorf("reading Client ID from file %q: %+v", path, err)
 		}
 
 		fileClientId := strings.TrimSpace(string(fileClientIdRaw))

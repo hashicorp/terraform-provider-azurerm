@@ -117,16 +117,16 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 
 			field, ok := identity.GetOk(name)
 			if !ok {
-				return fmt.Errorf("getting `%s` in resource identity", name)
+				return fmt.Errorf("getting %q in resource identity", name)
 			}
 
 			value, ok := field.(string)
 			if !ok {
-				return fmt.Errorf("converting `%s` to string", name)
+				return fmt.Errorf("converting %q to string", name)
 			}
 
 			if value == "" {
-				return fmt.Errorf("`%s` cannot be empty", name)
+				return fmt.Errorf("%q cannot be empty", name)
 			}
 
 			if err := identity.Set(name, value); err != nil {

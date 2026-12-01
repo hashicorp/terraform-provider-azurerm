@@ -34,20 +34,20 @@ func resourceFirewallNetworkRuleCollectionCreateUpdate(d *pluginsdk.ResourceData
 
 	firewall, err := client.Get(ctx, firewallId)
 	if err != nil {
-		return fmt.Errorf("retrieving Firewall `%s` (Resource Group `%s`): %+v", firewallName, resourceGroup, err)
+		return fmt.Errorf("retrieving Firewall %q (Resource Group %q): %+v", firewallName, resourceGroup, err)
 	}
 
 	if firewall.Model == nil {
-		return fmt.Errorf("expanding Firewall `%s` (Resource Group `%s`): `model` was nil", firewallName, resourceGroup)
+		return fmt.Errorf("expanding Firewall %q (Resource Group %q): `model` was nil", firewallName, resourceGroup)
 	}
 
 	if firewall.Model.Properties == nil {
-		return fmt.Errorf("expanding Firewall `%s` (Resource Group `%s`): `properties` was nil", firewallName, resourceGroup)
+		return fmt.Errorf("expanding Firewall %q (Resource Group %q): `properties` was nil", firewallName, resourceGroup)
 	}
 	props := *firewall.Model.Properties
 
 	if props.NetworkRuleCollections == nil {
-		return fmt.Errorf("expanding Firewall `%s` (Resource Group `%s`): `properties.NetworkRuleCollections` was nil", firewallName, resourceGroup)
+		return fmt.Errorf("expanding Firewall %q (Resource Group %q): `properties.NetworkRuleCollections` was nil", firewallName, resourceGroup)
 	}
 	ruleCollections := *props.NetworkRuleCollections
 
@@ -84,7 +84,7 @@ func resourceFirewallNetworkRuleCollectionCreateUpdate(d *pluginsdk.ResourceData
 
 	if !d.IsNewResource() {
 		if index == -1 {
-			return fmt.Errorf("locating Network Rule Collection `%s` (Firewall `%s` / Resource Group `%s`)", name, firewallName, resourceGroup)
+			return fmt.Errorf("locating Network Rule Collection %q (Firewall %q / Resource Group %q)", name, firewallName, resourceGroup)
 		}
 
 		ruleCollections[index] = newRuleCollection
@@ -107,12 +107,12 @@ func resourceFirewallNetworkRuleCollectionCreateUpdate(d *pluginsdk.ResourceData
 
 	// TODO: implement `CallbackThenPoll`, requires migrating to an ID that implements `resourceids.ResourceId`
 	if err := client.CreateOrUpdateThenPoll(ctx, firewallId, *firewall.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("creating/updating Network Rule Collection `%s` in Firewall `%s` (Resource Group `%s`): %+v", name, firewallName, resourceGroup, err)
+		return fmt.Errorf("creating/updating Network Rule Collection %q in Firewall %q (Resource Group %q): %+v", name, firewallName, resourceGroup, err)
 	}
 
 	read, err := client.Get(ctx, firewallId)
 	if err != nil {
-		return fmt.Errorf("retrieving Firewall `%s` (Resource Group `%s`): %+v", firewallName, resourceGroup, err)
+		return fmt.Errorf("retrieving Firewall %q (Resource Group %q): %+v", firewallName, resourceGroup, err)
 	}
 
 	if read.Model == nil {
@@ -136,7 +136,7 @@ func resourceFirewallNetworkRuleCollectionCreateUpdate(d *pluginsdk.ResourceData
 	}
 
 	if collectionID == "" {
-		return fmt.Errorf("cannot find ID for Network Rule Collection `%s` (Azure Firewall `%s` / Resource Group `%s`)", name, firewallName, resourceGroup)
+		return fmt.Errorf("cannot find ID for Network Rule Collection %q (Azure Firewall %q / Resource Group %q)", name, firewallName, resourceGroup)
 	}
 	d.SetId(collectionID)
 
@@ -163,7 +163,7 @@ func expandFirewallNetworkRules(input []any) (*[]azurefirewalls.AzureFirewallNet
 		}
 
 		if len(sourceAddresses) == 0 && len(sourceIpGroups) == 0 {
-			return nil, fmt.Errorf("at least one of `%s` and `%s` must be specified for each rule", "source_addresses", "source_ip_groups")
+			return nil, fmt.Errorf("at least one of %q and %q must be specified for each rule", "source_addresses", "source_ip_groups")
 		}
 
 		destinationAddresses := make([]string, 0)
@@ -182,7 +182,7 @@ func expandFirewallNetworkRules(input []any) (*[]azurefirewalls.AzureFirewallNet
 		}
 
 		if len(destinationAddresses) == 0 && len(destinationIpGroups) == 0 && len(destinationFqdns) == 0 {
-			return nil, fmt.Errorf("at least one of `%s`, `%s` and `%s` must be specified for each rule", "destination_addresses", "destination_ip_groups", "destination_fqdns")
+			return nil, fmt.Errorf("at least one of %q, %q and %q must be specified for each rule", "destination_addresses", "destination_ip_groups", "destination_fqdns")
 		}
 
 		destinationPorts := make([]string, 0)

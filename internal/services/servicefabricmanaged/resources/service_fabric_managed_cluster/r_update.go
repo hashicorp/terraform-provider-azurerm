@@ -88,7 +88,7 @@ func (k Resource) Update() sdk.ResourceFunc {
 			for _, nodeType := range model.NodeTypes {
 				props, err := expandNodeTypeProperties(&nodeType)
 				if err != nil {
-					return fmt.Errorf("while expanding node type `%s`: %+v", nodeType.Name, err)
+					return fmt.Errorf("while expanding node type %q: %+v", nodeType.Name, err)
 				}
 				nodeTypeId := nodetype.NewNodeTypeID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName, nodeType.Name)
 				payload := nodetype.NodeType{

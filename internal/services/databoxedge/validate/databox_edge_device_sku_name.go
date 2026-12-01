@@ -17,7 +17,7 @@ func DataboxEdgeDeviceSkuName(v any, k string) (warnings []string, errors []erro
 
 	value, ok := v.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected type of `%s` to be string", k))
+		errors = append(errors, fmt.Errorf("expected type of %q to be string", k))
 		return warnings, errors
 	}
 
@@ -38,10 +38,10 @@ func DataboxEdgeDeviceSkuName(v any, k string) (warnings []string, errors []erro
 	}
 
 	if !validSku {
-		errors = append(errors, fmt.Errorf("expected `%s` `%s` segment to be one of %q, got `%s`", k, "name", validSkus, value))
+		errors = append(errors, fmt.Errorf("expected %q %q segment to be one of %q, got %q", k, "name", validSkus, value))
 	}
 	if !validTier {
-		errors = append(errors, fmt.Errorf("expected `%s` `%s` segment to be one of %q, got `%s`", k, "tier", validTiers, value))
+		errors = append(errors, fmt.Errorf("expected %q %q segment to be one of %q, got %q", k, "tier", validTiers, value))
 	}
 
 	return warnings, errors

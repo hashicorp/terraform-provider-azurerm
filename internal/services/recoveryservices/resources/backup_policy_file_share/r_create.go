@@ -35,7 +35,7 @@ func resourceBackupProtectionPolicyFileShareCreateUpdate(d *pluginsdk.ResourceDa
 		timeOfDay := d.Get("backup.0.time").(string)
 		dateOfDay, err := time.Parse(time.RFC3339, fmt.Sprintf("2018-07-30T%s:00Z", timeOfDay))
 		if err != nil {
-			return fmt.Errorf("generating time from `%s` for %s: %+v", timeOfDay, id, err)
+			return fmt.Errorf("generating time from %q for %s: %+v", timeOfDay, id, err)
 		}
 		times = append(make([]string, 0), date.Time{Time: dateOfDay}.String())
 	}

@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetPostgreSQLRead(d *pluginsdk.ResourceData, meta an
 
 	postgresqlTable, ok := resp.Properties.AsRelationalTableDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset PostgreSQL %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeRelationalTable, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset PostgreSQL %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeRelationalTable, resp.Properties)
 	}
 
 	d.Set("additional_properties", postgresqlTable.AdditionalProperties)

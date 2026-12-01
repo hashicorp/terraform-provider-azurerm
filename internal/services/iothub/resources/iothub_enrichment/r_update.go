@@ -34,10 +34,10 @@ func resourceArmIotHubEnrichmentCreateUpdate(d *pluginsdk.ResourceData, meta any
 	iothub, err := client.Get(ctx, resourceGroup, iothubName)
 	if err != nil {
 		if response.WasNotFound(iothub.Response.Response) {
-			return fmt.Errorf("IotHub `%s` (Resource Group `%s`) was not found", iothubName, resourceGroup)
+			return fmt.Errorf("IotHub %q (Resource Group %q) was not found", iothubName, resourceGroup)
 		}
 
-		return fmt.Errorf("loading IotHub `%s` (Resource Group `%s`): %+v", iothubName, resourceGroup, err)
+		return fmt.Errorf("loading IotHub %q (Resource Group %q): %+v", iothubName, resourceGroup, err)
 	}
 
 	enrichmentKey := d.Get("key").(string)
@@ -83,19 +83,19 @@ func resourceArmIotHubEnrichmentCreateUpdate(d *pluginsdk.ResourceData, meta any
 	if d.IsNewResource() {
 		enrichments = append(enrichments, enrichment)
 	} else if !alreadyExists {
-		return fmt.Errorf("unable to find Enrichment `%s` defined for IotHub `%s` (Resource Group `%s`)", enrichmentKey, iothubName, resourceGroup)
+		return fmt.Errorf("unable to find Enrichment %q defined for IotHub %q (Resource Group %q)", enrichmentKey, iothubName, resourceGroup)
 	}
 	routing.Enrichments = &enrichments
 
 	future, err := client.CreateOrUpdate(ctx, resourceGroup, iothubName, iothub, "")
 	if err != nil {
-		return fmt.Errorf("creating/updating IotHub `%s` (Resource Group `%s`): %+v", iothubName, resourceGroup, err)
+		return fmt.Errorf("creating/updating IotHub %q (Resource Group %q): %+v", iothubName, resourceGroup, err)
 	}
 
 	d.SetId(id.ID())
 
 	if err = future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for the completion of the creating/updating of IotHub `%s` (Resource Group `%s`): %+v", iothubName, resourceGroup, err)
+		return fmt.Errorf("waiting for the completion of the creating/updating of IotHub %q (Resource Group %q): %+v", iothubName, resourceGroup, err)
 	}
 
 	return resourceArmIotHubEnrichmentRead(d, meta)

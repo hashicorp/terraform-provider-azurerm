@@ -14,13 +14,13 @@ import (
 
 func SupportsBothHttpAndHttps(input []any, key string) error {
 	if len(input) == 0 {
-		return fmt.Errorf("expected `%s` to be a list of string", key)
+		return fmt.Errorf("expected %q to be a list of string", key)
 	}
 
 	for _, str := range input {
 		_, ok := str.(string)
 		if !ok {
-			return fmt.Errorf("expected `%s` to contain only strings", key)
+			return fmt.Errorf("expected %q to contain only strings", key)
 		}
 	}
 

@@ -51,7 +51,7 @@ func (id ContainerRegistryTaskScheduleId) ID() string {
 func ContainerRegistryTaskScheduleID(input string) (*ContainerRegistryTaskScheduleId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an ContainerRegistryTaskSchedule ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an ContainerRegistryTaskSchedule ID: %+v", input, err)
 	}
 
 	resourceId := ContainerRegistryTaskScheduleId{

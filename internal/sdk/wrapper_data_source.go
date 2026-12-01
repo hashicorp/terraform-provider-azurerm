@@ -40,7 +40,7 @@ func (dw *DataSourceWrapper) DataSource() (*schema.Resource, error) {
 	// this nil check should be replaced with an error.
 	if modelObj != nil {
 		if err := ValidateModelObject(modelObj); err != nil {
-			return nil, fmt.Errorf("validating model for `%s`: %+v", dw.dataSource.ResourceType(), err)
+			return nil, fmt.Errorf("validating model for %q: %+v", dw.dataSource.ResourceType(), err)
 		}
 	}
 
@@ -62,7 +62,7 @@ func (dw *DataSourceWrapper) DataSource() (*schema.Resource, error) {
 	if v, ok := dw.dataSource.(DataSourceWithDeprecationReplacedBy); ok {
 		replacementDataSourceType := v.DeprecatedInFavourOfDataSource()
 		if replacementDataSourceType == "" {
-			return nil, fmt.Errorf("datasource `%s` must return a non-empty DeprecatedInFavourOfDataSource if implementing DataSourceWithDeprecationReplacedBy", dw.dataSource.ResourceType())
+			return nil, fmt.Errorf("datasource %q must return a non-empty DeprecatedInFavourOfDataSource if implementing DataSourceWithDeprecationReplacedBy", dw.dataSource.ResourceType())
 		}
 		resource.DeprecationMessage = fmt.Sprintf(`The %[1]q datasource has been deprecated and replaced by the %[2]q datasource.
 

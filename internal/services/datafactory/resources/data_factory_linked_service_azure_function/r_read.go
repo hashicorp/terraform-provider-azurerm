@@ -43,7 +43,7 @@ func resourceDataFactoryLinkedServiceAzureFunctionRead(d *pluginsdk.ResourceData
 
 	azureFunction, ok := resp.Properties.AsAzureFunctionLinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Linked Service Azure Function %s: Expected: `%s` Received: `%s`", id, datafactory.TypeBasicLinkedServiceTypeAzureFunction, *resp.Type)
+		return fmt.Errorf("classifying Data Factory Linked Service Azure Function %s: Expected: %q Received: %q", id, datafactory.TypeBasicLinkedServiceTypeAzureFunction, *resp.Type)
 	}
 
 	d.Set("url", azureFunction.FunctionAppURL)
@@ -53,14 +53,14 @@ func resourceDataFactoryLinkedServiceAzureFunctionRead(d *pluginsdk.ResourceData
 
 	if functionKey := azureFunction.FunctionKey; functionKey != nil {
 		if keyVaultKey, ok := functionKey.AsAzureKeyVaultSecretReference(); !ok {
-			return fmt.Errorf("classifying Data Factory Azure Key Vault Secret %s: Expected: `%s` Received: `%s`", id, datafactory.TypeAzureKeyVaultSecret, keyVaultKey.Type)
+			return fmt.Errorf("classifying Data Factory Azure Key Vault Secret %s: Expected: %q Received: %q", id, datafactory.TypeAzureKeyVaultSecret, keyVaultKey.Type)
 		} else if err := d.Set("key_vault_key", helpers.FlattenAzureKeyVaultSecretReference(keyVaultKey)); err != nil {
 			return fmt.Errorf("setting `key_vault_key`: %+v", err)
 		}
 	}
 
 	if err := d.Set("annotations", helpers.FlattenDataFactoryAnnotations(azureFunction.Annotations)); err != nil {
-		return fmt.Errorf("setting `annotations` for Data Factory Linked Service Azure Function `%s` (Data Factory `%s`) / Resource Group `%s`): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
+		return fmt.Errorf("setting `annotations` for Data Factory Linked Service Azure Function %q (Data Factory %q) / Resource Group %q): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
 	}
 
 	if err := d.Set("parameters", helpers.FlattenLinkedServiceParameters(azureFunction.Parameters)); err != nil {

@@ -170,7 +170,7 @@ func (c *Client) parseNameFromEndpoint(input, domainSuffix string) (*string, err
 	// https://the-appconfiguration.azconfig.azure.cn
 	// https://the-appconfiguration.azconfig.azure.us
 	if !strings.HasSuffix(uri.Host, domainSuffix) {
-		return nil, fmt.Errorf("expected a URI in the format `https://somename.%s` but got `%s`", domainSuffix, uri.Host)
+		return nil, fmt.Errorf("expected a URI in the format `https://somename.%s` but got %q", domainSuffix, uri.Host)
 	}
 
 	segments := strings.Split(uri.Host, ".")

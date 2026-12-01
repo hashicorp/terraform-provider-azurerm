@@ -40,7 +40,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 
 			configurationStoreEndpoint, err := appconfigurationclient.From(metadata.Client).EndpointForConfigurationStore(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("retrieving Endpoint for feature `%s` in %q: %+v", model.Key, *configurationStoreId, err)
+				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %+v", model.Key, *configurationStoreId, err)
 			}
 
 			client, err := appconfigurationclient.From(metadata.Client).DataPlaneClientWithEndpoint(*configurationStoreEndpoint)
@@ -70,7 +70,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err = stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for App Configuration Key `%s` read permission to be propagated: %+v", model.Key, err)
+				return fmt.Errorf("waiting for App Configuration Key %q read permission to be propagated: %+v", model.Key, err)
 			}
 
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
@@ -81,7 +81,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 							return fmt.Errorf("checking for presence of existing %s: %+v", nestedItemId, err)
 						}
 					} else {
-						return fmt.Errorf("while checking for key's `%s` existence: %+v", model.Key, err)
+						return fmt.Errorf("while checking for key's %q existence: %+v", model.Key, err)
 					}
 				} else if kv.StatusCode == 200 {
 					return tf.ImportAsExistsError(k.ResourceType(), nestedItemId.ID())
@@ -113,7 +113,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 
 			if model.Locked {
 				if _, err = client.PutLock(ctx, model.Key, model.Label, "", ""); err != nil {
-					return fmt.Errorf("while locking key/label pair `%s`/`%s`: %+v", model.Key, model.Label, err)
+					return fmt.Errorf("while locking key/label pair %q/%q: %+v", model.Key, model.Label, err)
 				}
 			}
 
@@ -128,7 +128,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err = stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for App Configuration Key `%s` to be provisioned: %+v", model.Key, err)
+				return fmt.Errorf("waiting for App Configuration Key %q to be provisioned: %+v", model.Key, err)
 			}
 
 			metadata.SetID(nestedItemId)

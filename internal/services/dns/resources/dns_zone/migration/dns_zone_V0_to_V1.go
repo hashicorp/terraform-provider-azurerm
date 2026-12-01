@@ -141,7 +141,7 @@ func (DnsZoneV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 			return rawState, err
 		}
 		if resGroup.Name == nil {
-			return rawState, fmt.Errorf("`name` was nil for Resource Group `%s`", id.ResourceGroupName)
+			return rawState, fmt.Errorf("`name` was nil for Resource Group %q", id.ResourceGroupName)
 		}
 		resourceGroup := *resGroup.Name
 		name := rawState["name"].(string)

@@ -48,10 +48,10 @@ func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
 	disk, err := client.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(disk.HttpResponse) {
-			return fmt.Errorf("managed disk `%s` (Resource Group `%s`) was not found", name, resourceGroup)
+			return fmt.Errorf("managed disk %q (Resource Group %q) was not found", name, resourceGroup)
 		}
 
-		return fmt.Errorf("making Read request on Azure Managed Disk `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
+		return fmt.Errorf("making Read request on Azure Managed Disk %q (Resource Group %q): %+v", name, resourceGroup, err)
 	}
 
 	diskUpdate := disks.DiskUpdate{
@@ -247,7 +247,7 @@ func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	} else { // otherwise, just update it
 		if err := client.UpdateThenPoll(ctx, *id, diskUpdate); err != nil {
-			return fmt.Errorf("expanding managed disk `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
+			return fmt.Errorf("expanding managed disk %q (Resource Group %q): %+v", name, resourceGroup, err)
 		}
 	}
 

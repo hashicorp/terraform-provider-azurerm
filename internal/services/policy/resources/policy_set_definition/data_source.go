@@ -185,23 +185,23 @@ func dataSourcePolicySetDefinitionRead(d *pluginsdk.ResourceData, meta any) erro
 	if displayName != "" {
 		setDefinition, err = getPolicySetDefinitionByDisplayName(ctx, client, displayName, managementGroupID)
 		if err != nil {
-			return fmt.Errorf("reading Policy Set Definition (Display Name `%s`): %+v", displayName, err)
+			return fmt.Errorf("reading Policy Set Definition (Display Name %q): %+v", displayName, err)
 		}
 	}
 	if name != "" {
 		setDefinition, err = getPolicySetDefinitionByName(ctx, client, name, managementGroupID)
 		if err != nil {
-			return fmt.Errorf("reading Policy Set Definition `%s`: %+v", name, err)
+			return fmt.Errorf("reading Policy Set Definition %q: %+v", name, err)
 		}
 	}
 
 	if setDefinition.ID == nil || *setDefinition.ID == "" {
-		return fmt.Errorf("empty or nil ID returned for Policy Set Definition `%s`", name)
+		return fmt.Errorf("empty or nil ID returned for Policy Set Definition %q", name)
 	}
 
 	id, err := parse.PolicySetDefinitionID(*setDefinition.ID)
 	if err != nil {
-		return fmt.Errorf("parsing Policy Set Definition `%s`: %+v", *setDefinition.ID, err)
+		return fmt.Errorf("parsing Policy Set Definition %q: %+v", *setDefinition.ID, err)
 	}
 
 	d.SetId(id.Id)

@@ -49,7 +49,7 @@ func resourcePolicyDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 			existing, err := helpers.GetPolicyDefinitionByName(ctx, client, name, managementGroupName)
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Policy Definition `%s`: %+v", name, err)
+					return fmt.Errorf("checking for presence of existing Policy Definition %q: %+v", name, err)
 				}
 			}
 
@@ -104,7 +104,7 @@ func resourcePolicyDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 	}
 
 	if err != nil {
-		return fmt.Errorf("creating/updating Policy Definition `%s`: %+v", name, err)
+		return fmt.Errorf("creating/updating Policy Definition %q: %+v", name, err)
 	}
 
 	// Policy Definitions are eventually consistent; wait for them to stabilize
@@ -118,7 +118,7 @@ func resourcePolicyDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 		RetryErrorStatusCodes: []int{http.StatusNotFound},
 	})
 	if err = poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for Policy Definition `%s` to become available: %+v", name, err)
+		return fmt.Errorf("waiting for Policy Definition %q to become available: %+v", name, err)
 	}
 
 	resp, err := helpers.GetPolicyDefinitionByName(ctx, client, name, managementGroupName)
@@ -127,12 +127,12 @@ func resourcePolicyDefinitionCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 	}
 
 	if resp.ID == nil || *resp.ID == "" {
-		return fmt.Errorf("empty or nil ID returned for Policy Assignment `%s`", name)
+		return fmt.Errorf("empty or nil ID returned for Policy Assignment %q", name)
 	}
 
 	id, err := parse.PolicyDefinitionID(*resp.ID)
 	if err != nil {
-		return fmt.Errorf("failed to flatten Policy Parameters `%s`: %+v", *resp.ID, err)
+		return fmt.Errorf("failed to flatten Policy Parameters %q: %+v", *resp.ID, err)
 	}
 	d.SetId(id.Id)
 

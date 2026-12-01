@@ -52,7 +52,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				existing, err := client.GetCertificateContacts(ctx, *keyVaultBaseUri)
 				if err != nil {
 					if !response.WasNotFound(existing.Response.Response) {
-						return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault `%s`): %+v", *keyVaultBaseUri, err)
+						return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %+v", *keyVaultBaseUri, err)
 					}
 				}
 

@@ -65,7 +65,7 @@ func resourceVirtualDesktopApplicationGroupCreateUpdate(d *pluginsdk.ResourceDat
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id, payload); err != nil {
-		return fmt.Errorf("creating Virtual Desktop Application Group `%s` (Resource Group `%s`): %+v", name, resourceGroup, err)
+		return fmt.Errorf("creating Virtual Desktop Application Group %q (Resource Group %q): %+v", name, resourceGroup, err)
 	}
 	d.SetId(id.ID())
 

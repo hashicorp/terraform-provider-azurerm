@@ -127,7 +127,7 @@ func FlattenSSHKeys(input *virtualmachines.SshConfiguration) (*[]any, error) {
 
 		username := ParseUsernameFromAuthorizedKeysPath(*v.Path)
 		if username == nil {
-			return nil, fmt.Errorf("parsing username from `%s`", *v.Path)
+			return nil, fmt.Errorf("parsing username from %q", *v.Path)
 		}
 
 		output = append(output, map[string]any{
@@ -152,7 +152,7 @@ func FlattenSSHKeysVMSS(input *virtualmachinescalesets.SshConfiguration) (*[]any
 
 		username := ParseUsernameFromAuthorizedKeysPath(*v.Path)
 		if username == nil {
-			return nil, fmt.Errorf("parsing username from `%s`", *v.Path)
+			return nil, fmt.Errorf("parsing username from %q", *v.Path)
 		}
 
 		output = append(output, map[string]any{

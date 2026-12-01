@@ -38,12 +38,12 @@ func managementGroupTemplateDeploymentResourceRead(d *pluginsdk.ResourceData, me
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	templateContents, err := client.ExportTemplateAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Template Content for Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Template Content for Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	d.Set("name", id.DeploymentName)

@@ -320,7 +320,7 @@ func MSSQLElasticPoolValidateSKU(diff *pluginsdk.ResourceDiff) error {
 
 	// Validate if 'enclave_type' is valid for this SKU type
 	if enclaveType != "" && strings.Contains(strings.ToLower(s.Name), "_dc") {
-		return fmt.Errorf("virtualization based security (VBS) enclaves are not supported for the `%s` sku", s.Name)
+		return fmt.Errorf("virtualization based security (VBS) enclaves are not supported for the %q sku", s.Name)
 	}
 
 	// Get max GB and do validation based on SKU type

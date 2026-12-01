@@ -46,7 +46,7 @@ func resourceLogicAppActionHTTPCreateUpdate(d *pluginsdk.ResourceData, meta any)
 		if json.Valid([]byte(bodyRaw.(string))) {
 			var body map[string]any
 			if err := json.Unmarshal([]byte(bodyRaw.(string)), &body); err != nil {
-				return fmt.Errorf("unmarshalling JSON for Action `%s`: %+v", id.Name, err)
+				return fmt.Errorf("unmarshalling JSON for Action %q: %+v", id.Name, err)
 			}
 			inputs["body"] = body
 		} else {

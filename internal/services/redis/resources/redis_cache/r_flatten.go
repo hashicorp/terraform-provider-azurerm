@@ -139,7 +139,7 @@ func flattenRedisConfiguration(d *pluginsdk.ResourceData, input *redisresources.
 	if input.AadEnabled != nil {
 		a, err := strconv.ParseBool(*input.AadEnabled)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `aad-enabled` `%s`: %+v", *input.AadEnabled, err)
+			return nil, fmt.Errorf("parsing `aad-enabled` %q: %+v", *input.AadEnabled, err)
 		}
 		outputs["active_directory_authentication_enabled"] = a
 	}
@@ -147,21 +147,21 @@ func flattenRedisConfiguration(d *pluginsdk.ResourceData, input *redisresources.
 	if input.Maxclients != nil {
 		i, err := strconv.Atoi(*input.Maxclients)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `maxclients` `%s`: %+v", *input.Maxclients, err)
+			return nil, fmt.Errorf("parsing `maxclients` %q: %+v", *input.Maxclients, err)
 		}
 		outputs["maxclients"] = i
 	}
 	if input.MaxmemoryDelta != nil {
 		i, err := strconv.Atoi(*input.MaxmemoryDelta)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `maxmemory-delta` `%s`: %+v", *input.MaxmemoryDelta, err)
+			return nil, fmt.Errorf("parsing `maxmemory-delta` %q: %+v", *input.MaxmemoryDelta, err)
 		}
 		outputs["maxmemory_delta"] = i
 	}
 	if input.MaxmemoryReserved != nil {
 		i, err := strconv.Atoi(*input.MaxmemoryReserved)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `maxmemory-reserved` `%s`: %+v", *input.MaxmemoryReserved, err)
+			return nil, fmt.Errorf("parsing `maxmemory-reserved` %q: %+v", *input.MaxmemoryReserved, err)
 		}
 		outputs["maxmemory_reserved"] = i
 	}
@@ -176,7 +176,7 @@ func flattenRedisConfiguration(d *pluginsdk.ResourceData, input *redisresources.
 	if input.MaxfragmentationmemoryReserved != nil {
 		i, err := strconv.Atoi(*input.MaxfragmentationmemoryReserved)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `maxfragmentationmemory-reserved` `%s`: %+v", *input.MaxfragmentationmemoryReserved, err)
+			return nil, fmt.Errorf("parsing `maxfragmentationmemory-reserved` %q: %+v", *input.MaxfragmentationmemoryReserved, err)
 		}
 		outputs["maxfragmentationmemory_reserved"] = i
 	}
@@ -185,21 +185,21 @@ func flattenRedisConfiguration(d *pluginsdk.ResourceData, input *redisresources.
 	if input.RdbBackupEnabled != nil {
 		b, err := strconv.ParseBool(*input.RdbBackupEnabled)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `rdb-backup-enabled` `%s`: %+v", *input.RdbBackupEnabled, err)
+			return nil, fmt.Errorf("parsing `rdb-backup-enabled` %q: %+v", *input.RdbBackupEnabled, err)
 		}
 		outputs["rdb_backup_enabled"] = b
 	}
 	if input.RdbBackupFrequency != nil {
 		i, err := strconv.Atoi(*input.RdbBackupFrequency)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `rdb-backup-frequency` `%s`: %+v", *input.RdbBackupFrequency, err)
+			return nil, fmt.Errorf("parsing `rdb-backup-frequency` %q: %+v", *input.RdbBackupFrequency, err)
 		}
 		outputs["rdb_backup_frequency"] = i
 	}
 	if input.RdbBackupMaxSnapshotCount != nil {
 		i, err := strconv.Atoi(*input.RdbBackupMaxSnapshotCount)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `rdb-backup-max-snapshot-count` `%s`: %+v", *input.RdbBackupMaxSnapshotCount, err)
+			return nil, fmt.Errorf("parsing `rdb-backup-max-snapshot-count` %q: %+v", *input.RdbBackupMaxSnapshotCount, err)
 		}
 		outputs["rdb_backup_max_snapshot_count"] = i
 	}
@@ -216,7 +216,7 @@ func flattenRedisConfiguration(d *pluginsdk.ResourceData, input *redisresources.
 	if v := input.AofBackupEnabled; v != nil {
 		b, err := strconv.ParseBool(*v)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `aof-backup-enabled` `%s`: %+v", *v, err)
+			return nil, fmt.Errorf("parsing `aof-backup-enabled` %q: %+v", *v, err)
 		}
 		outputs["aof_backup_enabled"] = b
 	}

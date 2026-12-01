@@ -51,7 +51,7 @@ func (id ManagedPrivateEndpointId) ID() string {
 func ManagedPrivateEndpointID(input string) (*ManagedPrivateEndpointId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an ManagedPrivateEndpoint ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an ManagedPrivateEndpoint ID: %+v", input, err)
 	}
 
 	resourceId := ManagedPrivateEndpointId{

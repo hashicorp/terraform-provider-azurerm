@@ -65,7 +65,7 @@ func resourceNetworkInterfaceNatRuleAssociationCreate(d *pluginsdk.ResourceData,
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(props.IPConfigurations, ipConfigId.IpConfigurationName)
 	if config == nil {
-		return fmt.Errorf("IP Configuration `%s` was not found for %s", ipConfigId.IpConfigurationName, networkInterfaceId)
+		return fmt.Errorf("IP Configuration %q was not found for %s", ipConfigId.IpConfigurationName, networkInterfaceId)
 	}
 
 	ipConfigProps := config.Properties

@@ -40,7 +40,7 @@ func (id RoleAssignmentId) ID() string {
 func RoleAssignmentID(input string) (*RoleAssignmentId, error) {
 	segments := strings.Split(input, "|")
 	if len(segments) != 2 {
-		return nil, fmt.Errorf("expected an ID in the format `{workspaceId}|{id}` but got `%s`", input)
+		return nil, fmt.Errorf("expected an ID in the format `{workspaceId}|{id} but got %q", input)
 	}
 
 	return &RoleAssignmentId{

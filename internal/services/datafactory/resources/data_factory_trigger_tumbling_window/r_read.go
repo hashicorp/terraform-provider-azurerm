@@ -40,7 +40,7 @@ func resourceDataFactoryTriggerTumblingWindowRead(d *pluginsdk.ResourceData, met
 
 	trigger, ok := resp.Properties.AsTumblingWindowTrigger()
 	if !ok {
-		return fmt.Errorf("classifying %s: Expected: `%s`", id, datafactory.TypeBasicTriggerTypeTumblingWindowTrigger)
+		return fmt.Errorf("classifying %s: Expected: %q", id, datafactory.TypeBasicTriggerTypeTumblingWindowTrigger)
 	}
 
 	d.Set("name", id.Name)

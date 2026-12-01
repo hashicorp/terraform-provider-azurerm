@@ -241,7 +241,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 
 			scheduleTriggerProps, ok := existing.Properties.AsScheduleTrigger()
 			if !ok {
-				return fmt.Errorf("classifying %s: Expected: `%s` Received: `%s`", id.ID(), datafactory.TypeBasicTriggerTypeScheduleTrigger, *existing.Type)
+				return fmt.Errorf("classifying %s: Expected: %q Received: %q", id.ID(), datafactory.TypeBasicTriggerTypeScheduleTrigger, *existing.Type)
 			}
 
 			if scheduleTriggerProps != nil {

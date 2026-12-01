@@ -192,7 +192,7 @@ func (r KeyVaultMHSMKeyResource) Create() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			var config KeyVaultMHSMKeyResourceSchema
@@ -286,7 +286,7 @@ func (r KeyVaultMHSMKeyResource) Create() sdk.ResourceFunc {
 						}
 
 						if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-							return fmt.Errorf("waiting for HSM Key `%s` to become available: %+v", config.Name, err)
+							return fmt.Errorf("waiting for HSM Key %q to become available: %+v", config.Name, err)
 						}
 						log.Printf("[DEBUG] Key %q recovered with ID: %q", config.Name, *kid)
 					}
@@ -308,7 +308,7 @@ func (r KeyVaultMHSMKeyResource) Read() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneKeysClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			schema := KeyVaultMHSMKeyResourceSchema{}
@@ -374,7 +374,7 @@ func (r KeyVaultMHSMKeyResource) Update() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneRoleAssignmentsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			var config KeyVaultMHSMKeyResourceSchema
@@ -427,7 +427,7 @@ func (r KeyVaultMHSMKeyResource) Update() sdk.ResourceFunc {
 				pollerType := custompollers.NewKeyUpdatePoller(managedhsmclient.From(metadata.Client).DataPlaneKeysClient, id.BaseUri(), config.Name, *resp.Attributes.Updated)
 				poller := pollers.NewPoller(pollerType, 5*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 				if err := poller.PollUntilDone(ctx); err != nil {
-					return fmt.Errorf("waiting for key `%s` update to propagate: %+v", config.Name, err)
+					return fmt.Errorf("waiting for key %q update to propagate: %+v", config.Name, err)
 				}
 			}
 
@@ -472,7 +472,7 @@ func (r KeyVaultMHSMKeyResource) Delete() sdk.ResourceFunc {
 
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			id, err := parse.ManagedHSMDataPlaneVersionlessKeyID(metadata.ResourceData.Id(), domainSuffix)

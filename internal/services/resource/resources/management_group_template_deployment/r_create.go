@@ -38,7 +38,7 @@ func managementGroupTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, 
 		existing, err := client.GetAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+				return fmt.Errorf("checking for presence of existing Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 			}
 		}
 		if existing.Properties != nil {
@@ -79,21 +79,21 @@ func managementGroupTemplateDeploymentResourceCreate(d *pluginsdk.ResourceData, 
 
 	log.Printf("[DEBUG] Running validation of Management Group Template Deployment %q..", id.DeploymentName)
 	if err := validateManagementGroupTemplateDeployment(ctx, id, deployment, client); err != nil {
-		return fmt.Errorf("validating Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("validating Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 	log.Printf("[DEBUG] Validated Management Group Template Deployment %q..", id.DeploymentName)
 
 	log.Printf("[DEBUG] Provisioning Management Group Template Deployment %q..", id.DeploymentName)
 	future, err := client.CreateOrUpdateAtManagementGroupScope(ctx, id.ManagementGroupName, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("creating Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	d.SetId(id.ID())
 
 	log.Printf("[DEBUG] Waiting for deployment of Management Group Template Deployment %q..", id.DeploymentName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Management Group Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("waiting for creation of Management Group Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	return managementGroupTemplateDeploymentResourceRead(d, meta)

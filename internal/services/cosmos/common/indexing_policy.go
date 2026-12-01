@@ -245,11 +245,11 @@ func ValidateAzureRmCosmosDbIndexingPolicy(indexingPolicy *cosmosdb.IndexingPoli
 	// Ensure includedPaths or excludedPaths are not set if indexingMode is "None".
 	if *indexingPolicy.IndexingMode == cosmosdb.IndexingModeNone {
 		if indexingPolicy.IncludedPaths != nil {
-			return fmt.Errorf("included_path must not be set if indexing_mode is `%s`", string(cosmosdb.IndexingModeNone))
+			return fmt.Errorf("included_path must not be set if indexing_mode is %q", string(cosmosdb.IndexingModeNone))
 		}
 
 		if indexingPolicy.ExcludedPaths != nil {
-			return fmt.Errorf("excluded_path must not be set if indexing_mode is `%s`", string(cosmosdb.IndexingModeNone))
+			return fmt.Errorf("excluded_path must not be set if indexing_mode is %q", string(cosmosdb.IndexingModeNone))
 		}
 	}
 
@@ -283,12 +283,12 @@ func ValidateAzureRmCosmosDbIndexingPolicy(indexingPolicy *cosmosdb.IndexingPoli
 
 	// The root path can't be included and excluded at the same time.
 	if includedPathsContainRootPath && excludedPathsContainRootPath {
-		return fmt.Errorf("only one of included_path or excluded_path may include the path `%s`", rootPath)
+		return fmt.Errorf("only one of included_path or excluded_path may include the path %q", rootPath)
 	}
 
 	// The root path must be included or excluded
 	if (includedPathsDefined || excludedPathsDefined) && (!includedPathsContainRootPath && !excludedPathsContainRootPath) {
-		return fmt.Errorf("either included_path or excluded_path must include the path `%s`", rootPath)
+		return fmt.Errorf("either included_path or excluded_path must include the path %q", rootPath)
 	}
 
 	return nil

@@ -524,7 +524,7 @@ func expandKubernetesClusterAzureKeyVaultKms(ctx context.Context, keyVaultsClien
 		if keyVaultID == "" {
 			kvID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, commonids.NewSubscriptionID(subscriptionId), keyVaultKeyId.KeyVaultBaseURL)
 			if err != nil {
-				return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL `%s`: %+v", keyVaultKeyId.KeyVaultBaseURL, err)
+				return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", keyVaultKeyId.KeyVaultBaseURL, err)
 			}
 
 			if kvID != nil {

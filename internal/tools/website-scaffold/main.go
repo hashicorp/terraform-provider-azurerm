@@ -115,7 +115,7 @@ func getContent(resourceName, brandName string, resourceId *string, isResource b
 					wrapper := sdk.NewDataSourceWrapper(ds)
 					dsWrapper, err := wrapper.DataSource()
 					if err != nil {
-						return nil, fmt.Errorf("wrapping Data Source `%s`: %+v", ds.ResourceType(), err)
+						return nil, fmt.Errorf("wrapping Data Source %q: %+v", ds.ResourceType(), err)
 					}
 
 					generator.resource = dsWrapper
@@ -135,7 +135,7 @@ func getContent(resourceName, brandName string, resourceId *string, isResource b
 		}
 
 		if generator.resource == nil {
-			return nil, fmt.Errorf("data source `%s` was not registered", resourceName)
+			return nil, fmt.Errorf("data source %q was not registered", resourceName)
 		}
 	} else {
 		for _, service := range provider.SupportedTypedServices() {
@@ -144,7 +144,7 @@ func getContent(resourceName, brandName string, resourceId *string, isResource b
 					wrapper := sdk.NewResourceWrapper(rs)
 					rsWrapper, err := wrapper.Resource()
 					if err != nil {
-						return nil, fmt.Errorf("wrapping Resource `%s`: %+v", rs.ResourceType(), err)
+						return nil, fmt.Errorf("wrapping Resource %q: %+v", rs.ResourceType(), err)
 					}
 
 					generator.resource = rsWrapper
@@ -164,7 +164,7 @@ func getContent(resourceName, brandName string, resourceId *string, isResource b
 		}
 
 		if generator.resource == nil {
-			return nil, fmt.Errorf("resource `%s` was not registered", resourceName)
+			return nil, fmt.Errorf("resource %q was not registered", resourceName)
 		}
 	}
 

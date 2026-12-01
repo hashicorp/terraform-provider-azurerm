@@ -245,7 +245,7 @@ func (SubscriptionConsumptionBudgetV1ToV2) UpgradeFunc() pluginsdk.StateUpgrader
 		idRaw := rawState["id"].(string)
 		id, err := budgets.ParseScopedBudgetID(idRaw)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `%s`: %+v", idRaw, err)
+			return nil, fmt.Errorf("parsing %q: %+v", idRaw, err)
 		}
 
 		rawState["subscription_id"] = commonids.NewSubscriptionID(id.Scope).ID()

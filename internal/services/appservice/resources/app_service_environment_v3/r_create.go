@@ -45,7 +45,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			vnet, err := networksClient.Get(ctx, vnetId, virtualnetworks.DefaultGetOperationOptions())
 			if err != nil {
-				return fmt.Errorf("retrieving Virtual Network `%s` (Resource Group `%s`): %+v", subnet.VirtualNetworkName, subnet.ResourceGroupName, err)
+				return fmt.Errorf("retrieving Virtual Network %q (Resource Group %q): %+v", subnet.VirtualNetworkName, subnet.ResourceGroupName, err)
 			}
 			if vnet.Model == nil {
 				return fmt.Errorf("retrieving %s: `model` was nil", subnet)
@@ -53,7 +53,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			vnetLoc := location.NormalizeNilable(vnet.Model.Location)
 			if vnetLoc == "" {
-				return fmt.Errorf("determining Location from Virtual Network `%s` (Resource Group `%s`): `location` was missing", subnet.VirtualNetworkName, subnet.ResourceGroupName)
+				return fmt.Errorf("determining Location from Virtual Network %q (Resource Group %q): `location` was missing", subnet.VirtualNetworkName, subnet.ResourceGroupName)
 			}
 
 			id := commonids.NewAppServiceEnvironmentID(subscriptionId, model.ResourceGroup, model.Name)

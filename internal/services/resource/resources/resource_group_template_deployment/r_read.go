@@ -36,12 +36,12 @@ func resourceGroupTemplateDeploymentResourceRead(d *pluginsdk.ResourceData, meta
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	templateContents, err := client.ExportTemplate(ctx, id.ResourceGroupName, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Template Content for Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Template Content for Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.DeploymentName)

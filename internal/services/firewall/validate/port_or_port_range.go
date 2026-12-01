@@ -13,7 +13,7 @@ func PortOrPortRangeWithin(min int, max int) func(any, string) ([]string, []erro
 	return func(i any, k string) (warnings []string, errors []error) {
 		v, ok := i.(string)
 		if !ok {
-			errors = append(errors, fmt.Errorf("expected type of `%s` to be string", k))
+			errors = append(errors, fmt.Errorf("expected type of %q to be string", k))
 			return warnings, errors
 		}
 
@@ -28,7 +28,7 @@ func PortOrPortRangeWithin(min int, max int) func(any, string) ([]string, []erro
 		// Allowed format including: `num` or `num1-num2` (num1 < num2).
 		groups := regexp.MustCompile(`^(\d+)((-)(\d+))?$`).FindStringSubmatch(v)
 		if len(groups) != 5 {
-			errors = append(errors, fmt.Errorf("expected `number` or `num1-num2` but got `%s`", v))
+			errors = append(errors, fmt.Errorf("expected `number` or `num1-num2` but got %q", v))
 			return warnings, errors
 		}
 

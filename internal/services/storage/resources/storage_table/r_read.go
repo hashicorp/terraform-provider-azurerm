@@ -30,7 +30,7 @@ func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.GetAccount(ctx, commonids.NewStorageAccountID(rmId.SubscriptionId, rmId.ResourceGroup, rmId.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Storage Account `%s` for Table `%s`: %+v", accountName, tableName, err)
+		return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 	if account == nil {
 		log.Printf("Unable to determine Resource Group for Storage Table %q (Account %s) - assuming removed & removing from state", tableName, accountName)
@@ -45,7 +45,7 @@ func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
 
 	exists, err := client.Exists(ctx, tableName)
 	if err != nil {
-		return fmt.Errorf("retrieving table `%s`: %+v", tableName, err)
+		return fmt.Errorf("retrieving table %q: %+v", tableName, err)
 	}
 	if exists == nil || !*exists {
 		log.Printf("[DEBUG] table %q not found, removing from state", tableName)
@@ -60,7 +60,7 @@ func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
 
 	acls, err := aclClient.GetACLs(ctx, tableName)
 	if err != nil {
-		return fmt.Errorf("retrieving ACLs for table `%s`: %+v", tableName, err)
+		return fmt.Errorf("retrieving ACLs for table %q: %+v", tableName, err)
 	}
 
 	d.Set("name", tableName)

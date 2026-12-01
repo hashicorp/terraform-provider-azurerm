@@ -63,7 +63,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 			if err != nil {
 				// 403 is returned if group does not exist, bug tracked at: https://github.com/Azure/azure-rest-api-specs/issues/9549
 				if !response.WasNotFound(existing.HttpResponse) && !response.WasForbidden(existing.HttpResponse) {
-					return fmt.Errorf("unable to check for presence of existing Management Group `%s`: %+v", groupName, err)
+					return fmt.Errorf("unable to check for presence of existing Management Group %q: %+v", groupName, err)
 				}
 			}
 			if !response.WasNotFound(existing.HttpResponse) && !response.WasForbidden(existing.HttpResponse) {
@@ -117,7 +117,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 		RetryErrorStatusCodes: []int{http.StatusForbidden},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("failed waiting for read on Managementgroup `%s`", groupName)
+		return fmt.Errorf("failed waiting for read on Managementgroup %q", groupName)
 	}
 
 	resp, err := client.Get(ctx, id, managementgroups.GetOperationOptions{
@@ -127,7 +127,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 		Recurse:      &recurse,
 	})
 	if err != nil {
-		return fmt.Errorf("unable to retrieve Management Group `%s`: %+v", groupName, err)
+		return fmt.Errorf("unable to retrieve Management Group %q: %+v", groupName, err)
 	}
 
 	subscriptionIds := expandManagementGroupSubscriptionIds(d.Get("subscription_ids").(*pluginsdk.Set))
@@ -139,7 +139,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 			if props := model.Properties; props != nil {
 				subscriptionIdsToRemove, err := determineManagementGroupSubscriptionsIdsToRemove(props.Children, subscriptionIds)
 				if err != nil {
-					return fmt.Errorf("unable to determine which subscriptions should be removed from Management Group `%s`: %+v", groupName, err)
+					return fmt.Errorf("unable to determine which subscriptions should be removed from Management Group %q: %+v", groupName, err)
 				}
 
 				for _, subscriptionId := range *subscriptionIdsToRemove {
@@ -149,7 +149,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 					})
 					if err != nil {
 						if !response.WasNotFound(deleteResp.HttpResponse) {
-							return fmt.Errorf("unable to de-associate Subscription `%s` from Management Group `%s`: %+v", subscriptionId, groupName, err)
+							return fmt.Errorf("unable to de-associate Subscription %q from Management Group %q: %+v", subscriptionId, groupName, err)
 						}
 					}
 				}
@@ -163,7 +163,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 		if _, err := client.SubscriptionsCreate(ctx, managementgroups.NewSubscriptionID(groupName, subscriptionId), managementgroups.SubscriptionsCreateOperationOptions{
 			CacheControl: &managementGroupCacheControl,
 		}); err != nil {
-			return fmt.Errorf("[DEBUG] Error assigning Subscription ID `%s` to Management Group `%s`: %+v", subscriptionId, groupName, err)
+			return fmt.Errorf("[DEBUG] Error assigning Subscription ID %q to Management Group %q: %+v", subscriptionId, groupName, err)
 		}
 	}
 

@@ -44,7 +44,7 @@ func resourceDataFactoryDatasetCosmosDbSQLAPIRead(d *pluginsdk.ResourceData, met
 
 	cosmosDbTable, ok := resp.Properties.AsCosmosDbSQLAPICollectionDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset CosmosDB SQL API %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeCosmosDbSQLAPICollection, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset CosmosDB SQL API %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeCosmosDbSQLAPICollection, resp.Properties)
 	}
 
 	d.Set("additional_properties", cosmosDbTable.AdditionalProperties)

@@ -26,10 +26,10 @@ func resourceStorageShareDirectoryDelete(d *pluginsdk.ResourceData, meta any) er
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for Directory `%s` (Share `%s`): %+v", id.AccountId.AccountName, id.DirectoryPath, id.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %+v", id.AccountId.AccountName, id.DirectoryPath, id.ShareName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", id.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
 	}
 
 	client, err := storageClient.FileShareDirectoriesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())

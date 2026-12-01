@@ -26,7 +26,7 @@ func resourceBotChannelsRegistrationDelete(d *pluginsdk.ResourceData, meta any) 
 	resp, err := client.Delete(ctx, id.ResourceGroupName, id.BotServiceName)
 	if err != nil {
 		if !response.WasNotFound(resp.Response) {
-			return fmt.Errorf("deleting Bot Channels Registration `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
+			return fmt.Errorf("deleting Bot Channels Registration %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
 		}
 	}
 

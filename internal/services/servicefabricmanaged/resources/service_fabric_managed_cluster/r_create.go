@@ -50,7 +50,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 				existing, err := clusterClient.Get(ctx, managedClusterId)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("while checking if cluster `%s` already exists: %+v", managedClusterId.String(), err)
+						return fmt.Errorf("while checking if cluster %q already exists: %+v", managedClusterId.String(), err)
 					}
 				} else {
 					return metadata.ResourceRequiresImport("azurerm_service_fabric_managed_cluster", managedClusterId)
@@ -99,7 +99,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			for _, nt := range model.NodeTypes {
 				nodeTypeProperties, err := expandNodeTypeProperties(&nt)
 				if err != nil {
-					return fmt.Errorf("while expanding node type `%s`: %+v", nt.Name, err)
+					return fmt.Errorf("while expanding node type %q: %+v", nt.Name, err)
 				}
 
 				nodeTypeId := nodetype.NewNodeTypeID(subscriptionId, model.ResourceGroup, model.Name, nt.Name)
@@ -249,12 +249,12 @@ func expandNodeTypeProperties(nt *NodeType) (*nodetype.NodeTypeProperties, error
 
 	appFrom, appTo, err := parsePortRange(nt.ApplicationPorts)
 	if err != nil {
-		return nil, fmt.Errorf("while parsing application port range (`%s`): %+v", nt.ApplicationPorts, err)
+		return nil, fmt.Errorf("while parsing application port range (%q): %+v", nt.ApplicationPorts, err)
 	}
 
 	ephemeralFrom, ephemeralTo, err := parsePortRange(nt.EphemeralPorts)
 	if err != nil {
-		return nil, fmt.Errorf("while parsing ephemeral port range (`%s`): %+v", nt.EphemeralPorts, err)
+		return nil, fmt.Errorf("while parsing ephemeral port range (%q): %+v", nt.EphemeralPorts, err)
 	}
 	nodeTypeProperties := &nodetype.NodeTypeProperties{
 		ApplicationPorts: &nodetype.EndpointRangeDescription{

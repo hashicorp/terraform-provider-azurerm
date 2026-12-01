@@ -88,7 +88,7 @@ func FindDatabaseReplicationPartners(ctx context.Context, databasesClient *datab
 
 		resourcesIterator, err := resourcesClient.ListComplete(ctx, *linkSubscription, listOptions)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving Partner SQL Servers with filter `%s` for %q: %+v", filter, linkDatabase, err)
+			return nil, fmt.Errorf("retrieving Partner SQL Servers with filter %q for %q: %+v", filter, linkDatabase, err)
 		}
 
 		log.Printf("[INFO] Found %d Partner SQL Servers with filter: %q", len(resourcesIterator.Items), filter)

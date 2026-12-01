@@ -35,7 +35,7 @@ func resourceBotWebAppRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Web App Bot `%s` (Resource Group `%s`): %+v", id.BotServiceName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Web App Bot %q (Resource Group %q): %+v", id.BotServiceName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.BotServiceName)

@@ -51,7 +51,7 @@ func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, sub
 			log.Printf("[DEBUG] Querying Microsoft Graph to discover authenticated service principal object ID because the `oid` claim was missing from the access token")
 			id, err := graph.ServicePrincipalObjectID(ctx, authorizer, config.Environment, config.ClientID)
 			if err != nil {
-				return nil, fmt.Errorf("attempting to discover object ID for authenticated service principal with client ID `%s`: %+v", config.ClientID, err)
+				return nil, fmt.Errorf("attempting to discover object ID for authenticated service principal with client ID %q: %+v", config.ClientID, err)
 			}
 
 			objectId = *id

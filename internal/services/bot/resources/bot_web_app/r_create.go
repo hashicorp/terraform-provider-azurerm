@@ -31,7 +31,7 @@ func resourceBotWebAppCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.Get(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of creating Web App Bot `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+				return fmt.Errorf("checking for presence of creating Web App Bot %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 			}
 		}
 		if !response.WasNotFound(existing.Response.Response) {
@@ -73,7 +73,7 @@ func resourceBotWebAppCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := client.Create(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName, bot); err != nil {
-		return fmt.Errorf("creating Web App Bot `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+		return fmt.Errorf("creating Web App Bot %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 	}
 
 	d.SetId(resourceId.ID())

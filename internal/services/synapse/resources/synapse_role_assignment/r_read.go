@@ -29,7 +29,7 @@ func resourceSynapseRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) erro
 	env := account.From(meta).Environment
 	synapseDomainSuffix, ok := env.Synapse.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine the domain suffix for synapse in environment `%s`: %+v", env.Name, env.Storage)
+		return fmt.Errorf("could not determine the domain suffix for synapse in environment %q: %+v", env.Name, env.Storage)
 	}
 
 	id, err := parse.RoleAssignmentID(d.Id())
@@ -58,7 +58,7 @@ func resourceSynapseRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) erro
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving Synapse RoleAssignment (Resource Group `%s`): %+v", workspaceName, err)
+		return fmt.Errorf("retrieving Synapse RoleAssignment (Resource Group %q): %+v", workspaceName, err)
 	}
 
 	principalID := ""
@@ -83,7 +83,7 @@ func resourceSynapseRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) erro
 	if resp.RoleDefinitionID != nil {
 		role, err := roleDefinitionsClient.GetRoleDefinitionByID(ctx, resp.RoleDefinitionID.String())
 		if err != nil {
-			return fmt.Errorf("retrieving role definition by ID `%s`: %+v", resp.RoleDefinitionID.String(), err)
+			return fmt.Errorf("retrieving role definition by ID %q: %+v", resp.RoleDefinitionID.String(), err)
 		}
 		d.Set("role_name", role.Name)
 	}
@@ -108,5 +108,5 @@ func getRoleIdByName(ctx context.Context, client *synapse.RoleDefinitionsClient,
 		}
 	}
 
-	return nil, fmt.Errorf("role name `%s` invalid for scope `%s`. Available role names are `%s`", roleName, scope, strings.Join(availableRoleName, ","))
+	return nil, fmt.Errorf("role name %q invalid for scope %q. Available role names are %q", roleName, scope, strings.Join(availableRoleName, ","))
 }

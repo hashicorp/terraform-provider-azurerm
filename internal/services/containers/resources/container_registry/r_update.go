@@ -41,7 +41,7 @@ func resourceContainerRegistryUpdate(d *pluginsdk.ResourceData, meta any) error 
 	// handle upgrade to Premium SKU first
 	if skuChange && isPremiumSku {
 		if err := applyContainerRegistrySku(d, meta, sku, *id); err != nil {
-			return fmt.Errorf("applying sku `%s` for %s: %+v", sku, id, err)
+			return fmt.Errorf("applying sku %q for %s: %+v", sku, id, err)
 		}
 	}
 
@@ -183,7 +183,7 @@ func resourceContainerRegistryUpdate(d *pluginsdk.ResourceData, meta any) error 
 	// downgrade to Basic or Standard SKU
 	if skuChange && (isBasicSku || isStandardSku) {
 		if err := applyContainerRegistrySku(d, meta, sku, *id); err != nil {
-			return fmt.Errorf("applying sku `%s` for %s: %+v", sku, id, err)
+			return fmt.Errorf("applying sku %q for %s: %+v", sku, id, err)
 		}
 	}
 

@@ -32,7 +32,7 @@ func resourceKustoEventHubDataConnectionRead(d *pluginsdk.ResourceData, meta any
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving Kusto Event Hub Data Connection `%s` (Resource Group `%s`, Cluster `%s`, Database `%s`): %+v", id.DataConnectionName, id.ResourceGroupName, id.ClusterName, id.DatabaseName, err)
+		return fmt.Errorf("retrieving Kusto Event Hub Data Connection %q (Resource Group %q, Cluster %q, Database %q): %+v", id.DataConnectionName, id.ResourceGroupName, id.ClusterName, id.DatabaseName, err)
 	}
 
 	d.Set("name", id.DataConnectionName)

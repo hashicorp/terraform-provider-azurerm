@@ -34,7 +34,7 @@ func resourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Spring Cloud App `%s` (Spring Cloud Service `%s` / Resource Group `%s`): %+v", id.AppName, id.SpringName, id.ResourceGroupName, err)
+		return fmt.Errorf("reading Spring Cloud App %q (Spring Cloud Service %q / Resource Group %q): %+v", id.AppName, id.SpringName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.AppName)

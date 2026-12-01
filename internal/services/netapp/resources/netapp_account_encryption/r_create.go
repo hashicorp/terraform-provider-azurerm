@@ -109,11 +109,11 @@ func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyvau
 		// Same-tenant scenario: lookup the key vault ID
 		keyVaultID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionID, keyId.KeyVaultBaseURL)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving the resource id the key vault at url `%s`: %+v", keyId.KeyVaultBaseURL, err)
+			return nil, fmt.Errorf("retrieving the resource id the key vault at url %q: %+v", keyId.KeyVaultBaseURL, err)
 		}
 
 		if keyVaultID == nil {
-			return nil, fmt.Errorf("keyVaultID is nil for key vault url `%s`", keyId.KeyVaultBaseURL)
+			return nil, fmt.Errorf("keyVaultID is nil for key vault url %q", keyId.KeyVaultBaseURL)
 		}
 
 		keyVaultResourceID = pointer.From(keyVaultID)

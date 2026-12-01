@@ -23,7 +23,7 @@ func RestorableDroppedDatabaseID(input string) (*RestorableDroppedDatabaseId, er
 	inputList := strings.Split(input, ",")
 
 	if len(inputList) != 2 {
-		return nil, fmt.Errorf("[ERROR] Unable to parse Microsoft Sql Managed Instance Restorable DB ID `%s`, please refer to '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/resGroup1/providers/Microsoft.Sql/managedInstances/managedInstance1/restorableDroppedDatabases/miDB1,000000000000000000'", input)
+		return nil, fmt.Errorf("[ERROR] Unable to parse Microsoft Sql Managed Instance Restorable DB ID %q, please refer to '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/resGroup1/providers/Microsoft.Sql/managedInstances/managedInstance1/restorableDroppedDatabases/miDB1,000000000000000000'", input)
 	}
 
 	restorableDBId := RestorableDroppedDatabaseId{
@@ -32,7 +32,7 @@ func RestorableDroppedDatabaseID(input string) (*RestorableDroppedDatabaseId, er
 
 	id, err := azure.ParseAzureResourceID(inputList[0])
 	if err != nil {
-		return nil, fmt.Errorf("[ERROR] Unable to parse Microsoft Sql Managed Instance Restorable DB ID `%s`: %+v", input, err)
+		return nil, fmt.Errorf("[ERROR] Unable to parse Microsoft Sql Managed Instance Restorable DB ID %q: %+v", input, err)
 	}
 
 	restorableDBId.ResourceGroup = id.ResourceGroup

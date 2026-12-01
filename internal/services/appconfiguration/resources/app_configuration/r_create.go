@@ -176,22 +176,22 @@ func expandAppConfigurationReplicas(input []any, configurationStoreName, configu
 		replicaName := replica["name"].(string)
 		replicaLocation := location.Normalize(replica["location"].(string))
 		if strings.EqualFold(replicaLocation, configurationStoreLocation) {
-			return nil, fmt.Errorf("location (`%s`) of replica `%s` is duplicated with original configuration store `%s`", replicaLocation, replicaName, configurationStoreName)
+			return nil, fmt.Errorf("location (%q) of replica %q is duplicated with original configuration store %q", replicaLocation, replicaName, configurationStoreName)
 		}
 
 		if name, ok := locationSet[replicaLocation]; ok {
-			return nil, fmt.Errorf("location (`%s`) of replica `%s` is duplicated with replica `%s`", replicaLocation, replicaName, name)
+			return nil, fmt.Errorf("location (%q) of replica %q is duplicated with replica %q", replicaLocation, replicaName, name)
 		}
 		locationSet[replicaLocation] = replicaName
 
 		normalizedReplicaName := strings.ToLower(replicaName)
 		if _, ok := replicaNameSet[normalizedReplicaName]; ok {
-			return nil, fmt.Errorf("replica name `%s` is duplicated", replicaName)
+			return nil, fmt.Errorf("replica name %q is duplicated", replicaName)
 		}
 		replicaNameSet[normalizedReplicaName] = struct{}{}
 
 		if len(replicaName)+len(configurationStoreName) > 60 {
-			return nil, fmt.Errorf("replica name `%s` is too long, the total length of replica name and configuration store name should be less or equal than 60", replicaName)
+			return nil, fmt.Errorf("replica name %q is too long, the total length of replica name and configuration store name should be less or equal than 60", replicaName)
 		}
 
 		result = append(result, replicas.Replica{

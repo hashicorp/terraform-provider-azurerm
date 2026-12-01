@@ -116,7 +116,7 @@ func resourceCdnFrontDoorFirewallPolicyUpdate(d *pluginsdk.ResourceData, meta an
 		}
 
 		if pointer.From(model.Sku.Name) != webapplicationfirewallpolicies.SkuNamePremiumAzureFrontDoor && managedRules != nil {
-			return fmt.Errorf("the 'managed_rule' field is only supported when using the sku 'Premium_AzureFrontDoor', got `%s`", pointer.From(model.Sku.Name))
+			return fmt.Errorf("the 'managed_rule' field is only supported when using the sku 'Premium_AzureFrontDoor', got %q", pointer.From(model.Sku.Name))
 		}
 
 		if managedRules != nil {

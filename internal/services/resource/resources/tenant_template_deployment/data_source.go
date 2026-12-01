@@ -57,7 +57,7 @@ func dataSourceTenantTemplateDeploymentRead(d *schema.ResourceData, meta any) er
 			return fmt.Errorf("template %s in tenant was not found", id.DeploymentName)
 		}
 
-		return fmt.Errorf("retrieving Tenant Template Deployment `%s`: %+v", id.DeploymentName, err)
+		return fmt.Errorf("retrieving Tenant Template Deployment %q: %+v", id.DeploymentName, err)
 	}
 
 	d.SetId(id.ID())

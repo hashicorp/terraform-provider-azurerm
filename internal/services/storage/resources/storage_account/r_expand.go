@@ -37,10 +37,10 @@ func expandAccountCustomerManagedKey(ctx context.Context, keyVaultClient *keyvau
 	if !features.SixPointOh() {
 		if accountKind == storageaccounts.KindStorage {
 			if queueEncryptionKeyType == storageaccounts.KeyTypeAccount {
-				return nil, fmt.Errorf("`queue_encryption_key_type` set to `%s` cannot be used with account kind `%s`", string(storageaccounts.KeyTypeAccount), string(storageaccounts.KindStorage))
+				return nil, fmt.Errorf("`queue_encryption_key_type = %q` cannot be used with account kind `%q`", string(storageaccounts.KeyTypeAccount), string(storageaccounts.KindStorage))
 			}
 			if tableEncryptionKeyType == storageaccounts.KeyTypeAccount {
-				return nil, fmt.Errorf("`table_encryption_key_type` set to `%s` cannot be used with account kind `%s`", string(storageaccounts.KeyTypeAccount), string(storageaccounts.KindStorage))
+				return nil, fmt.Errorf("`table_encryption_key_type = %q` cannot be used with account kind `%q`", string(storageaccounts.KeyTypeAccount), string(storageaccounts.KindStorage))
 			}
 		}
 	}
@@ -64,7 +64,7 @@ func expandAccountCustomerManagedKey(ctx context.Context, keyVaultClient *keyvau
 	}
 
 	if expandedIdentity.Type != identity.TypeUserAssigned && expandedIdentity.Type != identity.TypeSystemAssignedUserAssigned {
-		return nil, fmt.Errorf("customer managed key can only be configured when the storage account uses a `UserAssigned` or `SystemAssigned, UserAssigned` managed identity but got `%s`", string(expandedIdentity.Type))
+		return nil, fmt.Errorf("customer managed key can only be configured when the storage account uses a `UserAssigned` or `SystemAssigned, UserAssigned` managed identity but got %q", string(expandedIdentity.Type))
 	}
 
 	v := input[0].(map[string]any)
@@ -81,7 +81,7 @@ func expandAccountCustomerManagedKey(ctx context.Context, keyVaultClient *keyvau
 			return nil, err
 		}
 		if keyVaultIdRaw == nil {
-			return nil, fmt.Errorf("unable to find the Resource Manager ID for the Key Vault URI `%s` in %s", keyID.KeyVaultBaseURL, subscriptionResourceId)
+			return nil, fmt.Errorf("unable to find the Resource Manager ID for the Key Vault URI %q in %s", keyID.KeyVaultBaseURL, subscriptionResourceId)
 		}
 		keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 		if err != nil {

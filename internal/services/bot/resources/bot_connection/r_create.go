@@ -32,7 +32,7 @@ func resourceArmBotConnectionCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.Get(ctx, resourceId.ResourceGroup, resourceId.BotServiceName, resourceId.ConnectionName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Bot Connection `%s` (Bot `%s` / Resource Group `%s`): %+v", resourceId.ConnectionName, resourceId.BotServiceName, resourceId.ResourceGroup, err)
+				return fmt.Errorf("checking for presence of existing Bot Connection %q (Bot %q / Resource Group %q): %+v", resourceId.ConnectionName, resourceId.BotServiceName, resourceId.ResourceGroup, err)
 			}
 		}
 		if !response.WasNotFound(existing.Response.Response) {
@@ -66,7 +66,7 @@ func resourceArmBotConnectionCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if serviceProviderId == nil {
-		return fmt.Errorf("the Service Provider `%s` was not found. The available service providers are %s", serviceProviderName, strings.Join(availableProviders, ","))
+		return fmt.Errorf("the Service Provider %q was not found. The available service providers are %s", serviceProviderName, strings.Join(availableProviders, ","))
 	}
 
 	connection := botservice.ConnectionSetting{
@@ -85,7 +85,7 @@ func resourceArmBotConnectionCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := client.Create(ctx, resourceId.ResourceGroup, resourceId.BotServiceName, resourceId.ConnectionName, connection); err != nil {
-		return fmt.Errorf("creating Bot Connection `%s` (Bot `%s` / Resource Group `%s`): %+v", resourceId.ConnectionName, resourceId.BotServiceName, resourceId.ResourceGroup, err)
+		return fmt.Errorf("creating Bot Connection %q (Bot %q / Resource Group %q): %+v", resourceId.ConnectionName, resourceId.BotServiceName, resourceId.ResourceGroup, err)
 	}
 
 	d.SetId(resourceId.ID())

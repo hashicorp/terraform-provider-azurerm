@@ -42,19 +42,19 @@ func resourceStorageObjectReplicationUpdate(d *pluginsdk.ResourceData, meta any)
 	// update in dest storage account
 	resp, err := client.ObjectReplicationPoliciesCreateOrUpdate(ctx, id.Dst, props)
 	if err != nil {
-		return fmt.Errorf("updating %q for destination storage account name `%s`: %+v", id, id.Dst.StorageAccountName, err)
+		return fmt.Errorf("updating %q for destination storage account name %q: %+v", id, id.Dst.StorageAccountName, err)
 	}
 	if resp.Model == nil {
-		return fmt.Errorf("nil model returned for Storage Object Replication for destination storage account name `%s` ID", id.Dst.StorageAccountName)
+		return fmt.Errorf("nil model returned for Storage Object Replication for destination storage account name %q ID", id.Dst.StorageAccountName)
 	}
 	if resp.Model.Properties == nil {
-		return fmt.Errorf("nil properties returned for Storage Object Replication for destination storage account name `%s` ID", id.Dst.StorageAccountName)
+		return fmt.Errorf("nil properties returned for Storage Object Replication for destination storage account name %q ID", id.Dst.StorageAccountName)
 	}
 
 	// update in source storage account, update policy Id and ruleId
 	props.Properties.Rules = resp.Model.Properties.Rules
 	if _, err := client.ObjectReplicationPoliciesCreateOrUpdate(ctx, id.Src, props); err != nil {
-		return fmt.Errorf("updating %q for source storage account name `%s`: %+v", id, id.Src.StorageAccountName, err)
+		return fmt.Errorf("updating %q for source storage account name %q: %+v", id, id.Src.StorageAccountName, err)
 	}
 
 	return resourceStorageObjectReplicationRead(d, meta)

@@ -86,7 +86,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			for _, v := range domainList {
 				tmpID, tmpErr := domains.ParseDomainIDInsensitively(v)
 				if tmpErr != nil {
-					return fmt.Errorf("parsing domain ID `%s` from LinkedDomains for %s: %+v", v, communicationServiceId, err)
+					return fmt.Errorf("parsing domain ID %q from LinkedDomains for %s: %+v", v, communicationServiceId, err)
 				}
 
 				if strings.EqualFold(eMailServiceDomainId.ID(), tmpID.ID()) {

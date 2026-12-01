@@ -102,7 +102,7 @@ func resourceKeyVaultAccessPolicyCreate(d *pluginsdk.ResourceData, meta any) err
 
 	updateId := vaults.NewOperationKindID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, vaults.AccessPolicyUpdateKindAdd)
 	if _, err = client.UpdateAccessPolicy(ctx, updateId, parameters); err != nil {
-		return fmt.Errorf("creating Access Policy (Object ID `%s` / Application ID `%s`) within %s: %+v", objectId, applicationId, *keyVaultId, err)
+		return fmt.Errorf("creating Access Policy (Object ID %q / Application ID %q) within %s: %+v", objectId, applicationId, *keyVaultId, err)
 	}
 	deadline, ok := ctx.Deadline()
 	if !ok {
@@ -117,7 +117,7 @@ func resourceKeyVaultAccessPolicyCreate(d *pluginsdk.ResourceData, meta any) err
 		Timeout:                   time.Until(deadline),
 	}
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("creating Access Policy (Object ID: `%s`) within %s: %+v", objectId, keyVaultId, err)
+		return fmt.Errorf("creating Access Policy (Object ID: %q) within %s: %+v", objectId, keyVaultId, err)
 	}
 
 	d.SetId(id.ID())

@@ -50,10 +50,10 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, storageShareId.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for Directory `%s` (Share `%s`): %+v", storageShareId.AccountId.AccountName, directoryName, storageShareId.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %+v", storageShareId.AccountId.AccountName, directoryName, storageShareId.ShareName, err)
 	}
 	if account == nil {
-		return fmt.Errorf("locating Storage Account `%s`", storageShareId.AccountId.AccountName)
+		return fmt.Errorf("locating Storage Account %q", storageShareId.AccountId.AccountName)
 	}
 
 	accountId, err := accounts.ParseAccountID(storageShareId.ID(), storageClient.StorageDomainSuffix)

@@ -35,7 +35,7 @@ func resourceDataFactoryLinkedServiceCosmosDbMongoAPIRead(d *pluginsdk.ResourceD
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Data Factory Linked Service CosmosDB `%s` (Data Factory `%s` / Resource Group `%s`): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
+		return fmt.Errorf("retrieving Data Factory Linked Service CosmosDB %q (Data Factory %q / Resource Group %q): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
 	}
 
 	d.Set("name", resp.Name)
@@ -43,7 +43,7 @@ func resourceDataFactoryLinkedServiceCosmosDbMongoAPIRead(d *pluginsdk.ResourceD
 
 	cosmosdb, ok := resp.Properties.AsCosmosDbMongoDbAPILinkedService()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Linked Service CosmosDb `%s` (Data Factory `%s` / Resource Group `%s`): Expected: `%s` Received: `%s`", id.Name, id.FactoryName, id.ResourceGroup, datafactory.TypeBasicLinkedServiceTypeCosmosDbMongoDbAPI, *resp.Type)
+		return fmt.Errorf("classifying Data Factory Linked Service CosmosDb %q (Data Factory %q / Resource Group %q): Expected: %q Received: %q", id.Name, id.FactoryName, id.ResourceGroup, datafactory.TypeBasicLinkedServiceTypeCosmosDbMongoDbAPI, *resp.Type)
 	}
 
 	d.Set("additional_properties", cosmosdb.AdditionalProperties)

@@ -46,13 +46,13 @@ func (r RoleDefinitionID) Segments() []resourceids.Segment {
 func RoleDefinitionId(input string) (*RoleDefinitionID, error) {
 	parts := strings.Split(input, "|")
 	if len(parts) != 2 {
-		return nil, fmt.Errorf("could not parse Role Definition ID, invalid format `%s`", input)
+		return nil, fmt.Errorf("could not parse Role Definition ID, invalid format %q", input)
 	}
 
 	idParts := strings.Split(parts[0], "roleDefinitions/")
 
 	if !strings.HasPrefix(parts[1], "/subscriptions/") && !strings.HasPrefix(parts[1], "/providers/Microsoft.Management/managementGroups/") {
-		return nil, fmt.Errorf("failed to parse scope from Role Definition ID `%s`", input)
+		return nil, fmt.Errorf("failed to parse scope from Role Definition ID %q", input)
 	}
 
 	roleDefinitionID := RoleDefinitionID{
@@ -61,7 +61,7 @@ func RoleDefinitionId(input string) (*RoleDefinitionID, error) {
 	}
 
 	if len(idParts) < 1 {
-		return nil, fmt.Errorf("failed to parse Role Definition ID from resource ID `%s`", input)
+		return nil, fmt.Errorf("failed to parse Role Definition ID from resource ID %q", input)
 	} else {
 		roleDefinitionID.RoleID = idParts[1]
 	}

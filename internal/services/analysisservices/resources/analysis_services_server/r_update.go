@@ -39,7 +39,7 @@ func resourceAnalysisServicesServerUpdate(d *pluginsdk.ResourceData, meta any) e
 	}
 	state := *serverResp.Model.Properties.State
 	if state != servers.StateSucceeded && state != servers.StatePaused {
-		return fmt.Errorf("updating %s: State must be either Succeeded or Paused but got `%s`", *id, string(state))
+		return fmt.Errorf("updating %s: State must be either Succeeded or Paused but got %q", *id, string(state))
 	}
 	isPaused := state == servers.StatePaused
 

@@ -43,7 +43,7 @@ func NewWorkspaceApplicationGroupAssociationId(workspace workspace.WorkspaceId, 
 func WorkspaceApplicationGroupAssociationID(input string) (*WorkspaceApplicationGroupAssociationId, error) {
 	segments := strings.Split(input, "|")
 	if len(segments) != 2 {
-		return nil, fmt.Errorf("expected an ID in the format {workspaceID}|{applicationGroupID} but got `%s`", input)
+		return nil, fmt.Errorf("expected an ID in the format {workspaceID}|{applicationGroupID} but got %q", input)
 	}
 
 	workspaceId, err := workspace.ParseWorkspaceID(segments[0])
@@ -65,7 +65,7 @@ func WorkspaceApplicationGroupAssociationID(input string) (*WorkspaceApplication
 func WorkspaceApplicationGroupAssociationIDInsensitively(input string) (*WorkspaceApplicationGroupAssociationId, error) {
 	segments := strings.Split(input, "|")
 	if len(segments) != 2 {
-		return nil, fmt.Errorf("expected an ID in the format {workspaceID}|{applicationGroupID} but got `%s`", input)
+		return nil, fmt.Errorf("expected an ID in the format {workspaceID}|{applicationGroupID} but got %q", input)
 	}
 
 	workspaceId, err := workspace.ParseWorkspaceIDInsensitively(segments[0])

@@ -59,7 +59,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 			}
 		}
 		if len(missingFields) > 0 {
-			return fmt.Errorf("`%s` should be specified in `values` when type is `%s` for `azurerm_automation_connection`", strings.Join(missingFields, ", "), connectionTypeName)
+			return fmt.Errorf("%q should be specified in `values` when type is %q for `azurerm_automation_connection`", strings.Join(missingFields, ", "), connectionTypeName)
 		}
 	}
 

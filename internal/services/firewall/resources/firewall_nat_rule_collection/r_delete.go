@@ -37,19 +37,19 @@ func resourceFirewallNatRuleCollectionDelete(d *pluginsdk.ResourceData, meta any
 			return nil
 		}
 
-		return fmt.Errorf("making Read request on Azure Firewall `%s` (Resource Group `%s`): %+v", id.AzureFirewallName, id.ResourceGroup, err)
+		return fmt.Errorf("making Read request on Azure Firewall %q (Resource Group %q): %+v", id.AzureFirewallName, id.ResourceGroup, err)
 	}
 
 	if firewall.Model == nil {
-		return fmt.Errorf("retrieving NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `model` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving NAT Rule Collection %q (Firewall %q / Resource Group %q): `model` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	props := firewall.Model.Properties
 	if props == nil {
-		return fmt.Errorf("retrieving NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving NAT Rule Collection %q (Firewall %q / Resource Group %q): `props` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 	if props.NetworkRuleCollections == nil {
-		return fmt.Errorf("retrieving NAT Rule Collection `%s` (Firewall `%s` / Resource Group `%s`): `props.NatRuleCollections` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
+		return fmt.Errorf("retrieving NAT Rule Collection %q (Firewall %q / Resource Group %q): `props.NatRuleCollections` was nil", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup)
 	}
 
 	natRules := make([]azurefirewalls.AzureFirewallNatRuleCollection, 0)
@@ -65,7 +65,7 @@ func resourceFirewallNatRuleCollectionDelete(d *pluginsdk.ResourceData, meta any
 	props.NatRuleCollections = &natRules
 
 	if err := client.CreateOrUpdateThenPoll(ctx, firewallId, *firewall.Model, azurefirewalls.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("deleting NAT Rule Collection `%s` from Firewall `%s` (Resource Group `%s`): %+v", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
+		return fmt.Errorf("deleting NAT Rule Collection %q from Firewall %q (Resource Group %q): %+v", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
 	}
 
 	return nil

@@ -46,7 +46,7 @@ func ImportDataFactoryLinkedService(expectType datafactory.TypeBasicLinkedServic
 		}
 
 		if datafactory.TypeBasicLinkedService(t) != expectType {
-			return nil, fmt.Errorf("data factory linked service has mismatched type, expected: `%s`, got `%s`", expectType, t)
+			return nil, fmt.Errorf("data factory linked service has mismatched type, expected: %q, got %q", expectType, t)
 		}
 
 		return []*pluginsdk.ResourceData{d}, nil

@@ -29,10 +29,10 @@ func resourceGroupTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, me
 
 	template, err := client.Get(ctx, id.ResourceGroupName, id.DeploymentName)
 	if err != nil {
-		return fmt.Errorf("retrieving Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("retrieving Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 	if template.Properties == nil {
-		return fmt.Errorf("retrieving Template Deployment `%s` (Resource Group `%s`): `properties` was nil", id.DeploymentName, id.ResourceGroupName)
+		return fmt.Errorf("retrieving Template Deployment %q (Resource Group %q): `properties` was nil", id.DeploymentName, id.ResourceGroupName)
 	}
 
 	// the API doesn't have a Patch operation, so we'll need to build one
@@ -69,7 +69,7 @@ func resourceGroupTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, me
 		// retrieve the existing content and reuse that
 		exportedTemplate, err := client.ExportTemplate(ctx, id.ResourceGroupName, id.DeploymentName)
 		if err != nil {
-			return fmt.Errorf("retrieving Contents for Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+			return fmt.Errorf("retrieving Contents for Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 		}
 
 		deployment.Properties.Template = exportedTemplate.Template
@@ -91,19 +91,19 @@ func resourceGroupTemplateDeploymentResourceUpdate(d *pluginsdk.ResourceData, me
 
 	log.Printf("[DEBUG] Running validation of Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	if err := validateResourceGroupTemplateDeployment(ctx, *id, deployment, client); err != nil {
-		return fmt.Errorf("validating Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("validating Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 	log.Printf("[DEBUG] Validated Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 
 	log.Printf("[DEBUG] Provisioning Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	future, err := client.CreateOrUpdate(ctx, id.ResourceGroupName, id.DeploymentName, deployment)
 	if err != nil {
-		return fmt.Errorf("creating Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("creating Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	log.Printf("[DEBUG] Waiting for deployment of Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 	if err := future.WaitForCompletionRef(ctx, client.Client); err != nil {
-		return fmt.Errorf("waiting for creation of Template Deployment `%s` (Resource Group `%s`): %+v", id.DeploymentName, id.ResourceGroupName, err)
+		return fmt.Errorf("waiting for creation of Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 
 	return resourceGroupTemplateDeploymentResourceRead(d, meta)

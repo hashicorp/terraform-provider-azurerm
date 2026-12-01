@@ -160,6 +160,8 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
                 instead: use the client's From(meta)
+          AZP008:
+            quoted-error: none # disabled as the check cannot tell a value (%q) from a name (backticks) - todo improve linter and turn back on
           AZS004:
             # exact-match only: report hand-written lists that exactly match the enum (a pure
             # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone

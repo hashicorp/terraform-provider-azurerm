@@ -37,7 +37,7 @@ func resourceDataFactoryLinkedServiceCosmosDbMongoAPICreateUpdate(d *pluginsdk.R
 			existing, err := client.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Data Factory Linked Service CosmosDb `%s` (Data Factory `%s` / Resource Group `%s`): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
+					return fmt.Errorf("checking for presence of existing Data Factory Linked Service CosmosDb %q (Data Factory %q / Resource Group %q): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
 				}
 			}
 
@@ -83,7 +83,7 @@ func resourceDataFactoryLinkedServiceCosmosDbMongoAPICreateUpdate(d *pluginsdk.R
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id.ResourceGroup, id.FactoryName, id.Name, linkedService, ""); err != nil {
-		return fmt.Errorf("creating/updating Data Factory Linked Service CosmosDb `%s` (Data Factory `%s` / Resource Group `%s`): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
+		return fmt.Errorf("creating/updating Data Factory Linked Service CosmosDb %q (Data Factory %q / Resource Group %q): %+v", id.Name, id.FactoryName, id.ResourceGroup, err)
 	}
 
 	d.SetId(id.ID())

@@ -316,7 +316,7 @@ func ValidateCdnFrontDoorUrlRedirectActionQueryString(i any, k string) (_ []stri
 func ValidateCdnFrontDoorCacheDuration(i any, k string) (_ []string, errors []error) {
 	v, ok := i.(string)
 	if !ok {
-		return nil, []error{fmt.Errorf("expected type of `%s` to be string", k)}
+		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
 	}
 
 	if strings.HasPrefix(v, "0.") {

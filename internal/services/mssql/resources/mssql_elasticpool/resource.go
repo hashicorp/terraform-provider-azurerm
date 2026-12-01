@@ -52,7 +52,7 @@ func RegisterResource() *pluginsdk.Resource {
 						sku := skuRaw[0].(map[string]any)
 						tier := sku["tier"].(string)
 						if !strings.EqualFold(tier, "Hyperscale") {
-							return fmt.Errorf("`high_availability_replica_count` can only be set when `sku.tier` is `Hyperscale`, got `%s`", tier)
+							return fmt.Errorf("`high_availability_replica_count` can only be set when `sku.tier` is `Hyperscale`, got %q", tier)
 						}
 					}
 				}

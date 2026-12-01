@@ -29,7 +29,7 @@ func resourceStorageShareFileRead(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account `%s` for File `%s` (Share `%s`): %+v", id.AccountId.AccountName, id.FileName, id.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for File %q (Share %q): %+v", id.AccountId.AccountName, id.FileName, id.ShareName, err)
 	}
 	if account == nil {
 		log.Printf("[WARN] Unable to determine Storage Account for %s - assuming removed & removing from state", id)
@@ -71,7 +71,7 @@ func resourceStorageShareFileRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("content_disposition", props.ContentDisposition)
 
 	if props.ContentLength == nil {
-		return fmt.Errorf("file share file properties `%s` returned no information about the content-length", id.FileName)
+		return fmt.Errorf("file share file properties %q returned no information about the content-length", id.FileName)
 	}
 
 	d.Set("content_length", int(*props.ContentLength))

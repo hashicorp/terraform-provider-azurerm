@@ -49,10 +49,10 @@ func resourceSpringCloudJavaDeploymentCreate(d *pluginsdk.ResourceData, meta any
 
 	service, err := servicesClient.Get(ctx, appId.ResourceGroupName, appId.SpringName)
 	if err != nil {
-		return fmt.Errorf("checking for presence of existing Spring Cloud Service `%s` (Resource Group `%s`): %+v", appId.SpringName, appId.ResourceGroupName, err)
+		return fmt.Errorf("checking for presence of existing Spring Cloud Service %q (Resource Group %q): %+v", appId.SpringName, appId.ResourceGroupName, err)
 	}
 	if service.Sku == nil || service.Sku.Name == nil || service.Sku.Tier == nil {
-		return fmt.Errorf("invalid `sku` for Spring Cloud Service `%s` (Resource Group `%s`)", appId.SpringName, appId.ResourceGroupName)
+		return fmt.Errorf("invalid `sku` for Spring Cloud Service %q (Resource Group %q)", appId.SpringName, appId.ResourceGroupName)
 	}
 
 	deployment := appplatform.DeploymentResource{

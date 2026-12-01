@@ -46,7 +46,7 @@ func resourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error {
 		tableName = id.TableName
 		account, err = storageClient.FindAccount(ctx, subscriptionId, accountName)
 		if err != nil {
-			return fmt.Errorf("retrieving Account `%s` for Table `%s`: %+v", accountName, tableName, err)
+			return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 		}
 		if account != nil {
 			storageTableId := tables.NewTableID(subscriptionId, account.StorageAccountId.ResourceGroupName, accountName, tableName)
@@ -63,7 +63,7 @@ func resourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error {
 		storageAccountId := commonids.NewStorageAccountID(storageTableId.SubscriptionId, storageTableId.ResourceGroupName, storageTableId.StorageAccountName)
 		account, err = storageClient.GetAccount(ctx, storageAccountId)
 		if err != nil {
-			return fmt.Errorf("retrieving Account `%s` for Table `%s`: %+v", accountName, tableName, err)
+			return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 		}
 	}
 

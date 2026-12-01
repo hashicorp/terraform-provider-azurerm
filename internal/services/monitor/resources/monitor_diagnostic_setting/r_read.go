@@ -38,7 +38,7 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Monitor Diagnostics Setting `%s` for Resource `%s`: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
+		return fmt.Errorf("retrieving Monitor Diagnostics Setting %q for Resource %q: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 
 	d.Set("name", id.DiagnosticSettingName)

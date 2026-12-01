@@ -68,7 +68,7 @@ func resourceVirtualMachineDataDiskAttachmentDelete(d *pluginsdk.ResourceData, m
 	virtualMachine.Model.Properties.ApplicationProfile = nil
 
 	if err := client.CreateOrUpdateThenPoll(ctx, virtualMachineId, *virtualMachine.Model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("removing %s from Virtual Machine `%s` : %+v", id, id.VirtualMachineName, err)
+		return fmt.Errorf("removing %s from Virtual Machine %q : %+v", id, id.VirtualMachineName, err)
 	}
 
 	return nil

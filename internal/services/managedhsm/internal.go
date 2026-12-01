@@ -122,13 +122,13 @@ func managedHSMKeyRefreshFunc(ctx context.Context, childItemUri string) pluginsd
 
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, childItemUri, nil)
 		if err != nil {
-			return nil, "pending", fmt.Errorf("building request to check Managed HSM Key at `%s`: %+v", childItemUri, err)
+			return nil, "pending", fmt.Errorf("building request to check Managed HSM Key at %q: %+v", childItemUri, err)
 		}
 
 		conn, err := client.Do(req)
 		if err != nil {
 			log.Printf("[DEBUG] Didn't find Managed HSM Key at %q", childItemUri)
-			return nil, "pending", fmt.Errorf("checking Managed HSM Key at `%s`: %+v", childItemUri, err)
+			return nil, "pending", fmt.Errorf("checking Managed HSM Key at %q: %+v", childItemUri, err)
 		}
 
 		defer conn.Body.Close()

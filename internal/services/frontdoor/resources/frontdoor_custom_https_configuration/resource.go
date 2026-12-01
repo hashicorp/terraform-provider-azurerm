@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			// validate that the passed ID is a valid custom HTTPS configuration ID
 			custom, err := parse.CustomHttpsConfigurationID(d.Id())
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("parsing Custom HTTPS Configuration ID `%s` for import: %+v", d.Id(), err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("parsing Custom HTTPS Configuration ID %q for import: %+v", d.Id(), err)
 			}
 
 			// convert the passed custom HTTPS configuration ID to a frontend endpoint ID
@@ -40,7 +40,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 			// validate that the frontend endpoint ID exists in the Frontdoor resource
 			if _, err = client.FrontendEndpointsGet(ctx, frontend); err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Custom HTTPS Configuration(ID: `%s`) for the frontend endpoint (ID: `%s`): %+v", custom.ID(), frontend.ID(), err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Custom HTTPS Configuration(ID: %q) for the frontend endpoint (ID: %q): %+v", custom.ID(), frontend.ID(), err)
 			}
 
 			// set the new values for the custom HTTPS configuration resource

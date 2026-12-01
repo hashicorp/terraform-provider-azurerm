@@ -48,7 +48,7 @@ func (id EncryptionProtectorId) ID() string {
 func EncryptionProtectorID(input string) (*EncryptionProtectorId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an EncryptionProtector ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an EncryptionProtector ID: %+v", input, err)
 	}
 
 	resourceId := EncryptionProtectorId{

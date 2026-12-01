@@ -52,11 +52,11 @@ func resourceVirtualMachineDataDiskAttachmentCreateUpdate(d *pluginsdk.ResourceD
 	managedDiskId := d.Get("managed_disk_id").(string)
 	managedDisk, err := retrieveDataDiskAttachmentManagedDisk(d, meta, managedDiskId)
 	if err != nil {
-		return fmt.Errorf("retrieving Managed Disk `%s`: %+v", managedDiskId, err)
+		return fmt.Errorf("retrieving Managed Disk %q: %+v", managedDiskId, err)
 	}
 
 	if managedDisk.Sku == nil {
-		return fmt.Errorf("unable to determine Storage Account Type for Managed Disk `%s`: %+v", managedDiskId, err)
+		return fmt.Errorf("unable to determine Storage Account Type for Managed Disk %q: %+v", managedDiskId, err)
 	}
 
 	name := *managedDisk.Name
@@ -107,7 +107,7 @@ func resourceVirtualMachineDataDiskAttachmentCreateUpdate(d *pluginsdk.ResourceD
 		}
 	} else {
 		if existingIndex == -1 {
-			return fmt.Errorf("unable to find Disk `%s` attached to Virtual Machine `%s` ", name, parsedVirtualMachineId.String())
+			return fmt.Errorf("unable to find Disk %q attached to Virtual Machine %q ", name, parsedVirtualMachineId.String())
 		}
 
 		disks[existingIndex] = expandedDisk
@@ -127,7 +127,7 @@ func resourceVirtualMachineDataDiskAttachmentCreateUpdate(d *pluginsdk.ResourceD
 	// which we're intentionally not wrapping, since the errors good.
 	// TODO: implement `CallbackThenPoll` on Create, requires updated resource ID implementing `resourceids.ResourceId`
 	if err := client.CreateOrUpdateThenPoll(ctx, *parsedVirtualMachineId, *virtualMachine.Model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("updating %s with Disk `%s`: %+v", parsedVirtualMachineId, name, err)
+		return fmt.Errorf("updating %s with Disk %q: %+v", parsedVirtualMachineId, name, err)
 	}
 
 	d.SetId(resourceId)

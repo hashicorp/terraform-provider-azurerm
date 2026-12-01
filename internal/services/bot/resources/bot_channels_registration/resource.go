@@ -52,13 +52,13 @@ func RegisterResource() *pluginsdk.Resource {
 			resp, err := client.Get(ctx, id.ResourceGroupName, id.BotServiceName)
 			if err != nil {
 				if response.WasNotFound(resp.Response.Response) {
-					return nil, fmt.Errorf("the Bot Channels Registration `%s` was not found in Resource Group `%s`", id.BotServiceName, id.ResourceGroupName)
+					return nil, fmt.Errorf("the Bot Channels Registration %q was not found in Resource Group %q", id.BotServiceName, id.ResourceGroupName)
 				}
 
 				return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 			if resp.Kind != botservice.KindBot {
-				return nil, fmt.Errorf(" %s was not a Channel Registration - got `%s`", id, string(resp.Kind))
+				return nil, fmt.Errorf(" %s was not a Channel Registration - got %q", id, string(resp.Kind))
 			}
 
 			return []*pluginsdk.ResourceData{d}, nil

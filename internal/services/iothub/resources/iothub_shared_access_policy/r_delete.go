@@ -32,10 +32,10 @@ func resourceIotHubSharedAccessPolicyDelete(d *pluginsdk.ResourceData, meta any)
 	iothub, err := client.Get(ctx, id.ResourceGroup, id.IotHubName)
 	if err != nil {
 		if response.WasNotFound(iothub.Response.Response) {
-			return fmt.Errorf("IotHub `%s` (Resource Group `%s`) was not found", id.IotHubName, id.ResourceGroup)
+			return fmt.Errorf("IotHub %q (Resource Group %q) was not found", id.IotHubName, id.ResourceGroup)
 		}
 
-		return fmt.Errorf("loading IotHub `%s` (Resource Group `%s`): %+v", id.IotHubName, id.ResourceGroup, err)
+		return fmt.Errorf("loading IotHub %q (Resource Group %q): %+v", id.IotHubName, id.ResourceGroup, err)
 	}
 
 	accessPolicies := make([]devices.SharedAccessSignatureAuthorizationRule, 0)

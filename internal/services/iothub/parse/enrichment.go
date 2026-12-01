@@ -48,7 +48,7 @@ func (id EnrichmentId) ID() string {
 func EnrichmentID(input string) (*EnrichmentId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an Enrichment ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an Enrichment ID: %+v", input, err)
 	}
 
 	resourceId := EnrichmentId{

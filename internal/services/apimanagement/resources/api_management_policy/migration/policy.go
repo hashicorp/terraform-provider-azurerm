@@ -30,7 +30,7 @@ func (ApiManagementPolicyV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		client := apimanagementclient.From(meta).PolicyClient
 		resp, err := client.Get(ctx, id, policy.GetOperationOptions{Format: pointer.To(policy.PolicyExportFormatXml)})
 		if err != nil {
-			return nil, fmt.Errorf("making Read request for API Management Policy (Resource Group `%s` / API Management Service `%s` / API `%s`): %+v", id.ResourceGroupName, id.ServiceName, "policy", err)
+			return nil, fmt.Errorf("making Read request for API Management Policy (Resource Group %q / API Management Service %q / API %q): %+v", id.ResourceGroupName, id.ServiceName, "policy", err)
 		}
 
 		if model := resp.Model; model != nil {

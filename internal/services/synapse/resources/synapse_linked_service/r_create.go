@@ -28,7 +28,7 @@ func resourceSynapseLinkedServiceCreateUpdate(d *pluginsdk.ResourceData, meta an
 	environment := account.From(meta).Environment
 	synapseDomainSuffix, ok := environment.Synapse.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine Synapse domain suffix for environment `%s`", environment.Name)
+		return fmt.Errorf("could not determine Synapse domain suffix for environment %q", environment.Name)
 	}
 
 	// todo 6.0 - move to the case-sensitive parser when validation.AsGeneratedID is removed: this parses a config

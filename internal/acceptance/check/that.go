@@ -76,30 +76,30 @@ func (t thatWithKeyType) ContainsJsonValue(assertion JsonAssertionFunc) pluginsd
 	return func(s *terraform.State) error {
 		rs, exists := s.RootModule().Resources[t.resourceName]
 		if !exists {
-			return fmt.Errorf("`%s` was not found in the state", t.resourceName)
+			return fmt.Errorf("%q was not found in the state", t.resourceName)
 		}
 
 		value, exists := rs.Primary.Attributes[t.key]
 		if !exists {
-			return fmt.Errorf("the value `%s` does not exist within `%s`", t.key, t.resourceName)
+			return fmt.Errorf("the value %q does not exist within %q", t.key, t.resourceName)
 		}
 
 		if value == "" {
-			return fmt.Errorf("the value for `%s` was empty", t.key)
+			return fmt.Errorf("the value for %q was empty", t.key)
 		}
 
 		var out []any
 		if err := json.Unmarshal([]byte(value), &out); err != nil {
-			return fmt.Errorf("deserializing the value for `%s` (`%s`) to json: %+v", t.key, value, err)
+			return fmt.Errorf("deserializing the value for %q (%q) to json: %+v", t.key, value, err)
 		}
 
 		ok, err := assertion(out)
 		if err != nil {
-			return fmt.Errorf("asserting value for `%s`: %+v", t.key, err)
+			return fmt.Errorf("asserting value for %q: %+v", t.key, err)
 		}
 
 		if ok == nil || !*ok {
-			return fmt.Errorf("assertion failed for `%s`: %+v", t.key, err)
+			return fmt.Errorf("assertion failed for %q: %+v", t.key, err)
 		}
 
 		return nil

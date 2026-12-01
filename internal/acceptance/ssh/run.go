@@ -58,7 +58,7 @@ func (r Runner) tryRun() *pluginsdk.RetryError {
 		var b bytes.Buffer
 		session.Stdout = &b
 		if err := session.Run(cmd); err != nil {
-			return pluginsdk.NonRetryableError(fmt.Errorf("failure running command `%s`: %+v", cmd, err))
+			return pluginsdk.NonRetryableError(fmt.Errorf("failure running command %q: %+v", cmd, err))
 		}
 	}
 

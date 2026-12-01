@@ -148,7 +148,7 @@ func (metadata VirtualMachineScaleSetUpdateMetaData) UpgradeInstancesForManualUp
 			InstanceIds: instanceIds,
 		}
 		if err := client.UpdateInstancesThenPoll(ctx, *id, ids); err != nil {
-			return fmt.Errorf("updating Instance `%s` (%s %s) to the Latest Configuration: %+v", instanceId, metadata.OSType, id, err)
+			return fmt.Errorf("updating Instance %q (%s %s) to the Latest Configuration: %+v", instanceId, metadata.OSType, id, err)
 		}
 		log.Printf("[DEBUG] Updated Instance %q to the Latest Configuration.", instanceId)
 
@@ -158,7 +158,7 @@ func (metadata VirtualMachineScaleSetUpdateMetaData) UpgradeInstancesForManualUp
 				InstanceIds: &instanceIds,
 			}
 			if err := client.ReimageThenPoll(ctx, *id, reImageInput); err != nil {
-				return fmt.Errorf("reimaging Instance `%s` (%s %s): %+v", instanceId, metadata.OSType, id, err)
+				return fmt.Errorf("reimaging Instance %q (%s %s): %+v", instanceId, metadata.OSType, id, err)
 			}
 			log.Printf("[DEBUG] Reimaged Instance %q..", instanceId)
 		}

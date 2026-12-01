@@ -31,7 +31,7 @@ func (c *Client) DataPlaneClientWithEndpoint(configurationStoreEndpoint string) 
 	api := environments.NewApiEndpoint("AppConfiguration", configurationStoreEndpoint, nil)
 	appConfigAuth, err := c.authorizerFunc(api)
 	if err != nil {
-		return nil, fmt.Errorf("obtaining auth token for `%s`: %+v", configurationStoreEndpoint, err)
+		return nil, fmt.Errorf("obtaining auth token for %q: %+v", configurationStoreEndpoint, err)
 	}
 
 	client := appconfiguration.NewWithoutDefaults("", configurationStoreEndpoint)
@@ -44,7 +44,7 @@ func (c *Client) LinkWorkaroundDataPlaneClientWithEndpoint(configurationStoreEnd
 	api := environments.NewApiEndpoint("AppConfiguration", configurationStoreEndpoint, nil)
 	appConfigAuth, err := c.authorizerFunc(api)
 	if err != nil {
-		return nil, fmt.Errorf("obtaining auth token for `%s`: %+v", configurationStoreEndpoint, err)
+		return nil, fmt.Errorf("obtaining auth token for %q: %+v", configurationStoreEndpoint, err)
 	}
 
 	client := appconfiguration.NewWithoutDefaults("", configurationStoreEndpoint)

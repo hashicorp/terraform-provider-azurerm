@@ -114,7 +114,7 @@ func (k KeyvaultMHSMKeyDataSource) Read() sdk.ResourceFunc {
 			client := managedhsmclient.From(metadata.Client).DataPlaneRoleDefinitionsClient
 			domainSuffix, ok := account.From(metadata.Client).Environment.ManagedHSM.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Managed HSM domain suffix for environment `%s`", account.From(metadata.Client).Environment.Name)
+				return fmt.Errorf("could not determine Managed HSM domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			var config KeyVaultMHSMKeyDataSourceModel
@@ -131,7 +131,7 @@ func (k KeyvaultMHSMKeyDataSource) Read() sdk.ResourceFunc {
 			resp, err := client.GetKey(ctx, id.BaseUri(), id.KeyName, "")
 			if err != nil {
 				if response.WasNotFound(resp.Response.Response) {
-					return fmt.Errorf("key `%s` not found", config.Name)
+					return fmt.Errorf("key %q not found", config.Name)
 				}
 				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}

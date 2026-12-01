@@ -56,7 +56,7 @@ func resourceNetworkInterfaceNatRuleAssociationDelete(d *pluginsdk.ResourceData,
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(props.IPConfigurations, id.First.IpConfigurationName)
 	if config == nil {
-		return fmt.Errorf("IP Configuration `%s` was not found for %s", id.First.IpConfigurationName, networkInterfaceId)
+		return fmt.Errorf("IP Configuration %q was not found for %s", id.First.IpConfigurationName, networkInterfaceId)
 	}
 
 	ipConfigProps := config.Properties

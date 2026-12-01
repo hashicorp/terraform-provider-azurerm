@@ -12,18 +12,18 @@ func NetworkConnectionMonitorEndpointAddress(v any, k string) (warnings []string
 	value := v.(string)
 
 	if len(value) == 0 {
-		errors = append(errors, fmt.Errorf("`%s` cannot be an empty string: `%s`", k, value))
+		errors = append(errors, fmt.Errorf("%q cannot be an empty string: %q", k, value))
 		return warnings, errors
 	}
 
 	url, err := url.Parse(value)
 	if err != nil {
-		errors = append(errors, fmt.Errorf("parsing `%s`: `%s`", k, value))
+		errors = append(errors, fmt.Errorf("parsing %q: %q", k, value))
 		return warnings, errors
 	}
 
 	if url.Scheme != "" || url.RawQuery != "" {
-		errors = append(errors, fmt.Errorf("`%s` cannot contain scheme and query parameter: `%s`", k, value))
+		errors = append(errors, fmt.Errorf("%q cannot contain scheme and query parameter: %q", k, value))
 		return warnings, errors
 	}
 

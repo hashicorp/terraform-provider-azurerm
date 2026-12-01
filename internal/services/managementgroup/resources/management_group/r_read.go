@@ -47,7 +47,7 @@ func resourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("unable to read Management Group `%s`: %+v", d.Id(), err)
+		return fmt.Errorf("unable to read Management Group %q: %+v", d.Id(), err)
 	}
 
 	d.Set("name", id.GroupId)

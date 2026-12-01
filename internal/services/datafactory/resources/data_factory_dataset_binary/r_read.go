@@ -43,7 +43,7 @@ func resourceDataFactoryDatasetBinaryRead(d *pluginsdk.ResourceData, meta any) e
 
 	binaryTable, ok := resp.Properties.AsBinaryDataset()
 	if !ok {
-		return fmt.Errorf("classifying Data Factory Dataset Binary %s: Expected: `%s` Received: %T", *id, datafactory.TypeBasicDatasetTypeBinary, resp.Properties)
+		return fmt.Errorf("classifying Data Factory Dataset Binary %s: Expected: %q Received: %T", *id, datafactory.TypeBasicDatasetTypeBinary, resp.Properties)
 	}
 
 	d.Set("additional_properties", binaryTable.AdditionalProperties)

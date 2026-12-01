@@ -33,7 +33,7 @@ func resourceAdvancedThreatProtectionRead(d *pluginsdk.ResourceData, meta any) e
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Advanced Threat Protection status for `%s`: %+v", id.TargetResourceID, err)
+		return fmt.Errorf("retrieving Advanced Threat Protection status for %q: %+v", id.TargetResourceID, err)
 	}
 
 	d.Set("target_resource_id", id.TargetResourceID)

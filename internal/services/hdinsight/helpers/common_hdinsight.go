@@ -311,7 +311,7 @@ func CreateHDInsightEdgeNodes(ctx context.Context, client *applications.Applicat
 	}
 
 	if err := client.CreateThenPoll(ctx, applicationId, payload); err != nil {
-		return fmt.Errorf("creating edge nodes for HDInsight Hadoop Cluster `%s` (Resource Group `%s`): %+v", applicationId.ClusterName, applicationId.ResourceGroupName, err)
+		return fmt.Errorf("creating edge nodes for HDInsight Hadoop Cluster %q (Resource Group %q): %+v", applicationId.ClusterName, applicationId.ResourceGroupName, err)
 	}
 
 	return nil

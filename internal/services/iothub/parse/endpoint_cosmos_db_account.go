@@ -48,7 +48,7 @@ func (id EndpointCosmosDBAccountId) ID() string {
 func EndpointCosmosDBAccountID(input string) (*EndpointCosmosDBAccountId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an EndpointCosmosDBAccount ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an EndpointCosmosDBAccount ID: %+v", input, err)
 	}
 
 	resourceId := EndpointCosmosDBAccountId{

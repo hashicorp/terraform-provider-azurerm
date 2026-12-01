@@ -206,7 +206,7 @@ func dataSourceMonitorScheduledQueryRulesAlertRead(d *pluginsdk.ResourceData, me
 		}
 		severity, err := strconv.Atoi(string(action.Severity))
 		if err != nil {
-			return fmt.Errorf("converting action.Severity `%s` to int in %s: %+v", action.Severity, id, err)
+			return fmt.Errorf("converting action.Severity %q to int in %s: %+v", action.Severity, id, err)
 		}
 		d.Set("severity", severity)
 		d.Set("throttling", action.ThrottlingInMin)

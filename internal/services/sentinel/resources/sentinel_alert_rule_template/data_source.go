@@ -187,14 +187,14 @@ func dataSourceSentinelAlertRuleTemplateRead(d *pluginsdk.ResourceData, meta any
 		nameToLog = name
 		resp, err = getAlertRuleTemplateByName(ctx, client, workspaceID, name)
 		if err != nil {
-			return fmt.Errorf("an Alert Rule Template named `%s` was not found", name)
+			return fmt.Errorf("an Alert Rule Template named %q was not found", name)
 		}
 	} else {
 		nameToLog = displayName
 		var realName *string
 		resp, realName, err = getAlertRuleTemplateByDisplayName(ctx, client, workspaceID, displayName)
 		if err != nil {
-			return fmt.Errorf("an Alert Rule Template with the Display Name `%s` was not found", displayName)
+			return fmt.Errorf("an Alert Rule Template with the Display Name %q was not found", displayName)
 		}
 		name = *realName
 	}
@@ -216,11 +216,11 @@ func dataSourceSentinelAlertRuleTemplateRead(d *pluginsdk.ResourceData, meta any
 	case alertruletemplates.ThreatIntelligenceAlertRuleTemplate:
 		setForThreatIntelligenceAlertRuleTemplate(d, &template)
 	default:
-		return fmt.Errorf("unknown template type of Sentinel Alert Rule Template `%s` (Workspace `%s` / Resource Group `%s`) ID", nameToLog, workspaceID.WorkspaceName, workspaceID.ResourceGroupName)
+		return fmt.Errorf("unknown template type of Sentinel Alert Rule Template %q (Workspace %q / Resource Group %q) ID", nameToLog, workspaceID.WorkspaceName, workspaceID.ResourceGroupName)
 	}
 
 	if err != nil {
-		return fmt.Errorf("setting ResourceData for Sentinel Alert Rule Template `%s` (Workspace `%s` / Resource Group `%s`) ID: %+v", nameToLog, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
+		return fmt.Errorf("setting ResourceData for Sentinel Alert Rule Template %q (Workspace %q / Resource Group %q) ID: %+v", nameToLog, workspaceID.WorkspaceName, workspaceID.ResourceGroupName, err)
 	}
 
 	return nil

@@ -33,7 +33,7 @@ func resourceSpringCloudCustomDomainRead(d *pluginsdk.ResourceData, meta any) er
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Spring Cloud Custom Domain `%s` (Spring Cloud service `%s` / App `%s` / rcsource group `%s`): %+v", id.DomainName, id.SpringName, id.AppName, id.ResourceGroupName, err)
+		return fmt.Errorf("reading Spring Cloud Custom Domain %q (Spring Cloud service %q / App %q / rcsource group %q): %+v", id.DomainName, id.SpringName, id.AppName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.DomainName)

@@ -180,7 +180,7 @@ func resourceWindowsVirtualMachineCreate(d *pluginsdk.ResourceData, meta any) er
 
 		// Validate VM Guest Patch Mode configuration
 		if patchMode == string(virtualmachines.WindowsVMGuestPatchModeAutomaticByPlatform) && !provisionVMAgent {
-			return fmt.Errorf("`%s` cannot be set to `%s` when `%s` is set to `%s`", "patch_mode", "AutomaticByPlatform", "provision_vm_agent", "false")
+			return fmt.Errorf("%q cannot be set to %q when %q is set to %q", "patch_mode", "AutomaticByPlatform", "provision_vm_agent", "false")
 		}
 
 		if assessmentMode == string(virtualmachines.WindowsPatchAssessmentModeAutomaticByPlatform) && !provisionVMAgent {
@@ -188,7 +188,7 @@ func resourceWindowsVirtualMachineCreate(d *pluginsdk.ResourceData, meta any) er
 		}
 
 		if isHotpatchImage && patchMode != string(virtualmachines.WindowsVMGuestPatchModeAutomaticByPlatform) {
-			return fmt.Errorf("`%s` must always be set to `%s` when `%s` points to a hotpatch enabled image", "patch_mode", "AutomaticByPlatform", "source_image_reference")
+			return fmt.Errorf("%q must always be set to %q when %q points to a hotpatch enabled image", "patch_mode", "AutomaticByPlatform", "source_image_reference")
 		}
 
 		// hot patching can only be enabled if the patch_mode is set to "AutomaticByPlatform"
@@ -197,19 +197,19 @@ func resourceWindowsVirtualMachineCreate(d *pluginsdk.ResourceData, meta any) er
 		// 2025-datacenter-azure-edition, 2025-datacenter-azure-edition-smalldisk, 2025-datacenter-azure-edition-core, 2025-datacenter-azure-edition-core-smalldisk
 		if hotPatch {
 			if patchMode != string(virtualmachines.WindowsVMGuestPatchModeAutomaticByPlatform) {
-				return fmt.Errorf("`%s` cannot be set to `%s` when `%s` is set to `%s`", "hotpatching_enabled", "true", "patch_mode", patchMode)
+				return fmt.Errorf("%q cannot be set to %q when %q is set to %q", "hotpatching_enabled", "true", "patch_mode", patchMode)
 			}
 
 			if !provisionVMAgent {
-				return fmt.Errorf("`%s` cannot be set to `%s` when `%s` is set to `%s`", "hotpatching_enabled", "true", "provisionVMAgent", "false")
+				return fmt.Errorf("%q cannot be set to %q when %q is set to %q", "hotpatching_enabled", "true", "provisionVMAgent", "false")
 			}
 
 			if !isHotpatchImage {
 				if sourceImageId != "" {
-					return fmt.Errorf("the `%s` field is not supported if referencing the image via the `%s` field", "hotpatching_enabled", "source_image_id")
+					return fmt.Errorf("the %q field is not supported if referencing the image via the %q field", "hotpatching_enabled", "source_image_id")
 				}
 
-				return fmt.Errorf("`%s` is currently only supported on `%s`, `%s`, `%s`, `%s`, `%s`, `%s`, `%s` or `%s` image reference skus", "hotpatching_enabled", "2022-datacenter-azure-edition-core", "2022-datacenter-azure-edition-core-smalldisk", "2022-datacenter-azure-edition-hotpatch", "2022-datacenter-azure-edition-hotpatch-smalldisk", "2025-datacenter-azure-edition", "2025-datacenter-azure-edition-smalldisk", "2025-datacenter-azure-edition-core", "2025-datacenter-azure-edition-core-smalldisk")
+				return fmt.Errorf("%q is currently only supported on %q, %q, %q, %q, %q, %q, %q or %q image reference skus", "hotpatching_enabled", "2022-datacenter-azure-edition-core", "2022-datacenter-azure-edition-core-smalldisk", "2022-datacenter-azure-edition-hotpatch", "2022-datacenter-azure-edition-hotpatch-smalldisk", "2025-datacenter-azure-edition", "2025-datacenter-azure-edition-smalldisk", "2025-datacenter-azure-edition-core", "2025-datacenter-azure-edition-core-smalldisk")
 			}
 		}
 

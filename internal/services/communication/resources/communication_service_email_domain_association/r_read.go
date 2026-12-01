@@ -53,7 +53,7 @@ func (Resource) Read() sdk.ResourceFunc {
 
 			existingEMailServiceDomain, err := domainClient.Get(ctx, *eMailServiceDomainId)
 			if err != nil && !response.WasNotFound(existingEMailServiceDomain.HttpResponse) {
-				return fmt.Errorf("checking for the presence of existing EMail Service Domain `%s`: %+v", state.EMailServiceDomainId, err)
+				return fmt.Errorf("checking for the presence of existing EMail Service Domain %q: %+v", state.EMailServiceDomainId, err)
 			}
 
 			if response.WasNotFound(existingEMailServiceDomain.HttpResponse) {
@@ -62,7 +62,7 @@ func (Resource) Read() sdk.ResourceFunc {
 
 			existingCommunicationService, err := client.Get(ctx, *communicationServiceId)
 			if err != nil && !response.WasNotFound(existingCommunicationService.HttpResponse) {
-				return fmt.Errorf("checking for the presence of existing Communication Service `%s`: %+v", state.CommunicationServiceId, err)
+				return fmt.Errorf("checking for the presence of existing Communication Service %q: %+v", state.CommunicationServiceId, err)
 			}
 
 			if response.WasNotFound(existingCommunicationService.HttpResponse) {
@@ -87,7 +87,7 @@ func (Resource) Read() sdk.ResourceFunc {
 			for _, v := range pointer.From(domainList) {
 				tmpID, tmpErr := domains.ParseDomainIDInsensitively(v)
 				if tmpErr != nil {
-					return fmt.Errorf("parsing domain ID `%s` from LinkedDomains for %s: %+v", v, communicationServiceId, err)
+					return fmt.Errorf("parsing domain ID %q from LinkedDomains for %s: %+v", v, communicationServiceId, err)
 				}
 
 				if strings.EqualFold(eMailServiceDomainId.ID(), tmpID.ID()) {

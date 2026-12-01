@@ -31,23 +31,23 @@ type legacyV0RoleDefinitionId struct {
 func parseLegacyV0RoleDefinitionId(input string) (*legacyV0RoleDefinitionId, error) {
 	parsed, err := url.ParseRequestURI(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s`: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q: %+v", input, err)
 	}
 
 	endpoint, err := parse.ManagedHSMEndpoint(input, nil)
 	if err != nil {
-		return nil, fmt.Errorf("parsing endpoint from `%s`: %+v", input, err)
+		return nil, fmt.Errorf("parsing endpoint from %q: %+v", input, err)
 	}
 
 	path := strings.TrimPrefix(parsed.Path, "/")
 	split := strings.Split(path, "/RoleDefinition/")
 	if len(split) != 2 {
-		return nil, fmt.Errorf("expected a URI in the format `{scope}/RoleDefinition/{name}` but got `%s`", parsed.Path)
+		return nil, fmt.Errorf("expected a URI in the format `{scope}/RoleDefinition/{name}` but got %q", parsed.Path)
 	}
 	scope := split[0]
 	name := split[1]
 	if scope == "" || name == "" {
-		return nil, fmt.Errorf("expected a URI in the format `{scope}/RoleDefinition/{name}` but got `%s`", parsed.Path)
+		return nil, fmt.Errorf("expected a URI in the format `{scope}/RoleDefinition/{name}` but got %q", parsed.Path)
 	}
 
 	return &legacyV0RoleDefinitionId{

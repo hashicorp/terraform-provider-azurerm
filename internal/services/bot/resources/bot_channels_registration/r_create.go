@@ -31,7 +31,7 @@ func resourceBotChannelsRegistrationCreate(d *pluginsdk.ResourceData, meta any) 
 		existing, err := client.Get(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName)
 		if err != nil {
 			if !response.WasNotFound(existing.Response.Response) {
-				return fmt.Errorf("checking for presence of existing Bot Channels Registration `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+				return fmt.Errorf("checking for presence of existing Bot Channels Registration %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 			}
 		}
 		if !response.WasNotFound(existing.Response.Response) {
@@ -80,7 +80,7 @@ func resourceBotChannelsRegistrationCreate(d *pluginsdk.ResourceData, meta any) 
 	}
 
 	if _, err := client.Create(ctx, resourceId.ResourceGroupName, resourceId.BotServiceName, bot); err != nil {
-		return fmt.Errorf("creating Bot Channels Registration `%s` (Resource Group `%s`): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
+		return fmt.Errorf("creating Bot Channels Registration %q (Resource Group %q): %+v", resourceId.BotServiceName, resourceId.ResourceGroupName, err)
 	}
 
 	d.SetId(resourceId.ID())

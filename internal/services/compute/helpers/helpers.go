@@ -169,7 +169,7 @@ func ResourceManagedDiskUpdateWithVmShutDown(ctx context.Context, clients sdk.Cl
 			vmModel.Resources = nil
 
 			if err := virtualMachinesClient.CreateOrUpdateThenPoll(ctx, *virtualMachineId, *vm.Model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
-				return fmt.Errorf("removing Disk `%s` from %s : %+v", id.DiskName, virtualMachineId, err)
+				return fmt.Errorf("removing Disk %q from %s : %+v", id.DiskName, virtualMachineId, err)
 			}
 		}
 	}

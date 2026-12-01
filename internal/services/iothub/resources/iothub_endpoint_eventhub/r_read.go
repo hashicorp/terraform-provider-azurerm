@@ -32,7 +32,7 @@ func resourceIotHubEndpointEventHubRead(d *pluginsdk.ResourceData, meta any) err
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("loading IotHub `%s` (Resource Group `%s`): %+v", id.IotHubName, id.ResourceGroup, err)
+		return fmt.Errorf("loading IotHub %q (Resource Group %q): %+v", id.IotHubName, id.ResourceGroup, err)
 	}
 
 	d.Set("name", id.EndpointName)

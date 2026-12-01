@@ -36,9 +36,9 @@ func (p *keyRotationPolicyUpdatePoller) Poll(ctx context.Context) (*pollers.Poll
 	resp, err := p.client.GetKeyRotationPolicy(ctx, p.baseURI, p.keyName)
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
-			return nil, fmt.Errorf("key rotation policy for `%s` was not found after update", p.keyName)
+			return nil, fmt.Errorf("key rotation policy for %q was not found after update", p.keyName)
 		}
-		return nil, fmt.Errorf("polling key rotation policy for `%s` after update: %+v", p.keyName, err)
+		return nil, fmt.Errorf("polling key rotation policy for %q after update: %+v", p.keyName, err)
 	}
 
 	if resp.Attributes == nil || resp.Attributes.Updated == nil {

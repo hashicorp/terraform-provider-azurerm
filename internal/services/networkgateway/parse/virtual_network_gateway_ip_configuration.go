@@ -48,7 +48,7 @@ func (id VirtualNetworkGatewayIpConfigurationId) ID() string {
 func VirtualNetworkGatewayIpConfigurationID(input string) (*VirtualNetworkGatewayIpConfigurationId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an VirtualNetworkGatewayIpConfiguration ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an VirtualNetworkGatewayIpConfiguration ID: %+v", input, err)
 	}
 
 	resourceId := VirtualNetworkGatewayIpConfigurationId{

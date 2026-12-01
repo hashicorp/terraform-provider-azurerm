@@ -113,20 +113,20 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 
 	keyVaultBaseUri, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Key `%s` vault url from id %q: %+v", name, keyVaultId, err)
+		return fmt.Errorf("looking up Key %q vault url from id %q: %+v", name, keyVaultId, err)
 	}
 
 	cert, err := client.GetCertificate(ctx, *keyVaultBaseUri, name, version)
 	if err != nil {
 		if response.WasNotFound(cert.Response.Response) {
-			return fmt.Errorf("the Certificate `%s` was not found in Key Vault at URI `%s`", name, *keyVaultBaseUri)
+			return fmt.Errorf("the Certificate %q was not found in Key Vault at URI %q", name, *keyVaultBaseUri)
 		}
 
 		return fmt.Errorf("reading Key Vault Certificate: %+v", err)
 	}
 
 	if cert.ID == nil || *cert.ID == "" {
-		return fmt.Errorf("failure reading Key Vault Certificate ID for `%s`", name)
+		return fmt.Errorf("failure reading Key Vault Certificate ID for %q", name)
 	}
 
 	id, err := keyvault.ParseNestedItemID(*cert.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)
@@ -172,7 +172,7 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 	// Get PFX
 	pfx, err := client.GetSecret(ctx, id.KeyVaultBaseURL, id.Name, id.Version)
 	if err != nil {
-		return fmt.Errorf("retrieving certificate `%s` from keyvault: %+v", id.Name, err)
+		return fmt.Errorf("retrieving certificate %q from keyvault: %+v", id.Name, err)
 	}
 
 	var PEMBlocks []*pem.Block
@@ -180,19 +180,19 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 	if *pfx.ContentType == "application/x-pkcs12" {
 		bytes, err := base64.StdEncoding.DecodeString(*pfx.Value)
 		if err != nil {
-			return fmt.Errorf("decoding base64 certificate (`%s`): %+v", id.Name, err)
+			return fmt.Errorf("decoding base64 certificate (%q): %+v", id.Name, err)
 		}
 
 		// note PFX passwords are set to an empty string in Key Vault, this include password protected PFX uploads.
 		blocks, err := pkcs12.ToPEM(bytes, "")
 		if err != nil {
-			return fmt.Errorf("decoding certificate (`%s`): %+v", id.Name, err)
+			return fmt.Errorf("decoding certificate (%q): %+v", id.Name, err)
 		}
 		PEMBlocks = blocks
 	} else {
 		block, rest := pem.Decode([]byte(*pfx.Value))
 		if block == nil {
-			return fmt.Errorf("decoding certificate (`%s`): %+v", id.Name, err)
+			return fmt.Errorf("decoding certificate (%q): %+v", id.Name, err)
 		}
 		PEMBlocks = append(PEMBlocks, block)
 		for len(rest) > 0 {
@@ -223,7 +223,7 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 			// try to parse as a EC key
 			eckey, err := x509.ParseECPrivateKey(pemKey)
 			if err != nil {
-				return fmt.Errorf("decoding private key: not RSA or ECDSA type (`%s`): %+v", id.Name, err)
+				return fmt.Errorf("decoding private key: not RSA or ECDSA type (%q): %+v", id.Name, err)
 			}
 			privateKey = eckey
 		} else {
@@ -232,7 +232,7 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 	} else {
 		pkey, err := x509.ParsePKCS8PrivateKey(pemKey)
 		if err != nil {
-			return fmt.Errorf("decoding PKCS8 RSA private key (`%s`): %+v", id.Name, err)
+			return fmt.Errorf("decoding PKCS8 RSA private key (%q): %+v", id.Name, err)
 		}
 		privateKey = pkey
 	}
@@ -244,14 +244,14 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 		case *ecdsa.PrivateKey:
 			keyX509, err = x509.MarshalECPrivateKey(privateKey.(*ecdsa.PrivateKey))
 			if err != nil {
-				return fmt.Errorf("marshalling private key type %+v (`%s`): %+v", v, id.Name, err)
+				return fmt.Errorf("marshalling private key type %+v (%q): %+v", v, id.Name, err)
 			}
 			pemKeyHeader = "EC PRIVATE KEY"
 		case *rsa.PrivateKey:
 			keyX509 = x509.MarshalPKCS1PrivateKey(privateKey.(*rsa.PrivateKey))
 			pemKeyHeader = "RSA PRIVATE KEY"
 		default:
-			return fmt.Errorf("marshalling private key type %+v (`%s`): key type is not supported", v, id.Name)
+			return fmt.Errorf("marshalling private key type %+v (%q): key type is not supported", v, id.Name)
 		}
 	}
 

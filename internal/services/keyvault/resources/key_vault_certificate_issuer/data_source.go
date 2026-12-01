@@ -100,14 +100,14 @@ func dataSourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any
 
 	keyVaultBaseUri, err := keyVaultsClient.BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("looking up Base URI for Certificate Issuer `%s` in %s: %+v", name, *keyVaultId, err)
+		return fmt.Errorf("looking up Base URI for Certificate Issuer %q in %s: %+v", name, *keyVaultId, err)
 	}
 
 	id := parse.NewIssuerID(*keyVaultBaseUri, name)
 	resp, err := client.GetCertificateIssuer(ctx, *keyVaultBaseUri, name)
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
-			return fmt.Errorf("KeyVault Certificate Issuer `%s` (KeyVault URI `%s`) does not exist", name, *keyVaultBaseUri)
+			return fmt.Errorf("KeyVault Certificate Issuer %q (KeyVault URI %q) does not exist", name, *keyVaultBaseUri)
 		}
 		return fmt.Errorf("failed making Read request on Azure KeyVault Certificate Issuer %s: %+v", name, err)
 	}

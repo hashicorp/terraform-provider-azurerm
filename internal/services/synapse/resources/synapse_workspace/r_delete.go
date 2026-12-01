@@ -25,13 +25,13 @@ func resourceSynapseWorkspaceDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	future, err := client.Delete(ctx, id.ResourceGroupName, id.WorkspaceName)
 	if err != nil {
-		return fmt.Errorf("deleting Synapse Workspace `%s` (Resource Group `%s`): %+v", id.WorkspaceName, id.ResourceGroupName, err)
+		return fmt.Errorf("deleting Synapse Workspace %q (Resource Group %q): %+v", id.WorkspaceName, id.ResourceGroupName, err)
 	}
 
 	// sometimes the waitForCompletion rest api will return 404
 	if err = future.WaitForCompletionRef(ctx, client.Client); err != nil {
 		if !response.WasNotFound(future.Response()) {
-			return fmt.Errorf("waiting for Synapse Workspace `%s` (Resource Group `%s`) to be deleted: %+v", id.WorkspaceName, id.ResourceGroupName, err)
+			return fmt.Errorf("waiting for Synapse Workspace %q (Resource Group %q) to be deleted: %+v", id.WorkspaceName, id.ResourceGroupName, err)
 		}
 	}
 

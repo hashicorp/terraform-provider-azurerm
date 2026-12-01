@@ -17,7 +17,7 @@ func IpTrafficPort(v any, k string) (warnings []string, errors []error) {
 		return
 	}
 
-	err := fmt.Errorf("`%s` must be a single port between `0` and `65535` or a range in the format `start-end`, or wildcard(`*`)", k)
+	err := fmt.Errorf("%q must be a single port between `0` and `65535` or a range in the format `start-end`, or wildcard(`*`)", k)
 
 	if strings.Contains(value, "-") {
 		ports := strings.Split(value, "-")

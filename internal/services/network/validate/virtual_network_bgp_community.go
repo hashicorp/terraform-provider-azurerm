@@ -13,7 +13,7 @@ import (
 func VirtualNetworkBgpCommunity(i any, k string) (warnings []string, errs []error) {
 	v, ok := i.(string)
 	if !ok {
-		errs = append(errs, fmt.Errorf("expected type of `%s` to be string", k))
+		errs = append(errs, fmt.Errorf("expected type of %q to be string", k))
 		return
 	}
 

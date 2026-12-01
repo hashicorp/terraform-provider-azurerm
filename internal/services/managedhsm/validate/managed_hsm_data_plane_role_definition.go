@@ -22,7 +22,7 @@ func ManagedHSMDataPlaneRoleDefinitionID(i any, k string) (warnings []string, er
 	}
 
 	if _, err := parse.ManagedHSMDataPlaneRoleDefinitionID(v, nil); err != nil {
-		errors = append(errors, fmt.Errorf("parsing `%s`: %+v", v, err))
+		errors = append(errors, fmt.Errorf("parsing %q: %+v", v, err))
 		return warnings, errors
 	}
 

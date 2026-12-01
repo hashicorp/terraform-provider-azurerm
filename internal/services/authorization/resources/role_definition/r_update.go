@@ -86,7 +86,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			updatedOn := resp.Model.Properties.UpdatedOn
 			if updatedOn == nil {
-				return fmt.Errorf("updating Role Definition `%s` (Scope `%s`): `properties.UpdatedOn` was nil", stateId.RoleID, stateId.Scope)
+				return fmt.Errorf("updating Role Definition %q (Scope %q): `properties.UpdatedOn` was nil", stateId.RoleID, stateId.Scope)
 			}
 
 			// "Updating" a role definition actually creates a new one and these get consolidated a few seconds later

@@ -34,7 +34,7 @@ func resourceIotSecuritySolutionRead(d *pluginsdk.ResourceData, meta any) error 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading Security Center Iot Security Solution `%s` (Resource Group `%s`): %+v", id.Name, id.ResourceGroup, err)
+		return fmt.Errorf("reading Security Center Iot Security Solution %q (Resource Group %q): %+v", id.Name, id.ResourceGroup, err)
 	}
 
 	d.Set("name", id.Name)

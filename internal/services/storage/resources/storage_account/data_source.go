@@ -657,7 +657,7 @@ func dataSourceStorageAccountRead(d *pluginsdk.ResourceData, meta any) error {
 
 	storageDomainSuffix, ok := account.From(meta).Environment.Storage.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine Storage domain suffix for environment `%s`", account.From(meta).Environment.Name)
+		return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(meta).Environment.Name)
 	}
 
 	id := commonids.NewStorageAccountID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

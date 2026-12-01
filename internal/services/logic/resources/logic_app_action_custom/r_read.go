@@ -40,11 +40,11 @@ func resourceLogicAppActionCustomRead(d *pluginsdk.ResourceData, meta any) error
 
 	body, err := json.Marshal(action)
 	if err != nil {
-		return fmt.Errorf("serializing `body` for Action `%s`: %+v", id.Name, err)
+		return fmt.Errorf("serializing `body` for Action %q: %+v", id.Name, err)
 	}
 
 	if err := d.Set("body", string(body)); err != nil {
-		return fmt.Errorf("setting `body` for Action `%s`: %+v", id.Name, err)
+		return fmt.Errorf("setting `body` for Action %q: %+v", id.Name, err)
 	}
 
 	return nil

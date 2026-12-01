@@ -45,7 +45,7 @@ func (id WorkspaceId) ID() string {
 func WorkspaceID(input string) (*WorkspaceId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an Workspace ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an Workspace ID: %+v", input, err)
 	}
 
 	resourceId := WorkspaceId{

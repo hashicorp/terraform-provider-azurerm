@@ -56,7 +56,7 @@ func resourceIotHubDPSRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if err := d.Set("ip_filter_rule", flattenDpsIPFilterRules(props.IPFilterRules)); err != nil {
-			return fmt.Errorf("setting `ip_filter_rule` in IoTHub DPS `%s`: %+v", id.ProvisioningServiceName, err)
+			return fmt.Errorf("setting `ip_filter_rule` in IoTHub DPS %q: %+v", id.ProvisioningServiceName, err)
 		}
 
 		d.Set("service_operations_host_name", props.ServiceOperationsHostName)

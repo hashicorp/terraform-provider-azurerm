@@ -23,7 +23,7 @@ func FileNameFormat(v any, k string) (warnings []string, errors []error) {
 
 	for _, component := range requiredComponents {
 		if !strings.Contains(value, component) {
-			errors = append(errors, fmt.Errorf("%s needs to contain `%s`", k, component))
+			errors = append(errors, fmt.Errorf("%s needs to contain %q", k, component))
 		}
 	}
 

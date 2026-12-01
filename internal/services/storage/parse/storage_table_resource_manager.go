@@ -51,7 +51,7 @@ func (id StorageTableResourceManagerId) ID() string {
 func StorageTableResourceManagerID(input string) (*StorageTableResourceManagerId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an StorageTableResourceManager ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an StorageTableResourceManager ID: %+v", input, err)
 	}
 
 	resourceId := StorageTableResourceManagerId{

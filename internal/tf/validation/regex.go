@@ -11,12 +11,12 @@ import (
 func RegExHelper(i any, k, r string) (match bool, errors []error) {
 	v, ok := i.(string)
 	if !ok {
-		return false, []error{fmt.Errorf("expected type of `%s` to be string", k)}
+		return false, []error{fmt.Errorf("expected type of %q to be string", k)}
 	}
 
 	if regexp.MustCompile(r).MatchString(v) {
 		return true, nil
 	}
 
-	return false, []error{fmt.Errorf("`%s` did not match regex `%s`", k, r)}
+	return false, []error{fmt.Errorf("%q did not match regex %q", k, r)}
 }

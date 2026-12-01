@@ -45,7 +45,7 @@ func (id CertificateOrderOldId) ID() string {
 func CertificateOrderOldID(input string) (*CertificateOrderOldId, error) {
 	id, err := resourceids.ParseAzureResourceID(input)
 	if err != nil {
-		return nil, fmt.Errorf("parsing `%s` as an CertificateOrderOld ID: %+v", input, err)
+		return nil, fmt.Errorf("parsing %q as an CertificateOrderOld ID: %+v", input, err)
 	}
 
 	resourceId := CertificateOrderOldId{

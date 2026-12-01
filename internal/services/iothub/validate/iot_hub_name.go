@@ -13,7 +13,7 @@ func IoTHubName(v any, k string) (warnings []string, errors []error) {
 
 	// Portal: The value must contain only alphanumeric characters or the following: -
 	if matched := regexp.MustCompile(`^[0-9a-zA-Z-]{1,}$`).Match([]byte(value)); !matched {
-		errors = append(errors, fmt.Errorf("`%s` may only contain alphanumeric characters and dashes", k))
+		errors = append(errors, fmt.Errorf("%q may only contain alphanumeric characters and dashes", k))
 	}
 
 	return warnings, errors

@@ -20,7 +20,7 @@ func resourceSynapseLinkedServiceDelete(d *pluginsdk.ResourceData, meta any) err
 	environment := account.From(meta).Environment
 	synapseDomainSuffix, ok := environment.Synapse.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("could not determine Synapse domain suffix for environment `%s`", environment.Name)
+		return fmt.Errorf("could not determine Synapse domain suffix for environment %q", environment.Name)
 	}
 
 	id, err := parse.LinkedServiceID(d.Id())

@@ -43,7 +43,7 @@ func ImportStreamAnalyticsReferenceInput(expectType string) pluginsdk.ImporterFu
 				}
 
 				if actualType != expectType {
-					return nil, fmt.Errorf("stream analytics reference input has mismatched type, expected: `%s`, got `%s`", expectType, actualType)
+					return nil, fmt.Errorf("stream analytics reference input has mismatched type, expected: %q, got %q", expectType, actualType)
 				}
 			}
 		}

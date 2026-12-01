@@ -20,7 +20,7 @@ func SharedAccessSignatureIP(v any, k string) (warnings []string, errors []error
 	ipRange := strings.Split(value, "-")
 
 	if len(ipRange) != 2 || net.ParseIP(ipRange[0]) == nil || net.ParseIP(ipRange[1]) == nil {
-		errors = append(errors, fmt.Errorf("`%s` must be a valid ipv4 address or a range of ipv4 addresses separated by a hyphen", k))
+		errors = append(errors, fmt.Errorf("%q must be a valid ipv4 address or a range of ipv4 addresses separated by a hyphen", k))
 		return warnings, errors
 	}
 
@@ -28,7 +28,7 @@ func SharedAccessSignatureIP(v any, k string) (warnings []string, errors []error
 	ip2 := ipRange[1]
 
 	if ip1 == ip2 {
-		errors = append(errors, fmt.Errorf("IP addresses in a range for `%s` must be not be identical", k))
+		errors = append(errors, fmt.Errorf("IP addresses in a range for %q must be not be identical", k))
 		return warnings, errors
 	}
 

@@ -20,7 +20,7 @@ func InitTimeout(i any, k string) (warnings []string, errors []error) {
 	}
 
 	if matched := regexp.MustCompile(`^[0-9]+[smh]$`).Match([]byte(v)); !matched {
-		errors = append(errors, fmt.Errorf("`%s` should be a duration in whole intervals of seconds, minutes, or hours. e.g. 5s, 10m, 1h", k))
+		errors = append(errors, fmt.Errorf("%q should be a duration in whole intervals of seconds, minutes, or hours. e.g. 5s, 10m, 1h", k))
 	}
 
 	return
@@ -42,7 +42,7 @@ func SecretName(i any, k string) (warnings []string, errors []error) {
 	}
 
 	if matched := regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,251}[a-z0-9]?$`).Match([]byte(v)); !matched || strings.HasSuffix(v, "-") {
-		errors = append(errors, fmt.Errorf("`%s` must consist of lower case alphanumeric characters, '-', and must start and end with an alphanumeric character. The length must not be more than 253 characters", k))
+		errors = append(errors, fmt.Errorf("%q must consist of lower case alphanumeric characters, '-', and must start and end with an alphanumeric character. The length must not be more than 253 characters", k))
 	}
 	return
 }
@@ -77,7 +77,7 @@ func ManagedEnvironmentName(i any, k string) (warnings []string, errors []error)
 	}
 
 	if matched := regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9-]{1,58}[a-zA-Z0-9]?$`).Match([]byte(v)); !matched || strings.HasSuffix(v, "-") {
-		errors = append(errors, fmt.Errorf("`%s` must consist of alphanumeric characters or '-', and may not start or end with '-'. The length must at least 2 and not be more than 60 characters", k))
+		errors = append(errors, fmt.Errorf("%q must consist of alphanumeric characters or '-', and may not start or end with '-'. The length must at least 2 and not be more than 60 characters", k))
 	}
 
 	return
@@ -91,7 +91,7 @@ func ContainerAppContainerName(i any, k string) (warnings []string, errors []err
 	}
 
 	if matched := regexp.MustCompile(`^([a-z0-9]\z)|(^([a-z0-9])([a-z0-9-.]{0,44})([^A-Z\W])$)`).Match([]byte(v)); !matched {
-		errors = append(errors, fmt.Errorf("`%s` must consist of lower case alphanumeric characters, '-', or '.', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 46 characters", k))
+		errors = append(errors, fmt.Errorf("%q must consist of lower case alphanumeric characters, '-', or '.', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 46 characters", k))
 	}
 
 	return
@@ -114,11 +114,11 @@ func LowerCaseAlphaNumericWithHyphensAndPeriods(i any, k string) (warnings []str
 
 	if len(v) == 1 {
 		if matched := regexp.MustCompile(`^[a-z0-9]$`).Match([]byte(v)); !matched {
-			errors = append(errors, fmt.Errorf("`%s` must consist of lower case alphanumeric characters, '-', or '.', start and end with an alphanumeric character", k))
+			errors = append(errors, fmt.Errorf("%q must consist of lower case alphanumeric characters, '-', or '.', start and end with an alphanumeric character", k))
 		}
 	} else {
 		if matched := regexp.MustCompile(`^([a-z0-9])[a-z0-9-.]*[a-z0-9]$`).Match([]byte(v)); !matched {
-			errors = append(errors, fmt.Errorf("`%s` must consist of lower case alphanumeric characters, '-', or '.', start and end with an alphanumeric character", k))
+			errors = append(errors, fmt.Errorf("%q must consist of lower case alphanumeric characters, '-', or '.', start and end with an alphanumeric character", k))
 		}
 	}
 

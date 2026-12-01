@@ -129,7 +129,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 				configResp, err := client.GetConfiguration(ctx, *id)
 				if err != nil {
-					return fmt.Errorf("retrieving Function App Configuration `%s`: %+v", id.SiteName, err)
+					return fmt.Errorf("retrieving Function App Configuration %q: %+v", id.SiteName, err)
 				}
 
 				siteConfig, err := helpers.FlattenSiteConfigFunctionAppFlexConsumption(configResp.Model.Properties)

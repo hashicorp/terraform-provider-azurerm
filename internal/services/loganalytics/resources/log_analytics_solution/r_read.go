@@ -52,7 +52,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 					val := pointer.From(v)
 					segments := strings.Split(val, "(")
 					if len(segments) != 2 {
-						return fmt.Errorf("expected `%s` to match 'Solution(WorkspaceName)'", val)
+						return fmt.Errorf("expected %q to match 'Solution(WorkspaceName)'", val)
 					}
 
 					state.SolutionName = segments[0]

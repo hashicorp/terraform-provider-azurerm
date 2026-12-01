@@ -61,7 +61,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 		}
 
 		if actualKind := string(resp.Kind); actualKind != string(botservice.KindAzurebot) {
-			return fmt.Errorf("bot has mismatched type, expected: `%s`, got `%s`", string(botservice.KindAzurebot), actualKind)
+			return fmt.Errorf("bot has mismatched type, expected: %q, got %q", string(botservice.KindAzurebot), actualKind)
 		}
 
 		return nil

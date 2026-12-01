@@ -53,7 +53,7 @@ func base64DataFromAttestationJWT(input *string) (*string, error) {
 	// decode the JWT into a PolicyResult object
 	decodedJwtSegment, err := base64.RawURLEncoding.DecodeString(split[1])
 	if err != nil {
-		return nil, fmt.Errorf("base64-decoding the first JWT Segment `%s`: %+v", split[1], err)
+		return nil, fmt.Errorf("base64-decoding the first JWT Segment %q: %+v", split[1], err)
 	}
 	var firstResult attestation.PolicyResult
 	if err := json.Unmarshal(decodedJwtSegment, &firstResult); err != nil {
