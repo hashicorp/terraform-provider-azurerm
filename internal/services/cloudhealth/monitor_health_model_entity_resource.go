@@ -19,7 +19,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cloudhealthclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -669,7 +671,7 @@ func (r HealthModelEntityResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.Entities
+			client := cloudhealthclient.From(metadata.Client).Entities
 
 			var config HealthModelEntityResourceModel
 			if err := metadata.Decode(&config); err != nil {
@@ -683,7 +685,7 @@ func (r HealthModelEntityResource) Create() sdk.ResourceFunc {
 
 			id := entities.NewEntityID(healthModelId.SubscriptionId, healthModelId.ResourceGroupName, healthModelId.HealthmodelName, config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -726,7 +728,7 @@ func (HealthModelEntityResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.Entities
+			client := cloudhealthclient.From(metadata.Client).Entities
 
 			id, err := entities.ParseEntityID(metadata.ResourceData.Id())
 			if err != nil {
@@ -793,7 +795,7 @@ func (HealthModelEntityResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.Entities
+			client := cloudhealthclient.From(metadata.Client).Entities
 
 			id, err := entities.ParseEntityID(metadata.ResourceData.Id())
 			if err != nil {
@@ -848,7 +850,7 @@ func (HealthModelEntityResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.Entities
+			client := cloudhealthclient.From(metadata.Client).Entities
 
 			id, err := entities.ParseEntityID(metadata.ResourceData.Id())
 			if err != nil {

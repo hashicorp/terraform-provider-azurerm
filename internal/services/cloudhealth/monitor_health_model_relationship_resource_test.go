@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/relationships"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cloudhealthclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -92,13 +93,13 @@ func TestAccMonitorHealthModelRelationship_update(t *testing.T) {
 	})
 }
 
-func (r MonitorHealthModelRelationshipResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MonitorHealthModelRelationshipResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := relationships.ParseRelationshipID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.CloudHealth.Relationships.Get(ctx, *id)
+	resp, err := cloudhealthclient.From(clients).Relationships.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

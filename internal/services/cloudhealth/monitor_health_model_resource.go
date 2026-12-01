@@ -14,7 +14,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/healthmodels"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cloudhealthclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -70,8 +73,8 @@ func (r HealthModelResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.HealthModels
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := cloudhealthclient.From(metadata.Client).HealthModels
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config HealthModelResourceModel
 			if err := metadata.Decode(&config); err != nil {
@@ -80,7 +83,7 @@ func (r HealthModelResource) Create() sdk.ResourceFunc {
 
 			id := healthmodels.NewHealthmodelID(subscriptionId, config.ResourceGroupName, config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -117,7 +120,7 @@ func (HealthModelResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.HealthModels
+			client := cloudhealthclient.From(metadata.Client).HealthModels
 
 			id, err := healthmodels.ParseHealthmodelID(metadata.ResourceData.Id())
 			if err != nil {
@@ -157,7 +160,7 @@ func (HealthModelResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.HealthModels
+			client := cloudhealthclient.From(metadata.Client).HealthModels
 
 			id, err := healthmodels.ParseHealthmodelID(metadata.ResourceData.Id())
 			if err != nil {
@@ -209,7 +212,7 @@ func (HealthModelResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.HealthModels
+			client := cloudhealthclient.From(metadata.Client).HealthModels
 
 			id, err := healthmodels.ParseHealthmodelID(metadata.ResourceData.Id())
 			if err != nil {

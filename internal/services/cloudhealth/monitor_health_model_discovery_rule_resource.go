@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	components "github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/discoveryrules"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cloudhealthclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -131,7 +133,7 @@ func (r HealthModelDiscoveryRuleResource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.DiscoveryRules
+			client := cloudhealthclient.From(metadata.Client).DiscoveryRules
 
 			var config HealthModelDiscoveryRuleResourceModel
 			if err := metadata.Decode(&config); err != nil {
@@ -145,7 +147,7 @@ func (r HealthModelDiscoveryRuleResource) Create() sdk.ResourceFunc {
 
 			id := discoveryrules.NewDiscoveryruleID(healthModelId.SubscriptionId, healthModelId.ResourceGroupName, healthModelId.HealthmodelName, config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -179,7 +181,7 @@ func (HealthModelDiscoveryRuleResource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.DiscoveryRules
+			client := cloudhealthclient.From(metadata.Client).DiscoveryRules
 
 			id, err := discoveryrules.ParseDiscoveryruleID(metadata.ResourceData.Id())
 			if err != nil {
@@ -243,7 +245,7 @@ func (HealthModelDiscoveryRuleResource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.DiscoveryRules
+			client := cloudhealthclient.From(metadata.Client).DiscoveryRules
 
 			id, err := discoveryrules.ParseDiscoveryruleID(metadata.ResourceData.Id())
 			if err != nil {
@@ -291,7 +293,7 @@ func (HealthModelDiscoveryRuleResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CloudHealth.DiscoveryRules
+			client := cloudhealthclient.From(metadata.Client).DiscoveryRules
 
 			id, err := discoveryrules.ParseDiscoveryruleID(metadata.ResourceData.Id())
 			if err != nil {
