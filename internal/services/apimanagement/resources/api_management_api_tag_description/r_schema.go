@@ -18,8 +18,8 @@ func apiManagementApiTagDescriptionSchema() map[string]*pluginsdk.Schema {
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
-			DiffSuppressFunc: apiTagIdDiffSuppress,
 			ValidateFunc:     apitag.ValidateApiTagID,
+			DiffSuppressFunc: apiTagIdDiffSuppress,
 		},
 
 		"description": {
