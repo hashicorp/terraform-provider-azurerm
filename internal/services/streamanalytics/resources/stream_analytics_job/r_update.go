@@ -40,10 +40,11 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if existing.Model == nil {
-		return fmt.Errorf("retrieving %+v: `model` was nil", err)
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
+
 	if existing.Model.Properties == nil {
-		return fmt.Errorf("retrieving %+v: `properties` was nil", err)
+		return fmt.Errorf("retrieving %s: `properties` was nil", id)
 	}
 
 	payload := existing.Model
