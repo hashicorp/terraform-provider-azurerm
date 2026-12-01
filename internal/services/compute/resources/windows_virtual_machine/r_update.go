@@ -412,7 +412,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 			return fmt.Errorf("retrieving available sizes for Windows %s: %+v", id, err)
 		}
 
-		if sizes.Model != nil && sizes.Model != nil {
+		if sizes.Model != nil {
 			for _, size := range *sizes.Model {
 				if size.Name == nil {
 					continue

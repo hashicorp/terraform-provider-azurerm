@@ -302,7 +302,7 @@ func resourceLinuxVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) erro
 			return fmt.Errorf("retrieving available sizes for Linux %s: %+v", id, err)
 		}
 
-		if sizes.Model != nil && sizes.Model != nil {
+		if sizes.Model != nil {
 			for _, size := range *sizes.Model {
 				if size.Name == nil {
 					continue
