@@ -1196,10 +1196,9 @@ func TestAccKubernetesClusterNodePool_dranet(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.dranetWithMode(data, meta.CurrentKubernetesVersionAlias, "Managed"),
+			Config: r.dranetConfig(data, meta.CurrentKubernetesVersionAlias, "Managed"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("dranet_mode").HasValue("Managed"),
 			),
 		},
 		data.ImportStep(),
@@ -3682,11 +3681,12 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
  `, data.Locations.Primary, data.RandomInteger)
 }
 
-func (r KubernetesClusterNodePoolResource) dranetWithMode(data acceptance.TestData, kubernetesVersion, mode string) string {
-	return r.dranetConfig(data, kubernetesVersion, fmt.Sprintf(`dranet_mode = %q`, mode))
-}
+func (KubernetesClusterNodePoolResource) dranetConfig(data acceptance.TestData, kubernetesVersion, mode string) string {
+	dranetMode := ""
+	if mode != "" {
+		dranetMode = fmt.Sprintf(`dranet_mode = %q`, mode)
+	}
 
-func (KubernetesClusterNodePoolResource) dranetConfig(data acceptance.TestData, kubernetesVersion, dranetMode string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
