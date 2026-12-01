@@ -42,7 +42,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
-			if existing.Model.Properties.Encryption == nil {
+			if existing.Model == nil || existing.Model.Properties == nil || existing.Model.Properties.Encryption == nil {
 				return fmt.Errorf("encryption information does not exist for %s", id)
 			}
 

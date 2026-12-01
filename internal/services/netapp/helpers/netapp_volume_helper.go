@@ -427,6 +427,10 @@ func FlattenNetAppVolumeGroupSAPHanaVolumes(ctx context.Context, input *[]volume
 			return []models.NetAppVolumeGroupSAPHanaVolume{}, fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
+		if standaloneVol.Model == nil {
+			return []models.NetAppVolumeGroupSAPHanaVolume{}, fmt.Errorf("retrieving %s: `model` was nil", id)
+		}
+
 		if standaloneVol.Model.Properties.DataProtection != nil && standaloneVol.Model.Properties.DataProtection.Replication != nil {
 			volumeGroupVolume.DataProtectionReplication = FlattenNetAppVolumeGroupVolumesDPReplication(standaloneVol.Model.Properties.DataProtection.Replication)
 		}
@@ -507,6 +511,10 @@ func FlattenNetAppVolumeGroupOracleVolumes(ctx context.Context, input *[]volumeg
 		standaloneVol, err := volumeClient.Get(ctx, pointer.From(id))
 		if err != nil {
 			return []models.NetAppVolumeGroupOracleVolume{}, fmt.Errorf("retrieving %s: %+v", id, err)
+		}
+
+		if standaloneVol.Model == nil {
+			return []models.NetAppVolumeGroupOracleVolume{}, fmt.Errorf("retrieving %s: `model` was nil", id)
 		}
 
 		if standaloneVol.Model.Properties.DataProtection != nil && standaloneVol.Model.Properties.DataProtection.Replication != nil {
@@ -626,6 +634,10 @@ func DeleteVolume(ctx context.Context, metadata sdk.ResourceMetaData, volumeId s
 			return metadata.MarkAsGone(id)
 		}
 		return fmt.Errorf("retrieving %s: %+v", id, err)
+	}
+
+	if existing.Model == nil {
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
 
 	// Removing replication if present

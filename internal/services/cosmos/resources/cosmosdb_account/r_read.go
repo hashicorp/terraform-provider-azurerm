@@ -196,7 +196,7 @@ func resourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			var connStrings []string
-			if connStringResp.Model.ConnectionStrings != nil {
+			if connStringResp.Model != nil && connStringResp.Model.ConnectionStrings != nil {
 				connStrings = make([]string, len(*connStringResp.Model.ConnectionStrings))
 				for i, v := range *connStringResp.Model.ConnectionStrings {
 					connStrings[i] = *v.ConnectionString

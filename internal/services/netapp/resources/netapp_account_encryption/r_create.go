@@ -55,10 +55,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 					if response.WasNotFound(existing.HttpResponse) {
 						return fmt.Errorf("not found %s: %+v", accountID.ID(), err)
 					}
+
+					return fmt.Errorf("retrieving %s: %+v", accountID, err)
 				}
 
 				if !response.WasNotFound(existing.HttpResponse) {
-					if existing.Model.Properties.Encryption != nil && existing.Model.Properties.Encryption.KeySource != nil && pointer.From(existing.Model.Properties.Encryption.KeySource) == netappaccounts.KeySourceMicrosoftPointKeyVault {
+					if existing.Model != nil && existing.Model.Properties != nil && existing.Model.Properties.Encryption != nil && existing.Model.Properties.Encryption.KeySource != nil && pointer.From(existing.Model.Properties.Encryption.KeySource) == netappaccounts.KeySourceMicrosoftPointKeyVault {
 						return tf.ImportAsExistsError(r.ResourceType(), accountID.ID())
 					}
 				}

@@ -202,7 +202,7 @@ func ResourceManagedDiskUpdateWithVmShutDown(ctx context.Context, clients sdk.Cl
 	}
 
 	// Reattach DataDisk
-	if shouldDetach && vm.Model.Properties.StorageProfile != nil {
+	if shouldDetach && vm.Model != nil && vm.Model.Properties != nil && vm.Model.Properties.StorageProfile != nil && vm.Model.Properties.StorageProfile.DataDisks != nil {
 		disks := *vm.Model.Properties.StorageProfile.DataDisks
 
 		expandedDisk.DiskSizeGB = diskUpdate.Properties.DiskSizeGB
