@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -24,19 +25,19 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			appSourceControl, err := client.GetSourceControlSlot(ctx, *id)
 			if err != nil || appSourceControl.Model == nil || appSourceControl.Model.Properties == nil {
 				if response.WasNotFound(appSourceControl.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("reading Source Control for %s: %v", id, err)
+				return fmt.Errorf("reading Source Control for %s: %+v", id, err)
 			}
 
 			siteConfig, err := client.GetConfigurationSlot(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading App for Source Control %s: %v", id, err)
+				return fmt.Errorf("reading App for Source Control %s: %+v", id, err)
 			}
 
 			if pointer.From(siteConfig.Model.Properties.ScmType) == webapps.ScmTypeNone {
