@@ -10,11 +10,8 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 )
 
-// TestExpandThresholdRule covers the apply-time half of the `evaluation_rule` contract. `CustomizeDiff`
-// rejects a mismatched `operator` at plan time, but only when `operator` is known then - a value derived
-// from another resource is unknown until apply. This asserts that the expander forwards whatever was
-// configured in that case, so the service can reject it by name, rather than dropping it and leaving a
-// permanent diff that no subsequent apply can settle.
+// TestExpandThresholdRule ensures mismatched fields are forwarded when `operator` is unknown at
+// plan time, so Azure rejects them on apply instead of causing a permanent diff.
 func TestExpandThresholdRule(t *testing.T) {
 	testData := []struct {
 		name               string
@@ -38,17 +35,13 @@ func TestExpandThresholdRule(t *testing.T) {
 			expectedSensitvity: pointerToSensitivity(entities.DynamicThresholdSensitivityMedium),
 		},
 		{
-			name:  "dynamic operator omits an absent threshold",
-			input: ThresholdRuleModel{Operator: "Dynamic", Sensitivity: "Medium"},
-			// A decoded zero is indistinguishable from an absent value, and `CustomizeDiff` already
-			// rejects an explicit `threshold = 0` here, so nothing is sent.
+			name:               "dynamic operator omits an absent threshold",
+			input:              ThresholdRuleModel{Operator: "Dynamic", Sensitivity: "Medium"},
 			expectedThreshold:  nil,
 			expectedSensitvity: pointerToSensitivity(entities.DynamicThresholdSensitivityMedium),
 		},
 		{
-			name: "dynamic operator forwards a configured threshold for the service to reject",
-			// Only reachable when `operator` is unknown at plan time. Forwarding produces
-			// `DynamicThresholdNotAllowed`; dropping would produce a permanent diff.
+			name:              "dynamic operator forwards a configured threshold for the service to reject",
 			input:             ThresholdRuleModel{Operator: "Dynamic", Threshold: 99},
 			expectedThreshold: pointerToFloat(99),
 		},

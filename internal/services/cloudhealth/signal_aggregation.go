@@ -159,7 +159,6 @@ func validateSignalAggregationGroups(rawConfig cty.Value) error {
 	return nil
 }
 
-// validateChangedSignalAggregationGroups checks the groups only when the configuration changes them.
 func validateChangedSignalAggregationGroups(diff *pluginsdk.ResourceDiff) error {
 	rawConfig := diff.GetRawConfig()
 	config := signalAggregationAttribute(rawConfig, signalAggregationGroupKey)

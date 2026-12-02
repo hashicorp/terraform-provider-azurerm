@@ -28,6 +28,24 @@ func TestAccMonitorHealthModel_basic(t *testing.T) {
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("root_entity_name").HasValue(fmt.Sprintf("acctest-hm-%d", data.RandomInteger)),
+				check.That(data.ResourceName).Key("root_entity_id").IsSet(),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
+func TestAccMonitorHealthModel_mixedCaseName(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_monitor_health_model", "test")
+	r := MonitorHealthModelResource{}
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.mixedCaseName(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("root_entity_name").HasValue(fmt.Sprintf("acctest-hm-%d", data.RandomInteger)),
+				check.That(data.ResourceName).Key("root_entity_id").HasValue(fmt.Sprintf("/subscriptions/%s/resourceGroups/acctest-rg-%d/providers/Microsoft.CloudHealth/healthmodels/AccTest-HM-%d/entities/acctest-hm-%d", data.Client().SubscriptionID, data.RandomInteger, data.RandomInteger, data.RandomInteger)),
 			),
 		},
 		data.ImportStep(),
@@ -126,6 +144,18 @@ func (r MonitorHealthModelResource) basic(data acceptance.TestData) string {
 
 resource "azurerm_monitor_health_model" "test" {
   name                = "acctest-hm-%d"
+  resource_group_name = azurerm_resource_group.test.name
+  location            = azurerm_resource_group.test.location
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r MonitorHealthModelResource) mixedCaseName(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_monitor_health_model" "test" {
+  name                = "AccTest-HM-%d"
   resource_group_name = azurerm_resource_group.test.name
   location            = azurerm_resource_group.test.location
 }

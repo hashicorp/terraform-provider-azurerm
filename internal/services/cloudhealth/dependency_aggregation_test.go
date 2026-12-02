@@ -10,11 +10,10 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 )
 
-// TestValidateDependencyAggregation covers both directions of the `dependency` contract the service
-// enforces: `WorstOf` and `BestOf` refuse thresholds and units, and the counting aggregations require them.
-// The guard reads the raw configuration rather than the decoded model because the threshold fields
-// are `TypeFloat`, where an explicit `0` - a value the service accepts and stores - decodes
-// identically to an absent one.
+// TestValidateDependencyAggregation checks both sides of the `dependency` contract that Azure
+// enforces. `WorstOf` and `BestOf` reject thresholds and units, while the counting aggregations
+// require them. The guard reads the raw configuration because the threshold fields are floats, so
+// an explicit 0 (which Azure stores) decodes the same as an omitted value.
 func TestValidateDependencyAggregation(t *testing.T) {
 	testData := []struct {
 		name          string
@@ -78,7 +77,6 @@ func TestValidateDependencyAggregation(t *testing.T) {
 			expectedError: "`degraded_threshold` cannot be set",
 		},
 		{
-			// The zero that a decoded model could not tell apart from an absent value.
 			name: "worst of with a zero threshold is still rejected",
 			input: map[string]cty.Value{
 				"aggregation_type":    cty.StringVal("WorstOf"),
@@ -95,7 +93,6 @@ func TestValidateDependencyAggregation(t *testing.T) {
 			},
 		},
 		{
-			// The service stores a threshold of 0, so the guard must not treat it as absent.
 			name: "min healthy with a zero threshold is accepted",
 			input: map[string]cty.Value{
 				"aggregation_type":    cty.StringVal("MinHealthy"),
@@ -135,7 +132,6 @@ func TestValidateDependencyAggregation(t *testing.T) {
 			},
 		},
 		{
-			// `degraded_threshold` is optional in every mode, so its absence is never an error.
 			name: "min healthy without a degraded threshold is accepted",
 			input: map[string]cty.Value{
 				"aggregation_type":    cty.StringVal("MinHealthy"),
@@ -145,7 +141,6 @@ func TestValidateDependencyAggregation(t *testing.T) {
 			},
 		},
 		{
-			// Derived from another resource: nothing to validate until apply.
 			name: "an unknown aggregation type is deferred",
 			input: map[string]cty.Value{
 				"aggregation_type":    cty.UnknownVal(cty.String),

@@ -23,7 +23,7 @@ func cloudHealthChanges(data *pluginsdk.ResourceData) func(string) bool {
 		if data.HasChange(path) {
 			return true
 		}
-		// The flat map erases null versus zero; resolved state and plan retain presence changes.
+		// The flat map cannot distinguish null from zero. Resolved state and plan keep presence changes.
 		state, plan := data.GetRawState(), data.GetRawPlan()
 		if state.IsNull() || plan.IsNull() || !state.IsKnown() || !plan.IsKnown() {
 			return false
@@ -123,8 +123,6 @@ func entityItemName(item cty.Value) string {
 	return name.AsString()
 }
 
-// Keep known items in Terraform's order. Items Azure returned without a
-// Terraform counterpart follow in their original relative order.
 func preserveEntityItemOrder[T any](items []T, configured []cty.Value, name func(T) string) {
 	if len(items) < 2 || len(configured) == 0 {
 		return
@@ -508,10 +506,7 @@ func expandHealthModelEntityProperties(config HealthModelEntityResourceModel, de
 		props.DisplayName = pointer.To(config.DisplayName)
 	}
 
-	// `health_objective_percentage` is a pointer in the model so that a configured `0` is
-	// distinguishable from an absent one. The service stores an explicit `0` and reads an omitted
-	// value back as absent, so the two are not interchangeable and the value must be forwarded
-	// exactly as configured.
+	// Forward 0 as-is because Azure stores 0 and returns absent when omitted.
 	props.HealthObjective = config.HealthObjectivePercentage
 
 	if config.Impact != "" {
@@ -907,21 +902,17 @@ func expandHealthModelEntityDependencies(input []DependencySignalGroupModel, deg
 		output.Unit = pointer.To(entities.AggregationUnit(config.Unit))
 	}
 
-	// `unhealthy_threshold` is `TypeFloat`, so a decoded `0` is indistinguishable from an absent
-	// one - and the service both accepts and stores a threshold of `0`. Keying off the aggregation
-	// type instead recovers the distinction: the plan-time guard has already established that the
-	// counting aggregations always carry a threshold and that `WorstOf` and `BestOf` never do, so the
-	// aggregation type says which case this is.
+	// `unhealthy_threshold` is a float, so a decoded 0 looks the same as an omitted value even
+	// though Azure stores 0. The plan-time guard ensures counting aggregations always set a
+	// threshold while `WorstOf` and `BestOf` never do, so the aggregation type decides whether to
+	// send it.
 	if dependencyUsesThresholds(output.AggregationType) {
 		output.UnhealthyThreshold = pointer.To(config.UnhealthyThreshold)
 	}
 
-	// `degraded_threshold` is `TypeFloat` inside a nested block, so a decoded `0` cannot be told
-	// apart from an absent one and a pointer model field does not help: the decoder sets every
-	// field of a nested block it visits, so absence arrives as a pointer to `0`. The service treats
-	// the two as different resources - `MaxNotHealthy` accepts and stores a degraded threshold of
-	// `0`, while an omitted one reads back as absent and means "no degraded state" - so the raw
-	// configuration decides whether to send it.
+	// `degraded_threshold` is a float inside a nested block, so a decoded 0 looks the same as an
+	// omitted value. Because `MaxNotHealthy` stores 0 while an omitted value means no degraded
+	// state, the raw configuration decides whether to send it.
 	if degradedThresholdConfigured {
 		output.DegradedThreshold = pointer.To(config.DegradedThreshold)
 	}

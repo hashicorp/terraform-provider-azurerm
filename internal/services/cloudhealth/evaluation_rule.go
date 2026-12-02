@@ -12,8 +12,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-// EvaluationRuleModel maps the `evaluation_rule` block shared by every signal kind and by
-// `azurerm_monitor_health_model_signal_definition`.
 type EvaluationRuleModel struct {
 	Unhealthy []ThresholdRuleModel `tfschema:"unhealthy"`
 	Degraded  []ThresholdRuleModel `tfschema:"degraded"`
@@ -99,22 +97,18 @@ func expandThresholdRule(input ThresholdRuleModel) entities.ThresholdRuleV2 {
 		Operator: entities.SignalOperator(input.Operator),
 	}
 
-	// Everything the user configured is forwarded, whether or not it suits the operator. The service
-	// rejects each mismatch by name (`DynamicThresholdNotAllowed` for a `threshold` alongside
-	// `Dynamic`, and an `ObjectInvalidProperty` naming `sensitivity` alongside any
-	// other operator), so forwarding turns a mismatch into a loud apply-time failure. Dropping it
-	// instead would discard configuration the Read side cannot restore, leaving a permanent diff.
-	// CustomizeDiff still rejects both combinations at plan time whenever `operator` is known; this
-	// is the backstop for the case where it is only resolved during apply.
+	// Forward everything that the user configured, even if it does not match the operator. Azure
+	// rejects mismatches by name, which fails loudly on apply instead of dropping values and causing
+	// a permanent diff. CustomizeDiff rejects both mismatches at plan time when `operator` is known.
+	// This handles the case where `operator` is only known at apply time.
 	if input.Sensitivity != "" {
 		sensitivity := entities.DynamicThresholdSensitivity(input.Sensitivity)
 		output.Sensitivity = &sensitivity
 	}
 
-	// `threshold` is a `TypeFloat`, so once decoded an explicit `0` and an absent value are the same
-	// value. A zero is therefore only forwarded when the operator uses it; CustomizeDiff already
-	// rejects an explicit `threshold = 0` alongside `Dynamic`, so a zero arriving here with `Dynamic`
-	// is genuinely absent rather than configured.
+	// `threshold` is a float, so a decoded 0 looks the same as an omitted value. Send 0 only when
+	// the operator uses a threshold. CustomizeDiff already rejects `threshold = 0` with `Dynamic`,
+	// so a 0 arriving here with `Dynamic` means the field was omitted.
 	if output.Operator != entities.SignalOperatorDynamic || input.Threshold != 0 {
 		threshold := input.Threshold
 		output.Threshold = &threshold
@@ -155,23 +149,9 @@ func flattenThresholdRule(input entities.ThresholdRuleV2) ThresholdRuleModel {
 	return output
 }
 
-// walkRawConfigBlocks descends the raw configuration and hands every nested block whose name is a
-// key of `validators` to the matching validator. The blocks these guards care about sit inside list
-// blocks several levels down, where the schema-level helpers (`ConflictsWith`, `RequiredWith`,
-// `ExactlyOneOf`) cannot reach, so the configuration is walked instead.
-//
-// The raw configuration is used rather than the decoded model because the fields being guarded are
-// `TypeFloat`: after decoding, a `threshold` of `0` is indistinguishable from an absent one, and `0`
-// is a legitimate value for the static operators. Only the raw config preserves the null.
-//
-// The descent is block-aware rather than name-aware. A nested block always appears in the raw
-// configuration as a list or set of objects hanging off an object, so only values of that shape are
-// descended into or dispatched to a validator. Matching on the name alone is not safe, because a
-// `tags` entry is a map with user-controlled keys: a tag literally named `dependency` would
-// otherwise hand a `cty.String` to a validator that immediately calls `LengthInt`, crashing the
-// provider. Restricting the walk to block-shaped values removes that possibility rather than
-// special-casing `tags`, and costs nothing, because a map can only ever hold primitives and so can
-// never contain a block.
+// walkRawConfigBlocks walks nested blocks in raw config because schema-level conflict helpers
+// cannot reach inside nested lists, raw config preserves float 0 vs null, and filtering by block
+// shape avoids treating a `tags` map key as a block.
 func walkRawConfigBlocks(input cty.Value, validators map[string]func(cty.Value) error) error {
 	if input.IsNull() || !input.IsKnown() {
 		return nil
@@ -214,9 +194,7 @@ func walkRawConfigBlocks(input cty.Value, validators map[string]func(cty.Value) 
 	return nil
 }
 
-// isRawConfigBlock reports whether a raw configuration value has the shape the plugin SDK gives a
-// nested block: a list or set of objects. Terraform models a `TypeList`/`TypeSet` block that way
-// regardless of `MaxItems`, so a `MaxItems: 1` block is still a single-element list here.
+// Terraform models MaxItems: 1 blocks as single-element lists or sets of objects.
 func isRawConfigBlock(input cty.Value) bool {
 	if input.IsNull() || !input.IsKnown() {
 		return false
@@ -239,11 +217,7 @@ func isRawConfigBlock(input cty.Value) bool {
 	return false
 }
 
-// isForbiddenFieldSet reports whether a rule that forbids `name` has to refuse the block. An unknown
-// value counts as set at plan time, because the user asked to send one. The Validate RPC passes
-// deferUnknown instead: Terraform validates before it can resolve values from variables and other
-// resources, and one of them may still turn out null. That check waits for plan time and refuses
-// only a value that is known to be set.
+// During Validate (deferUnknown=true), unknown values may still resolve to null at plan time.
 func isForbiddenFieldSet(block cty.Value, name string, deferUnknown bool) bool {
 	if !block.Type().HasAttribute(name) {
 		return false
@@ -254,18 +228,12 @@ func isForbiddenFieldSet(block cty.Value, name string, deferUnknown bool) bool {
 	return !value.IsNull() && (value.IsKnown() || !deferUnknown)
 }
 
-// validateEvaluationRuleRawConfig rejects the `evaluation_rule` combinations the service silently
-// ignores. `threshold` is only honoured for the static operators and `sensitivity`
-// only for `Dynamic`, so a configuration that sets the wrong one never
-// converges: the value is dropped on the way out and comes back absent on the next read, leaving a
-// permanent diff.
+// Azure silently drops mismatched `threshold` or `sensitivity` fields, which would cause a
+// permanent diff unless rejected before apply.
 func validateEvaluationRuleRawConfig(input cty.Value) error {
 	return validateEvaluationRules(input, false)
 }
 
-// validateEvaluationRules is validateEvaluationRuleRawConfig with a choice for values that are not known
-// yet. Plan time passes false, so an unknown `threshold` or `sensitivity` counts as set. The Validate
-// RPC passes true, so a rule that forbids one of them waits for plan time: see isForbiddenFieldSet.
 func validateEvaluationRules(input cty.Value, deferUnknown bool) error {
 	return walkRawConfigBlocks(input, map[string]func(cty.Value) error{
 		"evaluation_rule": func(block cty.Value) error {
@@ -305,7 +273,6 @@ func validateEvaluationRuleBlock(input cty.Value, deferUnknown bool) error {
 	return nil
 }
 
-// validateThresholdRuleRawConfig checks one rule the way plan time does, so an unknown value counts as set.
 func validateThresholdRuleRawConfig(input cty.Value, blockName string) error {
 	return validateThresholdRule(input, blockName, false)
 }
@@ -320,8 +287,6 @@ func validateThresholdRule(input cty.Value, blockName string, deferUnknown bool)
 		return nil
 	}
 
-	// An unknown value is still a value the user asked to send, so only an explicit null counts as
-	// "not configured" here.
 	isConfigured := func(name string) bool {
 		if !input.Type().HasAttribute(name) {
 			return false
@@ -329,7 +294,6 @@ func validateThresholdRule(input cty.Value, blockName string, deferUnknown bool)
 		return !input.GetAttr(name).IsNull()
 	}
 
-	// A rule that forbids a field asks isForbiddenFieldSet instead, which can wait for an unknown value.
 	if operator.AsString() == string(entities.SignalOperatorDynamic) {
 		if blockName == "degraded" {
 			return fmt.Errorf("`Dynamic` is only supported in `evaluation_rule.unhealthy`")

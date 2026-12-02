@@ -49,6 +49,39 @@ resource "azurerm_monitor_health_model_authentication_setting" "example" {
   depends_on = [azurerm_role_assignment.example]
 }
 
+# Add a action group (for example, email_receiver) to send alert notifications.
+resource "azurerm_monitor_action_group" "example" {
+  name                = "${var.prefix}-action-group"
+  resource_group_name = azurerm_resource_group.example.name
+  short_name          = "exhmalert"
+}
+
+resource "azurerm_monitor_health_model_entity" "root" {
+  name                        = azurerm_monitor_health_model.example.root_entity_name
+  health_model_id             = azurerm_monitor_health_model.example.id
+  display_name                = "Example Workload"
+  health_objective_percentage = 99.9
+
+  canvas_position {
+    x = 120
+    y = 120
+  }
+
+  signal_group {
+    dependency {
+      aggregation_type = "WorstOf"
+    }
+  }
+
+  alert {
+    unhealthy {
+      severity         = "Sev2"
+      description      = "Example Workload health model root is unhealthy."
+      action_group_ids = [azurerm_monitor_action_group.example.id]
+    }
+  }
+}
+
 resource "azurerm_monitor_health_model_entity" "storage" {
   name                        = "${var.prefix}-storage-account"
   health_model_id             = azurerm_monitor_health_model.example.id
@@ -74,12 +107,11 @@ resource "azurerm_monitor_health_model_entity" "storage" {
   }
 }
 
-# The resource provider creates a root Entity named after the Health Model itself, so the
-# Relationship below attaches the Storage Account Entity to it without declaring it here.
+# Use azurerm_monitor_health_model.example.root_entity_name directly if you do not manage the root Entity.
 resource "azurerm_monitor_health_model_relationship" "storage" {
   name               = "${var.prefix}-workload-to-storage"
   health_model_id    = azurerm_monitor_health_model.example.id
-  parent_entity_name = azurerm_monitor_health_model.example.name
+  parent_entity_name = azurerm_monitor_health_model_entity.root.name
   child_entity_name  = azurerm_monitor_health_model_entity.storage.name
   display_name       = "Workload depends on Storage Account"
 }

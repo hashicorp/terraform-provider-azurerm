@@ -70,25 +70,25 @@ resource "azurerm_monitor_health_model_discovery_rule" "example" {
 
 The following arguments are supported:
 
-* `name` - (Required) The name which should be used for this Discovery Rule. Must be between 3 and 260 characters long, start and end with a letter or a number, and may only contain letters, numbers and hyphens. Changing this forces a new resource to be created.
+* `name` - (Required) The name of this Discovery Rule. The name must have 3 to 260 characters. It must start and end with a letter or a number, and it can contain only letters, numbers, and hyphens. Changing this forces a new resource to be created.
 
-* `health_model_id` - (Required) The ID of the Health Model in which this Discovery Rule should exist. Changing this forces a new resource to be created.
+* `health_model_id` - (Required) The ID of the Health Model that contains this Discovery Rule. Changing this forces a new resource to be created.
 
-* `authentication_setting_name` - (Required) The name of the `azurerm_monitor_health_model_authentication_setting` used to run the discovery query. The Discovery Rule assigns this Authentication Setting to each discovered Entity.
+* `authentication_setting_name` - (Required) The name of the `azurerm_monitor_health_model_authentication_setting` that runs the discovery query. The Discovery Rule assigns this Authentication Setting to each discovered Entity.
 
-* `resource_graph_query` - (Optional) The Azure Resource Graph query, in KQL syntax, used to discover resources. Must be between 1 and 5000 characters long. The query must project a column named `id` containing the resource ID. Exactly one of `resource_graph_query` or `application_insights_id` must be specified. Changing this forces a new resource to be created.
+* `resource_graph_query` - (Optional) The Azure Resource Graph KQL query that discovers resources. The query must have 1 to 5000 characters. It must project a column named `id` that contains the resource ID. You must specify either `resource_graph_query` or `application_insights_id`, but not both. Changing this forces a new resource to be created.
 
-* `application_insights_id` - (Optional) The ID of the Application Insights component whose topology is used to discover resources. Exactly one of `resource_graph_query` or `application_insights_id` must be specified. Changing this forces a new resource to be created.
+* `application_insights_id` - (Optional) The ID of the Application Insights component whose topology discovers resources. You must specify either `resource_graph_query` or `application_insights_id`, but not both. Changing this forces a new resource to be created.
 
-* `display_name` - (Optional) The display name of this Discovery Rule. Must be between 1 and 260 characters long.
+* `display_name` - (Optional) The display name of this Discovery Rule. The display name must have 1 to 260 characters.
 
-* `relationship_discovery_enabled` - (Optional) Whether Relationships between discovered Entities should be created automatically using a set of built-in rules. Defaults to `true`.
+* `relationship_discovery_enabled` - (Optional) Whether Azure creates Relationships between discovered Entities automatically with built-in rules. Defaults to `true`.
 
-~> **Note:** Relationships created by a Discovery Rule cannot be deleted manually.
+~> **Note:** You cannot delete a Relationship that a Discovery Rule created.
 
-* `recommended_signals_enabled` - (Optional) Whether all recommended signals should be added to discovered Entities. Defaults to `true`.
+* `recommended_signals_enabled` - (Optional) Whether Azure adds all recommended signals to discovered Entities. Defaults to `true`.
 
-* `resource_health_signal_enabled` - (Optional) Whether a signal based on each discovered resource's Azure Resource Health availability state should be added automatically. Defaults to `true`.
+* `resource_health_signal_enabled` - (Optional) Whether Azure adds a signal from the Azure Resource Health availability state of each discovered resource. Defaults to `true`.
 
 ## Attributes Reference
 
@@ -96,9 +96,9 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 * `id` - The ID of the Discovery Rule.
 
-* `entity_name` - The name of the Entity which represents this Discovery Rule. This Entity may take a few minutes to appear after the Discovery Rule is created.
+* `entity_name` - The name of the Entity that represents this Discovery Rule. This Entity can take a few minutes to appear after Azure creates the Discovery Rule.
 
-* `discovery_error` - The execution error message Azure currently reports, if any. Discovery runs asynchronously and can report an error after the rule has provisioned successfully.
+* `discovery_error` - The execution error message that Azure reports for this Discovery Rule. Discovery runs asynchronously and can report an error after the rule finishes provisioning.
 
 ## Timeouts
 

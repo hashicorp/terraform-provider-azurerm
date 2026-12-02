@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/entities"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cloudhealth/2026-11-01/healthmodels"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -32,6 +33,8 @@ type HealthModelResourceModel struct {
 	Location          string                                     `tfschema:"location"`
 	Identity          []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
 	Tags              map[string]string                          `tfschema:"tags"`
+	RootEntityId      string                                     `tfschema:"root_entity_id"`
+	RootEntityName    string                                     `tfschema:"root_entity_name"`
 }
 
 func (HealthModelResource) ResourceType() string {
@@ -66,7 +69,17 @@ func (HealthModelResource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (HealthModelResource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{}
+	return map[string]*pluginsdk.Schema{
+		"root_entity_id": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
+
+		"root_entity_name": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
+	}
 }
 
 func (r HealthModelResource) Create() sdk.ResourceFunc {
@@ -135,9 +148,13 @@ func (HealthModelResource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 
+			rootEntityName := defaultRootEntityName(id.HealthmodelName)
+
 			state := HealthModelResourceModel{
 				Name:              id.HealthmodelName,
 				ResourceGroupName: id.ResourceGroupName,
+				RootEntityId:      entities.NewEntityID(id.SubscriptionId, id.ResourceGroupName, id.HealthmodelName, rootEntityName).ID(),
+				RootEntityName:    rootEntityName,
 			}
 
 			if model := resp.Model; model != nil {

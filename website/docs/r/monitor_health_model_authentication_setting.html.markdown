@@ -10,7 +10,7 @@ description: |-
 
 Manages an Authentication Setting within an Azure Monitor Health Model.
 
-An Authentication Setting tells the Health Model which Managed Identity to use when it queries the data sources behind an Entity's signals.
+An Authentication Setting specifies which Managed Identity the Health Model uses to query data sources for Entity signals.
 
 ## Example Usage
 
@@ -42,13 +42,13 @@ resource "azurerm_monitor_health_model_authentication_setting" "example" {
 
 The following arguments are supported:
 
-* `name` - (Required) The name which should be used for this Authentication Setting. Must be between 3 and 260 characters long, start and end with a letter or a number, and may only contain letters, numbers and hyphens. Changing this forces a new resource to be created.
+* `name` - (Required) The name of this Authentication Setting. The name must have 3 to 260 characters. It must start and end with a letter or a number, and it can contain only letters, numbers, and hyphens. Changing this forces a new resource to be created.
 
-* `health_model_id` - (Required) The ID of the Health Model in which this Authentication Setting should exist. Changing this forces a new resource to be created.
+* `health_model_id` - (Required) The ID of the Health Model that contains this Authentication Setting. Changing this forces a new resource to be created.
 
-* `managed_identity` - (Required) The Managed Identity that the Health Model uses when querying data sources. Use `SystemAssigned` for the Health Model's System Assigned Managed Identity. Otherwise, use the ID of a User Assigned Managed Identity assigned to the Health Model. Must be between 1 and 500 characters long.
+* `managed_identity` - (Required) The Managed Identity that the Health Model uses to query data sources. Set `SystemAssigned` to use the System Assigned Managed Identity of the Health Model. Otherwise, set the ID of a User Assigned Managed Identity on the Health Model. The value must have 1 to 500 characters.
 
-* `display_name` - (Optional) The display name of this Authentication Setting. Must be between 1 and 260 characters long.
+* `display_name` - (Optional) The display name of this Authentication Setting. The display name must have 1 to 260 characters.
 
 ## Attributes Reference
 

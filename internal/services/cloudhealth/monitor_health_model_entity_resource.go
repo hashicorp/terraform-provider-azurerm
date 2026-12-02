@@ -167,10 +167,11 @@ func (HealthModelEntityResource) IDValidationFunc() pluginsdk.SchemaValidateFunc
 func (HealthModelEntityResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: validate.HealthModelChildName,
+			Type:             pluginsdk.TypeString,
+			Required:         true,
+			ForceNew:         true,
+			ValidateFunc:     validate.HealthModelChildName,
+			DiffSuppressFunc: suppressRootEntityNameCaseDiff,
 		},
 
 		"health_model_id": {
@@ -642,15 +643,9 @@ func (r HealthModelEntityResource) CustomizeDiff() sdk.ResourceFunc {
 	}
 }
 
-// ValidateRawResourceConfig registers the checks that need nothing but the configuration, so Terraform
-// reports them while it validates. CustomizeDiff repeats them against the configuration that Core sends
-// for planning, which differs when `ignore_changes` replaces a value. CustomizeDiff also holds the
-// checks that stay at plan time: the dependency `unit` and `degraded_threshold` rules and every
-// `signal_aggregation_group` rule.
-//
-// Terraform validates before it can resolve every value, and an unknown one may still turn out null. So
-// these checks do not refuse an unknown `unhealthy_threshold`, `threshold` or `sensitivity`, which
-// CustomizeDiff still counts as set.
+// ValidateRawResourceConfig catches invalid static config during `terraform validate` while
+// deferring unknown values that may resolve to null at plan time. CustomizeDiff repeats the checks
+// after `ignore_changes` is applied.
 func (HealthModelEntityResource) ValidateRawResourceConfig() []schema.ValidateRawResourceConfigFunc {
 	return []schema.ValidateRawResourceConfigFunc{
 		func(_ context.Context, req schema.ValidateResourceConfigFuncRequest, resp *schema.ValidateResourceConfigFuncResponse) {
@@ -684,14 +679,23 @@ func (r HealthModelEntityResource) Create() sdk.ResourceFunc {
 			}
 
 			id := entities.NewEntityID(healthModelId.SubscriptionId, healthModelId.ResourceGroupName, healthModelId.HealthmodelName, config.Name)
+			defer lockRootEntity(id)()
 
-			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			var existingProperties *entities.EntityProperties
+			skipImportCheck := features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources
+
+			if !skipImportCheck {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 				}
 				if !response.WasNotFound(existing.HttpResponse) {
-					return metadata.ResourceRequiresImport(r.ResourceType(), id)
+					if !isRootEntity(id) || !isDefaultRootEntity(existing.Model, healthModelId.HealthmodelName) {
+						return metadata.ResourceRequiresImport(r.ResourceType(), id)
+					}
+					if existing.Model != nil {
+						existingProperties = existing.Model.Properties
+					}
 				}
 			}
 
@@ -708,12 +712,24 @@ func (r HealthModelEntityResource) Create() sdk.ResourceFunc {
 			if err != nil {
 				return fmt.Errorf("expanding signal aggregation groups for %s: %+v", id, err)
 			}
+			if groups == nil && skipImportCheck {
+				existing, err := client.Get(ctx, id)
+				if err != nil && !response.WasNotFound(existing.HttpResponse) {
+					return fmt.Errorf("retrieving existing signal aggregation groups for %s: %+v", id, err)
+				}
+				if !response.WasNotFound(existing.HttpResponse) && existing.Model != nil {
+					existingProperties = existing.Model.Properties
+				}
+			}
+			if groups == nil && existingProperties != nil {
+				groups = existingProperties.SignalAggregationGroups
+			}
 			props.SignalAggregationGroups = signalAggregationGroupsForWrite(groups)
 			payload := entities.Entity{
 				Properties: props,
 			}
 
-			if err := client.CreateOrUpdateThenPoll(ctx, id, payload); err != nil {
+			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, metadata.SetIDCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
@@ -801,6 +817,7 @@ func (HealthModelEntityResource) Update() sdk.ResourceFunc {
 			if err != nil {
 				return err
 			}
+			defer lockRootEntity(*id)()
 
 			var config HealthModelEntityResourceModel
 			if err := metadata.Decode(&config); err != nil {
@@ -850,20 +867,26 @@ func (HealthModelEntityResource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := cloudhealthclient.From(metadata.Client).Entities
+			clients := cloudhealthclient.From(metadata.Client)
+			client := clients.Entities
 
 			id, err := entities.ParseEntityID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
 			}
 
+			// Azure creates and deletes the root Entity with its Health Model, so Delete resets its settings instead.
+			if isRootEntity(*id) {
+				return resetRootHealthModelEntity(ctx, client, clients.HealthModels, *id)
+			}
+
 			resp, err := client.Delete(ctx, *id)
 			if err != nil {
-				// Every Health Model owns a root Entity named after the Model itself, which the service
-				// creates and removes with its parent. Terraform can manage it but cannot delete it, so
-				// this specific rejection means the Entity is already at its terminal state.
-				if resp.OData != nil && resp.OData.Error != nil && resp.OData.Error.Code != nil && *resp.OData.Error.Code == "CannotDeleteRootEntity" {
+				if response.WasNotFound(resp.HttpResponse) {
 					return nil
+				}
+				if resp.OData != nil && resp.OData.Error != nil && resp.OData.Error.Code != nil && *resp.OData.Error.Code == "CannotDeleteRootEntity" {
+					return resetRootHealthModelEntity(ctx, client, clients.HealthModels, *id)
 				}
 				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}

@@ -37,27 +37,27 @@ resource "azurerm_monitor_health_model" "example" {
 
 The following arguments are supported:
 
-* `name` - (Required) The name which should be used for this Health Model. Must be between 3 and 44 characters long, start with a letter, end with a letter or a number, and may only contain letters, numbers and hyphens. Changing this forces a new resource to be created.
+* `name` - (Required) The name of this Health Model. The name must have 3 to 44 characters. It must start with a letter, end with a letter or a number, and contain only letters, numbers, and hyphens. Changing this forces a new resource to be created.
 
-* `resource_group_name` - (Required) The name of the Resource Group in which the Health Model should exist. Changing this forces a new resource to be created.
+* `resource_group_name` - (Required) The name of the Resource Group where the Health Model should exist. Changing this forces a new resource to be created.
 
 * `location` - (Required) The Azure Region where the Health Model should exist. Changing this forces a new resource to be created.
 
-~> **Note:** A Health Model can be created in a different region from the resources it monitors. Use `az provider show --namespace Microsoft.CloudHealth --query "resourceTypes[?resourceType=='healthmodels'].locations[]"` to list the supported regions rather than assuming the Resource Group's region is supported.
+~> **Note:** You can create a Health Model in a different region than the resources that it monitors. Run `az provider show --namespace Microsoft.CloudHealth --query "resourceTypes[?resourceType=='healthmodels'].locations[]"` to list the supported regions. Do not assume that the region of the Resource Group is supported.
 
 * `identity` - (Optional) An `identity` block as defined below.
 
-~> **Note:** The Health Model's identity needs the `Reader` role on each scope it monitors. With only `Monitoring Reader`, signals evaluate to `Unknown`.
+~> **Note:** The Managed Identity of the Health Model needs the `Reader` role on each scope that it monitors. If it has only `Monitoring Reader`, signals report `Unknown`.
 
-* `tags` - (Optional) A mapping of tags which should be assigned to the Health Model.
+* `tags` - (Optional) A mapping of tags to assign to this Health Model.
 
 ---
 
 An `identity` block supports the following:
 
-* `type` - (Required) The type of Managed Service Identity that should be assigned to this Health Model. Possible values are `SystemAssigned`, `UserAssigned` and `SystemAssigned, UserAssigned`.
+* `type` - (Required) The type of Managed Service Identity for this Health Model. Possible values are `SystemAssigned`, `UserAssigned` and `SystemAssigned, UserAssigned`.
 
-* `identity_ids` - (Optional) A list of User Assigned Managed Identity IDs to be assigned to this Health Model. This is required when `type` is set to `UserAssigned` or `SystemAssigned, UserAssigned`.
+* `identity_ids` - (Optional) A list of User Assigned Managed Identity IDs for this Health Model. Set this argument when `type` is `UserAssigned` or `SystemAssigned, UserAssigned`.
 
 ## Attributes Reference
 
@@ -67,13 +67,17 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 * `identity` - An `identity` block as defined below.
 
+* `root_entity_id` - The ID of the root Entity that Azure creates for this Health Model.
+
+* `root_entity_name` - The name of the root Entity that Azure creates for this Health Model.
+
 ---
 
 An `identity` block exports the following:
 
-* `principal_id` - The Principal ID of the System Assigned Managed Service Identity that is configured on this Health Model.
+* `principal_id` - The Principal ID of the System Assigned Managed Service Identity for this Health Model.
 
-* `tenant_id` - The Tenant ID of the System Assigned Managed Service Identity that is configured on this Health Model.
+* `tenant_id` - The Tenant ID of the System Assigned Managed Service Identity for this Health Model.
 
 ## Timeouts
 

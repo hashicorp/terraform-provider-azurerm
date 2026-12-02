@@ -1,16 +1,16 @@
 ## Example: Azure Monitor Health Model
 
-This example creates two Storage Accounts and an Azure Monitor Health Model. It grants the model's System Assigned Managed Identity `Reader` on the Resource Group. An Authentication Setting selects that identity for data source queries.
+This example creates two Storage Accounts, an Action Group, and an Azure Monitor Health Model. It gives the System Assigned Managed Identity of the model the `Reader` role on the Resource Group. An Authentication Setting selects that identity for queries against data sources.
 
-It also creates an entity with the Storage Account's Availability metric as it's Signal by using a Signal Definition.
+This example manages the root Entity through `root_entity_name`. It sets a display name, a health objective, dependency aggregation, and an unhealthy alert on the root Entity. It also creates a child Storage Account Entity from a Signal Definition and connects it to the root Entity.
 
-It's also adding a Discovery Rule to find the second Storage Account.
+It adds a Discovery Rule to find the second Storage Account.
 
-Register `Microsoft.CloudHealth` in the target subscription and list the supported regions before applying.
+Before you apply this example, register `Microsoft.CloudHealth` in the target subscription and list the supported regions.
 
 ```sh
 az provider register --namespace Microsoft.CloudHealth --wait
 az provider show --namespace Microsoft.CloudHealth --query "resourceTypes[?resourceType=='healthmodels'].locations[]"
 ```
 
-Set `location` to one of the returned regions.
+Set `location` to one of the regions from that list.
