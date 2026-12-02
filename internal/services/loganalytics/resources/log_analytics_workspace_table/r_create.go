@@ -56,7 +56,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, updateInput, metadata.SetIDCallback(&id)); err != nil {
-				return fmt.Errorf("failed to update table %s in workspace %s in resource group %s: %s", tableName, workspaceId.WorkspaceName, workspaceId.ResourceGroupName, err)
+				return fmt.Errorf("failed to update table %s in workspace %s in resource group %s: %+v", tableName, workspaceId.WorkspaceName, workspaceId.ResourceGroupName, err)
 			}
 
 			metadata.SetID(id)

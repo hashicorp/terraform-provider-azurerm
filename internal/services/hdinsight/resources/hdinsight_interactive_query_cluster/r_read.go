@@ -54,7 +54,7 @@ func resourceHDInsightInteractiveQueryClusterRead(d *pluginsdk.ResourceData, met
 
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration for Interactive Query %s: %+v", id, err)
+		return fmt.Errorf("retrieving Gateway Configuration for Interactive Query %s: `gateway` was not found", id)
 	}
 
 	monitor, err := extensionsClient.GetMonitoringStatus(ctx, *id)

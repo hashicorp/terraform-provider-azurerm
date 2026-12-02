@@ -47,7 +47,7 @@ func resourceActiveDirectoryDomainServiceCreateUpdate(d *pluginsdk.ResourceData,
 			existing, err := client.Get(ctx, idsdk)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing %s: %s", resourceErrorName, err)
+					return fmt.Errorf("checking for presence of existing %s: %+v", resourceErrorName, err)
 				}
 			}
 

@@ -107,6 +107,7 @@ func TestAccAzureRMServiceBusNamespace_readDefaultKeys(t *testing.T) {
 				),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -224,6 +225,7 @@ func TestAccAzureRMServiceBusNamespace_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.publicNetworkAccessUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -231,6 +233,7 @@ func TestAccAzureRMServiceBusNamespace_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -301,6 +304,7 @@ func TestAccAzureRMServiceBusNamespace_minimumTLSUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("minimum_tls_version").HasValue("1.3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

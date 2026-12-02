@@ -107,6 +107,7 @@ func TestAccKeyVaultAccessPolicy_update(t *testing.T) {
 				check.That(data.ResourceName).Key("secret_permissions.1").HasValue("Set"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -115,6 +116,7 @@ func TestAccKeyVaultAccessPolicy_update(t *testing.T) {
 				check.That(data.ResourceName).Key("key_permissions.1").HasValue("Encrypt"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

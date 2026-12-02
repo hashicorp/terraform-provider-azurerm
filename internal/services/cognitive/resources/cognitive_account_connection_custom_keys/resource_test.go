@@ -116,6 +116,7 @@ func TestAccCognitiveAccountConnectionCustomKeys_remoteA2ACategory(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("custom_keys", "metadata"),
 	})
 }
 
@@ -130,6 +131,7 @@ func TestAccCognitiveAccountConnectionCustomKeys_remoteToolCategory(t *testing.T
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("custom_keys", "metadata"),
 	})
 }
 

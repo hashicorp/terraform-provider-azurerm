@@ -137,6 +137,7 @@ func TestAccServiceConnectorFunctionApp_cosmosdbUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.cosmosdbUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(

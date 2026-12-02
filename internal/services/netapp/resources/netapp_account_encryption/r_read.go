@@ -39,10 +39,10 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(existing.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
-			if existing.Model.Properties.Encryption == nil {
+			if existing.Model == nil || existing.Model.Properties == nil || existing.Model.Properties.Encryption == nil {
 				return fmt.Errorf("encryption information does not exist for %s", id)
 			}
 

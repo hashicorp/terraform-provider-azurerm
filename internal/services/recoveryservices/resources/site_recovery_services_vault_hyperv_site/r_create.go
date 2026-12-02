@@ -20,7 +20,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			var metaModel HyperVSiteModel
 			if err := metadata.Decode(&metaModel); err != nil {
-				return fmt.Errorf("decoding %s", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			client := recoveryservicesclient.From(metadata.Client).FabricClient

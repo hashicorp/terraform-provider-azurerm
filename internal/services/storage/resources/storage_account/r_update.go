@@ -48,7 +48,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	accountKind := storageaccounts.Kind(d.Get("account_kind").(string))
 
 	if accountKind == storageaccounts.KindBlobStorage && storageType == string(storageaccounts.SkuNameStandardZRS) {
-		return errors.New("an `account_replication_type` of `ZRS` isn't supported for Blob Storage accounts")
+		return errors.New("an `account_replication_type` of `ZRS` is not supported for Blob Storage accounts")
 	}
 
 	existing, err := client.GetProperties(ctx, *id, storageaccounts.DefaultGetPropertiesOperationOptions())
@@ -166,7 +166,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("large_file_share_enabled") {
 		// largeFileSharesState can only be set to `Enabled` and not `Disabled`, even if it is currently `Disabled`
 		if oldValue, newValue := d.GetChange("large_file_share_enabled"); oldValue.(bool) && !newValue.(bool) {
-			return errors.New("`large_file_share_enabled` cannot be disabled once it's been enabled")
+			return errors.New("`large_file_share_enabled` cannot be disabled once it has been enabled")
 		}
 
 		if _, ok := storageKindsSupportLargeFileShares[accountKind]; !ok {
@@ -301,7 +301,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	if d.HasChange("blob_properties") {
 		if !supportLevel.SupportBlob {
-			return fmt.Errorf("`blob_properties` aren't supported for account kind %q in sku tier %q", accountKind, accountTier)
+			return fmt.Errorf("`blob_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		blobProperties, err := expandAccountBlobServiceProperties(accountKind, d.Get("blob_properties").([]any))
@@ -310,7 +310,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if blobProperties.Properties.IsVersioningEnabled != nil && *blobProperties.Properties.IsVersioningEnabled && d.Get("is_hns_enabled").(bool) {
-			return errors.New("`versioning_enabled` can't be true when `is_hns_enabled` is true")
+			return errors.New("`versioning_enabled` cannot be true when `is_hns_enabled` is true")
 		}
 
 		// Disable restore_policy first. Disabling restore_policy and while setting delete_retention_policy.allow_permanent_delete to true cause error.
@@ -332,7 +332,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 				// Otherwise, API returns: "Required feature Global Dns is disabled"
 				// This is confirmed with the SRP team, where they said:
 				// > restorePolicy feature is incompatible with partitioned DNS
-				return fmt.Errorf("`blob_properties.restore_policy` can't be set when `dns_endpoint_type` is set to `%s`", storageaccounts.DnsEndpointTypeAzureDnsZone)
+				return fmt.Errorf("`blob_properties.restore_policy` cannot be set when `dns_endpoint_type` is set to `%s`", storageaccounts.DnsEndpointTypeAzureDnsZone)
 			}
 		}
 
@@ -343,7 +343,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	if d.HasChange("share_properties") {
 		if !supportLevel.SupportShare {
-			return fmt.Errorf("`share_properties` aren't supported for account kind %q in sku tier %q", accountKind, accountTier)
+			return fmt.Errorf("`share_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
 		sharePayload := expandAccountShareProperties(d.Get("share_properties").([]any))
@@ -352,7 +352,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 			// Error if the user has tried to enable multichannel on a standard tier storage account
 			if sharePayload.Properties.ProtocolSettings.Smb.Multichannel != nil && sharePayload.Properties.ProtocolSettings.Smb.Multichannel.Enabled != nil {
 				if *sharePayload.Properties.ProtocolSettings.Smb.Multichannel.Enabled {
-					return errors.New("`multichannel_enabled` isn't supported for Standard tier Storage accounts")
+					return errors.New("`multichannel_enabled` is not supported for Standard tier Storage accounts")
 				}
 			}
 

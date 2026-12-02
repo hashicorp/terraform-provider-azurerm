@@ -257,6 +257,7 @@ func TestAccLogicAppStandard_tagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("production"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.tagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -266,6 +267,7 @@ func TestAccLogicAppStandard_tagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.hello").HasValue("Berlin"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

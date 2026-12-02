@@ -48,7 +48,7 @@ func resourceArmExpressRoutePortRead(d *pluginsdk.ResourceData, meta any) error 
 			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", flattenedIdentity); err != nil {
-			return fmt.Errorf("setting `identity`: %v", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if props := model.Properties; props != nil {
@@ -58,13 +58,13 @@ func resourceArmExpressRoutePortRead(d *pluginsdk.ResourceData, meta any) error 
 			d.Set("billing_type", pointer.FromEnum(props.BillingType))
 			link1, link2, err := flattenExpressRoutePortLinks(props.Links)
 			if err != nil {
-				return fmt.Errorf("flattening links: %v", err)
+				return fmt.Errorf("flattening links: %+v", err)
 			}
 			if err := d.Set("link1", link1); err != nil {
-				return fmt.Errorf("setting `link1`: %v", err)
+				return fmt.Errorf("setting `link1`: %+v", err)
 			}
 			if err := d.Set("link2", link2); err != nil {
-				return fmt.Errorf("setting `link2`: %v", err)
+				return fmt.Errorf("setting `link2`: %+v", err)
 			}
 			d.Set("ethertype", props.EtherType)
 			d.Set("guid", props.ResourceGuid)
