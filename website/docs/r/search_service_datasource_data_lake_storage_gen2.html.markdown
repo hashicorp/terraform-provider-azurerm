@@ -28,10 +28,6 @@ resource "azurerm_search_service" "example" {
   location                    = azurerm_resource_group.example.location
   sku                         = "standard"
   authentication_failure_mode = "http403"
-
-  identity {
-    type = "SystemAssigned"
-  }
 }
 
 resource "azurerm_role_assignment" "search_service_contributor" {
@@ -58,7 +54,7 @@ resource "azurerm_storage_data_lake_gen2_filesystem" "example" {
 resource "azurerm_search_service_datasource_data_lake_storage_gen2" "example" {
   name                         = "example-search-service-datasource-data-lake-storage-gen2"
   search_service_endpoint      = azurerm_search_service.example.endpoint
-  connection_string_wo         = "ResourceId=${azurerm_storage_account.example.id};"
+  connection_string_wo         = azurerm_storage_account.example.primary_connection_string
   connection_string_wo_version = 1
   filesystem_name              = azurerm_storage_data_lake_gen2_filesystem.example.name
 
