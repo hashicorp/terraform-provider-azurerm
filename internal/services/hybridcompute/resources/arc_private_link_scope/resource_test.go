@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2022-11-10/privatelinkscopes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -91,13 +92,13 @@ func TestAccArcPrivateLinkScope_requireImport(t *testing.T) {
 	})
 }
 
-func (r ArcPrivateLinkScopeResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ArcPrivateLinkScopeResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := privatelinkscopes.ParseProviderPrivateLinkScopeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.HybridCompute.PrivateLinkScopesClient
+	client := hybridcomputeclient.From(clients).PrivateLinkScopesClient
 
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
