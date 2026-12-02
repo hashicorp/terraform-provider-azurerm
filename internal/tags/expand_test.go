@@ -1,10 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package tags
 
 import (
-	"fmt"
+	"strconv"
 	"testing"
 )
 
@@ -26,7 +26,7 @@ func TestExpand(t *testing.T) {
 		case string:
 			strVal = v
 		case int:
-			strVal = fmt.Sprintf("%d", v)
+			strVal = strconv.Itoa(v)
 		}
 
 		if *expanded[k] != strVal {

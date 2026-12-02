@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package helpers
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -29,12 +30,12 @@ const LinuxFxVersionSiteContainers = "sitecontainers"
 
 type FxStringPrefix string
 
-var urlSchemes = []string{
+var UrlSchemes = []string{
 	"https://",
 	"http://",
 }
 
-func decodeApplicationStackLinux(fxString string) ApplicationStackLinux {
+func DecodeApplicationStackLinux(fxString string) ApplicationStackLinux {
 	result := ApplicationStackLinux{}
 
 	parts := strings.Split(fxString, "|")
@@ -213,7 +214,7 @@ func DecodeFunctionAppDockerFxString(input string, partial ApplicationStackDocke
 	}
 
 	dockerUrl := partial.RegistryURL
-	for _, prefix := range urlSchemes {
+	for _, prefix := range UrlSchemes {
 		if after, ok := strings.CutPrefix(dockerUrl, prefix); ok {
 			dockerUrl = after
 			continue
@@ -318,13 +319,13 @@ func JavaLinuxFxStringBuilder(javaMajorVersion, javaServer, javaServerVersion st
 	default:
 		return pointer.To(fmt.Sprintf("%s|%s-%s", javaServer, javaServerVersion, javaMajorVersion)), nil
 	}
-	return nil, fmt.Errorf("unsupported combination of `java_version`, `java_server`, and `java_server_version`")
+	return nil, errors.New("unsupported combination of `java_version`, `java_server`, and `java_server_version`")
 }
 
 func EncodeDockerFxString(image string, registryUrl string) string {
 	template := "DOCKER|%s/%s"
 
-	registryUrl = trimURLScheme(strings.TrimSuffix(registryUrl, "/"))
+	registryUrl = TrimURLScheme(strings.TrimSuffix(registryUrl, "/"))
 
 	return fmt.Sprintf(template, registryUrl, image)
 }
@@ -333,7 +334,7 @@ func EncodeDockerFxStringWindows(image string, registryUrl string) string {
 	template := "DOCKER|%s/%s"
 	dockerHubTemplate := "DOCKER|%s"
 
-	registryUrl = trimURLScheme(registryUrl)
+	registryUrl = TrimURLScheme(registryUrl)
 
 	// Windows App Services fail to auth if the index portion of the image ref is `index.docker.io` so it must not be included.
 	if strings.EqualFold(registryUrl, "index.docker.io") {
