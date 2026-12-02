@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2022-12-01/resource"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +20,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceHealthcareServiceRead,
+		Description: "Use this data source to access information about an existing Healthcare Service.",
+		Read:        dataSourceHealthcareServiceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,6 +29,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Healthcare Service.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -37,18 +40,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupName(),
 
 			"kind": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The type of the service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"cosmosdb_throughput": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The provisioned throughput for the backing database.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"cosmosdb_key_vault_key_versionless_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The versionless Key Vault Key ID for CMK encryption of the backing database.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"access_policy_object_ids": {
@@ -65,16 +71,19 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"authority": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Azure Active Directory (tenant) that serves as the authentication authority to access the service.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"audience": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The intended audience to receive authentication tokens for the service.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"smart_proxy_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the 'SMART on FHIR' option for mobile and web implementations is enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 					},
 				},
@@ -86,33 +95,38 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"allowed_origins": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
+							Description: "The set of origins to be allowed via CORS.",
+							Type:        pluginsdk.TypeSet,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"allowed_headers": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
+							Description: "The set of headers to be allowed via CORS.",
+							Type:        pluginsdk.TypeSet,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"allowed_methods": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "The methods to be allowed via CORS.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"max_age_in_seconds": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The max age to be allowed via CORS.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 						"allow_credentials": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether credentials are allowed via CORS.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 					},
 				},
@@ -124,9 +138,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceHealthcareServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).HealthCare.HealthcareServiceClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := healthcareclient.From(meta).HealthcareServiceClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := resource.NewServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/product"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -40,19 +41,19 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"subscription_required": {
-				Description: "Is a Subscription required to access API's included in this Product?",
+				Description: "Whether a Subscription is required to access API's included in this Product.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
 			"approval_required": {
-				Description: "Do subscribers need to be approved prior to being able to use the Product?",
+				Description: "Whether subscribers need to be approved before being able to use the Product.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
 			"published": {
-				Description: "Is this Product Published?",
+				Description: "Whether this Product is published.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -79,9 +80,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceApiManagementProductRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ProductsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).ProductsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := product.NewProductID(subscriptionId, d.Get("resource_group_name").(string), d.Get("api_management_name").(string), d.Get("product_id").(string))

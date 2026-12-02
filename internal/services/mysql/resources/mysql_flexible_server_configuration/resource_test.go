@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,11 +30,12 @@ func TestAccMySQLFlexibleServerConfiguration_characterSetServer(t *testing.T) {
 		{
 			Config: r.characterSetServer(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("hebrew")),
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				// "delete" resets back to the default value
@@ -51,11 +53,12 @@ func TestAccMySQLFlexibleServerConfiguration_interactiveTimeout(t *testing.T) {
 		{
 			Config: r.interactiveTimeout(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("30")),
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				// "delete" resets back to the default value
@@ -73,11 +76,12 @@ func TestAccMySQLFlexibleServerConfiguration_logSlowAdminStatements(t *testing.T
 		{
 			Config: r.logSlowAdminStatements(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("on")),
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				// "delete" resets back to the default value
@@ -95,6 +99,7 @@ func TestAccMySQLFlexibleServerConfiguration_update(t *testing.T) {
 		{
 			Config: r.slowQueryLog(data, "OFF"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("OFF")),
 			),
 		},
@@ -102,6 +107,7 @@ func TestAccMySQLFlexibleServerConfiguration_update(t *testing.T) {
 		{
 			Config: r.slowQueryLog(data, "ON"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("ON")),
 			),
 		},
@@ -124,7 +130,7 @@ func TestAccMySQLFlexibleServerConfiguration_multipleServerConfigurations(t *tes
 	})
 }
 
-func (t MysqlFlexibleServerConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t MysqlFlexibleServerConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := configurations.ParseConfigurationID(state.ID)
 	if err != nil {
 		return nil, err
@@ -132,7 +138,7 @@ func (t MysqlFlexibleServerConfigurationResource) Exists(ctx context.Context, cl
 
 	ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
-	resp, err := clients.MySQL.FlexibleServers.Configurations.Get(ctx2, *id)
+	resp, err := mysqlclient.From(clients).FlexibleServers.Configurations.Get(ctx2, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %q: %+v", id, err)
 	}
@@ -141,7 +147,7 @@ func (t MysqlFlexibleServerConfigurationResource) Exists(ctx context.Context, cl
 }
 
 func (r MysqlFlexibleServerConfigurationResource) checkReset(configurationName string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		serverId, err := servers.ParseFlexibleServerID(state.Attributes["id"])
 		if err != nil {
 			return err
@@ -150,7 +156,7 @@ func (r MysqlFlexibleServerConfigurationResource) checkReset(configurationName s
 		configId := configurations.NewConfigurationID(serverId.SubscriptionId, serverId.ResourceGroupName, serverId.FlexibleServerName, configurationName)
 		ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
-		resp, err := clients.MySQL.FlexibleServers.Configurations.Get(ctx2, configId)
+		resp, err := mysqlclient.From(clients).FlexibleServers.Configurations.Get(ctx2, configId)
 		if err != nil {
 			if response.WasNotFound(resp.HttpResponse) {
 				return fmt.Errorf("%q does not exist", configId)
@@ -170,7 +176,7 @@ func (r MysqlFlexibleServerConfigurationResource) checkReset(configurationName s
 }
 
 func (r MysqlFlexibleServerConfigurationResource) checkValue(value string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := configurations.ParseConfigurationID(state.Attributes["id"])
 		if err != nil {
 			return err
@@ -178,7 +184,7 @@ func (r MysqlFlexibleServerConfigurationResource) checkValue(value string) accep
 
 		ctx2, cancel := context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
-		resp, err := clients.MySQL.FlexibleServers.Configurations.Get(ctx2, *id)
+		resp, err := mysqlclient.From(clients).FlexibleServers.Configurations.Get(ctx2, *id)
 		if err != nil {
 			if response.WasNotFound(resp.HttpResponse) {
 				return fmt.Errorf("%q does not exist", id.ConfigurationName)
