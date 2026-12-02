@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
@@ -57,7 +58,13 @@ func (Resource) Read() sdk.ResourceFunc {
 			state.Annotations = helpers.FlattenDataFactoryAnnotations(azureSqlTable.Annotations)
 
 			if linkedService := azureSqlTable.LinkedServiceName; linkedService != nil && linkedService.ReferenceName != nil {
-				state.LinkedServiceId = parse.NewLinkedServiceID(id.SubscriptionId, id.ResourceGroup, id.FactoryName, *linkedService.ReferenceName).ID()
+				linkedServiceId := linkedservices.NewLinkedServiceID(id.SubscriptionId, id.ResourceGroup, id.FactoryName, *linkedService.ReferenceName)
+				state.LinkedServiceId = linkedServiceId.ID()
+
+				// TODO 6.0 - remove once all Linked Service resources have migrated their IDs to the go-azure-sdk IDs
+				if configured, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Get("linked_service_id").(string)); err == nil && configured.ID() == linkedServiceId.ID() {
+					state.LinkedServiceId = d.Get("linked_service_id").(string)
+				}
 			}
 
 			if properties := azureSqlTable.AzureSQLTableDatasetTypeProperties; properties != nil {

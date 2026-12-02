@@ -5,8 +5,10 @@ package data_factory_dataset_azure_sql_table
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -29,10 +31,16 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"linked_service_id": {
-			Description:  "The Data Factory Linked Service ID in which to associate the Dataset with.",
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ValidateFunc: validate.LinkedServiceID,
+			Description: "The Data Factory Linked Service ID in which to associate the Dataset with.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			// TODO 6.0 - remove the legacy `validate.LinkedServiceID` validator, `AsGeneratedID` wrapper, and DiffSuppressFunc if all Linked Service resources have migrated their IDs to go-azure-sdk IDs
+			DiffSuppressFunc:      suppress.CaseDifference,
+			DiffSuppressOnRefresh: true,
+			ValidateFunc: validation.Any(
+				validation.AsGeneratedID(linkedservices.ParseLinkedServiceIDInsensitively),
+				validate.LinkedServiceID,
+			),
 		},
 
 		"schema": {
