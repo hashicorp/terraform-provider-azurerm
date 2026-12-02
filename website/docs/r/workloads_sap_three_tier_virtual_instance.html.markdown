@@ -357,6 +357,8 @@ A `virtual_machine_configuration` block supports the following:
 
 * `source_image_id` - (Optional) The ID of the Azure Compute Gallery image version used to create this Virtual Machine. Changing this forces a new resource to be created. Exactly one of `image` or `source_image_id` must be specified.
 
+~> **Note:** When using `source_image_id`, the image must be in the same subscription as the SAP Three Tier Virtual Instance, use the `Standard` security type, and be based on an OS version supported by Azure Workload Center for SAP. The User Assigned Identity must also have the `Reader` role on the Azure Compute Gallery containing the image. More information can be found in the [custom OS image requirements](https://learn.microsoft.com/azure/sap/center-sap-solutions/deploy-s4hana#custom-os-image-requirements).
+
 ---
 
 An `image` block supports the following:
