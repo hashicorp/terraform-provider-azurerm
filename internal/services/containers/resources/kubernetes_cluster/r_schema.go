@@ -1287,6 +1287,13 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 									Default:      false,
 									AtLeastOneOf: []string{"network_profile.0.advanced_networking.0.observability_enabled", "network_profile.0.advanced_networking.0.security_enabled"},
 								},
+								"policy": {
+									Type:     pluginsdk.TypeString,
+									Optional: true,
+									// Note: O+C because the API sets a default that depends on `security_enabled`: `FQDN` when it is `true` and `None` when it is `false`
+									Computed:     true,
+									ValidateFunc: validation.StringInSlice(managedclusters.PossibleValuesForAdvancedNetworkPolicies(), false),
+								},
 							},
 						},
 					},
