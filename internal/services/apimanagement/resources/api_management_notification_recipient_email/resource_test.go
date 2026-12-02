@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/notificationrecipientemail"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -59,14 +60,14 @@ func TestAccApiManagementNotificationRecipientEmail_requiresImport(t *testing.T)
 	})
 }
 
-func (ApiManagementNotificationRecipientEmailResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementNotificationRecipientEmailResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := notificationrecipientemail.ParseRecipientEmailID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	notificationId := notificationrecipientemail.NewNotificationID(id.SubscriptionId, id.ResourceGroupName, id.ServiceName, id.NotificationName)
-	emails, err := client.ApiManagement.NotificationRecipientEmailClient.ListByNotificationComplete(ctx, notificationId)
+	emails, err := apimanagementclient.From(client).NotificationRecipientEmailClient.ListByNotificationComplete(ctx, notificationId)
 	if err != nil {
 		if !response.WasNotFound(emails.LatestHttpResponse) {
 			return nil, fmt.Errorf("retrieving %s: %+v", *id, err)

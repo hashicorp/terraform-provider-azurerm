@@ -18,17 +18,19 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/deletedsecrets"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/secrets"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeSecret)
@@ -39,7 +41,7 @@ func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", id.KeyVaultBaseURL, err)
 	}
 	if keyVaultIdRaw == nil {
 		log.Printf("[DEBUG] Unable to determine the Resource ID for the Key Vault at URL %q - removing from state!", id.KeyVaultBaseURL)
@@ -53,7 +55,7 @@ func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if key vault %q for Secret %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+		return fmt.Errorf("checking if key vault %q for Secret %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Secret %q Key Vault %q was not found in Key Vault at URI %q - removing from state", id.Name, *keyVaultId, id.KeyVaultBaseURL)
@@ -64,7 +66,7 @@ func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 	secretVersionId := secrets.NewSecretversionID(id.KeyVaultBaseURL, id.Name, "")
 
 	resourceVersionlessId := parse.NewSecretVersionlessID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name).ID()
-	resp, err := getLatestSecret(ctx, d, meta.(*clients.Client), secretVersionId, resourceVersionlessId)
+	resp, err := getLatestSecret(ctx, d, meta, secretVersionId, resourceVersionlessId)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			log.Printf("[DEBUG] Secret %q was not found in Key Vault at URI %q - removing from state", id.Name, id.KeyVaultBaseURL)
@@ -145,13 +147,13 @@ func (d deleteAndPurgeSecret) NestedItemHasBeenPurged(ctx context.Context) (auto
 	return autorest.Response{Response: resp.HttpResponse}, err
 }
 
-func getLatestSecret(ctx context.Context, d *pluginsdk.ResourceData, client *clients.Client, secretVersionId secrets.SecretversionId, resourceVersionlessId string) (secrets.GetSecretOperationResponse, error) {
+func getLatestSecret(ctx context.Context, d *pluginsdk.ResourceData, client any, secretVersionId secrets.SecretversionId, resourceVersionlessId string) (secrets.GetSecretOperationResponse, error) {
 	if _, ok := d.GetOk("value_wo_version"); ok {
-		return getSecretWithoutValue(ctx, client.Resource.ResourcesClient, resourceVersionlessId)
+		return getSecretWithoutValue(ctx, resourceclient.From(client).ResourcesClient, resourceVersionlessId)
 	}
 
 	// an empty version in the ID indicates the latest version
-	return client.KeyVault.DataPlaneKeyVaultClient.Secrets.Clone(secretVersionId.BaseURI).GetSecret(ctx, secretVersionId)
+	return keyvaultclient.From(client).DataPlaneKeyVaultClient.Secrets.Clone(secretVersionId.BaseURI).GetSecret(ctx, secretVersionId)
 }
 
 func getSecretWithoutValue(ctx context.Context, client *resources.ResourcesClient, resourceID string) (secrets.GetSecretOperationResponse, error) {
