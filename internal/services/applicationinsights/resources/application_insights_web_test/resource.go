@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_web_test
@@ -12,12 +12,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
+//go:generate go run ../../../../tools/generator-tests resourceidentity
+
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceApplicationInsightsWebTestsCreate,
-		Read:   resourceApplicationInsightsWebTestsRead,
-		Update: resourceApplicationInsightsWebTestsUpdate,
-		Delete: resourceApplicationInsightsWebTestsDelete,
+		Description: "Manages an Application Insights WebTest.",
+		Create:      resourceApplicationInsightsWebTestsCreate,
+		Read:        resourceApplicationInsightsWebTestsRead,
+		Update:      resourceApplicationInsightsWebTestsUpdate,
+		Delete:      resourceApplicationInsightsWebTestsDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&webtestsapis.WebTestId{}),
 		Identity: &schema.ResourceIdentity{
