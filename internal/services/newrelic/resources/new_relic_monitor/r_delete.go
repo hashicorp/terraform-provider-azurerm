@@ -5,18 +5,20 @@ package new_relic_monitor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/newrelic/2026-06-01/newrelicmonitorresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	newrelicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NewRelic.MonitorsClient
+			client := newrelicclient.From(metadata.Client).MonitorsClient
 			id, err := newrelicmonitorresources.ParseMonitorID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -28,7 +30,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			}
 
 			if len(model.UserInfo) == 0 {
-				return fmt.Errorf("deleting: `user` not found")
+				return errors.New("deleting: `user` not found")
 			}
 
 			if err = client.MonitorsDeleteThenPoll(ctx, *id, newrelicmonitorresources.MonitorsDeleteOperationOptions{UserEmail: &model.UserInfo[0].EmailAddress}); err != nil {
