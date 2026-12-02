@@ -5,6 +5,7 @@ package lb_nat_rule_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 
@@ -13,15 +14,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LoadBalancerNatRule struct{}
+type LbNatRuleResource struct{}
 
 func TestAccAzureRMLoadBalancerNatRule_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +38,7 @@ func TestAccAzureRMLoadBalancerNatRule_basic(t *testing.T) {
 
 func TestAccAzureRMLoadBalancerNatRule_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +67,7 @@ func TestAccAzureRMLoadBalancerNatRule_complete(t *testing.T) {
 
 func TestAccAzureRMLoadBalancerNatRule_mapToBackendAddressPool(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -80,7 +82,7 @@ func TestAccAzureRMLoadBalancerNatRule_mapToBackendAddressPool(t *testing.T) {
 
 func TestAccAzureRMLoadBalancerNatRule_mapToBackendAddressPoolUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -102,7 +104,7 @@ func TestAccAzureRMLoadBalancerNatRule_mapToBackendAddressPoolUpdate(t *testing.
 
 func TestAccAzureRMLoadBalancerNatRule_mapToBackendAddressPoolMultiple(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -117,7 +119,7 @@ func TestAccAzureRMLoadBalancerNatRule_mapToBackendAddressPoolMultiple(t *testin
 
 func TestAccAzureRMLoadBalancerNatRule_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -146,7 +148,7 @@ func TestAccAzureRMLoadBalancerNatRule_update(t *testing.T) {
 
 func TestAccAzureRMLoadBalancerNatRule_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -161,7 +163,7 @@ func TestAccAzureRMLoadBalancerNatRule_requiresImport(t *testing.T) {
 
 func TestAccAzureRMLoadBalancerNatRule_disappears(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		data.DisappearsStep(acceptance.DisappearsStepData{
@@ -175,7 +177,7 @@ func TestAccAzureRMLoadBalancerNatRule_updateMultipleRules(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
 	data2 := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test2")
 
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -203,7 +205,7 @@ func TestAccAzureRMLoadBalancerNatRule_updateMultipleRules(t *testing.T) {
 
 func TestAccAzureRMLoadBalancerNatRule_zeroPortNumber(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb_nat_rule", "test")
-	r := LoadBalancerNatRule{}
+	r := LbNatRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -216,14 +218,14 @@ func TestAccAzureRMLoadBalancerNatRule_zeroPortNumber(t *testing.T) {
 	})
 }
 
-func (r LoadBalancerNatRule) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r LbNatRuleResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := loadbalancers.ParseInboundNatRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: id.SubscriptionId, ResourceGroupName: id.ResourceGroupName, LoadBalancerName: id.LoadBalancerName}
-	lb, err := client.LoadBalancers.LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
+	lb, err := loadbalancerclient.From(client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
 	if err != nil {
 		if response.WasNotFound(lb.HttpResponse) {
 			return nil, fmt.Errorf("%s was not found", plbId)
@@ -247,25 +249,25 @@ func (r LoadBalancerNatRule) Exists(ctx context.Context, client *clients.Client,
 	return pointer.To(found), nil
 }
 
-func (r LoadBalancerNatRule) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r LbNatRuleResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := loadbalancers.ParseInboundNatRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: id.SubscriptionId, ResourceGroupName: id.ResourceGroupName, LoadBalancerName: id.LoadBalancerName}
-	lb, err := client.LoadBalancers.LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
+	lb, err := loadbalancerclient.From(client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", plbId, err)
 	}
 	if lb.Model == nil {
-		return nil, fmt.Errorf("`model` was nil")
+		return nil, errors.New("`model` was nil")
 	}
 	if lb.Model.Properties == nil {
-		return nil, fmt.Errorf("`properties` was nil")
+		return nil, errors.New("`properties` was nil")
 	}
 	if lb.Model.Properties.InboundNatRules == nil {
-		return nil, fmt.Errorf("`properties.InboundNatRules` was nil")
+		return nil, errors.New("`properties.InboundNatRules` was nil")
 	}
 
 	inboundNatRules := make([]loadbalancers.InboundNatRule, 0)
@@ -278,14 +280,14 @@ func (r LoadBalancerNatRule) Destroy(ctx context.Context, client *clients.Client
 	}
 	lb.Model.Properties.InboundNatRules = &inboundNatRules
 
-	if err = client.LoadBalancers.LoadBalancersClient.CreateOrUpdateThenPoll(ctx, plbId, *lb.Model); err != nil {
+	if err = loadbalancerclient.From(client).LoadBalancersClient.CreateOrUpdateThenPoll(ctx, plbId, *lb.Model); err != nil {
 		return nil, fmt.Errorf("updating %s: %+v", *id, err)
 	}
 
 	return pointer.To(true), nil
 }
 
-func (r LoadBalancerNatRule) template(data acceptance.TestData) string {
+func (r LbNatRuleResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -318,7 +320,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancerNatRule) basic(data acceptance.TestData) string {
+func (r LbNatRuleResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -334,7 +336,7 @@ resource "azurerm_lb_nat_rule" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) complete(data acceptance.TestData) string {
+func (r LbNatRuleResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -356,7 +358,7 @@ resource "azurerm_lb_nat_rule" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) completeUpdate(data acceptance.TestData) string {
+func (r LbNatRuleResource) completeUpdate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -378,7 +380,7 @@ resource "azurerm_lb_nat_rule" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) requiresImport(data acceptance.TestData) string {
+func (r LbNatRuleResource) requiresImport(data acceptance.TestData) string {
 	template := r.basic(data)
 	return fmt.Sprintf(`
 %s
@@ -395,7 +397,7 @@ resource "azurerm_lb_nat_rule" "import" {
 `, template)
 }
 
-func (r LoadBalancerNatRule) multipleRules(data, data2 acceptance.TestData) string {
+func (r LbNatRuleResource) multipleRules(data, data2 acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -422,7 +424,7 @@ resource "azurerm_lb_nat_rule" "test2" {
 `, template, data.RandomInteger, data2.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) multipleRulesUpdate(data, data2 acceptance.TestData) string {
+func (r LbNatRuleResource) multipleRulesUpdate(data, data2 acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -448,7 +450,7 @@ resource "azurerm_lb_nat_rule" "test2" {
 `, template, data.RandomInteger, data2.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) mapToBackendAddressPool(data acceptance.TestData) string {
+func (r LbNatRuleResource) mapToBackendAddressPool(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -487,7 +489,7 @@ resource "azurerm_lb_nat_rule" "test" {
 `, template, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) multipleRuleMapToBackendAddressPool(data acceptance.TestData) string {
+func (r LbNatRuleResource) multipleRuleMapToBackendAddressPool(data acceptance.TestData) string {
 	template := r.mapToBackendAddressPool(data)
 	return fmt.Sprintf(`
 %s
@@ -507,7 +509,7 @@ resource "azurerm_lb_nat_rule" "test1" {
 `, template, data.RandomInteger)
 }
 
-func (r LoadBalancerNatRule) zeroPortNumber(data acceptance.TestData) string {
+func (r LbNatRuleResource) zeroPortNumber(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

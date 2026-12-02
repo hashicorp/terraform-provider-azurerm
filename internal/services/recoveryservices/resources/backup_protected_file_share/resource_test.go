@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -31,7 +32,7 @@ func TestAccBackupProtectedFileShare_basic(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -51,7 +52,7 @@ func TestAccBackupProtectedFileShare_multiple(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.baseMultiple(data),
 		},
@@ -71,7 +72,7 @@ func TestAccBackupProtectedFileShare_requiresImport(t *testing.T) {
 			),
 		},
 		data.RequiresImportErrorStep(r.requiresImport),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -90,31 +91,35 @@ func TestAccBackupProtectedFileShare_updateBackupPolicyId(t *testing.T) {
 			// Create resources and link first backup policy id
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "backup_policy_id", fBackupPolicyResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			// Modify backup policy id to the second one
 			// Set Destroy false to prevent error from cleaning up dangling resource
 			Config: r.updatePolicy(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "backup_policy_id", sBackupPolicyResourceName, "id"),
 			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			// Remove protected items first before the associated policies are deleted
 			Config: r.base(data),
 		},
 	})
 }
 
-func (t BackupProtectedFileShareResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BackupProtectedFileShareResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := protecteditems.ParseProtectedItemID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RecoveryServices.ProtectedItemsClient.Get(ctx, *id, protecteditems.GetOperationOptions{})
+	resp, err := recoveryservicesclient.From(clients).ProtectedItemsClient.Get(ctx, *id, protecteditems.GetOperationOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("reading Recovery Service Protected File Share (%s): %+v", id.String(), err)
 	}

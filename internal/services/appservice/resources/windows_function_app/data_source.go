@@ -17,7 +17,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -83,9 +85,14 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_windows_function_app"
 }
 
+func (d DataSource) Description() string {
+	return "Use this data source to access information about an existing Windows Function App."
+}
+
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Windows Function App.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.WebAppName,
@@ -100,34 +107,39 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"service_plan_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the App Service Plan.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"storage_account_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The backend Storage Account name which is used by this Function App.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"storage_account_access_key": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The access key which is used to access the backend Storage Account for the Function App.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"storage_uses_managed_identity": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the Function App uses a Managed Identity to access the Storage Account.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"storage_key_vault_secret_id": {
+			Description: "The Key Vault Secret ID, including version, that contains the Connection String used to connect to the Storage Account for this Function App.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The Key Vault Secret ID, including version, that contains the Connection String used to connect to the Storage Account for this Function App.",
 		},
 
 		"app_settings": {
-			Type:     pluginsdk.TypeMap,
-			Computed: true,
+			Description: "A map of key-value pairs for App Settings and custom values.",
+			Type:        pluginsdk.TypeMap,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -140,57 +152,66 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"backup": helpers.BackupSchemaComputed(),
 
 		"builtin_logging_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the built-in logging is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"client_certificate_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the use of Client Certificates is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"client_certificate_mode": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The mode of the Function App's client certificates requirement for incoming requests.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"client_certificate_exclusion_paths": {
+			Description: "Paths to exclude when using client certificates, separated by `;`.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "Paths to exclude when using client certificates, separated by `;`.",
 		},
 
 		"connection_string": helpers.ConnectionStringSchemaComputed(),
 
 		"daily_memory_time_quota": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The amount of memory in gigabyte-seconds that your application is allowed to consume per day.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the Function App is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"content_share_force_disabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether Content Share Settings are disabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"functions_extension_version": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The runtime version associated with the Function App.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"https_only": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the Function App is only accessible via HTTPS.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"custom_domain_verification_id": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The identifier used by App Service to perform domain ownership verification via DNS TXT record.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"default_hostname": {
@@ -199,56 +220,65 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"hosting_environment_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the App Service Environment used by Function App.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"kind": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Kind value for this Windows Function App.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"outbound_ip_addresses": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "A comma separated list of outbound IP addresses as a string. For example `52.23.25.3,52.143.43.12`.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"outbound_ip_address_list": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of outbound IP addresses. For example `[\"52.23.25.3\", \"52.143.43.12\"]`.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"possible_outbound_ip_addresses": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "A comma separated list of possible outbound IP addresses as a string. For example `52.23.25.3,52.143.43.12,52.143.43.17`. This is a superset of `outbound_ip_addresses`.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"possible_outbound_ip_address_list": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of possible outbound IP addresses, not all of which are necessarily in use. This is a superset of `outbound_ip_address_list`. For example `[\"52.23.25.3\", \"52.143.43.12\"]`.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether Public Network Access is enabled for the Windows Function App.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"site_credential": helpers.SiteCredentialSchema(),
 
 		"webdeploy_publish_basic_authentication_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the default WebDeploy Basic Authentication publishing credentials are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"ftp_publish_basic_authentication_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the default FTP Basic Authentication publishing credentials are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"site_config": helpers.SiteConfigSchemaWindowsFunctionAppComputed(),
@@ -260,13 +290,15 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"tags": commonschema.TagsDataSource(),
 
 		"virtual_network_backup_restore_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether backup and restore operations over the linked Virtual Network are enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"virtual_network_subnet_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The subnet ID which the Windows Function App is VNet Integrated with.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -275,8 +307,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var functionApp WindowsFunctionAppDataSourceModel
 			if err := metadata.Decode(&functionApp); err != nil {
@@ -311,7 +343,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				if props := model.Properties; props != nil {
 					servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(pointer.From(props.ServerFarmId))
 					if err != nil {
-						return fmt.Errorf("reading Service Plan Id for %s: %+v", id, err)
+						return err
 					}
 					functionApp.ServicePlanId = servicePlanId.ID()
 					functionApp.Enabled = pointer.From(props.Enabled)
@@ -343,14 +375,14 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				}
 
 				basicAuthFTP := true
-				if basicAuthFTPResp, err := client.GetFtpAllowed(ctx, *id); err != nil || basicAuthFTPResp.Model.Properties == nil {
+				if basicAuthFTPResp, err := client.GetFtpAllowed(ctx, *id); err != nil || basicAuthFTPResp.Model == nil || basicAuthFTPResp.Model.Properties == nil {
 					return fmt.Errorf("retrieving state of FTP Basic Auth for %s: %+v", id, err)
 				} else if csmProps := basicAuthFTPResp.Model.Properties; csmProps != nil {
 					basicAuthFTP = csmProps.Allow
 				}
 
 				basicAuthWebDeploy := true
-				if basicAuthWebDeployResp, err := client.GetScmAllowed(ctx, *id); err != nil || basicAuthWebDeployResp.Model.Properties == nil {
+				if basicAuthWebDeployResp, err := client.GetScmAllowed(ctx, *id); err != nil || basicAuthWebDeployResp.Model == nil || basicAuthWebDeployResp.Model.Properties == nil {
 					return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: %+v", id, err)
 				} else if csmProps := basicAuthWebDeployResp.Model.Properties; csmProps != nil {
 					basicAuthWebDeploy = csmProps.Allow

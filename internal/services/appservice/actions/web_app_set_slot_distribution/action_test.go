@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 )
 
 type WebAppSetSlotDistributionAction struct{}
@@ -68,7 +69,7 @@ func TestAccWebAppSetSlotDistributionAction_multiRule(t *testing.T) {
 	})
 }
 
-func (WebAppSetSlotDistributionAction) checkValidRuleExist(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+func (WebAppSetSlotDistributionAction) checkValidRuleExist(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 	id, err := commonids.ParseWebAppID(state.ID)
 	if err != nil {
 		return err
@@ -80,7 +81,7 @@ func (WebAppSetSlotDistributionAction) checkValidRuleExist(ctx context.Context, 
 		defer cancel()
 	}
 
-	client := clients.AppService.WebAppsClient
+	client := appserviceclient.From(clients).WebAppsClient
 
 	resp, err := client.GetConfiguration(ctx, *id)
 	if err != nil {
