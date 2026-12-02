@@ -23,8 +23,8 @@ func (r Resource) Delete() sdk.ResourceFunc {
 		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			client := virtualwanclient.From(metadata.Client).VirtualWANs
-			expressRouteGatewayClient := metadata.Client.VirtualWan.ExpressRouteGateways
-			expressRouteConnectionClient := metadata.Client.VirtualWan.ExpressRouteConnections
+			expressRouteGatewayClient := virtualwanclient.From(metadata.Client).ExpressRouteGateways
+			expressRouteConnectionClient := virtualwanclient.From(metadata.Client).ExpressRouteConnections
 
 			id, err := virtualwans.ParseRouteMapID(metadata.ResourceData.Id())
 			if err != nil {
