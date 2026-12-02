@@ -14,9 +14,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachineextensions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -32,11 +33,12 @@ type Output struct {
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceVirtualMachineExtensionsCreateUpdate,
-		Read:     resourceVirtualMachineExtensionsRead,
-		Update:   resourceVirtualMachineExtensionsCreateUpdate,
-		Delete:   resourceVirtualMachineExtensionsDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&virtualmachineextensions.ExtensionId{}),
+		Description: "Manages a Virtual Machine Extension to provide post deployment configuration and run automated tasks.",
+		Create:      resourceVirtualMachineExtensionsCreateUpdate,
+		Read:        resourceVirtualMachineExtensionsRead,
+		Update:      resourceVirtualMachineExtensionsCreateUpdate,
+		Delete:      resourceVirtualMachineExtensionsDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&virtualmachineextensions.ExtensionId{}),
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualmachineextensions.ExtensionId{}),
@@ -57,14 +59,14 @@ func RegisterResource() *pluginsdk.Resource {
 
 // resolvePreflightVMLocation looks up the location of the parent VM for use in preflight
 // validation. Returns skip=true if the VM does not exist and no location fallback is configured.
-func resolvePreflightVMLocation(ctx context.Context, client *clients.Client, vmId virtualmachines.VirtualMachineId) (loc string, skip bool, err error) {
-	vm, err := client.Compute.VirtualMachinesClient.Get(ctx, vmId, virtualmachines.DefaultGetOperationOptions())
+func resolvePreflightVMLocation(ctx context.Context, client any, vmId virtualmachines.VirtualMachineId) (loc string, skip bool, err error) {
+	vm, err := computeclient.From(client).VirtualMachinesClient.Get(ctx, vmId, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		if !response.WasNotFound(vm.HttpResponse) {
 			return "", false, fmt.Errorf("retrieving %s for preflight validation: %+v", vmId, err)
 		}
 
-		if fallback := client.Features.EnhancedValidation.LocationFallback; fallback != nil {
+		if fallback := features.From(client).EnhancedValidation.LocationFallback; fallback != nil {
 			log.Printf("[DEBUG] %s was not found, using the configured location fallback for preflight validation", vmId)
 			return *fallback, false, nil
 		}
@@ -84,9 +86,7 @@ func resolvePreflightVMLocation(ctx context.Context, client *clients.Client, vmI
 // azurerm_virtual_machine_extension. The resource uses the same complete PUT payload for
 // create and update, so validation can run for both operations.
 func resourceVirtualMachineExtensionCustomizeDiff(ctx context.Context, d *schema.ResourceDiff, meta any) error {
-	client := meta.(*clients.Client)
-
-	if d == nil || !client.Features.EnhancedValidation.PreflightEnabled {
+	if d == nil || !features.From(meta).EnhancedValidation.PreflightEnabled {
 		return nil
 	}
 
@@ -108,7 +108,7 @@ func resourceVirtualMachineExtensionCustomizeDiff(ctx context.Context, d *schema
 		return fmt.Errorf("parsing `virtual_machine_id` for preflight validation: %w", err)
 	}
 
-	loc, skip, err := resolvePreflightVMLocation(ctx, client, *vmId)
+	loc, skip, err := resolvePreflightVMLocation(ctx, meta, *vmId)
 	if err != nil {
 		return err
 	}
@@ -129,7 +129,7 @@ func resourceVirtualMachineExtensionCustomizeDiff(ctx context.Context, d *schema
 	}
 
 	metadata := sdk.ResourceMetaData{
-		Client:       client,
+		Client:       meta.(sdk.ClientProvider),
 		ResourceDiff: d,
 		Logger:       sdk.ConsoleLogger{},
 	}
