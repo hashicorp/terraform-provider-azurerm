@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package rule
@@ -68,7 +68,7 @@ func (r G002) Run(data *data.TerraformNodeData, fix bool) []error {
 				}.string()
 
 				if current != expected {
-					errs = append(errs, differror.New(fmt.Sprintf("%s: Note not in expected format", IdAndName(r)), current, expected))
+					errs = append(errs, differror.New(IdAndName(r)+": Note not in expected format", current, expected))
 
 					if fix {
 						data.Document.HasChange = true
