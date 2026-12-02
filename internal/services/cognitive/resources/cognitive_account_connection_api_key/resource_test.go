@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -129,6 +130,7 @@ func TestAccCognitiveAccountConnectionApiKey_aiServicesCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -143,6 +145,7 @@ func TestAccCognitiveAccountConnectionApiKey_azureOpenAICategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -157,6 +160,7 @@ func TestAccCognitiveAccountConnectionApiKey_appInsightsCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -171,6 +175,7 @@ func TestAccCognitiveAccountConnectionApiKey_cognitiveSearchCategory(t *testing.
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -185,6 +190,7 @@ func TestAccCognitiveAccountConnectionApiKey_apiKeyCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -199,6 +205,7 @@ func TestAccCognitiveAccountConnectionApiKey_groundingWithCustomSearchCategory(t
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -213,6 +220,7 @@ func TestAccCognitiveAccountConnectionApiKey_openAICategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -227,6 +235,7 @@ func TestAccCognitiveAccountConnectionApiKey_serpCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -241,6 +250,7 @@ func TestAccCognitiveAccountConnectionApiKey_serverlessCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -255,6 +265,7 @@ func TestAccCognitiveAccountConnectionApiKey_apiManagementCategory(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -269,6 +280,7 @@ func TestAccCognitiveAccountConnectionApiKey_appConfigCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -283,6 +295,7 @@ func TestAccCognitiveAccountConnectionApiKey_bingLLMSearchCategory(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -297,6 +310,7 @@ func TestAccCognitiveAccountConnectionApiKey_cognitiveServiceCategory(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -311,6 +325,7 @@ func TestAccCognitiveAccountConnectionApiKey_groundingWithBingSearchCategory(t *
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -325,6 +340,7 @@ func TestAccCognitiveAccountConnectionApiKey_modelGatewayCategory(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -339,6 +355,7 @@ func TestAccCognitiveAccountConnectionApiKey_pineconeCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -368,13 +385,13 @@ func TestAccCognitiveAccountConnectionApiKey_importMismatchedAuthTypeFails(t *te
 	})
 }
 
-func (r CognitiveAccountConnectionApiKeyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CognitiveAccountConnectionApiKeyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := accountconnectionresource.ParseConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Cognitive.AccountConnectionResourceClient.AccountConnectionsGet(ctx, *id)
+	resp, err := cognitiveclient.From(clients).AccountConnectionResourceClient.AccountConnectionsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

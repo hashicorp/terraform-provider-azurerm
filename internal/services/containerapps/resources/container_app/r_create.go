@@ -15,7 +15,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/containerapps"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/helpers"
 )
 
@@ -23,9 +26,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.ContainerAppClient
-			environmentClient := metadata.Client.ContainerApps.ManagedEnvironmentClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := containerappsclient.From(metadata.Client).ContainerAppClient
+			environmentClient := containerappsclient.From(metadata.Client).ManagedEnvironmentClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var app ContainerAppModel
 
@@ -35,7 +38,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := containerapps.NewContainerAppID(subscriptionId, app.ResourceGroup, app.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -49,7 +52,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			envId, err := managedenvironments.ParseManagedEnvironmentID(app.ManagedEnvironmentId)
 			if err != nil {
-				return fmt.Errorf("parsing Container App Environment ID for %s: %+v", id, err)
+				return err
 			}
 
 			env, err := environmentClient.Get(ctx, *envId)
