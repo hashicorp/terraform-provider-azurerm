@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/apiversionset"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,27 +20,30 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceApiManagementApiVersionSetRead,
+		Description: "Uses this data source to access information about an API Version Set within an API Management Service.",
+		Read:        dataSourceApiManagementApiVersionSetRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
-			"name": schemaz.SchemaApiManagementChildDataSourceName(),
+			"name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Version Set."),
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
 
 			"description": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The description of API Version Set.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"display_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The display name of this API Version Set.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"versioning_scheme": {
@@ -48,22 +52,24 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"version_header_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the Header which should be read from Inbound Requests which defines the API Version.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"version_query_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the Query String which should be read from Inbound Requests which defines the API Version.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceApiManagementApiVersionSetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ApiVersionSetClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	client := apimanagementclient.From(meta).ApiVersionSetClient
+	ctx, cancel := timeouts.ForRead(meta, d)
+	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 
 	newId := apiversionset.NewApiVersionSetID(subscriptionId, d.Get("resource_group_name").(string), d.Get("api_management_name").(string), d.Get("name").(string))

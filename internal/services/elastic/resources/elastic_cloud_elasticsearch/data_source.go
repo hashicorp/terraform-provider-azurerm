@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/rules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2025-06-01/elasticmonitorresources"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -23,7 +24,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceElasticsearchRead,
+		Description: "Use this data source to access information about an existing Elasticsearch resource.",
+		Read:        dataSourceElasticsearchRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -32,6 +34,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 		Schema: map[string]*pluginsdk.Schema{
 			// Required
 			"name": {
+				Description:  "The name of the Elasticsearch resource.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.ElasticName,
@@ -43,18 +46,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"sku_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the SKU used for this Elasticsearch.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"elastic_cloud_email_address": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Email Address which is associated with this Elasticsearch account.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"monitoring_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether monitoring is enabled on this Elasticsearch.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"logs": {
@@ -69,34 +75,40 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The name (key) of the Tag which should be filtered.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"value": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The value of the Tag which should be filtered.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"action": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The type of action which is taken when the Tag matches the `name` and `value`.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
 						},
 
 						"send_azuread_logs": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the AzureAD Logs are sent to the Elasticsearch cluster.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"send_activity_logs": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the Azure Activity Logs are sent to the Elasticsearch cluster.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"send_subscription_logs": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the Azure Subscription Logs are sent to the Elasticsearch cluster.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 					},
 				},
@@ -105,39 +117,44 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"tags": commonschema.TagsDataSource(),
 
 			"elastic_cloud_deployment_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Deployment within Elastic Cloud.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"elastic_cloud_sso_default_url": {
 				Type:     pluginsdk.TypeString,
 				Computed: true,
 			},
 			"elastic_cloud_user_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the User Account within Elastic Cloud.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"elasticsearch_service_url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URL to the Elasticsearch Service associated with this Elasticsearch.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"kibana_service_url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URL to the Kibana Dashboard associated with this Elasticsearch.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"kibana_sso_uri": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URI used for SSO to the Kibana Dashboard associated with this Elasticsearch.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceElasticsearchRead(d *schema.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Elastic.MonitorClient
-	hostingTypeClient := meta.(*clients.Client).Elastic.ServerlessMonitorClient
-	logsClient := meta.(*clients.Client).Elastic.TagRuleClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := elasticclient.From(meta).MonitorClient
+	hostingTypeClient := elasticclient.From(meta).ServerlessMonitorClient
+	logsClient := elasticclient.From(meta).TagRuleClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := monitorsresource.NewMonitorID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
