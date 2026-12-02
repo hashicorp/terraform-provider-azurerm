@@ -16,15 +16,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceazureadonlyauthentications"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 24 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MSSQLManagedInstance.ManagedInstancesClient
-			adminClient := metadata.Client.MSSQLManagedInstance.ManagedInstanceAdministratorsClient
-			azureADAuthenticationOnlyClient := metadata.Client.MSSQLManagedInstance.ManagedInstanceAzureADOnlyAuthenticationsClient
+			client := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesClient
+			adminClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceAdministratorsClient
+			azureADAuthenticationOnlyClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceAzureADOnlyAuthenticationsClient
 
 			id, err := commonids.ParseSqlManagedInstanceID(metadata.ResourceData.Id())
 			if err != nil {
@@ -38,7 +39,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id, managedinstances.DefaultGetOperationOptions())
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			if existing.Model == nil {
@@ -61,7 +62,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("sku_name") {
 				sku, err := r.expandSkuName(state.SkuName)
 				if err != nil {
-					return fmt.Errorf("expanding `sku_name` for SQL Managed Instance Server %q: %v", *id, err)
+					return fmt.Errorf("expanding `sku_name` for SQL Managed Instance Server %q: %+v", *id, err)
 				}
 				existing.Model.Sku = sku
 			}

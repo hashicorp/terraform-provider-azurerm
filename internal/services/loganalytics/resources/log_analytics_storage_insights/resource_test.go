@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/storageinsights"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -109,13 +110,13 @@ func TestAccLogAnalyticsStorageInsights_updateStorageAccount(t *testing.T) {
 	})
 }
 
-func (t LogAnalyticsStorageInsightsResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t LogAnalyticsStorageInsightsResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := storageinsights.ParseStorageInsightConfigID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.LogAnalytics.StorageInsightsClient.StorageInsightConfigsGet(ctx, *id)
+	resp, err := loganalyticsclient.From(clients).StorageInsightsClient.StorageInsightConfigsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Log Analytics Storage Insights (%s): %+v", id.String(), err)
 	}
