@@ -28,7 +28,6 @@ func resourceMonitorDiagnosticSettingCreate(d *pluginsdk.ResourceData, meta any)
 	defer cancel()
 
 	id := diagnosticsettings.NewScopedDiagnosticSettingID(d.Get("target_resource_id").(string), d.Get("name").(string))
-	resourceId := fmt.Sprintf("%s|%s", id.ResourceUri, id.DiagnosticSettingName)
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
@@ -39,7 +38,7 @@ func resourceMonitorDiagnosticSettingCreate(d *pluginsdk.ResourceData, meta any)
 		}
 
 		if !response.WasNotFound(existing.HttpResponse) {
-			return tf.ImportAsExistsError("azurerm_monitor_diagnostic_setting", resourceId)
+			return tf.ImportAsExistsError(monitorDiagnosticSettingResourceName, id.ID())
 		}
 	}
 
@@ -123,7 +122,10 @@ func resourceMonitorDiagnosticSettingCreate(d *pluginsdk.ResourceData, meta any)
 		return fmt.Errorf("waiting for Monitor Diagnostic Setting %q for Resource %q to become ready: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 
-	d.SetId(resourceId)
+	d.SetId(id.ID())
+	if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
+		return fmt.Errorf("setting resource identity: %w", err)
+	}
 
 	return resourceMonitorDiagnosticSettingRead(d, meta)
 }

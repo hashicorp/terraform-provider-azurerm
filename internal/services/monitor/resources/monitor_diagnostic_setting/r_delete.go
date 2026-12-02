@@ -12,6 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-05-01-preview/diagnosticsettings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -23,7 +24,7 @@ func resourceMonitorDiagnosticSettingDelete(d *pluginsdk.ResourceData, meta any)
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := ParseMonitorDiagnosticId(d.Id())
+	id, err := diagnosticsettings.ParseScopedDiagnosticSettingID(d.Id())
 	if err != nil {
 		return err
 	}

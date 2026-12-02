@@ -98,11 +98,14 @@ func resourceNATGatewayPublicIpAssociationCreate(d *pluginsdk.ResourceData, meta
 		gatewayProps.PublicIPAddresses = pointer.To(publicIpAddresses)
 	}
 
-	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *natGatewayId, *natGateway.Model, sdk.SetIDCallback(meta, &id, d)); err != nil {
+	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *natGatewayId, *natGateway.Model, sdk.SetIDAndCompositeIdentityCallback(meta, &id, d, "nat_gateway_id", "public_ip_address_id")); err != nil {
 		return fmt.Errorf("updating %s: %+v", natGatewayId, err)
 	}
 
 	d.SetId(id.ID())
+	if err := pluginsdk.SetCompositeResourceIdentityData(d, id, "nat_gateway_id", "public_ip_address_id"); err != nil {
+		return fmt.Errorf("setting resource identity: %w", err)
+	}
 
 	return resourceNATGatewayPublicIpAssociationRead(d, meta)
 }

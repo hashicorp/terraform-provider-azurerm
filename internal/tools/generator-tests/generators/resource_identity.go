@@ -49,6 +49,7 @@ type resourceIdentityData struct {
 	TestExpectNonEmptyPlan bool
 	TestSequential         bool
 	ParentResource         string
+	HasIdCasingBug         bool
 	RewriteTag             bool
 }
 
@@ -87,6 +88,8 @@ Optional args:
 		This is used for resources that need to run in a sequential test suite.
 	- parent-resource [string]
 		'parent-resource' specifies the parent resource that hosts the sequential test suite. When running in a resource subpackage, the generated test will be placed into the parent resource's folder under the parent test package.
+	- has-id-casing-bug [bool]
+		'has-id-casing-bug' indicates that the Azure service has known casing issues when returning IDs, causing ExpectStateContainsIdentityValueAtPathCaseInsensitive to be used instead of ExpectStateContainsIdentityValueAtPath. Defaults to 'false'.
 
 Example:
 generate-resource-identity -resource-name some_azure_resource -properties "resource_group_name,some_property" -test-params "customSku" -known-values "kind:someApp;linux" -compare-values "parent_resource_name:parent_resource_id,resource_group_name:parent_resource_id"
@@ -141,6 +144,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 	argSet.BoolVar(&d.TestExpectNonEmptyPlan, "test-expect-non-empty", false, "(Optional) Whether to expect (and ignore) a non-empty plan, to be used when the API does not return certain values during import. Defaults to `false`.")
 	argSet.BoolVar(&d.TestSequential, "test-sequential", false, "(Optional) generates a lowercase test function name for use in sequential test suites. Defaults to `false`.")
 	argSet.StringVar(&d.ParentResource, "parent-resource", "", "(Optional) the parent resource that hosts the sequential test suite for this resource.")
+	argSet.BoolVar(&d.HasIdCasingBug, "has-id-casing-bug", false, "(Optional) Whether the resource has known Azure API ID casing discrepancies, requiring case-insensitive containment matching. Defaults to `false`.")
 
 	if err := argSet.Parse(args); err != nil {
 		errs = append(errs, err)
@@ -150,8 +154,8 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 	d.ParentResource = strings.TrimPrefix(d.ParentResource, "azurerm_")
 
 	if d.ResourceName == "" || d.ResourceName == "resource.go" || d.ResourceName == "resource" {
-		if goFile := os.Getenv("GOFILE"); goFile != "" && goFile != "resource.go" {
-			d.ResourceName = strings.TrimSuffix(goFile, "_resource.go")
+		if goFile := os.Getenv("GOFILE"); goFile != "" && filepath.Base(goFile) != "resource.go" {
+			d.ResourceName = strings.TrimSuffix(filepath.Base(goFile), "_resource.go")
 		} else if pkg := os.Getenv("GOPACKAGE"); pkg != "" {
 			d.ResourceName = pkg
 		} else {
@@ -198,6 +202,8 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			} else {
 				d.KnownValues = "subscription_id:data.Subscriptions.Primary"
 			}
+		} else if !strings.Contains(d.ResourceID, "subscription_id") {
+			d.NoSubscriptionID = true
 		}
 	} else if len(d.IdentityProperties) > 0 {
 		d.PropertyNameMap = map[string]string{}
@@ -242,6 +248,10 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 	if goFile != "" {
 		inferred, err := InferIdentityProperties(goFile)
 		if err == nil {
+			if !inferred.HasSubscriptionID {
+				d.NoSubscriptionID = true
+			}
+
 			inferredMap := map[string]string{}
 			for _, prop := range inferred.Properties {
 				inferredMap[prop] = prop
@@ -394,7 +404,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 }
 
 func isRefactoredSubpackage(dir string) bool {
-	if os.Getenv("GOFILE") == "resource.go" {
+	if filepath.Base(os.Getenv("GOFILE")) == "resource.go" {
 		return true
 	}
 	if info, err := os.Stat(filepath.Join(dir, "resource.go")); err == nil && !info.IsDir() {
@@ -511,12 +521,16 @@ func (d *resourceIdentityData) exec() error {
 			reResName := regexp.MustCompile(`[ \t]*-resource-name[ \t]+[^ \t\n]+`)
 			rePkgName := regexp.MustCompile(`[ \t]*-service-package-name[ \t]+[^ \t\n]+`)
 			reKnownSub := regexp.MustCompile(`[ \t]*-known-values[ \t]+"subscription_id:data\.Subscriptions\.Primary"`)
+			reNoSub := regexp.MustCompile(`[ \t]*-no-subscription-id\b`)
 
 			newContent := reProp.ReplaceAllString(string(content), "")
 			newContent = reId.ReplaceAllString(newContent, "")
 			newContent = reResName.ReplaceAllString(newContent, "")
 			newContent = rePkgName.ReplaceAllString(newContent, "")
 			newContent = reKnownSub.ReplaceAllString(newContent, "")
+			if d.NoSubscriptionID {
+				newContent = reNoSub.ReplaceAllString(newContent, "")
+			}
 
 			// Clean up double spaces if any on the go generate line
 			reSpaces := regexp.MustCompile(`(go run \S*generator-tests resourceidentity)[ \t]+`)
