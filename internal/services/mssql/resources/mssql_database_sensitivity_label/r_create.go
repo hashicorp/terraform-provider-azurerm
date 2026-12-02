@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sensitivitylabels"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -20,7 +22,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MSSQL.SensitivityLabelsClient
+			client := mssqlclient.From(metadata.Client).SensitivityLabelsClient
 
 			var config MssqlDatabaseSensitivityLabelModel
 			if err := metadata.Decode(&config); err != nil {
@@ -35,7 +37,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			// Thus hard-code the source to `SensitivityLabelSourceCurrent` for the resource ID.
 			id := sensitivitylabels.NewSensitivityLabelSourceID(databaseId.SubscriptionId, databaseId.ResourceGroupName, databaseId.ServerName, databaseId.DatabaseName, config.SchemaName, config.TableName, config.ColumnName, sensitivitylabels.SensitivityLabelSourceCurrent)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
