@@ -12,13 +12,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-05-01/agentpools"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-05-01/snapshots"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/snapshots"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 )
 
 func TestAccKubernetesCluster_sameSizeVMSSConfig(t *testing.T) {
@@ -192,6 +193,7 @@ func TestAccKubernetesCluster_nodeLabels(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_labels.key").HasValue("value"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels2),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -199,6 +201,7 @@ func TestAccKubernetesCluster_nodeLabels(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_labels.key2").HasValue("value2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -206,6 +209,7 @@ func TestAccKubernetesCluster_nodeLabels(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_labels.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -290,7 +294,7 @@ func TestAccKubernetesCluster_podSubnet(t *testing.T) {
 func TestAccKubernetesCluster_upgrade(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -301,6 +305,7 @@ func TestAccKubernetesCluster_upgrade(t *testing.T) {
 				check.That(data.ResourceName).Key("current_kubernetes_version").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.upgradeConfig(data, meta.CurrentKubernetesVersion),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -309,6 +314,7 @@ func TestAccKubernetesCluster_upgrade(t *testing.T) {
 				check.That(data.ResourceName).Key("current_kubernetes_version").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -437,7 +443,7 @@ func TestAccKubernetesCluster_diskEncryption(t *testing.T) {
 func TestAccKubernetesCluster_upgradeChannel(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	autoUpgradeChannel := "automatic_upgrade_channel"
 	nodeOsUpgradeChannel := "node_os_upgrade_channel"
@@ -1009,9 +1015,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("Unmanaged"),
 			),
 		},
-		// TODO add this back in when upgrading to 2023-06-02-preview
-		// temporarily skip the import check because of the behaviour of this feature
-		// data.ImportStep(),
+		data.ImportStep(),
 		{
 			Config: r.nodeOsUpgradeChannel(data, "SecurityPatch"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1019,7 +1023,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("SecurityPatch"),
 			),
 		},
-		// data.ImportStep(),
+		data.ImportStep(),
 		{
 			Config: r.nodeOsUpgradeChannel(data, "NodeImage"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1027,7 +1031,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("NodeImage"),
 			),
 		},
-		// data.ImportStep(),
+		data.ImportStep(),
 		{
 			Config: r.nodeOsUpgradeChannel(data, "None"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1035,7 +1039,7 @@ func TestAccKubernetesCluster_nodeOsUpgradeChannel(t *testing.T) {
 				check.That(data.ResourceName).Key(nodeOsUpgradeChannel).HasValue("None"),
 			),
 		},
-		// data.ImportStep(),
+		data.ImportStep(),
 	})
 }
 
@@ -1044,16 +1048,16 @@ func TestAccKubernetesCluster_snapshotId(t *testing.T) {
 	r := KubernetesClusterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
 						defer cancel()
 					}
-					client := clients.Containers.SnapshotClient
+					client := containersclient.From(clients).SnapshotClient
 					clusterId, err := commonids.ParseKubernetesClusterID(state.ID)
 					if err != nil {
 						return err
@@ -1082,16 +1086,16 @@ func TestAccKubernetesCluster_snapshotId(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
 						defer cancel()
 					}
-					client := clients.Containers.SnapshotClient
+					client := containersclient.From(clients).SnapshotClient
 					clusterId, err := commonids.ParseKubernetesClusterID(state.ID)
 					if err != nil {
 						return err
@@ -3190,7 +3194,7 @@ resource "azurerm_kubernetes_cluster" "test" {
 }
 
 func (KubernetesClusterResource) workloadRuntimeKataVmIsolation(data acceptance.TestData) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -4021,7 +4025,7 @@ resource "azurerm_kubernetes_cluster" "test" {
 }
 
 func (KubernetesClusterResource) aiToolchainOperatorProfile(data acceptance.TestData, enabled bool) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
