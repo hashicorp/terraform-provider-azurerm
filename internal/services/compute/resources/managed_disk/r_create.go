@@ -38,7 +38,7 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Managed Disk %q (Resource Group %q): %s", name, resourceGroup, err)
+				return fmt.Errorf("checking for presence of existing Managed Disk %q (Resource Group %q): %+v", name, resourceGroup, err)
 			}
 		}
 

@@ -26,10 +26,10 @@ func TestAccMsSqlVirtualMachineAvailabilityGroupListener_loadBalancerConfigurati
 	r := MsSqlVirtualMachineAvailabilityGroupListenerResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.configureDomain(data),
 		},
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			PreConfig: func() { time.Sleep(12 * time.Minute) },
 			Config:    r.setDomainUser(data),
 		},
@@ -48,10 +48,10 @@ func TestAccMsSqlVirtualMachineAvailabilityGroupListener_multiSubnetIpConfigurat
 	r := MsSqlVirtualMachineAvailabilityGroupListenerResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.configureDomain(data),
 		},
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			PreConfig: func() { time.Sleep(12 * time.Minute) },
 			Config:    r.setDomainUser(data),
 		},

@@ -39,7 +39,7 @@ func resourceKustoClusterCustomerManagedKeyCreateUpdate(d *pluginsdk.ResourceDat
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", *clusterID, err)
 	}
-	if cluster.Model.Properties == nil {
+	if cluster.Model == nil || cluster.Model.Properties == nil {
 		return fmt.Errorf("retrieving %s: `ClusterProperties` was nil", *clusterID)
 	}
 

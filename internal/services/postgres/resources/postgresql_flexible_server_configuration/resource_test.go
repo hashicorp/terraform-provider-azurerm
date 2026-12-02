@@ -35,7 +35,7 @@ func TestAccFlexibleServerConfiguration_backslashQuote(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -58,7 +58,7 @@ func TestAccFlexibleServerConfiguration_azureExtensions(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -81,7 +81,7 @@ func TestAccFlexibleServerConfiguration_pgbouncerEnabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -112,6 +112,7 @@ func TestAccFlexibleServerConfiguration_updateApplicationName(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -215,7 +216,7 @@ func TestAccFlexibleServerConfiguration_restartServerForStaticParameters(t *test
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -257,7 +258,7 @@ func TestAccFlexibleServerConfiguration_scaleParametersWithReplica(t *testing.T)
 		},
 		data.ImportStep(),
 		data.ImportStepFor(locksResource),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.scaleParametersWithReplica(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
 				// removing the replica overrides should reset them to the primary config
@@ -284,7 +285,7 @@ func TestAccFlexibleServerConfiguration_doesNotRestartServer_whenFeatureIsDisabl
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),

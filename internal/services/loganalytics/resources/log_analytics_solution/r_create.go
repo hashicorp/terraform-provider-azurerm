@@ -29,7 +29,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 
 			var config SolutionResourceModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			// The resource requires both .name and .plan.name are set in the format
@@ -40,7 +40,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+						return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 					}
 				}
 

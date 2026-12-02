@@ -23,7 +23,7 @@ func resourceStorageContainerDelete(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := containerClient.Delete(ctx, *id); err != nil {
-		return fmt.Errorf("deleting %s: %v", d.Id(), err)
+		return fmt.Errorf("deleting %s: %+v", d.Id(), err)
 	}
 
 	return nil

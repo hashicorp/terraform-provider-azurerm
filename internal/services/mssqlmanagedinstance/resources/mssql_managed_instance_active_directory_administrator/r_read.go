@@ -40,7 +40,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(result.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			model := MsSqlManagedInstanceActiveDirectoryAdministratorModel{
@@ -57,7 +57,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			aadAuthOnlyResult, err := aadAuthOnlyClient.Get(ctx, managedInstanceId)
 			if err != nil && !response.WasNotFound(result.HttpResponse) {
-				return fmt.Errorf("retrieving `azuread_authentication_only` for %s: %v", id, err)
+				return fmt.Errorf("retrieving `azuread_authentication_only` for %s: %+v", id, err)
 			}
 
 			if aadAuthOnlyModel := aadAuthOnlyResult.Model; aadAuthOnlyModel != nil {

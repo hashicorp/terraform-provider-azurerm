@@ -110,6 +110,7 @@ func TestAccAzureRMLoadBalancer_frontEndConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("frontend_ip_configuration.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -136,6 +137,7 @@ func TestAccAzureRMLoadBalancer_tags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Purpose").HasValue("AcceptanceTests"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -167,6 +169,7 @@ func TestAccAzureRMLoadBalancer_privateIP(t *testing.T) {
 				check.That(data.ResourceName).Key("frontend_ip_configuration.0.private_ip_address").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -188,6 +191,7 @@ func TestAccAzureRMLoadBalancer_zonesSingle(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

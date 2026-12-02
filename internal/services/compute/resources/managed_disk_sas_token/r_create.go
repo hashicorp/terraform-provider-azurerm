@@ -47,7 +47,7 @@ func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	// checking whether disk export SAS URL is active already before creating. If yes, we raise an error
 	if *props.DiskState == disks.DiskStateActiveSAS {
-		return fmt.Errorf("active SAS Token for Disk Export already exists, cannot create another one %s: %+v", *diskId, err)
+		return fmt.Errorf("active SAS Token for Disk Export already exists, cannot create another one %s", *diskId)
 	}
 
 	future, err := client.GrantAccess(ctx, *diskId, grantAccessData)

@@ -59,20 +59,28 @@ func TestAccWindowsVirtualMachineScaleSet_scalingCapacityReservationGroupId(t *t
 		data.ImportStep("admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupId(data, "azurerm_capacity_reservation_group.test2.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupId(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("admin_password"),
 	})
 }
 
@@ -113,20 +121,28 @@ func TestAccWindowsVirtualMachineScaleSet_scalingCapacityReservationGroupIdZonal
 		),
 		{
 			Config: r.scalingCapacityReservationGroupIdZonal(data, "azurerm_capacity_reservation_group.test2.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("additional_unattend_content.0.content", "admin_password"),
 		{
 			Config: r.scalingCapacityReservationGroupIdZonal(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
 				},
 			},
 		},
+		data.ImportStep("additional_unattend_content.0.content", "admin_password"),
 	})
 }
 
@@ -316,6 +332,7 @@ func TestAccWindowsVirtualMachineScaleSet_scalingUpdateSku(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("admin_password"),
 		{
 			Config:   r.scalingUpdateSku(data, "Standard_F2"),
 			PlanOnly: true,

@@ -104,6 +104,7 @@ func TestAccRouteFilter_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -112,6 +113,7 @@ func TestAccRouteFilter_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("staging"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

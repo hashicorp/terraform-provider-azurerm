@@ -90,6 +90,7 @@ func TestAccDataFactoryLinkedServiceDataLakeStorageGen2_update(t *testing.T) {
 				check.That(data.ResourceName).Key("description").HasValue("test description"),
 			),
 		},
+		data.ImportStep("service_principal_key", "use_managed_identity"),
 		{
 			Config: r.update2(data),
 			Check: acceptance.ComposeTestCheckFunc(

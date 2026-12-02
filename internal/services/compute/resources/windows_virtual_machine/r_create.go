@@ -134,7 +134,7 @@ func resourceWindowsVirtualMachineCreate(d *pluginsdk.ResourceData, meta any) er
 		} else {
 			_, errs := validate.WindowsComputerNameFull(d.Get("name"), "computer_name")
 			if len(errs) > 0 {
-				return fmt.Errorf("unable to assume default computer name %s. Please adjust the `name`, or specify an explicit `computer_name`", errs[0])
+				return fmt.Errorf("unable to assume default computer name %+v. Please adjust the `name`, or specify an explicit `computer_name`", errs[0])
 			}
 			computerName = id.VirtualMachineName
 		}

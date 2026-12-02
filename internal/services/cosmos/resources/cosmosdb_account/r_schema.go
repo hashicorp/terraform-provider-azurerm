@@ -39,7 +39,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 		// resource fields
 		"offer_type": {
-			Description:  "The Offer Type to use for this CosmosDB Account; currently, this can only be set to `Standard`.",
+			Description:  "The Offer Type to use for this CosmosDB Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForDatabaseAccountOfferType(), false),
@@ -102,9 +102,10 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		// Per Documentation: "The default identity needs to be explicitly set by the users." This should not be optional without a default anymore.
 		// DOC: https://learn.microsoft.com/java/api/com.azure.resourcemanager.cosmos.models.databaseaccountupdateparameters?view=azure-java-stable#method-details
 		"default_identity_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "FirstPartyIdentity",
+			Description: "The default identity for accessing the Key Vault.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "FirstPartyIdentity",
 			ValidateFunc: validation.Any(
 				validation.StringMatch(regexp.MustCompile(`^UserAssignedIdentity(.)+$`), "user assigned identity must be in the format of: 'UserAssignedIdentity=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{userAssignedIdentityName}'"),
 				validation.StringInSlice([]string{
@@ -115,7 +116,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"kind": {
-			Description:  "The Kind of CosmosDB to create.",
+			Description:  "The Kind of CosmosDB Account to create.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -134,7 +135,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"free_tier_enabled": {
-			Description: "Enable the Free Tier pricing option for this Cosmos DB account.",
+			Description: "Whether to enable the Free Tier pricing option for this Cosmos DB account.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			ForceNew:    true,
@@ -142,7 +143,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"analytical_storage_enabled": {
-			Description: "Enable Analytical Storage option for this Cosmos DB account. Enabling and then disabling analytical storage forces a new resource to be created.",
+			Description: "Whether to enable the Analytical Storage option for this Cosmos DB account. Enabling and then disabling analytical storage forces a new resource to be created.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -156,7 +157,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"automatic_failover_enabled": {
-			Description: "Enable automatic failover for this Cosmos DB account.",
+			Description: "Whether to enable automatic failover for this Cosmos DB account.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -185,7 +186,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 					// This value can only change if the 'consistency_level' is set to 'BoundedStaleness'
 					"max_interval_in_seconds": {
-						Description:      "When used with the Bounded Staleness consistency level, this value represents the time amount of staleness (in seconds) tolerated. The accepted range for this value is `5` - `86400` (1 day).",
+						Description:      "When used with the Bounded Staleness consistency level, this value represents the time amount of staleness (in seconds) tolerated.",
 						Type:             pluginsdk.TypeInt,
 						Optional:         true,
 						Default:          5,
@@ -195,7 +196,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 					// This value can only change if the 'consistency_level' is set to 'BoundedStaleness'
 					"max_staleness_prefix": {
-						Description:      "When used with the Bounded Staleness consistency level, this value represents the number of stale requests tolerated. The accepted range for this value is `10` - `2147483647`.",
+						Description:      "When used with the Bounded Staleness consistency level, this value represents the number of stale requests tolerated.",
 						Type:             pluginsdk.TypeInt,
 						Optional:         true,
 						Default:          100,
@@ -214,8 +215,9 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the location.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"location": commonschema.LocationWithoutForceNew(),
@@ -246,8 +248,9 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The name of the capability.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(databaseAccountCapabilitiesEnableAggregationPipeline),
 							string(databaseAccountCapabilitiesEnableCassandra),
@@ -276,7 +279,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"is_virtual_network_filter_enabled": {
-			Description: "Enables Virtual Network filtering for this Cosmos DB account.",
+			Description: "Whether to enable Virtual Network filtering for this Cosmos DB account.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -325,14 +328,14 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"multiple_write_locations_enabled": {
-			Description: "Enable multiple write locations for this Cosmos DB account.",
+			Description: "Whether to enable multiple write locations for this Cosmos DB account.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
 		},
 
 		"network_acl_bypass_for_azure_services": {
-			Description: "If Azure services can bypass ACLs.",
+			Description: "Whether to allow Azure services to bypass ACLs.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -355,7 +358,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"burst_capacity_enabled": {
-			Description: "Enable burst capacity for this Cosmos DB account.",
+			Description: "Whether to enable burst capacity for this Cosmos DB account.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,

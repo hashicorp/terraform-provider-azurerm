@@ -31,7 +31,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading Databricks %s: %v", id, err)
+				return fmt.Errorf("reading Databricks %s: %+v", id, err)
 			}
 
 			if metadata.ResourceData.HasChange("identity") {

@@ -35,7 +35,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("reading %s for update: %+v", *id, err)
 			}
 
-			if existing.Model.Properties == nil || existing.Model.Properties.AzureFile == nil {
+			if existing.Model == nil || existing.Model.Properties == nil || existing.Model.Properties.AzureFile == nil {
 				return fmt.Errorf("could not update %s: existing resource is missing `AzureFile` properties", *id)
 			}
 

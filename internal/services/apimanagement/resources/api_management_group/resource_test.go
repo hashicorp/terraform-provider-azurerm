@@ -95,6 +95,7 @@ func TestAccApiManagementGroup_descriptionDisplayNameUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("type").HasValue("external"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, "Modified Group", "A modified description."),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -104,6 +105,7 @@ func TestAccApiManagementGroup_descriptionDisplayNameUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("type").HasValue("external"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, "Original Group", "The original description."),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -113,6 +115,7 @@ func TestAccApiManagementGroup_descriptionDisplayNameUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("type").HasValue("external"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

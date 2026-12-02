@@ -43,7 +43,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading Linux %s: %v", id, err)
+				return fmt.Errorf("reading Linux %s: %+v", id, err)
 			}
 			if existing.Model == nil || existing.Model.Properties == nil {
 				return fmt.Errorf("reading of Linux %s for update", id)
