@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +20,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVirtualHubConnectionRead,
+		Description: "Uses this data source to access information about an existing Virtual Hub Connection.",
+		Read:        dataSourceVirtualHubConnectionRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,6 +29,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Connection which should be retrieved.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.VirtualHubConnectionName,
@@ -41,18 +44,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"virtual_hub_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual Hub within which this connection is created.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"remote_virtual_network_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual Network which the Virtual Hub is connected.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"internet_security_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Internet Security is enabled to secure internet traffic on this connection.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"routing": {
@@ -61,18 +67,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"associated_route_table_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Route Table associated with this Virtual Hub connection.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"inbound_route_map_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Route Map associated with this Routing Configuration for inbound learned routes.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"outbound_route_map_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The ID of the Route Map associated with this Routing Configuration for outbound advertised routes.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"propagated_route_table": {
@@ -81,16 +90,18 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"labels": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "The list of labels assigned to this Route Table.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 
 									"route_table_ids": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A list of Route Table IDs associated with this Virtual Hub Connection.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
@@ -100,13 +111,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"static_vnet_local_route_override_criteria": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The static VNet local route override criteria that is used to determine whether NVA in spoke VNet is bypassed for traffic with destination in spoke VNet.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"static_vnet_propagate_static_routes_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the static routes are propagated to the Virtual Hub.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						// lintignore:XS003
@@ -116,21 +129,24 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The name which is used for this Static Route.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 
 									"address_prefixes": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "A list of CIDR Ranges which are used as Address Prefixes.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 
 									"next_hop_ip_address": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The IP Address which is used for the Next Hop.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 								},
 							},
@@ -143,9 +159,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVirtualHubConnectionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).VirtualWan.VirtualWANs
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := virtualwanclient.From(meta).VirtualWANs
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualwans.NewHubVirtualNetworkConnectionID(subscriptionId, d.Get("resource_group_name").(string), d.Get("virtual_hub_name").(string), d.Get("name").(string))

@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxconfiguration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
 
 func (m Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) (err error) {
-			client := meta.Client.Nginx.NginxConfiguration
+			client := nginxclient.From(meta.Client).NginxConfiguration
 			id, err := nginxconfiguration.ParseConfigurationID(meta.ResourceData.Id())
 			if err != nil {
 				return err
@@ -31,10 +32,11 @@ func (m Resource) Update() sdk.ResourceFunc {
 			// retrieve from GET
 			existing, err := client.ConfigurationsGet(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving exists: +%v", *id)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
-			if existing.Model == nil && existing.Model.Properties == nil {
-				return fmt.Errorf("retrieving as nil for %v", *id)
+
+			if existing.Model == nil || existing.Model.Properties == nil {
+				return fmt.Errorf("retrieving %s: `model` or `properties` was nil", *id)
 			}
 
 			// full update - fill in the existing fields from the API and then patch it
@@ -76,7 +78,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if err := client.ConfigurationsCreateOrUpdateThenPoll(ctx, *id, upd); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
 			return nil

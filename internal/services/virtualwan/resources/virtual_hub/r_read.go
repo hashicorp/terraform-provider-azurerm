@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualHubRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).VirtualWan.VirtualWANs
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := virtualwanclient.From(meta).VirtualWANs
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := virtualwans.ParseVirtualHubID(d.Id())
@@ -108,7 +108,7 @@ func virtualHubCreateRefreshFunc(ctx context.Context, client *virtualwans.Virtua
 		res, err := client.VirtualHubsGet(ctx, id)
 		if err != nil {
 			if response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("%s doesn't exist", id)
+				return nil, "", fmt.Errorf("%s does not exist", id)
 			}
 			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}

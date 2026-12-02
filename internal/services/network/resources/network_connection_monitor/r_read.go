@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/connectionmonitors"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkwatchers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetworkConnectionMonitorRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.ConnectionMonitors
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).ConnectionMonitors
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := connectionmonitors.ParseConnectionMonitorID(d.Id())
@@ -48,7 +48,7 @@ func resourceNetworkConnectionMonitorRead(d *pluginsdk.ResourceData, meta any) e
 
 		if props := model.Properties; props != nil {
 			if props.ConnectionMonitorType != nil && *props.ConnectionMonitorType == connectionmonitors.ConnectionMonitorTypeSingleSourceDestination {
-				return errors.New("the resource created via API version 2019-06-01 or before (a.k.a v1) isn't compatible to this version of provider. Please migrate to v2 pluginsdk")
+				return errors.New("the resource created via API version 2019-06-01 or before (a.k.a v1) is not compatible to this version of provider. Please migrate to v2 pluginsdk")
 			}
 			d.Set("notes", props.Notes)
 

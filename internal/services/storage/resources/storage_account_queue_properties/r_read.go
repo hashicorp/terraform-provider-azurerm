@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/queue/queues"
 )
@@ -21,7 +22,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageClient := metadata.Client.Storage
+			storageClient := storageclient.From(metadata.Client)
 
 			var state AccountQueuePropertiesModel
 
@@ -42,7 +43,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 
 			client, err := storageClient.QueuesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Queues Client for %s: %v", *id, err)
+				return fmt.Errorf("building Queues Client for %s: %+v", *id, err)
 			}
 
 			props, err := client.GetServiceProperties(ctx)

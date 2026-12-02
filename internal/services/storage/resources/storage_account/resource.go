@@ -49,10 +49,11 @@ var (
 
 func RegisterResource() *pluginsdk.Resource {
 	r := &pluginsdk.Resource{
-		Create: resourceStorageAccountCreate,
-		Read:   resourceStorageAccountRead,
-		Update: resourceStorageAccountUpdate,
-		Delete: resourceStorageAccountDelete,
+		Description: "Manages an Azure Storage Account.",
+		Create:      resourceStorageAccountCreate,
+		Read:        resourceStorageAccountRead,
+		Update:      resourceStorageAccountUpdate,
+		Delete:      resourceStorageAccountDelete,
 
 		SchemaVersion: 4,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/configurations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -34,7 +35,7 @@ func TestAccFlexibleServerConfiguration_backslashQuote(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -57,7 +58,7 @@ func TestAccFlexibleServerConfiguration_azureExtensions(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -80,7 +81,7 @@ func TestAccFlexibleServerConfiguration_pgbouncerEnabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -111,11 +112,12 @@ func TestAccFlexibleServerConfiguration_updateApplicationName(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
 func (r PostgresqlFlexibleServerConfigurationResource) checkWith(configurationName string, checker func(*configurations.ConfigurationProperties) error) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := configurations.ParseFlexibleServerID(state.ID)
 		if err != nil {
 			return err
@@ -129,7 +131,7 @@ func (r PostgresqlFlexibleServerConfigurationResource) checkWith(configurationNa
 
 		configurationId := configurations.NewConfigurationID(id.SubscriptionId, id.ResourceGroupName, id.FlexibleServerName, configurationName)
 
-		resp, err := clients.Postgres.FlexibleServersConfigurationsClient.Get(ctx, configurationId)
+		resp, err := postgresclient.From(clients).FlexibleServersConfigurationsClient.Get(ctx, configurationId)
 		if err != nil {
 			if response.WasNotFound(resp.HttpResponse) {
 				return fmt.Errorf("%s does not exist", id)
@@ -214,7 +216,7 @@ func TestAccFlexibleServerConfiguration_restartServerForStaticParameters(t *test
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -256,7 +258,7 @@ func TestAccFlexibleServerConfiguration_scaleParametersWithReplica(t *testing.T)
 		},
 		data.ImportStep(),
 		data.ImportStepFor(locksResource),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.scaleParametersWithReplica(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
 				// removing the replica overrides should reset them to the primary config
@@ -283,7 +285,7 @@ func TestAccFlexibleServerConfiguration_doesNotRestartServer_whenFeatureIsDisabl
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.checkWith(name, resetToDefaultCheck), "azurerm_postgresql_flexible_server.test"),
@@ -293,7 +295,7 @@ func TestAccFlexibleServerConfiguration_doesNotRestartServer_whenFeatureIsDisabl
 }
 
 // Helper functions for verification
-func (r PostgresqlFlexibleServerConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PostgresqlFlexibleServerConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := configurations.ParseConfigurationID(state.ID)
 	if err != nil {
 		return nil, err
@@ -305,7 +307,7 @@ func (r PostgresqlFlexibleServerConfigurationResource) Exists(ctx context.Contex
 		defer cancel()
 	}
 
-	resp, err := clients.Postgres.FlexibleServersConfigurationsClient.Get(ctx, *id)
+	resp, err := postgresclient.From(clients).FlexibleServersConfigurationsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Postgresql Configuration (%s): %+v", id.String(), err)
 	}

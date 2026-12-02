@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/virtualnetworks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	devtestlabsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -106,9 +107,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmDevTestVnetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DevTestLabs.VirtualNetworksClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := devtestlabsclient.From(meta).VirtualNetworksClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualnetworks.NewVirtualNetworkID(subscriptionId, d.Get("resource_group_name").(string), d.Get("lab_name").(string), d.Get("name").(string))
@@ -123,20 +124,21 @@ func dataSourceArmDevTestVnetRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if model := resp.Model; model != nil {
-		if resp.Model.Id == nil && *resp.Model.Id == "" {
-			return fmt.Errorf("API returns a nil/empty id on %s: %+v", id, err)
+		if model.Id == nil || *model.Id == "" {
+			return fmt.Errorf("retrieving %s: `id` was nil or empty", id)
 		}
+
 		d.SetId(id.ID())
 
 		props := model.Properties
 		if as := props.AllowedSubnets; as != nil {
 			if err := d.Set("allowed_subnets", flattenDevTestVirtualNetworkAllowedSubnets(as)); err != nil {
-				return fmt.Errorf("setting `allowed_subnets`: %v", err)
+				return fmt.Errorf("setting `allowed_subnets`: %+v", err)
 			}
 		}
 		if so := props.SubnetOverrides; so != nil {
 			if err := d.Set("subnet_overrides", flattenDevTestVirtualNetworkSubnetOverrides(so)); err != nil {
-				return fmt.Errorf("setting `subnet_overrides`: %v", err)
+				return fmt.Errorf("setting `subnet_overrides`: %+v", err)
 			}
 		}
 		d.Set("unique_identifier", props.UniqueIdentifier)

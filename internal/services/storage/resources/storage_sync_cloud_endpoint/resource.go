@@ -15,9 +15,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageSyncCloudEndpointCreate,
-		Read:   resourceStorageSyncCloudEndpointRead,
-		Delete: resourceStorageSyncCloudEndpointDelete,
+		Description: "Manages a Storage Sync Cloud Endpoint.",
+		Create:      resourceStorageSyncCloudEndpointCreate,
+		Read:        resourceStorageSyncCloudEndpointRead,
+		Delete:      resourceStorageSyncCloudEndpointDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&cloudendpointresource.CloudEndpointId{}),
 

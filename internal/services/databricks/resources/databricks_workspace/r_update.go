@@ -12,16 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/accessconnector"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabricksWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataBricks.WorkspacesClient
-	acClient := meta.(*clients.Client).DataBricks.AccessConnectorClient
+	client := databricksclient.From(meta).WorkspacesClient
+	acClient := databricksclient.From(meta).AccessConnectorClient
 
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -89,7 +89,7 @@ func resourceDatabricksWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) erro
 				return fmt.Errorf("retrieving Access Connector %s: %+v", accessConnectorId.AccessConnectorName, err)
 			}
 
-			if accessConnector.Model.Identity != nil {
+			if accessConnector.Model != nil && accessConnector.Model.Identity != nil {
 				accIdentityId := ""
 				for raw := range accessConnector.Model.Identity.IdentityIds {
 					identityId, err := commonids.ParseUserAssignedIdentityIDInsensitively(raw)
