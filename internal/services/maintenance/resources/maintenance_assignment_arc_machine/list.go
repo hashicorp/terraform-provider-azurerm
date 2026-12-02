@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package maintenance
+package maintenance_assignment_arc_machine
 
 import (
 	"context"
@@ -19,26 +19,27 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type MaintenanceAssignmentArcMachineListResource struct{}
+type ListResource struct{}
 
 type MaintenanceAssignmentArcMachineListModel struct {
 	ArcMachineId types.String `tfsdk:"arc_machine_id"`
 }
 
-var _ sdk.FrameworkListWrappedResource = MaintenanceAssignmentArcMachineListResource{}
+var _ sdk.FrameworkListWrappedResource = new(ListResource)
 
-func (MaintenanceAssignmentArcMachineListResource) ResourceFunc() *pluginsdk.Resource {
-	return sdk.WrappedResource(MaintenanceAssignmentArcMachineResource{})
+func (ListResource) ResourceFunc() *pluginsdk.Resource {
+	return sdk.WrappedResource(Resource{})
 }
 
-func (MaintenanceAssignmentArcMachineListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
-	response.TypeName = MaintenanceAssignmentArcMachineResource{}.ResourceType()
+func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
+	response.TypeName = Resource{}.ResourceType()
 }
 
-func (MaintenanceAssignmentArcMachineListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
+func (ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"arc_machine_id": schema.StringAttribute{
@@ -51,8 +52,8 @@ func (MaintenanceAssignmentArcMachineListResource) ListResourceConfigSchema(_ co
 	}
 }
 
-func (MaintenanceAssignmentArcMachineListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.Maintenance.ConfigurationAssignmentsClient
+func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
+	client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 	var data MaintenanceAssignmentArcMachineListModel
 	diags := request.Config.Get(ctx, &data)
@@ -67,7 +68,7 @@ func (MaintenanceAssignmentArcMachineListResource) List(ctx context.Context, req
 		return
 	}
 
-	r := MaintenanceAssignmentArcMachineResource{}
+	r := Resource{}
 	resp, err := client.List(ctx, commonids.NewScopeID(arcMachineId.ID()))
 	if err != nil {
 		sdk.SetResponseErrorDiagnostic(stream, fmt.Sprintf("listing `%s`", r.ResourceType()), err)

@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package maintenance
+package maintenance_assignment_arc_machine
 
 import (
 	"context"
@@ -15,27 +15,30 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2024-07-10/machines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/configurationassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/maintenanceconfigurations"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
+	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 )
 
-//go:generate go run ../../tools/generator-tests resourceidentity -properties "scope:arc_machine_id" -compare-values "name:maintenance_configuration_id" -has-id-casing-bug
+//go:generate go run ../../../../tools/generator-tests resourceidentity -properties "scope:arc_machine_id" -compare-values "name:maintenance_configuration_id" -no-subscription-id
 
 var (
-	_ sdk.Resource                   = MaintenanceAssignmentArcMachineResource{}
-	_ sdk.ResourceWithIdentity       = MaintenanceAssignmentArcMachineResource{}
-	_ sdk.ResourceWithCustomImporter = MaintenanceAssignmentArcMachineResource{}
+	_ sdk.Resource                   = Resource{}
+	_ sdk.ResourceWithIdentity       = Resource{}
+	_ sdk.ResourceWithCustomImporter = Resource{}
 )
 
-type MaintenanceAssignmentArcMachineResource struct{}
+type Resource struct{}
 
 type MaintenanceAssignmentArcMachineModel struct {
 	ArcMachineId               string `tfschema:"arc_machine_id"`
 	MaintenanceConfigurationId string `tfschema:"maintenance_configuration_id"`
 }
 
-func (MaintenanceAssignmentArcMachineResource) Arguments() map[string]*pluginsdk.Schema {
+func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"arc_machine_id": {
 			Type:         pluginsdk.TypeString,
@@ -57,23 +60,23 @@ func (MaintenanceAssignmentArcMachineResource) Arguments() map[string]*pluginsdk
 	}
 }
 
-func (MaintenanceAssignmentArcMachineResource) Attributes() map[string]*pluginsdk.Schema {
+func (Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
 }
 
-func (MaintenanceAssignmentArcMachineResource) ModelObject() any {
+func (Resource) ModelObject() any {
 	return &MaintenanceAssignmentArcMachineModel{}
 }
 
-func (MaintenanceAssignmentArcMachineResource) ResourceType() string {
+func (Resource) ResourceType() string {
 	return "azurerm_maintenance_assignment_arc_machine"
 }
 
-func (MaintenanceAssignmentArcMachineResource) Identity() resourceids.ResourceId {
+func (Resource) Identity() resourceids.ResourceId {
 	return &configurationassignments.ScopedConfigurationAssignmentId{}
 }
 
-func (MaintenanceAssignmentArcMachineResource) CustomImporter() sdk.ResourceRunFunc {
+func (Resource) CustomImporter() sdk.ResourceRunFunc {
 	return func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 		id, err := configurationassignments.ParseScopedConfigurationAssignmentID(metadata.ResourceData.Id())
 		if err != nil {
@@ -90,13 +93,13 @@ func (MaintenanceAssignmentArcMachineResource) CustomImporter() sdk.ResourceRunF
 	}
 }
 
-func (r MaintenanceAssignmentArcMachineResource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Maintenance.ConfigurationAssignmentsClient
-			machineClient := metadata.Client.HybridCompute.HybridComputeClient_v2024_07_10.Machines
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
+			machineClient := hybridcomputeclient.From(metadata.Client).HybridComputeClient_v2024_07_10.Machines
 
 			var model MaintenanceAssignmentArcMachineModel
 			if err := metadata.Decode(&model); err != nil {
@@ -115,7 +118,7 @@ func (r MaintenanceAssignmentArcMachineResource) Create() sdk.ResourceFunc {
 
 			id := configurationassignments.NewScopedConfigurationAssignmentID(arcMachineId.ID(), maintenanceConfigurationId.MaintenanceConfigurationName)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -154,12 +157,12 @@ func (r MaintenanceAssignmentArcMachineResource) Create() sdk.ResourceFunc {
 	}
 }
 
-func (r MaintenanceAssignmentArcMachineResource) Read() sdk.ResourceFunc {
+func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Maintenance.ConfigurationAssignmentsClient
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 			id, err := configurationassignments.ParseScopedConfigurationAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -184,7 +187,7 @@ func (r MaintenanceAssignmentArcMachineResource) Read() sdk.ResourceFunc {
 	}
 }
 
-func (MaintenanceAssignmentArcMachineResource) flatten(metadata sdk.ResourceMetaData, id *configurationassignments.ScopedConfigurationAssignmentId, model *configurationassignments.ConfigurationAssignment) error {
+func (Resource) flatten(metadata sdk.ResourceMetaData, id *configurationassignments.ScopedConfigurationAssignmentId, model *configurationassignments.ConfigurationAssignment) error {
 	arcMachineId, err := machines.ParseMachineIDInsensitively(id.Scope)
 	if err != nil {
 		return err
@@ -210,12 +213,12 @@ func (MaintenanceAssignmentArcMachineResource) flatten(metadata sdk.ResourceMeta
 	return metadata.Encode(&state)
 }
 
-func (r MaintenanceAssignmentArcMachineResource) Delete() sdk.ResourceFunc {
+func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Maintenance.ConfigurationAssignmentsClient
+			client := maintenanceclient.From(metadata.Client).ConfigurationAssignmentsClient
 
 			id, err := configurationassignments.ParseScopedConfigurationAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -230,6 +233,6 @@ func (r MaintenanceAssignmentArcMachineResource) Delete() sdk.ResourceFunc {
 	}
 }
 
-func (r MaintenanceAssignmentArcMachineResource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
+func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return configurationassignments.ValidateScopedConfigurationAssignmentID
 }

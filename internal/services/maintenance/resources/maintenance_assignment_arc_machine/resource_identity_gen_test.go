@@ -1,7 +1,7 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package maintenance_test
+package maintenance_assignment_arc_machine_test
 
 import (
 	"testing"
@@ -27,7 +27,7 @@ func TestAccMaintenanceAssignmentArcMachine_resourceIdentity(t *testing.T) {
 			ConfigStateChecks: []statecheck.StateCheck{
 				customstatecheck.ExpectAllIdentityFieldsAreChecked("azurerm_maintenance_assignment_arc_machine.test", checkedFields),
 				statecheck.ExpectIdentityValueMatchesStateAtPath("azurerm_maintenance_assignment_arc_machine.test", tfjsonpath.New("scope"), tfjsonpath.New("arc_machine_id")),
-				customstatecheck.ExpectStateContainsIdentityValueAtPathCaseInsensitive("azurerm_maintenance_assignment_arc_machine.test", tfjsonpath.New("name"), tfjsonpath.New("maintenance_configuration_id")),
+				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_maintenance_assignment_arc_machine.test", tfjsonpath.New("name"), tfjsonpath.New("maintenance_configuration_id")),
 			},
 		},
 		data.ImportBlockWithResourceIdentityStep(false),
