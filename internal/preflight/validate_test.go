@@ -6,7 +6,9 @@ package preflight_test
 import (
 	"context"
 	"fmt"
+	"io"
 	"maps"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -18,12 +20,19 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-06-01/policyassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
+	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
+	preflightclient "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/client"
+	preflightsdk "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight/testdata"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	"golang.org/x/oauth2"
 )
 
 // Built-in policy definitions
@@ -40,7 +49,7 @@ func TestAccPreflight_validateResource(t *testing.T) {
 	if d.HasError() {
 		t.Fatalf("diags had error!")
 	}
-	client := p.Meta().(*clients.Client)
+	client := p.Meta().(sdk.ClientProvider)
 	skuPolicyResourceGroup := fmt.Sprintf("acctestRG-preflight-%d", time.Now().UnixNano())
 
 	cases := []struct {
@@ -56,15 +65,15 @@ func TestAccPreflight_validateResource(t *testing.T) {
 		{
 			Name:        "valid_webapp",
 			Location:    "northeurope",
-			ID:          pointer.To(commonids.NewAppServiceID(client.Account.SubscriptionId, "testResourceGroup", "testSiteName")),
+			ID:          pointer.To(commonids.NewAppServiceID(account.From(client).SubscriptionId, "testResourceGroup", "testSiteName")),
 			APIVersion:  "2024-11-01",
-			RequestBody: testdata.WebAppExample(client.Account.SubscriptionId),
+			RequestBody: testdata.WebAppExample(account.From(client).SubscriptionId),
 			ExpectError: false,
 		},
 		{
 			Name:        "valid_vnet",
 			Location:    "northeurope",
-			ID:          pointer.To(commonids.NewVirtualNetworkID(client.Account.SubscriptionId, "testResourceGroup", "testVirtualValid")),
+			ID:          pointer.To(commonids.NewVirtualNetworkID(account.From(client).SubscriptionId, "testResourceGroup", "testVirtualValid")),
 			APIVersion:  "2024-01-01",
 			RequestBody: testdata.VirtualNetworkExample(),
 			ExpectError: false,
@@ -72,7 +81,7 @@ func TestAccPreflight_validateResource(t *testing.T) {
 		{
 			Name:        "invalid_vnet_missing_required_property",
 			Location:    "northeurope",
-			ID:          pointer.To(commonids.NewVirtualNetworkID(client.Account.SubscriptionId, "testResourceGroup", "testVirtualValid")),
+			ID:          pointer.To(commonids.NewVirtualNetworkID(account.From(client).SubscriptionId, "testResourceGroup", "testVirtualValid")),
 			APIVersion:  "2024-01-01",
 			RequestBody: testdata.VirtualNetworkExampleMissingRequiredProperty(),
 			ExpectError: true,
@@ -80,7 +89,7 @@ func TestAccPreflight_validateResource(t *testing.T) {
 		{
 			Name:        "service_plan_p0v4_allowed_by_private_link_sku_policy",
 			Location:    "westus2",
-			ID:          pointer.To(commonids.NewAppServicePlanID(client.Account.SubscriptionId, skuPolicyResourceGroup, "preflight-p0v4")),
+			ID:          pointer.To(commonids.NewAppServicePlanID(account.From(client).SubscriptionId, skuPolicyResourceGroup, "preflight-p0v4")),
 			APIVersion:  "2023-12-01",
 			RequestBody: testdata.AppServicePlanP0V4Example(),
 			ExpectError: false,
@@ -92,7 +101,7 @@ func TestAccPreflight_validateResource(t *testing.T) {
 		{
 			Name:          "service_plan_f1_denied_by_private_link_sku_policy",
 			Location:      "westus2",
-			ID:            pointer.To(commonids.NewAppServicePlanID(client.Account.SubscriptionId, skuPolicyResourceGroup, "preflight-f1")),
+			ID:            pointer.To(commonids.NewAppServicePlanID(account.From(client).SubscriptionId, skuPolicyResourceGroup, "preflight-f1")),
 			APIVersion:    "2023-12-01",
 			RequestBody:   testdata.AppServicePlanF1Example(),
 			ExpectError:   true,
@@ -134,32 +143,32 @@ func TestAccPreflight_validateResource(t *testing.T) {
 	}
 }
 
-func setupResourceGroup(t *testing.T, client *clients.Client, resourceGroupName, location string) commonids.ResourceGroupId {
+func setupResourceGroup(t *testing.T, client sdk.ClientProvider, resourceGroupName, location string) commonids.ResourceGroupId {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	groupID := commonids.NewResourceGroupID(client.Account.SubscriptionId, resourceGroupName)
-	existing, err := client.Resource.ResourceGroupsClient.Get(ctx, groupID)
+	groupID := commonids.NewResourceGroupID(account.From(client).SubscriptionId, resourceGroupName)
+	existing, err := resourceclient.From(client).ResourceGroupsClient.Get(ctx, groupID)
 	if err == nil {
 		return groupID
 	}
 	if !response.WasNotFound(existing.HttpResponse) {
 		t.Fatalf("checking resource group: %s", err)
 	}
-	if _, err := client.Resource.ResourceGroupsClient.CreateOrUpdate(ctx, groupID, resourcegroups.ResourceGroup{Location: location}); err != nil {
+	if _, err := resourceclient.From(client).ResourceGroupsClient.CreateOrUpdate(ctx, groupID, resourcegroups.ResourceGroup{Location: location}); err != nil {
 		t.Fatalf("creating resource group: %s", err)
 	}
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
-		if err := client.Resource.ResourceGroupsClient.DeleteThenPoll(ctx, groupID, resourcegroups.DefaultDeleteOperationOptions()); err != nil {
+		if err := resourceclient.From(client).ResourceGroupsClient.DeleteThenPoll(ctx, groupID, resourcegroups.DefaultDeleteOperationOptions()); err != nil {
 			t.Errorf("deleting test resource group: %s", err)
 		}
 	})
 	return groupID
 }
 
-func assignPolicy(t *testing.T, client *clients.Client, groupID commonids.ResourceGroupId, policyDefinitionID, assignmentName string, parameters map[string]policyassignments.ParameterValuesValue) {
+func assignPolicy(t *testing.T, client sdk.ClientProvider, groupID commonids.ResourceGroupId, policyDefinitionID, assignmentName string, parameters map[string]policyassignments.ParameterValuesValue) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
@@ -176,14 +185,129 @@ func assignPolicy(t *testing.T, client *clients.Client, groupID commonids.Resour
 			Parameters:         pointer.To(assignmentParameters),
 		},
 	}
-	if _, err := client.Policy.AssignmentsClient.Create(ctx, assignmentID, assignment); err != nil {
+	if _, err := policyclient.From(client).AssignmentsClient.Create(ctx, assignmentID, assignment); err != nil {
 		t.Fatalf("creating policy assignment: %s", err)
 	}
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
-		if resp, err := client.Policy.AssignmentsClient.Delete(ctx, assignmentID); err != nil && !response.WasNotFound(resp.HttpResponse) {
+		if resp, err := policyclient.From(client).AssignmentsClient.Delete(ctx, assignmentID); err != nil && !response.WasNotFound(resp.HttpResponse) {
 			t.Errorf("deleting policy assignment: %s", err)
 		}
 	})
+}
+
+// preflightMeta is what this test hands to the validation: the shared stand-in, plus the preflight client the validation asks for.
+type preflightMeta struct {
+	sdktest.ClientProvider
+
+	preflight *preflightclient.Client
+}
+
+func (m preflightMeta) PreflightClient() *preflightclient.Client {
+	return m.preflight
+}
+
+type stubAuthorizer struct{}
+
+func (stubAuthorizer) Token(_ context.Context, _ *http.Request) (*oauth2.Token, error) {
+	return &oauth2.Token{
+		AccessToken: "test-token",
+		TokenType:   "Bearer",
+		Expiry:      time.Now().Add(time.Hour),
+	}, nil
+}
+
+func (stubAuthorizer) AuxiliaryTokens(_ context.Context, _ *http.Request) ([]*oauth2.Token, error) {
+	return nil, nil
+}
+
+type roundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripperFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+type trackingReadCloser struct {
+	io.Reader
+	closed *bool
+}
+
+func (t *trackingReadCloser) Close() error {
+	*t.closed = true
+	return nil
+}
+
+func TestValidateResource_extractsErrorBody(t *testing.T) {
+	originalBodyClosed := false
+	transport := roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		bodyJSON := `{
+			"error": {
+				"code": "InvalidResourceLocation",
+				"message": "The resource location 'invalidregion' is not valid.",
+				"details": [
+					{
+						"code": "InvalidLocationDetail",
+						"target": "location",
+						"message": "Location 'invalidregion' is not supported for this resource type."
+					}
+				]
+			}
+		}`
+		return &http.Response{
+			StatusCode: http.StatusBadRequest,
+			Status:     "400 Bad Request",
+			Header: http.Header{
+				"Content-Type": []string{"application/json"},
+			},
+			Body: &trackingReadCloser{
+				Reader: strings.NewReader(bodyJSON),
+				closed: &originalBodyClosed,
+			},
+			Request: req,
+		}, nil
+	})
+
+	preflightClient, err := preflightsdk.NewResourceValidationClientClientWithBaseURI(environments.ResourceManagerAPI("https://management.azure.com"))
+	if err != nil {
+		t.Fatalf("building preflight client: %+v", err)
+	}
+	preflightClient.Client.SetTransport(transport)
+	preflightClient.Client.SetAuthorizer(stubAuthorizer{})
+
+	metadata := sdk.ResourceMetaData{
+		Client: preflightMeta{
+			preflight: &preflightclient.Client{
+				PreflightClient: preflightClient,
+			},
+		},
+	}
+
+	id := pointer.To(commonids.NewVirtualNetworkID("00000000-0000-0000-0000-000000000000", "testResourceGroup", "testVnet"))
+	request, err := preflight.NewValidationRequest(pointer.To("westeurope"), id, "2024-01-01", map[string]any{})
+	if err != nil {
+		t.Fatalf("building validation request: %+v", err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	err = request.ValidateResource(ctx, metadata)
+	if err == nil {
+		t.Fatalf("expected error from ValidateResource, got nil")
+	}
+	if !originalBodyClosed {
+		t.Fatalf("expected underlying HTTP response body to be drained and closed by Execute()")
+	}
+
+	expectedSubstrings := []string{
+		"InvalidResourceLocation",
+		"The resource location 'invalidregion' is not valid.",
+		"location: Location 'invalidregion' is not supported for this resource type.",
+	}
+	for _, want := range expectedSubstrings {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("expected error %q to contain %q", err.Error(), want)
+		}
+	}
 }

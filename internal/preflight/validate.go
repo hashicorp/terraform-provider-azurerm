@@ -15,6 +15,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
+	preflightclient "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/client"
 	preflightsdk "github.com/hashicorp/terraform-provider-azurerm/internal/preflight/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
@@ -93,7 +94,7 @@ func buildValidationRequest(location *string, id resourceids.ResourceId, provide
 }
 
 func (v ValidationRequest) ValidateResource(ctx context.Context, metadata sdk.ResourceMetaData) error {
-	client := metadata.Client.Preflight.PreflightClient
+	client := preflightclient.From(metadata.Client).PreflightClient
 
 	input := preflightsdk.ResourceValidationRequest{
 		Location:       v.Location,
@@ -147,7 +148,7 @@ func parseResourceId(id resourceids.ResourceId) (scope, provider, resourceType, 
 	}
 
 	if providerIdx == -1 {
-		return "", "", "", "", fmt.Errorf("resource ID is missing a resource provider segment")
+		return "", "", "", "", errors.New("resource ID is missing a resource provider segment")
 	}
 
 	var typeSegs []string
@@ -174,7 +175,7 @@ func parseResourceId(id resourceids.ResourceId) (scope, provider, resourceType, 
 	}
 
 	if len(typeSegs) == 0 {
-		return "", "", "", "", fmt.Errorf("resource ID contains no resource type segments after the provider")
+		return "", "", "", "", errors.New("resource ID contains no resource type segments after the provider")
 	}
 
 	resourceType = strings.Join(typeSegs, "/")
@@ -250,7 +251,7 @@ func extractErrorDetail(resp *http.Response) *string {
 		if errorResp.Error.Code != "" {
 			lines = append(lines, fmt.Sprintf("Error (%s): %s", errorResp.Error.Code, errorResp.Error.Message))
 		} else {
-			lines = append(lines, fmt.Sprintf("Error: %s", errorResp.Error.Message))
+			lines = append(lines, "Error: "+errorResp.Error.Message)
 		}
 	}
 
