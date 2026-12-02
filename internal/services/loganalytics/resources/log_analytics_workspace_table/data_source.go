@@ -12,11 +12,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2022-10-01/tables"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2025-07-01/workspaces"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type DataSource struct{}
+
+var _ sdk.DataSource = DataSource{}
 
 type LogAnalyticsWorkspaceTableDataSourceModel struct {
 	Name                 string `tfschema:"name"`
@@ -29,12 +33,14 @@ type LogAnalyticsWorkspaceTableDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of this Log Analytics Workspace Table.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 		"workspace_id": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The ID of the Log Analytics Workspace the table belongs to.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 	}
 }
@@ -42,16 +48,19 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"retention_in_days": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The table's data retention in days.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 		"total_retention_in_days": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The table's total data retention in days.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 		"plan": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The billing plan information for the Log Analytics Workspace Table.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -64,11 +73,15 @@ func (DataSource) ResourceType() string {
 	return "azurerm_log_analytics_workspace_table"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Log Analytics Workspace Table."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.LogAnalytics.TablesClient
+			client := loganalyticsclient.From(metadata.Client).TablesClient
 
 			var state LogAnalyticsWorkspaceTableDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -80,7 +93,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			id := tables.NewTableID(metadata.Client.Account.SubscriptionId, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, state.Name)
+			id := tables.NewTableID(account.From(metadata.Client).SubscriptionId, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, state.Name)
 
 			resp, err := client.Get(ctx, id)
 			if err != nil {
