@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2020-01-13-preview/watcher"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/resources/automation_watcher"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -68,12 +69,12 @@ func TestAccWatcher_update(t *testing.T) {
 	})
 }
 
-func (a WatcherResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (a WatcherResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := watcher.ParseWatcherID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Automation.WatcherClient.Get(ctx, *id)
+	resp, err := automationclient.From(client).WatcherClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Type %s: %+v", *id, err)
 	}
