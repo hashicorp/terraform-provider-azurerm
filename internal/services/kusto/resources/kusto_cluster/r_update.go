@@ -4,6 +4,7 @@
 package kusto_cluster
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -14,15 +15,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/clusters"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Kusto.ClustersClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := kustoclient.From(meta).ClustersClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseKustoClusterID(d.Id())
@@ -58,7 +59,7 @@ func resourceKustoClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		if optimizedAutoScale != nil && optimizedAutoScale.IsEnabled {
 			if sku.Capacity == nil {
-				return fmt.Errorf("sku.capacity cannot be empty")
+				return errors.New("sku.capacity cannot be empty")
 			}
 			// Ensure that requested Capacity is always between min and max to support updating to not overlapping autoscale ranges
 			if *sku.Capacity < optimizedAutoScale.Minimum {
@@ -68,7 +69,7 @@ func resourceKustoClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 				sku.Capacity = pointer.To(optimizedAutoScale.Maximum)
 			}
 			if optimizedAutoScale.Minimum > optimizedAutoScale.Maximum {
-				return fmt.Errorf("`optimized_auto_scaling.maximum_instances` must be >= `optimized_auto_scaling.minimum_instances`")
+				return errors.New("`optimized_auto_scaling.maximum_instances` must be >= `optimized_auto_scaling.minimum_instances`")
 			}
 		}
 		model.Sku = *sku

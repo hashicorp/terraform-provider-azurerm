@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/module"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationModuleUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Automation.Module
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := automationclient.From(meta).Module
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := module.ParseModuleID(d.Id())
