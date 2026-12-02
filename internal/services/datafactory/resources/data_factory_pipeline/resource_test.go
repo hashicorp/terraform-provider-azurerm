@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/pipelines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type PipelineResource struct{}
+type DataFactoryPipelineResource struct{}
 
 func TestAccDataFactoryPipeline_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_pipeline", "test")
-	r := PipelineResource{}
+	r := DataFactoryPipelineResource{}
 
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -32,7 +33,7 @@ func TestAccDataFactoryPipeline_regressionTest(t *testing.T) {
 
 func TestAccDataFactoryPipeline_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_pipeline", "test")
-	r := PipelineResource{}
+	r := DataFactoryPipelineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -47,7 +48,7 @@ func TestAccDataFactoryPipeline_basic(t *testing.T) {
 
 func TestAccDataFactoryPipeline_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_pipeline", "test")
-	r := PipelineResource{}
+	r := DataFactoryPipelineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -62,7 +63,7 @@ func TestAccDataFactoryPipeline_complete(t *testing.T) {
 
 func TestAccDataFactoryPipeline_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_pipeline", "test")
-	r := PipelineResource{}
+	r := DataFactoryPipelineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -71,6 +72,7 @@ func TestAccDataFactoryPipeline_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -90,7 +92,7 @@ func TestAccDataFactoryPipeline_update(t *testing.T) {
 
 func TestAccDataFactoryPipeline_activities(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_pipeline", "test")
-	r := PipelineResource{}
+	r := DataFactoryPipelineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -137,13 +139,13 @@ func TestAccDataFactoryPipeline_activities(t *testing.T) {
 	})
 }
 
-func (t PipelineResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryPipelineResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := pipelines.ParsePipelineID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.PipelinesClient.Get(ctx, *id, pipelines.DefaultGetOperationOptions())
+	resp, err := datafactoryclient.From(clients).PipelinesClient.Get(ctx, *id, pipelines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -151,7 +153,7 @@ func (t PipelineResource) Exists(ctx context.Context, clients *clients.Client, s
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (t PipelineResource) appendVariableActivityNameIs(expected string) func(input []any) (*bool, error) {
+func (t DataFactoryPipelineResource) appendVariableActivityNameIs(expected string) func(input []any) (*bool, error) {
 	return func(input []any) (*bool, error) {
 		if len(input) == 0 || input[0] == nil {
 			return pointer.To(false), nil
@@ -171,7 +173,7 @@ func (t PipelineResource) appendVariableActivityNameIs(expected string) func(inp
 	}
 }
 
-func (PipelineResource) template(data acceptance.TestData) string {
+func (DataFactoryPipelineResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -191,7 +193,7 @@ resource "azurerm_data_factory" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (r PipelineResource) basic(data acceptance.TestData) string {
+func (r DataFactoryPipelineResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -202,7 +204,7 @@ resource "azurerm_data_factory_pipeline" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r PipelineResource) complete(data acceptance.TestData) string {
+func (r DataFactoryPipelineResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -278,7 +280,7 @@ JSON
 `, r.template(data), data.RandomInteger)
 }
 
-func (r PipelineResource) update(data acceptance.TestData) string {
+func (r DataFactoryPipelineResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -328,7 +330,7 @@ JSON
 `, r.template(data), data.RandomInteger)
 }
 
-func (r PipelineResource) activities(data acceptance.TestData) string {
+func (r DataFactoryPipelineResource) activities(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -356,7 +358,7 @@ JSON
 `, r.template(data), data.RandomInteger)
 }
 
-func (r PipelineResource) webActivityHeaders(data acceptance.TestData, withHeader bool) string {
+func (r DataFactoryPipelineResource) webActivityHeaders(data acceptance.TestData, withHeader bool) string {
 	headerBlock := `
       "headers": {
         "authorization": {
@@ -398,7 +400,7 @@ JSON
 `, r.template(data), data.RandomInteger, headerBlock)
 }
 
-func (r PipelineResource) activitiesUpdated(data acceptance.TestData) string {
+func (r DataFactoryPipelineResource) activitiesUpdated(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 

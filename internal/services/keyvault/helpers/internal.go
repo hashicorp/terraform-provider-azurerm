@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -125,13 +126,13 @@ func KeyVaultChildItemRefreshFunc(ctx context.Context, secretUri string) plugins
 
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, secretUri, nil)
 		if err != nil {
-			return nil, "pending", fmt.Errorf("building request to check secret at %q: %s", secretUri, err)
+			return nil, "pending", fmt.Errorf("building request to check secret at %q: %+v", secretUri, err)
 		}
 
 		conn, err := client.Do(req)
 		if err != nil {
 			log.Printf("[DEBUG] Didn't find KeyVault secret at %q", secretUri)
-			return nil, "pending", fmt.Errorf("checking secret at %q: %s", secretUri, err)
+			return nil, "pending", fmt.Errorf("checking secret at %q: %+v", secretUri, err)
 		}
 
 		defer conn.Body.Close()
@@ -142,17 +143,17 @@ func KeyVaultChildItemRefreshFunc(ctx context.Context, secretUri string) plugins
 }
 
 func NestedItemResourceImporter(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	keyVaultsClient := keyvaultclient.From(meta)
+	subscriptionId := account.From(meta).SubscriptionId
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeAny, keyvault.NestedItemTypeAny)
 	if err != nil {
-		return []*pluginsdk.ResourceData{d}, fmt.Errorf("parsing ID %q for Key Vault Child import: %v", d.Id(), err)
+		return []*pluginsdk.ResourceData{d}, err
 	}
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultId, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil {
-		return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+		return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", id.KeyVaultBaseURL, err)
 	}
 	d.Set("key_vault_id", keyVaultId)
 

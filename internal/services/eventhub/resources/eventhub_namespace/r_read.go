@@ -20,16 +20,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2026-01-01/authorizationrules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2026-01-01/ehnamespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2026-01-01/networkrulesets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Eventhub.NamespacesClient
-	authorizationKeysClient := meta.(*clients.Client).Eventhub.NamespaceAuthorizationRulesClient
-	ruleSetsClient := meta.(*clients.Client).Eventhub.NetworkRuleSetsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := eventhubclient.From(meta).NamespacesClient
+	authorizationKeysClient := eventhubclient.From(meta).NamespaceAuthorizationRulesClient
+	ruleSetsClient := eventhubclient.From(meta).NetworkRuleSetsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := ehnamespaces.ParseNamespaceID(d.Id())
@@ -101,7 +101,7 @@ func resourceEventHubNamespaceRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("flattening `network_rule` for %s: %+v", id, err)
 	}
 	if err := d.Set("network_rulesets", networkRuleSets); err != nil {
-		return fmt.Errorf("setting `network_ruleset` for Evenhub Namespace %s: %v", id.NamespaceName, err)
+		return fmt.Errorf("setting `network_ruleset` for Evenhub Namespace %s: %+v", id.NamespaceName, err)
 	}
 
 	authorizationRuleId := authorizationrules.NewAuthorizationRuleID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, eventHubNamespaceDefaultAuthorizationRule)
@@ -139,7 +139,7 @@ func flattenEventHubNamespaceNetworkRuleset(ruleset networkrulesets.NamespacesGe
 					// for some reason the DiffSuppressFunc for `subnet_id` isn't working as intended, so we'll also flatten the id insensitively
 					subnetId, err := commonids.ParseSubnetIDInsensitively(*v)
 					if err != nil {
-						return nil, fmt.Errorf("parsing `subnet_id`: %+v", err)
+						return nil, err
 					}
 					block["subnet_id"] = subnetId.ID()
 				}

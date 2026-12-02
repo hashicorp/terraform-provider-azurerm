@@ -26,6 +26,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"golang.org/x/crypto/pkcs12"
 )
@@ -119,8 +120,8 @@ func (e *KeyVaultCertificateEphemeralResource) Schema(_ context.Context, _ ephem
 }
 
 func (e *KeyVaultCertificateEphemeralResource) Open(ctx context.Context, req ephemeral.OpenRequest, resp *ephemeral.OpenResponse) {
-	keyVaultsClient := e.Client.KeyVault
-	client := e.Client.KeyVault.ManagementClient
+	keyVaultsClient := keyvaultclient.From(e.Client)
+	client := keyvaultclient.From(e.Client).ManagementClient
 	ctx, cancel := context.WithTimeout(ctx, time.Minute*5)
 	defer cancel()
 
@@ -200,7 +201,7 @@ func (e *KeyVaultCertificateEphemeralResource) Open(ctx context.Context, req eph
 	} else {
 		block, rest := pem.Decode([]byte(*pfx.Value))
 		if block == nil {
-			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("decoding %q", id.Name), err)
+			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("decoding %q", id.Name), "no PEM block was found")
 			return
 		}
 		pemBlocks = append(pemBlocks, block)
@@ -261,7 +262,7 @@ func (e *KeyVaultCertificateEphemeralResource) Open(ctx context.Context, req eph
 			keyX509 = x509.MarshalPKCS1PrivateKey(privateKey.(*rsa.PrivateKey))
 			pemKeyHeader = "RSA PRIVATE KEY"
 		default:
-			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("marshalling private key %q: key type %+v is not supported", id.Name, v), err)
+			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("marshalling private key %q: key type %+v is not supported", id.Name, v), "only EC and RSA keys are supported")
 			return
 		}
 	}
