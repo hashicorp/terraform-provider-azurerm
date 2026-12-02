@@ -14,17 +14,19 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2025-08-01/vaults"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2025-08-01/protecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceRecoveryServicesBackupProtectedVMCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).RecoveryServices.ProtectedItemsClient
-	vaultClient := meta.(*clients.Client).RecoveryServices.VaultsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := recoveryservicesclient.From(meta).ProtectedItemsClient
+	vaultClient := recoveryservicesclient.From(meta).VaultsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	resourceGroup := d.Get("resource_group_name").(string)
@@ -32,20 +34,20 @@ func resourceRecoveryServicesBackupProtectedVMCreate(d *pluginsdk.ResourceData, 
 
 	// source_vm_id must be specified at creation time but can be removed during update
 	if _, ok := d.GetOk("source_vm_id"); !ok {
-		return fmt.Errorf("`source_vm_id` must be specified when creating")
+		return errors.New("`source_vm_id` must be specified when creating")
 	}
 
 	vmId := d.Get("source_vm_id").(string)
 	policyId := d.Get("backup_policy_id").(string)
 
 	if policyId == "" {
-		return fmt.Errorf("`backup_policy_id` must be specified during creation")
+		return errors.New("`backup_policy_id` must be specified during creation")
 	}
 
 	// get VM name from id
 	parsedVmId, err := commonids.ParseVirtualMachineID(vmId)
 	if err != nil {
-		return fmt.Errorf("[ERROR] Unable to parse source_vm_id '%s': %+v", vmId, err)
+		return err
 	}
 
 	protectedItemName := fmt.Sprintf("VM;iaasvmcontainerv2;%s;%s", parsedVmId.ResourceGroupName, parsedVmId.VirtualMachineName)
@@ -69,7 +71,7 @@ func resourceRecoveryServicesBackupProtectedVMCreate(d *pluginsdk.ResourceData, 
 		}
 
 		if isSoftDeleted {
-			if meta.(*clients.Client).Features.RecoveryServicesVault.RecoverSoftDeletedBackupProtectedVM {
+			if features.From(meta).RecoveryServicesVault.RecoverSoftDeletedBackupProtectedVM {
 				if err = resourceRecoveryServicesVaultBackupProtectedVMRecoverSoftDeleted(ctx, client, id); err != nil {
 					return fmt.Errorf("recovering soft deleted %s: %+v", id, err)
 				}
@@ -79,7 +81,7 @@ func resourceRecoveryServicesBackupProtectedVMCreate(d *pluginsdk.ResourceData, 
 		}
 
 		if !isSoftDeleted {
-			if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				return tf.ImportAsExistsError("azurerm_backup_protected_vm", id.ID())
 			}
 		}

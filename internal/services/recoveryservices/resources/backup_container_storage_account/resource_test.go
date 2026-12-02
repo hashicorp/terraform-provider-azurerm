@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2025-08-01/protectioncontainers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type BackupProtectionContainerStorageAccountResource struct{}
+type BackupContainerStorageAccountResource struct{}
 
 func TestAccBackupProtectionContainerStorageAccount_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_backup_container_storage_account", "test")
-	r := BackupProtectionContainerStorageAccountResource{}
+	r := BackupContainerStorageAccountResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -33,12 +34,12 @@ func TestAccBackupProtectionContainerStorageAccount_basic(t *testing.T) {
 	})
 }
 
-func (t BackupProtectionContainerStorageAccountResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BackupContainerStorageAccountResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := protectioncontainers.ParseProtectionContainerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := clients.RecoveryServices.BackupProtectionContainersClient.Get(ctx, *id)
+	resp, err := recoveryservicesclient.From(clients).BackupProtectionContainersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading site recovery protection container (%s): %+v", id.String(), err)
 	}
@@ -46,7 +47,7 @@ func (t BackupProtectionContainerStorageAccountResource) Exists(ctx context.Cont
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (BackupProtectionContainerStorageAccountResource) basic(data acceptance.TestData) string {
+func (BackupContainerStorageAccountResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

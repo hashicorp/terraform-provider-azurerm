@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,34 +19,39 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceKeyVaultCertificateIssuerRead,
+		Description: "Use this data source to access information about an existing Key Vault Certificate Issuer.",
+		Read:        dataSourceKeyVaultCertificateIssuerRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}),
+			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
 			"name": {
+				Description:  "The name of the Key Vault Certificate Issuer.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.CertificateIssuerName,
 			},
 
 			"provider_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the third-party Certificate Issuer.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"account_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The account number with the third-party Certificate Issuer.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"org_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The organization ID with the third-party Certificate Issuer.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"admin": {
@@ -55,20 +60,24 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"email_address": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "E-mail address of the admin.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"first_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "First name of the admin.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"last_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Last name of the admin.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"phone": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Phone number of the admin.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -78,9 +87,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	client := meta.(*clients.Client).KeyVault.ManagementClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	client := keyvaultclient.From(meta).ManagementClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

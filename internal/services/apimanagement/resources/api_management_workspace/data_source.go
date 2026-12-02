@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/workspace"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -31,10 +33,12 @@ var _ sdk.DataSource = DataSource{}
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of this API Management Workspace.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 		"api_management_id": {
+			Description:  "The ID of the API Management Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: apimanagementservice.ValidateServiceID,
@@ -45,13 +49,14 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (d DataSource) Attributes() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
+			Description: "The display name of the API Management Workspace.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The display name of the API Management Workspace.",
 		},
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The description of the API Management Workspace.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -64,12 +69,16 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_api_management_workspace"
 }
 
+func (d DataSource) Description() string {
+	return "Use this data source to access information about an existing API Management Workspace."
+}
+
 func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ApiManagement.WorkspaceClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := apimanagementclient.From(metadata.Client).WorkspaceClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model ApiManagementWorkspaceDataSourceModel
 			if err := metadata.Decode(&model); err != nil {

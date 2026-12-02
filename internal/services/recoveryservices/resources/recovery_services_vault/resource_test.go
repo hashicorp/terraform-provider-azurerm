@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -397,13 +398,13 @@ func TestAccRecoveryServicesVault_updateSkuWithExistingEncryption(t *testing.T) 
 	})
 }
 
-func (t RecoveryServicesVaultResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t RecoveryServicesVaultResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := vaults.ParseVaultID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RecoveryServices.VaultsClient.Get(ctx, *id)
+	resp, err := recoveryservicesclient.From(clients).VaultsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Recovery Service (%s): %+v", id.String(), err)
 	}
@@ -433,10 +434,16 @@ func TestAccRecoveryServicesVault_turnOnEncryptionWithKeyVaultKey(t *testing.T) 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, false, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, true, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -449,11 +456,14 @@ func TestAccRecoveryServicesVault_turnOffEncryptionWithKeyVaultKeyShouldHaveClea
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, true, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config:      r.basicWithIdentity(data),
-			ExpectError: regexp.MustCompile("once encryption with your own key has been enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once encryption with your own key has been enabled it is not possible to disable it"),
 		},
 	})
 }
@@ -465,11 +475,14 @@ func TestAccRecoveryServicesVault_changeInfrastructureEncryptionEnabledShouldHav
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, true, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config:      r.cmkEncryptionWithKeyVaultKey(data, true, true, 0),
-			ExpectError: regexp.MustCompile("once `infrastructure_encryption_enabled` has been set it's not possible to change it"),
+			ExpectError: regexp.MustCompile("once `infrastructure_encryption_enabled` has been set it is not possible to change it"),
 		},
 	})
 }
@@ -496,10 +509,16 @@ func TestAccRecoveryServicesVault_switchEncryptionKeyVaultKey(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, true, false, 0),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.cmkEncryptionWithKeyVaultKey(data, true, false, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})

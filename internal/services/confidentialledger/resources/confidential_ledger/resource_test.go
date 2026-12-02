@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/confidentialledger/2022-05-13/confidentialledger"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	confidentialledgerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/confidentialledger/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -146,13 +147,13 @@ func testAccConfidentialLedger_certBased(t *testing.T) {
 	})
 }
 
-func (ConfidentialLedgerResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ConfidentialLedgerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := confidentialledger.ParseLedgerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ConfidentialLedger.ConfidentialLedgerClient.LedgerGet(ctx, *id)
+	resp, err := confidentialledgerclient.From(clients).ConfidentialLedgerClient.LedgerGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

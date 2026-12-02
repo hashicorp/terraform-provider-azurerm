@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2025-08-01/resourceguardproxy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type VaultResourceGuardAssociationResource struct{}
+type RecoveryServicesVaultResourceGuardAssociationResource struct{}
 
 func TestAccSiteRecoveryVaultResourceGuardAssociation_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_recovery_services_vault_resource_guard_association", "test")
-	r := VaultResourceGuardAssociationResource{}
+	r := RecoveryServicesVaultResourceGuardAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -33,7 +34,7 @@ func TestAccSiteRecoveryVaultResourceGuardAssociation_basic(t *testing.T) {
 	})
 }
 
-func (VaultResourceGuardAssociationResource) basic(data acceptance.TestData) string {
+func (RecoveryServicesVaultResourceGuardAssociationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -64,13 +65,13 @@ resource "azurerm_recovery_services_vault_resource_guard_association" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (t VaultResourceGuardAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t RecoveryServicesVaultResourceGuardAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := resourceguardproxy.ParseBackupResourceGuardProxyID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RecoveryServices.ResourceGuardProxyClient.Get(ctx, *id)
+	resp, err := recoveryservicesclient.From(clients).ResourceGuardProxyClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
