@@ -30,7 +30,7 @@ func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeSecret)
+	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeAny, keyvault.NestedItemTypeSecret)
 	if err != nil {
 		return err
 	}
@@ -84,6 +84,12 @@ func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 		return err
 	}
 
+	// an imported ID may be versionless, in which case use the version of the secret that was returned
+	version := id.Version
+	if version == "" {
+		version = respID.Version
+	}
+
 	d.Set("name", respID.Name)
 	d.Set("value", resp.Model.Value)
 	// Unset value if is a write-only value
@@ -109,7 +115,7 @@ func resourceKeyVaultSecretRead(d *pluginsdk.ResourceData, meta any) error {
 		d.Set("expiration_date", expirationDate)
 	}
 
-	d.Set("resource_id", parse.NewSecretID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name, id.Version).ID())
+	d.Set("resource_id", parse.NewSecretID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name, version).ID())
 	d.Set("resource_versionless_id", parse.NewSecretVersionlessID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name).ID())
 
 	return tags.FlattenAndSet(d, resp.Model.Tags)

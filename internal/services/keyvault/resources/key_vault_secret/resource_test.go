@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
@@ -46,6 +48,49 @@ func TestAccKeyVaultSecret_basic(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
+	})
+}
+
+func TestAccKeyVaultSecret_importVersionless(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_key_vault_secret", "test")
+	r := KeyVaultSecretResource{}
+
+	var version string
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				func(s *terraform.State) error {
+					version = s.RootModule().Resources[data.ResourceName].Primary.Attributes["version"]
+					return nil
+				},
+			),
+		},
+		{
+			ResourceName: data.ResourceName,
+			ImportState:  true,
+			ImportStateIdFunc: func(s *terraform.State) (string, error) {
+				rs, ok := s.RootModule().Resources[data.ResourceName]
+				if !ok {
+					return "", fmt.Errorf("`%s` not found in state", data.ResourceName)
+				}
+				return rs.Primary.Attributes["versionless_id"], nil
+			},
+			ImportStateCheck: func(states []*terraform.InstanceState) error {
+				if len(states) != 1 {
+					return fmt.Errorf("expected 1 imported state, got %d", len(states))
+				}
+				attrs := states[0].Attributes
+				if attrs["version"] != version {
+					return fmt.Errorf("expected `version` to be %q, got %q", version, attrs["version"])
+				}
+				if !strings.HasSuffix(attrs["resource_id"], "/secrets/"+attrs["name"]+"/versions/"+version) {
+					return fmt.Errorf("expected `resource_id` to name version %q, got %q", version, attrs["resource_id"])
+				}
+				return nil
+			},
+		},
 	})
 }
 
