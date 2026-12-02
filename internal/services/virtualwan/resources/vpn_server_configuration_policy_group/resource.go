@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVPNServerConfigurationPolicyGroupCreate,
-		Read:   resourceVPNServerConfigurationPolicyGroupRead,
-		Update: resourceVPNServerConfigurationPolicyGroupUpdate,
-		Delete: resourceVPNServerConfigurationPolicyGroupDelete,
+		Description: "Manages a VPN Server Configuration Policy Group.",
+		Create:      resourceVPNServerConfigurationPolicyGroupCreate,
+		Read:        resourceVPNServerConfigurationPolicyGroupRead,
+		Update:      resourceVPNServerConfigurationPolicyGroupUpdate,
+		Delete:      resourceVPNServerConfigurationPolicyGroupDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := virtualwans.ParseConfigurationPolicyGroupID(id)

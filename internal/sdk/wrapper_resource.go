@@ -12,7 +12,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -136,7 +135,7 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 
 	if v, ok := rw.resource.(ResourceWithCustomizeDiff); ok {
 		resource.CustomizeDiff = func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
-			client := meta.(*clients.Client)
+			client := meta.(ClientProvider)
 			ctx, cancel := context.WithTimeout(ctx, v.CustomizeDiff().Timeout)
 			defer cancel()
 			metaData := ResourceMetaData{
@@ -155,12 +154,12 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 	}
 	if v, ok := rw.resource.(ResourceWithDeprecationReplacedBy); ok {
 		if resource.DeprecationMessage != "" {
-			return nil, fmt.Errorf("Resource %q can implement either ResourceWithDeprecationAndNoReplacement or ResourceWithDeprecationReplacedBy but not both", rw.resource.ResourceType())
+			return nil, fmt.Errorf("resource %q can implement either ResourceWithDeprecationAndNoReplacement or ResourceWithDeprecationReplacedBy but not both", rw.resource.ResourceType())
 		}
 
 		replacementResourceType := v.DeprecatedInFavourOfResource()
 		if replacementResourceType == "" {
-			return nil, fmt.Errorf("Resource %q must return a non-empty DeprecatedInFavourOfResource if implementing ResourceWithDeprecationReplacedBy", rw.resource.ResourceType())
+			return nil, fmt.Errorf("resource %q must return a non-empty DeprecatedInFavourOfResource if implementing ResourceWithDeprecationReplacedBy", rw.resource.ResourceType())
 		}
 
 		resource.DeprecationMessage = fmt.Sprintf(`The %[1]q resource has been deprecated and replaced by the %[2]q resource.

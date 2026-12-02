@@ -17,6 +17,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_storage_container_immutability_policy"
 }
 
+func (r Resource) Description() string {
+	return "Manages an Immutability Policy for a Container within an Azure Storage Account."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return validate.StorageContainerImmutabilityPolicyID
 }

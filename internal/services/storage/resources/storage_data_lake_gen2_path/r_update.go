@@ -7,7 +7,8 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -15,9 +16,9 @@ import (
 )
 
 func resourceStorageDataLakeGen2PathUpdate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := paths.ParsePathID(d.Id(), storageClient.StorageDomainSuffix)
@@ -28,7 +29,7 @@ func resourceStorageDataLakeGen2PathUpdate(d *pluginsdk.ResourceData, meta any) 
 	// Retrieve the storage account properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %v", id.AccountId.AccountName, id.FileSystemName, err)
+		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
@@ -37,7 +38,7 @@ func resourceStorageDataLakeGen2PathUpdate(d *pluginsdk.ResourceData, meta any) 
 	// Build the data plane client
 	dataPlanePathsClient, err := storageClient.DataLakePathsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Paths Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Paths Client: %+v", err)
 	}
 
 	path := d.Get("path").(string)
@@ -45,7 +46,7 @@ func resourceStorageDataLakeGen2PathUpdate(d *pluginsdk.ResourceData, meta any) 
 	aceRaw := d.Get("ace").(*pluginsdk.Set).List()
 	acl, err := helpers.ExpandDataLakeGen2AceList(aceRaw)
 	if err != nil {
-		return fmt.Errorf("parsing ace list: %v", err)
+		return fmt.Errorf("parsing ace list: %+v", err)
 	}
 
 	var owner *string
@@ -69,7 +70,7 @@ func resourceStorageDataLakeGen2PathUpdate(d *pluginsdk.ResourceData, meta any) 
 			Group: group,
 		}
 		if _, err = dataPlanePathsClient.SetAccessControl(ctx, id.FileSystemName, path, accessControlInput); err != nil {
-			return fmt.Errorf("setting access control for %s: %s", id, err)
+			return fmt.Errorf("setting access control for %s: %+v", id, err)
 		}
 	}
 

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routetables"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -96,6 +97,7 @@ func TestAccRouteTable_update(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicAppliance(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -103,6 +105,7 @@ func TestAccRouteTable_update(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -110,6 +113,7 @@ func TestAccRouteTable_update(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -141,6 +145,7 @@ func TestAccRouteTable_removeRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			// This configuration has no route blocks at all.
 			Config: r.noRouteBlocks(data),
@@ -151,6 +156,7 @@ func TestAccRouteTable_removeRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			// This configuration sets route to [] explicitly using the
 			// attribute syntax.
@@ -162,6 +168,7 @@ func TestAccRouteTable_removeRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -191,6 +198,7 @@ func TestAccRouteTable_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -199,6 +207,7 @@ func TestAccRouteTable_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("staging"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -214,6 +223,7 @@ func TestAccRouteTable_multipleRoutes(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRoutes(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -225,13 +235,13 @@ func TestAccRouteTable_multipleRoutes(t *testing.T) {
 	})
 }
 
-func (r RouteTableResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r RouteTableResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := routetables.ParseRouteTableID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.RouteTables.Get(ctx, *id, routetables.DefaultGetOperationOptions())
+	resp, err := networkclient.From(clients).RouteTables.Get(ctx, *id, routetables.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("reading Route Table (%s): %+v", id, err)
 	}
@@ -239,13 +249,13 @@ func (r RouteTableResource) Exists(ctx context.Context, clients *clients.Client,
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (RouteTableResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (RouteTableResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := routetables.ParseRouteTableID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err = client.Network.RouteTables.DeleteThenPoll(ctx, *id); err != nil {
+	if err = networkclient.From(client).RouteTables.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting Route Table %q: %+v", id, err)
 	}
 

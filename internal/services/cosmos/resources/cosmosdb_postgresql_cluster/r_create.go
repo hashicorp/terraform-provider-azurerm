@@ -13,7 +13,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresqlhsc/2022-11-08/clusters"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -26,11 +29,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := metadata.Client.Cosmos.ClustersClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := cosmosclient.From(metadata.Client).ClustersClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 			id := clusters.NewServerGroupsv2ID(subscriptionId, model.ResourceGroupName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for existing %s: %+v", id, err)
@@ -92,11 +95,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 			case model.SourceResourceId != "":
 				parameters.Properties.SourceResourceId = &model.SourceResourceId
 			case model.AdministratorLoginPassword == "":
-				return errors.New("`administrator_login_password` is required when `source_resource_id` isn't set")
+				return errors.New("`administrator_login_password` is required when `source_resource_id` is not set")
 			case model.CoordinatorStorageQuotaInMb == 0:
-				return errors.New("`coordinator_storage_quota_in_mb` is required when `source_resource_id` isn't set")
+				return errors.New("`coordinator_storage_quota_in_mb` is required when `source_resource_id` is not set")
 			case model.CoordinatorVCoreCount == 0:
-				return errors.New("`coordinator_vcore_count` is required when `source_resource_id` isn't set")
+				return errors.New("`coordinator_vcore_count` is required when `source_resource_id` is not set")
 			}
 
 			// If `shards_on_coordinator_enabled` isn't set, API would set it to `true` when `node_count` is `0`.

@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_video_indexer_account"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Video Indexer Account."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return accounts.ValidateAccountID
 }

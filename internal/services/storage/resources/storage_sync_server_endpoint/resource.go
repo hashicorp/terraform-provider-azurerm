@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_storage_sync_server_endpoint"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Storage Sync Server Endpoint."
+}
+
 func (r Resource) Identity() resourceids.ResourceId {
 	return &serverendpointresource.ServerEndpointId{}
 }

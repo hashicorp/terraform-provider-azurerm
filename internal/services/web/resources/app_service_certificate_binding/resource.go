@@ -16,9 +16,10 @@ const appServiceHostnameBindingResourceName = "azurerm_app_service_custom_hostna
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceCertificateBindingCreate,
-		Read:   resourceAppServiceCertificateBindingRead,
-		Delete: resourceAppServiceCertificateBindingDelete,
+		Description: "Manages an App Service Certificate Binding.",
+		Create:      resourceAppServiceCertificateBindingCreate,
+		Read:        resourceAppServiceCertificateBindingRead,
+		Delete:      resourceAppServiceCertificateBindingDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := commonids.ParseCompositeResourceID(id, &webapps.HostNameBindingId{}, &certificates.CertificateId{})

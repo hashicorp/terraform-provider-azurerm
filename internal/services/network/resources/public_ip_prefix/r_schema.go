@@ -5,14 +5,16 @@ package public_ip_prefix
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/edgezones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/customipprefixes"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipprefixes"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func publicIpPrefixSchema() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	s := map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the Public IP Prefix resource.",
 			Type:         pluginsdk.TypeString,
@@ -32,6 +34,8 @@ func publicIpPrefixSchema() map[string]*pluginsdk.Schema {
 			ForceNew:     true,
 			ValidateFunc: customipprefixes.ValidateCustomIPPrefixID,
 		},
+
+		"edge_zone": commonschema.EdgeZoneOptionalForceNew(),
 
 		"sku": {
 			Description:  "The SKU of the Public IP Prefix.",
@@ -78,4 +82,30 @@ func publicIpPrefixSchema() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 	}
+
+	if !features.SixPointOh() {
+		// A recreated Public IP Prefix is allocated a different IP range, so to avoid unexpectedly replacing an existing
+		// Public IP Prefix which is already within an Edge Zone (e.g. one which has been imported), omitting `edge_zone`
+		// from the configuration is ignored rather than forcing a new resource. Changing between Edge Zones still forces a new resource.
+		s["edge_zone"] = &pluginsdk.Schema{
+			Description:  "The Edge Zone within the Azure Region to deploy to.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ForceNew:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
+			StateFunc:    edgezones.StateFunc,
+			DiffSuppressFunc: func(k, old, new string, d *pluginsdk.ResourceData) bool {
+				if old != "" && new == "" && d != nil {
+					rawConfig := d.GetRawConfig()
+					if !rawConfig.IsNull() && rawConfig.IsKnown() && rawConfig.Type().IsObjectType() && rawConfig.Type().HasAttribute("edge_zone") && rawConfig.GetAttr("edge_zone").IsNull() {
+						return true
+					}
+				}
+
+				return edgezones.DiffSuppressFunc(k, old, new, d)
+			},
+		}
+	}
+
+	return s
 }

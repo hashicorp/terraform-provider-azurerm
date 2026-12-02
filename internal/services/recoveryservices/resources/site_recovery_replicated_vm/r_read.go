@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -31,9 +31,9 @@ func resourceSiteRecoveryReplicatedItemRead(d *pluginsdk.ResourceData, meta any)
 		return err
 	}
 
-	client := meta.(*clients.Client).RecoveryServices.ReplicationProtectedItemsClient
+	client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resp, err := client.Get(ctx, *id)
@@ -248,9 +248,9 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 			return nil, "", err
 		}
 
-		client := meta.(*clients.Client).RecoveryServices.ReplicationProtectedItemsClient
+		client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
-		ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+		ctx, cancel := timeouts.ForRead(meta, d)
 		defer cancel()
 
 		resp, err := client.Get(ctx, *id)
@@ -259,15 +259,15 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 		}
 
 		if resp.Model == nil {
-			return nil, "", fmt.Errorf("missing Model in response when making Read request on site recovery replicated vm %s  %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `model` was nil", id)
 		}
 
 		if resp.Model.Properties == nil {
-			return nil, "", fmt.Errorf("missing Properties in response when making Read request on site recovery replicated vm %s  %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties` was nil", id)
 		}
 
 		if resp.Model.Properties.ProviderSpecificDetails == nil {
-			return nil, "", fmt.Errorf("missing Properties.ProviderSpecificDetails in response when making Read request on site recovery replicated vm %s : %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties.providerSpecificDetails` was nil", id)
 		}
 
 		// Find first disk that is not fully replicated yet
@@ -281,7 +281,7 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 		}
 
 		if resp.Model.Properties.ReplicationHealth == nil {
-			return nil, "", fmt.Errorf("missing ReplicationHealth in response when making Read request on site recovery replicated vm %s : %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties.replicationHealth` was nil", id)
 		}
 		return *resp.Model, *resp.Model.Properties.ReplicationHealth, nil
 	}

@@ -99,7 +99,7 @@ func (t thatWithKeyType) ContainsJsonValue(assertion JsonAssertionFunc) pluginsd
 		}
 
 		if ok == nil || !*ok {
-			return fmt.Errorf("assertion failed for %q: %+v", t.key, err)
+			return fmt.Errorf("assertion failed for %q", t.key)
 		}
 
 		return nil

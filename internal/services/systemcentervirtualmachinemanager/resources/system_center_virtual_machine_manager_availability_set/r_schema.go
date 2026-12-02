@@ -14,6 +14,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the System Center Virtual Machine Manager Availability Set.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
