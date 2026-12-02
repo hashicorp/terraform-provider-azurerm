@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/custompollers"
 )
 
@@ -23,7 +24,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.AppService.ServicePlanClient
+			client := appserviceclient.From(metadata.Client).ServicePlanClient
 
 			pollerType := custompollers.NewServicePlanDeletePoller(client, *id)
 			poller := pollers.NewPoller(pollerType, 0, pollers.DefaultNumberOfDroppedConnectionsToAllow)

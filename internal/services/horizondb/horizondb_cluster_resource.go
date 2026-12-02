@@ -21,8 +21,11 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/passwordauthentications"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/horizondb/2026-10-01-preview/pools"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	horizondbclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -81,6 +84,10 @@ func (HorizondbClusterResource) ResourceType() string {
 	return "azurerm_horizondb_cluster"
 }
 
+func (HorizondbClusterResource) Description() string {
+	return "Manages a HorizonDB Cluster."
+}
+
 func (HorizondbClusterResource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return clusters.ValidateClusterID
 }
@@ -92,9 +99,10 @@ func (HorizondbClusterResource) Identity() resourceids.ResourceId {
 func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the HorizonDB Cluster.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.All(
 				validation.StringLenBetween(1, 63),
 				validation.StringMatch(regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`), "must contain only lowercase letters, numbers and hyphens and start and end with a letter or number"),
@@ -106,6 +114,7 @@ func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"administrator_login": {
+			Description:  "The PostgreSQL administrator login name.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -120,9 +129,10 @@ func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
-						ForceNew: true,
+						Description: "The name of the Pool.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
+						ForceNew:    true,
 						ValidateFunc: validation.All(
 							validation.StringLenBetween(1, 63),
 							validation.StringMatch(regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`), "must contain only lowercase letters, numbers and hyphens and start and end with a letter or number"),
@@ -137,18 +147,21 @@ func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"processor": {
+									Description:  "The processor type.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(pools.PossibleValuesForComputeProcessorType(), false),
 								},
 
 								"generation": {
+									Description:  "The compute generation.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ValidateFunc: validation.IntInSlice([]int{1}),
 								},
 
 								"vcores": {
+									Description:  "The provisioned compute capacity in vCores.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ValidateFunc: validation.IntInSlice([]int{2, 4, 8, 16, 20, 32, 48, 64, 96}),
@@ -157,52 +170,59 @@ func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"node_count": {
+						Description:  "The number of nodes allocated to the Pool.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(1, 16),
 					},
 
 					"high_availability_mode": {
+						Description:  "The high-availability mode.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(pools.PossibleValuesForPoolHighAvailabilityMode(), false),
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the HorizonDB Pool.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"administrator_password": {
+			Description:   "The PostgreSQL administrator password.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			Sensitive:     true,
+			ValidateFunc:  validation.StringLenBetween(8, 128),
 			ConflictsWith: []string{"administrator_password_wo"},
 			AtLeastOneOf:  []string{"administrator_password", "administrator_password_wo"},
-			ValidateFunc:  validation.StringLenBetween(8, 128),
 		},
 
 		"administrator_password_wo": {
+			Description:   "The PostgreSQL administrator password.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			WriteOnly:     true,
+			ValidateFunc:  validation.StringLenBetween(8, 128),
+			RequiredWith:  []string{"administrator_password_wo_version"},
 			ConflictsWith: []string{"administrator_password"},
 			AtLeastOneOf:  []string{"administrator_password", "administrator_password_wo"},
-			RequiredWith:  []string{"administrator_password_wo_version"},
-			ValidateFunc:  validation.StringLenBetween(8, 128),
 		},
 
 		"administrator_password_wo_version": {
+			Description:  "A positive integer used to trigger an update for `administrator_password_wo`. Increment this value when updating the write-only password.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
-			RequiredWith: []string{"administrator_password_wo"},
 			ValidateFunc: validation.IntAtLeast(1),
+			RequiredWith: []string{"administrator_password_wo"},
 		},
 
 		"backup_retention_in_days": {
+			Description:  "The backup retention period in days.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      7,
@@ -210,10 +230,11 @@ func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"geo_redundant_backup_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
-			Default:  false,
+			Description: "Whether `geo redundant backup` is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     false,
 		},
 
 		"identity": commonschema.UserAssignedIdentityOptional(),
@@ -227,36 +248,40 @@ func (HorizondbClusterResource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"point_in_time_utc": {
+						Description:  "The restore timestamp in RFC3339 format.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
 						ValidateFunc: validation.IsRFC3339Time,
 					},
 
-					"source_horizondb_cluster_id": commonschema.ResourceIDReferenceRequiredForceNew(&clusters.ClusterId{}),
+					"source_horizondb_cluster_id": commonschema.ResourceIDReferenceRequiredForceNew(&clusters.ClusterId{}, "source HorizonDB Cluster"),
 
 					"source_location": {
+						Description:  "The Azure Region of the source HorizonDB Cluster.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
-						StateFunc:    location.StateFunc,
 						ValidateFunc: validation.StringIsNotEmpty,
+						StateFunc:    location.StateFunc,
 					},
 				},
 			},
 		},
 
 		"postgresql_version": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The PostgreSQL major version.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			// NOTE: O+C - Restored clusters inherit their PostgreSQL version from the source backup.
 			Computed:     true,
 			ForceNew:     true,
-			ExactlyOneOf: []string{"postgresql_version", "point_in_time_restore"},
 			ValidateFunc: validation.StringInSlice(clusters.PossibleValuesForPostgreSqlVersion(), false),
+			ExactlyOneOf: []string{"postgresql_version", "point_in_time_restore"},
 		},
 
 		"public_network_access": {
+			Description:  "The public network access setting for the HorizonDB Cluster.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(clusters.PublicNetworkAccessStateDisabled),
@@ -293,14 +318,14 @@ func (r HorizondbClusterResource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			id := clusters.NewClusterID(metadata.Client.Account.SubscriptionId, state.ResourceGroupName, state.Name)
+			id := clusters.NewClusterID(account.From(metadata.Client).SubscriptionId, state.ResourceGroupName, state.Name)
 			// Pool changes also put the cluster into Updating, so serialize mutations using the cluster ID.
 			lockId := strings.ToLower(id.ID())
 			locks.ByID(lockId)
 			defer locks.UnlockByID(lockId)
 
-			client := metadata.Client.HorizonDB.ClustersClient
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			client := horizondbclient.From(metadata.Client).ClustersClient
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -374,7 +399,7 @@ func (r HorizondbClusterResource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return err
 			}
-			resp, err := metadata.Client.HorizonDB.ClustersClient.Get(ctx, *id)
+			resp, err := horizondbclient.From(metadata.Client).ClustersClient.Get(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
 					return metadata.MarkAsGone(*id)
@@ -387,7 +412,7 @@ func (r HorizondbClusterResource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			login, err := readHorizondbClusterAdministratorLogin(ctx, metadata.Client.HorizonDB.PasswordAuthenticationsClient, *id)
+			login, err := readHorizondbClusterAdministratorLogin(ctx, horizondbclient.From(metadata.Client).PasswordAuthenticationsClient, *id)
 			if err != nil {
 				return err
 			}
@@ -415,7 +440,7 @@ func (HorizondbClusterResource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChanges("identity", "tags", "backup_retention_in_days", "public_network_access") {
-				client := metadata.Client.HorizonDB.ClustersClient
+				client := horizondbclient.From(metadata.Client).ClustersClient
 				existing, err := client.Get(ctx, *id)
 				if err != nil {
 					return fmt.Errorf("retrieving %s: %+v", id, err)
@@ -510,7 +535,7 @@ func (HorizondbClusterResource) Update() sdk.ResourceFunc {
 						AdministratorLoginPassword: pointer.To(password),
 					},
 				}
-				if err := metadata.Client.HorizonDB.PasswordAuthenticationsClient.UpdateThenPoll(ctx, authenticationId, payload); err != nil {
+				if err := horizondbclient.From(metadata.Client).PasswordAuthenticationsClient.UpdateThenPoll(ctx, authenticationId, payload); err != nil {
 					return fmt.Errorf("updating password authentication for %s: %+v", id, err)
 				}
 			}
@@ -531,7 +556,7 @@ func (HorizondbClusterResource) Delete() sdk.ResourceFunc {
 			locks.ByID(lockId)
 			defer locks.UnlockByID(lockId)
 
-			if err := metadata.Client.HorizonDB.ClustersClient.DeleteThenPoll(ctx, *id); err != nil {
+			if err := horizondbclient.From(metadata.Client).ClustersClient.DeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 			return nil
@@ -671,7 +696,7 @@ func createHorizondbClusterPool(ctx context.Context, metadata sdk.ResourceMetaDa
 		},
 	}
 
-	if err := metadata.Client.HorizonDB.PoolsClient.CreateOrReplaceThenPoll(ctx, id, payload); err != nil {
+	if err := horizondbclient.From(metadata.Client).PoolsClient.CreateOrReplaceThenPoll(ctx, id, payload); err != nil {
 		return fmt.Errorf("creating or replacing %s: %+v", id, err)
 	}
 
@@ -681,7 +706,7 @@ func createHorizondbClusterPool(ctx context.Context, metadata sdk.ResourceMetaDa
 func updateHorizondbClusterPool(ctx context.Context, metadata sdk.ResourceMetaData, clusterId clusters.ClusterId, state HorizondbClusterPool) error {
 	id := pools.NewPoolID(clusterId.SubscriptionId, clusterId.ResourceGroupName, clusterId.ClusterName, state.Name)
 
-	client := metadata.Client.HorizonDB.PoolsClient
+	client := horizondbclient.From(metadata.Client).PoolsClient
 	existing, err := client.Get(ctx, id)
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", id, err)
@@ -743,7 +768,7 @@ func readHorizondbClusterPool(ctx context.Context, metadata sdk.ResourceMetaData
 		return nil, err
 	}
 
-	result, err := metadata.Client.HorizonDB.PoolsClient.Get(ctx, *poolId)
+	result, err := horizondbclient.From(metadata.Client).PoolsClient.Get(ctx, *poolId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving designated read/write pool %s: %+v", poolId, err)
 	}
@@ -802,7 +827,7 @@ func createHorizondbClusterPasswordAuthentication(ctx context.Context, metadata 
 
 	payload := passwordauthentications.PasswordAuthentication{Properties: &properties}
 
-	if err := metadata.Client.HorizonDB.PasswordAuthenticationsClient.CreateOrReplaceThenPoll(ctx, authenticationId, payload); err != nil {
+	if err := horizondbclient.From(metadata.Client).PasswordAuthenticationsClient.CreateOrReplaceThenPoll(ctx, authenticationId, payload); err != nil {
 		return fmt.Errorf("configuring password authentication for %s: %+v", id, err)
 	}
 	return nil
@@ -816,7 +841,7 @@ func readHorizondbClusterAdministratorLogin(ctx context.Context, client *passwor
 		return "", fmt.Errorf("retrieving password authentication for %s: %+v", id, err)
 	}
 
-	if resp.Model.Properties == nil {
+	if resp.Model == nil || resp.Model.Properties == nil {
 		return "", fmt.Errorf("retrieving password authentication for %s: properties are missing", id)
 	}
 	return pointer.From(resp.Model.Properties.AdministratorLogin), nil
