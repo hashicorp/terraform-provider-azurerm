@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,14 +17,14 @@ import (
 )
 
 func resourceSpringCloudServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppPlatform.ServicesClient
-	configServersClient := meta.(*clients.Client).AppPlatform.ConfigServersClient
-	monitoringSettingsClient := meta.(*clients.Client).AppPlatform.MonitoringSettingsClient
-	serviceRegistryClient := meta.(*clients.Client).AppPlatform.ServiceRegistryClient
-	agentPoolClient := meta.(*clients.Client).AppPlatform.BuildServiceAgentPoolClient
-	buildServiceClient := meta.(*clients.Client).AppPlatform.BuildServiceClient
-	containerRegistryClient := meta.(*clients.Client).AppPlatform.ContainerRegistryClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := springcloudclient.From(meta).ServicesClient
+	configServersClient := springcloudclient.From(meta).ConfigServersClient
+	monitoringSettingsClient := springcloudclient.From(meta).MonitoringSettingsClient
+	serviceRegistryClient := springcloudclient.From(meta).ServiceRegistryClient
+	agentPoolClient := springcloudclient.From(meta).BuildServiceAgentPoolClient
+	buildServiceClient := springcloudclient.From(meta).BuildServiceClient
+	containerRegistryClient := springcloudclient.From(meta).ContainerRegistryClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	// the ID is parsed insensitively to preserve the behaviour of the legacy parser this replaced -

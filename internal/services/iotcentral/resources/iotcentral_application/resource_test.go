@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/iotcentral/2021-11-01-preview/apps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -256,13 +257,13 @@ func TestAccIoTCentralApplication_requiresImport(t *testing.T) {
 	})
 }
 
-func (IoTCentralApplicationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (IoTCentralApplicationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := apps.ParseIotAppID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.IoTCentral.AppsClient.Get(ctx, *id)
+	resp, err := iotcentralclient.From(clients).AppsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

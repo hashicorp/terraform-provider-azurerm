@@ -18,7 +18,9 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/resources/resource_provider_feature_registration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -101,13 +103,13 @@ func TestAccResourceProviderFeatureRegistration_requiresImport(t *testing.T) {
 	})
 }
 
-func (ResourceProviderFeatureRegistrationResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ResourceProviderFeatureRegistrationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := features.ParseFeatureID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Resource.FeaturesClient.Get(ctx, *id)
+	resp, err := resourceclient.From(client).FeaturesClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -160,10 +162,10 @@ func (r ResourceProviderFeatureRegistrationResource) unRegisterFeature(data acce
 		return fmt.Errorf("building client: %+v", err)
 	}
 
-	ctx, cancel := context.WithDeadline(client.StopContext, time.Now().Add(30*time.Minute))
+	ctx, cancel := context.WithDeadline(account.StopContext(client), time.Now().Add(30*time.Minute))
 	defer cancel()
 
-	featuresClient := client.Resource.FeaturesClient
+	featuresClient := resourceclient.From(client).FeaturesClient
 	id := features.NewFeatureID(data.Subscriptions.Secondary, providerName, name)
 	feature, err := featuresClient.Get(ctx, id)
 	if err != nil {

@@ -17,9 +17,10 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubBgpConnectionCreate,
-		Read:   resourceVirtualHubBgpConnectionRead,
-		Delete: resourceVirtualHubBgpConnectionDelete,
+		Description: "Manages a BGP Connection for a Virtual Hub.",
+		Create:      resourceVirtualHubBgpConnectionCreate,
+		Read:        resourceVirtualHubBgpConnectionRead,
+		Delete:      resourceVirtualHubBgpConnectionDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

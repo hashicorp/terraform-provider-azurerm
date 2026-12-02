@@ -9,15 +9,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2023-12-01-preview/alertrules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSentinelAlertRuleFusionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Sentinel.AlertRulesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := sentinelclient.From(meta).AlertRulesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := alertrules.ParseAlertRuleID(d.Id())
@@ -50,7 +50,7 @@ func resourceSentinelAlertRuleFusionRead(d *pluginsdk.ResourceData, meta any) er
 				d.Set("enabled", prop.Enabled)
 				d.Set("alert_rule_template_guid", prop.AlertRuleTemplateName)
 				if err := d.Set("source", flattenFusionSourceSettings(prop.SourceSettings)); err != nil {
-					return fmt.Errorf("setting `source`: %v", err)
+					return fmt.Errorf("setting `source`: %+v", err)
 				}
 			}
 		}
