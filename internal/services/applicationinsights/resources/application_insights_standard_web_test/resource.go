@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_standard_web_test
@@ -19,6 +19,10 @@ type Resource struct{}
 
 func (Resource) ResourceType() string {
 	return "azurerm_application_insights_standard_web_test"
+}
+
+func (Resource) Description() string {
+	return "Manages an Application Insights Standard WebTest."
 }
 
 func (Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
