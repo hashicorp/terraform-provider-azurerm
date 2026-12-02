@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -12,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tools/document-fmt/markdown"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tools/document-fmt/util"
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 	"github.com/spf13/afero"
 )
 
@@ -41,16 +42,16 @@ func newTerraformNodeData(fs afero.Fs, providerDir string, service Service, name
 
 	result := TerraformNodeData{
 		Name:         name,
-		ShortName:    strings.TrimPrefix(name, fmt.Sprintf("%s_", providerName)),
+		ShortName:    strings.TrimPrefix(name, providerName+"_"),
 		ProviderName: providerName,
 		Service:      service,
 		Type:         resourceType,
 	}
-	result.Path = expectedResourceCodePath(resourceFilePathPattern, result.ShortName, service, resourceType)
+	result.Path = expectedResourceCodePath(fs, resourceFilePathPattern, result.ShortName, service, resourceType)
 
 	// skip if generated resource
-	if util.FileExists(fs, expectedResourceCodePath(resourceFileGenPathPattern, result.ShortName, service, resourceType)) {
-		return nil, fmt.Errorf("skipping generated resource") // TODO debug msg, no error?
+	if util.FileExists(fs, expectedResourceCodePath(fs, resourceFileGenPathPattern, result.ShortName, service, resourceType)) {
+		return nil, errors.New("skipping generated resource") // TODO debug msg, no error?
 	}
 
 	result.Document = markdown.NewDocument(expectedDocumentationPath(providerDir, result.ShortName, result.Type))
@@ -87,7 +88,7 @@ func GetAllTerraformNodeData(fs afero.Fs, providerDir string, serviceName string
 	for _, s := range provider.SupportedTypedServices() {
 		service, err := NewService(fs, providerDir, s, s.Name())
 		if err != nil {
-			log.WithFields(log.Fields{
+			logrus.WithFields(logrus.Fields{
 				"service": s.Name(),
 				"error":   err,
 			}).Warn("Skipping service...")
@@ -115,7 +116,7 @@ func GetAllTerraformNodeData(fs afero.Fs, providerDir string, serviceName string
 
 			rd, err := newTerraformNodeData(fs, providerDir, *service, name, ResourceTypeData, r)
 			if err != nil {
-				log.Error(err)
+				logrus.Error(err)
 				continue
 			}
 
@@ -136,7 +137,7 @@ func GetAllTerraformNodeData(fs afero.Fs, providerDir string, serviceName string
 
 			rd, err := newTerraformNodeData(fs, providerDir, *service, name, ResourceTypeResource, r)
 			if err != nil {
-				log.Error(err)
+				logrus.Error(err)
 				continue
 			}
 
@@ -148,7 +149,7 @@ func GetAllTerraformNodeData(fs afero.Fs, providerDir string, serviceName string
 	for _, s := range provider.SupportedUntypedServices() {
 		service, err := NewService(fs, providerDir, s, s.Name())
 		if err != nil {
-			log.WithFields(log.Fields{
+			logrus.WithFields(logrus.Fields{
 				"service": s.Name(),
 				"error":   err,
 			}).Warn("Skipping Service")
@@ -167,7 +168,7 @@ func GetAllTerraformNodeData(fs afero.Fs, providerDir string, serviceName string
 		for name, r := range s.SupportedDataSources() {
 			rd, err := newTerraformNodeData(fs, providerDir, *service, name, ResourceTypeData, r)
 			if err != nil {
-				log.Error(err)
+				logrus.Error(err)
 				continue
 			}
 
@@ -186,7 +187,7 @@ func GetAllTerraformNodeData(fs afero.Fs, providerDir string, serviceName string
 		for name, r := range s.SupportedResources() {
 			rd, err := newTerraformNodeData(fs, providerDir, *service, name, ResourceTypeResource, r)
 			if err != nil {
-				log.Error(err)
+				logrus.Error(err)
 				continue
 			}
 

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/vaults"
-	resources20151101 "github.com/hashicorp/go-azure-sdk/resource-manager/resources/2015-11-01/resources"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2015-11-01/resources"
 )
 
 func (c *Client) populateCache(ctx context.Context, subscriptionId commonids.SubscriptionId) error {
@@ -55,7 +55,7 @@ func (c *Client) populateCache(ctx context.Context, subscriptionId commonids.Sub
 		// Populate the key vault into the cache
 		keyVaultId, err := commonids.ParseKeyVaultIDInsensitively(*item.Id)
 		if err != nil {
-			return fmt.Errorf("parsing %q as a Key Vault ID: %+v", *item.Id, err)
+			return err
 		}
 		vaultUri := *item.Properties.VaultUri
 		c.AddToCache(*keyVaultId, vaultUri)
@@ -67,7 +67,7 @@ func (c *Client) populateCache(ctx context.Context, subscriptionId commonids.Sub
 	//
 	// Clearly this isn't ideal, but this matches the behaviour and API version (2015-11-01) used by the Azure CLI, which should at least allow users to have
 	// a consistent set of data - until the caching issues are resolved.
-	resourcesOpts := resources20151101.DefaultListOperationOptions()
+	resourcesOpts := resources.DefaultListOperationOptions()
 	resourcesOpts.Filter = pointer.To("resourceType eq 'Microsoft.KeyVault/vaults'")
 	resp, err := c.resources20151101Client.ListComplete(ctx, subscriptionId, resourcesOpts)
 	if err != nil {
@@ -81,7 +81,7 @@ func (c *Client) populateCache(ctx context.Context, subscriptionId commonids.Sub
 
 		id, err := commonids.ParseKeyVaultIDInsensitively(*item.Id)
 		if err != nil {
-			return fmt.Errorf("parsing %q as a Key Vault ID: %+v", *item.Id, err)
+			return err
 		}
 		if _, inCache := getCachedKeyValue(c.cacheKeyForKeyVault(id.VaultName)); inCache {
 			// don't bother caching it if we've already got it

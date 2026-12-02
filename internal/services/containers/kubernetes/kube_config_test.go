@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package kubernetes
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -109,7 +110,7 @@ func TestParseKubeConfig(t *testing.T) {
 					},
 					CurrentContext: "test-cluster",
 					Kind:           "Config",
-					Preferences: map[string]interface{}{
+					Preferences: map[string]any{
 						"colors": true,
 					},
 				},
@@ -181,7 +182,7 @@ func isValidConfig(expected KubeConfig, encodedConfig string) (bool, error) {
 
 func isInvalidConfig(_ KubeConfig, encodedConfig string) (bool, error) {
 	if _, err := ParseKubeConfig(encodedConfig); err == nil {
-		return false, fmt.Errorf("expected test to throw error but didn't")
+		return false, errors.New("expected test to throw error but didn't")
 	}
 	return true, nil
 }
