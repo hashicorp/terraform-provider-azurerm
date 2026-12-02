@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/snapshots"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/volumes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -70,14 +71,14 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"source_volume_size_in_gib": {
 			Description: "The size of source volume.",
-			Computed:    true,
 			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"volume_name": {
 			Description: "The source volume name of the Snapshot.",
-			Computed:    true,
 			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -86,7 +87,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ElasticSan.Snapshots
+			client := elasticsanclient.From(metadata.Client).Snapshots
 
 			var state ElasticSANVolumeSnapshotDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

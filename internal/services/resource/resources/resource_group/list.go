@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -45,8 +46,8 @@ func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListRes
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"subscription_id": schema.StringAttribute{
-				Optional:    true,
 				Description: "The ID of the subscription to query. Defaults to the value specified in the Provider Configuration.", // azignore:AZS014 - a list resource cannot set a Default in its schema
+				Optional:    true,
 				Validators: []validator.String{
 					typehelpers.WrappedStringValidator{
 						Func: validation.IsUUID,
@@ -55,8 +56,8 @@ func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListRes
 			},
 
 			"filter": schema.StringAttribute{
-				Optional:    true,
 				Description: "A filter expression to filter the results by.",
+				Optional:    true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
 				},
@@ -66,7 +67,7 @@ func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListRes
 }
 
 func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.Resource.ResourceGroupsClient
+	client := resourceclient.From(metadata.Client).ResourceGroupsClient
 
 	var data ResourceGroupListModel
 	diags := request.Config.Get(ctx, &data)

@@ -17,15 +17,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Batch.PoolClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := batchclient.From(meta).PoolClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := pool.ParsePoolID(d.Id())
@@ -219,7 +219,7 @@ func resourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("target_node_communication_mode", targetNodeCommunicationMode)
 
 			if err := d.Set("network_configuration", flattenBatchPoolNetworkConfiguration(props.NetworkConfiguration)); err != nil {
-				return fmt.Errorf("setting `network_configuration`: %v", err)
+				return fmt.Errorf("setting `network_configuration`: %+v", err)
 			}
 		}
 	}
@@ -286,18 +286,18 @@ func validateBatchPoolCrossFieldRules(pool *pool.PoolProperties) error {
 					sourceCount++
 				}
 				if sourceCount != 1 {
-					return fmt.Errorf("exactly one of auto_storage_container_name, storage_container_url and http_url must be specified")
+					return errors.New("exactly one of auto_storage_container_name, storage_container_url and http_url must be specified")
 				}
 
 				if referenceFile.BlobPrefix != nil {
 					if referenceFile.AutoStorageContainerName == nil && referenceFile.StorageContainerURL == nil {
-						return fmt.Errorf("auto_storage_container_name or storage_container_url must be specified when using blob_prefix")
+						return errors.New("auto_storage_container_name or storage_container_url must be specified when using blob_prefix")
 					}
 				}
 
 				if referenceFile.HTTPURL != nil {
 					if referenceFile.FilePath == nil {
-						return fmt.Errorf("file_path must be specified when using http_url")
+						return errors.New("file_path must be specified when using http_url")
 					}
 				}
 			}
@@ -317,11 +317,11 @@ func containerRegistry() map[string]*schema.Schema {
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 		"user_assigned_identity_id": {
+			Description:  "The reference to the User Assigned Identity to use to access an Azure Container Registry instead of username and password.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			ValidateFunc: commonids.ValidateUserAssignedIdentityID,
-			Description:  "The reference to the User Assigned Identity to use to access an Azure Container Registry instead of username and password.",
 		},
 		"user_name": {
 			Description:  "The user name to log into the registry server.",
