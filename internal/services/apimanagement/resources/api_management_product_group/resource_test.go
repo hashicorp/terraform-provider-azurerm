@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/productgroup"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -58,13 +59,13 @@ func TestAccApiManagementProductGroup_requiresImport(t *testing.T) {
 	})
 }
 
-func (ApiManagementProductGroupResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementProductGroupResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := productgroup.ParseProductGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err = clients.ApiManagement.ProductGroupsClient.CheckEntityExists(ctx, *id); err != nil {
+	if _, err = apimanagementclient.From(clients).ProductGroupsClient.CheckEntityExists(ctx, *id); err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 

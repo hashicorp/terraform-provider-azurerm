@@ -96,7 +96,7 @@ func registerWithSubscription(ctx context.Context, client *providers.ProvidersCl
 	pollerType := custompollers.NewResourceProviderRegistrationPoller(client, providerId, "Registered", 1)
 	poller := pollers.NewPoller(pollerType, 10*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to be registered: %s", providerId, err)
+		return fmt.Errorf("waiting for %s to be registered: %+v", providerId, err)
 	}
 
 	log.Printf("[DEBUG] %s is registered.", providerId)

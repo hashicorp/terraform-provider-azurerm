@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -44,6 +45,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Description: "A list of values that make up the SRV record.",
 				Type:        pluginsdk.TypeSet,
 				Computed:    true,
+				Set:         resourceDnsSrvRecordHash,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"priority": {
@@ -71,7 +73,6 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 					},
 				},
-				Set: resourceDnsSrvRecordHash,
 			},
 
 			"ttl": {
@@ -92,10 +93,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceDnsSrvRecordRead(d *pluginsdk.ResourceData, meta any) error {
-	recordSetsClient := meta.(*clients.Client).Dns.RecordSets
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	recordSetsClient := dnsclient.From(meta).RecordSets
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	subscriptionId := account.From(meta).SubscriptionId
 
 	id := recordsets.NewRecordTypeID(subscriptionId, d.Get("resource_group_name").(string), d.Get("zone_name").(string), recordsets.RecordTypeSRV, d.Get("name").(string))
 	resp, err := recordSetsClient.Get(ctx, id)

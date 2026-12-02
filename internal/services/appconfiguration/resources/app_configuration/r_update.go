@@ -14,14 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/configurationstores"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/replicas"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppConfiguration.ConfigurationStoresClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := appconfigurationclient.From(meta).ConfigurationStoresClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := configurationstores.ParseConfigurationStoreID(d.Id())
@@ -124,7 +124,7 @@ func resourceAppConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
 		oldValue := pointer.From(existing.Model.Properties.EnablePurgeProtection)
 
 		if oldValue && !newValue {
-			return fmt.Errorf("updating %s: once Purge Protection has been Enabled it's not possible to disable it", *id)
+			return fmt.Errorf("updating %s: once Purge Protection has been Enabled it is not possible to disable it", *id)
 		}
 		update.Properties.EnablePurgeProtection = pointer.To(d.Get("purge_protection_enabled").(bool))
 	}
@@ -134,8 +134,8 @@ func resourceAppConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("replica") {
-		replicaClient := meta.(*clients.Client).AppConfiguration.ReplicasClient
-		operationsClient := meta.(*clients.Client).AppConfiguration.OperationsClient
+		replicaClient := appconfigurationclient.From(meta).ReplicasClient
+		operationsClient := appconfigurationclient.From(meta).OperationsClient
 
 		// check if a replica has been removed from config and if so, delete it
 		deleteReplicaIds := make([]replicas.ReplicaId, 0)
