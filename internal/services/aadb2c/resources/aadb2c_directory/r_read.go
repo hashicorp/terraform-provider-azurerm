@@ -67,6 +67,14 @@ func (r Resource) Read() sdk.ResourceFunc {
 					}
 				}
 
+				if properties.CountryCode != nil {
+					state.CountryCode = *properties.CountryCode
+				}
+
+				if properties.DisplayName != nil {
+					state.DisplayName = *properties.DisplayName
+				}
+
 				if properties.TenantId != nil {
 					state.TenantId = *properties.TenantId
 				}

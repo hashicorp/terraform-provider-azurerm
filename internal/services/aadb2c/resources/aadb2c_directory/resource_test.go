@@ -42,7 +42,7 @@ func TestAccAadB2cDirectoryResource_basic(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("country_code", "display_name"),
+		data.ImportStep(),
 	})
 }
 
@@ -57,21 +57,21 @@ func TestAccAadB2cDirectoryResource_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("country_code", "display_name"),
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("country_code", "display_name"),
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("country_code", "display_name"),
+		data.ImportStep(),
 	})
 }
 
@@ -86,7 +86,7 @@ func TestAccAadB2cDirectoryResource_domainNameUnavailable(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("country_code", "display_name"),
+		data.ImportStep(),
 		{
 			Config:      r.domainNameUnavailable(data),
 			ExpectError: regexp.MustCompile("checking availability of `domain_name`: the specified domain \"[^\"]+\" is unavailable"),
