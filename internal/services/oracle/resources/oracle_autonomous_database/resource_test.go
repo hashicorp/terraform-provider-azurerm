@@ -19,7 +19,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_autonomous_database"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -38,7 +37,7 @@ func (a AdbsRegularResource) Exists(ctx context.Context, client sdk.ClientProvid
 	return pointer.To(resp.Model != nil), nil
 }
 
-func TestAutonomousDatabaseCharacterSetDiff(t *testing.T) {
+func TestAccAdbsRegularResource_characterSetDiff(t *testing.T) {
 	// Terraform Plugin SDK sentinel for a value that is unknown until apply.
 	const unknownValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
 
