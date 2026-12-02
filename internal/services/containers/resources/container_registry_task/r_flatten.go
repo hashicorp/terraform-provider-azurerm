@@ -289,9 +289,17 @@ func flattenRegistryTaskCredentials(input *tasks.Credentials, model ContainerReg
 		custom = model.RegistryCredential[0].Custom
 	}
 
+	source := flattenSourceRegistryCredential(input.SourceRegistry)
+
+	// The API can return credentials without a source login mode, in which case an empty block would fail the
+	// schema's `AtLeastOneOf` validation and cause a permanent diff.
+	if len(source) == 0 && len(custom) == 0 {
+		return []RegistryCredential{}
+	}
+
 	return []RegistryCredential{
 		{
-			Source: flattenSourceRegistryCredential(input.SourceRegistry),
+			Source: source,
 			Custom: custom,
 		},
 	}
