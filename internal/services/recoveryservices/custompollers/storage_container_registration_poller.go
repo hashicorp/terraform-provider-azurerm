@@ -5,6 +5,7 @@ package custompollers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -60,7 +61,7 @@ func (p *storageContainerRegistrationPoller) WaitForCompletion(ctx context.Conte
 		p.lastErrorMu.Lock()
 		defer p.lastErrorMu.Unlock()
 		if p.lastError != nil {
-			return fmt.Errorf("registering %s: %w (last operation error: %s)", p.id, err, p.lastError)
+			return fmt.Errorf("registering %s: %w (last operation error: %+v)", p.id, err, p.lastError)
 		}
 		return fmt.Errorf("registering %s: %w", p.id, err)
 	}
@@ -78,11 +79,11 @@ func (p *storageContainerRegistrationPoller) refresh(ctx context.Context) (any, 
 			return nil, "", err
 		}
 		if resp.HttpResponse == nil {
-			return nil, "", fmt.Errorf("no response returned from registration")
+			return nil, "", errors.New("no response returned from registration")
 		}
 		locationURL, err := resp.HttpResponse.Location()
 		if err != nil || locationURL == nil {
-			return nil, "", fmt.Errorf("unable to determine registration operation URL: Location header missing or invalid")
+			return nil, "", errors.New("unable to determine registration operation URL: Location header missing or invalid")
 		}
 		// Work around https://github.com/Azure/azure-sdk-for-go/issues/2824.
 		parsedLocation, err := azure.ParseAzureResourceID(strings.Replace(locationURL.Path, "/Subscriptions/", "/subscriptions/", 1))
@@ -91,7 +92,7 @@ func (p *storageContainerRegistrationPoller) refresh(ctx context.Context) (any, 
 		}
 		p.operationID = parsedLocation.Path["operationResults"]
 		if p.operationID == "" {
-			return nil, "", fmt.Errorf("registration operation URL is missing operationResults")
+			return nil, "", errors.New("registration operation URL is missing operationResults")
 		}
 		p.state.PollInterval = 10 * time.Second
 		return resp, "InProgress", nil
