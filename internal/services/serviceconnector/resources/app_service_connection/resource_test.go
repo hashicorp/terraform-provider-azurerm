@@ -53,7 +53,7 @@ func TestAccServiceConnectorAppService_cosmosdbBasic(t *testing.T) {
 
 func TestAccServiceConnectorAppService_cosmosdbUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_app_service_connection", "test")
-	r := ServiceConnectorAppServiceResource{}
+	r := AppServiceConnectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -338,7 +338,7 @@ resource "azurerm_app_service_connection" "test" {
 `, template, data.RandomString, data.RandomInteger)
 }
 
-func (r ServiceConnectorAppServiceResource) secretStore(data acceptance.TestData) string {
+func (r AppServiceConnectionResource) secretStore(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
