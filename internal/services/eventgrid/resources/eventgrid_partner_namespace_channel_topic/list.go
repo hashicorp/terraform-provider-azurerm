@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -57,7 +58,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 		sdk.SetResponseErrorDiagnostic(stream, "parsing Partner Namespace ID", err)
 		return
 	}
-	resp, err := metadata.Client.EventGrid.Channels.ListByPartnerNamespaceComplete(ctx, *parent, channels.DefaultListByPartnerNamespaceOperationOptions())
+	resp, err := eventgridclient.From(metadata.Client).Channels.ListByPartnerNamespaceComplete(ctx, *parent, channels.DefaultListByPartnerNamespaceOperationOptions())
 	if err != nil {
 		sdk.SetResponseErrorDiagnostic(stream, "listing Partner Topic channels", err)
 		return

@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/channels"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
@@ -20,7 +21,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			if err != nil {
 				return err
 			}
-			if err := metadata.Client.EventGrid.Channels.DeleteThenPoll(ctx, *id); err != nil {
+			if err := eventgridclient.From(metadata.Client).Channels.DeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 			return nil
