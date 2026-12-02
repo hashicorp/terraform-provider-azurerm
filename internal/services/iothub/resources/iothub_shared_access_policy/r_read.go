@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-multierror"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,8 +20,8 @@ import (
 )
 
 func resourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).IoTHub.ResourceClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := iothubclient.From(meta).ResourceClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.SharedAccessPolicyID(d.Id())
@@ -51,11 +51,11 @@ func resourceIotHubSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) e
 
 	d.Set("primary_key", accessPolicy.PrimaryKey)
 	if err := d.Set("primary_connection_string", getSharedAccessPolicyConnectionString(*iothub.Properties.HostName, id.IotHubKeyName, *accessPolicy.PrimaryKey)); err != nil {
-		return fmt.Errorf("setting `primary_connection_string`: %v", err)
+		return fmt.Errorf("setting `primary_connection_string`: %+v", err)
 	}
 	d.Set("secondary_key", accessPolicy.SecondaryKey)
 	if err := d.Set("secondary_connection_string", getSharedAccessPolicyConnectionString(*iothub.Properties.HostName, id.IotHubKeyName, *accessPolicy.SecondaryKey)); err != nil {
-		return fmt.Errorf("setting `secondary_connection_string`: %v", err)
+		return fmt.Errorf("setting `secondary_connection_string`: %+v", err)
 	}
 
 	rights := flattenAccessRights(accessPolicy.Rights)

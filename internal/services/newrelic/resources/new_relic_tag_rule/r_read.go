@@ -5,6 +5,7 @@ package new_relic_tag_rule
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -13,13 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/newrelic/2024-03-01/monitors"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/newrelic/2024-03-01/tagrules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	newrelicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/newrelic/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NewRelic.TagRulesClient
+			client := newrelicclient.From(metadata.Client).TagRulesClient
 
 			id, err := tagrules.ParseTagRuleID(metadata.ResourceData.Id())
 			if err != nil {
@@ -83,7 +85,7 @@ func (r Resource) getEmail(ctx context.Context, monitorClient *monitors.Monitors
 	}
 
 	if monitor.Model == nil || monitor.Model.Properties.UserInfo == nil || monitor.Model.Properties.UserInfo.EmailAddress == nil || *monitor.Model.Properties.UserInfo.EmailAddress == "" {
-		return "", fmt.Errorf("failed to get user email address from monitor")
+		return "", errors.New("failed to get user email address from monitor")
 	}
 
 	return *monitor.Model.Properties.UserInfo.EmailAddress, nil

@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/analysisservices/2017-08-01/servers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	analysisservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAnalysisServicesServerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AnalysisServices.Servers
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := analysisservicesclient.From(meta).Servers
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := servers.ParseServerID(d.Id())
