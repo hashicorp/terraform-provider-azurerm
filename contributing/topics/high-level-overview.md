@@ -37,34 +37,63 @@ At a high-level, the Provider structure is:
 
 > **Note:** Due to the size of the codebase and open Pull Requests - when functionality is moved we use aliasing to try and avoid breaking open Pull Requests / big-bang migrations. These aliases stick around for a few weeks to allow open PRs to be merged without extra out-of-scope changes - at which point these aliases are removed.
 
-Each Service Package consists of (to take `appconfiguration` as an example):
+Most Service Packages have migrated from a legacy flat package layout to a per-entity subpackage layout, though a minority of services still use the flat layout. Inspect the target service under `internal/services/<service>/` first and match its existing layout.
+
+#### Per-Entity Subpackage Layout (Current Standard)
+
+Most services (for example, [`internal/services/privatednsresolver/resources/private_dns_resolver_forwarding_rule`](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/internal/services/privatednsresolver/resources/private_dns_resolver_forwarding_rule)) group each resource or data source (including standalone data sources) into its own subpackage under `resources/<name>/` and split responsibilities across focused files:
 
 | File/Directory | Description |
 | ---------------- | ------------- |
-| `./services/appconfiguration` | |
-| `./client` | A Client struct, with a reference to any SDK Clients used to access the Azure APIs within this Service Package. |
-| `./parse` | Resource ID Formatters and Parsers. |
-| `./validate` | Validation functions for this Service Package, including Resource ID Validators. |
-| `./app_configuration_data_source.go` | The Data Source `azurerm_app_configuration`. |
-| `./app_configuration_data_source_test.go` | Acceptance tests for the Data Source `azurerm_app_configuration`. |
-| `./app_configuration_key_resource.go` | The Resource `azurerm_app_configuration_key`. |
-| `./app_configuration_key_resource_test.go` | Acceptance Tests for the Resource `azurerm_app_configuration_key`. |
-| `./app_configuration_resource.go` | The Resource `azurerm_app_configuration`. |
-| `./app_configuration_resource_test.go` | Acceptance tests for the Resource `azurerm_app_configuration`. |
+| `./registration.go` | Service registration wiring resources, data sources, list resources, and actions. |
+| `./client/client.go` | Service SDK client configuration. |
+| `./validate/` | Custom validation functions not provided by `go-azure-sdk` or `commonids`. |
+| `./resources/<name>/resource.go` | Resource entry point: Typed resource type definition, `Identity()`, `IDValidationFunc()`, and `//go:generate` directive; or `RegisterResource() *pluginsdk.Resource` for Untyped resources. |
+| `./resources/<name>/r_schema.go` | Schema definitions (`Arguments()` / `Attributes()` for Typed resources, or schema helper functions for Untyped resources). |
+| `./resources/<name>/r_models.go` | Typed `tfschema` model structs (Typed resources only). |
+| `./resources/<name>/r_create.go` | `Create()` and create-specific expand helpers. |
+| `./resources/<name>/r_read.go` | `Read()` (and shared flatten helpers, which may also be split into `r_flatten.go` when shared with List Resource). |
+| `./resources/<name>/r_update.go` | `Update()` and update-specific helpers. |
+| `./resources/<name>/r_delete.go` | `Delete()`. |
+| `./resources/<name>/list.go` & `list_test.go` | Companion List Resource and its acceptance tests. |
+| `./resources/<name>/resource_test.go` | Acceptance tests for the resource. |
+| `./resources/<name>/resource_identity_gen_test.go` | Auto-generated Resource Identity acceptance tests. |
+| `./resources/<name>/data_source.go` & `data_source_test.go` | Data Source and its acceptance tests (colocated with its resource, or standalone under `resources/<name>/`). |
+| `./resources/<name>/migration/` | Any State Migrations used by this resource. |
+
+#### Flat Layout (Legacy Unmigrated Services)
+
+Services that have not yet migrated use a flat layout (for example, `internal/services/managedidentity`):
+
+| File/Directory | Description |
+| ---------------- | ------------- |
+| `./internal/services/managedidentity` | |
+| `./client/client.go` | A Client struct, with references to any SDK Clients used to access the Azure APIs within this Service Package. |
+| `./migration/` | Any State Migrations used in Resources. |
+| `./user_assigned_identity_data_source.go` | The Data Source `azurerm_user_assigned_identity`. |
+| `./user_assigned_identity_data_source_test.go` | Acceptance tests for the Data Source `azurerm_user_assigned_identity`. |
+| `./user_assigned_identity_resource.go` | The Resource `azurerm_user_assigned_identity`. |
+| `./user_assigned_identity_resource_test.go` | Acceptance tests for the Resource `azurerm_user_assigned_identity`. |
+| `./user_assigned_identity_resource_list.go` & `*_test.go` | The List Resource for `azurerm_user_assigned_identity` and its acceptance tests. |
+| `./user_assigned_identity_resource_identity_gen_test.go` | Auto-generated Resource Identity acceptance tests. |
 | `./registration.go` | The Service Registration for this Service Package. |
 
-Some Service Packages may also contain:
+Some Service Packages (in either layout) may also contain:
 
 | File/Directory         | Description                                                                                  |
 |------------------------|----------------------------------------------------------------------------------------------|
-| `./migration`          | Any State Migrations used in Resources.                                                      |
-| `./resourceids.go`     | Used to generate Resource ID Formatters, Parsers and Validators.                             |
+| `./parse`              | Legacy Resource ID Formatters and Parsers (new work uses `go-azure-sdk` or `commonids`).     |
+| `./validate`           | Validation functions for this Service Package.                                               |
+| `./resourceids.go`     | Legacy file used to generate Resource ID Formatters, Parsers and Validators.                 |
 
 ---
+
+In flat services, filenames follow these conventions:
 
 * Data Sources use the filename format: `{name}_data_source.go`
 * Acceptance Tests for Data Sources use the filename format: `{name}_data_source_test.go` (note: Golang requires that Tests are contained within a `test.go` file)
 * Resources use the filename format: `{name}_resource.go`
+* List Resources use the filename format: `{name}_resource_list.go` (tests: `{name}_resource_list_test.go`)
 * Acceptance Tests for Resources use the filename format: `{name}_resource_test.go` (note: Golang requires that Tests are contained within a `test.go` file)
 
 > **Note:** there are a handful of exceptions to these to reduce stuttering (e.g. Resource Provider Registration Resource)
