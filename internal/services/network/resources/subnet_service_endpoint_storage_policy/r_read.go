@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/serviceendpointpolicies"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubnetServiceEndpointStoragePolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.ServiceEndpointPolicies
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).ServiceEndpointPolicies
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := serviceendpointpolicies.ParseServiceEndpointPolicyID(d.Id())
@@ -44,7 +44,7 @@ func resourceSubnetServiceEndpointStoragePolicyRead(d *pluginsdk.ResourceData, m
 		d.Set("location", location.NormalizeNilable(model.Location))
 		if props := model.Properties; props != nil {
 			if err := d.Set("definition", flattenServiceEndpointPolicyDefinitions(props.ServiceEndpointPolicyDefinitions)); err != nil {
-				return fmt.Errorf("setting `definition`: %v", err)
+				return fmt.Errorf("setting `definition`: %+v", err)
 			}
 		}
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {

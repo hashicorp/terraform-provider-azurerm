@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protectioncontainers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -33,12 +34,12 @@ func TestAccBackupProtectionContainerStorageAccount_basic(t *testing.T) {
 	})
 }
 
-func (t BackupContainerStorageAccountResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BackupContainerStorageAccountResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := protectioncontainers.ParseProtectionContainerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := clients.RecoveryServices.BackupProtectionContainersClient.Get(ctx, *id)
+	resp, err := recoveryservicesclient.From(clients).BackupProtectionContainersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading site recovery protection container (%s): %+v", id.String(), err)
 	}

@@ -17,11 +17,12 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceVirtualHubCreate,
-		Read:     resourceVirtualHubRead,
-		Update:   resourceVirtualHubUpdate,
-		Delete:   resourceVirtualHubDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
+		Description: "Manages a Virtual Hub within a Virtual WAN.",
+		Create:      resourceVirtualHubCreate,
+		Read:        resourceVirtualHubRead,
+		Update:      resourceVirtualHubUpdate,
+		Delete:      resourceVirtualHubDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.VirtualHubId{}),

@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/storage"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -274,8 +276,8 @@ resource "azurerm_key_vault" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomString)
 }
 
-func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	subscriptionId := client.Account.SubscriptionId
+func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	subscriptionId := account.From(client).SubscriptionId
 
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeAny, keyvault.NestedItemTypeStorage)
 	if err != nil {
@@ -283,7 +285,7 @@ func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client 
 	}
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
-	keyVaultIdRaw, err := client.KeyVault.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
+	keyVaultIdRaw, err := keyvaultclient.From(client).KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil || keyVaultIdRaw == nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
 	}
@@ -292,12 +294,12 @@ func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client 
 		return nil, err
 	}
 
-	ok, err := client.KeyVault.Exists(ctx, *keyVaultId)
+	ok, err := keyvaultclient.From(client).Exists(ctx, *keyVaultId)
 	if err != nil || !ok {
 		return nil, fmt.Errorf("checking if key vault %q for Managed Storage Account %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 
-	resp, err := client.KeyVault.DataPlaneKeyVaultClient.Storage.Clone(id.KeyVaultBaseURL).GetStorageAccount(ctx, storage.NewStorageID(id.KeyVaultBaseURL, id.Name))
+	resp, err := keyvaultclient.From(client).DataPlaneKeyVaultClient.Storage.Clone(id.KeyVaultBaseURL).GetStorageAccount(ctx, storage.NewStorageID(id.KeyVaultBaseURL, id.Name))
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Key Vault Managed Storage Account %q: %+v", state.ID, err)
 	}

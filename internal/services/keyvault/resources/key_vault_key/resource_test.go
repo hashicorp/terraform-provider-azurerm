@@ -20,7 +20,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -72,6 +74,7 @@ func TestAccKeyVaultKey_basicECHSM(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -211,6 +214,7 @@ func TestAccKeyVaultKey_softDeleteRecovery(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.hello").HasValue("world"),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -227,6 +231,7 @@ func TestAccKeyVaultKey_update(t *testing.T) {
 				check.That(data.ResourceName).Key("key_opts.0").HasValue("decrypt"),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 		{
 			Config: r.basicUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -235,6 +240,7 @@ func TestAccKeyVaultKey_update(t *testing.T) {
 				check.That(data.ResourceName).Key("key_opts.0").HasValue("encrypt"),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -243,7 +249,7 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 	r := KeyVaultKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basicEC(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -251,7 +257,7 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 			),
 			ExpectNonEmptyPlan: true,
 		},
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basicECUpdatedExternally(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -259,7 +265,7 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 			),
 			ExpectNonEmptyPlan: true,
 		},
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basicECUpdatedExternally(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -273,11 +279,11 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 		{
 			Config:   r.basicECUpdatedExternally(data),
 			PlanOnly: true,
 		},
-		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -298,9 +304,10 @@ func TestAccKeyVaultKey_disappearsWhenParentKeyVaultDeleted(t *testing.T) {
 	r := KeyVaultKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basicEC(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClientForResource(r.destroyParentKeyVault, "azurerm_key_vault.test"),
 			),
 			ExpectNonEmptyPlan: true,
@@ -341,6 +348,7 @@ func TestAccKeyVaultKey_purge(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 		{
 			Config:  r.basicEC(data),
 			Destroy: true,
@@ -482,6 +490,9 @@ func TestAccKeyVaultKey_releasePolicyCustomizeDiff(t *testing.T) {
 		data.ImportStep("key_size"),
 		{
 			Config: r.releasePolicyUpdated(data, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
@@ -498,6 +509,9 @@ func TestAccKeyVaultKey_releasePolicyCustomizeDiff(t *testing.T) {
 		data.ImportStep("key_size"),
 		{
 			Config: r.releasePolicy(data, true),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
@@ -508,9 +522,9 @@ func TestAccKeyVaultKey_releasePolicyCustomizeDiff(t *testing.T) {
 	})
 }
 
-func (r KeyVaultKeyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.KeyVault
-	subscriptionId := clients.Account.SubscriptionId
+func (r KeyVaultKeyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := keyvaultclient.From(clients)
+	subscriptionId := account.From(clients).SubscriptionId
 
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
 	if err != nil {
@@ -545,7 +559,7 @@ func (r KeyVaultKeyResource) Exists(ctx context.Context, clients *clients.Client
 	return pointer.To(resp.Model != nil && resp.Model.Key != nil), nil
 }
 
-func (KeyVaultKeyResource) destroyParentKeyVault(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (KeyVaultKeyResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	if _, ok := ctx.Deadline(); !ok {
 		ctx2, cancel := context.WithTimeout(ctx, time.Minute*5)
 		defer cancel()
@@ -565,7 +579,7 @@ func (KeyVaultKeyResource) destroyParentKeyVault(ctx context.Context, client *cl
 }
 
 func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		if _, ok := ctx.Deadline(); !ok {
 			// set timeout if not already set because the new client requires deadline on the ctx
 			ctx2, cancel := context.WithTimeout(ctx, time.Minute*5)
@@ -578,7 +592,7 @@ func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.Client
 			return err
 		}
 
-		vaultBaseUrl, err := clients.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+		vaultBaseUrl, err := keyvaultclient.From(clients).BaseUriForKeyVault(ctx, *keyVaultId)
 		if err != nil {
 			return fmt.Errorf("looking up base uri for Key %q from %q: %+v", name, keyVaultId, err)
 		}
@@ -587,7 +601,7 @@ func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.Client
 		if err != nil {
 			return err
 		}
-		keysClient := clients.KeyVault.DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
+		keysClient := keyvaultclient.From(clients).DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
 		keyVersionId := keys.NewKeyversionID(*vaultBaseUrl, name, "")
 		update := keys.KeyUpdateParameters{
 			Attributes: &keys.KeyAttributes{
@@ -602,19 +616,19 @@ func (KeyVaultKeyResource) updateExpiryDate(expiryDate string) acceptance.Client
 	}
 }
 
-func (KeyVaultKeyResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultKeyResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	name := state.Attributes["name"]
 	keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])
 	if err != nil {
 		return nil, err
 	}
 
-	vaultBaseUrl, err := client.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+	vaultBaseUrl, err := keyvaultclient.From(client).BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
 		return nil, fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, keyVaultId, err)
 	}
 
-	keysClient := client.KeyVault.DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
+	keysClient := keyvaultclient.From(client).DataPlaneKeyVaultClient.Keys.Clone(*vaultBaseUrl)
 	keyId := keys.NewKeyID(*vaultBaseUrl, name)
 	if _, err := keysClient.DeleteKey(ctx, keyId); err != nil {
 		return nil, fmt.Errorf("deleting key vault key: %+v", err)

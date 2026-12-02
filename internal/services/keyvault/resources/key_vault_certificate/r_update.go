@@ -13,12 +13,12 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/certificates"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultCertificateUpdate(d *schema.ResourceData, meta any) error {
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)
@@ -31,9 +31,9 @@ func resourceKeyVaultCertificateUpdate(d *schema.ResourceData, meta any) error {
 		return err
 	}
 
-	meta.(*clients.Client).KeyVault.AddToCache(*keyVaultId, id.KeyVaultBaseURL)
+	keyvaultclient.From(meta).AddToCache(*keyVaultId, id.KeyVaultBaseURL)
 
-	client := meta.(*clients.Client).KeyVault.DataPlaneKeyVaultClient.Certificates.Clone(id.KeyVaultBaseURL)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Certificates.Clone(id.KeyVaultBaseURL)
 
 	if d.HasChange("certificate") {
 		if v, ok := d.GetOk("certificate"); ok {

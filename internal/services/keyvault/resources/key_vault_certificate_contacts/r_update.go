@@ -10,13 +10,14 @@ import (
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.KeyVault.DataPlaneKeyVaultClient.Certificates
+			client := keyvaultclient.From(metadata.Client).DataPlaneKeyVaultClient.Certificates
 
 			var state KeyVaultCertificateContactsResourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -33,7 +34,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Clone(id.KeyVaultBaseUrl).GetCertificateContacts(ctx)
 			if err != nil {
-				return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %s", id.KeyVaultBaseUrl, err)
+				return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %+v", id.KeyVaultBaseUrl, err)
 			}
 			if existing.Model == nil {
 				return fmt.Errorf("retrieving Certificate Contacts (Key Vault %q): `model` was nil", id.KeyVaultBaseUrl)

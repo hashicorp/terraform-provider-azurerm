@@ -13,15 +13,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/certificates"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			vaultClient := metadata.Client.KeyVault
+			vaultClient := keyvaultclient.From(metadata.Client)
 			var state KeyVaultCertificateContactsResourceModel
 			if err := metadata.Decode(&state); err != nil {
 				return err
@@ -42,16 +44,16 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.KeyVault.DataPlaneKeyVaultClient.Certificates.Clone(*keyVaultBaseUri)
+			client := keyvaultclient.From(metadata.Client).DataPlaneKeyVaultClient.Certificates.Clone(*keyVaultBaseUri)
 
 			locks.ByID(id.ID())
 			defer locks.UnlockByID(id.ID())
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetCertificateContacts(ctx)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %s", *keyVaultBaseUri, err)
+						return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %+v", *keyVaultBaseUri, err)
 					}
 				}
 

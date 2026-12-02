@@ -16,15 +16,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/deletedstorage"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/storage"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -42,11 +43,11 @@ func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData
 	storageId := storage.NewStorageID(*keyVaultBaseUrl, name)
 
 	if d.IsNewResource() {
-		if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+		if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 			existing, err := client.GetStorageAccount(ctx, storageId)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing Managed Storage Account %q (Key Vault %q): %s", name, *keyVaultId, err)
+					return fmt.Errorf("checking for presence of existing Managed Storage Account %q (Key Vault %q): %+v", name, *keyVaultId, err)
 				}
 			}
 
@@ -69,11 +70,11 @@ func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData
 	if resp, err := client.SetStorageAccount(ctx, storageId, parameters); err != nil {
 		// In the case that the Storage Account already exists in a Soft Deleted / Recoverable state we check if `recover_soft_deleted_key_vaults` is set
 		// and attempt recovery where appropriate
-		if meta.(*clients.Client).Features.KeyVault.RecoverSoftDeletedKeyVaults && response.WasConflict(resp.HttpResponse) {
+		if features.From(meta).KeyVault.RecoverSoftDeletedKeyVaults && response.WasConflict(resp.HttpResponse) {
 			deletedStorageClient := keyVaultsClient.DataPlaneKeyVaultClient.DeletedStorage.Clone(*keyVaultBaseUrl)
 			recoveredStorageAccount, err := deletedStorageClient.RecoverDeletedStorageAccount(ctx, deletedstorage.NewDeletedstorageID(*keyVaultBaseUrl, name))
 			if err != nil {
-				return fmt.Errorf("recovery of Managed Storage Account %q (Key Vault %q): %s", name, *keyVaultBaseUrl, err)
+				return fmt.Errorf("recovery of Managed Storage Account %q (Key Vault %q): %+v", name, *keyVaultBaseUrl, err)
 			}
 			log.Printf("[DEBUG] Recovering Managed Storage Account %q (Key Vault %q)", name, *keyVaultBaseUrl)
 			// We need to wait for consistency, recovered Key Vault Child items are not as readily available as newly created
@@ -90,7 +91,7 @@ func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData
 				}
 
 				if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-					return fmt.Errorf("waiting for Managed Storage Account %q (Key Vault %q) to become available after recovery: %s", name, *keyVaultId, err)
+					return fmt.Errorf("waiting for Managed Storage Account %q (Key Vault %q) to become available after recovery: %+v", name, *keyVaultId, err)
 				}
 				log.Printf("[DEBUG] Managed Storage Account %q recovered with ID: %q", name, *secret)
 

@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/certificates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -100,9 +102,9 @@ func TestAccKeyVaultCertificateIssuer_disappears(t *testing.T) {
 	})
 }
 
-func (r KeyVaultCertificateIssuerResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.KeyVault
-	subscriptionId := clients.Account.SubscriptionId
+func (r KeyVaultCertificateIssuerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := keyvaultclient.From(clients)
+	subscriptionId := account.From(clients).SubscriptionId
 
 	id, err := parse.IssuerID(state.ID)
 	if err != nil {
@@ -132,8 +134,8 @@ func (r KeyVaultCertificateIssuerResource) Exists(ctx context.Context, clients *
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
-func (r KeyVaultCertificateIssuerResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	keyVaultsClient := client.KeyVault
+func (r KeyVaultCertificateIssuerResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	keyVaultsClient := keyvaultclient.From(client)
 
 	name := state.Attributes["name"]
 	keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])

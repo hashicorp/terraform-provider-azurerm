@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/keys"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -107,7 +108,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.KeyVault.DataPlaneKeyVaultClient.Keys.Clone(keyVaultKeyId.KeyVaultBaseURL)
+			client := keyvaultclient.From(metadata.Client).DataPlaneKeyVaultClient.Keys.Clone(keyVaultKeyId.KeyVaultBaseURL)
 			keyVersionId := keys.NewKeyversionID(keyVaultKeyId.KeyVaultBaseURL, keyVaultKeyId.Name, keyVaultKeyId.Version)
 
 			if model.EncryptedData != "" {

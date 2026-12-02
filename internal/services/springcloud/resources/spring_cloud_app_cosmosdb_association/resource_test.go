@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -278,13 +279,13 @@ func TestAccSpringCloudAppCosmosDbAssociation_table_update(t *testing.T) {
 	})
 }
 
-func (t SpringCloudAppCosmosDbAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t SpringCloudAppCosmosDbAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := appplatform.ParseBindingID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppPlatform.BindingsClient.Get(ctx, id.ResourceGroupName, id.SpringName, id.AppName, id.BindingName)
+	resp, err := springcloudclient.From(clients).BindingsClient.Get(ctx, id.ResourceGroupName, id.SpringName, id.AppName, id.BindingName)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", id, err)
 	}

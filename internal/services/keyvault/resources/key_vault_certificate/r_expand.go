@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/certificates"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -182,8 +182,8 @@ func expandKeyVaultCertificate(v any) KeyVaultCertificateImportParameters {
 }
 
 func createCertificate(d *pluginsdk.ResourceData, meta any) (*certificates.CertificateBundle, *http.Response, error) {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -203,7 +203,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (*certificates.Certi
 
 	policy, err := expandKeyVaultCertificatePolicy(d)
 	if err != nil {
-		return nil, nil, fmt.Errorf("expanding certificate policy: %s", err)
+		return nil, nil, fmt.Errorf("expanding certificate policy: %+v", err)
 	}
 
 	parameters := certificates.CertificateCreateParameters{
@@ -233,7 +233,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (*certificates.Certi
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return nil, nil, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %s", name, *keyVaultBaseUrl, err)
+		return nil, nil, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %+v", name, *keyVaultBaseUrl, err)
 	}
 
 	resp, err := client.GetCertificate(ctx, certificates.NewCertificateversionID(*keyVaultBaseUrl, name, ""))

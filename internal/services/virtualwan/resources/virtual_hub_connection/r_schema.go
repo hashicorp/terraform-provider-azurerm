@@ -14,6 +14,7 @@ import (
 func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Connection, which must be unique within the Virtual Hub.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub within which this connection should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,6 +30,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"remote_virtual_network_id": {
+			Description:  "The ID of the Virtual Network which the Virtual Hub should be connected to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,9 +38,10 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"internet_security_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether Internet Security should be enabled to secure internet traffic.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"routing": {
@@ -48,6 +52,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"associated_route_table_id": {
+						Description:  "The ID of the Route Table associated with this Virtual Hub connection.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -56,12 +61,14 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"inbound_route_map_id": {
+						Description:  "The resource ID of the Route Map associated with this Routing Configuration for inbound learned routes.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: virtualwans.ValidateRouteMapID,
 					},
 
 					"outbound_route_map_id": {
+						Description:  "The resource ID of the Route Map associated with this Routing Configuration for outbound advertised routes.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: virtualwans.ValidateRouteMapID,
@@ -76,6 +83,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"labels": {
+									Description:  "The list of labels to assign to this Route Table.",
 									Type:         pluginsdk.TypeSet,
 									Optional:     true,
 									Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -87,6 +95,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 								},
 
 								"route_table_ids": {
+									Description:  "A list of Route Table IDs to be associated with this Virtual Hub Connection.",
 									Type:         pluginsdk.TypeList,
 									Optional:     true,
 									Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -101,6 +110,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"static_vnet_local_route_override_criteria": {
+						Description:  "The static VNet local route override criteria that is used to determine whether NVA in spoke VNet is bypassed for traffic with destination in spoke VNet.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
@@ -109,9 +119,10 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"static_vnet_propagate_static_routes_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  true,
+						Description: "Whether the static routes should be propagated to the Virtual Hub.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     true,
 					},
 
 					// lintignore:XS003
@@ -122,14 +133,16 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"name": {
+									Description:  "The name which should be used for this Static Route.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"address_prefixes": {
-									Type:     pluginsdk.TypeSet,
-									Optional: true,
+									Description: "A list of CIDR Ranges which should be used as Address Prefixes.",
+									Type:        pluginsdk.TypeSet,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.IsCIDR,
@@ -137,6 +150,7 @@ func virtualHubConnectionSchema() map[string]*pluginsdk.Schema {
 								},
 
 								"next_hop_ip_address": {
+									Description:  "The IP Address which should be used for the Next Hop.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.IsIPv4Address,

@@ -16,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/certificates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -81,9 +83,10 @@ func TestAccKeyVaultCertificate_disappearsWhenParentKeyVaultDeleted(t *testing.T
 	r := KeyVaultCertificateResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basicGenerate(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClientForResource(r.destroyParentKeyVault, "azurerm_key_vault.test"),
 			),
 			ExpectNonEmptyPlan: true,
@@ -162,7 +165,8 @@ func TestAccKeyVaultCertificate_softDeleteRecovery(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_data_base64").Exists(),
 			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.softDeleteCertificate(data, false),
 		},
 		{
@@ -174,6 +178,7 @@ func TestAccKeyVaultCertificate_softDeleteRecovery(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_data_base64").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -193,6 +198,7 @@ func TestAccKeyVaultCertificate_basicGenerateSans(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_policy.0.x509_certificate_properties.0.subject_alternative_names.0.upns.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -222,7 +228,11 @@ func TestAccKeyVaultCertificate_updateTags(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicGenerateTags(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -241,15 +251,19 @@ func TestAccKeyVaultCertificate_updateCertificate(t *testing.T) {
 		{
 			Config: r.basicGenerateCertificate(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("certificate_policy.0.key_properties.0.key_size").HasValue("2048"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateCertificate(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("certificate_policy.0.key_properties.0.key_size").HasValue("4096"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -316,6 +330,7 @@ func TestAccKeyVaultCertificate_basicExtendedKeyUsage(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_policy.0.x509_certificate_properties.0.extended_key_usage.2").HasValue("1.3.6.1.4.1.311.21.10"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -333,6 +348,7 @@ func TestAccKeyVaultCertificate_emptyExtendedKeyUsage(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_policy.0.x509_certificate_properties.0.extended_key_usage.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -374,6 +390,7 @@ func TestAccKeyVaultCertificate_purge(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_attribute.0.created").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:  r.basicGenerate(data),
 			Destroy: true,
@@ -427,9 +444,9 @@ func TestAccKeyVaultCertificate_updatedImportedCertificate(t *testing.T) {
 	})
 }
 
-func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.KeyVault
-	subscriptionId := clients.Account.SubscriptionId
+func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := keyvaultclient.From(clients)
+	subscriptionId := account.From(clients).SubscriptionId
 
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)
 	if err != nil {
@@ -459,7 +476,7 @@ func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients *client
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
-func (KeyVaultCertificateResource) destroyParentKeyVault(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (KeyVaultCertificateResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	if _, ok := ctx.Deadline(); !ok {
 		ctx2, cancel := context.WithTimeout(ctx, time.Minute*5)
 		defer cancel()
@@ -478,19 +495,19 @@ func (KeyVaultCertificateResource) destroyParentKeyVault(ctx context.Context, cl
 	return nil
 }
 
-func (KeyVaultCertificateResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultCertificateResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	name := state.Attributes["name"]
 	keyVaultId, err := commonids.ParseKeyVaultID(state.Attributes["key_vault_id"])
 	if err != nil {
 		return nil, err
 	}
 
-	vaultBaseUrl, err := client.KeyVault.BaseUriForKeyVault(ctx, *keyVaultId)
+	vaultBaseUrl, err := keyvaultclient.From(client).BaseUriForKeyVault(ctx, *keyVaultId)
 	if err != nil {
 		return nil, fmt.Errorf("looking up base uri for Secret %q from id %q: %+v", name, keyVaultId, err)
 	}
 
-	certificatesClient := client.KeyVault.DataPlaneKeyVaultClient.Certificates.Clone(*vaultBaseUrl)
+	certificatesClient := keyvaultclient.From(client).DataPlaneKeyVaultClient.Certificates.Clone(*vaultBaseUrl)
 	if _, err := certificatesClient.DeleteCertificate(ctx, certificates.NewCertificateID(*vaultBaseUrl, name)); err != nil {
 		return nil, fmt.Errorf("Bad: Delete on keyVaultManagementClient: %+v", err)
 	}

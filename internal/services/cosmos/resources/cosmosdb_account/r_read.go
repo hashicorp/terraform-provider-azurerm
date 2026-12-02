@@ -16,16 +16,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Cosmos.CosmosDBClient
+	client := cosmosclient.From(meta).CosmosDBClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := cosmosdb.ParseDatabaseAccountID(d.Id())
@@ -144,11 +144,11 @@ func resourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("cors_rule", common.FlattenCosmosCorsRule(props.Cors))
 
 			if err := d.Set("read_endpoints", flattenCosmosdbAccountReadWriteEndpoints(props.Locations)); err != nil {
-				return fmt.Errorf("setting `read_endpoints`: %s", err)
+				return fmt.Errorf("setting `read_endpoints`: %+v", err)
 			}
 
 			if err := d.Set("write_endpoints", flattenCosmosdbAccountReadWriteEndpoints(props.WriteLocations)); err != nil {
-				return fmt.Errorf("setting `write_endpoints`: %s", err)
+				return fmt.Errorf("setting `write_endpoints`: %+v", err)
 			}
 
 			// ListKeys returns a data structure containing a DatabaseAccountListReadOnlyKeysResult pointer
@@ -196,7 +196,7 @@ func resourceCosmosDbAccountRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			var connStrings []string
-			if connStringResp.Model.ConnectionStrings != nil {
+			if connStringResp.Model != nil && connStringResp.Model.ConnectionStrings != nil {
 				connStrings = make([]string, len(*connStringResp.Model.ConnectionStrings))
 				for i, v := range *connStringResp.Model.ConnectionStrings {
 					connStrings[i] = *v.ConnectionString
