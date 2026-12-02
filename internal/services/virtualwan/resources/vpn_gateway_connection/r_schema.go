@@ -194,7 +194,7 @@ func vpnGatewayConnectionSchema() map[string]*pluginsdk.Schema {
 						Optional:      true,
 						Sensitive:     true,
 						ValidateFunc:  validation.StringIsNotEmpty,
-						ConflictsWith: []string{"shared_key_wo"},
+						ConflictsWith: []string{"vpn_link.0.shared_key_wo"},
 					},
 
 					"shared_key_wo": {
@@ -202,14 +202,14 @@ func vpnGatewayConnectionSchema() map[string]*pluginsdk.Schema {
 						Optional:     true,
 						WriteOnly:    true,
 						ValidateFunc: validation.StringIsNotEmpty,
-						RequiredWith: []string{"shared_key_wo_version"},
+						RequiredWith: []string{"vpn_link.0.shared_key_wo_version"},
 					},
 
 					"shared_key_wo_version": {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntAtLeast(1),
-						RequiredWith: []string{"shared_key_wo"},
+						RequiredWith: []string{"vpn_link.0.shared_key_wo"},
 					},
 
 					"bgp_enabled": {
