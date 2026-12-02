@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkgateways"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -81,6 +82,7 @@ func TestAccVirtualNetworkGateway_vpnGw1(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -95,6 +97,7 @@ func TestAccVirtualNetworkGateway_activeActive(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -109,6 +112,7 @@ func TestAccVirtualNetworkGateway_activeActiveZoneRedundantWithP2S(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -124,6 +128,7 @@ func TestAccVirtualNetworkGateway_vpnGw2(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("VpnGw2AZ"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -139,6 +144,7 @@ func TestAccVirtualNetworkGateway_vpnGw3(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("VpnGw3AZ"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -154,6 +160,7 @@ func TestAccVirtualNetworkGateway_generation(t *testing.T) {
 				check.That(data.ResourceName).Key("generation").HasValue("Generation2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -170,6 +177,7 @@ func TestAccVirtualNetworkGateway_vpnClientConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("vpn_client_configuration.0.vpn_client_protocols.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.deleteVPNClientConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -177,6 +185,7 @@ func TestAccVirtualNetworkGateway_vpnClientConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("vpn_client_configuration.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -207,6 +216,7 @@ func TestAccVirtualNetworkGateway_vpnClientConfigOpenVPN(t *testing.T) {
 				check.That(data.ResourceName).Key("vpn_client_configuration.0.vpn_client_protocols.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -318,6 +328,7 @@ func TestAccVirtualNetworkGateway_expressRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("bgp_settings.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -507,13 +518,13 @@ func TestAccVirtualNetworkGateway_identity(t *testing.T) {
 	})
 }
 
-func (t VirtualNetworkGatewayResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualNetworkGatewayResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualnetworkgateways.ParseVirtualNetworkGatewayID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetworkGateway.VirtualNetworkGateways.Get(ctx, *id)
+	resp, err := networkgatewayclient.From(clients).VirtualNetworkGateways.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", state.ID, err)
 	}

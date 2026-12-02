@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkgatewayconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -113,6 +114,7 @@ func TestAccVirtualNetworkGatewayConnection_vnetToVnet(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data2.ResourceName, "shared_key", sharedKey),
 			),
 		},
+		data1.ImportStep(),
 	})
 }
 
@@ -127,6 +129,7 @@ func TestAccVirtualNetworkGatewayConnection_ipsecPolicy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -144,6 +147,7 @@ func TestAccVirtualNetworkGatewayConnection_trafficSelectorPolicy(t *testing.T) 
 				check.That(data.ResourceName).Key("traffic_selector_policy.0.remote_address_cidrs.0").HasValue("10.1.1.0/24"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -164,6 +168,7 @@ func TestAccVirtualNetworkGatewayConnection_trafficSelectorPolicyMultiple(t *tes
 				check.That(data.ResourceName).Key("traffic_selector_policy.1.remote_address_cidrs.0").HasValue("10.1.2.0/24"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -180,6 +185,7 @@ func TestAccVirtualNetworkGatewayConnection_connectionProtocol(t *testing.T) {
 				check.That(data.ResourceName).Key("connection_protocol").HasValue(expectedConnectionProtocol),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -196,6 +202,7 @@ func TestAccVirtualNetworkGatewayConnection_connectionMode(t *testing.T) {
 				check.That(data.ResourceName).Key("connection_mode").HasValue(expectedConnectionMode),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -217,6 +224,7 @@ func TestAccVirtualNetworkGatewayConnection_updatingSharedKey(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data2.ResourceName, "shared_key", firstSharedKey),
 			),
 		},
+		data1.ImportStep(),
 		{
 			Config: r.vnetToVnet(data1, data1.RandomInteger, data2.RandomInteger, secondSharedKey),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -226,6 +234,7 @@ func TestAccVirtualNetworkGatewayConnection_updatingSharedKey(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data2.ResourceName, "shared_key", secondSharedKey),
 			),
 		},
+		data1.ImportStep(),
 	})
 }
 
@@ -328,13 +337,13 @@ func TestAccVirtualNetworkGatewayConnection_siteToSiteSharedKeyCertificateAuthen
 	})
 }
 
-func (t VirtualNetworkGatewayConnectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualNetworkGatewayConnectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualnetworkgatewayconnections.ParseConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetworkGateway.VirtualNetworkGatewayConnections.Get(ctx, *id)
+	resp, err := networkgatewayclient.From(clients).VirtualNetworkGatewayConnections.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkgateways"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualNetworkGatewayUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).NetworkGateway.VirtualNetworkGateways
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := networkgatewayclient.From(meta).VirtualNetworkGateways
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := virtualnetworkgateways.ParseVirtualNetworkGatewayID(d.Id())
