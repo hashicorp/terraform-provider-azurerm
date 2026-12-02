@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package availability_set
@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAvailabilitySetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.AvailabilitySetsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).AvailabilitySetsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseAvailabilitySetID(d.Id())

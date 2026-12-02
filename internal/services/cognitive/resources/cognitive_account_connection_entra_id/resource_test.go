@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cognitive_account_connection_entra_id_test
@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -100,6 +101,7 @@ func TestAccCognitiveAccountConnectionEntraID_aiServicesCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -114,6 +116,7 @@ func TestAccCognitiveAccountConnectionEntraID_azureOpenAICategory(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -128,6 +131,7 @@ func TestAccCognitiveAccountConnectionEntraID_storageAccountCategory(t *testing.
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -142,6 +146,7 @@ func TestAccCognitiveAccountConnectionEntraID_cognitiveSearchCategory(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -156,6 +161,7 @@ func TestAccCognitiveAccountConnectionEntraID_cosmosDbCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -170,6 +176,7 @@ func TestAccCognitiveAccountConnectionEntraID_databricksCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -184,6 +191,7 @@ func TestAccCognitiveAccountConnectionEntraID_apiManagementCategory(t *testing.T
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -198,6 +206,7 @@ func TestAccCognitiveAccountConnectionEntraID_appConfigCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -212,6 +221,7 @@ func TestAccCognitiveAccountConnectionEntraID_cognitiveServiceCategory(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -226,6 +236,7 @@ func TestAccCognitiveAccountConnectionEntraID_managedOnlineEndpointCategory(t *t
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -240,6 +251,7 @@ func TestAccCognitiveAccountConnectionEntraID_microsoftFabricCategory(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -254,6 +266,7 @@ func TestAccCognitiveAccountConnectionEntraID_sharepointCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -283,13 +296,13 @@ func TestAccCognitiveAccountConnectionEntraID_importMismatchedAuthTypeFails(t *t
 	})
 }
 
-func (r CognitiveAccountConnectionEntraIdResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CognitiveAccountConnectionEntraIdResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := accountconnectionresource.ParseConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Cognitive.AccountConnectionResourceClient.AccountConnectionsGet(ctx, *id)
+	resp, err := cognitiveclient.From(clients).AccountConnectionResourceClient.AccountConnectionsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
