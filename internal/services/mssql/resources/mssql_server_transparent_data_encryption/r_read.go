@@ -15,16 +15,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/encryptionprotectors"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	managedhsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/client"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlTransparentDataEncryptionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MSSQL.EncryptionProtectorClient
+	client := mssqlclient.From(meta).EncryptionProtectorClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.EncryptionProtectorID(d.Id())
@@ -40,7 +42,7 @@ func resourceMsSqlTransparentDataEncryptionRead(d *pluginsdk.ResourceData, meta 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("server_id", serverId.ID())
@@ -117,7 +119,7 @@ func resourceMsSqlTransparentDataEncryptionVersionedKey(ctx context.Context, id 
 
 	var keyUrl string
 	if id.IsManagedHSM() {
-		resp, err := meta.(*clients.Client).ManagedHSMs.DataPlaneKeysClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
+		resp, err := managedhsmclient.From(meta).DataPlaneKeysClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
 		if err != nil {
 			return nil, err
 		}
@@ -126,7 +128,7 @@ func resourceMsSqlTransparentDataEncryptionVersionedKey(ctx context.Context, id 
 			keyUrl = pointer.From(resp.Key.Kid)
 		}
 	} else {
-		resp, err := meta.(*clients.Client).KeyVault.ManagementClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
+		resp, err := keyvaultclient.From(meta).ManagementClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
 		if err != nil {
 			return nil, err
 		}
