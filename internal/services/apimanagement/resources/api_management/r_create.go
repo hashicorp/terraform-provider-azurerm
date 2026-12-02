@@ -24,27 +24,28 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ServiceClient
-	apiClient := meta.(*clients.Client).ApiManagement.ApiClient
-	deletedServicesClient := meta.(*clients.Client).ApiManagement.DeletedServicesClient
-	productsClient := meta.(*clients.Client).ApiManagement.ProductsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).ServiceClient
+	apiClient := apimanagementclient.From(meta).ApiClient
+	deletedServicesClient := apimanagementclient.From(meta).DeletedServicesClient
+	productsClient := apimanagementclient.From(meta).ProductsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	sku := expandAzureRmApiManagementSkuName(d.Get("sku_name").(string))
 
 	id := apimanagementservice.NewServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -86,7 +87,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 
 	// if so, does the user want us to recover it?
 	if !response.WasNotFound(softDeleted.HttpResponse) && !response.WasForbidden(softDeleted.HttpResponse) {
-		if !meta.(*clients.Client).Features.ApiManagement.RecoverSoftDeleted {
+		if !features.From(meta).ApiManagement.RecoverSoftDeleted {
 			// this exists but the users opted out, so they must import this it out-of-band
 			return errors.New(optedOutOfRecoveringSoftDeletedApiManagementErrorFmt(id.ServiceName, location))
 		}
@@ -226,7 +227,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 			}
 			apiId, err := api.ParseApiID(pointer.From(contract.Id))
 			if err != nil {
-				return fmt.Errorf("parsing API ID: %+v", err)
+				return err
 			}
 			if delResp, err := apiClient.Delete(ctx, *apiId, api.DeleteOperationOptions{DeleteRevisions: pointer.To(true)}); err != nil {
 				if !response.WasNotFound(delResp.HttpResponse) {
@@ -248,7 +249,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 			}
 			productId, err := product.ParseProductID(pointer.From(contract.Id))
 			if err != nil {
-				return fmt.Errorf("parsing product ID: %+v", err)
+				return err
 			}
 			if delResp, err := productsClient.Delete(ctx, *productId, product.DeleteOperationOptions{DeleteSubscriptions: pointer.To(true)}); err != nil {
 				if !response.WasNotFound(delResp.HttpResponse) {
@@ -266,7 +267,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") {
 		signInSettingServiceId := signinsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 		signInSettings := expandApiManagementSignInSettings(signInSettingsRaw)
-		signInClient := meta.(*clients.Client).ApiManagement.SignInClient
+		signInClient := apimanagementclient.From(meta).SignInClient
 		if _, err := signInClient.CreateOrUpdate(ctx, signInSettingServiceId, signInSettings, signinsettings.CreateOrUpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" setting Sign In settings for %s: %+v", id, err)
 		}
@@ -274,12 +275,12 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 
 	signUpSettingsRaw := d.Get("sign_up").([]any)
 	if (sku.Name == apimanagementservice.SkuTypeConsumption || strings.Contains(string(sku.Name), "V2")) && len(signUpSettingsRaw) > 0 {
-		return fmt.Errorf("`sign_up` is not supported for sku tiers `Consumption` and `V2`")
+		return errors.New("`sign_up` is not supported for sku tiers `Consumption` and `V2`")
 	}
 	if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") {
 		signUpSettingServiceId := signupsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 		signUpSettings := expandApiManagementSignUpSettings(signUpSettingsRaw)
-		signUpClient := meta.(*clients.Client).ApiManagement.SignUpClient
+		signUpClient := apimanagementclient.From(meta).SignUpClient
 		if _, err := signUpClient.CreateOrUpdate(ctx, signUpSettingServiceId, signUpSettings, signupsettings.CreateOrUpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" setting Sign Up settings for %s: %+v", id, err)
 		}
@@ -287,12 +288,12 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 
 	delegationSettingsRaw := d.Get("delegation").([]any)
 	if (sku.Name == apimanagementservice.SkuTypeConsumption || strings.Contains(string(sku.Name), "V2")) && len(delegationSettingsRaw) > 0 {
-		return fmt.Errorf("`delegation` is not supported for sku tiers `Consumption` and `V2`")
+		return errors.New("`delegation` is not supported for sku tiers `Consumption` and `V2`")
 	}
 	if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") && len(delegationSettingsRaw) > 0 {
 		delegationSettingServiceId := delegationsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 		delegationSettings := expandApiManagementDelegationSettings(delegationSettingsRaw)
-		delegationClient := meta.(*clients.Client).ApiManagement.DelegationSettingsClient
+		delegationClient := apimanagementclient.From(meta).DelegationSettingsClient
 		if _, err := delegationClient.CreateOrUpdate(ctx, delegationSettingServiceId, delegationSettings, delegationsettings.CreateOrUpdateOperationOptions{}); err != nil {
 			return fmt.Errorf(" setting Delegation settings for %s: %+v", id, err)
 		}
@@ -301,13 +302,13 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 	if !features.SixPointOh() {
 		tenantAccessRaw := d.Get("tenant_access").([]any)
 		if (sku.Name == apimanagementservice.SkuTypeConsumption || strings.Contains(string(sku.Name), "V2")) && len(tenantAccessRaw) > 0 {
-			return fmt.Errorf("`tenant_access` is not supported for sku tiers `Consumption` and `V2`")
+			return errors.New("`tenant_access` is not supported for sku tiers `Consumption` and `V2`")
 		}
 		if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") && d.HasChange("tenant_access") {
 			tenantAccessServiceId := tenantaccess.NewAccessID(subscriptionId, id.ResourceGroupName, id.ServiceName, "access")
 			tenantAccessInformationParametersRaw := d.Get("tenant_access").([]any)
 			tenantAccessInformationParameters := expandApiManagementTenantAccessSettings(tenantAccessInformationParametersRaw)
-			tenantAccessClient := meta.(*clients.Client).ApiManagement.TenantAccessClient
+			tenantAccessClient := apimanagementclient.From(meta).TenantAccessClient
 			if resp, err := tenantAccessClient.Update(ctx, tenantAccessServiceId, tenantAccessInformationParameters, tenantaccess.UpdateOperationOptions{}); err != nil {
 				// skip error if direct management API is disabled and tenant access is not enabled
 				if pointer.From(tenantAccessInformationParameters.Properties.Enabled) || !wasDirectManagementApiDisabled(resp.HttpResponse, err) {

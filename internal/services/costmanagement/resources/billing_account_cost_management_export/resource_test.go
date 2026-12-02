@@ -14,11 +14,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/costmanagement/2025-03-01/exports"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type BillingAccountCostManagementExport struct{}
+type BillingAccountCostManagementExportResource struct{}
 
 func TestAccBillingAccountCostManagementExport_regressionTest(t *testing.T) {
 	if os.Getenv("ARM_BILLING_ACCOUNT") == "" {
@@ -26,7 +27,7 @@ func TestAccBillingAccountCostManagementExport_regressionTest(t *testing.T) {
 	}
 
 	data := acceptance.BuildTestData(t, "azurerm_billing_account_cost_management_export", "test")
-	r := BillingAccountCostManagementExport{}
+	r := BillingAccountCostManagementExportResource{}
 
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -41,7 +42,7 @@ func TestAccBillingAccountCostManagementExport_basic(t *testing.T) {
 	}
 
 	data := acceptance.BuildTestData(t, "azurerm_billing_account_cost_management_export", "test")
-	r := BillingAccountCostManagementExport{}
+	r := BillingAccountCostManagementExportResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -60,7 +61,7 @@ func TestAccBillingAccountCostManagementExport_update(t *testing.T) {
 	}
 
 	data := acceptance.BuildTestData(t, "azurerm_billing_account_cost_management_export", "test")
-	r := BillingAccountCostManagementExport{}
+	r := BillingAccountCostManagementExportResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -93,7 +94,7 @@ func TestAccBillingAccountCostManagementExport_requiresImport(t *testing.T) {
 	}
 
 	data := acceptance.BuildTestData(t, "azurerm_billing_account_cost_management_export", "test")
-	r := BillingAccountCostManagementExport{}
+	r := BillingAccountCostManagementExportResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -109,14 +110,14 @@ func TestAccBillingAccountCostManagementExport_requiresImport(t *testing.T) {
 	})
 }
 
-func (t BillingAccountCostManagementExport) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BillingAccountCostManagementExportResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := exports.ParseScopedExportID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	var opts exports.GetOperationOptions
-	resp, err := clients.CostManagement.ExportClient.Get(ctx, *id, opts)
+	resp, err := costmanagementclient.From(clients).ExportClient.Get(ctx, *id, opts)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving (%s): %+v", *id, err)
 	}
@@ -124,7 +125,7 @@ func (t BillingAccountCostManagementExport) Exists(ctx context.Context, clients 
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (BillingAccountCostManagementExport) basic(data acceptance.TestData) string {
+func (BillingAccountCostManagementExportResource) basic(data acceptance.TestData) string {
 	start := time.Now().AddDate(0, 0, 1).Format("2006-01-02")
 	end := time.Now().AddDate(0, 0, 2).Format("2006-01-02")
 	billingAccount := os.Getenv("ARM_BILLING_ACCOUNT")
@@ -172,7 +173,7 @@ resource "azurerm_billing_account_cost_management_export" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomString, data.RandomInteger, billingAccount, start, end)
 }
 
-func (BillingAccountCostManagementExport) update(data acceptance.TestData) string {
+func (BillingAccountCostManagementExportResource) update(data acceptance.TestData) string {
 	start := time.Now().AddDate(0, 3, 0).Format("2006-01-02")
 	end := time.Now().AddDate(0, 4, 0).Format("2006-01-02")
 	billingAccount := os.Getenv("ARM_BILLING_ACCOUNT")
@@ -220,8 +221,8 @@ resource "azurerm_billing_account_cost_management_export" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomString, data.RandomInteger, billingAccount, start, end)
 }
 
-func (BillingAccountCostManagementExport) requiresImport(data acceptance.TestData) string {
-	template := BillingAccountCostManagementExport{}.basic(data)
+func (BillingAccountCostManagementExportResource) requiresImport(data acceptance.TestData) string {
+	template := BillingAccountCostManagementExportResource{}.basic(data)
 	return fmt.Sprintf(`
 %s
 

@@ -11,17 +11,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LinkedServiceDatabricksResource struct{}
+type DataFactoryLinkedServiceAzureDatabricksResource struct{}
 
 func TestAccDataFactoryLinkedServiceDatabricks_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_azure_databricks", "test")
 
-	r := LinkedServiceDatabricksResource{}
+	r := DataFactoryLinkedServiceAzureDatabricksResource{}
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.msi(data),
@@ -32,7 +33,7 @@ func TestAccDataFactoryLinkedServiceDatabricks_regressionTest(t *testing.T) {
 func TestAccDataFactoryLinkedServiceDatabricks_authViaMSI(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_azure_databricks", "test")
 
-	r := LinkedServiceDatabricksResource{}
+	r := DataFactoryLinkedServiceAzureDatabricksResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.msi(data),
@@ -47,7 +48,7 @@ func TestAccDataFactoryLinkedServiceDatabricks_authViaMSI(t *testing.T) {
 func TestAccDataFactoryLinkedServiceDatabricks_authViaAccessToken(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_azure_databricks", "test")
 
-	r := LinkedServiceDatabricksResource{}
+	r := DataFactoryLinkedServiceAzureDatabricksResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.access_token(data),
@@ -62,7 +63,7 @@ func TestAccDataFactoryLinkedServiceDatabricks_authViaAccessToken(t *testing.T) 
 func TestAccDataFactoryLinkedServiceDatabricks_authViaKeyVault(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_azure_databricks", "test")
 
-	r := LinkedServiceDatabricksResource{}
+	r := DataFactoryLinkedServiceAzureDatabricksResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.key_vault(data),
@@ -76,7 +77,7 @@ func TestAccDataFactoryLinkedServiceDatabricks_authViaKeyVault(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceDatabricks_newClusterConfig(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_azure_databricks", "test")
-	r := LinkedServiceDatabricksResource{}
+	r := DataFactoryLinkedServiceAzureDatabricksResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -91,7 +92,7 @@ func TestAccDataFactoryLinkedServiceDatabricks_newClusterConfig(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceDatabricks_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_azure_databricks", "test")
-	r := LinkedServiceDatabricksResource{}
+	r := DataFactoryLinkedServiceAzureDatabricksResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -100,6 +101,7 @@ func TestAccDataFactoryLinkedServiceDatabricks_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update2(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -110,13 +112,13 @@ func TestAccDataFactoryLinkedServiceDatabricks_update(t *testing.T) {
 	})
 }
 
-func (t LinkedServiceDatabricksResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryLinkedServiceAzureDatabricksResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.LinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
 	if err != nil {
 		return nil, fmt.Errorf("reading Data Factory Databricks Resource (%s): %+v", *id, err)
 	}
@@ -124,7 +126,7 @@ func (t LinkedServiceDatabricksResource) Exists(ctx context.Context, clients *cl
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (LinkedServiceDatabricksResource) msi(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceAzureDatabricksResource) msi(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -157,7 +159,7 @@ resource "azurerm_data_factory_linked_service_azure_databricks" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceDatabricksResource) access_token(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceAzureDatabricksResource) access_token(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -189,7 +191,7 @@ resource "azurerm_data_factory_linked_service_azure_databricks" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceDatabricksResource) key_vault(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceAzureDatabricksResource) key_vault(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -246,7 +248,7 @@ resource "azurerm_data_factory_linked_service_azure_databricks" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomString, data.RandomInteger)
 }
 
-func (LinkedServiceDatabricksResource) newClusterConfig(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceAzureDatabricksResource) newClusterConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -301,7 +303,7 @@ resource "azurerm_data_factory_linked_service_azure_databricks" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceDatabricksResource) update1(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceAzureDatabricksResource) update1(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -359,7 +361,7 @@ resource "azurerm_data_factory_linked_service_azure_databricks" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServiceDatabricksResource) update2(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceAzureDatabricksResource) update2(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
