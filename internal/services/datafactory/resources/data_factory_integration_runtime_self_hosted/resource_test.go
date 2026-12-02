@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/integrationruntimes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type IntegrationRuntimeSelfHostedResource struct{}
+type DataFactoryIntegrationRuntimeSelfHostedResource struct{}
 
 func TestAccDataFactoryIntegrationRuntimeSelfHosted_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_self_hosted", "test")
-	r := IntegrationRuntimeSelfHostedResource{}
+	r := DataFactoryIntegrationRuntimeSelfHostedResource{}
 
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -31,7 +32,7 @@ func TestAccDataFactoryIntegrationRuntimeSelfHosted_regressionTest(t *testing.T)
 
 func TestAccDataFactoryIntegrationRuntimeSelfHosted_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_self_hosted", "test")
-	r := IntegrationRuntimeSelfHostedResource{}
+	r := DataFactoryIntegrationRuntimeSelfHostedResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -46,7 +47,7 @@ func TestAccDataFactoryIntegrationRuntimeSelfHosted_basic(t *testing.T) {
 
 func TestAccDataFactoryIntegrationRuntimeSelfHosted_selfContainedInteractiveAuthoringEnabled(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_self_hosted", "test")
-	r := IntegrationRuntimeSelfHostedResource{}
+	r := DataFactoryIntegrationRuntimeSelfHostedResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -61,7 +62,7 @@ func TestAccDataFactoryIntegrationRuntimeSelfHosted_selfContainedInteractiveAuth
 
 func TestAccDataFactoryIntegrationRuntimeSelfHosted_selfContainedInteractiveAuthoringEnabledUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_self_hosted", "test")
-	r := IntegrationRuntimeSelfHostedResource{}
+	r := DataFactoryIntegrationRuntimeSelfHostedResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -90,7 +91,7 @@ func TestAccDataFactoryIntegrationRuntimeSelfHosted_selfContainedInteractiveAuth
 
 func TestAccDataFactoryIntegrationRuntimeSelfHosted_rbac(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_self_hosted", "target")
-	r := IntegrationRuntimeSelfHostedResource{}
+	r := DataFactoryIntegrationRuntimeSelfHostedResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -104,7 +105,7 @@ func TestAccDataFactoryIntegrationRuntimeSelfHosted_rbac(t *testing.T) {
 	})
 }
 
-func (IntegrationRuntimeSelfHostedResource) basic(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeSelfHostedResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -128,7 +129,7 @@ resource "azurerm_data_factory_integration_runtime_self_hosted" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (IntegrationRuntimeSelfHostedResource) selfContainedInteractiveAuthoringEnabled(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeSelfHostedResource) selfContainedInteractiveAuthoringEnabled(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -153,7 +154,7 @@ resource "azurerm_data_factory_integration_runtime_self_hosted" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (IntegrationRuntimeSelfHostedResource) rbac(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeSelfHostedResource) rbac(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -294,13 +295,13 @@ resource "azurerm_data_factory_integration_runtime_self_hosted" "target" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomString, data.RandomString, data.RandomInteger, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (t IntegrationRuntimeSelfHostedResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryIntegrationRuntimeSelfHostedResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := integrationruntimes.ParseIntegrationRuntimeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.IntegrationRuntimesClient.Get(ctx, *id, integrationruntimes.DefaultGetOperationOptions())
+	resp, err := datafactoryclient.From(clients).IntegrationRuntimesClient.Get(ctx, *id, integrationruntimes.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
