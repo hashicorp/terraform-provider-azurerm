@@ -37,7 +37,7 @@ func resourceNetworkConnectionMonitorCreate(d *pluginsdk.ResourceData, meta any)
 		existing, err := client.Get(ctx, connectionMonitorId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", connectionMonitorId, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", connectionMonitorId, err)
 			}
 		}
 

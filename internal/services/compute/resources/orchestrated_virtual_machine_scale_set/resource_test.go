@@ -141,6 +141,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_withPPG(t *testing.T) {
 				check.That(data.ResourceName).Key("proximity_placement_group_id").Exists(),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -221,6 +222,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_bootDiagnostic(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -235,6 +237,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_bootDiagnosticNoStorage(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -249,6 +252,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_basicWindows(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password"),
 	})
 }
 
@@ -264,6 +268,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_otherAdditionalUnattendContent(t 
 				check.That(data.ResourceName).Key("os_profile.0.windows_configuration.0.additional_unattend_content.0.setting").HasValue("FirstLogonCommands"),
 			),
 		},
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password", "os_profile.0.windows_configuration.0.additional_unattend_content.0.content"),
 	})
 }
 
@@ -278,6 +283,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_basicWindowsNoTimezone(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password"),
 	})
 }
 
@@ -292,12 +298,14 @@ func TestAccOrchestratedVirtualMachineScaleSet_linuxUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password", "os_profile.0.custom_data"),
 		{
 			Config: r.linuxUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.custom_data"),
 	})
 }
 
@@ -314,6 +322,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_linuxInstances(t *testing.T) {
 				check.That(data.ResourceName).Key("instances").HasValue("2"),
 			),
 		},
+		data.ImportStep("os_profile.0.custom_data"),
 		{
 			Config: r.linuxUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -321,6 +330,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_linuxInstances(t *testing.T) {
 				check.That(data.ResourceName).Key("instances").HasValue("1"),
 			),
 		},
+		data.ImportStep("os_profile.0.custom_data"),
 	})
 }
 
@@ -335,12 +345,14 @@ func TestAccOrchestratedVirtualMachineScaleSet_customDataUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password", "os_profile.0.custom_data"),
 		{
 			Config: r.linuxCustomDataUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.custom_data"),
 	})
 }
 
@@ -419,6 +431,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_applicationGateway(t *testing.T) 
 				data.CheckWithClient(r.hasApplicationGateway),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -453,6 +466,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_priorityMixPolicy(t *testing.T) {
 				check.That(data.ResourceName).Key("priority_mix.0.regular_percentage_above_base").HasValue("50"),
 			),
 		},
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password"),
 	})
 }
 
@@ -471,6 +485,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_updatePriorityMixPolicy(t *testin
 				check.That(data.ResourceName).Key("priority_mix.0.regular_percentage_above_base").HasValue("50"),
 			),
 		},
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password"),
 		{
 			Config: r.updatePriorityMixPolicy(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -480,6 +495,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_updatePriorityMixPolicy(t *testin
 				check.That(data.ResourceName).Key("priority_mix.0.regular_percentage_above_base").HasValue("50"),
 			),
 		},
+		data.ImportStep("os_profile.0.windows_configuration.0.admin_password"),
 	})
 }
 
@@ -568,6 +584,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_regression29748(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -265,6 +265,7 @@ func TestAccHDInsightKafkaCluster_hiveMetastore(t *testing.T) {
 				check.That(data.ResourceName).Key("ssh_endpoint").Exists(),
 			),
 		},
+		data.ImportStep("roles.0.head_node.0.password", "roles.0.head_node.0.vm_size", "roles.0.worker_node.0.password", "roles.0.worker_node.0.vm_size", "roles.0.zookeeper_node.0.password", "roles.0.zookeeper_node.0.vm_size", "storage_account", "metastores.0.hive.0.password"),
 	})
 }
 

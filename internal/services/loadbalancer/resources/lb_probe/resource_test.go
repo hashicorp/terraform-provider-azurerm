@@ -104,6 +104,7 @@ func TestAccAzureRMLoadBalancerProbe_update(t *testing.T) {
 				check.That(data2.ResourceName).Key("port").HasValue("8080"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -127,6 +128,7 @@ func TestAccAzureRMLoadBalancerProbe_updateProtocol(t *testing.T) {
 				check.That(data.ResourceName).Key("protocol").HasValue("Tcp"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

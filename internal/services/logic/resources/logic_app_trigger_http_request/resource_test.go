@@ -132,7 +132,8 @@ func TestAccLogicAppTriggerHttpRequest_disappears(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete it
 			Config: r.template(data),
 		},

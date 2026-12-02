@@ -83,14 +83,14 @@ func resourceSynapseSparkPoolCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, bigdatapools.DefaultCreateOrUpdateOperationOptions(), sdk.SetIDCallback(meta, &id, d)); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
 
 	// Library Requirements can't be specified on Create so we'll make an additional request after we've confirmed the Spark Pool has been created.
 	payload.Properties.LibraryRequirements = expandSynapseSparkPoolLibraryRequirements(d.Get("library_requirement").([]any))
 	if err := client.CreateOrUpdateThenPoll(ctx, id, payload, bigdatapools.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	return resourceSynapseSparkPoolRead(d, meta)

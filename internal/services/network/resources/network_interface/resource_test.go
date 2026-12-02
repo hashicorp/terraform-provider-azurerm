@@ -383,11 +383,14 @@ func TestAccNetworkInterface_tagsOfNicAttachedToPrivateEndpointCanBeUpdated(t *t
 	r := NetworkInterfaceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.privateEndpoint(data, false),
 		},
 		{
 			Config: r.privateEndpointNic(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
@@ -395,6 +398,9 @@ func TestAccNetworkInterface_tagsOfNicAttachedToPrivateEndpointCanBeUpdated(t *t
   tags = {
    someTagKey = "someTagValue"
   }`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})

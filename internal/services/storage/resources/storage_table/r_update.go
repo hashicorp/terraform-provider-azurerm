@@ -26,7 +26,7 @@ func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, rmId.StorageAccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Storage Account %q for Table %q: %v", rmId.StorageAccountName, rmId.TableName, err)
+		return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", rmId.StorageAccountName, rmId.TableName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", rmId.StorageAccountName)
@@ -38,11 +38,11 @@ func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		aclClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 		if err != nil {
-			return fmt.Errorf("building Tables Client: %v", err)
+			return fmt.Errorf("building Tables Client: %+v", err)
 		}
 
 		if err = aclClient.UpdateACLs(ctx, rmId.TableName, acls); err != nil {
-			return fmt.Errorf("updating ACLs for table %q: %v", rmId.TableName, err)
+			return fmt.Errorf("updating ACLs for table %q: %+v", rmId.TableName, err)
 		}
 	}
 

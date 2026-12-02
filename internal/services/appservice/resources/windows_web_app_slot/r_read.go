@@ -101,8 +101,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return fmt.Errorf("reading parent Web App for Linux %s: %+v", *id, err)
 			}
-			if webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-				return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: %+v", *id, err)
+			if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
+				return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: `properties.serverFarmId` was nil", *id)
 			}
 
 			basicAuthFTP := true

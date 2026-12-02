@@ -127,6 +127,7 @@ func TestAccLinuxVirtualMachine_identityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

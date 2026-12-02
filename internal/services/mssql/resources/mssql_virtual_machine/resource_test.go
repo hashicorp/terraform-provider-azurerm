@@ -328,10 +328,10 @@ func TestAccMsSqlVirtualMachine_sqlVirtualMachineGroup(t *testing.T) {
 	r := MssqlVirtualMachineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: MsSqlVirtualMachineAvailabilityGroupListenerResource{}.configureDomain(data),
 		},
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			PreConfig: func() { time.Sleep(12 * time.Minute) },
 			Config:    MsSqlVirtualMachineAvailabilityGroupListenerResource{}.setDomainUser(data),
 		},

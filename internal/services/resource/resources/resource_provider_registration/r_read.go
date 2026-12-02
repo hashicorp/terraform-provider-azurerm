@@ -264,7 +264,7 @@ func (r Resource) featureRegisteringStateRefreshFunc(ctx context.Context, client
 			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 		if res.Model == nil || res.Model.Properties == nil || res.Model.Properties.State == nil {
-			return nil, "", fmt.Errorf("error reading %s registering status: %+v", id, err)
+			return nil, "", fmt.Errorf("error reading %s registering status: `properties.state` was nil", id)
 		}
 
 		return res, *res.Model.Properties.State, nil

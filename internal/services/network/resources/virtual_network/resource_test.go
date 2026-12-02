@@ -235,6 +235,7 @@ func TestAccVirtualNetwork_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -245,6 +246,7 @@ func TestAccVirtualNetwork_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("staging"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

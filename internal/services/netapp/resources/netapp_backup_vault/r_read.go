@@ -45,7 +45,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(existing.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			state.AccountName = id.NetAppAccountName
@@ -107,7 +107,7 @@ func netappBackupVaultStateRefreshFunc(ctx context.Context, vaultClient *backupv
 			if response.WasNotFound(res.HttpResponse) {
 				return res, strconv.Itoa(res.HttpResponse.StatusCode), nil
 			}
-			return nil, "", fmt.Errorf("retrieving %s: %s", id, err)
+			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
 		// Handling a race condition where the backup started but the volume got deleted and it takes time for it to show up within the vault.
@@ -179,5 +179,5 @@ func retryBackupDelete(ctx context.Context, client *backups.BackupsClient, id ba
 		}
 	}
 
-	return fmt.Errorf("failed to delete backup after %d attempts: %v", retryAttempts, lastErr)
+	return fmt.Errorf("failed to delete backup after %d attempts: %+v", retryAttempts, lastErr)
 }

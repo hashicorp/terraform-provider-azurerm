@@ -74,6 +74,7 @@ func TestAccDiskAccess_import(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

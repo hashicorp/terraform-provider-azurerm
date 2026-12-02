@@ -54,7 +54,7 @@ func resourceHDInsightSparkClusterRead(d *pluginsdk.ResourceData, meta any) erro
 	}
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration for Spark %s: %+v", *id, err)
+		return fmt.Errorf("retrieving Gateway Configuration for Spark %s: `gateway` was not found", *id)
 	}
 
 	monitor, err := extensionsClient.GetMonitoringStatus(ctx, *id)

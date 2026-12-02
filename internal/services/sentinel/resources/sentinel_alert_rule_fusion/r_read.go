@@ -50,7 +50,7 @@ func resourceSentinelAlertRuleFusionRead(d *pluginsdk.ResourceData, meta any) er
 				d.Set("enabled", prop.Enabled)
 				d.Set("alert_rule_template_guid", prop.AlertRuleTemplateName)
 				if err := d.Set("source", flattenFusionSourceSettings(prop.SourceSettings)); err != nil {
-					return fmt.Errorf("setting `source`: %v", err)
+					return fmt.Errorf("setting `source`: %+v", err)
 				}
 			}
 		}
