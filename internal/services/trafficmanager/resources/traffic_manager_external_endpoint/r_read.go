@@ -9,15 +9,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/profiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/trafficmanagers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	trafficmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceExternalEndpointRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).TrafficManager.EndpointsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := trafficmanagerclient.From(meta).EndpointsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := trafficmanagers.ParseEndpointTypeID(d.Id())
@@ -57,10 +57,10 @@ func resourceExternalEndpointRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			if err := d.Set("custom_header", helpers.FlattenEndpointCustomHeaderConfig(props.CustomHeaders)); err != nil {
-				return fmt.Errorf("setting `custom_header`: %s", err)
+				return fmt.Errorf("setting `custom_header`: %+v", err)
 			}
 			if err := d.Set("subnet", helpers.FlattenEndpointSubnetConfig(props.Subnets)); err != nil {
-				return fmt.Errorf("setting `subnet`: %s", err)
+				return fmt.Errorf("setting `subnet`: %+v", err)
 			}
 		}
 	}

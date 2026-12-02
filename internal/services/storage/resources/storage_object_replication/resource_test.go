@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -155,12 +156,12 @@ func TestAccStorageObjectReplication_crossSubscription(t *testing.T) {
 	})
 }
 
-func (r StorageObjectReplicationResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r StorageObjectReplicationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ObjectReplicationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	dstResp, err := client.Storage.ResourceManager.ObjectReplicationPolicyOperationGroup.ObjectReplicationPoliciesGet(ctx, id.Dst)
+	dstResp, err := storageclient.From(client).ResourceManager.ObjectReplicationPolicyOperationGroup.ObjectReplicationPoliciesGet(ctx, id.Dst)
 	if err != nil {
 		if response.WasNotFound(dstResp.HttpResponse) {
 			return pointer.To(false), nil
@@ -168,7 +169,7 @@ func (r StorageObjectReplicationResource) Exists(ctx context.Context, client *cl
 		return nil, fmt.Errorf("retrieving %q: %+v", id, err)
 	}
 
-	srcResp, err := client.Storage.ResourceManager.ObjectReplicationPolicyOperationGroup.ObjectReplicationPoliciesGet(ctx, id.Src)
+	srcResp, err := storageclient.From(client).ResourceManager.ObjectReplicationPolicyOperationGroup.ObjectReplicationPoliciesGet(ctx, id.Src)
 	if err != nil {
 		if response.WasNotFound(srcResp.HttpResponse) {
 			return pointer.To(false), nil

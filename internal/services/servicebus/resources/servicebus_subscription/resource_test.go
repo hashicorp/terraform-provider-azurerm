@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/subscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -107,9 +108,11 @@ func TestAccServiceBusSubscription_updateEnableBatched(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateEnableBatched(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("batched_operations_enabled").HasValue("true"),
 			),
 		},
@@ -125,6 +128,7 @@ func TestAccServiceBusSubscription_requiresSession(t *testing.T) {
 		{
 			Config: r.requiresSession(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("requires_session").HasValue("true"),
 			),
 		},
@@ -145,9 +149,11 @@ func TestAccServiceBusSubscription_updateForwardTo(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateForwardTo(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("forward_to").HasValue(expectedValue),
 			),
 		},
@@ -168,9 +174,11 @@ func TestAccServiceBusSubscription_updateForwardDeadLetteredMessagesTo(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateForwardDeadLetteredMessagesTo(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("forward_dead_lettered_messages_to").HasValue(expectedValue),
 			),
 		},
@@ -189,6 +197,7 @@ func TestAccServiceBusSubscription_updateDeadLetteringOnFilterEvaluationExceptio
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateDeadLetteringOnFilterEvaluationExceptions(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -211,34 +220,41 @@ func TestAccServiceBusSubscription_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("Active"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Disabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Disabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "ReceiveDisabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("ReceiveDisabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Active"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Active"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
-func (t ServiceBusSubscriptionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ServiceBusSubscriptionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := subscriptions.ParseSubscriptions2ID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ServiceBus.SubscriptionsClient.Get(ctx, *id)
+	resp, err := servicebusclient.From(clients).SubscriptionsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -424,7 +440,7 @@ func TestAccServiceBusSubscription_defaultRuleFeatureFlagDisabled(t *testing.T) 
 	})
 }
 
-func (r ServiceBusSubscriptionResource) defaultRuleAbsent(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (r ServiceBusSubscriptionResource) defaultRuleAbsent(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
@@ -434,7 +450,7 @@ func (r ServiceBusSubscriptionResource) defaultRuleAbsent(ctx context.Context, c
 	}
 
 	rulesId := rules.NewSubscriptions2ID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, id.TopicName, id.SubscriptionName)
-	resp, err := client.ServiceBus.SubscriptionRulesClient.ListBySubscriptions(ctx, rulesId, rules.DefaultListBySubscriptionsOperationOptions())
+	resp, err := servicebusclient.From(client).SubscriptionRulesClient.ListBySubscriptions(ctx, rulesId, rules.DefaultListBySubscriptionsOperationOptions())
 	if err != nil {
 		return fmt.Errorf("listing rules for %s: %+v", id, err)
 	}
@@ -450,7 +466,7 @@ func (r ServiceBusSubscriptionResource) defaultRuleAbsent(ctx context.Context, c
 	return nil
 }
 
-func (r ServiceBusSubscriptionResource) defaultRuleExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (r ServiceBusSubscriptionResource) defaultRuleExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
@@ -460,7 +476,7 @@ func (r ServiceBusSubscriptionResource) defaultRuleExists(ctx context.Context, c
 	}
 
 	rulesId := rules.NewSubscriptions2ID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, id.TopicName, id.SubscriptionName)
-	resp, err := client.ServiceBus.SubscriptionRulesClient.ListBySubscriptions(ctx, rulesId, rules.DefaultListBySubscriptionsOperationOptions())
+	resp, err := servicebusclient.From(client).SubscriptionRulesClient.ListBySubscriptions(ctx, rulesId, rules.DefaultListBySubscriptionsOperationOptions())
 	if err != nil {
 		return fmt.Errorf("listing rules for %s: %+v", id, err)
 	}

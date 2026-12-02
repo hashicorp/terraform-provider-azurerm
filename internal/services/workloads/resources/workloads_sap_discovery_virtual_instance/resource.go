@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_workloads_sap_discovery_virtual_instance"
 }
 
+func (r Resource) Description() string {
+	return "Manages an SAP Discovery Virtual Instance."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return sapvirtualinstances.ValidateSapVirtualInstanceID
 }

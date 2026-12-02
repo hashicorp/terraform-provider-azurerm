@@ -12,9 +12,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseManagedPrivateEndpointCreate,
-		Read:   resourceSynapseManagedPrivateEndpointRead,
-		Delete: resourceSynapseManagedPrivateEndpointDelete,
+		Description: "Manages a Synapse Managed Private Endpoint.",
+		Create:      resourceSynapseManagedPrivateEndpointCreate,
+		Read:        resourceSynapseManagedPrivateEndpointRead,
+		Delete:      resourceSynapseManagedPrivateEndpointDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

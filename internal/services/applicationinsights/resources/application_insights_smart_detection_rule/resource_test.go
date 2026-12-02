@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/componentproactivedetectionapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -54,18 +55,21 @@ func TestAccApplicationInsightsSmartDetectionRule_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -89,6 +93,7 @@ func TestAccApplicationInsightsSmartDetectionRule_multiple(t *testing.T) {
 				check.That("azurerm_application_insights_smart_detection_rule.test10").ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -103,6 +108,7 @@ func TestAccApplicationInsightsSmartDetectionRule_longDependencyDuration(t *test
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -110,13 +116,13 @@ func TestAccApplicationInsightsSmartDetectionRule_longDependencyDuration(t *test
 // created all the smart detection rules are created with it and are set to enabled. They cannot be deleted, only disabled -
 // but this still causes issues when the resource performs a d.IsNewResource() check, where the tf.ImportAsExistsError is thrown.
 
-func (t ApplicationInsightsSmartDetectionRuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ApplicationInsightsSmartDetectionRuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := componentproactivedetectionapis.ParseProactiveDetectionConfigID(state.Attributes["id"])
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppInsights.SmartDetectionRuleClient.ProactiveDetectionConfigurationsGet(ctx, *id)
+	resp, err := applicationinsightsclient.From(clients).SmartDetectionRuleClient.ProactiveDetectionConfigurationsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

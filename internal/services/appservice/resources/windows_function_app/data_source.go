@@ -17,7 +17,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -305,8 +307,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var functionApp WindowsFunctionAppDataSourceModel
 			if err := metadata.Decode(&functionApp); err != nil {
@@ -373,14 +375,14 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				}
 
 				basicAuthFTP := true
-				if basicAuthFTPResp, err := client.GetFtpAllowed(ctx, *id); err != nil || basicAuthFTPResp.Model.Properties == nil {
+				if basicAuthFTPResp, err := client.GetFtpAllowed(ctx, *id); err != nil || basicAuthFTPResp.Model == nil || basicAuthFTPResp.Model.Properties == nil {
 					return fmt.Errorf("retrieving state of FTP Basic Auth for %s: %+v", id, err)
 				} else if csmProps := basicAuthFTPResp.Model.Properties; csmProps != nil {
 					basicAuthFTP = csmProps.Allow
 				}
 
 				basicAuthWebDeploy := true
-				if basicAuthWebDeployResp, err := client.GetScmAllowed(ctx, *id); err != nil || basicAuthWebDeployResp.Model.Properties == nil {
+				if basicAuthWebDeployResp, err := client.GetScmAllowed(ctx, *id); err != nil || basicAuthWebDeployResp.Model == nil || basicAuthWebDeployResp.Model.Properties == nil {
 					return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: %+v", id, err)
 				} else if csmProps := basicAuthWebDeployResp.Model.Properties; csmProps != nil {
 					basicAuthWebDeploy = csmProps.Allow

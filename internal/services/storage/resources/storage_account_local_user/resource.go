@@ -23,6 +23,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_storage_account_local_user"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Storage Account Local User."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return localuseroperationgroup.ValidateLocalUserID
 }

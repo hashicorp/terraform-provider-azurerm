@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -162,7 +163,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			var plan AssignmentDataSourceModel
 			if err := metadata.Decode(&plan); err != nil {
@@ -189,7 +190,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 			}
 
 			if err = model.flattenIdentity(respModel.Identity); err != nil {
-				return fmt.Errorf("flatten `identity`: %v", err)
+				return fmt.Errorf("flatten `identity`: %+v", err)
 			}
 
 			if props := respModel.Properties; props != nil {
@@ -208,7 +209,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 				}
 				model.flattenNonComplianceMessages(props.NonComplianceMessages)
 				if err := model.flattenParameter(props.Parameters); err != nil {
-					return fmt.Errorf("flatten `parameters`: %v", err)
+					return fmt.Errorf("flatten `parameters`: %+v", err)
 				}
 				if v := props.PolicyDefinitionId; v != nil {
 					model.PolicyDefinitionId = *v

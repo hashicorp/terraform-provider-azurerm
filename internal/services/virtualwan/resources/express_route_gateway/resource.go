@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceExpressRouteGatewayCreate,
-		Read:   resourceExpressRouteGatewayRead,
-		Update: resourceExpressRouteGatewayUpdate,
-		Delete: resourceExpressRouteGatewayDelete,
+		Description: "Manages an ExpressRoute gateway.",
+		Create:      resourceExpressRouteGatewayCreate,
+		Read:        resourceExpressRouteGatewayRead,
+		Update:      resourceExpressRouteGatewayUpdate,
+		Delete:      resourceExpressRouteGatewayDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := expressroutegateways.ParseExpressRouteGatewayID(id)
 			return err
