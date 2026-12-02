@@ -12,8 +12,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -21,12 +23,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageDomainSuffix, ok := metadata.Client.Account.Environment.Storage.DomainSuffix()
+			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment %q", metadata.Client.Account.Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := webapps.ParseSlotID(metadata.ResourceData.Id())
 			if err != nil {
@@ -40,7 +42,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.GetSlot(ctx, *id)
 			if err != nil || existing.Model == nil {
-				return fmt.Errorf("reading Linux %s: %v", id, err)
+				return fmt.Errorf("reading Linux %s: %+v", id, err)
 			}
 
 			model := *existing.Model

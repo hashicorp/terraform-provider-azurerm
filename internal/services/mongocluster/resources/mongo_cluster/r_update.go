@@ -12,13 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mongocluster/2026-06-01/mongoclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mongoclusterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mongocluster/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MongoCluster.MongoClustersClient
+			client := mongoclusterclient.From(metadata.Client).MongoClustersClient
 
 			id, err := mongoclusters.ParseMongoClusterID(metadata.ResourceData.Id())
 			if err != nil {
@@ -132,7 +133,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("identity") {
 				identityVal, err := identity.ExpandUserAssignedMapFromModel(state.Identity)
 				if err != nil {
-					return fmt.Errorf(`expanding "identity": %v`, err)
+					return fmt.Errorf(`expanding "identity": %+v`, err)
 				}
 				payload.Identity = identityVal
 			}
