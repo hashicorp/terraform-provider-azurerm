@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/videoindexer/2025-04-01/accounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	videoindexerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/videoindexer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -84,13 +85,13 @@ func TestAccVideoIndexerAccount_update(t *testing.T) {
 	})
 }
 
-func (r VideoIndexerAccountResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VideoIndexerAccountResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := accounts.ParseAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err = client.VideoIndexer.AccountClient.Get(ctx, *id); err != nil {
+	if _, err = videoindexerclient.From(client).AccountClient.Get(ctx, *id); err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", id, err)
 	}
 

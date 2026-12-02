@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/accounts"
 )
 
@@ -17,7 +18,7 @@ func (a Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageClient := metadata.Client.Storage
+			storageClient := storageclient.From(metadata.Client)
 
 			id, err := commonids.ParseStorageAccountID(metadata.ResourceData.Id())
 			if err != nil {
@@ -36,7 +37,7 @@ func (a Resource) Delete() sdk.ResourceFunc {
 
 			client, err := storageClient.AccountsDataPlaneClient(ctx, *accountDetails, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Accounts Data Plane Client: %s", err)
+				return fmt.Errorf("building Accounts Data Plane Client: %+v", err)
 			}
 
 			if _, err = client.SetServiceProperties(ctx, id.StorageAccountName, properties); err != nil {

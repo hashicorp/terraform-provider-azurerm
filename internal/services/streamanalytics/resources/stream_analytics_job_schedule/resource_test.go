@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/streamingjobs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -81,7 +82,7 @@ func TestAccStreamAnalyticsJobSchedule_lastOutputEventTime(t *testing.T) {
 	})
 }
 
-func (r StreamAnalyticsJobScheduleResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r StreamAnalyticsJobScheduleResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.StreamingJobScheduleID(state.ID)
 	if err != nil {
 		return nil, err
@@ -90,7 +91,7 @@ func (r StreamAnalyticsJobScheduleResource) Exists(ctx context.Context, client *
 	streamingJobId := streamingjobs.NewStreamingJobID(id.SubscriptionId, id.ResourceGroup, id.StreamingJobName)
 
 	var opts streamingjobs.GetOperationOptions
-	resp, err := client.StreamAnalytics.JobsClient.Get(ctx, streamingJobId, opts)
+	resp, err := streamanalyticsclient.From(client).JobsClient.Get(ctx, streamingJobId, opts)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil, err

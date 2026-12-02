@@ -64,7 +64,7 @@ func ParseNestedItemID(input string) (*NestedItemId, error) {
 	// example without label: https://testappconf1.azconfig.io/kv/testKey?label=
 	idURL, err := url.ParseRequestURI(input)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure App Configuration Nested Item ID %q: %s", input, err)
+		return nil, fmt.Errorf("cannot parse Azure App Configuration Nested Item ID %q: %+v", input, err)
 	}
 
 	rawPath := idURL.EscapedPath()
@@ -78,7 +78,7 @@ func ParseNestedItemID(input string) (*NestedItemId, error) {
 
 	key, err := url.PathUnescape(components[1])
 	if err != nil {
-		return nil, fmt.Errorf("cannot unescape Azure App Configuration Nested Item key %q: %s", components[1], err)
+		return nil, fmt.Errorf("cannot unescape Azure App Configuration Nested Item key %q: %+v", components[1], err)
 	}
 
 	label := ""

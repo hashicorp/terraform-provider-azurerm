@@ -16,10 +16,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageBlobInventoryPolicyCreateUpdate,
-		Read:   resourceStorageBlobInventoryPolicyRead,
-		Update: resourceStorageBlobInventoryPolicyCreateUpdate,
-		Delete: resourceStorageBlobInventoryPolicyDelete,
+		Description: "Manages a Storage Blob Inventory Policy.",
+		Create:      resourceStorageBlobInventoryPolicyCreateUpdate,
+		Read:        resourceStorageBlobInventoryPolicyRead,
+		Update:      resourceStorageBlobInventoryPolicyCreateUpdate,
+		Delete:      resourceStorageBlobInventoryPolicyDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

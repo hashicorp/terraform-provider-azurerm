@@ -13,6 +13,7 @@ import (
 func storageObjectReplicationSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"source_storage_account_id": {
+			Description:  "The ID of the source Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func storageObjectReplicationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"destination_storage_account_id": {
+			Description:  "The ID of the destination Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -32,12 +34,14 @@ func storageObjectReplicationSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"source_container_name": {
+						Description:  "The source Storage Container name.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.StorageContainerName,
 					},
 
 					"destination_container_name": {
+						Description:  "The destination Storage Container name.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.StorageContainerName,
@@ -45,6 +49,7 @@ func storageObjectReplicationSchema() map[string]*pluginsdk.Schema {
 
 					// Possible values are "" means "OnlyNewObjects", "1601-01-01T00:00:00Z" means "Everything" and timeStamp "2020-10-21T16:00:00Z"
 					"copy_blobs_created_after": {
+						Description:  "The time after which the Block Blobs created will be copies to the destination.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      "OnlyNewObjects",
@@ -52,8 +57,9 @@ func storageObjectReplicationSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"filter_out_blobs_with_prefix": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of filters prefixes, the blobs whose names begin with which will be replicated.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -69,19 +75,22 @@ func storageObjectReplicationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"metrics_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether metrics are enabled for this object replication.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"source_object_replication_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Object Replication in the source Storage Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"destination_object_replication_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Object Replication in the destination Storage Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

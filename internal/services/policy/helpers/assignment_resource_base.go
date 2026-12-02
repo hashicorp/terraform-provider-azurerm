@@ -19,7 +19,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-06-01/policyassignments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -67,7 +69,7 @@ type AssignmentBaseModel struct {
 func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string) sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			var config AssignmentBaseModel
 			if err := metadata.Decode(&config); err != nil {
@@ -76,7 +78,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 
 			id := policyassignments.NewScopedPolicyAssignmentID(metadata.ResourceData.Get(scopeFieldName).(string), config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -131,7 +133,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			if config.Metadata != "" {
 				metaData, err := pluginsdk.ExpandJsonFromString(config.Metadata)
 				if err != nil {
-					return fmt.Errorf("unable to parse metadata: %s", err)
+					return fmt.Errorf("unable to parse metadata: %+v", err)
 				}
 				if metaData != nil {
 					var d any = metaData
@@ -164,7 +166,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil
@@ -176,7 +178,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -190,7 +192,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for it to be gone
 			log.Printf("[DEBUG] Waiting for %s to disappear..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, false); err != nil {
-				return fmt.Errorf("waiting for the deletion of %s: %s", id, err)
+				return fmt.Errorf("waiting for the deletion of %s: %+v", id, err)
 			}
 
 			return nil
@@ -202,7 +204,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -268,7 +270,7 @@ func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFun
 func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -377,7 +379,7 @@ func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil

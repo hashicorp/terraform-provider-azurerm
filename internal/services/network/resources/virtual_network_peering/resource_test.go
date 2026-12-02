@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworkpeerings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -106,6 +107,7 @@ func TestAccVirtualNetworkPeering_update(t *testing.T) {
 				check.That(secondResourceName).Key("allow_forwarded_traffic").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.basicUpdate(data),
@@ -118,6 +120,7 @@ func TestAccVirtualNetworkPeering_update(t *testing.T) {
 				check.That(secondResourceName).Key("allow_forwarded_traffic").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -136,12 +139,12 @@ func TestAccVirtualNetworkPeering_subnetPeering(t *testing.T) {
 	})
 }
 
-func (r VirtualNetworkPeeringResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualNetworkPeeringResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualnetworkpeerings.ParseVirtualNetworkPeeringID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := clients.Network.VirtualNetworkPeerings.Get(ctx, *id)
+	resp, err := networkclient.From(clients).VirtualNetworkPeerings.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -149,13 +152,13 @@ func (r VirtualNetworkPeeringResource) Exists(ctx context.Context, clients *clie
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r VirtualNetworkPeeringResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualNetworkPeeringResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualnetworkpeerings.ParseVirtualNetworkPeeringID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Network.VirtualNetworkPeerings.DeleteThenPoll(ctx, *id); err != nil {
+	if err := networkclient.From(client).VirtualNetworkPeerings.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting on virtual network peering: %+v", err)
 	}
 

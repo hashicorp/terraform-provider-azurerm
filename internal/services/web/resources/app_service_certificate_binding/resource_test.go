@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -80,18 +81,18 @@ func TestAccAppServiceCertificateBinding_requiresImport(t *testing.T) {
 	})
 }
 
-func (t AppServiceCertificateBindingResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t AppServiceCertificateBindingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &webapps.HostNameBindingId{}, &certificates.CertificateId{})
 	if err != nil {
 		return nil, err
 	}
 
-	binding, err := clients.Web.WebAppsClient.GetHostNameBinding(ctx, *id.First)
+	binding, err := webclient.From(clients).WebAppsClient.GetHostNameBinding(ctx, *id.First)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id.First, err)
 	}
 
-	certificate, err := clients.Web.CertificatesClient.Get(ctx, *id.Second)
+	certificate, err := webclient.From(clients).CertificatesClient.Get(ctx, *id.Second)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id.First, err)
 	}

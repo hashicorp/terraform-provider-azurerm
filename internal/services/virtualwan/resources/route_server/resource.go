@@ -15,11 +15,12 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceRouteServerCreate,
-		Read:     resourceRouteServerRead,
-		Update:   resourceRouteServerUpdate,
-		Delete:   resourceRouteServerDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
+		Description: "Manages an Azure Route Server.",
+		Create:      resourceRouteServerCreate,
+		Read:        resourceRouteServerRead,
+		Update:      resourceRouteServerUpdate,
+		Delete:      resourceRouteServerDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.VirtualHubId{}),
