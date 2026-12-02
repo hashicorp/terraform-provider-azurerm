@@ -14,16 +14,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LoadBalancer struct{}
+type LbResource struct{}
 
 func TestAccAzureRMLoadBalancer_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -38,7 +40,7 @@ func TestAccAzureRMLoadBalancer_basic(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -57,7 +59,7 @@ func TestAccAzureRMLoadBalancer_basicSkuDeprecated(t *testing.T) {
 	}
 
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -69,7 +71,7 @@ func TestAccAzureRMLoadBalancer_basicSkuDeprecated(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_frontEndConfigPublicIPPrefix(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -85,7 +87,7 @@ func TestAccAzureRMLoadBalancer_frontEndConfigPublicIPPrefix(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_frontEndConfig(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -111,12 +113,13 @@ func TestAccAzureRMLoadBalancer_frontEndConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("frontend_ip_configuration.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
 func TestAccAzureRMLoadBalancer_tags(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -137,12 +140,13 @@ func TestAccAzureRMLoadBalancer_tags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Purpose").HasValue("AcceptanceTests"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
 func TestAccAzureRMLoadBalancer_emptyPrivateIP(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -158,7 +162,7 @@ func TestAccAzureRMLoadBalancer_emptyPrivateIP(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_privateIP(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -168,12 +172,13 @@ func TestAccAzureRMLoadBalancer_privateIP(t *testing.T) {
 				check.That(data.ResourceName).Key("frontend_ip_configuration.0.private_ip_address").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
 func TestAccAzureRMLoadBalancer_zonesSingle(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -189,12 +194,13 @@ func TestAccAzureRMLoadBalancer_zonesSingle(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
 func TestAccAzureRMLoadBalancer_zonesSingleRemoved(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	// NOTE: Azure only allows removal of frontend config by recreating (destroy/create) the loadbalancer
 	// This test will cause a recreate scenario on purpose.
@@ -225,7 +231,7 @@ func TestAccAzureRMLoadBalancer_zonesSingleRemoved(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_zonesMultiple(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -240,7 +246,7 @@ func TestAccAzureRMLoadBalancer_zonesMultiple(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_PointToGatewayLB(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -255,7 +261,7 @@ func TestAccAzureRMLoadBalancer_PointToGatewayLB(t *testing.T) {
 
 func TestAccAzureRMLoadBalancer_edgeZone(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_lb", "test")
-	r := LoadBalancer{}
+	r := LbResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -268,9 +274,9 @@ func TestAccAzureRMLoadBalancer_edgeZone(t *testing.T) {
 	})
 }
 
-func (r LoadBalancer) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: client.Account.SubscriptionId, ResourceGroupName: state.Attributes["resource_group_name"], LoadBalancerName: state.Attributes["name"]}
-	resp, err := client.LoadBalancers.LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
+func (r LbResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: account.From(client).SubscriptionId, ResourceGroupName: state.Attributes["resource_group_name"], LoadBalancerName: state.Attributes["name"]}
+	resp, err := loadbalancerclient.From(client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("%s was not found", plbId)
@@ -282,7 +288,7 @@ func (r LoadBalancer) Exists(ctx context.Context, client *clients.Client, state 
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
-func (r LoadBalancer) basic(data acceptance.TestData) string {
+func (r LbResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -306,7 +312,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (r LoadBalancer) requiresImport(data acceptance.TestData) string {
+func (r LbResource) requiresImport(data acceptance.TestData) string {
 	template := r.basic(data)
 	return fmt.Sprintf(`
 %s
@@ -324,7 +330,7 @@ resource "azurerm_lb" "import" {
 `, template)
 }
 
-func (r LoadBalancer) basicSkuDeprecated(data acceptance.TestData) string {
+func (r LbResource) basicSkuDeprecated(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -344,7 +350,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancer) updatedTags(data acceptance.TestData) string {
+func (r LbResource) updatedTags(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -367,7 +373,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (r LoadBalancer) frontEndConfig(data acceptance.TestData) string {
+func (r LbResource) frontEndConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -410,7 +416,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancer) frontEndConfigRemovalWithIP(data acceptance.TestData) string {
+func (r LbResource) frontEndConfigRemovalWithIP(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -448,7 +454,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancer) frontEndConfigPublicIPPrefix(data acceptance.TestData) string {
+func (r LbResource) frontEndConfigPublicIPPrefix(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -480,7 +486,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancer) frontEndConfigRemoval(data acceptance.TestData) string {
+func (r LbResource) frontEndConfigRemoval(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -511,7 +517,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancer) emptyPrivateIPAddress(data acceptance.TestData) string {
+func (r LbResource) emptyPrivateIPAddress(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -552,7 +558,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancer) privateIPAddress(data acceptance.TestData) string {
+func (r LbResource) privateIPAddress(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -594,7 +600,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (r LoadBalancer) zonesSingle(data acceptance.TestData) string {
+func (r LbResource) zonesSingle(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -638,7 +644,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancer) zonesSingleUpdated(data acceptance.TestData) string {
+func (r LbResource) zonesSingleUpdated(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -687,7 +693,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancer) zonesSingleRemove(data acceptance.TestData) string {
+func (r LbResource) zonesSingleRemove(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -722,7 +728,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancer) zonesMultiple(data acceptance.TestData) string {
+func (r LbResource) zonesMultiple(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -765,7 +771,7 @@ resource "azurerm_lb" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancer) pointToGatewayLB(data acceptance.TestData) string {
+func (r LbResource) pointToGatewayLB(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -836,7 +842,7 @@ resource "azurerm_lb" "consumer" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LoadBalancer) edgeZone(data acceptance.TestData) string {
+func (r LbResource) edgeZone(data acceptance.TestData) string {
 	// @tombuildsstuff: WestUS has an edge zone available - so hard-code to that for now
 	data.Locations.Primary = "westus"
 

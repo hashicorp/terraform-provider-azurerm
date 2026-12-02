@@ -16,8 +16,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 )
 
 func TestAccKubernetesCluster_updateVmSize(t *testing.T) {
@@ -47,19 +48,19 @@ func TestAccKubernetesCluster_updateVmSizeAfterFailureWithTempAndDefault(t *test
 	r := KubernetesClusterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check adds a second system node pool, so an import could pick either
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				// create the temporary node pool to simulate the case where both old default node pool and temp node pool exist
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
 						defer cancel()
 					}
 
-					client := clients.Containers.AgentPoolsClient
+					client := containersclient.From(clients).AgentPoolsClient
 
 					id, err := commonids.ParseKubernetesClusterID(state.Attributes["id"])
 					if err != nil {
@@ -105,19 +106,19 @@ func TestAccKubernetesCluster_updateVmSizeAfterFailureWithTempWithoutDefault(t *
 	r := KubernetesClusterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the default node pool, so an import would not match
 			Config: r.basicWithTempName(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				// create the temporary node pool and delete the old default node pool to simulate the case where resizing fails when trying to bring up the new node pool
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
 						defer cancel()
 					}
 
-					client := clients.Containers.AgentPoolsClient
+					client := containersclient.From(clients).AgentPoolsClient
 
 					id, err := commonids.ParseKubernetesClusterID(state.Attributes["id"])
 					if err != nil {
@@ -234,12 +235,15 @@ func TestAccKubernetesCluster_addAgent(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_count").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.addAgentConfig(data, 2),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -248,7 +252,7 @@ func TestAccKubernetesCluster_manualScaleIgnoreChanges(t *testing.T) {
 	r := KubernetesClusterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.manualScaleIgnoreChangesConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -263,6 +267,7 @@ func TestAccKubernetesCluster_manualScaleIgnoreChanges(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -278,12 +283,15 @@ func TestAccKubernetesCluster_removeAgent(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.addAgentConfig(data, 1),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_node_pool.0.node_count").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -299,6 +307,7 @@ func TestAccKubernetesCluster_autoScalingError(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.node_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.autoScalingEnabledUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1098,7 +1107,7 @@ resource "azurerm_kubernetes_cluster" "test" {
 }
 
 func (KubernetesClusterResource) autoscaleWithAvailabilityZonesConfig(data acceptance.TestData) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -1146,7 +1155,7 @@ resource "azurerm_kubernetes_cluster" "test" {
 }
 
 func (KubernetesClusterResource) autoScalingProfileConfigMinimal(data acceptance.TestData) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -1192,7 +1201,7 @@ resource "azurerm_kubernetes_cluster" "test" {
 }
 
 func (KubernetesClusterResource) autoScalingProfileConfigComplete(data acceptance.TestData) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
