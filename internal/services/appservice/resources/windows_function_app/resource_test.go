@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -555,6 +556,7 @@ func TestAccWindowsFunctionApp_consumptionCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("kind").HasValue("functionapp"),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 	})
 }
 
@@ -1950,13 +1952,13 @@ func TestAccWindowsFunctionApp_tlsSettingUpdate(t *testing.T) {
 
 // Exists
 
-func (r WindowsFunctionAppResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r WindowsFunctionAppResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseFunctionAppID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.AppService.WebAppsClient.Get(ctx, *id)
+	resp, err := appserviceclient.From(client).WebAppsClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -1970,13 +1972,13 @@ func (r WindowsFunctionAppResource) Exists(ctx context.Context, client *clients.
 }
 
 func (r WindowsFunctionAppResource) hasPowerShell76StackSettings() acceptance.ClientCheckFunc {
-	return func(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := commonids.ParseFunctionAppID(state.ID)
 		if err != nil {
 			return err
 		}
 
-		resp, err := client.AppService.WebAppsClient.GetConfiguration(ctx, *id)
+		resp, err := appserviceclient.From(client).WebAppsClient.GetConfiguration(ctx, *id)
 		if err != nil {
 			return fmt.Errorf("retrieving Site Config for %s: %+v", id, err)
 		}

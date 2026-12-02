@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -392,6 +393,7 @@ func TestAccWindowsFunctionAppSlot_consumptionCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("kind").HasValue("functionapp"),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 	})
 }
 
@@ -1602,13 +1604,13 @@ func TestAccWindowsFunctionAppSlot_basicWithTlsOnePointThree(t *testing.T) {
 
 // Exists
 
-func (r WindowsFunctionAppSlotResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r WindowsFunctionAppSlotResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := webapps.ParseSlotID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.AppService.WebAppsClient.GetSlot(ctx, *id)
+	resp, err := appserviceclient.From(client).WebAppsClient.GetSlot(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -1622,13 +1624,13 @@ func (r WindowsFunctionAppSlotResource) Exists(ctx context.Context, client *clie
 }
 
 func (r WindowsFunctionAppSlotResource) hasPowerShell76StackSettings() acceptance.ClientCheckFunc {
-	return func(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := webapps.ParseSlotID(state.ID)
 		if err != nil {
 			return err
 		}
 
-		resp, err := client.AppService.WebAppsClient.GetConfigurationSlot(ctx, *id)
+		resp, err := appserviceclient.From(client).WebAppsClient.GetConfigurationSlot(ctx, *id)
 		if err != nil {
 			return fmt.Errorf("retrieving Site Config for %s: %+v", id, err)
 		}
