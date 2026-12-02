@@ -8,7 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/datalakestore/paths"
@@ -16,20 +17,21 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageDataLakeGen2PathCreate,
-		Read:   resourceStorageDataLakeGen2PathRead,
-		Update: resourceStorageDataLakeGen2PathUpdate,
-		Delete: resourceStorageDataLakeGen2PathDelete,
+		Description: "Manages a Data Lake Gen2 Path in a File System within an Azure Storage Account.",
+		Create:      resourceStorageDataLakeGen2PathCreate,
+		Read:        resourceStorageDataLakeGen2PathRead,
+		Update:      resourceStorageDataLakeGen2PathUpdate,
+		Delete:      resourceStorageDataLakeGen2PathDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceIdThen(func(id, storageDomainSuffix string) error {
 			_, err := paths.ParsePathID(id, storageDomainSuffix)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+			subscriptionId := clientsaccount.From(meta).SubscriptionId
 			ctx, cancel := context.WithTimeout(ctx, d.Timeout(pluginsdk.TimeoutRead))
 			defer cancel()
 
-			storageClient := meta.(*clients.Client).Storage
+			storageClient := storageclient.From(meta)
 
 			id, err := paths.ParsePathID(d.Id(), storageClient.StorageDomainSuffix)
 			if err != nil {
@@ -39,7 +41,7 @@ func RegisterResource() *pluginsdk.Resource {
 			// Retrieve the storage account
 			account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account %q for Data Lake Gen2 Path %q in File System %q: %s", id.AccountId.AccountName, id.Path, id.FileSystemName, err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account %q for Data Lake Gen2 Path %q in File System %q: %+v", id.AccountId.AccountName, id.Path, id.FileSystemName, err)
 			}
 			if account == nil {
 				return []*pluginsdk.ResourceData{d}, fmt.Errorf("unable to locate Storage Account: %q", id.AccountId.AccountName)
@@ -48,11 +50,11 @@ func RegisterResource() *pluginsdk.Resource {
 			// Build the data plane client
 			dataPlaneFilesystemsClient, err := storageClient.DataLakeFilesystemsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("building Data Lake Gen2 Filesystems Client: %v", err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 			}
 
 			if _, err = dataPlaneFilesystemsClient.GetProperties(ctx, id.FileSystemName); err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving File System %q for Data Lake Gen2 Path %q in Account %q: %s", id.FileSystemName, id.Path, id.AccountId.AccountName, err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving File System %q for Data Lake Gen2 Path %q in Account %q: %+v", id.FileSystemName, id.Path, id.AccountId.AccountName, err)
 			}
 
 			d.Set("storage_account_id", account.StorageAccountId.ID())

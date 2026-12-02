@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2026-03-01/staticcidrs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -136,13 +137,13 @@ func testAccNetworkManagerIpamPoolStaticCidr_ipAddressNumberUpdated(t *testing.T
 	})
 }
 
-func (r NetworkManagerIpamPoolStaticCidrResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r NetworkManagerIpamPoolStaticCidrResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := staticcidrs.ParseStaticCidrID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.NetworkManager.StaticCidrs.Get(ctx, *id)
+	resp, err := networkmanagerclient.From(client).StaticCidrs.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2026-03-01/networksecurityperimeterassociations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 )
 
 func (Resource) Delete() sdk.ResourceFunc {
@@ -17,7 +18,7 @@ func (Resource) Delete() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetworkManager.NetworkSecurityPerimeterAssociationsClient
+			client := networkmanagerclient.From(metadata.Client).NetworkSecurityPerimeterAssociationsClient
 
 			id, err := networksecurityperimeterassociations.ParseResourceAssociationID(metadata.ResourceData.Id())
 			if err != nil {
