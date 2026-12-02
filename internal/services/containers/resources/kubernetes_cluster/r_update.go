@@ -4,6 +4,7 @@
 package kubernetes_cluster
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -659,6 +660,18 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 			}
 		}
 
+		// a former name equal to `temporary_name_for_rotation` means a previous rotation failed part way, which the rotation
+		// below resumes. Any other change of `name` renames the default node pool.
+		renameNodePool := false
+		formerNodePoolId := defaultNodePoolId
+		if d.HasChange("default_node_pool.0.name") {
+			oldName, _ := d.GetChange("default_node_pool.0.name")
+			if v := oldName.(string); v != "" && v != d.Get("default_node_pool.0.temporary_name_for_rotation").(string) {
+				renameNodePool = true
+				formerNodePoolId = agentpools.NewAgentPoolID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName, v)
+			}
+		}
+
 		hostEncryptionEnabled := "default_node_pool.0.host_encryption_enabled"
 		nodePublicIpEnabled := "default_node_pool.0.node_public_ip_enabled"
 
@@ -696,7 +709,21 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 				cycleNodePool = true
 			}
 		}
-		if cycleNodePool {
+		if renameNodePool {
+			// an AKS cluster can run more than one system node pool, so rather than recreating the cluster we bring up the
+			// renamed default node pool alongside the former one and then delete the former one. As the renamed node pool is
+			// created rather than upgraded, it can start on any Kubernetes version that the control plane supports.
+			log.Printf("[DEBUG] Replacing Default Node Pool %s with %s..", formerNodePoolId, defaultNodePoolId)
+
+			if err := replaceDefaultNodePool(ctx, nodePoolsClient, formerNodePoolId, defaultNodePoolId, agentProfile); err != nil {
+				// keep the former name in the state so that the next apply resumes the replacement, rather than leaving the
+				// former node pool behind
+				d.Partial(true)
+				return err
+			}
+
+			log.Printf("[DEBUG] Replaced Default Node Pool..")
+		} else if cycleNodePool {
 			log.Printf("[DEBUG] Cycling Default Node Pool..")
 			// to provide a seamless updating experience for the vm size of the default node pool we need to cycle the default
 			// node pool by provisioning a temporary system node pool, tearing down the former default node pool and then
@@ -900,4 +927,39 @@ func expandKubernetesClusterMaintenanceConfigurationForUpdate(input []any, exist
 	}
 
 	return output
+}
+
+// replaceDefaultNodePool creates the default node pool under its new name and then deletes the former default node pool.
+// Each step checks the current state first, so that a replacement which failed part way can be resumed.
+func replaceDefaultNodePool(ctx context.Context, client *agentpools.AgentPoolsClient, formerId, newId agentpools.AgentPoolId, profile agentpools.AgentPool) error {
+	if profile.Properties != nil {
+		profile.Properties.NodeImageVersion = nil
+	}
+
+	existing, err := client.Get(ctx, newId)
+	if err != nil && !response.WasNotFound(existing.HttpResponse) {
+		return fmt.Errorf("checking for existing default %s: %+v", newId, err)
+	}
+
+	// the new node pool can already exist when a previous apply failed part way. It's only left as it is when it
+	// provisioned successfully, otherwise it's submitted again so that it converges before the former node pool goes.
+	provisioned := existing.Model != nil && existing.Model.Properties != nil &&
+		strings.EqualFold(pointer.From(existing.Model.Properties.ProvisioningState), "Succeeded")
+	if !provisioned {
+		if err := helpers.RetryNodePoolCreation(ctx, client, newId, profile); err != nil {
+			return fmt.Errorf("creating default %s: %+v", newId, err)
+		}
+	}
+
+	former, err := client.Get(ctx, formerId)
+	if err != nil && !response.WasNotFound(former.HttpResponse) {
+		return fmt.Errorf("checking for former default %s: %+v", formerId, err)
+	}
+	if former.Model != nil {
+		if err := client.DeleteThenPoll(ctx, formerId, agentpools.DefaultDeleteOperationOptions()); err != nil {
+			return fmt.Errorf("deleting former default %s: %+v", formerId, err)
+		}
+	}
+
+	return nil
 }
