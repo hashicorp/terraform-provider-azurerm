@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -11,11 +11,11 @@ import (
 
 // LinuxAdminPassword validates that admin_password meets the Azure API requirements for Linux Virtual Machines.
 // lintignore:V012,V013,V011 // false positive - this validates a password; the int comparisons check length and complexity rule counts, the string comparisons check the disallowed-passwords list
-func LinuxAdminPassword(i interface{}, k string) (warnings []string, errors []error) {
+func LinuxAdminPassword(i any, k string) (warnings []string, errors []error) {
 	// adminPassword must be a string.
 	v, ok := i.(string)
 	if !ok {
-		errors = append(errors, fmt.Errorf("expected %q to be a string but it wasn't", k))
+		errors = append(errors, fmt.Errorf("expected %q to be a string but it was not", k))
 		return warnings, errors
 	}
 

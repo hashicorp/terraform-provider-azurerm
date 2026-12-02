@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
@@ -8,7 +8,6 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 )
 
@@ -40,7 +39,7 @@ type EphemeralResourceWithConfigurationValidation interface {
 }
 
 type EphemeralResourceMetadata struct {
-	Client *clients.Client
+	Client ClientProvider
 
 	SubscriptionId string
 
@@ -53,20 +52,26 @@ func (r *EphemeralResourceMetadata) Defaults(req ephemeral.ConfigureRequest, res
 		return
 	}
 
-	c, ok := req.ProviderData.(*clients.Client)
+	c, ok := req.ProviderData.(ClientProvider)
 	if !ok {
 		resp.Diagnostics.AddError("Client Provider Data Error", fmt.Sprintf("invalid provider data supplied, got %+v", req.ProviderData))
 		return
 	}
 
 	r.Client = c
-	r.SubscriptionId = c.Account.SubscriptionId
-	r.Features = c.Features
+	acc := c.ClientAccount()
+	if acc == nil {
+		resp.Diagnostics.AddError("Client Provider Data Error", "the provider has no account details")
+		return
+	}
+
+	r.SubscriptionId = acc.SubscriptionId
+	r.Features = c.UserFeatures()
 }
 
 // DecodeOpen performs a Get on the OpenRequest config and attempts to load it into the interface cfg. cfg *must* be a pointer to the struct.
 // returns true if successful, false if there is an error diagnostic raised. Any error diags are written directly to the response
-func (r *EphemeralResourceMetadata) DecodeOpen(ctx context.Context, req ephemeral.OpenRequest, resp *ephemeral.OpenResponse, cfg interface{}) bool {
+func (r *EphemeralResourceMetadata) DecodeOpen(ctx context.Context, req ephemeral.OpenRequest, resp *ephemeral.OpenResponse, cfg any) bool {
 	resp.Diagnostics.Append(req.Config.Get(ctx, cfg)...)
 
 	return !resp.Diagnostics.HasError()

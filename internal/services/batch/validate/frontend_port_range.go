@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-func FrontendPortRange(i interface{}, k string) (warnings []string, errors []error) {
+func FrontendPortRange(i any, k string) (warnings []string, errors []error) {
 	v, ok := i.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected type of %s to be string", k))
@@ -24,13 +24,13 @@ func FrontendPortRange(i interface{}, k string) (warnings []string, errors []err
 
 	startPort, err := strconv.Atoi(parts[0])
 	if err != nil {
-		errors = append(errors, fmt.Errorf("expected %s on the left of - to be an integer, got %v: %v", k, i, err))
+		errors = append(errors, fmt.Errorf("expected %s on the left of - to be an integer, got %v: %+v", k, i, err))
 		return warnings, errors
 	}
 
 	endPort, err := strconv.Atoi(parts[1])
 	if err != nil {
-		errors = append(errors, fmt.Errorf("expected %s on the right of - to be an integer, got %v: %v", k, i, err))
+		errors = append(errors, fmt.Errorf("expected %s on the right of - to be an integer, got %v: %+v", k, i, err))
 		return warnings, errors
 	}
 
