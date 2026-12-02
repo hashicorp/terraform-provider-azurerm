@@ -210,7 +210,7 @@ func CosmosDbIndexingPolicyCompositeIndexSchema() *pluginsdk.Schema {
 					Elem: &pluginsdk.Resource{
 						Schema: map[string]*pluginsdk.Schema{
 							"path": {
-								Description:  "Path for which the indexing behaviour applies to.",
+								Description:  "Path to apply the indexing behaviour to.",
 								Type:         pluginsdk.TypeString,
 								Required:     true,
 								ValidateFunc: validation.StringIsNotEmpty,
