@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -64,6 +65,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_app_update(t *testing.T)
 				check.That(data.ResourceName).Key("subnet_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.app_update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -71,6 +73,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_app_update(t *testing.T)
 				check.That(data.ResourceName).Key("subnet_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -79,7 +82,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_app_disappears(t *testin
 	r := AppServiceSlotVirtualNetworkSwiftConnectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.app_basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -132,12 +135,14 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_function_update(t *testi
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.function_update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -146,7 +151,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_function_disappears(t *t
 	r := AppServiceSlotVirtualNetworkSwiftConnectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.function_basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -157,13 +162,13 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_function_disappears(t *t
 	})
 }
 
-func (r AppServiceSlotVirtualNetworkSwiftConnectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r AppServiceSlotVirtualNetworkSwiftConnectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.SlotVirtualNetworkSwiftConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Web.WebAppsClient.GetSwiftVirtualNetworkConnectionSlot(ctx, webapps.NewSlotID(id.SubscriptionId, id.ResourceGroup, id.SiteName, id.SlotName))
+	resp, err := webclient.From(clients).WebAppsClient.GetSwiftVirtualNetworkConnectionSlot(ctx, webapps.NewSlotID(id.SubscriptionId, id.ResourceGroup, id.SiteName, id.SlotName))
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -174,7 +179,7 @@ func (r AppServiceSlotVirtualNetworkSwiftConnectionResource) Exists(ctx context.
 	return pointer.To(resp.Model != nil && resp.Model.Properties != nil), nil
 }
 
-func (r AppServiceSlotVirtualNetworkSwiftConnectionResource) disappears(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (r AppServiceSlotVirtualNetworkSwiftConnectionResource) disappears(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := parse.SlotVirtualNetworkSwiftConnectionID(state.ID)
 	if err != nil {
 		return err
@@ -184,7 +189,7 @@ func (r AppServiceSlotVirtualNetworkSwiftConnectionResource) disappears(ctx cont
 	defer cancel()
 
 	appSlotID := webapps.NewSlotID(id.SubscriptionId, id.ResourceGroup, id.SiteName, id.SlotName)
-	if _, err := clients.Web.WebAppsClient.DeleteSwiftVirtualNetworkSlot(ctx, appSlotID); err != nil {
+	if _, err := webclient.From(clients).WebAppsClient.DeleteSwiftVirtualNetworkSlot(ctx, appSlotID); err != nil {
 		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 

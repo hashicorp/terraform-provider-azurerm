@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAzureEndpointCreate,
-		Read:   resourceAzureEndpointRead,
-		Update: resourceAzureEndpointUpdate,
-		Delete: resourceAzureEndpointDelete,
+		Description: "Manages an Azure Endpoint within a Traffic Manager Profile.",
+		Create:      resourceAzureEndpointCreate,
+		Read:        resourceAzureEndpointRead,
+		Update:      resourceAzureEndpointUpdate,
+		Delete:      resourceAzureEndpointDelete,
 		Importer: schema.ValidateResourceIDPriorToImport(func(id string) error {
 			endpointType, err := trafficmanagers.ParseEndpointTypeID(id)
 			if err != nil {

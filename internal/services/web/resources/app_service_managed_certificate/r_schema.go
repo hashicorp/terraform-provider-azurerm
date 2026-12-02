@@ -12,6 +12,7 @@ import (
 func appServiceManagedCertificateSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"custom_hostname_binding_id": {
+			Description:  "The ID of the App Service Custom Hostname Binding for the Certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,46 +20,54 @@ func appServiceManagedCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"canonical_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Canonical Name of the Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"friendly_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The friendly name of the Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"subject_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Subject Name for the Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"host_names": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "The list of Host Names for the Certificate.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"issuer": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The issuer of the Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"issue_date": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Start date for the Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"expiration_date": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The expiration date of the Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Certificate Thumbprint.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.Tags(),
