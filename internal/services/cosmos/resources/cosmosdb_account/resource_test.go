@@ -122,14 +122,14 @@ func TestAccCosmosDBAccount_keyVaultUri(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
-			Config:           r.keyVaultUriSet(data),
+			Config: r.keyVaultUriSet(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config:           r.keyVaultUriChanged(data),
+			Config: r.keyVaultUriChanged(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
