@@ -12,16 +12,16 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	synapseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSynapseWorkspaceKeyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Synapse.KeysClient
+	client := synapseclient.From(meta).KeysClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.WorkspaceKeysID(d.Id())
@@ -61,13 +61,13 @@ func synapseKeysWaitForStateChange(ctx context.Context, meta any, timeout time.D
 
 func synapseKeysRefresh(ctx context.Context, meta any, resourceGroup string, workspaceName string, keyName string) pluginsdk.StateRefreshFunc {
 	return func() (any, string, error) {
-		client := meta.(*clients.Client).Synapse.KeysClient
+		client := synapseclient.From(meta).KeysClient
 
 		log.Printf("[INFO] checking on state of encryption key '%q' (Workspace %q)", workspaceName, keyName)
 
 		resp, err := client.Get(ctx, resourceGroup, workspaceName, keyName)
 		if err != nil {
-			return nil, "nil", fmt.Errorf("polling for the status of encryption key '%q' (Workspace %q): %v", keyName, workspaceName, err)
+			return nil, "nil", fmt.Errorf("polling for the status of encryption key '%q' (Workspace %q): %+v", keyName, workspaceName, err)
 		}
 
 		if resp.KeyProperties != nil && resp.IsActiveCMK != nil {

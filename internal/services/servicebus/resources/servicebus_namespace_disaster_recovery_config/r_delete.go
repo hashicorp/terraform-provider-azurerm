@@ -13,16 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/armdisasterrecoveries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/namespaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceBusNamespaceDisasterRecoveryConfigDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ServiceBus.ArmDisasterRecoveriesClient
-	namespacesClient := meta.(*clients.Client).ServiceBus.NamespacesClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := servicebusclient.From(meta).ArmDisasterRecoveriesClient
+	namespacesClient := servicebusclient.From(meta).NamespacesClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := armdisasterrecoveries.ParseDisasterRecoveryConfigID(d.Id())
@@ -53,7 +53,7 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigDelete(d *pluginsdk.Resour
 		TargetStatusCode: pointer.To(http.StatusNotFound),
 	})
 	if err := deletePoller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting the deletion of %s: %v", *id, err)
+		return fmt.Errorf("waiting the deletion of %s: %+v", *id, err)
 	}
 
 	namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
@@ -87,7 +87,7 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigDelete(d *pluginsdk.Resour
 	}
 
 	if _, err := nameFreeWait.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("checking if the name for %s has become free: %v", *id, err)
+		return fmt.Errorf("checking if the name for %s has become free: %+v", *id, err)
 	}
 
 	return nil

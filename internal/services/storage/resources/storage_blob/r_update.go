@@ -10,8 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,8 +18,8 @@ import (
 )
 
 func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := blobs.ParseBlobID(d.Id(), storageClient.StorageDomainSuffix)
@@ -30,7 +29,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 
 	containerId, err := commonids.ParseStorageContainerID(d.Get("storage_container_id").(string))
 	if err != nil {
@@ -41,7 +40,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, id.BlobName, containerName, err)
+		return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %+v", accountName, id.BlobName, containerName, err)
 	}
 
 	if account == nil {
@@ -50,7 +49,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %v", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	input := blobs.GetPropertiesInput{}
@@ -62,7 +61,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("retrieving properties for %s: %v", id, err)
+		return fmt.Errorf("retrieving properties for %s: %+v", id, err)
 	}
 
 	if d.HasChanges("content_type", "cache_control") {
@@ -75,12 +74,12 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 		if contentMD5 := d.Get("content_md5").(string); contentMD5 != "" {
 			data, err := helpers.ConvertHexToBase64Encoding(contentMD5)
 			if err != nil {
-				return fmt.Errorf("converting hex to base64 encoding for content_md5: %v", err)
+				return fmt.Errorf("converting hex to base64 encoding for content_md5: %+v", err)
 			}
 			input.ContentMD5 = pointer.To(data)
 		}
 		if _, err = blobsClient.SetProperties(ctx, id.ContainerName, id.BlobName, input); err != nil {
-			return fmt.Errorf("updating Properties for %s: %v", id, err)
+			return fmt.Errorf("updating Properties for %s: %+v", id, err)
 		}
 	}
 
@@ -94,7 +93,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 			input.EncryptionScope = pointer.To(props.EncryptionScope)
 		}
 		if _, err = blobsClient.SetMetaData(ctx, id.ContainerName, id.BlobName, input); err != nil {
-			return fmt.Errorf("updating MetaData for %s: %v", id, err)
+			return fmt.Errorf("updating MetaData for %s: %+v", id, err)
 		}
 	}
 
@@ -103,7 +102,7 @@ func resourceStorageBlobUpdate(d *pluginsdk.ResourceData, meta any) error {
 		accessTier := blobs.AccessTier(d.Get("access_tier").(string))
 
 		if _, err := blobsClient.SetTier(ctx, id.ContainerName, id.BlobName, blobs.SetTierInput{Tier: accessTier}); err != nil {
-			return fmt.Errorf("updating Access Tier for %s: %v", id, err)
+			return fmt.Errorf("updating Access Tier for %s: %+v", id, err)
 		}
 	}
 

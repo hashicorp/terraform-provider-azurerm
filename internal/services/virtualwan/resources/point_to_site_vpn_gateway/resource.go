@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourcePointToSiteVPNGatewayCreate,
-		Read:   resourcePointToSiteVPNGatewayRead,
-		Update: resourcePointToSiteVPNGatewayUpdate,
-		Delete: resourcePointToSiteVPNGatewayDelete,
+		Description: "Manages a Point-to-Site VPN Gateway.",
+		Create:      resourcePointToSiteVPNGatewayCreate,
+		Read:        resourcePointToSiteVPNGatewayRead,
+		Update:      resourcePointToSiteVPNGatewayUpdate,
+		Delete:      resourcePointToSiteVPNGatewayDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := commonids.ParseVirtualWANP2SVPNGatewayID(id)
 			return err

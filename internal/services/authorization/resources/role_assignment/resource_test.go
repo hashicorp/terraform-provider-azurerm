@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-04-01/roleassignments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -156,6 +157,7 @@ func TestAccRoleAssignment_ServicePrincipal(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data.ResourceName, "principal_type", "ServicePrincipal"),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -173,6 +175,7 @@ func TestAccRoleAssignment_ServicePrincipalWithType(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -190,6 +193,7 @@ func TestAccRoleAssignment_ServicePrincipalGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -205,6 +209,7 @@ func TestAccRoleAssignment_managementGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -333,7 +338,7 @@ func TestAccRoleAssignment_applicationGroupScoped(t *testing.T) {
 	})
 }
 
-func (r RoleAssignmentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r RoleAssignmentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ScopedRoleAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
@@ -344,7 +349,7 @@ func (r RoleAssignmentResource) Exists(ctx context.Context, client *clients.Clie
 		options.TenantId = pointer.To(id.TenantId)
 	}
 
-	resp, err := client.Authorization.ScopedRoleAssignmentsClient.Get(ctx, id.ScopedId, options)
+	resp, err := authorizationclient.From(client).ScopedRoleAssignmentsClient.Get(ctx, id.ScopedId, options)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

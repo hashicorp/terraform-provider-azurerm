@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/security/2023-01-01/pricings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -54,6 +55,7 @@ func TestAccSecurityCenterSubscriptionPricing_update(t *testing.T) {
 		{
 			Config: r.tier("Free", "AppServices"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("tier").HasValue("Free"),
 			),
 		},
@@ -76,6 +78,7 @@ func TestAccSecurityCenterSubscriptionPricing_multiplePricingResources(t *testin
 				acceptance.TestCheckResourceAttr("azurerm_security_center_subscription_pricing.test_key_vaults", "resource_type", "KeyVaults"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -227,18 +230,18 @@ func testAccSecurityCenterSubscriptionPricing_cloudPostureExtensionStandardToFre
 	})
 }
 
-func (SecurityCenterSubscriptionPricingResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (SecurityCenterSubscriptionPricingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := pricings.ParsePricingIDInsensitively(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.SecurityCenter.PricingClient.Get(ctx, *id)
+	resp, err := securitycenterclient.From(clients).PricingClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
-	return pointer.To(resp.Model.Properties != nil && resp.Model.Properties.PricingTier != pricings.PricingTierFree), nil
+	return pointer.To(resp.Model != nil && resp.Model.Properties != nil && resp.Model.Properties.PricingTier != pricings.PricingTierFree), nil
 }
 
 func (SecurityCenterSubscriptionPricingResource) tier(tier string, resource_type string) string {
