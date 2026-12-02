@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2024-11-01/extensions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -115,7 +116,7 @@ func TestAccKubernetesClusterExtension_removeConfigurationSettings(t *testing.T)
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				data.CheckWithClient(func(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+				data.CheckWithClient(func(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 					originalID = state.ID
 					return nil
 				}),
@@ -126,7 +127,7 @@ func TestAccKubernetesClusterExtension_removeConfigurationSettings(t *testing.T)
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).Key("configuration_settings.%").HasValue("0"),
 				check.That(data.ResourceName).Key("configuration_protected_settings.omsagent.secret.key").HasValue("secretKeyValue1"),
-				data.CheckWithClient(func(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+				data.CheckWithClient(func(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 					if state.ID != originalID {
 						return fmt.Errorf("extension ID changed while removing configuration settings")
 					}
@@ -134,7 +135,7 @@ func TestAccKubernetesClusterExtension_removeConfigurationSettings(t *testing.T)
 					if err != nil {
 						return err
 					}
-					response, err := client.Containers.KubernetesExtensionsClient.Get(ctx, *id)
+					response, err := containersclient.From(client).KubernetesExtensionsClient.Get(ctx, *id)
 					if err != nil {
 						return err
 					}
@@ -152,13 +153,13 @@ func TestAccKubernetesClusterExtension_removeConfigurationSettings(t *testing.T)
 	})
 }
 
-func (r KubernetesClusterExtensionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r KubernetesClusterExtensionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := extensions.ParseScopedExtensionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.Containers.KubernetesExtensionsClient
+	client := containersclient.From(clients).KubernetesExtensionsClient
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
