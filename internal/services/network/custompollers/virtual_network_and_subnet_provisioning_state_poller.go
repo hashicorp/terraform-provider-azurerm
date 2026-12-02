@@ -1,3 +1,6 @@
+// Copyright IBM Corp. 2014, 2026
+// SPDX-License-Identifier: MPL-2.0
+
 package custompollers
 
 import (
@@ -6,20 +9,20 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-01-01/subnets"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-01-01/virtualnetworks"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
-	network "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 )
 
 var _ pollers.PollerType = &virtualNetworkAndSubnetProvisioningSucceededPoller{}
 
 type virtualNetworkAndSubnetProvisioningSucceededPoller struct {
-	client *network.Client
+	client *networkclient.Client
 	id     *commonids.SubnetId
 }
 
-func NewVirtualNetworkAndSubnetProvisioningSucceededPoller(client *network.Client, id *commonids.SubnetId) pollers.PollerType {
+func NewVirtualNetworkAndSubnetProvisioningSucceededPoller(client *networkclient.Client, id *commonids.SubnetId) pollers.PollerType {
 	return &virtualNetworkAndSubnetProvisioningSucceededPoller{
 		client: client,
 		id:     id,

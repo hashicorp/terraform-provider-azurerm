@@ -1,16 +1,17 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
 
 // ClientID validates the ClientID is valid for a Kubernetes Cluster
 // lintignore:V013 // the "msi" check returns a specific remediation message, not a generic not-in-slice error
-func ClientID(i interface{}, k string) ([]string, []error) {
+func ClientID(i any, k string) ([]string, []error) {
 	v, ok := i.(string)
 	if !ok {
 		return nil, []error{fmt.Errorf("expected type of %q to be string", k)}
@@ -25,7 +26,7 @@ func ClientID(i interface{}, k string) ([]string, []error) {
 	// since we can instead omit the `service_principal` block
 	if strings.EqualFold(v, "msi") {
 		return nil, []error{
-			fmt.Errorf("to define an AKS cluster with authentication via MSI - remove the `service_principal` block"),
+			errors.New("to define an AKS cluster with authentication via MSI - remove the `service_principal` block"),
 		}
 	}
 
