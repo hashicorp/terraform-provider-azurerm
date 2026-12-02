@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2025-06-01/elasticmonitorresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -64,13 +65,13 @@ func TestAccElasticCloudServerless_complete(t *testing.T) {
 	})
 }
 
-func (r ElasticCloudServerlessResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ElasticCloudServerlessResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := elasticmonitorresources.ParseMonitorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Elastic.ServerlessMonitorClient.MonitorsGet(ctx, *id)
+	resp, err := elasticclient.From(client).ServerlessMonitorClient.MonitorsGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

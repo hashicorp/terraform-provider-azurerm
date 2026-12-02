@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/monitorsresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2025-06-01/elasticmonitorresources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -44,7 +44,7 @@ func resourceElasticsearchImporter(ctx context.Context, d *pluginsdk.ResourceDat
 		return []*pluginsdk.ResourceData{d}, err
 	}
 
-	client := meta.(*clients.Client).Elastic.ServerlessMonitorClient
+	client := elasticclient.From(meta).ServerlessMonitorClient
 	resp, err := client.MonitorsGet(ctx, *id)
 	if err != nil {
 		return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving %s: %+v", id, err)

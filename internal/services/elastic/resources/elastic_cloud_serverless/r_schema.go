@@ -83,22 +83,22 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"generate_api_key": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 			ForceNew: true,
+			Default:  false,
 		},
 
 		"monitoring_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 			ForceNew: true,
+			Default:  true,
 		},
 
 		"plan_id": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "ess-consumption-2024",
 			ForceNew: true,
+			Default:  "ess-consumption-2024",
 			ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[a-z0-9_-]{1,50}$`),
 				"must be between 1 and 50 characters in length and contain only lowercase letters, numbers, hyphens and underscores"),
 		},
@@ -106,8 +106,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"publisher_id": {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			Default:      "elastic",
 			ForceNew:     true,
+			Default:      "elastic",
 			ValidateFunc: validation.StringIsNotWhiteSpace,
 		},
 
