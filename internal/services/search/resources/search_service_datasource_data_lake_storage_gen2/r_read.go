@@ -40,6 +40,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			if respModel := resp.Model; respModel != nil {
+				if respModel.Type != datasources.SearchIndexerDataSourceTypeAdlsgenTwo {
+					return fmt.Errorf("%s has type `%s` and cannot be managed by `%s`", *resourceId, respModel.Type, r.ResourceType())
+				}
 				state.FilesystemName = respModel.Container.Name
 				state.ContainerQuery = pointer.From(respModel.Container.Query)
 				state.Description = pointer.From(respModel.Description)
