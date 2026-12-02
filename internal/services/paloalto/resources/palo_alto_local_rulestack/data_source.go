@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/localrulestackresources"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -42,6 +44,10 @@ func (l DataSource) ResourceType() string {
 	return "azurerm_palo_alto_local_rulestack"
 }
 
+func (l DataSource) Description() string {
+	return "Use this data source to access information about an existing Palo Alto Networks Rulestack."
+}
+
 func (l DataSource) ModelObject() any {
 	return &LocalRulestackDataSourceModel{}
 }
@@ -49,6 +55,7 @@ func (l DataSource) ModelObject() any {
 func (l DataSource) Arguments() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Palo Alto Networks Rulestack.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.LocalRuleStackName,
@@ -63,48 +70,57 @@ func (l DataSource) Attributes() map[string]*schema.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"vulnerability_profile": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Vulnerability Profile used by the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"anti_spyware_profile": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Anti-Spyware setting used by the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"anti_virus_profile": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Anti-Virus setting used by the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"url_filtering_profile": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URL Filtering Profile used by the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"file_blocking_profile": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The File Blocking Profile used by the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"dns_subscription": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The DNS Subscription setting used by the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"outbound_trust_certificate": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The trusted egress decryption profile data for the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"outbound_untrust_certificate": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The untrusted egress decryption profile data for the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The description of the Palo Alto Networks Rulestack.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -113,14 +129,14 @@ func (l DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.PaloAlto.LocalRulestackResources
+			client := paloaltoclient.From(metadata.Client).LocalRulestackResources
 
 			var state LocalRulestackDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
 				return err
 			}
 
-			id := localrulestackresources.NewLocalRulestackID(metadata.Client.Account.SubscriptionId, state.ResourceGroupName, state.Name)
+			id := localrulestackresources.NewLocalRulestackID(account.From(metadata.Client).SubscriptionId, state.ResourceGroupName, state.Name)
 
 			existing, err := client.LocalRulestacksGet(ctx, id)
 			if err != nil {

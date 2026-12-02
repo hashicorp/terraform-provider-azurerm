@@ -5,12 +5,14 @@ package site_recovery_vmware_replication_policy
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -24,15 +26,15 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			id, err := replicationpolicies.ParseReplicationPolicyID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parsing %s: %+v", metadata.ResourceData.Id(), err)
+				return err
 			}
 
-			client := metadata.Client.RecoveryServices.ReplicationPoliciesClient
+			client := recoveryservicesclient.From(metadata.Client).ReplicationPoliciesClient
 
 			recoveryPoint := plan.RecoveryPointRetentionInMinutes
 			appConsistency := plan.ApplicationConsistentSnapshotFrequencyInMinutes
 			if appConsistency > recoveryPoint {
-				return fmt.Errorf("the value of `application_consistent_snapshot_frequency_in_minutes` must be less than or equal to the value of `recovery_point_retention_in_minutes`")
+				return errors.New("the value of `application_consistent_snapshot_frequency_in_minutes` must be less than or equal to the value of `recovery_point_retention_in_minutes`")
 			}
 
 			parameters := replicationpolicies.UpdatePolicyInput{
