@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -81,14 +82,14 @@ func TestAccApiManagementPolicy_customPolicy(t *testing.T) {
 	})
 }
 
-func (ApiManagementPolicyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementPolicyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := policy.ParseServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	serviceId := apimanagementservice.NewServiceID(id.SubscriptionId, id.ResourceGroupName, id.ServiceName)
-	resp, err := clients.ApiManagement.ServiceClient.Get(ctx, serviceId)
+	resp, err := apimanagementclient.From(clients).ServiceClient.Get(ctx, serviceId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -118,7 +119,7 @@ resource "azurerm_api_management" "test" {
 
 resource "azurerm_api_management_policy" "test" {
   api_management_id = azurerm_api_management.test.id
-  xml_link          = "https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/main/internal/services/apimanagement/testdata/api_management_policy_test.xml"
+  xml_link          = "https://raw.githubusercontent.com/hashicorp/terraform-provider-azurerm/main/internal/services/apimanagement/resources/api_management_policy/testdata/api_management_policy_test.xml"
 }
 `, data.RandomInteger, data.Locations.Primary)
 }
