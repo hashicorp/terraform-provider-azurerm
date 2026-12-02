@@ -79,7 +79,7 @@ The following arguments are supported:
 
 * `national_character_set` - (Optional) The national character set for the Autonomous Database. Possible values are `AL16UTF16` and `UTF8`. Defaults to `AL16UTF16`. Changing this forces a new Autonomous Database to be created.
 
-~> **Note:** When `db_workload` is `AJD`, `character_set` must be `AL32UTF8` and `national_character_set` must be `AL16UTF16`.
+~> **Note:** When `db_workload` is `AJD`, `character_set` and `national_character_set` must be omitted.
 
 * `subnet_id` - (Optional) The [OCID](https://docs.cloud.oracle.com/iaas/Content/General/Concepts/identifiers.htm) of the subnet the resource is associated with. Changing this forces a new Autonomous Database to be created.
 

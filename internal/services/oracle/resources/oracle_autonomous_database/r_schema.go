@@ -49,7 +49,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional:     true,
 			Default:      "AL32UTF8",
 			ForceNew:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			ValidateFunc: validate.AutonomousDatabaseCharacterSet,
 		},
 
 		"compute_count": {
@@ -143,7 +143,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional:     true,
 			Default:      "AL16UTF16",
 			ForceNew:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			ValidateFunc: validate.AutonomousDatabaseNationalCharacterSet,
 		},
 
 		// Optional
@@ -215,29 +215,24 @@ func (Resource) CustomizeDiff() sdk.ResourceFunc {
 				return nil
 			}
 
-			var model AutonomousDatabaseRegularResourceModel
-			if err := metadata.DecodeDiff(&model); err != nil {
-				return fmt.Errorf("decoding: %+v", err)
-			}
-
-			if model.DbWorkload != string(autonomousdatabases.WorkloadTypeAJD) {
+			rawConfig := metadata.ResourceDiff.GetRawConfig()
+			if rawConfig.IsNull() || !rawConfig.IsKnown() {
 				return nil
 			}
 
-			return pluginsdk.CustomDiffWithAll(
-				func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
-					if model.CharacterSet != "" && model.CharacterSet != "AL32UTF8" {
-						return fmt.Errorf("`character_set` must be `AL32UTF8` when `db_workload` is `AJD`")
-					}
-					return nil
-				},
-				func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
-					if model.NationalCharacterSet != "" && model.NationalCharacterSet != "AL16UTF16" {
-						return fmt.Errorf("`national_character_set` must be `AL16UTF16` when `db_workload` is `AJD`")
-					}
-					return nil
-				},
-			)(ctx, metadata.ResourceDiff, metadata.Client)
+			workload := rawConfig.GetAttr("db_workload")
+			if workload.IsNull() || !workload.IsKnown() || workload.AsString() != string(autonomousdatabases.WorkloadTypeAJD) {
+				return nil
+			}
+
+			// Inspect configuration so omitted arguments are not mistaken for schema defaults.
+			for _, name := range []string{"character_set", "national_character_set"} {
+				value := rawConfig.GetAttr(name)
+				if value.IsKnown() && !value.IsNull() {
+					return fmt.Errorf("`%s` must be omitted when `db_workload` is `AJD`; OCI applies the default automatically", name)
+				}
+			}
+			return nil
 		},
 	}
 }
