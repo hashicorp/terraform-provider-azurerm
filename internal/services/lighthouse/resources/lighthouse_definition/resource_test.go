@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/managedservices/2022-10-01/registrationdefinitions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	lighthouseclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/lighthouse/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -43,6 +44,7 @@ func TestAccLighthouseDefinition_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("authorization.0.principal_display_name").HasValue("Tier 1 Support"),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 	})
 }
 
@@ -117,6 +119,7 @@ func TestAccLighthouseDefinition_update(t *testing.T) {
 				check.That(data.ResourceName).Key("lighthouse_definition_id").IsUUID(),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 		{
 			Config: r.complete(id, secondTenantID, principalID, data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -126,6 +129,7 @@ func TestAccLighthouseDefinition_update(t *testing.T) {
 				check.That(data.ResourceName).Key("description").HasValue("Acceptance Test Lighthouse Definition"),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 		// multiple DelegatedRoleDefinitionIds
 		{
 			Config: r.updateDelegatedRoleDefinitionIds(id, secondTenantID, principalID, data),
@@ -133,18 +137,21 @@ func TestAccLighthouseDefinition_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 		{
 			Config: r.complete(id, secondTenantID, principalID, data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 		{
 			Config: r.basic(id, secondTenantID, principalID, data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 	})
 }
 
@@ -167,6 +174,7 @@ func TestAccLighthouseDefinition_emptyID(t *testing.T) {
 				check.That(data.ResourceName).Key("lighthouse_definition_id").Exists(),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 	})
 }
 
@@ -193,6 +201,7 @@ func TestAccLighthouseDefinition_plan(t *testing.T) {
 				check.That(data.ResourceName).Key("lighthouse_definition_id").Exists(),
 			),
 		},
+		data.ImportStep("lighthouse_definition_id"),
 	})
 }
 
@@ -217,13 +226,13 @@ func TestAccLighthouseDefinition_eligibleAuthorization(t *testing.T) {
 	})
 }
 
-func (LighthouseDefinitionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (LighthouseDefinitionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := registrationdefinitions.ParseScopedRegistrationDefinitionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Lighthouse.DefinitionsClient.Get(ctx, *id)
+	resp, err := lighthouseclient.From(clients).DefinitionsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
