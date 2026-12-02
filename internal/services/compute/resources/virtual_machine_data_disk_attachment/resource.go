@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package virtual_machine_data_disk_attachment
@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -63,15 +63,16 @@ type KeyEncryptionKey struct {
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualMachineDataDiskAttachmentCreateUpdate,
-		Read:   resourceVirtualMachineDataDiskAttachmentRead,
-		Update: resourceVirtualMachineDataDiskAttachmentCreateUpdate,
-		Delete: resourceVirtualMachineDataDiskAttachmentDelete,
+		Description: "Manages attaching a Disk to a Virtual Machine.",
+		Create:      resourceVirtualMachineDataDiskAttachmentCreateUpdate,
+		Read:        resourceVirtualMachineDataDiskAttachmentRead,
+		Update:      resourceVirtualMachineDataDiskAttachmentCreateUpdate,
+		Delete:      resourceVirtualMachineDataDiskAttachmentDelete,
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := parse.DataDiskID(id)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			client := meta.(*clients.Client).Compute.VirtualMachinesClient
+			client := computeclient.From(meta).VirtualMachinesClient
 			id, err := parse.DataDiskID(d.Id())
 			if err != nil {
 				return nil, err

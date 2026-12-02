@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package arc_kubernetes_cluster_test
@@ -10,6 +10,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"math/rand"
 	"os"
@@ -21,7 +22,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	arckubernetesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -104,13 +106,13 @@ func TestAccArcKubernetesCluster_complete(t *testing.T) {
 	})
 }
 
-func (r ArcKubernetesClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ArcKubernetesClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := connectedclusters.ParseConnectedClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.ArcKubernetes.ArcKubernetesClient
+	client := arckubernetesclient.From(clients).ArcKubernetesClient
 	resp, err := client.ConnectedClusterGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
@@ -369,7 +371,7 @@ resource "azurerm_arc_kubernetes_cluster" "test" {
 func (r ArcKubernetesClusterResource) generateKey() (string, string, error) {
 	privateKey, err := rsa.GenerateKey(cryptoRand.Reader, 4096)
 	if err != nil {
-		return "", "", fmt.Errorf("failed to generate RSA key")
+		return "", "", errors.New("failed to generate RSA key")
 	}
 
 	privateKeyBytes := x509.MarshalPKCS1PrivateKey(privateKey)
@@ -380,7 +382,7 @@ func (r ArcKubernetesClusterResource) generateKey() (string, string, error) {
 
 	privatePem := pem.EncodeToMemory(privateKeyBlock)
 	if privatePem == nil {
-		return "", "", fmt.Errorf("failed to encode pem")
+		return "", "", errors.New("failed to encode pem")
 	}
 
 	return string(privatePem), base64.StdEncoding.EncodeToString(x509.MarshalPKCS1PublicKey(&privateKey.PublicKey)), nil

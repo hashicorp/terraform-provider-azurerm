@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package trusted_signing_account_test
@@ -12,19 +12,20 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/codesigning/2025-10-13/codesigningaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	codesigningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/resources/trusted_signing_account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type TrustedSigningAccountResource struct{}
 
-func (a TrustedSigningAccountResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (a TrustedSigningAccountResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := codesigningaccounts.ParseCodeSigningAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.CodeSigning.Client.CodeSigningAccounts.Get(ctx, *id)
+	resp, err := codesigningclient.From(client).Client.CodeSigningAccounts.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

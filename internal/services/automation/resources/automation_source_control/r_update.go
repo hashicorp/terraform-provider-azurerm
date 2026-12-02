@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automation_source_control
@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/sourcecontrol"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 )
 
 func (m Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) (err error) {
-			client := meta.Client.Automation.SourceControl
+			client := automationclient.From(meta.Client).SourceControl
 
 			id, err := sourcecontrol.ParseSourceControlID(meta.ResourceData.Id())
 			if err != nil {
@@ -59,7 +60,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 			upd.Properties = prop
 			if _, err = client.Update(ctx, *id, upd); err != nil {
-				return fmt.Errorf("updating %s: %v", *id, err)
+				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
 			return nil
