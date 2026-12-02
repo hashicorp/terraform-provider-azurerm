@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/types"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
 
 // ApplyStep returns a Test Step which applies a Configuration and then check that the
@@ -65,7 +65,7 @@ func (td TestData) DisappearsStep(data DisappearsStepData) resource.TestStep {
 	}
 }
 
-type ClientCheckFunc func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error
+type ClientCheckFunc func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error
 
 // CheckWithClient returns a TestCheckFunc which will call a ClientCheckFunc
 // with the provider context and clients
