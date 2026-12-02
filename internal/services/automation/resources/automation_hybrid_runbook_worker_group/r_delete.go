@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/hybridrunbookworkergroup"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/listallhybridrunbookworkergroupinautomationaccount"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 )
 
 func (m Resource) Delete() sdk.ResourceFunc {
@@ -26,7 +27,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			// in the ListAllHybridRunbookWorkerGroupInAutomationAccount client, not in the
 			// main HybridRunbookWorkerGroup client where it logically belongs
 			// Issue tracked in: https://github.com/Azure/azure-rest-api-specs/issues/38703
-			client := meta.Client.Automation.ListAllHybridRunbookWorkerGroupInAutomationAccount
+			client := automationclient.From(meta.Client).ListAllHybridRunbookWorkerGroupInAutomationAccount
 
 			// Convert the ID to the listallhybridrunbookworkergroupinautomationaccount package format
 			deleteId := listallhybridrunbookworkergroupinautomationaccount.NewHybridRunbookWorkerGroupID(
@@ -37,7 +38,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			)
 
 			if _, err = client.HybridRunbookWorkerGroupDelete(ctx, deleteId); err != nil {
-				return fmt.Errorf("deleting %s: %v", id, err)
+				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 			return nil
 		},

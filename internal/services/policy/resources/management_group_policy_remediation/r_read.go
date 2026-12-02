@@ -5,25 +5,26 @@ package management_group_policy_remediation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/policyinsights/2021-10-01/remediations"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagementGroupPolicyRemediationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Policy.RemediationsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := policyclient.From(meta).RemediationsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := remediations.ParseProviders2RemediationID(d.Id())
 	if err != nil {
-		return fmt.Errorf("reading Policy Remediation: %+v", err)
+		return err
 	}
 
 	resp, err := client.GetAtManagementGroup(ctx, *id)
@@ -71,11 +72,11 @@ func managementGroupPolicyRemediationCancellationRefreshFunc(ctx context.Context
 			return nil, "", fmt.Errorf("issuing read request for %s: %+v", id.ID(), err)
 		}
 
-		if resp.Model.Properties == nil {
-			return nil, "", fmt.Errorf("`properties` was nil")
+		if resp.Model == nil || resp.Model.Properties == nil {
+			return nil, "", errors.New("`properties` was nil")
 		}
 		if resp.Model.Properties.ProvisioningState == nil {
-			return nil, "", fmt.Errorf("`properties.ProvisioningState` was nil")
+			return nil, "", errors.New("`properties.ProvisioningState` was nil")
 		}
 		return resp, *resp.Model.Properties.ProvisioningState, nil
 	}
