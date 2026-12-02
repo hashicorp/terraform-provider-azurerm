@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 )
 
 const GuardOperationDeleteProtectedItem = "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/delete"
@@ -42,9 +43,9 @@ func (a *Action) Schema(_ context.Context, _ action.SchemaRequest, resp *action.
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"protected_item_id": schema.StringAttribute{
-				Required:            true,
 				Description:         "The ID of the Recovery Services protected item to unlock for deletion.",
 				MarkdownDescription: "The ID of the Recovery Services protected item to unlock for deletion.",
+				Required:            true,
 				Validators: []validator.String{
 					typehelpers.WrappedStringValidator{
 						Func: protecteditems.ValidateProtectedItemID,
@@ -75,7 +76,7 @@ func (a *Action) Invoke(ctx context.Context, request action.InvokeRequest, resp 
 		return
 	}
 
-	client := a.Client.RecoveryServices
+	client := recoveryservicesclient.From(a.Client)
 	existing, err := client.ProtectedItemsClient.Get(ctx, *id, protecteditems.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
