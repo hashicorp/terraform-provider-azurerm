@@ -13,14 +13,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2023-12-15-preview/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/namespacetopics"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.EventGrid.NamespaceTopicsClient
-			namespacesClient := metadata.Client.EventGrid.NamespacesClient
+			client := eventgridclient.From(metadata.Client).NamespaceTopicsClient
+			namespacesClient := eventgridclient.From(metadata.Client).NamespacesClient
 
 			id, err := namespacetopics.ParseNamespaceTopicID(metadata.ResourceData.Id())
 			if err != nil {
@@ -28,7 +29,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			}
 
 			if err := client.DeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %s: %v", *id, err)
+				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 
 			namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)

@@ -13,6 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2023-12-15-preview/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/namespacetopics"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/topics"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -37,8 +39,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description:  "The Capacity / Throughput Units for an Eventgrid Namespace.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
-			ValidateFunc: validation.IntBetween(1, 40),
 			Default:      1,
+			ValidateFunc: validation.IntBetween(1, 40),
 		},
 
 		"identity": commonschema.SystemAssignedUserAssignedIdentityOptional(),
@@ -70,19 +72,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description: "Whether public network access is allowed for this server.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
+			Default:     string(namespaces.PublicNetworkAccessEnabled),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(namespaces.PublicNetworkAccessEnabled),
 				string(namespaces.PublicNetworkAccessDisabled),
 			}, false),
-			Default: string(namespaces.PublicNetworkAccessEnabled),
 		},
 
 		"sku": {
 			Description:  "Which tier to use.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ValidateFunc: validation.StringInSlice(namespaces.PossibleValuesForSkuName(), false),
 			Default:      namespaces.SkuNameStandard,
+			ValidateFunc: validation.StringInSlice(namespaces.PossibleValuesForSkuName(), false),
 		},
 
 		"topic_spaces_configuration": {
@@ -195,7 +197,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				return nil
 			}
 
-			if metadata.Client.Features.EnhancedValidation.PreflightEnabled {
+			if features.From(metadata.Client).EnhancedValidation.PreflightEnabled {
 				if len(metadata.ResourceDiff.GetChangedKeysPrefix("")) > 0 || metadata.ResourceDiff.Id() == "" {
 					var model EventGridNamespaceResourceModel
 					if err := metadata.DecodeDiff(&model); err != nil {
@@ -207,7 +209,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 						return err
 					}
 
-					id := namespaces.NewNamespaceID(metadata.Client.Account.SubscriptionId, model.ResourceGroup, model.Name)
+					id := namespaces.NewNamespaceID(account.From(metadata.Client).SubscriptionId, model.ResourceGroup, model.Name)
 					preflightValidate, err := preflight.NewValidationRequest(pointer.To(model.Location), pointer.To(id), "2023-12-15-preview", req)
 					if err != nil {
 						return fmt.Errorf("constructing preflight validation request: %w", err)

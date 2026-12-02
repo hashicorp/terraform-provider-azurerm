@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2023-12-15-preview/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/namespacetopics"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -20,8 +22,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.EventGrid.NamespaceTopicsClient
-			namespacesClient := metadata.Client.EventGrid.NamespacesClient
+			client := eventgridclient.From(metadata.Client).NamespaceTopicsClient
+			namespacesClient := eventgridclient.From(metadata.Client).NamespacesClient
 
 			var model EventGridNamespaceTopicResourceModel
 			if err := metadata.Decode(&model); err != nil {
@@ -35,11 +37,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := namespacetopics.NewNamespaceTopicID(namespaceId.SubscriptionId, namespaceId.ResourceGroupName, namespaceId.NamespaceName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+						return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 					}
 				}
 
@@ -57,7 +59,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				},
 			}
 
-			if err = client.CreateOrUpdateCallbackThenPoll(ctx, id, namespaceTopic, metadata.SetIDCallback(&id)); err != nil {
+			if err = client.CreateOrUpdateCallbackThenPoll(ctx, id, namespaceTopic, metadata.SetIDAndIdentityCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
