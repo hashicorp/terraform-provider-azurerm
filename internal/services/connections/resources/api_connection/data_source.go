@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package api_connection
@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2016-06-01/connections"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -37,6 +39,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_api_connection"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing API Connection."
+}
+
 func (r DataSource) ModelObject() any {
 	return &ApiConnectionDataSourceModel{}
 }
@@ -48,6 +54,7 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the API Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -62,13 +69,15 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"managed_api_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Managed API that this connection is linked to.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"display_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The display name of the API Connection.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"kind": {
@@ -77,8 +86,9 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"parameter_values": {
-			Type:     pluginsdk.TypeMap,
-			Computed: true,
+			Description: "A mapping of parameter names to their values for the API Connection.",
+			Type:        pluginsdk.TypeMap,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -92,8 +102,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Connections.ConnectionsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := connectionsclient.From(metadata.Client).ConnectionsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ApiConnectionDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

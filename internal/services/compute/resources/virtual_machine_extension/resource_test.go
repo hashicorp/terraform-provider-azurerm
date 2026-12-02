@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package virtual_machine_extension_test
@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachineextensions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -108,6 +109,7 @@ func TestAccVirtualMachineExtension_concurrent(t *testing.T) {
 				acceptance.TestMatchResourceAttr(secondResourceName, "type", regexp.MustCompile("NetworkWatcherAgentLinux")),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -125,6 +127,7 @@ func TestAccVirtualMachineExtension_provisionAfterExtensions(t *testing.T) {
 				acceptance.TestMatchResourceAttr(secondResourceName, "type", regexp.MustCompile("NetworkWatcherAgentLinux")),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -150,13 +153,13 @@ func TestAccVirtualMachineExtension_protectedSettingsFromKeyVault(t *testing.T) 
 	})
 }
 
-func (t VirtualMachineExtensionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualMachineExtensionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualmachineextensions.ParseExtensionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.VirtualMachineExtensionsClient.Get(ctx, *id, virtualmachineextensions.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).VirtualMachineExtensionsClient.Get(ctx, *id, virtualmachineextensions.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
