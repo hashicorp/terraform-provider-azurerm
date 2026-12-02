@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,8 +18,8 @@ import (
 )
 
 func resourceDataFactoryDatasetParquetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataFactory.DatasetClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := datafactoryclient.From(meta).DatasetClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.DataSetID(d.Id())
@@ -70,17 +70,17 @@ func resourceDataFactoryDatasetParquetRead(d *pluginsdk.ResourceData, meta any) 
 	if properties := parquetTable.ParquetDatasetTypeProperties; properties != nil {
 		if httpServerLocation, ok := properties.Location.AsHTTPServerLocation(); ok {
 			if err := d.Set("http_server_location", helpers.FlattenDataFactoryDatasetHTTPServerLocation(httpServerLocation)); err != nil {
-				return fmt.Errorf("setting `http_server_location` for Data Factory Parquet Dataset %s", err)
+				return fmt.Errorf("setting `http_server_location` for Data Factory Parquet Dataset %+v", err)
 			}
 		}
 		if azureBlobStorageLocation, ok := properties.Location.AsAzureBlobStorageLocation(); ok {
 			if err := d.Set("azure_blob_storage_location", helpers.FlattenDataFactoryDatasetAzureBlobStorageLocation(azureBlobStorageLocation)); err != nil {
-				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Parquet Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Parquet Dataset %+v", err)
 			}
 		}
 		if azureBlobFSLocation, ok := properties.Location.AsAzureBlobFSLocation(); ok {
 			if err := d.Set("azure_blob_fs_location", helpers.FlattenDataFactoryDatasetAzureBlobFSLocation(azureBlobFSLocation)); err != nil {
-				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Parquet Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Parquet Dataset %+v", err)
 			}
 		}
 
