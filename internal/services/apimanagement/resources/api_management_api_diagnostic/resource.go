@@ -5,7 +5,7 @@ package api_management_api_diagnostic
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/apidiagnostic"
@@ -37,11 +37,11 @@ func RegisterResource() *pluginsdk.Resource {
 		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, i any) error {
 			format := d.GetRawConfig().GetAttr("operation_name_format")
 			if !format.IsNull() && d.Get("identifier") != "applicationinsights" {
-				return fmt.Errorf("`operation_name_format` cannot be set when `identifier` is not `applicationinsights`")
+				return errors.New("`operation_name_format` cannot be set when `identifier` is not `applicationinsights`")
 			}
 
 			if v := d.GetRawConfig().AsValueMap()["metrics_enabled"]; !v.IsNull() && d.Get("identifier") != "applicationinsights" {
-				return fmt.Errorf("`metrics_enabled` can only be set when `identifier` is set to `applicationinsights`")
+				return errors.New("`metrics_enabled` can only be set when `identifier` is set to `applicationinsights`")
 			}
 
 			return nil
