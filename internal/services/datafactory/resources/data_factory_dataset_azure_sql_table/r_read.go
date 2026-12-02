@@ -11,6 +11,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -62,7 +63,7 @@ func (Resource) Read() sdk.ResourceFunc {
 				state.LinkedServiceId = linkedServiceId.ID()
 
 				// TODO 6.0 - remove once all Linked Service resources have migrated their IDs to the go-azure-sdk IDs
-				if configured, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Get("linked_service_id").(string)); err == nil && configured.ID() == linkedServiceId.ID() {
+				if configured, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Get("linked_service_id").(string)); err == nil && resourceids.Match(configured, &linkedServiceId) {
 					state.LinkedServiceId = d.Get("linked_service_id").(string)
 				}
 			}
