@@ -12,14 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/virtualnetworklinks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	privatednsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourcePrivateDnsZoneVirtualNetworkLinkRead,
+		Description: "Use this data source to access information about an existing Private DNS zone Virtual Network Link. These Links enable DNS resolution and registration inside Azure Virtual Networks using Azure Private DNS.",
+		Read:        dataSourcePrivateDnsZoneVirtualNetworkLinkRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,30 +29,35 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Private DNS Zone Virtual Network Link.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"private_dns_zone_name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Private DNS zone (without a terminating dot).",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"virtual_network_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual Network that is linked to the DNS Zone.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"registration_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the auto-registration of Virtual Machine records in the Virtual Network in the Private DNS zone is enabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"resolution_policy": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The resolution policy of the Private DNS Zone Virtual Network Link.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -59,11 +66,11 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePrivateDnsZoneVirtualNetworkLinkRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).PrivateDns.VirtualNetworkLinksClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := privatednsclient.From(meta).VirtualNetworkLinksClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	subscriptionId := account.From(meta).SubscriptionId
 	id := virtualnetworklinks.NewVirtualNetworkLinkID(subscriptionId, d.Get("resource_group_name").(string), d.Get("private_dns_zone_name").(string), d.Get("name").(string))
 
 	resp, err := client.Get(ctx, id)

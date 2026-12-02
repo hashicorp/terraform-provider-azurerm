@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-// (@jackofallops) - Important property missing from the SDK / Swagger that will need to be added later: `upgrade_preference` https://docs.microsoft.com/azure/app-service/environment/using#upgrade-preference
+// (@jackofallops) - Important property missing from the SDK / Swagger that will need to be added later: `upgrade_preference` https://learn.microsoft.com/azure/app-service/environment/using#upgrade-preference
 
 type Resource struct{}
 
@@ -21,6 +21,10 @@ var (
 
 func (r Resource) ResourceType() string {
 	return "azurerm_app_service_environment_v3"
+}
+
+func (r Resource) Description() string {
+	return "Manages a 3rd Generation (v3) App Service Environment."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {

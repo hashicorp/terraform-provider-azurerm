@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/gatewayhostnameconfiguration"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceApiManagementGatewayHostnameConfigurationRead,
+		Description: "Use this data source to access information about an existing API Management Gateway Host Configuration.",
+		Read:        dataSourceApiManagementGatewayHostnameConfigurationRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,59 +28,67 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the API Management Gateway Host Name Configuration.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"api_management_id": {
+				Description:  "The ID of the API Management Service.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: apimanagementservice.ValidateServiceID,
 			},
 
-			"gateway_name": schemaz.SchemaApiManagementChildDataSourceName(),
+			"gateway_name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Management Gateway."),
 
 			"certificate_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the certificate used for TLS connection establishment.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"host_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The host name used for the API Management Gateway Host Name Configuration.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"request_client_certificate_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the API Management Gateway requests a client certificate.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"http2_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether HTTP/2.0 is supported.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"tls10_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether TLS 1.0 is supported.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"tls11_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether TLS 1.1 is supported.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceApiManagementGatewayHostnameConfigurationRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.GatewayHostNameConfigurationClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).GatewayHostNameConfigurationClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	apimId, err := apimanagementservice.ParseServiceID(d.Get("api_management_id").(string))
 	if err != nil {
-		return fmt.Errorf("parsing `api_management_id`: %v", err)
+		return err
 	}
 
 	id := gatewayhostnameconfiguration.NewHostnameConfigurationID(apimId.SubscriptionId, apimId.ResourceGroupName, apimId.ServiceName, d.Get("gateway_name").(string), d.Get("name").(string))
