@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package marketplace_role_assignment_test
@@ -18,17 +18,19 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/resources/marketplace_role_assignment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type RoleAssignmentMarketplaceResource struct{}
+type MarketplaceRoleAssignmentResource struct{}
 
 func TestAccRoleAssignmentMarketplace_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_marketplace_role_assignment", "test")
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Reader"
 
 	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
@@ -42,7 +44,7 @@ func TestAccRoleAssignmentMarketplace_regressionTest(t *testing.T) {
 
 func TestAccRoleAssignmentMarketplace_emptyName(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_marketplace_role_assignment", "test")
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Reader"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -63,7 +65,7 @@ func TestAccRoleAssignmentMarketplace_roleName(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_marketplace_role_assignment", "test")
 	id := uuid.New().String()
 
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Log Analytics Reader"
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
@@ -85,7 +87,7 @@ func TestAccRoleAssignmentMarketplace_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_marketplace_role_assignment", "test")
 	id := uuid.New().String()
 
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "ContainerApp Reader"
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
@@ -110,7 +112,7 @@ func TestAccRoleAssignmentMarketplace_builtin(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_marketplace_role_assignment", "test")
 	id := uuid.New().String()
 
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Monitoring Reader"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -131,7 +133,7 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipal(t *testing.T) {
 	ri := acceptance.RandTimeInt()
 	id := uuid.New().String()
 
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Contributor"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -144,6 +146,7 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipal(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data.ResourceName, "principal_type", "ServicePrincipal"),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -152,7 +155,7 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipalWithType(t *testing.T) {
 	ri := acceptance.RandTimeInt()
 	id := uuid.New().String()
 
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Log Analytics Contributor"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -164,6 +167,7 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipalWithType(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -172,7 +176,7 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipalGroup(t *testing.T) {
 	ri := acceptance.RandTimeInt()
 	id := uuid.New().String()
 
-	r := RoleAssignmentMarketplaceResource{}
+	r := MarketplaceRoleAssignmentResource{}
 	roleName := "Monitoring Contributor"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -184,10 +188,11 @@ func TestAccRoleAssignmentMarketplace_ServicePrincipalGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
-func (r RoleAssignmentMarketplaceResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MarketplaceRoleAssignmentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ScopedRoleAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
@@ -198,7 +203,7 @@ func (r RoleAssignmentMarketplaceResource) Exists(ctx context.Context, client *c
 		options.TenantId = &id.TenantId
 	}
 
-	resp, err := client.Authorization.ScopedRoleAssignmentsClient.GetById(ctx, commonids.NewScopeID(id.ID()), options)
+	resp, err := authorizationclient.From(client).ScopedRoleAssignmentsClient.GetById(ctx, commonids.NewScopeID(id.ID()), options)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -210,7 +215,7 @@ func (r RoleAssignmentMarketplaceResource) Exists(ctx context.Context, client *c
 	return pointer.To(true), nil
 }
 
-func (RoleAssignmentMarketplaceResource) emptyNameConfig(roleName string) string {
+func (MarketplaceRoleAssignmentResource) emptyNameConfig(roleName string) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "test" {}
 
@@ -237,7 +242,7 @@ resource "azurerm_marketplace_role_assignment" "test" {
 `, roleName)
 }
 
-func (RoleAssignmentMarketplaceResource) roleNameConfig(id string, roleName string) string {
+func (MarketplaceRoleAssignmentResource) roleNameConfig(id string, roleName string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -260,7 +265,7 @@ resource "azurerm_marketplace_role_assignment" "test" {
 `, id, roleName)
 }
 
-func (RoleAssignmentMarketplaceResource) requiresImportConfig(id string, roleName string) string {
+func (MarketplaceRoleAssignmentResource) requiresImportConfig(id string, roleName string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -275,10 +280,10 @@ resource "azurerm_marketplace_role_assignment" "import" {
     ]
   }
 }
-`, RoleAssignmentMarketplaceResource{}.roleNameConfig(id, roleName))
+`, MarketplaceRoleAssignmentResource{}.roleNameConfig(id, roleName))
 }
 
-func (RoleAssignmentMarketplaceResource) builtinConfig(id string, roleName string) string {
+func (MarketplaceRoleAssignmentResource) builtinConfig(id string, roleName string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -305,7 +310,7 @@ resource "azurerm_marketplace_role_assignment" "test" {
 `, roleName, id)
 }
 
-func (RoleAssignmentMarketplaceResource) servicePrincipal(rInt int, roleAssignmentID string, roleName string) string {
+func (MarketplaceRoleAssignmentResource) servicePrincipal(rInt int, roleAssignmentID string, roleName string) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
 
@@ -335,7 +340,7 @@ resource "azurerm_marketplace_role_assignment" "test" {
 `, rInt, roleAssignmentID, roleName)
 }
 
-func (RoleAssignmentMarketplaceResource) servicePrincipalWithType(rInt int, roleAssignmentID string, roleName string) string {
+func (MarketplaceRoleAssignmentResource) servicePrincipalWithType(rInt int, roleAssignmentID string, roleName string) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
 
@@ -366,7 +371,7 @@ resource "azurerm_marketplace_role_assignment" "test" {
 `, rInt, roleAssignmentID, roleName)
 }
 
-func (RoleAssignmentMarketplaceResource) group(rInt int, roleAssignmentID string, roleName string) string {
+func (MarketplaceRoleAssignmentResource) group(rInt int, roleAssignmentID string, roleName string) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
 
@@ -393,17 +398,17 @@ resource "azurerm_marketplace_role_assignment" "test" {
 `, rInt, roleAssignmentID, roleName)
 }
 
-func (r RoleAssignmentMarketplaceResource) deleteAssignedRole(t *testing.T, roleName string) func() {
+func (r MarketplaceRoleAssignmentResource) deleteAssignedRole(t *testing.T, roleName string) func() {
 	return func() {
 		clientManager, err := testclient.Build()
 		if err != nil {
 			t.Fatalf("building client: %+v", err)
 		}
 
-		ctx, cancel := context.WithDeadline(clientManager.StopContext, time.Now().Add(30*time.Minute))
+		ctx, cancel := context.WithDeadline(account.StopContext(clientManager), time.Now().Add(30*time.Minute))
 		defer cancel()
 
-		roleDefinitionsClient := clientManager.Authorization.ScopedRoleDefinitionsClient
+		roleDefinitionsClient := authorizationclient.From(clientManager).ScopedRoleDefinitionsClient
 		roleDefinitions, err := roleDefinitionsClient.List(ctx, commonids.NewScopeID(marketplace_role_assignment.MarketplaceScope), roledefinitions.ListOperationOptions{Filter: pointer.To(fmt.Sprintf("roleName eq '%s'", roleName))})
 		if err != nil {
 			t.Fatalf("loading Role Definition List: %+v", err)
@@ -413,7 +418,7 @@ func (r RoleAssignmentMarketplaceResource) deleteAssignedRole(t *testing.T, role
 			t.Fatalf("loading Role Definition List: failed to find role '%s'", roleName)
 		}
 
-		roleAssignmentsClient := clientManager.Authorization.ScopedRoleAssignmentsClient
+		roleAssignmentsClient := authorizationclient.From(clientManager).ScopedRoleAssignmentsClient
 		roleAssignments, err := roleAssignmentsClient.ListForScope(ctx, commonids.NewScopeID(marketplace_role_assignment.MarketplaceScope), roleassignments.DefaultListForScopeOperationOptions())
 		if err != nil {
 			t.Fatalf("loading Role Assignment List: %+v", err)

@@ -1,21 +1,23 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cdn_endpoint_custom_domain
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/Azure/azure-sdk-for-go/services/cdn/mgmt/2020-09-01/cdn" //nolint:staticcheck
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2025-12-01/customdomains"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/customdomains"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmCdnEndpointCustomDomainUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Cdn.CustomDomainsClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := cdnclient.From(meta).CustomDomainsClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := customdomains.ParseEndpointCustomDomainID(d.Id())
@@ -46,7 +48,7 @@ func resourceArmCdnEndpointCustomDomainUpdate(d *pluginsdk.ResourceData, meta an
 	if d.HasChange("cdn_managed_https") {
 		props := resp.CustomDomainProperties
 		if props == nil {
-			return fmt.Errorf("unexpected nil of `CustomDomainProperties` in response")
+			return errors.New("unexpected nil of `CustomDomainProperties` in response")
 		}
 
 		cdnManagedHTTPSParams = expandArmCdnEndpointCustomDomainCdnManagedHttpsSettings(d.Get("cdn_managed_https").([]any))
@@ -65,11 +67,11 @@ func resourceArmCdnEndpointCustomDomainUpdate(d *pluginsdk.ResourceData, meta an
 	if d.HasChange("user_managed_https") {
 		props := resp.CustomDomainProperties
 		if props == nil {
-			return fmt.Errorf("unexpected nil of `CustomDomainProperties` in response")
+			return errors.New("unexpected nil of `CustomDomainProperties` in response")
 		}
 
 		var err error
-		userManagedHTTPSParams, err = expandArmCdnEndpointCustomDomainUserManagedHttpsSettings(ctx, d.Get("user_managed_https").([]any), meta.(*clients.Client))
+		userManagedHTTPSParams, err = expandArmCdnEndpointCustomDomainUserManagedHttpsSettings(ctx, d.Get("user_managed_https").([]any), meta.(sdk.ClientProvider))
 		if err != nil {
 			return err
 		}
