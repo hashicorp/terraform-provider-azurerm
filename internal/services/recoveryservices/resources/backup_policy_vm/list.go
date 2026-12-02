@@ -5,6 +5,7 @@ package backup_policy_vm
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/framework/typehelpers"
@@ -19,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -55,8 +57,8 @@ func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListRes
 }
 
 func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	backupPoliciesClient := metadata.Client.RecoveryServices.BackupPoliciesClient
-	protectionPoliciesClient := metadata.Client.RecoveryServices.ProtectionPoliciesClient
+	backupPoliciesClient := recoveryservicesclient.From(metadata.Client).BackupPoliciesClient
+	protectionPoliciesClient := recoveryservicesclient.From(metadata.Client).ProtectionPoliciesClient
 
 	var data BackupProtectionPolicyVMListModel
 	diags := request.Config.Get(ctx, &data)
@@ -82,7 +84,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		sdk.SetResponseErrorDiagnostic(stream, "internal-error", fmt.Errorf("context had no deadline"))
+		sdk.SetResponseErrorDiagnostic(stream, "internal-error", errors.New("context had no deadline"))
 		return
 	}
 

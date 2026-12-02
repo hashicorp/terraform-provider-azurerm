@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/schemaregistry"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type EventHubNamespaceSchemaRegistryResource struct{}
+type EventhubNamespaceSchemaGroupResource struct{}
 
 func TestAccEventHubNamespaceSchemaRegistry_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventhub_namespace_schema_group", "test")
-	r := EventHubNamespaceSchemaRegistryResource{}
+	r := EventhubNamespaceSchemaGroupResource{}
 
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -31,7 +32,7 @@ func TestAccEventHubNamespaceSchemaRegistry_regressionTest(t *testing.T) {
 
 func TestAccEventHubNamespaceSchemaRegistry_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventhub_namespace_schema_group", "test")
-	r := EventHubNamespaceSchemaRegistryResource{}
+	r := EventhubNamespaceSchemaGroupResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -46,7 +47,7 @@ func TestAccEventHubNamespaceSchemaRegistry_basic(t *testing.T) {
 
 func TestAccEventHubNamespaceSchemaRegistry_schemaTypeJson(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventhub_namespace_schema_group", "test")
-	r := EventHubNamespaceSchemaRegistryResource{}
+	r := EventhubNamespaceSchemaGroupResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -59,13 +60,13 @@ func TestAccEventHubNamespaceSchemaRegistry_schemaTypeJson(t *testing.T) {
 	})
 }
 
-func (EventHubNamespaceSchemaRegistryResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (EventhubNamespaceSchemaGroupResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := schemaregistry.ParseSchemaGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Eventhub.SchemaRegistryClient.Get(ctx, *id)
+	resp, err := eventhubclient.From(clients).SchemaRegistryClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", *id, err)
 	}
@@ -73,7 +74,7 @@ func (EventHubNamespaceSchemaRegistryResource) Exists(ctx context.Context, clien
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (EventHubNamespaceSchemaRegistryResource) basic(data acceptance.TestData) string {
+func (EventhubNamespaceSchemaGroupResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -100,7 +101,7 @@ resource "azurerm_eventhub_namespace_schema_group" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (EventHubNamespaceSchemaRegistryResource) schemaType(data acceptance.TestData) string {
+func (EventhubNamespaceSchemaGroupResource) schemaType(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
