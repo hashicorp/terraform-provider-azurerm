@@ -276,7 +276,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(resp.HttpResponse) {
 					return fmt.Errorf("%s was not found", id)
 				}
-				return fmt.Errorf("making Read request on %s: %s", id, err)
+				return fmt.Errorf("making Read request on %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)

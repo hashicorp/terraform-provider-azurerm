@@ -607,15 +607,17 @@ jobs:
         run: make .tools/bin/gotestsum
       - name: Run tests
         run: |
+          pkg_list="$(./scripts/list-unit-test-pkgs.sh)"
+          readarray -t pkgs <<< "$pkg_list"
           .tools/bin/gotestsum \
            --format pkgname-and-test-fails \
            --format-hide-empty-pkg -- \
            -tags=externalprovider \
-           -ldflags="-w" \
+           -ldflags="-s -w" \
            -timeout=30s \
            -parallel=32 \
            -run='^Test[^A]|^TestA[^c]|^TestAc[^c]' \
-           ./...
+           "${pkgs[@]}"
       - name: Guidance on failure
         if: failure()
         run: |

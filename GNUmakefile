@@ -1,4 +1,9 @@
 TEST?=$$(go list ./... |grep -v 'vendor'|grep -v 'examples')
+ifeq ($(origin TEST), file)
+UNIT_TEST?=$$(./scripts/list-unit-test-pkgs.sh)
+else
+UNIT_TEST?=$(TEST)
+endif
 TESTTIMEOUT=180m
 TF_SCHEMA_PANIC_ON_ERROR=1
 
@@ -252,14 +257,14 @@ depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 
 ##@ Testing
 test: ## Run the unit tests
-	@TEST=$(TEST) ./scripts/checks/gradually-deprecated.sh
-	@TEST=$(TEST) ./scripts/checks/test.sh
+	@./scripts/checks/gradually-deprecated.sh
+	@pkgs="$(UNIT_TEST)" && TEST="$$pkgs" ./scripts/checks/test.sh
 
 testacc: ## Run acceptance tests for a package (TEST=./internal/services/<service>)
-	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
+	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-s -w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
 
 acctests: ## Run acceptance tests for a service (SERVICE=<service>)
-	TF_ACC=1 go test -v ./internal/services/$(SERVICE)/... $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
+	TF_ACC=1 go test -v ./internal/services/$(SERVICE)/... $(TESTARGS) -timeout $(TESTTIMEOUT) -ldflags="-s -w -X=github.com/hashicorp/terraform-provider-azurerm/version.ProviderVersion=acc"
 
 debugacc: ## Run acceptance tests under the delve debugger (TEST=./internal/services/<service>)
 	TF_ACC=1 dlv test $(TEST) --headless --listen=:2345 --api-version=2 -- -test.v $(TESTARGS)

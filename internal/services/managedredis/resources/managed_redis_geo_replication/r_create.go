@@ -66,7 +66,7 @@ func linkUnlinkGeoReplication(ctx context.Context, metadata sdk.ResourceMetaData
 		return err
 	}
 
-	if existing.Model.Properties == nil {
+	if existing.Model == nil || existing.Model.Properties == nil {
 		return fmt.Errorf("retrieving %s: `properties` was nil", primaryId)
 	}
 	if existing.Model.Properties.GeoReplication == nil {

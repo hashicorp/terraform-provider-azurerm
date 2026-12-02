@@ -37,7 +37,7 @@ func resourcePrivateDnsZoneFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 			recordSetID := privatedns.NewRecordTypeID(id.SubscriptionId, id.ResourceGroupName, id.PrivateDnsZoneName, privatedns.RecordTypeSOA, "@")
 			resp, err := recordSetsClient.RecordSetsGet(ctx, recordSetID)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", recordSetID, err)
+				return fmt.Errorf("retrieving %s: %+v", recordSetID, err)
 			}
 
 			if err := d.Set("soa_record", flattenPrivateDNSZoneSOARecord(resp.Model)); err != nil {

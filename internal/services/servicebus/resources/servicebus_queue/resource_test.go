@@ -68,6 +68,7 @@ func TestAccServiceBusQueue_update(t *testing.T) {
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("express_enabled").HasValue("true"),
 				check.That(data.ResourceName).Key("max_size_in_megabytes").HasValue("2048"),
 				check.That(data.ResourceName).Key("batched_operations_enabled").HasValue("false"),
@@ -84,6 +85,7 @@ func TestAccServiceBusQueue_enablePartitioningStandard(t *testing.T) {
 		{
 			Config: r.enablePartitioningStandard(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("partitioning_enabled").HasValue("true"),
 				// Ensure size is read back in its original value and not the x16 value returned by Azure
 				check.That(data.ResourceName).Key("max_size_in_megabytes").HasValue("5120"),
@@ -145,6 +147,7 @@ func TestAccServiceBusQueue_enableDuplicateDetection(t *testing.T) {
 		{
 			Config: r.enableDuplicateDetection(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("requires_duplicate_detection").HasValue("true"),
 			),
 		},
@@ -159,6 +162,7 @@ func TestAccServiceBusQueue_enableRequiresSession(t *testing.T) {
 		{
 			Config: r.enableRequiresSession(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("requires_session").HasValue("true"),
 			),
 		},
@@ -181,6 +185,7 @@ func TestAccServiceBusQueue_enableDeadLetteringOnMessageExpiration(t *testing.T)
 		{
 			Config: r.enableDeadLetteringOnMessageExpiration(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("dead_lettering_on_message_expiration").HasValue("true"),
 			),
 		},
@@ -241,7 +246,9 @@ func TestAccServiceBusQueue_maxDeliveryCount(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.maxDeliveryCount(data),
-			Check:  acceptance.ComposeTestCheckFunc(),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -262,6 +269,7 @@ func TestAccServiceBusQueue_forwardTo(t *testing.T) {
 		{
 			Config: r.forwardTo(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("forward_to").HasValue(fmt.Sprintf("acctestservicebusqueue-forward_to-%d", data.RandomInteger)),
 			),
 		},
@@ -284,6 +292,7 @@ func TestAccServiceBusQueue_forwardDeadLetteredMessagesTo(t *testing.T) {
 		{
 			Config: r.forwardDeadLetteredMessagesTo(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("forward_dead_lettered_messages_to").HasValue(fmt.Sprintf("acctestservicebusqueue-forward_dl_messages_to-%d", data.RandomInteger)),
 			),
 		},
@@ -302,51 +311,67 @@ func TestAccServiceBusQueue_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("Active"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Creating"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Creating"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Deleting"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Deleting"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Disabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Disabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "ReceiveDisabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("ReceiveDisabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Renaming"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Renaming"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "SendDisabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("SendDisabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Unknown"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Unknown"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Active"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Active"),
 			),
 		},

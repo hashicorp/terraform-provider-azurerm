@@ -27,7 +27,7 @@ func (t Resource) Update() sdk.ResourceFunc {
 
 			var config ApplicationLoadBalancerModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			payload := trafficcontrollerinterface.TrafficControllerUpdate{

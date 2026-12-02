@@ -56,7 +56,7 @@ func resourceBatchUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	identity, err := identity.ExpandUserAssignedMap(d.Get("identity").([]any))
 	if err != nil {
-		return fmt.Errorf(`expanding "identity": %v`, err)
+		return fmt.Errorf(`expanding "identity": %+v`, err)
 	}
 	parameters.Identity = identity
 

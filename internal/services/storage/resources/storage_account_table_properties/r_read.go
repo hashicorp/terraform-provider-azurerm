@@ -46,7 +46,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 
 			client, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Tables Client for %s: %v", *id, err)
+				return fmt.Errorf("building Tables Client for %s: %+v", *id, err)
 			}
 
 			props, err := client.GetServiceProperties(ctx)

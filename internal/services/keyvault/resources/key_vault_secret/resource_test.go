@@ -161,9 +161,10 @@ func TestAccKeyVaultSecret_disappearsWhenParentKeyVaultDeleted(t *testing.T) {
 	r := KeyVaultSecretResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClientForResource(r.destroyParentKeyVault, "azurerm_key_vault.test"),
 			),
 			ExpectNonEmptyPlan: true,
@@ -203,6 +204,7 @@ func TestAccKeyVaultSecret_update(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("rick-and-morty"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicUpdated(data),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -216,6 +218,7 @@ func TestAccKeyVaultSecret_update(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("szechuan"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -224,7 +227,7 @@ func TestAccKeyVaultSecret_updatingValueChangedExternally(t *testing.T) {
 	r := KeyVaultSecretResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -239,11 +242,11 @@ func TestAccKeyVaultSecret_updatingValueChangedExternally(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:   r.updateTags(data),
 			PlanOnly: true,
 		},
-		data.ImportStep(),
 	})
 }
 
@@ -259,6 +262,7 @@ func TestAccKeyVaultSecret_recovery(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("first"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:  r.softDeleteRecovery(data, false, "first"),
 			Destroy: true,
@@ -271,6 +275,7 @@ func TestAccKeyVaultSecret_recovery(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("second"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -308,6 +313,7 @@ func TestAccKeyVaultSecret_purge(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("rick-and-morty"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:  r.basic(data),
 			Destroy: true,
