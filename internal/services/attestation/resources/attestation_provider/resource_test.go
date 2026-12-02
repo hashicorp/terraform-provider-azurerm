@@ -23,7 +23,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/attestation/2020-10-01/attestationproviders"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	attestationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -32,14 +33,14 @@ type AttestationProviderResource struct {
 }
 
 func (r AttestationProviderResource) basicForResourceIdentity(data acceptance.TestData) string {
-	r.name = fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10))
+	r.name = "acctestap" + data.RandomStringOfLength(10)
 	return r.basic(data)
 }
 
 func TestAccAttestationProvider_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 	testCertificate, err := testGenerateTestCertificate("ENCOM")
 	if err != nil {
@@ -56,7 +57,7 @@ func TestAccAttestationProvider_regressionTest(t *testing.T) {
 func TestAccAttestationProvider_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -73,7 +74,7 @@ func TestAccAttestationProvider_basic(t *testing.T) {
 func TestAccAttestationProvider_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -90,7 +91,7 @@ func TestAccAttestationProvider_requiresImport(t *testing.T) {
 func TestAccAttestationProvider_completeString(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 	testCertificate, err := testGenerateTestCertificate("ENCOM")
 	if err != nil {
@@ -112,7 +113,7 @@ func TestAccAttestationProvider_completeString(t *testing.T) {
 func TestAccAttestationProvider_withPolicy(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -129,7 +130,7 @@ func TestAccAttestationProvider_withPolicy(t *testing.T) {
 func TestAccAttestationProvider_withPolicyUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -154,7 +155,7 @@ func TestAccAttestationProvider_withPolicyUpdate(t *testing.T) {
 func TestAccAttestationProvider_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_attestation_provider", "test")
 	r := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -164,12 +165,14 @@ func TestAccAttestationProvider_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -180,13 +183,13 @@ func TestAccAttestationProvider_update(t *testing.T) {
 	})
 }
 
-func (r AttestationProviderResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r AttestationProviderResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := attestationproviders.ParseAttestationProvidersID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Attestation.ProviderClient.Get(ctx, *id)
+	resp, err := attestationclient.From(clients).ProviderClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
