@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +24,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := commonids.ParseLogicAppId(metadata.ResourceData.Id())
 			if err != nil {
@@ -38,7 +39,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 			if existing.Model == nil || existing.Model.Properties == nil {
 				return fmt.Errorf("retrieving %s for update", id)
@@ -48,7 +49,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			sc, err := client.GetConfiguration(ctx, *id)
 			if err != nil || sc.Model == nil {
-				return fmt.Errorf("reading site_config for %s: %v", *id, err)
+				return fmt.Errorf("reading site_config for %s: %+v", *id, err)
 			}
 
 			existingSiteConfig := sc.Model.Properties
@@ -76,7 +77,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			) {
 				existingSiteConfig, err = expandLogicAppStandardSiteConfigForUpdate(data.SiteConfig, metadata, existingSiteConfig)
 				if err != nil {
-					return fmt.Errorf("expanding site_config update for %s: %v", *id, err)
+					return fmt.Errorf("expanding site_config update for %s: %+v", *id, err)
 				}
 
 				siteEnvelope.SiteConfig = existingSiteConfig

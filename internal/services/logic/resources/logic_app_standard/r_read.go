@@ -5,6 +5,7 @@ package logic_app_standard
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -25,7 +27,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			var state LogicAppResourceModel
 
@@ -310,9 +312,7 @@ func getBasicLogicAppSettings(d LogicAppResourceModel, endpointSuffix string) ([
 		extensionBundleVersion := d.BundleVersion
 
 		if extensionBundleVersion == "" {
-			return nil, fmt.Errorf(
-				"when `use_extension_bundle` is true, `bundle_version` must be specified",
-			)
+			return nil, errors.New("when `use_extension_bundle` is true, `bundle_version` must be specified")
 		}
 
 		bundleSettings := []webapps.NameValuePair{
