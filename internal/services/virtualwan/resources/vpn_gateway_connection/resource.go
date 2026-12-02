@@ -43,16 +43,18 @@ func RegisterResource() *pluginsdk.Resource {
 func vpnGatewayConnectionCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceDiff, _ any) error {
 	if vpnLinks, ok := d.GetOk("vpn_link"); ok {
 		for i := range vpnLinks.([]any) {
-			vpnLink := d.GetRawConfig().AsValueMap()["vpn_link"].AsValueSlice()[i].AsValueMap()
-			sharedKeyOk := !vpnLink["shared_key"].IsNull()
-			// Not sure if `GetRawConfig` can be used with `WriteOnly` property, but from the tests it seems to work
-			sharedKeyWoOk := !vpnLink["shared_key_wo"].IsNull()
-			_, sharedKeyWoVersionOk := d.GetOk(fmt.Sprintf("vpn_link.%d.shared_key_wo_version", i))
+			if vpnLinkValue := d.GetRawConfig().AsValueMap()["vpn_link"]; vpnLinkValue.IsKnown() {
+				vpnLink := vpnLinkValue.AsValueSlice()[i].AsValueMap()
+				sharedKeyOk := !vpnLink["shared_key"].IsNull()
+				// Not sure if `GetRawConfig` can be used with `WriteOnly` property, but from the tests it seems to work
+				sharedKeyWoOk := !vpnLink["shared_key_wo"].IsNull()
+				_, sharedKeyWoVersionOk := d.GetOk(fmt.Sprintf("vpn_link.%d.shared_key_wo_version", i))
 
-			if sharedKeyOk && sharedKeyWoOk {
-				return fmt.Errorf("`vpn_link.%d.shared_key` cannot be set at the same time with `vpn_link.%d.shared_key_wo`", i, i)
-			} else if sharedKeyWoOk != sharedKeyWoVersionOk {
-				return fmt.Errorf("both `vpn_link.%d.shared_key_wo` and `vpn_link.%d.shared_key_wo_version` should be set at the same time", i, i)
+				if sharedKeyOk && sharedKeyWoOk {
+					return fmt.Errorf("`vpn_link.%d.shared_key` cannot be set at the same time with `vpn_link.%d.shared_key_wo`", i, i)
+				} else if sharedKeyWoOk != sharedKeyWoVersionOk {
+					return fmt.Errorf("both `vpn_link.%d.shared_key_wo` and `vpn_link.%d.shared_key_wo_version` should be set at the same time", i, i)
+				}
 			}
 		}
 	}
