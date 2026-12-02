@@ -103,11 +103,13 @@ func expandVirtualMachineConfiguration(input []VirtualMachineConfiguration) *sap
 
 	virtualMachineConfiguration := input[0]
 
-	imageReference := expandImageReference(virtualMachineConfiguration.ImageReference)
+	var imageReference *sapvirtualinstances.ImageReference
 	if v := virtualMachineConfiguration.SourceImageId; v != "" {
 		imageReference = &sapvirtualinstances.ImageReference{
 			Id: pointer.To(v),
 		}
+	} else {
+		imageReference = expandImageReference(virtualMachineConfiguration.ImageReference)
 	}
 
 	return &sapvirtualinstances.VirtualMachineConfiguration{
