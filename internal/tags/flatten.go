@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package tags
@@ -26,7 +26,7 @@ func Flatten(tagMap map[string]*string) map[string]any {
 
 func FlattenAndSet(d *pluginsdk.ResourceData, tagMap map[string]*string) error {
 	if err := d.Set("tags", Flatten(tagMap)); err != nil {
-		return fmt.Errorf("setting `tags`: %s", err)
+		return fmt.Errorf("setting `tags`: %+v", err)
 	}
 
 	return nil
