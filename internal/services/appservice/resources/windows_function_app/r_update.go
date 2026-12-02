@@ -5,6 +5,7 @@ package windows_function_app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -14,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -22,12 +25,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageDomainSuffix, ok := metadata.Client.Account.Environment.Storage.DomainSuffix()
+			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment %q", metadata.Client.Account.Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := commonids.ParseFunctionAppID(metadata.ResourceData.Id())
 			if err != nil {
@@ -41,7 +44,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil || existing.Model == nil {
-				return fmt.Errorf("reading Windows %s: %v", id, err)
+				return fmt.Errorf("reading Windows %s: %+v", id, err)
 			}
 
 			model := *existing.Model
@@ -65,7 +68,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					return err
 				}
 
-				servicePlanClient := metadata.Client.AppService.ServicePlanClient
+				servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 				servicePlan, err := servicePlanClient.Get(ctx, *servicePlanId)
 				if err != nil {
 					return fmt.Errorf("reading new service plan (%s) for Windows %s: %+v", servicePlanId, id, err)
@@ -183,7 +186,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 					if !contentSharePresent {
 						if contentOverVnetEnabled {
-							return fmt.Errorf("the value of WEBSITE_CONTENTSHARE must be set to a predefined share when the storage account is restricted to a virtual network")
+							return errors.New("the value of WEBSITE_CONTENTSHARE must be set to a predefined share when the storage account is restricted to a virtual network")
 						}
 						state.AppSettings["WEBSITE_CONTENTSHARE"] = fmt.Sprintf("%s-%s", strings.ToLower(state.Name), suffix)
 					}

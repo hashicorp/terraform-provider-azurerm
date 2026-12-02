@@ -41,7 +41,7 @@ func (p resourceGroupPreventDeletePoller) Poll(ctx context.Context) (*pollers.Po
 		if response.WasNotFound(results.LatestHttpResponse) {
 			return pollingSuccess, nil
 		}
-		return pollingFailed, fmt.Errorf("listing resources in %s: %v", p.id, err)
+		return pollingFailed, fmt.Errorf("listing resources in %s: %+v", p.id, err)
 	}
 
 	nestedResourceIds := make([]string, 0)

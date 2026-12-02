@@ -18,7 +18,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/clusters"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -29,6 +32,10 @@ type DataSource struct{}
 
 func (r DataSource) ResourceType() string {
 	return "azurerm_stack_hci_cluster"
+}
+
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing Azure Stack HCI Cluster instance."
 }
 
 func (r DataSource) ModelObject() any {
@@ -52,6 +59,7 @@ type StackHCIClusterDataSourceModel struct {
 func (r DataSource) Arguments() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"name": {
+			Description:  "The name of the Azure Stack HCI Cluster.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringLenBetween(1, 260),
@@ -66,33 +74,39 @@ func (r DataSource) Attributes() map[string]*schema.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"client_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Client ID of the Azure Active Directory used by the Azure Stack HCI Cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tenant_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Tenant ID of the Azure Active Directory used by the Azure Stack HCI Cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"automanage_configuration_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Automanage Configuration assigned to the Azure Stack HCI Cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"cloud_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "An immutable UUID for the Azure Stack HCI Cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"service_endpoint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The region specific Data Path Endpoint of the Azure Stack HCI Cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"resource_provider_object_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The object ID of the Resource Provider Service Principal.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"identity": commonschema.SystemAssignedIdentityComputed(),
@@ -105,9 +119,9 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AzureStackHCI.Clusters
-			subscriptionId := metadata.Client.Account.SubscriptionId
-			hciAssignmentClient := metadata.Client.Automanage.ConfigurationProfileHCIAssignmentsClient
+			client := azurestackhciclient.From(metadata.Client).Clusters
+			subscriptionId := account.From(metadata.Client).SubscriptionId
+			hciAssignmentClient := automanageclient.From(metadata.Client).ConfigurationProfileHCIAssignmentsClient
 
 			var cluster StackHCIClusterDataSourceModel
 			if err := metadata.Decode(&cluster); err != nil {
