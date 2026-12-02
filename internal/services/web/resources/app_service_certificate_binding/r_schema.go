@@ -13,6 +13,7 @@ import (
 func appServiceCertificateBindingSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"hostname_binding_id": {
+			Description:  "The ID of the Custom Domain/Hostname Binding.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func appServiceCertificateBindingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"certificate_id": {
+			Description:  "The ID of the certificate to bind to the custom domain.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,9 +29,10 @@ func appServiceCertificateBindingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"ssl_state": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The type of certificate binding.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(webapps.SslStateIPBasedEnabled),
 				string(webapps.SslStateSniEnabled),
@@ -37,18 +40,21 @@ func appServiceCertificateBindingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"hostname": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The hostname of the bound certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"app_service_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The name of the App Service to which the certificate was bound.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The certificate thumbprint.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

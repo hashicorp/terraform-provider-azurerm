@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubSecurityPartnerProviderCreate,
-		Read:   resourceVirtualHubSecurityPartnerProviderRead,
-		Update: resourceVirtualHubSecurityPartnerProviderUpdate,
-		Delete: resourceVirtualHubSecurityPartnerProviderDelete,
+		Description: "Manages a Security Partner Provider which could be associated with Virtual Hub.",
+		Create:      resourceVirtualHubSecurityPartnerProviderCreate,
+		Read:        resourceVirtualHubSecurityPartnerProviderRead,
+		Update:      resourceVirtualHubSecurityPartnerProviderUpdate,
+		Delete:      resourceVirtualHubSecurityPartnerProviderDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

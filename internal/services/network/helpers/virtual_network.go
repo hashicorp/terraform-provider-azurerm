@@ -37,6 +37,6 @@ func VirtualNetworkProvisioningStateRefreshFunc(ctx context.Context, client *vir
 		if res.Model != nil && res.Model.Properties != nil {
 			return res, pointer.FromEnum(res.Model.Properties.ProvisioningState), nil
 		}
-		return res, "", fmt.Errorf("polling for %s: %+v", id, err)
+		return res, "", fmt.Errorf("polling for %s: `properties` was nil", id)
 	}
 }

@@ -12,13 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ChaosStudio.V20231101.Targets
+			client := chaosstudioclient.From(metadata.Client).V20231101.Targets
 			schema := ChaosStudioTargetResourceSchema{}
 
 			id, err := commonids.ParseChaosStudioTargetID(metadata.ResourceData.Id())

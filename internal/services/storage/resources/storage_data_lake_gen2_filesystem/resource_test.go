@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/datalakestore/filesystems"
 )
@@ -162,13 +164,13 @@ func TestAccStorageDataLakeGen2FileSystem_withSuperUsers(t *testing.T) {
 	})
 }
 
-func (r StorageDataLakeGen2FileSystemResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := filesystems.ParseFileSystemID(state.ID, client.Storage.StorageDomainSuffix)
+func (r StorageDataLakeGen2FileSystemResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	id, err := filesystems.ParseFileSystemID(state.ID, storageclient.From(client).StorageDomainSuffix)
 	if err != nil {
 		return nil, err
 	}
 
-	account, err := client.Storage.FindAccount(ctx, client.Account.SubscriptionId, id.AccountId.AccountName)
+	account, err := storageclient.From(client).FindAccount(ctx, clientsaccount.From(client).SubscriptionId, id.AccountId.AccountName)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Account %q for Queue %q: %+v", id.AccountId, id.FileSystemName, err)
 	}
@@ -176,7 +178,7 @@ func (r StorageDataLakeGen2FileSystemResource) Exists(ctx context.Context, clien
 		return nil, fmt.Errorf("unable to determine Resource Group for Storage Queue %q (Account %q)", id.FileSystemName, id.AccountId.AccountName)
 	}
 
-	filesystemsClient, err := client.Storage.DataLakeFilesystemsDataPlaneClient(ctx, *account, client.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+	filesystemsClient, err := storageclient.From(client).DataLakeFilesystemsDataPlaneClient(ctx, *account, storageclient.From(client).DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
 		return nil, fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 	}
@@ -192,13 +194,13 @@ func (r StorageDataLakeGen2FileSystemResource) Exists(ctx context.Context, clien
 	return pointer.To(true), nil
 }
 
-func (r StorageDataLakeGen2FileSystemResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := filesystems.ParseFileSystemID(state.ID, client.Storage.StorageDomainSuffix)
+func (r StorageDataLakeGen2FileSystemResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	id, err := filesystems.ParseFileSystemID(state.ID, storageclient.From(client).StorageDomainSuffix)
 	if err != nil {
 		return nil, err
 	}
 
-	account, err := client.Storage.FindAccount(ctx, client.Account.SubscriptionId, id.AccountId.AccountName)
+	account, err := storageclient.From(client).FindAccount(ctx, clientsaccount.From(client).SubscriptionId, id.AccountId.AccountName)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Account %q for Queue %q: %+v", id.AccountId, id.FileSystemName, err)
 	}
@@ -206,7 +208,7 @@ func (r StorageDataLakeGen2FileSystemResource) Destroy(ctx context.Context, clie
 		return nil, fmt.Errorf("unable to determine Resource Group for Storage Queue %q (Account %q)", id.FileSystemName, id.AccountId.AccountName)
 	}
 
-	filesystemsClient, err := client.Storage.DataLakeFilesystemsDataPlaneClient(ctx, *account, client.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+	filesystemsClient, err := storageclient.From(client).DataLakeFilesystemsDataPlaneClient(ctx, *account, storageclient.From(client).DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
 		return nil, fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 	}

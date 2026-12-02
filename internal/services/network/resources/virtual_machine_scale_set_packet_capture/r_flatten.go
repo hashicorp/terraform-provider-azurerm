@@ -44,7 +44,7 @@ func flattenVirtualMachineScaleSetPacketCaptureFilters(input *[]packetcaptures.P
 
 func flattenVirtualMachineScaleSetPacketCaptureMachineScope(input *packetcaptures.PacketCaptureMachineScope) ([]any, error) {
 	outputs := make([]any, 0)
-	if input == nil || (input.Exclude == nil && input.Include == nil) || (len(*input.Exclude) == 0 && len(*input.Include) == 0) {
+	if input == nil || (len(pointer.From(input.Exclude)) == 0 && len(pointer.From(input.Include)) == 0) {
 		return outputs, nil
 	}
 
