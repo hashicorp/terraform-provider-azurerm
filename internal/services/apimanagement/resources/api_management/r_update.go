@@ -18,15 +18,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/tenantaccess"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ServiceClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).ServiceClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	sku := expandAzureRmApiManagementSkuName(d.Get("sku_name").(string))
@@ -55,7 +56,7 @@ func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) err
 		if publicIpAddressId != "" {
 			if sku.Name != apimanagementservice.SkuTypePremium && sku.Name != apimanagementservice.SkuTypeDeveloper {
 				if d.Get("virtual_network_type").(string) == string(apimanagementservice.VirtualNetworkTypeNone) {
-					return fmt.Errorf("`public_ip_address_id` is only supported when sku type is `Developer` or `Premium`, and the APIM instance is deployed in a virtual network")
+					return errors.New("`public_ip_address_id` is only supported when sku type is `Developer` or `Premium`, and the APIM instance is deployed in a virtual network")
 				}
 			}
 			props.PublicIPAddressId = pointer.To(publicIpAddressId)
@@ -80,7 +81,7 @@ func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) err
 		props.VirtualNetworkConfiguration = virtualNetworkConfiguration
 		if virtualNetworkType == string(apimanagementservice.VirtualNetworkTypeNone) {
 			if virtualNetworkConfiguration != nil {
-				return fmt.Errorf("you must specify 'virtual_network_type' when specifying 'virtual_network_configuration'")
+				return errors.New("you must specify 'virtual_network_type' when specifying 'virtual_network_configuration'")
 			}
 		}
 	}
@@ -187,7 +188,7 @@ func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) err
 		if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") {
 			signInSettingServiceId := signinsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 			signInSettings := expandApiManagementSignInSettings(signInSettingsRaw)
-			signInClient := meta.(*clients.Client).ApiManagement.SignInClient
+			signInClient := apimanagementclient.From(meta).SignInClient
 			if _, err := signInClient.CreateOrUpdate(ctx, signInSettingServiceId, signInSettings, signinsettings.CreateOrUpdateOperationOptions{}); err != nil {
 				return fmt.Errorf(" setting Sign In settings for %s: %+v", id, err)
 			}
@@ -202,7 +203,7 @@ func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) err
 		if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") {
 			signUpSettingServiceId := signupsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 			signUpSettings := expandApiManagementSignUpSettings(signUpSettingsRaw)
-			signUpClient := meta.(*clients.Client).ApiManagement.SignUpClient
+			signUpClient := apimanagementclient.From(meta).SignUpClient
 			if _, err := signUpClient.CreateOrUpdate(ctx, signUpSettingServiceId, signUpSettings, signupsettings.CreateOrUpdateOperationOptions{}); err != nil {
 				return fmt.Errorf(" setting Sign Up settings for %s: %+v", id, err)
 			}
@@ -217,7 +218,7 @@ func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) err
 		if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") && len(delegationSettingsRaw) > 0 {
 			delegationSettingServiceId := delegationsettings.NewServiceID(subscriptionId, id.ResourceGroupName, id.ServiceName)
 			delegationSettings := expandApiManagementDelegationSettings(delegationSettingsRaw)
-			delegationClient := meta.(*clients.Client).ApiManagement.DelegationSettingsClient
+			delegationClient := apimanagementclient.From(meta).DelegationSettingsClient
 			if _, err := delegationClient.CreateOrUpdate(ctx, delegationSettingServiceId, delegationSettings, delegationsettings.CreateOrUpdateOperationOptions{}); err != nil {
 				return fmt.Errorf(" setting Delegation settings for %s: %+v", id, err)
 			}
@@ -227,13 +228,13 @@ func resourceApiManagementServiceUpdate(d *pluginsdk.ResourceData, meta any) err
 	if d.HasChange("tenant_access") {
 		tenantAccessRaw := d.Get("tenant_access").([]any)
 		if (sku.Name == apimanagementservice.SkuTypeConsumption || strings.Contains(string(sku.Name), "V2")) && len(tenantAccessRaw) > 0 {
-			return fmt.Errorf("`tenant_access` is not supported for sku tiers `Consumption` and `V2`")
+			return errors.New("`tenant_access` is not supported for sku tiers `Consumption` and `V2`")
 		}
 		if sku.Name != apimanagementservice.SkuTypeConsumption && !strings.Contains(string(sku.Name), "V2") && d.HasChange("tenant_access") {
 			tenantAccessServiceId := tenantaccess.NewAccessID(subscriptionId, id.ResourceGroupName, id.ServiceName, "access")
 			tenantAccessInformationParametersRaw := d.Get("tenant_access").([]any)
 			tenantAccessInformationParameters := expandApiManagementTenantAccessSettings(tenantAccessInformationParametersRaw)
-			tenantAccessClient := meta.(*clients.Client).ApiManagement.TenantAccessClient
+			tenantAccessClient := apimanagementclient.From(meta).TenantAccessClient
 			if _, err := tenantAccessClient.Update(ctx, tenantAccessServiceId, tenantAccessInformationParameters, tenantaccess.UpdateOperationOptions{}); err != nil {
 				return fmt.Errorf(" updating tenant access settings for %s: %+v", id, err)
 			}

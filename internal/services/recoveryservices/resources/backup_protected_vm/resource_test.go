@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -31,7 +32,7 @@ func TestAccBackupProtectedVm_basic(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -51,7 +52,7 @@ func TestAccBackupProtectedVm_requiresImport(t *testing.T) {
 			),
 		},
 		data.RequiresImportErrorStep(r.requiresImport),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -71,7 +72,7 @@ func TestAccBackupProtectedVm_separateResourceGroups(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.additionalVault(data),
 		},
@@ -90,30 +91,34 @@ func TestAccBackupProtectedVm_updateBackupPolicyId(t *testing.T) {
 			ResourceName: fBackupPolicyResourceName,
 			Config:       r.linkFirstBackupPolicy(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "backup_policy_id", fBackupPolicyResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{ // Modify backup policy id to the second one
 			// Set Destroy false to prevent error from cleaning up dangling resource
 			ResourceName: sBackupPolicyResourceName,
 			Config:       r.linkSecondBackupPolicy(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "backup_policy_id", sBackupPolicyResourceName, "id"),
 			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			// Remove backup policy link
 			// Backup policy link will need to be removed first so the VM's backup policy subsequently reverts to Default
 			// Azure API is quite sensitive, adding the step to control resource cleanup order
 			ResourceName: fBackupPolicyResourceName,
 			Config:       r.withBasePolicy(data),
 		},
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// Then VM can be removed
 			ResourceName: virtualMachine,
 			Config:       r.withBasePolicy(data),
 		},
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// Remove backup policies and vault
 			ResourceName: data.ResourceName,
 			Config:       r.basePolicyTest(data),
@@ -198,7 +203,7 @@ func TestAccBackupProtectedVm_protectionStopped(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -224,7 +229,7 @@ func TestAccBackupProtectedVm_backupsSuspended(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -244,7 +249,7 @@ func TestAccBackupProtectedVm_protectionStoppedOnDestroy(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.protectionStoppedOnDestroy(data),
 		},
 	})
@@ -263,7 +268,7 @@ func TestAccBackupProtectedVm_protectionSuspendedOnDestroy(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.basicWithSuspendProtection(data, true),
 		},
 	})
@@ -282,7 +287,7 @@ func TestAccBackupProtectedVm_recoverSoftDeletedVM(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.basicWithSoftDelete(data, true),
 		},
 		{
@@ -296,21 +301,25 @@ func TestAccBackupProtectedVm_recoverSoftDeletedVM(t *testing.T) {
 		{
 			// to disable soft delete feature
 			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
 	})
 }
 
-func (r BackupProtectedVmResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r BackupProtectedVmResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := protecteditems.ParseProtectedItemID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RecoveryServices.ProtectedItemsClient.Get(ctx, *id, protecteditems.GetOperationOptions{})
+	resp, err := recoveryservicesclient.From(clients).ProtectedItemsClient.Get(ctx, *id, protecteditems.GetOperationOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("reading Recovery Service Protected VM (%s): %+v", id, err)
 	}
