@@ -15,14 +15,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/customipprefixes"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipprefixes"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourcePublicIpPrefixRead,
+		Description: "Use this data source to access information about an existing Public IP Prefix.",
+		Read:        dataSourcePublicIpPrefixRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,8 +32,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the public IP prefix.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"location": commonschema.LocationComputed(),
@@ -39,33 +42,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"custom_ip_prefix_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Custom IP Prefix ID associated with the Public IP Prefix.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"ip_version": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The IP Version in use.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"sku": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The SKU of the Public IP Prefix.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"sku_tier": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The SKU Tier of the Public IP.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"prefix_length": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of bits of the prefix.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"ip_prefix": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Public IP address range, in CIDR notation.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"zones": commonschema.ZonesMultipleComputed(),
@@ -76,9 +85,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePublicIpPrefixRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.PublicIPPrefixes
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).PublicIPPrefixes
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := publicipprefixes.NewPublicIPPrefixID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/trafficmanager/2022-04-01/trafficmanagers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	trafficmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/trafficmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ExternalEndpointResource struct{}
+type TrafficManagerExternalEndpointResource struct{}
 
 func TestAccExternalEndpoint_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +37,7 @@ func TestAccExternalEndpoint_basic(t *testing.T) {
 
 func TestAccExternalEndpoint_priority(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -51,7 +52,7 @@ func TestAccExternalEndpoint_priority(t *testing.T) {
 
 func TestAccExternalEndpoint_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -66,7 +67,7 @@ func TestAccExternalEndpoint_requiresImport(t *testing.T) {
 
 func TestAccExternalEndpoint_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -95,7 +96,7 @@ func TestAccExternalEndpoint_complete(t *testing.T) {
 
 func TestAccExternalEndpoint_subnets(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -110,7 +111,7 @@ func TestAccExternalEndpoint_subnets(t *testing.T) {
 
 func TestAccExternalEndpoint_multipleEndpointsWithDynamicPriority(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -125,7 +126,7 @@ func TestAccExternalEndpoint_multipleEndpointsWithDynamicPriority(t *testing.T) 
 
 func TestAccExternalEndpoint_performancePolicy(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_traffic_manager_external_endpoint", "test")
-	r := ExternalEndpointResource{}
+	r := TrafficManagerExternalEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -138,13 +139,13 @@ func TestAccExternalEndpoint_performancePolicy(t *testing.T) {
 	})
 }
 
-func (r ExternalEndpointResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r TrafficManagerExternalEndpointResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := trafficmanagers.ParseEndpointTypeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.TrafficManager.EndpointsClient.EndpointsGet(ctx, *id)
+	resp, err := trafficmanagerclient.From(client).EndpointsClient.EndpointsGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -154,7 +155,7 @@ func (r ExternalEndpointResource) Exists(ctx context.Context, client *clients.Cl
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ExternalEndpointResource) basic(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -170,7 +171,7 @@ resource "azurerm_traffic_manager_external_endpoint" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ExternalEndpointResource) priority(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) priority(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -206,7 +207,7 @@ resource "azurerm_traffic_manager_external_endpoint" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ExternalEndpointResource) requiresImport(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -219,7 +220,7 @@ resource "azurerm_traffic_manager_external_endpoint" "import" {
 `, r.basic(data))
 }
 
-func (r ExternalEndpointResource) complete(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -247,7 +248,7 @@ resource "azurerm_traffic_manager_external_endpoint" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ExternalEndpointResource) multiple(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) multiple(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -273,7 +274,7 @@ resource "azurerm_traffic_manager_external_endpoint" "test2" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ExternalEndpointResource) subnets(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) subnets(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -319,7 +320,7 @@ resource "azurerm_traffic_manager_external_endpoint" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ExternalEndpointResource) performancePolicy(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) performancePolicy(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -357,7 +358,7 @@ resource "azurerm_traffic_manager_external_endpoint" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ExternalEndpointResource) template(data acceptance.TestData) string {
+func (r TrafficManagerExternalEndpointResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 
 resource "azurerm_resource_group" "test" {

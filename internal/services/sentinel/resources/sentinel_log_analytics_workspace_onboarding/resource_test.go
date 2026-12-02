@@ -14,15 +14,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-11-01/sentinelonboardingstates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SecurityInsightsSentinelOnboardingStateResource struct{}
+type SentinelLogAnalyticsWorkspaceOnboardingResource struct{}
 
 func TestAccSecurityInsightsSentinelOnboardingState_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_log_analytics_workspace_onboarding", "test")
-	r := SecurityInsightsSentinelOnboardingStateResource{}
+	r := SentinelLogAnalyticsWorkspaceOnboardingResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -36,7 +37,7 @@ func TestAccSecurityInsightsSentinelOnboardingState_basic(t *testing.T) {
 
 func TestAccSecurityInsightsSentinelOnboardingState_basicWithName(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_log_analytics_workspace_onboarding", "test")
-	r := SecurityInsightsSentinelOnboardingStateResource{}
+	r := SentinelLogAnalyticsWorkspaceOnboardingResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicWithName(data),
@@ -55,7 +56,7 @@ func TestAccSecurityInsightsSentinelOnboardingState_ToggleCmkEnabled(t *testing.
 	}
 
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_log_analytics_workspace_onboarding", "test")
-	r := SecurityInsightsSentinelOnboardingStateResource{}
+	r := SentinelLogAnalyticsWorkspaceOnboardingResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.withCmk(data),
@@ -69,7 +70,7 @@ func TestAccSecurityInsightsSentinelOnboardingState_ToggleCmkEnabled(t *testing.
 
 func TestAccSecurityInsightsSentinelOnboardingState_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_log_analytics_workspace_onboarding", "test")
-	r := SecurityInsightsSentinelOnboardingStateResource{}
+	r := SentinelLogAnalyticsWorkspaceOnboardingResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -81,13 +82,13 @@ func TestAccSecurityInsightsSentinelOnboardingState_requiresImport(t *testing.T)
 	})
 }
 
-func (r SecurityInsightsSentinelOnboardingStateResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SentinelLogAnalyticsWorkspaceOnboardingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := sentinelonboardingstates.ParseOnboardingStateID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.Sentinel.OnboardingStatesClient
+	client := sentinelclient.From(clients).OnboardingStatesClient
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
@@ -98,7 +99,7 @@ func (r SecurityInsightsSentinelOnboardingStateResource) Exists(ctx context.Cont
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r SecurityInsightsSentinelOnboardingStateResource) basic(data acceptance.TestData) string {
+func (r SentinelLogAnalyticsWorkspaceOnboardingResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -122,7 +123,7 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r SecurityInsightsSentinelOnboardingStateResource) basicWithName(data acceptance.TestData) string {
+func (r SentinelLogAnalyticsWorkspaceOnboardingResource) basicWithName(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -146,7 +147,7 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r SecurityInsightsSentinelOnboardingStateResource) withCmk(data acceptance.TestData) string {
+func (r SentinelLogAnalyticsWorkspaceOnboardingResource) withCmk(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -280,7 +281,7 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }
 
-func (r SecurityInsightsSentinelOnboardingStateResource) requiresImport(data acceptance.TestData) string {
+func (r SentinelLogAnalyticsWorkspaceOnboardingResource) requiresImport(data acceptance.TestData) string {
 	config := r.basic(data)
 	return fmt.Sprintf(`
 			%s

@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/verifierworkspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ManagerVerifierWorkspaceResource struct{}
+type NetworkManagerVerifierWorkspaceResource struct{}
 
 func testAccNetworkManagerVerifierWorkspace_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace", "test")
-	r := ManagerVerifierWorkspaceResource{}
+	r := NetworkManagerVerifierWorkspaceResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func testAccNetworkManagerVerifierWorkspace_basic(t *testing.T) {
 
 func testAccNetworkManagerVerifierWorkspace_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace", "test")
-	r := ManagerVerifierWorkspaceResource{}
+	r := NetworkManagerVerifierWorkspaceResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -71,7 +72,7 @@ func testAccNetworkManagerVerifierWorkspace_update(t *testing.T) {
 
 func testAccNetworkManagerVerifierWorkspace_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace", "test")
-	r := ManagerVerifierWorkspaceResource{}
+	r := NetworkManagerVerifierWorkspaceResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -86,7 +87,7 @@ func testAccNetworkManagerVerifierWorkspace_requiresImport(t *testing.T) {
 
 func testAccNetworkManagerVerifierWorkspace_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_verifier_workspace", "test")
-	r := ManagerVerifierWorkspaceResource{}
+	r := NetworkManagerVerifierWorkspaceResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -99,13 +100,13 @@ func testAccNetworkManagerVerifierWorkspace_complete(t *testing.T) {
 	})
 }
 
-func (r ManagerVerifierWorkspaceResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r NetworkManagerVerifierWorkspaceResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := verifierworkspaces.ParseVerifierWorkspaceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Network.VerifierWorkspaces.Get(ctx, *id)
+	resp, err := networkclient.From(client).VerifierWorkspaces.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -113,7 +114,7 @@ func (r ManagerVerifierWorkspaceResource) Exists(ctx context.Context, client *cl
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ManagerVerifierWorkspaceResource) basic(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -129,7 +130,7 @@ resource "azurerm_network_manager_verifier_workspace" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ManagerVerifierWorkspaceResource) requiresImport(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -141,7 +142,7 @@ resource "azurerm_network_manager_verifier_workspace" "import" {
 `, r.basic(data))
 }
 
-func (r ManagerVerifierWorkspaceResource) update(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -162,7 +163,7 @@ resource "azurerm_network_manager_verifier_workspace" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ManagerVerifierWorkspaceResource) complete(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -184,7 +185,7 @@ resource "azurerm_network_manager_verifier_workspace" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r ManagerVerifierWorkspaceResource) template(data acceptance.TestData) string {
+func (r NetworkManagerVerifierWorkspaceResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-network-manager-vw-%d"

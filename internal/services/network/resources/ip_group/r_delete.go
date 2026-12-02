@@ -12,16 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/firewallpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIpGroupDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.IPGroups
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).IPGroups
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := ipgroups.ParseIPGroupID(d.Id())
@@ -51,7 +51,7 @@ func resourceIpGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 	for _, fw := range *resp.Model.Properties.Firewalls {
 		fwID, err := azurefirewalls.ParseAzureFirewallID(pointer.From(fw.Id))
 		if err != nil {
-			return fmt.Errorf("parsing Azure Firewall ID %q: %+v", pointer.From(fw.Id), err)
+			return err
 		}
 		locks.ByName(fwID.AzureFirewallName, firewall.AzureFirewallResourceName)
 		defer locks.UnlockByName(fwID.AzureFirewallName, firewall.AzureFirewallResourceName)
@@ -60,7 +60,7 @@ func resourceIpGroupDelete(d *pluginsdk.ResourceData, meta any) error {
 	for _, fwpol := range *resp.Model.Properties.FirewallPolicies {
 		polID, err := firewallpolicies.ParseFirewallPolicyID(pointer.From(fwpol.Id))
 		if err != nil {
-			return fmt.Errorf("parsing Azure Firewall Policy ID %q: %+v", *fwpol.Id, err)
+			return err
 		}
 		locks.ByName(polID.FirewallPolicyName, firewall.AzureFirewallPolicyResourceName)
 		defer locks.UnlockByName(polID.FirewallPolicyName, firewall.AzureFirewallPolicyResourceName)

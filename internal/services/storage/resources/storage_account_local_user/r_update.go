@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/localuseroperationgroup"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -26,7 +27,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.Storage.ResourceManager.LocalUserOperationGroup
+			client := storageclient.From(metadata.Client).ResourceManager.LocalUserOperationGroup
 
 			params, err := client.LocalUsersGet(ctx, *id)
 			if err != nil {
@@ -73,7 +74,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					// generate a password when enable the `ssh_key_enabled`.
 					resp, err := client.LocalUsersRegeneratePassword(ctx, *id)
 					if err != nil {
-						return fmt.Errorf("generating password for %s: %v", id.ID(), err)
+						return fmt.Errorf("generating password for %s: %+v", id.ID(), err)
 					}
 					if resp.Model == nil {
 						return fmt.Errorf("unexpected nil of the generate password response model for %s", id.ID())

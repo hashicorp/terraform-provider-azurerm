@@ -13,8 +13,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -24,9 +26,9 @@ import (
 )
 
 func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	directoryName := d.Get("name").(string)
@@ -48,7 +50,7 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, storageShareId.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %v", storageShareId.AccountId.AccountName, directoryName, storageShareId.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %+v", storageShareId.AccountId.AccountName, directoryName, storageShareId.ShareName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", storageShareId.AccountId.AccountName)
@@ -56,21 +58,21 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 
 	accountId, err := accounts.ParseAccountID(storageShareId.ID(), storageClient.StorageDomainSuffix)
 	if err != nil {
-		return fmt.Errorf("parsing Account ID: %v", err)
+		return err
 	}
 
 	id := directories.NewDirectoryID(*accountId, storageShareId.ShareName, directoryName)
 
 	client, err := storageClient.FileShareDirectoriesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building File Share Directories Client: %v", err)
+		return fmt.Errorf("building File Share Directories Client: %+v", err)
 	}
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, storageShareId.ShareName, directoryName)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existing %s: %s", id, err)
+				return fmt.Errorf("checking for existing %s: %+v", id, err)
 			}
 		}
 
@@ -83,7 +85,7 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 		MetaData: metaData,
 	}
 	if _, err = client.Create(ctx, storageShareId.ShareName, directoryName, input); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
 
@@ -97,7 +99,7 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 		RetryErrorStatusCodes: []int{http.StatusNotFound},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to become available: %v", id, err)
+		return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 	}
 
 	return resourceStorageShareDirectoryRead(d, meta)

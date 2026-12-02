@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseIntegrationRuntimeAzureCreateUpdate,
-		Read:   resourceSynapseIntegrationRuntimeAzureRead,
-		Update: resourceSynapseIntegrationRuntimeAzureCreateUpdate,
-		Delete: resourceSynapseIntegrationRuntimeAzureDelete,
+		Description: "Manages a Synapse Azure Integration Runtime.",
+		Create:      resourceSynapseIntegrationRuntimeAzureCreateUpdate,
+		Read:        resourceSynapseIntegrationRuntimeAzureRead,
+		Update:      resourceSynapseIntegrationRuntimeAzureCreateUpdate,
+		Delete:      resourceSynapseIntegrationRuntimeAzureDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := integrationruntimes.ParseIntegrationRuntimeID(id)

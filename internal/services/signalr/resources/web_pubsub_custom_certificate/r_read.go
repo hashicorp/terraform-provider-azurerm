@@ -12,14 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/webpubsub/2024-03-01/webpubsub"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.SignalR.WebPubSubClient.WebPubSub
-			keyVaultClient := metadata.Client.KeyVault
+			client := signalrclient.From(metadata.Client).WebPubSubClient.WebPubSub
+			keyVaultClient := keyvaultclient.From(metadata.Client)
 			id, err := webpubsub.ParseCustomCertificateID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -44,9 +46,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("getting key vault base uri from %s: %+v", id, err)
 			}
 			if keyVaultIdRaw != nil {
-				vaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
-				if err != nil {
-					return fmt.Errorf("parsing key vault %s: %+v", vaultId, err)
+				if _, err := commonids.ParseKeyVaultID(*keyVaultIdRaw); err != nil {
+					return err
 				}
 			}
 

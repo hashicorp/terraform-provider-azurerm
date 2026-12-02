@@ -14,16 +14,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkmanagers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ManagerDeploymentResource struct{}
+type NetworkManagerDeploymentResource struct{}
 
 func testAccNetworkManagerDeployment_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_deployment", "test")
-	r := ManagerDeploymentResource{}
+	r := NetworkManagerDeploymentResource{}
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -37,7 +38,7 @@ func testAccNetworkManagerDeployment_basic(t *testing.T) {
 
 func testAccNetworkManagerDeployment_basicAdmin(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_deployment", "test")
-	r := ManagerDeploymentResource{}
+	r := NetworkManagerDeploymentResource{}
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicAdmin(data),
@@ -51,7 +52,7 @@ func testAccNetworkManagerDeployment_basicAdmin(t *testing.T) {
 
 func testAccNetworkManagerDeployment_withTriggers(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_deployment", "test")
-	r := ManagerDeploymentResource{}
+	r := NetworkManagerDeploymentResource{}
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.withTriggers(data),
@@ -67,7 +68,7 @@ func testAccNetworkManagerDeployment_withTriggers(t *testing.T) {
 
 func testAccNetworkManagerDeployment_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_deployment", "test")
-	r := ManagerDeploymentResource{}
+	r := NetworkManagerDeploymentResource{}
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -81,7 +82,7 @@ func testAccNetworkManagerDeployment_requiresImport(t *testing.T) {
 
 func testAccNetworkManagerDeployment_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_deployment", "test")
-	r := ManagerDeploymentResource{}
+	r := NetworkManagerDeploymentResource{}
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -95,7 +96,7 @@ func testAccNetworkManagerDeployment_complete(t *testing.T) {
 
 func testAccNetworkManagerDeployment_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_manager_deployment", "test")
-	r := ManagerDeploymentResource{}
+	r := NetworkManagerDeploymentResource{}
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -114,13 +115,13 @@ func testAccNetworkManagerDeployment_update(t *testing.T) {
 	})
 }
 
-func (r ManagerDeploymentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r NetworkManagerDeploymentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.NetworkManagerDeploymentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.NetworkManager.NetworkManagers
+	client := networkmanagerclient.From(clients).NetworkManagers
 	listParam := networkmanagers.NetworkManagerDeploymentStatusParameter{
 		Regions:         &[]string{location.Normalize(id.Location)},
 		DeploymentTypes: &[]networkmanagers.ConfigurationType{networkmanagers.ConfigurationType(id.ScopeAccess)},
@@ -142,7 +143,7 @@ func (r ManagerDeploymentResource) Exists(ctx context.Context, clients *clients.
 	return pointer.To(resp.Model.Value != nil && len(*resp.Model.Value) != 0 && *(*resp.Model.Value)[0].ConfigurationIds != nil && len(*(*resp.Model.Value)[0].ConfigurationIds) != 0), nil
 }
 
-func (r ManagerDeploymentResource) template(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -195,7 +196,7 @@ resource "azurerm_network_manager_connectivity_configuration" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r ManagerDeploymentResource) basic(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) basic(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -209,7 +210,7 @@ resource "azurerm_network_manager_deployment" "test" {
 `, template)
 }
 
-func (r ManagerDeploymentResource) basicAdmin(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) basicAdmin(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -255,7 +256,7 @@ resource "azurerm_network_manager_deployment" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r ManagerDeploymentResource) requiresImport(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) requiresImport(data acceptance.TestData) string {
 	config := r.basic(data)
 	return fmt.Sprintf(`
 %s
@@ -269,7 +270,7 @@ resource "azurerm_network_manager_deployment" "import" {
 `, config)
 }
 
-func (r ManagerDeploymentResource) complete(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) complete(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -300,7 +301,7 @@ resource "azurerm_network_manager_deployment" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r ManagerDeploymentResource) withTriggers(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) withTriggers(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s
@@ -350,7 +351,7 @@ resource "azurerm_network_manager_deployment" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r ManagerDeploymentResource) update(data acceptance.TestData) string {
+func (r NetworkManagerDeploymentResource) update(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 %s

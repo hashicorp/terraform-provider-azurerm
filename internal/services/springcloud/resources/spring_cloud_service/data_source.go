@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,6 +21,7 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:        "Use this data source to access information about an existing Spring Cloud Service.",
 		DeprecationMessage: "Azure Spring Apps is now deprecated and will be retired on 2028-05-31 - as such the `azurerm_spring_cloud_service` data source is deprecated and will be removed in a future major version of the AzureRM Provider. See https://aka.ms/asaretirement for more information.",
 
 		Read: dataSourceSpringCloudServiceRead,
@@ -30,6 +32,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Spring Cloud Service resource.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.SpringCloudServiceName,
@@ -45,8 +48,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"uri": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The URI of the Git repository.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"label": {
@@ -55,8 +59,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 
 						"search_paths": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "An array of strings used to search subdirectories of the Git repository.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
@@ -72,27 +77,31 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The name to identify on the Git repository.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"uri": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										Description: "The URI of the Git repository.",
+										Type:        pluginsdk.TypeString,
+										Computed:    true,
 									},
 									"label": {
 										Type:     pluginsdk.TypeString,
 										Computed: true,
 									},
 									"pattern": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "An array of strings used to match an application name. For each pattern, use the `{application}/{profile}` format with wildcards.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 									"search_paths": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "An array of strings used to search subdirectories of the Git repository.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
@@ -109,8 +118,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"outbound_public_ip_addresses": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of the outbound Public IP Addresses used by this Spring Cloud Service.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -122,34 +132,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The protocol of required traffic.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"port": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The port of required traffic.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"ip_addresses": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "The IP list of required traffic.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"fqdns": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "The FQDN list of required traffic.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"direction": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The direction of required traffic.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -161,10 +176,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSpringCloudServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppPlatform.ServicesClient
-	configServersClient := meta.(*clients.Client).AppPlatform.ConfigServersClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := springcloudclient.From(meta).ServicesClient
+	configServersClient := springcloudclient.From(meta).ConfigServersClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewSpringCloudServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

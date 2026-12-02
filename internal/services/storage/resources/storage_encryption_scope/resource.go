@@ -15,10 +15,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageEncryptionScopeCreate,
-		Read:   resourceStorageEncryptionScopeRead,
-		Update: resourceStorageEncryptionScopeUpdate,
-		Delete: resourceStorageEncryptionScopeDelete,
+		Description: "Manages a Storage Encryption Scope.",
+		Create:      resourceStorageEncryptionScopeCreate,
+		Read:        resourceStorageEncryptionScopeRead,
+		Update:      resourceStorageEncryptionScopeUpdate,
+		Delete:      resourceStorageEncryptionScopeDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&encryptionscopes.EncryptionScopeId{}),
 

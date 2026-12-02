@@ -13,12 +13,14 @@ import (
 func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Spring Cloud Gateway Route Config.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"spring_cloud_gateway_id": {
+			Description:  "The ID of the Spring Cloud Gateway.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -32,6 +34,7 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"uri": {
+						Description:  "The URI of OpenAPI specification.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.IsURLWithHTTPorHTTPS,
@@ -41,20 +44,23 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"protocol": {
+			Description:  "The protocol of routed Spring Cloud App.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInEnumSlice(appplatform.PossibleGatewayRouteConfigProtocolValues(), false),
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud App.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.AsGeneratedID(appplatform_rm.ParseAppIDInsensitively),
 		},
 
 		"filters": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
+			Description: "A list of filters which are used to modify the request before sending it to the target endpoint, or the received response in app level.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -62,8 +68,9 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"predicates": {
-			Type:     pluginsdk.TypeSet,
-			Optional: true,
+			Description: "A list of conditions to evaluate a route for each request in app level. Each predicate may be evaluated against request headers and parameter values. All of the predicates associated with a route must evaluate to true for the route to be matched to the request.",
+			Type:        pluginsdk.TypeSet,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -76,19 +83,22 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"order": {
-						Type:     pluginsdk.TypeInt,
-						Required: true,
+						Description: "The route processing order.",
+						Type:        pluginsdk.TypeInt,
+						Required:    true,
 					},
 
 					"description": {
+						Description:  "The description which will be applied to methods in the generated OpenAPI documentation.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"filters": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of filters which are used to modify the request before sending it to the target endpoint, or the received response.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -96,8 +106,9 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"predicates": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "A list of conditions to evaluate a route for each request. Each predicate may be evaluated against request headers and parameter values. All of the predicates associated with a route must evaluate to true for the route to be matched to the request.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -105,30 +116,35 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"sso_validation_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
+						Description: "Whether to enable single sign-on validation.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
 					},
 
 					"title": {
+						Description:  "The title which will be applied to methods in the generated OpenAPI documentation.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"token_relay": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
+						Description: "Whether to pass the currently authenticated user's identity token to the application service.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
 					},
 
 					"uri": {
+						Description:  "The full URI which will override `appName`.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"classification_tags": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
+						Description: "The classification tags which will be applied to methods in the generated OpenAPI documentation.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -139,8 +155,9 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"sso_validation_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether to enable single sign-on validation at the app level.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 	}
 }

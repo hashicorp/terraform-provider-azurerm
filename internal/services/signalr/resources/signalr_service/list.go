@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -30,7 +31,7 @@ func (r ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, re
 }
 
 func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.SignalR.SignalRClient
+	client := signalrclient.From(metadata.Client).SignalRClient
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)
@@ -92,7 +93,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 			if request.IncludeResource {
 				keysResp, err := client.ListKeys(ctx, *id)
 				if err != nil {
-					sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("listing keys for %s", id.ID()), err)
+					sdk.SetErrorDiagnosticAndPushListResult(result, push, "listing keys for "+id.ID(), err)
 					return
 				}
 				keysModel = keysResp.Model

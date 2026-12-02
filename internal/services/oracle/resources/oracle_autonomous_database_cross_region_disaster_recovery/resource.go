@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -18,6 +19,10 @@ type Resource struct{}
 
 func (Resource) ResourceType() string {
 	return "azurerm_oracle_autonomous_database_cross_region_disaster_recovery"
+}
+
+func (Resource) Description() string {
+	return "Manages a Cross Region Disaster Recovery Autonomous Database."
 }
 
 func (Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
@@ -31,7 +36,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return err
 		}
 
-		resp, err := metadata.Client.Oracle.OracleClient.AutonomousDatabases.Get(ctx, *id)
+		resp, err := oracleclient.From(metadata.Client).OracleClient.AutonomousDatabases.Get(ctx, *id)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
 		}

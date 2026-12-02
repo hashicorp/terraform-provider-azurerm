@@ -9,16 +9,16 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceIpGroupCidrDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.IPGroups
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).IPGroups
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := parse.IpGroupCidrID(d.Id())
@@ -37,7 +37,7 @@ func resourceIpGroupCidrDelete(d *pluginsdk.ResourceData, meta any) error {
 	existing, err := client.Get(ctx, ipGroupId, ipgroups.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("retrieving %s: %s", ipGroupId, err)
+			return fmt.Errorf("retrieving %s: %+v", ipGroupId, err)
 		}
 	}
 	if existing.Model == nil {

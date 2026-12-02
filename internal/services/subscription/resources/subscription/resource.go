@@ -14,10 +14,11 @@ var SubscriptionResourceName = "azurerm_subscription"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSubscriptionCreate,
-		Update: resourceSubscriptionUpdate,
-		Read:   resourceSubscriptionRead,
-		Delete: resourceSubscriptionDelete,
+		Description: "Manages an Alias for a Subscription - which adds an Alias to an existing Subscription, allowing it to be managed in Terraform - or create a new Subscription with a new Alias.",
+		Create:      resourceSubscriptionCreate,
+		Update:      resourceSubscriptionUpdate,
+		Read:        resourceSubscriptionRead,
+		Delete:      resourceSubscriptionDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := parse.SubscriptionAliasID(id)

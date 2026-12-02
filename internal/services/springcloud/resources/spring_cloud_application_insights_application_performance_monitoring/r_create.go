@@ -6,13 +6,16 @@ package spring_cloud_application_insights_application_performance_monitoring
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 )
 
 func (s Resource) Create() sdk.ResourceFunc {
@@ -24,14 +27,14 @@ func (s Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := metadata.Client.AppPlatform.AppPlatformClient
+			client := springcloudclient.From(metadata.Client).AppPlatformClient
 			springId, err := commonids.ParseSpringCloudServiceID(model.SpringCloudServiceId)
 			if err != nil {
-				return fmt.Errorf("parsing spring service ID: %+v", err)
+				return err
 			}
 			id := appplatform.NewApmID(springId.SubscriptionId, springId.ResourceGroupName, springId.ServiceName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.ApmsGet(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for existing %s: %+v", id, err)
@@ -47,8 +50,8 @@ func (s Resource) Create() sdk.ResourceFunc {
 					Properties: pointer.To(map[string]string{
 						"role_name":                    model.RoleName,
 						"role_instance":                model.RoleInstance,
-						"sampling_requests_per_second": fmt.Sprintf("%d", model.SamplingRequestsPerSecond),
-						"sampling_percentage":          fmt.Sprintf("%d", model.SamplingPercentage),
+						"sampling_requests_per_second": strconv.FormatInt(model.SamplingRequestsPerSecond, 10),
+						"sampling_percentage":          strconv.FormatInt(model.SamplingPercentage, 10),
 					}),
 					Secrets: pointer.To(map[string]string{
 						"connection_string": model.ConnectionString,

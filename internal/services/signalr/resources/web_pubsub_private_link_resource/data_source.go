@@ -8,14 +8,15 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/webpubsub/2024-03-01/webpubsub"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceWebPubsubPrivateLinkResourceRead,
+		Description: "Use this data source to access information about the Private Link Resource supported by the Web Pubsub Resource.",
+		Read:        dataSourceWebPubsubPrivateLinkResourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -23,6 +24,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"web_pubsub_id": {
+				Description:  "The ID of an existing Web Pubsub Resource which Private Link Resource should be retrieved for.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: webpubsub.ValidateWebPubSubID,
@@ -34,13 +36,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"subresource_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name for the resource that has been onboarded to Private Link Service.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"description": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The description of the resource type that has been onboarded to Private Link Service.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -50,14 +54,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceWebPubsubPrivateLinkResourceRead(d *pluginsdk.ResourceData, meta any) error {
-	privateLinkResourceClient := meta.(*clients.Client).SignalR.WebPubSubClient.WebPubSub
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	privateLinkResourceClient := signalrclient.From(meta).WebPubSubClient.WebPubSub
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	webPubSubIdRaw := d.Get("web_pubsub_id").(string)
 	webPubSubId, err := webpubsub.ParseWebPubSubID(webPubSubIdRaw)
 	if err != nil {
-		return fmt.Errorf("parsing ID of %q: %+v", webPubSubIdRaw, err)
+		return err
 	}
 
 	resourceList, err := privateLinkResourceClient.PrivateLinkResourcesListComplete(ctx, *webPubSubId)

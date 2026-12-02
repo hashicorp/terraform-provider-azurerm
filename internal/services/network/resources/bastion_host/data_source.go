@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/bastionhosts"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceBastionHostRead,
+		Description: "Use this data source to access information about an existing Bastion Host.",
+		Read:        dataSourceBastionHostRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,19 +31,22 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Bastion Host.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.BastionHostName,
 			},
 
 			"copy_paste_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the copy/paste feature is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"file_copy_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the file copy feature is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"ip_configuration": {
@@ -50,59 +55,70 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the IP configuration.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"subnet_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Reference to the subnet in which this Bastion Host has been created.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"public_ip_address_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Reference to a Public IP Address associated to this Bastion Host.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"ip_connect_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the IP connect feature is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"private_only_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Private-Only deployment is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"scale_units": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of scale units provisioned for the Bastion Host.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"shareable_link_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the shareable link feature is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"sku": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The SKU of the Bastion Host.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tunneling_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the tunneling feature is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"session_recording_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the session recording feature is enabled for the Bastion Host.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"dns_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The FQDN for the Bastion Host.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"location": commonschema.LocationComputed(),
@@ -117,9 +133,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceBastionHostRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.BastionHostsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).BastionHostsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := bastionhosts.NewBastionHostID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

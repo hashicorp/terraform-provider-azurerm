@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSecurityCenterWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).SecurityCenter.WorkspaceClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := securitycenterclient.From(meta).WorkspaceClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resp, err := client.Get(ctx, securityCenterWorkspaceName)
@@ -37,7 +37,7 @@ func resourceSecurityCenterWorkspaceRead(d *pluginsdk.ResourceData, meta any) er
 		if properties.WorkspaceID != nil {
 			id, err := workspaces.ParseWorkspaceIDInsensitively(*properties.WorkspaceID)
 			if err != nil {
-				return fmt.Errorf("retrieving Security Center Log Analytics Workspace ID: %+v", err)
+				return err
 			}
 			workspaceId = id.ID()
 		}

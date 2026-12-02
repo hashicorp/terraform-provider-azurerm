@@ -13,15 +13,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/armdisasterrecoveries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/disasterrecoveryconfigs"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceBusNamespaceDisasterRecoveryConfigRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ServiceBus.ArmDisasterRecoveriesClient
-	authRuleClient := meta.(*clients.Client).ServiceBus.DisasterRecoveryConfigsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := servicebusclient.From(meta).ArmDisasterRecoveriesClient
+	authRuleClient := servicebusclient.From(meta).DisasterRecoveryConfigsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := armdisasterrecoveries.ParseDisasterRecoveryConfigID(d.Id())
@@ -54,7 +54,7 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigRead(d *pluginsdk.Resource
 	if input := d.Get("alias_authorization_rule_id").(string); input != "" {
 		ruleId, err := disasterrecoveryconfigs.ParseDisasterRecoveryConfigAuthorizationRuleID(input)
 		if err != nil {
-			return fmt.Errorf("parsing primary namespace auth rule id error: %+v", err)
+			return err
 		}
 		authRuleId = *ruleId
 	}
@@ -94,13 +94,13 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigWaitForState(ctx context.C
 			if model := resp.Model; model != nil {
 				if props := model.Properties; props != nil {
 					if *props.ProvisioningState == armdisasterrecoveries.ProvisioningStateDRFailed {
-						return resp, "failed", fmt.Errorf("replication Failed for %s: %+v", id, err)
+						return resp, "failed", fmt.Errorf("replication Failed for %s", id)
 					}
 					return resp, string(*props.ProvisioningState), nil
 				}
 			}
 
-			return resp, "nil", fmt.Errorf("waiting on replication of %s: %+v", id, err)
+			return resp, "nil", fmt.Errorf("waiting on replication of %s: `properties` was nil", id)
 		},
 	}
 

@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routetables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceRouteTableRead,
+		Description: "Use this data source to access information about an existing Route Table.",
+		Read:        dataSourceRouteTableRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,6 +31,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Route Table.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -37,8 +40,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"bgp_route_propagation_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Boolean flag which controls propagation of routes learned by BGP on that Route Table.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"location": commonschema.LocationComputed(),
@@ -49,33 +53,38 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Route.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"address_prefix": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The destination CIDR to which the route applies.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"next_hop_type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The type of Azure hop the packet should be sent to.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"next_hop_in_ip_address": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Contains the IP address packets should be forwarded to.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"subnets": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Set:      pluginsdk.HashString,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				Description: "The collection of Subnets associated with this Route Table.",
+				Type:        pluginsdk.TypeSet,
+				Computed:    true,
+				Set:         pluginsdk.HashString,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -84,9 +93,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceRouteTableRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.RouteTables
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).RouteTables
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := routetables.NewRouteTableID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

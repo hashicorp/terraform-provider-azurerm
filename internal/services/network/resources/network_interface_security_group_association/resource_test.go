@@ -15,15 +15,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecuritygroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type NetworkInterfaceNetworkSecurityGroupAssociationResource struct{}
+type NetworkInterfaceSecurityGroupAssociationResource struct{}
 
 func TestAccNetworkInterfaceSecurityGroupAssociation_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_security_group_association", "test")
-	r := NetworkInterfaceNetworkSecurityGroupAssociationResource{}
+	r := NetworkInterfaceSecurityGroupAssociationResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional as this is a Virtual Resource
 		{
@@ -38,7 +39,7 @@ func TestAccNetworkInterfaceSecurityGroupAssociation_basic(t *testing.T) {
 
 func TestAccNetworkInterfaceSecurityGroupAssociation_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_security_group_association", "test")
-	r := NetworkInterfaceNetworkSecurityGroupAssociationResource{}
+	r := NetworkInterfaceSecurityGroupAssociationResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional as this is a Virtual Resource
 		{
@@ -56,11 +57,11 @@ func TestAccNetworkInterfaceSecurityGroupAssociation_requiresImport(t *testing.T
 
 func TestAccNetworkInterfaceSecurityGroupAssociation_deleted(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_security_group_association", "test")
-	r := NetworkInterfaceNetworkSecurityGroupAssociationResource{}
+	r := NetworkInterfaceSecurityGroupAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentionally not using a DisappearsStep since this is a Virtual Resource
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -73,7 +74,7 @@ func TestAccNetworkInterfaceSecurityGroupAssociation_deleted(t *testing.T) {
 
 func TestAccNetworkInterfaceSecurityGroupAssociation_updateNIC(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_interface_security_group_association", "test")
-	r := NetworkInterfaceNetworkSecurityGroupAssociationResource{}
+	r := NetworkInterfaceSecurityGroupAssociationResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional as this is a Virtual Resource
 		{
@@ -93,13 +94,13 @@ func TestAccNetworkInterfaceSecurityGroupAssociation_updateNIC(t *testing.T) {
 	})
 }
 
-func (t NetworkInterfaceNetworkSecurityGroupAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t NetworkInterfaceSecurityGroupAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceId{}, &networksecuritygroups.NetworkSecurityGroupId{})
 	if err != nil {
 		return nil, err
 	}
 
-	read, err := clients.Network.NetworkInterfaces.Get(ctx, *id.First, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(clients).NetworkInterfaces.Get(ctx, *id.First, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id.First, err)
 	}
@@ -116,7 +117,7 @@ func (t NetworkInterfaceNetworkSecurityGroupAssociationResource) Exists(ctx cont
 	return pointer.To(found), nil
 }
 
-func (NetworkInterfaceNetworkSecurityGroupAssociationResource) destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (NetworkInterfaceSecurityGroupAssociationResource) destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceId{}, &networksecuritygroups.NetworkSecurityGroupId{})
 	if err != nil {
 		return err
@@ -124,21 +125,21 @@ func (NetworkInterfaceNetworkSecurityGroupAssociationResource) destroy(ctx conte
 
 	ctx2, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	read, err := client.Network.NetworkInterfaces.Get(ctx2, *id.First, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(client).NetworkInterfaces.Get(ctx2, *id.First, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", id.First, err)
 	}
 
 	read.Model.Properties.NetworkSecurityGroup = nil
 
-	if err := client.Network.NetworkInterfaces.CreateOrUpdateThenPoll(ctx2, *id.First, *read.Model); err != nil {
+	if err := networkclient.From(client).NetworkInterfaces.CreateOrUpdateThenPoll(ctx2, *id.First, *read.Model); err != nil {
 		return fmt.Errorf("removing Network Security Group Association for %s: %+v", id.First, err)
 	}
 
 	return nil
 }
 
-func (r NetworkInterfaceNetworkSecurityGroupAssociationResource) basic(data acceptance.TestData) string {
+func (r NetworkInterfaceSecurityGroupAssociationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -161,7 +162,7 @@ resource "azurerm_network_interface_security_group_association" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r NetworkInterfaceNetworkSecurityGroupAssociationResource) requiresImport(data acceptance.TestData) string {
+func (r NetworkInterfaceSecurityGroupAssociationResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -172,7 +173,7 @@ resource "azurerm_network_interface_security_group_association" "import" {
 `, r.basic(data))
 }
 
-func (r NetworkInterfaceNetworkSecurityGroupAssociationResource) updateNIC(data acceptance.TestData) string {
+func (r NetworkInterfaceSecurityGroupAssociationResource) updateNIC(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -202,7 +203,7 @@ resource "azurerm_network_interface_security_group_association" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (NetworkInterfaceNetworkSecurityGroupAssociationResource) template(data acceptance.TestData) string {
+func (NetworkInterfaceSecurityGroupAssociationResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

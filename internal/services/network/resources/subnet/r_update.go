@@ -15,18 +15,18 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecuritygroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routetables"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubnetUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.Subnets
-	vnetClient := meta.(*clients.Client).Network.VirtualNetworks
+	client := networkclient.From(meta).Subnets
+	vnetClient := networkclient.From(meta).VirtualNetworks
 
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseSubnetID(d.Id())
@@ -49,7 +49,7 @@ func resourceSubnetUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if propsUnlocked.NetworkSecurityGroup != nil && propsUnlocked.NetworkSecurityGroup.Id != nil {
 		nsgId, err := networksecuritygroups.ParseNetworkSecurityGroupID(*propsUnlocked.NetworkSecurityGroup.Id)
 		if err != nil {
-			return fmt.Errorf("parsing existing Network Security Group ID: %+v", err)
+			return err
 		}
 		nsgIds = append(nsgIds, nsgId.ID())
 	}
@@ -72,7 +72,7 @@ func resourceSubnetUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if propsUnlocked.RouteTable != nil && propsUnlocked.RouteTable.Id != nil {
 		rtId, err := routetables.ParseRouteTableID(*propsUnlocked.RouteTable.Id)
 		if err != nil {
-			return fmt.Errorf("parsing existing Route Table ID: %+v", err)
+			return err
 		}
 		rtIds = append(rtIds, rtId.ID())
 	}

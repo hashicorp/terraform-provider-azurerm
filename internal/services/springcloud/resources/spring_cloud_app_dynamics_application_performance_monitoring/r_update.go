@@ -6,19 +6,21 @@ package spring_cloud_app_dynamics_application_performance_monitoring
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 )
 
 func (s Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppPlatform.AppPlatformClient
+			client := springcloudclient.From(metadata.Client).AppPlatformClient
 
 			id, err := appplatform.ParseApmID(metadata.ResourceData.Id())
 			if err != nil {
@@ -67,11 +69,11 @@ func (s Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("controller_ssl_enabled") {
-				(*properties.Properties)["controller_ssl_enabled"] = fmt.Sprintf("%t", model.ControllerSslEnabled)
+				(*properties.Properties)["controller_ssl_enabled"] = strconv.FormatBool(model.ControllerSslEnabled)
 			}
 
 			if metadata.ResourceData.HasChange("controller_port") {
-				(*properties.Properties)["controller_port"] = fmt.Sprintf("%d", model.ControllerPort)
+				(*properties.Properties)["controller_port"] = strconv.FormatInt(model.ControllerPort, 10)
 			}
 
 			if metadata.ResourceData.HasChange("agent_account_name") {

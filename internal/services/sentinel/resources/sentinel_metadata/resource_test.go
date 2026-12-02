@@ -12,14 +12,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/metadata"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type MetadataResource struct{}
+type SentinelMetadataResource struct{}
 
-func (r MetadataResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.Sentinel.MetadataClient
+func (r SentinelMetadataResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := sentinelclient.From(clients).MetadataClient
 	id, err := metadata.ParseMetadataID(state.ID)
 	if err != nil {
 		return nil, err
@@ -35,7 +36,7 @@ func (r MetadataResource) Exists(ctx context.Context, clients *clients.Client, s
 
 func TestAccMetadata_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_metadata", "test")
-	r := MetadataResource{}
+	r := SentinelMetadataResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +51,7 @@ func TestAccMetadata_basic(t *testing.T) {
 
 func TestAccMetadata_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_metadata", "test")
-	r := MetadataResource{}
+	r := SentinelMetadataResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +66,7 @@ func TestAccMetadata_complete(t *testing.T) {
 
 func TestAccMetadata_completeWithSolution(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_metadata", "test")
-	r := MetadataResource{}
+	r := SentinelMetadataResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -80,7 +81,7 @@ func TestAccMetadata_completeWithSolution(t *testing.T) {
 
 func TestAccMetadata_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_sentinel_metadata", "test")
-	r := MetadataResource{}
+	r := SentinelMetadataResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -100,7 +101,7 @@ func TestAccMetadata_update(t *testing.T) {
 	})
 }
 
-func (MetadataResource) basic(data acceptance.TestData) string {
+func (SentinelMetadataResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -114,7 +115,7 @@ resource "azurerm_sentinel_metadata" "test" {
 `, SentinelAlertRuleNrtResource{}.basic(data))
 }
 
-func (MetadataResource) complete(data acceptance.TestData) string {
+func (SentinelMetadataResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -188,7 +189,7 @@ resource "azurerm_sentinel_metadata" "test" {
 `, SentinelAlertRuleNrtResource{}.basic(data))
 }
 
-func (MetadataResource) completeWithSolution(data acceptance.TestData) string {
+func (SentinelMetadataResource) completeWithSolution(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 

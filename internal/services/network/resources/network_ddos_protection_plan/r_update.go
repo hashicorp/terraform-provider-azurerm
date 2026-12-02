@@ -8,15 +8,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ddosprotectionplans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetworkDDoSProtectionPlanUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.DdosProtectionPlans
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).DdosProtectionPlans
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	vnetsToLock, err := expandNetworkDDoSProtectionPlanVnetIDs(d.Get("virtual_network_ids").([]any))
@@ -26,7 +26,7 @@ func resourceNetworkDDoSProtectionPlanUpdate(d *pluginsdk.ResourceData, meta any
 
 	id, err := ddosprotectionplans.ParseDdosProtectionPlanID(d.Id())
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %+v", id, err)
+		return err
 	}
 
 	locks.ByID(id.ID())
