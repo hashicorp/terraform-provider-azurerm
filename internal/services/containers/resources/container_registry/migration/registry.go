@@ -5,10 +5,12 @@ package migration
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -43,15 +45,15 @@ func (RegistryV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		storageAccountId := ""
 		if v, ok := rawState["storage_account"]; ok {
-			subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-			ctx, cancel := context.WithTimeout(meta.(*clients.Client).StopContext, time.Minute*5)
+			subscriptionId := clientsaccount.From(meta).SubscriptionId
+			ctx, cancel := context.WithTimeout(clientsaccount.StopContext(meta), time.Minute*5)
 			defer cancel()
 
 			raw := v.(*pluginsdk.Set).List()
 			rawVals := raw[0].(map[string]any)
 			storageAccountName := rawVals["name"].(string)
 
-			account, err := meta.(*clients.Client).Storage.FindAccount(ctx, subscriptionId, storageAccountName)
+			account, err := storageclient.From(meta).FindAccount(ctx, subscriptionId, storageAccountName)
 			if err != nil {
 				return nil, fmt.Errorf("finding Storage Account %q: %+v", storageAccountName, err)
 			}
@@ -60,7 +62,7 @@ func (RegistryV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 
 		if storageAccountId == "" {
-			return rawState, fmt.Errorf("unable to determine storage account ID")
+			return rawState, errors.New("unable to determine storage account ID")
 		}
 
 		return rawState, nil
