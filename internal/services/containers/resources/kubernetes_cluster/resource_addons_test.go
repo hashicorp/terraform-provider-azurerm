@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 )
 
 var addOnAppGatewaySubnetCIDR string = "10.225.0.0/24" // Azure CNI Overlay requires AGIC subnet prefix length to be /24 or smaller
@@ -306,10 +306,11 @@ func TestAccKubernetesCluster_addonProfileConfidentialComputing(t *testing.T) {
 func TestAccKubernetesCluster_addonProfileServiceMeshProfile_certificateAuthority(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.addonProfileServiceMeshProfileCertificateAuthorityConfig(data),
+			Config: r.addonProfileServiceMeshProfileCertificateAuthorityConfig(data, meta.LatestMeshRevision),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -321,7 +322,7 @@ func TestAccKubernetesCluster_addonProfileServiceMeshProfile_certificateAuthorit
 func TestAccKubernetesCluster_addonProfileServiceMeshProfile_revisions(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	meta := helpers.GetAKSTestMetadata(t, data.Locations.Primary)
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 	olderRev := meta.PreviousMeshRevision
 	newerRev := meta.LatestMeshRevision
 
@@ -346,6 +347,7 @@ func TestAccKubernetesCluster_addonProfileServiceMeshProfile_revisions(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1327,7 +1329,7 @@ resource "azurerm_kubernetes_cluster" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (k KubernetesClusterResource) addonProfileServiceMeshProfileCertificateAuthorityConfig(data acceptance.TestData) string {
+func (k KubernetesClusterResource) addonProfileServiceMeshProfileCertificateAuthorityConfig(data acceptance.TestData, serviceMeshVersion string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -1584,7 +1586,7 @@ resource "azurerm_kubernetes_cluster" "test" {
     mode                             = "Istio"
     internal_ingress_gateway_enabled = true
     external_ingress_gateway_enabled = true
-    revisions                        = ["asm-1-28"]
+    revisions                        = [%[3]q]
     certificate_authority {
       key_vault_id           = azurerm_key_vault.test.id
       root_cert_object_name  = azurerm_key_vault_certificate.test_cert1.name
@@ -1595,7 +1597,7 @@ resource "azurerm_kubernetes_cluster" "test" {
   }
 
 }
-`, data.RandomString, data.Locations.Primary)
+`, data.RandomString, data.Locations.Primary, serviceMeshVersion)
 }
 
 func (KubernetesClusterResource) addonProfileServiceMeshProfileRevisionsConfig(data acceptance.TestData, revisions string) string {
