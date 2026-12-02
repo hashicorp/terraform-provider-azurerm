@@ -12,15 +12,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataProtectionBackupVaultRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataProtection.BackupVaultClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := dataprotectionclient.From(meta).BackupVaultClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := backupvaultresources.ParseBackupVaultID(d.Id())
@@ -64,6 +64,16 @@ func resourceDataProtectionBackupVaultRead(d *pluginsdk.ResourceData, meta any) 
 			d.Set("encryption_settings", pointer.From(flattenBackupVaultEncryptionSettings(securitySetting.EncryptionSettings)))
 		}
 		d.Set("immutability", string(immutability))
+
+		alertsForAllJobFailures := false
+		if monitoringSetting := model.Properties.MonitoringSettings; monitoringSetting != nil {
+			if alertSettings := monitoringSetting.AzureMonitorAlertSettings; alertSettings != nil {
+				if pointer.From(alertSettings.AlertsForAllJobFailures) == backupvaultresources.AlertsStateEnabled {
+					alertsForAllJobFailures = true
+				}
+			}
+		}
+		d.Set("alerts_for_all_job_failures_enabled", alertsForAllJobFailures)
 
 		crossRegionStoreEnabled := false
 		if featureSetting := model.Properties.FeatureSettings; featureSetting != nil {

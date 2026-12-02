@@ -14,16 +14,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataProtectionBackupVaultCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	client := meta.(*clients.Client).DataProtection.BackupVaultClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	subscriptionId := account.From(meta).SubscriptionId
+	client := dataprotectionclient.From(meta).BackupVaultClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -34,7 +36,7 @@ func resourceDataProtectionBackupVaultCreateUpdate(d *pluginsdk.ResourceData, me
 	existing, err := client.BackupVaultsGet(ctx, id)
 
 	if d.IsNewResource() {
-		if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+		if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for existing DataProtection BackupVault (%q): %+v", id, err)
@@ -79,6 +81,22 @@ func resourceDataProtectionBackupVaultCreateUpdate(d *pluginsdk.ResourceData, me
 		},
 		Identity: expandedIdentity,
 		Tags:     expandTags(d.Get("tags").(map[string]any)),
+	}
+
+	alertsForAllJobFailures := backupvaultresources.AlertsStateDisabled
+	if d.Get("alerts_for_all_job_failures_enabled").(bool) {
+		alertsForAllJobFailures = backupvaultresources.AlertsStateEnabled
+	}
+	parameters.Properties.MonitoringSettings = &backupvaultresources.MonitoringSettings{
+		AzureMonitorAlertSettings: &backupvaultresources.AzureMonitorAlertSettings{
+			AlertsForAllJobFailures: pointer.To(alertsForAllJobFailures),
+		},
+	}
+
+	if !features.SixPointOh() {
+		if pluginsdk.IsExplicitlyNullInConfig(d, "alerts_for_all_job_failures_enabled") {
+			parameters.Properties.MonitoringSettings = nil
+		}
 	}
 
 	if !pluginsdk.IsExplicitlyNullInConfig(d, "cross_region_restore_enabled") {
