@@ -4,6 +4,7 @@
 package kubernetes_cluster_node_pool
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -15,23 +16,25 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any) error {
-	containersClient := meta.(*clients.Client).Containers
+	containersClient := containersclient.From(meta)
 	clustersClient := containersClient.KubernetesClustersClient
 	poolsClient := containersClient.AgentPoolsClient
-	subnetClient := meta.(*clients.Client).Network.Subnets
-	vnetClient := meta.(*clients.Client).Network.VirtualNetworks
+	subnetClient := networkclient.From(meta).Subnets
+	vnetClient := networkclient.From(meta).VirtualNetworks
 
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	clusterId, err := commonids.ParseKubernetesClusterID(d.Get("kubernetes_cluster_id").(string))
@@ -81,10 +84,10 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 		}
 	}
 	if !defaultPoolIsVMSS {
-		return fmt.Errorf("multiple node pools are only supported when the Default Node Pool uses a VMScaleSet (but %s doesn't)", *clusterId)
+		return fmt.Errorf("multiple node pools are only supported when the Default Node Pool uses a VMScaleSet (but %s does not)", *clusterId)
 	}
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := poolsClient.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -157,11 +160,11 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 		profile.SpotMaxPrice = pointer.To(spotMaxPrice)
 	} else {
 		if evictionPolicy != "" {
-			return fmt.Errorf("`eviction_policy` can only be set when `priority` is set to `Spot`")
+			return errors.New("`eviction_policy` can only be set when `priority` is set to `Spot`")
 		}
 
 		if spotMaxPrice != -1.0 {
-			return fmt.Errorf("`spot_max_price` can only be set when `priority` is set to `Spot`")
+			return errors.New("`spot_max_price` can only be set when `priority` is set to `Spot`")
 		}
 	}
 
@@ -247,20 +250,20 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 		if maxCount >= 0 {
 			profile.MaxCount = pointer.To(int64(maxCount))
 		} else {
-			return fmt.Errorf("`max_count` must be configured when `auto_scaling_enabled` is set to `true`")
+			return errors.New("`max_count` must be configured when `auto_scaling_enabled` is set to `true`")
 		}
 
 		if minCount >= 0 {
 			profile.MinCount = pointer.To(int64(minCount))
 		} else {
-			return fmt.Errorf("`min_count` must be configured when `auto_scaling_enabled` is set to `true`")
+			return errors.New("`min_count` must be configured when `auto_scaling_enabled` is set to `true`")
 		}
 
 		if minCount > maxCount {
-			return fmt.Errorf("`max_count` must be >= `min_count`")
+			return errors.New("`max_count` must be >= `min_count`")
 		}
 	} else if minCount > 0 || maxCount > 0 {
-		return fmt.Errorf("`max_count` and `min_count` must be set to `null` when auto_scaling_enabled is set to `false`")
+		return errors.New("`max_count` and `min_count` must be set to `null` when auto_scaling_enabled is set to `false`")
 	}
 
 	if kubeletConfig := d.Get("kubelet_config").([]any); len(kubeletConfig) > 0 {
@@ -269,7 +272,7 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 
 	if linuxOSConfig := d.Get("linux_os_config").([]any); len(linuxOSConfig) > 0 {
 		if osType != string(managedclusters.OSTypeLinux) {
-			return fmt.Errorf("`linux_os_config` can only be configured when `os_type` is set to `linux`")
+			return errors.New("`linux_os_config` can only be configured when `os_type` is set to `linux`")
 		}
 		linuxOSConfig, err := expandAgentPoolLinuxOSConfig(d, "linux_os_config.0.", linuxOSConfig)
 		if err != nil {
@@ -280,6 +283,10 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 
 	if networkProfile := d.Get("node_network_profile").([]any); len(networkProfile) > 0 {
 		profile.NetworkProfile = expandAgentPoolNetworkProfile(networkProfile)
+	}
+
+	if securityProfile := d.Get("security").([]any); len(securityProfile) > 0 {
+		profile.SecurityProfile = expandAgentPoolSecurityProfile(securityProfile)
 	}
 
 	if snapshotId := d.Get("snapshot_id").(string); snapshotId != "" {
@@ -303,7 +310,7 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 	// Wait for vnet and node subnet to come back to Succeeded before releasing any locks
 	timeout, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	if nodeSubnetID != nil {
 		// Wait for vnet and node subnet to come back to Succeeded before releasing any locks
