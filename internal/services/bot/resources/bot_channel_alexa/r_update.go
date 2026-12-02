@@ -10,15 +10,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/kermit/sdk/botservice/2021-05-01-preview/botservice"
 )
 
 func resourceBotChannelAlexaUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Bot.ChannelClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := botclient.From(meta).ChannelClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseBotServiceChannelID(d.Id())

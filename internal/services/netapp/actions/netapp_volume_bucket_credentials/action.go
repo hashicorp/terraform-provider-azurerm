@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 )
 
 type Action struct {
@@ -72,7 +73,7 @@ func (a *Action) Schema(_ context.Context, _ action.SchemaRequest, response *act
 }
 
 func (a *Action) Invoke(ctx context.Context, request action.InvokeRequest, response *action.InvokeResponse) {
-	client := a.Client.NetApp.BucketsClient
+	client := netappclient.From(a.Client).BucketsClient
 
 	model := NetAppVolumeBucketCredentialsActionModel{}
 
@@ -96,7 +97,7 @@ func (a *Action) Invoke(ctx context.Context, request action.InvokeRequest, respo
 
 	id, err := buckets.ParseBucketID(model.BucketID.ValueString())
 	if err != nil {
-		sdk.SetResponseErrorDiagnostic(response, fmt.Sprintf("parsing bucket id %s", model.BucketID.ValueString()), err)
+		sdk.SetResponseErrorDiagnostic(response, "parsing bucket id "+model.BucketID.ValueString(), err)
 		return
 	}
 
