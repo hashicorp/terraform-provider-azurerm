@@ -34,22 +34,3 @@ The following Environment Variables must be set in your shell prior to running a
 * `ARM_TEST_LOCATION_ALT2`
 
 `ARM_ENVIRONMENT` and `ARM_METADATA_HOST` are optional and only needed for clouds other than public.
-
-### Local-only Azure CLI authentication
-
-> **DO NOT COMMIT:** This local test-harness patch lets CloudHealth tests reuse `az login` without creating service-principal secrets. It is not an upstream-supported acceptance-test configuration.
-
-Set `ARM_USE_CLI=true` to opt in. `ARM_SUBSCRIPTION_ID`, `ARM_TENANT_ID` and all three `ARM_TEST_LOCATION` variables remain required. Leave `ARM_USE_CLI` unset or false to retain the existing service-principal requirements.
-
-With those target variables exported, run:
-
-```sh
-az login --tenant "$ARM_TENANT_ID"
-az account set --subscription "$ARM_SUBSCRIPTION_ID"
-unset ARM_CLIENT_ID ARM_CLIENT_SECRET
-export ARM_USE_CLI=true
-
-make acctests SERVICE=cloudhealth TESTARGS='-count=1 -parallel=4' TESTTIMEOUT=180m
-```
-
-The SDK existence and destroy checks use the same CLI-capable credentials as the test helper, including the explicit tenant and subscription hint. Other services may contain tests that require service-principal-specific credentials.

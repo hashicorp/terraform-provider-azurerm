@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -52,13 +53,21 @@ func BuildWithTestName(testName string) (*clients.Client, error) {
 			return nil, fmt.Errorf("building test client: %+v", err)
 		}
 
-		authConfig, err := AuthConfigFromEnvironment(*env)
-		if err != nil {
-			return nil, fmt.Errorf("building test credentials: %+v", err)
+		authConfig := auth.Credentials{
+			Environment: *env,
+			ClientID:    os.Getenv("ARM_CLIENT_ID"),
+			TenantID:    os.Getenv("ARM_TENANT_ID"),
+
+			ClientCertificatePath:     os.Getenv("ARM_CLIENT_CERTIFICATE_PATH"),
+			ClientCertificatePassword: os.Getenv("ARM_CLIENT_CERTIFICATE_PASSWORD"),
+			ClientSecret:              os.Getenv("ARM_CLIENT_SECRET"),
+
+			EnableAuthenticatingUsingClientCertificate: true,
+			EnableAuthenticatingUsingClientSecret:      true,
 		}
 
 		clientBuilder := clients.ClientBuilder{
-			AuthConfig:        authConfig,
+			AuthConfig:        &authConfig,
 			TerraformVersion:  os.Getenv("TERRAFORM_CORE_VERSION"),
 			Features:          features.Default(),
 			StorageUseAzureAD: strings.EqualFold(os.Getenv("ARM_STORAGE_USE_AZUREAD"), "true"),
