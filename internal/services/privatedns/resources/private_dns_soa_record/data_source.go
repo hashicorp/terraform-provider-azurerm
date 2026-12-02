@@ -11,14 +11,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatedns"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	privatednsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourcePrivateDnsSoaRecordRead,
+		Description: "Use this data source to access information about an existing Private DNS SOA Record within Azure DNS.",
+		Read:        dataSourcePrivateDnsSoaRecordRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,61 +28,72 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
-				Default:  "@",
+				Description: "The name of the Private DNS SOA Record.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
+				Default:     "@",
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"zone_name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The Private DNS Zone where the resource exists.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"email": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The email contact for the SOA record.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"host_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The domain name of the authoritative name server for the SOA record.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"expire_time": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The expire time for the SOA record.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"minimum_ttl": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The minimum Time To Live for the SOA record. By convention, it is used to determine the negative caching duration.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"refresh_time": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The refresh time for the SOA record.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"retry_time": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The retry time for the SOA record.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"serial_number": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The serial number for the SOA record.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"ttl": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The Time To Live (TTL) of the Private DNS record in seconds.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"fqdn": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The FQDN of the Private DNS SOA Record.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -89,10 +102,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePrivateDnsSoaRecordRead(d *pluginsdk.ResourceData, meta any) error {
-	recordSetsClient := meta.(*clients.Client).PrivateDns.RecordSetsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	recordSetsClient := privatednsclient.From(meta).RecordSetsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	subscriptionId := account.From(meta).SubscriptionId
 
 	id := privatedns.NewRecordTypeID(subscriptionId, d.Get("resource_group_name").(string), d.Get("zone_name").(string), privatedns.RecordTypeSOA, "@")
 	resp, err := recordSetsClient.RecordSetsGet(ctx, id)
