@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/parse"
 )
 
@@ -19,8 +20,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MSSQLManagedInstance.ManagedInstanceAdministratorsClient
-			aadAuthOnlyClient := metadata.Client.MSSQLManagedInstance.ManagedInstanceAzureADOnlyAuthenticationsClient
+			client := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceAdministratorsClient
+			aadAuthOnlyClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceAzureADOnlyAuthenticationsClient
 
 			id, err := parse.ManagedInstanceAzureActiveDirectoryAdministratorID(metadata.ResourceData.Id())
 			if err != nil {
@@ -39,7 +40,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(result.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			model := MsSqlManagedInstanceActiveDirectoryAdministratorModel{
@@ -56,7 +57,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			aadAuthOnlyResult, err := aadAuthOnlyClient.Get(ctx, managedInstanceId)
 			if err != nil && !response.WasNotFound(result.HttpResponse) {
-				return fmt.Errorf("retrieving `azuread_authentication_only` for %s: %v", id, err)
+				return fmt.Errorf("retrieving `azuread_authentication_only` for %s: %+v", id, err)
 			}
 
 			if aadAuthOnlyModel := aadAuthOnlyResult.Model; aadAuthOnlyModel != nil {

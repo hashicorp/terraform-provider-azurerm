@@ -5,6 +5,7 @@ package helpers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"maps"
@@ -19,7 +20,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2025-01-01/policyassignments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -68,7 +71,7 @@ type AssignmentBaseModel struct {
 func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string) sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			var config AssignmentBaseModel
 			if err := metadata.Decode(&config); err != nil {
@@ -77,7 +80,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 
 			id := policyassignments.NewScopedPolicyAssignmentID(metadata.ResourceData.Get(scopeFieldName).(string), config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id, policyassignments.DefaultGetOperationOptions())
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -113,7 +116,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 
 			if len(config.Identity) > 0 {
 				if assignment.Location == nil {
-					return fmt.Errorf("`location` must be set when `identity` is assigned")
+					return errors.New("`location` must be set when `identity` is assigned")
 				}
 				identityIns, err := identity.ExpandSystemOrUserAssignedMapFromModel(config.Identity)
 				if err != nil {
@@ -136,7 +139,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			if config.Metadata != "" {
 				metaData, err := pluginsdk.ExpandJsonFromString(config.Metadata)
 				if err != nil {
-					return fmt.Errorf("unable to parse metadata: %s", err)
+					return fmt.Errorf("unable to parse metadata: %+v", err)
 				}
 				if metaData != nil {
 					var d any = metaData
@@ -169,7 +172,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil
@@ -181,7 +184,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -195,7 +198,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for it to be gone
 			log.Printf("[DEBUG] Waiting for %s to disappear..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, false); err != nil {
-				return fmt.Errorf("waiting for the deletion of %s: %s", id, err)
+				return fmt.Errorf("waiting for the deletion of %s: %+v", id, err)
 			}
 
 			return nil
@@ -207,7 +210,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -223,7 +226,7 @@ func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFun
 				return fmt.Errorf("reading %s: %+v", *id, err)
 			}
 			if resp.Model == nil {
-				return fmt.Errorf("reading nil model")
+				return errors.New("reading nil model")
 			}
 
 			respModel := resp.Model
@@ -274,7 +277,7 @@ func (br AssignmentBaseResource) ReadFunc(scopeFieldName string) sdk.ResourceFun
 func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Policy.AssignmentsClient
+			client := policyclient.From(metadata.Client).AssignmentsClient
 
 			id, err := policyassignments.ParseScopedPolicyAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -325,7 +328,7 @@ func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("identity") {
 				if update.Location == nil {
-					return fmt.Errorf("`location` must be set when `identity` is assigned")
+					return errors.New("`location` must be set when `identity` is assigned")
 				}
 				identityIns, err := identity.ExpandSystemOrUserAssignedMapFromModel(config.Identity)
 				if err != nil {
@@ -386,7 +389,7 @@ func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil
@@ -401,9 +404,10 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 	output := map[string]*pluginsdk.Schema{
 		// NOTE: `name` isn't included since it varies depending on the resource, so it's expected to be passed in
 		"policy_definition_id": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The ID of the Policy Definition or Policy Definition Set.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.Any(
 				validate.PolicyDefinitionID,
 				validate.PolicySetDefinitionID,
@@ -411,8 +415,9 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The description of the Policy Assignment.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"definition_version": {
@@ -427,8 +432,9 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 		},
 
 		"display_name": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The display name of the Policy Assignment.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"location": commonschema.LocationOptional(),
@@ -436,16 +442,18 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 		"identity": commonschema.SystemOrUserAssignedIdentityOptional(),
 
 		"enforce": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether to enforce the policy.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"metadata": MetadataSchema(),
 
 		"not_scopes": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "A list of resource scopes (for example a Subscription, or a Resource Group) that are excluded from this policy.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -457,12 +465,14 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"content": {
+						Description:  "The non-compliance message text. When assigning policy sets (initiatives), unless `policy_definition_reference_id` is specified then this message will be the default for all policies.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"policy_definition_reference_id": {
+						Description:  "When assigning policy sets (initiatives), this is the ID of the policy definition that the non-compliance message applies to.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -472,6 +482,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 		},
 
 		"parameters": {
+			Description:      "A JSON mapping of any parameters for this policy.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ValidateFunc:     validation.StringIsJSON,
@@ -489,17 +500,19 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*schema.Schema{
 								"in": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of policy reference ID values to filter in. Cannot be used with `not_in`.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"kind": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
-									Default:  policyassignments.SelectorKindPolicyDefinitionReferenceId,
+									Description: "The characteristic which will narrow down the set of evaluated resources.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
+									Default:     policyassignments.SelectorKindPolicyDefinitionReferenceId,
 									ValidateFunc: validation.StringInSlice([]string{
 										string(policyassignments.SelectorKindPolicyDefinitionReferenceId),
 										string(policyassignments.SelectorKindResourceLocation),
@@ -507,8 +520,9 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 								},
 
 								"not_in": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of policy reference ID values to filter out. Cannot be used with `in`.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -519,6 +533,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 
 					// more detail see https://learn.microsoft.com/azure/governance/policy/concepts/effects
 					"value": {
+						Description:  "The value to override the policy property. Possible values for `policyEffect` override are listed [policy effects](https://learn.microsoft.com/azure/governance/policy/concepts/effects).",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -533,6 +548,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*schema.Schema{
 					"name": {
+						Description:  "The name of the resource selector.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -544,16 +560,18 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*schema.Schema{
 								"in": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of allowed values for the specified kind. Cannot be used with `not_in`. Can contain up to 50 values.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 
 								"kind": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
+									Description: "The characteristic which will narrow down the set of evaluated resources.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
 										// only 3 types supported for resourceSelector Kind
 										// https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure#resource-selectors-preview
@@ -564,8 +582,9 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 								},
 
 								"not_in": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of not-allowed values for the specified kind. Cannot be used with `in`. Can contain up to 50 values.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
