@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -61,7 +62,7 @@ func TestAccNetworkInterfaceBackendAddressPoolAssociation_deleted(t *testing.T) 
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentionally not using a DisppearsStep as this is a Virtual Resource
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -95,7 +96,7 @@ func TestAccNetworkInterfaceBackendAddressPoolAssociation_updateNIC(t *testing.T
 	})
 }
 
-func (t NetworkInterfaceBackendAddressPoolAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t NetworkInterfaceBackendAddressPoolAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceIPConfigurationId{}, &loadbalancers.BackendAddressPoolId{})
 	if err != nil {
 		return nil, err
@@ -103,7 +104,7 @@ func (t NetworkInterfaceBackendAddressPoolAssociationResource) Exists(ctx contex
 
 	networkInterfaceId := commonids.NewNetworkInterfaceID(id.First.SubscriptionId, id.First.ResourceGroupName, id.First.NetworkInterfaceName)
 
-	read, err := clients.Network.NetworkInterfaces.Get(ctx, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(clients).NetworkInterfaces.Get(ctx, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -136,7 +137,7 @@ func (t NetworkInterfaceBackendAddressPoolAssociationResource) Exists(ctx contex
 	return pointer.To(found), nil
 }
 
-func (NetworkInterfaceBackendAddressPoolAssociationResource) associationOnlyOnNamedIPConfiguration(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (NetworkInterfaceBackendAddressPoolAssociationResource) associationOnlyOnNamedIPConfiguration(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceIPConfigurationId{}, &loadbalancers.BackendAddressPoolId{})
 	if err != nil {
 		return err
@@ -147,7 +148,7 @@ func (NetworkInterfaceBackendAddressPoolAssociationResource) associationOnlyOnNa
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
-	read, err := client.Network.NetworkInterfaces.Get(ctx, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(client).NetworkInterfaces.Get(ctx, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", networkInterfaceId, err)
 	}
@@ -183,7 +184,7 @@ func (NetworkInterfaceBackendAddressPoolAssociationResource) associationOnlyOnNa
 	return nil
 }
 
-func (NetworkInterfaceBackendAddressPoolAssociationResource) destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (NetworkInterfaceBackendAddressPoolAssociationResource) destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := commonids.ParseCompositeResourceID(state.ID, &commonids.NetworkInterfaceIPConfigurationId{}, &loadbalancers.BackendAddressPoolId{})
 	if err != nil {
 		return err
@@ -193,7 +194,7 @@ func (NetworkInterfaceBackendAddressPoolAssociationResource) destroy(ctx context
 
 	ctx2, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	read, err := client.Network.NetworkInterfaces.Get(ctx2, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
+	read, err := networkclient.From(client).NetworkInterfaces.Get(ctx2, networkInterfaceId, networkinterfaces.DefaultGetOperationOptions())
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", networkInterfaceId, err)
 	}
@@ -213,7 +214,7 @@ func (NetworkInterfaceBackendAddressPoolAssociationResource) destroy(ctx context
 	}
 	config.Properties.LoadBalancerBackendAddressPools = &updatedPools
 
-	if err := client.Network.NetworkInterfaces.CreateOrUpdateThenPoll(ctx2, networkInterfaceId, *read.Model); err != nil {
+	if err := networkclient.From(client).NetworkInterfaces.CreateOrUpdateThenPoll(ctx2, networkInterfaceId, *read.Model); err != nil {
 		return fmt.Errorf("removing Backend Address Pool Association for %s: %+v", networkInterfaceId, err)
 	}
 

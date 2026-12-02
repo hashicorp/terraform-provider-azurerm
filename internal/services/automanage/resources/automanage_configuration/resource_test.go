@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofiles"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -275,8 +276,8 @@ func TestAccAutoManageConfigurationProfile_update(t *testing.T) {
 	})
 }
 
-func (r AutomanageConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.Automanage.ConfigurationProfilesClient
+func (r AutomanageConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := automanageclient.From(clients).ConfigurationProfilesClient
 
 	id, err := configurationprofiles.ParseConfigurationProfileID(state.ID)
 	if err != nil {

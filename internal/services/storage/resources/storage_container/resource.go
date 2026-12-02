@@ -18,10 +18,11 @@ const StorageContainerResourceName = "azurerm_storage_container"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageContainerCreate,
-		Read:   resourceStorageContainerRead,
-		Delete: resourceStorageContainerDelete,
-		Update: resourceStorageContainerUpdate,
+		Description: "Manages a Container within an Azure Storage Account.",
+		Create:      resourceStorageContainerCreate,
+		Read:        resourceStorageContainerRead,
+		Delete:      resourceStorageContainerDelete,
+		Update:      resourceStorageContainerUpdate,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageContainerId{}),
 

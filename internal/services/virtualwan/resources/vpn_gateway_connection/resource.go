@@ -14,10 +14,11 @@ var VPNGatewayResourceName = "azurerm_vpn_gateway"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVpnGatewayConnectionResourceCreate,
-		Read:   resourceVpnGatewayConnectionResourceRead,
-		Update: resourceVpnGatewayConnectionResourceUpdate,
-		Delete: resourceVpnGatewayConnectionResourceDelete,
+		Description: "Manages a VPN Gateway Connection.",
+		Create:      resourceVpnGatewayConnectionResourceCreate,
+		Read:        resourceVpnGatewayConnectionResourceRead,
+		Update:      resourceVpnGatewayConnectionResourceUpdate,
+		Delete:      resourceVpnGatewayConnectionResourceDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := commonids.ParseVPNConnectionID(id)

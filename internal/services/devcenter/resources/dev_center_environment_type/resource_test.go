@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/environmenttypes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -99,13 +100,13 @@ func TestAccDevCenterEnvironmentType_update(t *testing.T) {
 	})
 }
 
-func (r DevCenterEnvironmentTypeResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DevCenterEnvironmentTypeResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := environmenttypes.ParseDevCenterEnvironmentTypeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DevCenter.V20250201.EnvironmentTypes.EnvironmentTypesGet(ctx, *id)
+	resp, err := devcenterclient.From(clients).V20250201.EnvironmentTypes.EnvironmentTypesGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
