@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/domains"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventGridDomainUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).EventGrid.Domains
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := eventgridclient.From(meta).Domains
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := domains.ParseDomainID(d.Id())
@@ -79,7 +79,7 @@ func resourceEventGridDomainUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := client.UpdateThenPoll(ctx, *id, payload); err != nil {
-		return fmt.Errorf("updating %s: %s", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceEventGridDomainRead(d, meta)
