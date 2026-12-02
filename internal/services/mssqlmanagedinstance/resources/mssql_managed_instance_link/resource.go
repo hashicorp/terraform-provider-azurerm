@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-//go:generate env GOFILE= go run ../../../../tools/generator-tests resourceidentity -resource-name mssql_managed_instance_link -service-package-name mssqlmanagedinstance -properties "name" -compare-values "subscription_id:managed_instance_id,resource_group_name:managed_instance_id,managed_instance_name:managed_instance_id" -test-env-vars "ARM_TEST_MSSQL_MI_LINK_MANAGED_INSTANCE_ID,ARM_TEST_MSSQL_MI_LINK_PARTNER_ENDPOINT,ARM_TEST_MSSQL_MI_LINK_PARTNER_AVAILABILITY_GROUP_NAME,ARM_TEST_MSSQL_MI_LINK_DATABASE_NAME" -test-sequential
+//go:generate env GOFILE= go run ../../../../tools/generator-tests resourceidentity -resource-name mssql_managed_instance_link -service-package-name mssqlmanagedinstance -properties "name" -compare-values "subscription_id:managed_instance_id,resource_group_name:managed_instance_id,managed_instance_name:managed_instance_id"
 
 var (
 	_ sdk.ResourceWithUpdate   = Resource{}

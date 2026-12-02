@@ -4,7 +4,6 @@
 package mssql_managed_instance_link_test
 
 import (
-	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
@@ -13,13 +12,7 @@ import (
 	customstatecheck "github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/statecheck"
 )
 
-func testAccMssqlManagedInstanceLink_resourceIdentity(t *testing.T) {
-	for _, v := range []string{"ARM_TEST_MSSQL_MI_LINK_MANAGED_INSTANCE_ID", "ARM_TEST_MSSQL_MI_LINK_PARTNER_ENDPOINT", "ARM_TEST_MSSQL_MI_LINK_PARTNER_AVAILABILITY_GROUP_NAME", "ARM_TEST_MSSQL_MI_LINK_DATABASE_NAME"} {
-		if os.Getenv(v) == "" {
-			t.Skipf("Skipping as `%s` was not specified", v)
-		}
-	}
-
+func TestAccMssqlManagedInstanceLink_resourceIdentity(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_mssql_managed_instance_link", "test")
 	r := MssqlManagedInstanceLinkResource{}
 
@@ -43,5 +36,5 @@ func testAccMssqlManagedInstanceLink_resourceIdentity(t *testing.T) {
 		},
 		data.ImportBlockWithResourceIdentityStep(false),
 		data.ImportBlockWithIDStep(false),
-	}, true)
+	}, false)
 }

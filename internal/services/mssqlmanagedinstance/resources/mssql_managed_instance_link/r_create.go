@@ -55,7 +55,6 @@ func (r Resource) Create() sdk.ResourceFunc {
 					InstanceLinkRole:              pointer.ToEnum[distributedavailabilitygroups.LinkRole](model.InstanceLinkRole),
 					PartnerAvailabilityGroupName:  pointer.To(model.PartnerAvailabilityGroupName),
 					PartnerEndpoint:               pointer.To(model.PartnerEndpoint),
-					ReplicationMode:               pointer.ToEnum[distributedavailabilitygroups.ReplicationModeType](model.ReplicationMode),
 					SeedingMode:                   pointer.ToEnum[distributedavailabilitygroups.SeedingModeType](model.SeedingMode),
 				},
 			}
@@ -67,6 +66,20 @@ func (r Resource) Create() sdk.ResourceFunc {
 			metadata.SetID(id)
 			if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id); err != nil {
 				return err
+			}
+
+			if model.ReplicationMode != "" && distributedavailabilitygroups.ReplicationModeType(model.ReplicationMode) != distributedavailabilitygroups.ReplicationModeTypeAsync {
+				// The CreateOrUpdate (PUT) operation ignores `replicationMode` and always creates the link in `Async` mode,
+				// so a follow-up PATCH is required to apply a non-default replication mode on creation.
+				updatePayload := distributedavailabilitygroups.DistributedAvailabilityGroup{
+					Properties: &distributedavailabilitygroups.DistributedAvailabilityGroupProperties{
+						ReplicationMode: pointer.ToEnum[distributedavailabilitygroups.ReplicationModeType](model.ReplicationMode),
+					},
+				}
+
+				if err := client.UpdateThenPoll(ctx, id, updatePayload); err != nil {
+					return fmt.Errorf("updating replication mode for %s: %+v", id, err)
+				}
 			}
 
 			return nil

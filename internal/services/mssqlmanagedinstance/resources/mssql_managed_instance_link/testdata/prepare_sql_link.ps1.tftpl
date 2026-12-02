@@ -1,0 +1,220 @@
+$ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$miId = '${mi_id}'
+$miName = '${mi_name}'
+$miFqdn = '${mi_fqdn}'
+$sqlIp = '10.0.1.4'
+$dbName = 'acctestdb'
+$sqlAgName = '${sql_ag_name}'
+$miAgName = '${mi_ag_name}'
+$dagName = '${dag_name}'
+$connStr = 'Server=localhost;User Id=sqladmin;Password=P@ssw0rd1234!;TrustServerCertificate=True;Connection Timeout=30'
+
+function Invoke-Sql {
+  param([string]$Query, [switch]$Scalar)
+  $conn = New-Object System.Data.SqlClient.SqlConnection $connStr
+  $conn.Open()
+  try {
+    $cmd = $conn.CreateCommand()
+    $cmd.CommandTimeout = 120
+    $cmd.CommandText = $Query
+    if ($Scalar) {
+      return $cmd.ExecuteScalar()
+    }
+    $null = $cmd.ExecuteNonQuery()
+  } finally {
+    $conn.Close()
+  }
+}
+
+function Wait-SqlReady {
+  for ($i = 0; $i -lt 36; $i++) {
+    try {
+      $null = Invoke-Sql -Query 'SELECT 1' -Scalar
+      return
+    } catch {
+      Start-Sleep -Seconds 5
+    }
+  }
+  throw 'Timed out waiting for SQL Server to accept connections.'
+}
+
+if (-not (Get-NetFirewallRule -DisplayName 'SQLMirroring5022' -ErrorAction SilentlyContinue)) {
+  New-NetFirewallRule -DisplayName 'SQLMirroring5022' -Direction Inbound -Protocol TCP -LocalPort 5022 -Action Allow | Out-Null
+}
+
+Wait-SqlReady
+
+$hadrEnabled = [int](Invoke-Sql -Query "SELECT ISNULL(CAST(SERVERPROPERTY('IsHadrEnabled') AS INT), 0)" -Scalar)
+if ($hadrEnabled -ne 1) {
+  $sqlServerKey = Get-Item 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL*.MSSQLSERVER\MSSQLServer' | Select-Object -First 1
+  $hadrKeyPath = Join-Path $sqlServerKey.PSPath 'HADR'
+  if (-not (Test-Path $hadrKeyPath)) {
+    New-Item -Path $hadrKeyPath -Force | Out-Null
+  }
+  Set-ItemProperty -Path $hadrKeyPath -Name 'HADR_Enabled' -Value 1 -Type DWord
+  Restart-Service -Name 'MSSQLSERVER' -Force
+  Wait-SqlReady
+  $hadrEnabled = [int](Invoke-Sql -Query "SELECT ISNULL(CAST(SERVERPROPERTY('IsHadrEnabled') AS INT), 0)" -Scalar)
+  if ($hadrEnabled -ne 1) {
+    throw 'Failed to enable Always On Availability Groups on SQL Server.'
+  }
+}
+
+$serverName = [string](Invoke-Sql -Query 'SELECT @@SERVERNAME' -Scalar)
+$certName = "Cert_$($serverName)_endpoint"
+
+Invoke-Sql -Query @"
+USE master;
+IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE symmetric_key_id = 101)
+  CREATE MASTER KEY ENCRYPTION BY PASSWORD = 'P@ssw0rd1234!MasterKey';
+IF NOT EXISTS (SELECT 1 FROM sys.certificates WHERE name = N'$certName')
+  CREATE CERTIFICATE [$certName] WITH SUBJECT = 'Certificate for $certName', EXPIRY_DATE = '2030-12-31';
+"@
+
+$sqlCertBytes = [byte[]](Invoke-Sql -Query "SELECT CERTENCODED(CERT_ID(N'$certName'))" -Scalar)
+$sqlPublicKey = '0x' + ([BitConverter]::ToString($sqlCertBytes).Replace('-', ''))
+
+$tokenResp = Invoke-RestMethod -Headers @{ Metadata = 'true' } -Uri 'http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://management.azure.com/'
+$armHeaders = @{ Authorization = "Bearer $($tokenResp.access_token)"; 'Content-Type' = 'application/json' }
+
+$trustCertUri = "https://management.azure.com$($miId)/serverTrustCertificates/$($certName)?api-version=2025-01-01"
+$trustCertBody = (@{ properties = @{ publicBlob = $sqlPublicKey } } | ConvertTo-Json -Compress)
+
+$uploaded = $false
+for ($i = 0; $i -lt 20; $i++) {
+  try {
+    $null = Invoke-RestMethod -Method Put -Uri $trustCertUri -Headers $armHeaders -Body $trustCertBody
+    $uploaded = $true
+    break
+  } catch {
+    if ($i -eq 19) { throw }
+    Start-Sleep -Seconds 15
+  }
+}
+if (-not $uploaded) {
+  throw 'Failed to upload server trust certificate to SQL Managed Instance.'
+}
+
+$trustReady = $false
+for ($i = 0; $i -lt 24; $i++) {
+  try {
+    $check = Invoke-RestMethod -Method Get -Uri $trustCertUri -Headers $armHeaders
+    if ($check.properties.thumbprint) {
+      $trustReady = $true
+      break
+    }
+  } catch {
+  }
+  Start-Sleep -Seconds 5
+}
+if (-not $trustReady) {
+  throw 'Timed out waiting for server trust certificate to provision on SQL Managed Instance.'
+}
+
+$endpointCertUri = "https://management.azure.com$($miId)/endpointCertificates/DATABASE_MIRRORING?api-version=2025-01-01"
+$endpointCertResp = Invoke-RestMethod -Method Get -Uri $endpointCertUri -Headers $armHeaders
+$miPublicBlob = [string]$endpointCertResp.properties.publicBlob
+if (-not $miPublicBlob.StartsWith('0x', [System.StringComparison]::OrdinalIgnoreCase)) {
+  $miPublicBlob = '0x' + $miPublicBlob
+}
+
+Invoke-Sql -Query @"
+USE master;
+IF NOT EXISTS (SELECT 1 FROM sys.certificates WHERE name = N'$miFqdn')
+  CREATE CERTIFICATE [$miFqdn] FROM BINARY = $miPublicBlob;
+"@
+
+$certDir = 'C:\ProgramData\mi-link-certs'
+New-Item -ItemType Directory -Path $certDir -Force | Out-Null
+& icacls.exe $certDir /grant 'Users:(OI)(CI)R' | Out-Null
+
+$rootCerts = @(
+  @{ Name = 'DigiCert Global Root G2'; Url = 'https://cacerts.digicert.com/DigiCertGlobalRootG2.crt' },
+  @{ Name = 'Microsoft RSA Root Certificate Authority 2017'; Url = 'https://www.microsoft.com/pkiops/certs/Microsoft%20RSA%20Root%20Certificate%20Authority%202017.crt' },
+  @{ Name = 'Microsoft ECC Root Certificate Authority 2017'; Url = 'https://www.microsoft.com/pkiops/certs/Microsoft%20ECC%20Root%20Certificate%20Authority%202017.crt' }
+)
+
+foreach ($rc in $rootCerts) {
+  $safeFile = ($rc.Name -replace '[^A-Za-z0-9]', '_') + '.crt'
+  $crtPath = Join-Path $certDir $safeFile
+  $localCert = Get-ChildItem Cert:\LocalMachine\Root | Where-Object { $_.Subject -like "*CN=$($rc.Name)*" } | Select-Object -First 1
+  if ($localCert) {
+    [IO.File]::WriteAllBytes($crtPath, $localCert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert))
+  } else {
+    Invoke-WebRequest -UseBasicParsing -Uri $rc.Url -OutFile $crtPath
+  }
+
+  Invoke-Sql -Query @"
+USE master;
+IF NOT EXISTS (SELECT 1 FROM sys.certificates WHERE name = N'$($rc.Name)')
+BEGIN
+  CREATE CERTIFICATE [$($rc.Name)] FROM FILE = '$crtPath';
+  DECLARE @cid INT = CERT_ID(N'$($rc.Name)');
+  EXEC sp_certificate_add_issuer @cid, N'*.database.windows.net';
+END
+"@
+}
+
+Invoke-Sql -Query @"
+USE master;
+IF NOT EXISTS (SELECT 1 FROM sys.database_mirroring_endpoints WHERE type_desc = 'DATABASE_MIRRORING')
+BEGIN
+  CREATE ENDPOINT [database_mirroring_endpoint]
+    STATE = STARTED
+    AS TCP (LISTENER_PORT = 5022, LISTENER_IP = ALL)
+    FOR DATABASE_MIRRORING (
+      ROLE = ALL,
+      AUTHENTICATION = CERTIFICATE [$certName],
+      ENCRYPTION = REQUIRED ALGORITHM AES
+    );
+END
+"@
+
+Invoke-Sql -Query @"
+USE master;
+IF DB_ID(N'$dbName') IS NULL
+  CREATE DATABASE [$dbName];
+ALTER DATABASE [$dbName] SET RECOVERY FULL;
+BACKUP DATABASE [$dbName] TO DISK = 'NUL';
+"@
+
+Invoke-Sql -Query @"
+USE master;
+IF NOT EXISTS (SELECT 1 FROM sys.availability_groups WHERE name = N'$sqlAgName')
+BEGIN
+  CREATE AVAILABILITY GROUP [$sqlAgName]
+  WITH (CLUSTER_TYPE = NONE)
+  FOR DATABASE [$dbName]
+  REPLICA ON N'$serverName' WITH (
+    ENDPOINT_URL = 'TCP://$($sqlIp):5022',
+    AVAILABILITY_MODE = SYNCHRONOUS_COMMIT,
+    FAILOVER_MODE = MANUAL,
+    SEEDING_MODE = AUTOMATIC
+  );
+END
+"@
+
+Invoke-Sql -Query @"
+USE master;
+IF NOT EXISTS (SELECT 1 FROM sys.availability_groups WHERE name = N'$dagName')
+BEGIN
+  CREATE AVAILABILITY GROUP [$dagName]
+  WITH (DISTRIBUTED)
+  AVAILABILITY GROUP ON
+    N'$sqlAgName' WITH (
+      LISTENER_URL = 'TCP://$($sqlIp):5022',
+      AVAILABILITY_MODE = ASYNCHRONOUS_COMMIT,
+      FAILOVER_MODE = MANUAL,
+      SEEDING_MODE = AUTOMATIC,
+      SESSION_TIMEOUT = 20
+    ),
+    N'$miAgName' WITH (
+      LISTENER_URL = 'tcp://$($miFqdn):5022;Server=[$miName]',
+      AVAILABILITY_MODE = ASYNCHRONOUS_COMMIT,
+      FAILOVER_MODE = MANUAL,
+      SEEDING_MODE = AUTOMATIC
+    );
+END
+"@
