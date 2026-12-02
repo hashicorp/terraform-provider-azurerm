@@ -8,14 +8,14 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagedDiskSasTokenRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.DisksClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).DisksClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	diskId, err := commonids.ParseManagedDiskID(d.Id())
@@ -31,7 +31,7 @@ func resourceManagedDiskSasTokenRead(d *pluginsdk.ResourceData, meta any) error 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on Azure Disk Export for SAS Token %s (resource group %s): %s", diskId.DiskName, diskId.ResourceGroupName, err)
+		return fmt.Errorf("making Read request on Azure Disk Export for SAS Token %s (resource group %s): %+v", diskId.DiskName, diskId.ResourceGroupName, err)
 	}
 
 	d.SetId(diskId.ID())
