@@ -25,6 +25,11 @@ func RegisterResource() *pluginsdk.Resource {
 		Update:      resourceCosmosDbAccountUpdate,
 		Delete:      resourceCosmosDbAccountDelete,
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
+			pluginsdk.ForceNewIf("key_vault_key_id", func(_ context.Context, d *schema.ResourceDiff, _ any) bool {
+				// Cosmos DB cannot disable customer-managed encryption on an existing account.
+				return d.HasChange("key_vault_key_id") && d.GetRawConfig().GetAttr("key_vault_key_id").IsNull()
+			}),
+
 			pluginsdk.ForceNewIfChange("backup.0.type", func(ctx context.Context, old, new, _ any) bool {
 				// backup type can only change from Periodic to Continuous
 				return old.(string) == string(cosmosdb.BackupPolicyTypeContinuous) && new.(string) == string(cosmosdb.BackupPolicyTypePeriodic)

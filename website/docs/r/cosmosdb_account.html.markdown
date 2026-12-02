@@ -160,7 +160,9 @@ The following arguments are supported:
 
 * `is_virtual_network_filter_enabled` - (Optional) Enables virtual network filtering for this Cosmos DB account.
 
-* `key_vault_key_id` - (Optional) A versionless Key Vault Key ID for CMK encryption. Changing this forces a new resource to be created.
+* `key_vault_key_id` - (Optional) A versionless Key Vault Key ID for CMK encryption.
+
+~> **Note:** Removing `key_vault_key_id` forces a new Cosmos DB account to be created because customer-managed encryption cannot be disabled on an existing account.
 
 ~> **Note:** In order to use a `Custom Key` from a Key Vault or Managed HSM Vault for encryption, you must grant Azure Cosmos DB Service access to your key vault. For instructions on how to configure your Key Vault correctly please refer to the [product documentation](https://docs.microsoft.com/azure/cosmos-db/how-to-setup-cmk#add-an-access-policy-to-your-azure-key-vault-instance)
 
