@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package linux_virtual_machine_test
@@ -127,6 +127,7 @@ func TestAccLinuxVirtualMachine_identityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automation_credential
@@ -8,14 +8,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/credential"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationCredentialRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Automation.Credential
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := automationclient.From(meta).Credential
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := credential.ParseCredentialID(d.Id())

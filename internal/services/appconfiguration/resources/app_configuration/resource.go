@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package app_configuration
@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppConfigurationCreate,
-		Read:   resourceAppConfigurationRead,
-		Update: resourceAppConfigurationUpdate,
-		Delete: resourceAppConfigurationDelete,
+		Description: "Manages an Azure App Configuration.",
+		Create:      resourceAppConfigurationCreate,
+		Read:        resourceAppConfigurationRead,
+		Update:      resourceAppConfigurationUpdate,
+		Delete:      resourceAppConfigurationDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(60 * time.Minute),

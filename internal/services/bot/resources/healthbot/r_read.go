@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package healthbot
@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthbot/2025-05-25/healthbots"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHealthbotServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Bot.HealthBotClient.HealthBots
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := botclient.From(meta).HealthBotClient.HealthBots
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := healthbots.ParseHealthBotID(d.Id())
