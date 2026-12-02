@@ -161,6 +161,7 @@ func TestAccLogicAppWorkflow_accessControl(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

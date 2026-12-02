@@ -32,7 +32,7 @@ func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) err
 		term, err := client.MarketplaceAgreementsGet(ctx, agreementId)
 		if err != nil {
 			if !response.WasNotFound(term.HttpResponse) {
-				return fmt.Errorf("retrieving %s: %s", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 		}
 
@@ -51,7 +51,7 @@ func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) err
 
 	resp, err := client.MarketplaceAgreementsGet(ctx, agreementId)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if resp.Model == nil {
@@ -67,7 +67,7 @@ func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) err
 
 	log.Printf("[DEBUG] Accepting the Marketplace Terms for %s", id)
 	if _, err := client.MarketplaceAgreementsCreate(ctx, agreementId, *terms); err != nil {
-		return fmt.Errorf("accepting Terms for %s: %s", id, err)
+		return fmt.Errorf("accepting Terms for %s: %+v", id, err)
 	}
 	log.Printf("[DEBUG] Accepted the Marketplace Terms for %s", id)
 

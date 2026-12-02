@@ -174,7 +174,7 @@ func dataSourceNetworkSecurityGroupRead(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if resp.Model == nil {
-		return fmt.Errorf("retrieving %s: %+v", id, err)
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
 	d.SetId(id.ID())
 

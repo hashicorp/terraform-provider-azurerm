@@ -80,7 +80,7 @@ func dataSourcePlatformImageRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 		}
 		if image == nil {
-			return fmt.Errorf("could not find image for %s: %+v", id, err)
+			return fmt.Errorf("could not find image for %s", id)
 		}
 	} else {
 		// get the latest image (the last value is the latest, apparently)

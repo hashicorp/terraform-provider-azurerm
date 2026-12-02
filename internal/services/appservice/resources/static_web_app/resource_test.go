@@ -190,6 +190,7 @@ func TestAccStaticWebApp_basicUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.updated").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

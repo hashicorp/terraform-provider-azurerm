@@ -44,7 +44,7 @@ func resourceNetworkWatcherFlowLogDelete(d *pluginsdk.ResourceData, meta any) er
 	defer locks.UnlockByID(targetResourceId)
 
 	if err := client.DeleteThenPoll(ctx, *id); err != nil {
-		return fmt.Errorf("deleting %s: %v", id, err)
+		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
 	return nil

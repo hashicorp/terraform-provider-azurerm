@@ -150,10 +150,10 @@ func dataSourceStreamAnalyticsJobRead(d *pluginsdk.ResourceData, meta any) error
 		d.Set("location", location.NormalizeNilable(model.Location))
 		flattenedIdentity, err := identity.FlattenSystemOrUserAssignedMap(model.Identity)
 		if err != nil {
-			return fmt.Errorf("flattening `identity`: %v", err)
+			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", flattenedIdentity); err != nil {
-			return fmt.Errorf("setting `identity`: %v", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if props := model.Properties; props != nil {

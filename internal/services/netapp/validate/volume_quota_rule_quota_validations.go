@@ -25,7 +25,7 @@ func ValidateNetAppVolumeQuotaRule(ctx context.Context, volumeID volumes.VolumeI
 
 	volume, err := volumeClient.Get(ctx, volumeID)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("retrieving %s: %v", volumeID, err))
+		errs = append(errs, fmt.Errorf("retrieving %s: %+v", volumeID, err))
 		return errs
 	}
 

@@ -133,6 +133,9 @@ func TestAccSubscriptionPolicyAssignment_identity(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.userAssignedIdentity(data, "description"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})

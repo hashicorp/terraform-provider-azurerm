@@ -103,6 +103,7 @@ func TestAccEventHubNamespaceAuthorizationRule_rightsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("manage").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.base(data, true, true, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -127,7 +128,7 @@ func TestAccEventHubNamespaceAuthorizationRule_withAliasConnectionString(t *test
 	r := EventHubNamespaceAuthorizationRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the alias is only read back in the next step
 			// `primary_connection_string_alias` and `secondary_connection_string_alias` are still `nil` in `azurerm_eventhub_namespace_authorization_rule` after created `azurerm_eventhub_namespace` successfully since `azurerm_eventhub_namespace_disaster_recovery_config` hasn't been created.
 			// So these two properties should be checked in the second run.
 			// And `depends_on` cannot be applied to `azurerm_eventhub_namespace_authorization_rule`.

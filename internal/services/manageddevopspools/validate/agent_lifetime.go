@@ -19,7 +19,7 @@ func AgentLifetime(i any, k string) (warnings []string, errors []error) {
 
 	days, hours, minutes, seconds, err := parseTimeSpan(v)
 	if err != nil {
-		errors = append(errors, fmt.Errorf("%q is not a valid timespan (expected format: dd.hh:mm:ss or hh:mm:ss): %s", k, err))
+		errors = append(errors, fmt.Errorf("%q is not a valid timespan (expected format: dd.hh:mm:ss or hh:mm:ss): %+v", k, err))
 		return
 	}
 

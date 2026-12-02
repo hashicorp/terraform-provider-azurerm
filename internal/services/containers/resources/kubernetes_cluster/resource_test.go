@@ -41,6 +41,7 @@ func TestAccKubernetesCluster_hostEncryption(t *testing.T) {
 				check.That(data.ResourceName).Key("default_node_pool.0.host_encryption_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -61,6 +62,9 @@ func TestAccKubernetesCluster_defaultNodePoolSecurity(t *testing.T) {
 secure_boot_enabled = false
 vtpm_enabled        = false
 `),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
@@ -103,6 +107,7 @@ func TestAccKubernetesCluster_dedicatedHost(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -119,6 +124,7 @@ func TestAccKubernetesCluster_runCommand(t *testing.T) {
 				check.That(data.ResourceName).Key("run_command_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.runCommand(data, meta.CurrentKubernetesVersion, false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -126,6 +132,7 @@ func TestAccKubernetesCluster_runCommand(t *testing.T) {
 				check.That(data.ResourceName).Key("run_command_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -232,6 +239,7 @@ func TestAccKubernetesCluster_storageProfile(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -274,6 +282,7 @@ func TestAccKubernetesCluster_imageCleanerSecurityProfileToggle(t *testing.T) {
 				check.That(data.ResourceName).Key("image_cleaner_interval_hours").HasValue("96"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.imageCleanerSecurityProfile(data, meta.CurrentKubernetesVersion, false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -281,6 +290,7 @@ func TestAccKubernetesCluster_imageCleanerSecurityProfileToggle(t *testing.T) {
 				check.That(data.ResourceName).Key("image_cleaner_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -362,12 +372,14 @@ func TestAccKubernetesCluster_edgeZone(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.edgeZone(data, meta.CurrentKubernetesVersion, "Test2"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -378,22 +390,37 @@ func TestAccKubernetesCluster_updateNetworkProfileOutboundType(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.networkProfileWithOutboundType(data, "loadBalancer"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.networkProfileWithOutboundType(data, "userAssignedNATGateway"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.networkProfileWithOutboundType(data, "userDefinedRouting"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.networkProfileWithOutboundType(data, "userAssignedNATGateway"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.networkProfileWithOutboundType(data, "loadBalancer"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		// 'none' tested in network isolated setup with bootstrap profile
@@ -524,6 +551,7 @@ func TestAccKubernetesCluster_dnsPrefix(t *testing.T) {
 				check.That(data.ResourceName).Key("dns_prefix").HasValue(dnsPrefix),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1100,10 +1128,12 @@ func TestAccKubernetesCluster_roleBasedAccessControlAAD_OlderKubernetesVersion(t
 		{
 			Config: r.roleBasedAccessControlAADManagedConfigOlderKubernetesVersion(data, ""),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("kube_config.#").HasValue("1"),
 				check.That(data.ResourceName).Key("kube_config.0.host").IsSet(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

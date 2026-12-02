@@ -28,7 +28,7 @@ func resourceMsSqlManagedInstanceSecurityAlertPolicyCreate(d *pluginsdk.Resource
 
 	err := client.CreateOrUpdateThenPoll(ctx, managedInstanceId, *alertPolicy)
 	if err != nil {
-		return fmt.Errorf("updating managed instance security alert policy: %v", err)
+		return fmt.Errorf("updating managed instance security alert policy: %+v", err)
 	}
 
 	result, err := client.Get(ctx, managedInstanceId)

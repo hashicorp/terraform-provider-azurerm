@@ -27,7 +27,7 @@ func (f Resource) Update() sdk.ResourceFunc {
 
 			var config FrontendsModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			update := frontendsinterface.FrontendUpdate{}

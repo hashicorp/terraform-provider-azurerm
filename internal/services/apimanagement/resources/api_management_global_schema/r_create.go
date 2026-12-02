@@ -31,7 +31,7 @@ func resourceApiManagementGlobalSchemaCreateUpdate(d *pluginsdk.ResourceData, me
 			existing, err := client.GlobalSchemaGet(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 				}
 			}
 
@@ -53,7 +53,7 @@ func resourceApiManagementGlobalSchemaCreateUpdate(d *pluginsdk.ResourceData, me
 	if d.Get("type").(string) == string(schema.SchemaTypeJson) {
 		var document any
 		if err := json.Unmarshal([]byte(value.(string)), &document); err != nil {
-			return fmt.Errorf(" error preparing value data to send %s: %s", id, err)
+			return fmt.Errorf(" error preparing value data to send %s: %+v", id, err)
 		}
 		payload.Properties.Document = &document
 	}
@@ -63,12 +63,12 @@ func resourceApiManagementGlobalSchemaCreateUpdate(d *pluginsdk.ResourceData, me
 
 	if d.IsNewResource() {
 		if err := client.GlobalSchemaCreateOrUpdateCallbackThenPoll(ctx, id, payload, schema.DefaultGlobalSchemaCreateOrUpdateOperationOptions(), sdk.SetIDCallback(meta, &id, d)); err != nil {
-			return fmt.Errorf("creating %s: %s", id, err)
+			return fmt.Errorf("creating %s: %+v", id, err)
 		}
 		d.SetId(id.ID())
 	} else {
 		if err := client.GlobalSchemaCreateOrUpdateThenPoll(ctx, id, payload, schema.DefaultGlobalSchemaCreateOrUpdateOperationOptions()); err != nil {
-			return fmt.Errorf("updating %s: %s", id, err)
+			return fmt.Errorf("updating %s: %+v", id, err)
 		}
 	}
 

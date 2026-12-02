@@ -103,6 +103,7 @@ func TestAccKeyVault_accessPolicyUpperLimit(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -148,9 +149,11 @@ func TestAccKeyVault_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("access_policy.0.key_permissions.0").HasValue("Get"),
 				check.That(data.ResourceName).Key("access_policy.0.secret_permissions.0").HasValue("Get"),
 				check.That(data.ResourceName).Key("enabled_for_deployment").HasValue("true"),
@@ -160,23 +163,28 @@ func TestAccKeyVault_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("Staging"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.noAccessPolicyBlocks(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				// There are no access_policy blocks in this configuration
 				// at all, which means to ignore any existing policies and
 				// so the one created in previous steps is still present.
 				check.That(data.ResourceName).Key("access_policy.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.accessPolicyExplicitZero(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				// This config explicitly sets access_policy = [], which
 				// means to delete any existing policies.
 				check.That(data.ResourceName).Key("access_policy.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -280,7 +288,7 @@ func TestAccKeyVault_softDeleteRecovery(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the key vault
 			Config: r.softDeleteAbsent(data),
 		},
@@ -310,7 +318,7 @@ func TestAccKeyVault_softDeleteRecoveryDisabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the key vault
 			Config: r.softDeleteAbsent(data),
 		},
@@ -393,7 +401,7 @@ func TestAccKeyVault_purgeProtectionAttemptToDisable(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config:      r.purgeProtection(data, false),
-			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it is not possible to disable it"),
 		},
 	})
 }

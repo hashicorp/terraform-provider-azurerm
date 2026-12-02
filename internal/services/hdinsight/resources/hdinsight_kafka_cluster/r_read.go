@@ -54,7 +54,7 @@ func resourceHDInsightKafkaClusterRead(d *pluginsdk.ResourceData, meta any) erro
 	}
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration Kafka %s: %+v", id, err)
+		return fmt.Errorf("retrieving Gateway Configuration Kafka %s: `gateway` was not found", id)
 	}
 
 	monitor, err := extensionsClient.GetMonitoringStatus(ctx, *id)

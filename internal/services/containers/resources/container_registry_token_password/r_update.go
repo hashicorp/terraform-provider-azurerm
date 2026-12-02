@@ -33,7 +33,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			passwords, err := r.expandContainerRegistryTokenPassword(plan)
 			if err != nil {
-				return fmt.Errorf("expanding `password`: %v", err)
+				return fmt.Errorf("expanding `password`: %+v", err)
 			}
 
 			locks.ByID(tokenId.ID())
