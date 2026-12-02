@@ -1,14 +1,17 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package generators
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"text/template"
@@ -19,7 +22,7 @@ import (
 
 var (
 	cwd, _          = os.Getwd()
-	riOutputFileFmt = "/%s_resource_identity_gen_test.go"
+	riOutputFileFmt = "%s_resource_identity_gen_test.go"
 )
 
 type ResourceIdentityCommand struct {
@@ -45,6 +48,7 @@ type resourceIdentityData struct {
 	TestEnvVars            []string
 	TestExpectNonEmptyPlan bool
 	TestSequential         bool
+	ParentResource         string
 	RewriteTag             bool
 }
 
@@ -81,6 +85,8 @@ Optional args:
 	- test-sequential [bool]
 		'test-sequential' generates a lowercase test function name (testAcc... instead of TestAcc...) and uses resource.Test instead of resource.ParallelTest.
 		This is used for resources that need to run in a sequential test suite.
+	- parent-resource [string]
+		'parent-resource' specifies the parent resource that hosts the sequential test suite. When running in a resource subpackage, the generated test will be placed into the parent resource's folder under the parent test package.
 
 Example:
 generate-resource-identity -resource-name some_azure_resource -properties "resource_group_name,some_property" -test-params "customSku" -known-values "kind:someApp;linux" -compare-values "parent_resource_name:parent_resource_id,resource_group_name:parent_resource_id"
@@ -115,7 +121,10 @@ func (c *ResourceIdentityCommand) Run(args []string) int {
 	return 0
 }
 
-func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
+func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
+	if currentDir, err := os.Getwd(); err == nil && currentDir != "" {
+		cwd = currentDir
+	}
 	argSet := flag.NewFlagSet("ri", flag.ExitOnError)
 
 	argSet.StringVar(&d.ResourceName, "resource-name", "", "(Optional) the name of the resource to generate the resource identity test for. Defaults to parsing $GOFILE.")
@@ -131,21 +140,28 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 	argSet.StringVar(&d.TestName, "test-name", "basic", "(Optional) the name of the config that will be used to test Resource Identity. Defaults to `basic`.")
 	argSet.BoolVar(&d.TestExpectNonEmptyPlan, "test-expect-non-empty", false, "(Optional) Whether to expect (and ignore) a non-empty plan, to be used when the API does not return certain values during import. Defaults to `false`.")
 	argSet.BoolVar(&d.TestSequential, "test-sequential", false, "(Optional) generates a lowercase test function name for use in sequential test suites. Defaults to `false`.")
+	argSet.StringVar(&d.ParentResource, "parent-resource", "", "(Optional) the parent resource that hosts the sequential test suite for this resource.")
 
 	if err := argSet.Parse(args); err != nil {
-		errors = append(errors, err)
+		errs = append(errs, err)
 		return
 	}
 
-	if d.ResourceName == "" {
-		if goFile := os.Getenv("GOFILE"); goFile != "" {
+	d.ParentResource = strings.TrimPrefix(d.ParentResource, "azurerm_")
+
+	if d.ResourceName == "" || d.ResourceName == "resource.go" || d.ResourceName == "resource" {
+		if goFile := os.Getenv("GOFILE"); goFile != "" && goFile != "resource.go" {
 			d.ResourceName = strings.TrimSuffix(goFile, "_resource.go")
+		} else if pkg := os.Getenv("GOPACKAGE"); pkg != "" {
+			d.ResourceName = pkg
+		} else {
+			d.ResourceName = filepath.Base(cwd)
 		}
 	}
 
 	// check we have the essentials
 	if d.ResourceName == "" {
-		errors = append(errors, fmt.Errorf("`resource-name` is required (or must be run via go:generate to infer from $GOFILE)"))
+		errs = append(errs, errors.New("`resource-name` is required (or must be run via go:generate to infer from $GOFILE)"))
 	}
 
 	// remove accidental provider prefix
@@ -185,8 +201,8 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 		}
 	} else if len(d.IdentityProperties) > 0 {
 		d.PropertyNameMap = map[string]string{}
-		propertiesList := strings.Split(d.IdentityProperties, ",")
-		for _, property := range propertiesList {
+		propertiesList := strings.SplitSeq(d.IdentityProperties, ",")
+		for property := range propertiesList {
 			v := strings.Split(property, ":")
 			switch len(v) {
 			case 1:
@@ -194,7 +210,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 			case 2:
 				d.PropertyNameMap[v[0]] = v[1]
 			default:
-				errors = append(errors, fmt.Errorf("invalid property name: %s", property))
+				errs = append(errs, fmt.Errorf("invalid property name: %s", property))
 				return
 			}
 		}
@@ -202,12 +218,12 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 
 	if len(d.CompareValues) > 0 {
 		d.CompareValueMap = make(map[string]string)
-		kv := strings.Split(d.CompareValues, ",")
+		kv := strings.SplitSeq(d.CompareValues, ",")
 
-		for _, v := range kv {
+		for v := range kv {
 			vParts := strings.Split(v, ":")
 			if len(vParts) != 2 {
-				errors = append(errors, fmt.Errorf("invalid property format in compare-values: '%s'", v))
+				errs = append(errs, fmt.Errorf("invalid property format in compare-values: '%s'", v))
 				return
 			}
 
@@ -338,11 +354,11 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 				}
 			}
 		} else if len(d.PropertyNameMap) == 0 && d.ParentID == "" && d.CompareValues == "" {
-			errors = append(errors, fmt.Errorf("neither -properties, -id, -parent-id, -compare-values nor $GOFILE AST inference succeeded: %w", err))
+			errs = append(errs, fmt.Errorf("neither -properties, -id, -parent-id, -compare-values nor $GOFILE AST inference succeeded: %w", err))
 			return
 		}
 	} else if len(d.PropertyNameMap) == 0 && d.ParentID == "" && d.CompareValues == "" {
-		errors = append(errors, fmt.Errorf("neither -properties, -id, -parent-id, -compare-values nor $GOFILE were provided to determine identity properties"))
+		errs = append(errs, errors.New("neither -properties, -id, -parent-id, -compare-values nor $GOFILE were provided to determine identity properties"))
 		return
 	}
 
@@ -356,12 +372,12 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 
 	if len(d.KnownValues) > 0 {
 		d.KnownValueMap = make(map[string]string)
-		kv := strings.Split(d.KnownValues, ",")
+		kv := strings.SplitSeq(d.KnownValues, ",")
 
-		for _, v := range kv {
+		for v := range kv {
 			vParts := strings.Split(v, ":")
 			if len(vParts) != 2 {
-				errors = append(errors, fmt.Errorf("invalid property format in known-values: '%s'", v))
+				errs = append(errs, fmt.Errorf("invalid property format in known-values: '%s'", v))
 				return
 			}
 
@@ -377,15 +393,89 @@ func (d *resourceIdentityData) parseArgs(args []string) (errors []error) {
 	return
 }
 
+func isRefactoredSubpackage(dir string) bool {
+	if os.Getenv("GOFILE") == "resource.go" {
+		return true
+	}
+	if info, err := os.Stat(filepath.Join(dir, "resource.go")); err == nil && !info.IsDir() {
+		return true
+	}
+
+	providerRoot, err := findProviderRoot(dir)
+	if err != nil {
+		return false
+	}
+	servicesDir := filepath.Join(providerRoot, "internal", "services")
+	rel, err := filepath.Rel(servicesDir, dir)
+	if err != nil {
+		return false
+	}
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	return len(parts) >= 2 && parts[0] != ".." && parts[0] != "."
+}
+
 func (d *resourceIdentityData) exec() error {
+	if currentDir, err := os.Getwd(); err == nil && currentDir != "" {
+		cwd = currentDir
+	}
 	tpl := template.Must(template.New("identity_test.gotpl").Funcs(templatehelpers.TplFuncMap).ParseFS(Templatedir, "templates/identity_test.gotpl"))
 
-	outputPath := cwd + fmt.Sprintf(riOutputFileFmt, d.ResourceName)
-	cwdParts := strings.Split(cwd, "internal"+string(os.PathSeparator)+"services"+string(os.PathSeparator))
+	var outputFilename string
+	outputDir := cwd
+	if isRefactoredSubpackage(cwd) {
+		if d.ParentResource != "" {
+			parentSubpkg := strings.TrimPrefix(d.ParentResource, "azurerm_")
+			outputDir = filepath.Join(filepath.Dir(cwd), parentSubpkg)
+			shortName := d.ResourceName
+			if after, ok := strings.CutPrefix(shortName, parentSubpkg+"_"); ok {
+				shortName = after
+			} else {
+				providerRoot, err := findProviderRoot(cwd)
+				if err == nil {
+					servicesDir := filepath.Join(providerRoot, "internal", "services")
+					if rel, err := filepath.Rel(servicesDir, cwd); err == nil {
+						parts := strings.Split(filepath.ToSlash(rel), "/")
+						if len(parts) >= 1 && parts[0] != ".." && parts[0] != "." {
+							serviceName := parts[0]
+							if after, ok := strings.CutPrefix(shortName, serviceName+"_"); ok {
+								shortName = after
+							}
+						}
+					}
+				}
+			}
+			outputFilename = shortName + "_resource_identity_gen_test.go"
+			d.ServicePackageName = parentSubpkg
 
-	// Allow service package name override if needed (unlikely)
-	if d.ServicePackageName == "" {
-		d.ServicePackageName = cwdParts[len(cwdParts)-1]
+			localStale := filepath.Join(cwd, "resource_identity_gen_test.go")
+			if _, err := os.Stat(localStale); err == nil {
+				_ = os.Remove(localStale)
+			}
+		} else {
+			outputFilename = "resource_identity_gen_test.go"
+		}
+		legacyPath := filepath.Join(cwd, fmt.Sprintf(riOutputFileFmt, d.ResourceName))
+		if _, err := os.Stat(legacyPath); err == nil {
+			_ = os.Remove(legacyPath)
+		}
+	} else {
+		outputFilename = fmt.Sprintf(riOutputFileFmt, d.ResourceName)
+	}
+	outputPath := filepath.Join(outputDir, outputFilename)
+
+	// Allow service package name override if needed, otherwise infer from GOPACKAGE or cwd
+	if d.ParentResource != "" && isRefactoredSubpackage(cwd) {
+		// d.ServicePackageName already set to parentSubpkg
+	} else if pkg := os.Getenv("GOPACKAGE"); pkg != "" {
+		d.ServicePackageName = pkg
+	} else if d.ServicePackageName == "" {
+		d.ServicePackageName = filepath.Base(cwd)
+	} else if strings.Contains(d.ServicePackageName, string(os.PathSeparator)) || strings.Contains(d.ServicePackageName, "/") {
+		d.ServicePackageName = filepath.Base(d.ServicePackageName)
+	}
+
+	if err := os.MkdirAll(outputDir, 0o755); err != nil {
+		return fmt.Errorf("failed creating output directory %s: %w", outputDir, err)
 	}
 
 	f, err := os.Create(outputPath)
@@ -429,7 +519,7 @@ func (d *resourceIdentityData) exec() error {
 			newContent = reKnownSub.ReplaceAllString(newContent, "")
 
 			// Clean up double spaces if any on the go generate line
-			reSpaces := regexp.MustCompile(`(go run ../../tools/generator-tests resourceidentity)[ \t]+`)
+			reSpaces := regexp.MustCompile(`(go run \S*generator-tests resourceidentity)[ \t]+`)
 			newContent = reSpaces.ReplaceAllString(newContent, "$1 ")
 			newContent = strings.ReplaceAll(newContent, "  ", " ")
 
@@ -446,7 +536,7 @@ func (d *resourceIdentityData) exec() error {
 			}
 
 			// Clean up any trailing space before a newline on the go generate line
-			reTrailing := regexp.MustCompile(`(go run ../../tools/generator-tests resourceidentity.*?)[ \t]+\n`)
+			reTrailing := regexp.MustCompile(`(go run \S*generator-tests resourceidentity.*?)[ \t]+\n`)
 			newContent = reTrailing.ReplaceAllString(newContent, "$1\n")
 
 			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil {
@@ -454,7 +544,7 @@ func (d *resourceIdentityData) exec() error {
 			}
 
 			// Run gofumpt
-			cmd := exec.Command("gofumpt", "-w", goFile)
+			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile)
 			if err := cmd.Run(); err != nil {
 				return fmt.Errorf("failed running gofumpt on %s: %w", goFile, err)
 			}

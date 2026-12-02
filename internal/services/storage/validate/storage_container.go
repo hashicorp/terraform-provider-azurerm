@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/containers"
 )
 
-func StorageContainerName(v interface{}, k string) ([]string, []error) {
+func StorageContainerName(v any, k string) ([]string, []error) {
 	return validation.All(
 		validation.StringMatch(regexp.MustCompile(`^\$root$|^\$web$|^[0-9a-z-]+$`), "only lowercase alphanumeric characters and hyphens allowed"),
 		validation.StringLenBetween(3, 63),
@@ -20,18 +20,18 @@ func StorageContainerName(v interface{}, k string) ([]string, []error) {
 	)(v, k)
 }
 
-func StorageContainerDataPlaneID(input interface{}, key string) (warnings []string, errors []error) {
+func StorageContainerDataPlaneID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))
 		return
 	}
 
-	if client.StorageDomainSuffix == nil {
+	if storageclient.StorageDomainSuffix == nil {
 		return validation.IsURLWithPath(input, key)
 	}
 
-	if _, err := containers.ParseContainerID(v, *client.StorageDomainSuffix); err != nil {
+	if _, err := containers.ParseContainerID(v, *storageclient.StorageDomainSuffix); err != nil {
 		errors = append(errors, err)
 	}
 

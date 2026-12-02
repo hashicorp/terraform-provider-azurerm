@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package resourceproviders
@@ -55,7 +55,7 @@ func EnsureRegistered(ctx context.Context, client *providers.ProvidersClient, su
 
 // registerForSubscription registers the specified Resource Providers in the current Subscription
 func registerForSubscription(ctx context.Context, client *providers.ProvidersClient, subscriptionId commonids.SubscriptionId, providersToRegister []string) error {
-	errs := &registrationErrors{}
+	errs := &registrationError{}
 	var wg sync.WaitGroup
 	wg.Add(len(providersToRegister))
 
@@ -96,7 +96,7 @@ func registerWithSubscription(ctx context.Context, client *providers.ProvidersCl
 	pollerType := custompollers.NewResourceProviderRegistrationPoller(client, providerId, "Registered", 1)
 	poller := pollers.NewPoller(pollerType, 10*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to be registered: %s", providerId, err)
+		return fmt.Errorf("waiting for %s to be registered: %+v", providerId, err)
 	}
 
 	log.Printf("[DEBUG] %s is registered.", providerId)

@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package function_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/go-version"
@@ -32,7 +33,7 @@ func TestProviderFunctionNormaliseResourceID_multiple(t *testing.T) {
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.8.0-beta1"))),
 		},
 		ProtoV5ProviderFactories: map[string]func() (tfprotov5.ProviderServer, error){
-			"azurerm": func() (tfprotov5.ProviderServer, error) { // nolint:unparam
+			"azurerm": func() (tfprotov5.ProviderServer, error) {
 				return framework.V5ProviderWithoutPluginSDK()(), nil
 			},
 		},
@@ -52,9 +53,9 @@ func TestProviderFunctionNormaliseResourceID_multiple(t *testing.T) {
 }
 
 func testOutputMultiple(cases map[string][]string) string {
-	outputs := ""
+	var outputsBuilder strings.Builder
 	for k, v := range cases {
-		outputs += fmt.Sprintf(`
+		fmt.Fprintf(&outputsBuilder, `
 
 output "%s" {
   value = provider::azurerm::normalise_resource_id("%s")
@@ -62,6 +63,8 @@ output "%s" {
 
 `, k, v[0])
 	}
+	outputs := outputsBuilder.String()
+
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

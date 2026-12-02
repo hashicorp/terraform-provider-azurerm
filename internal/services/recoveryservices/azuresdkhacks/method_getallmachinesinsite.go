@@ -1,16 +1,15 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package azuresdkhacks
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	vmwaremachines "github.com/hashicorp/go-azure-sdk/resource-manager/migrate/2020-01-01/machines"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/migrate/2020-01-01/machines"
 	"github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/resourcemanager"
 )
@@ -24,18 +23,18 @@ type MachinesClient struct {
 }
 
 type Values struct {
-	Values   *[]vmwaremachines.VMwareMachine `json:"value"`
-	NextLink *string                         `json:"nextLink"`
+	Values   *[]machines.VMwareMachine `json:"value"`
+	NextLink *string                   `json:"nextLink"`
 }
 
-func (c MachinesClient) GetAllVMWareMachinesInSite(ctx context.Context, id vmwaremachines.VMwareSiteId, options vmwaremachines.GetAllMachinesInSiteOperationOptions) (result vmwaremachines.GetAllMachinesInSiteOperationResponse, err error) {
+func (c MachinesClient) GetAllVMWareMachinesInSite(ctx context.Context, id machines.VMwareSiteId, options machines.GetAllMachinesInSiteOperationOptions) (result machines.GetAllMachinesInSiteOperationResponse, err error) {
 	opts := client.RequestOptions{
 		ContentType: "application/json",
 		ExpectedStatusCodes: []int{
 			http.StatusOK,
 		},
 		HttpMethod:    http.MethodGet,
-		Path:          fmt.Sprintf("%s/machines", id.ID()),
+		Path:          id.ID() + "/machines",
 		OptionsObject: options,
 	}
 
@@ -47,7 +46,7 @@ func (c MachinesClient) GetAllVMWareMachinesInSite(ctx context.Context, id vmwar
 	return wrapExecutePaged(ctx, req)
 }
 
-func wrapExecutePaged(ctx context.Context, req *client.Request) (result vmwaremachines.GetAllMachinesInSiteOperationResponse, err error) {
+func wrapExecutePaged(ctx context.Context, req *client.Request) (result machines.GetAllMachinesInSiteOperationResponse, err error) {
 	resp, err := req.ExecutePaged(ctx)
 	if resp != nil {
 		result.OData = resp.OData
