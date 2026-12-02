@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -21,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceManagementGroupRead,
+		Description: "Use this data source to access information about an existing Management Group.",
+		Read:        dataSourceManagementGroupRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,14 +31,16 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name or UUID of this Management Group.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ExactlyOneOf: []string{"name", "display_name"},
 				ValidateFunc: validate.ManagementGroupName,
+				ExactlyOneOf: []string{"name", "display_name"},
 			},
 
 			"display_name": {
+				Description:  "The display name of this Management Group.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -44,46 +48,51 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"tenant_scoped_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Management Group ID with the Tenant ID prefix.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"parent_management_group_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of any Parent Management Group.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"subscription_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				Description: "A list of Subscription IDs which are directly assigned to this Management Group.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"management_group_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				Description: "A list of Management Group IDs which directly belong to this Management Group.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"all_subscription_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				Description: "A list of Subscription IDs which are assigned to this Management Group or its children Management Groups.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"all_management_group_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				Description: "A list of Management Group IDs which directly or indirectly belong to this Management Group.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 		},
 	}
 }
 
 func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ManagementGroups.GroupsClient
-	accountClient := meta.(*clients.Client)
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := managementgroupclient.From(meta).GroupsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	groupName := ""
@@ -118,7 +127,7 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 	d.Set("name", groupName)
 
-	tenantID := accountClient.Account.TenantId
+	tenantID := account.From(meta).TenantId
 	tenantScopedID := parse.NewTenantScopedManagementGroupID(tenantID, id.Name)
 	d.Set("tenant_scoped_id", tenantScopedID.TenantScopedID())
 
@@ -132,10 +141,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening direct children resources: %+v", err)
 			}
 			if err := d.Set("subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `subscription_ids`: %v", err)
+				return fmt.Errorf("setting `subscription_ids`: %+v", err)
 			}
 			if err := d.Set("management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `management_group_ids`: %v", err)
+				return fmt.Errorf("setting `management_group_ids`: %+v", err)
 			}
 
 			subscriptionIds = []any{}
@@ -144,10 +153,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening all children resources: %+v", err)
 			}
 			if err := d.Set("all_subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `all_subscription_ids`: %v", err)
+				return fmt.Errorf("setting `all_subscription_ids`: %+v", err)
 			}
 			if err := d.Set("all_management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `all_management_group_ids`: %v", err)
+				return fmt.Errorf("setting `all_management_group_ids`: %+v", err)
 			}
 
 			parentId := ""
@@ -210,13 +219,13 @@ func flattenManagementGroupDataSourceChildren(subscriptionIds, mgmtgroupIds *[]a
 		case managementgroups.ManagementGroupChildTypeMicrosoftPointManagementManagementGroups:
 			id, err := commonids.ParseManagementGroupID(*child.Id)
 			if err != nil {
-				return fmt.Errorf("unable to parse child Management Group ID %+v", err)
+				return err
 			}
 			*mgmtgroupIds = append(*mgmtgroupIds, id.ID())
 		case managementgroups.ManagementGroupChildTypeSubscriptions:
 			id, err := commonids.ParseSubscriptionID(*child.Id)
 			if err != nil {
-				return fmt.Errorf("unable to parse child Subscription ID %+v", err)
+				return err
 			}
 			*subscriptionIds = append(*subscriptionIds, id.SubscriptionId)
 		default:

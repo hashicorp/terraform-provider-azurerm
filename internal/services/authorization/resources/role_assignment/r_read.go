@@ -17,17 +17,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-04-01/roleassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-05-01-preview/roledefinitions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/applicationgroup"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Authorization.ScopedRoleAssignmentsClient
-	roleDefinitionsClient := meta.(*clients.Client).Authorization.ScopedRoleDefinitionsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := authorizationclient.From(meta).ScopedRoleAssignmentsClient
+	roleDefinitionsClient := authorizationclient.From(meta).ScopedRoleDefinitionsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.ScopedRoleAssignmentID(d.Id())
@@ -69,11 +69,11 @@ func resourceArmRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 				// The role definition id returned does not contain scope when the role definition was on tenant level (management group or tenant).
 				// And adding tenant id as scope will cause 404 response, so just adding a slash to parse that.
 				if strings.HasPrefix(roleDefResourceId, "/providers") {
-					roleDefResourceId = fmt.Sprintf("/%s", roleDefResourceId)
+					roleDefResourceId = "/" + roleDefResourceId
 				}
 				parsedRoleDefId, err := roledefinitions.ParseScopedRoleDefinitionID(roleDefResourceId)
 				if err != nil {
-					return fmt.Errorf("parsing %q: %+v", roleDefResourceId, err)
+					return err
 				}
 				roleResp, err := roleDefinitionsClient.Get(ctx, *parsedRoleDefId)
 				if err != nil {
@@ -91,8 +91,8 @@ func resourceArmRoleAssignmentRead(d *pluginsdk.ResourceData, meta any) error {
 
 func retryRoleAssignmentsClient(d *pluginsdk.ResourceData, id parse.ScopedRoleAssignmentId, param roleassignments.RoleAssignmentCreateParameters, meta any, retryLinkedAuthorizationFailedError bool) func() *pluginsdk.RetryError {
 	return func() *pluginsdk.RetryError {
-		roleAssignmentsClient := meta.(*clients.Client).Authorization.ScopedRoleAssignmentsClient
-		ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+		roleAssignmentsClient := authorizationclient.From(meta).ScopedRoleAssignmentsClient
+		ctx, cancel := timeouts.ForCreate(meta, d)
 		defer cancel()
 
 		resp, err := roleAssignmentsClient.Create(ctx, id.ScopedId, param)
