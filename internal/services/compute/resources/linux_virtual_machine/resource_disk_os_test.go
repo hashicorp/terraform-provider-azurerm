@@ -398,7 +398,7 @@ func TestAccLinuxVirtualMachine_diskOSImportManagedDisk(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.osDiskImportTemplateWithProvider(data), // Remove the initial VM
 		},
 		{
@@ -411,7 +411,11 @@ func TestAccLinuxVirtualMachine_diskOSImportManagedDisk(t *testing.T) {
 		{
 			// This step does nothing except flip the delete OS disk with VM to true to avoid the RG preventing being deleted
 			Config: r.diskOSImportManagedDiskCleanup(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -428,7 +432,7 @@ func TestAccLinuxVirtualMachine_diskOSImportManagedDiskUpdateSize(t *testing.T) 
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.osDiskImportTemplateWithProvider(data), // Remove the initial VM
 		},
 		{

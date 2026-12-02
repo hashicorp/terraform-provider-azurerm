@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/environmenttypes"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -43,12 +45,13 @@ type DevCenterProjectEnvironmentTypeDataSourceUserRoleAssignment struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Dev Center Project Environment Type.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.DevCenterProjectEnvironmentTypeName,
 		},
 
-		"dev_center_project_id": commonschema.ResourceIDReferenceRequired(&environmenttypes.ProjectId{}),
+		"dev_center_project_id": commonschema.ResourceIDReferenceRequired(&environmenttypes.ProjectId{}, "Dev Center Project"),
 	}
 }
 
@@ -57,15 +60,17 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"deployment_target_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the subscription that the Environment Type is mapped to.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 		"creator_role_assignment_roles": {
-			Type:     pluginsdk.TypeSet,
-			Computed: true,
+			Description: "A list of roles assigned to the environment creator.",
+			Type:        pluginsdk.TypeSet,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -77,13 +82,15 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"user_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The user object ID that is assigned roles.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"roles": {
-						Type:     pluginsdk.TypeSet,
-						Computed: true,
+						Description: "A list of roles to assign to the `user_id`.",
+						Type:        pluginsdk.TypeSet,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -104,12 +111,16 @@ func (DataSource) ResourceType() string {
 	return "azurerm_dev_center_project_environment_type"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Dev Center Project Environment Type."
+}
+
 func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DevCenter.V20250201.EnvironmentTypes
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := devcenterclient.From(metadata.Client).V20250201.EnvironmentTypes
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DevCenterProjectEnvironmentTypeDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -142,7 +153,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 				identity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 				if err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				state.Identity = pointer.From(identity)
 

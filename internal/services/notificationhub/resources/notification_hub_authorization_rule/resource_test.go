@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/notificationhubs/2023-09-01/hubs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	notificationhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/notificationhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -161,6 +162,7 @@ func TestAccNotificationHubAuthorizationRule_updated(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.manage(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -174,16 +176,17 @@ func TestAccNotificationHubAuthorizationRule_updated(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
-func (NotificationHubAuthorizationRuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (NotificationHubAuthorizationRuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := hubs.ParseNotificationHubAuthorizationRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NotificationHubs.HubsClient.NotificationHubsGetAuthorizationRule(ctx, *id)
+	resp, err := notificationhubclient.From(clients).HubsClient.NotificationHubsGetAuthorizationRule(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", id.String(), err)
 	}
