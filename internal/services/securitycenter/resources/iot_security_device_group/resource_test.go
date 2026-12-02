@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -92,13 +93,13 @@ func TestAccIotSecurityDeviceGroup_update(t *testing.T) {
 	})
 }
 
-func (IotSecurityDeviceGroupResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (IotSecurityDeviceGroupResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.IotSecurityDeviceGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.SecurityCenter.DeviceSecurityGroupsClient.Get(ctx, id.IotHubID, id.Name)
+	resp, err := securitycenterclient.From(clients).DeviceSecurityGroupsClient.Get(ctx, id.IotHubID, id.Name)
 	if err != nil {
 		return nil, fmt.Errorf("reading Iot Security Device Group %q: %+v", id.ID(), err)
 	}

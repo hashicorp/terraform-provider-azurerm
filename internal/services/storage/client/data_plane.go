@@ -44,6 +44,10 @@ func (Client) DataPlaneOperationSupportingOnlySharedKeyAuth() DataPlaneOperation
 }
 
 func (c *Client) configureDataPlane(ctx context.Context, clientName, resourceIdentifier string, baseClient client.BaseClient, account AccountDetails, operation DataPlaneOperation) error {
+	if c.transport != nil {
+		baseClient.SetTransport(c.transport)
+	}
+
 	if operation.SupportsAadAuthentication && c.authConfigForAzureAD != nil {
 		rid := c.aadAuthResourceIdentifier
 		if rid == "" {
@@ -63,7 +67,7 @@ func (c *Client) configureDataPlane(ctx context.Context, clientName, resourceIde
 	if operation.SupportsSharedKeyAuthentication {
 		accountKey, err := account.AccountKey(ctx, *c)
 		if err != nil {
-			return fmt.Errorf("retrieving Storage Account Key: %s", err)
+			return fmt.Errorf("retrieving Storage Account Key: %+v", err)
 		}
 
 		storageAuth, err := auth.NewSharedKeyAuthorizer(account.StorageAccountId.StorageAccountName, *accountKey, operation.sharedKeyAuthenticationType)

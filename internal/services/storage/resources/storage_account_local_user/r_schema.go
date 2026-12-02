@@ -19,32 +19,37 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Storage Account Local User.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.LocalUserName,
 		},
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account that this Storage Account Local User resides in.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: commonids.ValidateStorageAccountID,
 		},
 		"ssh_key_enabled": {
+			Description:  "Whether SSH Key Authentication is enabled.",
 			Type:         pluginsdk.TypeBool,
 			Optional:     true,
 			Default:      false,
 			AtLeastOneOf: []string{"ssh_key_enabled", "ssh_password_enabled"},
 		},
 		"ssh_password_enabled": {
+			Description:  "Whether SSH Password Authentication is enabled.",
 			Type:         pluginsdk.TypeBool,
 			Optional:     true,
 			Default:      false,
 			AtLeastOneOf: []string{"ssh_key_enabled", "ssh_password_enabled"},
 		},
 		"home_directory": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The home directory of the Storage Account Local User.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 		"ssh_authorized_key": {
 			Type:         pluginsdk.TypeList,
@@ -53,14 +58,16 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"key": {
+						Description:      "The public key value of this SSH authorized key.",
 						Type:             pluginsdk.TypeString,
 						Required:         true,
 						ValidateFunc:     computevalidate.SSHKey,
 						DiffSuppressFunc: suppress.SSHKey,
 					},
 					"description": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The description of this SSH authorized key.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 				},
 			},
@@ -77,40 +84,46 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"read": {
-									Type:     pluginsdk.TypeBool,
-									Optional: true,
-									Default:  false,
+									Description: "Whether the Local User has the read permission for this scope.",
+									Type:        pluginsdk.TypeBool,
+									Optional:    true,
+									Default:     false,
 								},
 
 								"write": {
-									Type:     pluginsdk.TypeBool,
-									Optional: true,
-									Default:  false,
+									Description: "Whether the Local User has the write permission for this scope.",
+									Type:        pluginsdk.TypeBool,
+									Optional:    true,
+									Default:     false,
 								},
 
 								"delete": {
-									Type:     pluginsdk.TypeBool,
-									Optional: true,
-									Default:  false,
+									Description: "Whether the Local User has the delete permission for this scope.",
+									Type:        pluginsdk.TypeBool,
+									Optional:    true,
+									Default:     false,
 								},
 
 								"list": {
-									Type:     pluginsdk.TypeBool,
-									Optional: true,
-									Default:  false,
+									Description: "Whether the Local User has the list permission for this scope.",
+									Type:        pluginsdk.TypeBool,
+									Optional:    true,
+									Default:     false,
 								},
 
 								"create": {
-									Type:     pluginsdk.TypeBool,
-									Optional: true,
-									Default:  false,
+									Description: "Whether the Local User has the create permission for this scope.",
+									Type:        pluginsdk.TypeBool,
+									Optional:    true,
+									Default:     false,
 								},
 							},
 						},
 					},
 					"service": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The storage service used by this Storage Account Local User.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice(
 							// Replace the string literal with enum once https://github.com/Azure/azure-rest-api-specs/pull/21845 is merged
 							[]string{"blob", "file"},
@@ -118,6 +131,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						),
 					},
 					"resource_name": {
+						Description:  "The container name (when `service` is set to `blob`) or the file share name (when `service` is set to `file`), used by the Storage Account Local User.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -131,14 +145,16 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"sid": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The unique Security Identifier of this Storage Account Local User.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 		"password": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The value of the password, which is only available when `ssh_password_enabled` is set to `true`.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 	}
 }

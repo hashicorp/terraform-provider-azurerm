@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/localuseroperationgroup"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -21,7 +23,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Storage.ResourceManager.LocalUserOperationGroup
+			client := storageclient.From(metadata.Client).ResourceManager.LocalUserOperationGroup
 
 			var plan LocalUserModel
 			if err := metadata.Decode(&plan); err != nil {
@@ -44,7 +46,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := localuseroperationgroup.NewLocalUserID(accountId.SubscriptionId, accountId.ResourceGroupName, accountId.StorageAccountName, plan.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.LocalUsersGet(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -82,7 +84,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if plan.SshPasswordEnabled {
 				resp, err := client.LocalUsersRegeneratePassword(ctx, id)
 				if err != nil {
-					return fmt.Errorf("generating password for %s: %v", id.ID(), err)
+					return fmt.Errorf("generating password for %s: %+v", id.ID(), err)
 				}
 				if resp.Model == nil {
 					return fmt.Errorf("unexpected nil of the generate password response model for %s", id.ID())

@@ -21,6 +21,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Azure Managed Lustre File System.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -38,12 +39,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"day_of_week": {
+						Description:  "The day of the week on which the maintenance window will occur.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(amlfilesystems.PossibleValuesForMaintenanceDayOfWeekType(), false),
 					},
 
 					"time_of_day_in_utc": {
+						Description:  "The time of day (in UTC) to start the maintenance window.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.TimeOfDayInUTC,
@@ -59,24 +62,28 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"mode": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "Squash mode of the AML file system.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(amlfilesystems.AmlFilesystemSquashModeAll),
 							string(amlfilesystems.AmlFilesystemSquashModeRootOnly),
 						}, false),
 					},
 					"no_squash_nids": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "NID IP Address list(s) to be added to the TrustedSystems, separated by semicolons.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 					"squash_gid": {
+						Description:  "The GID to be used for the root squash.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      0,
 						ValidateFunc: validation.IntAtLeast(1),
 					},
 					"squash_uid": {
+						Description:  "The UID to be used for the root squash.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      0,
@@ -87,6 +94,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sku_name": {
+			Description:  "The SKU name for the Azure Managed Lustre File System.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -94,6 +102,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_capacity_in_tb": {
+			Description:  "The size of the Azure Managed Lustre File System in TiB. For more information on the.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ForceNew:     true,
@@ -101,6 +110,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"subnet_id": {
+			Description:  "The resource ID of the Subnet that is used for managing the Azure Managed Lustre File System and for client-facing operations. This subnet should have at least a /24 subnet mask within the Virtual Network's address space.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -117,6 +127,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"container_id": {
+						Description:  "The resource ID of the Storage Container that is used for hydrating the namespace and archiving from the namespace.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
@@ -124,6 +135,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"logging_container_id": {
+						Description:  "The resource ID of the Storage Container that is used for logging events and errors.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
@@ -131,6 +143,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"import_prefix": {
+						Description:  "The import prefix for the Azure Managed Lustre File System. Only blobs in the non-logging container that start with this path/prefix get hydrated into the cluster namespace.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
@@ -149,12 +162,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"key_url": {
+						Description:  "The URL to the Key Vault Key used as the Encryption Key. This can be found as `id` on the `azurerm_key_vault_key` resource.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey),
 					},
 
 					"source_vault_id": {
+						Description:  "The ID of the source Key Vault. This can be found as `id` on the `azurerm_key_vault` resource.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: commonids.ValidateKeyVaultID,
@@ -170,8 +185,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"mgs_address": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "IP Address of Managed Lustre File System Services.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
