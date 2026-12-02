@@ -4,6 +4,7 @@
 package mssql_database
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -25,43 +26,44 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MSSQL.DatabasesClient
-	serversClient := meta.(*clients.Client).MSSQL.ServersClient
-	elasticPoolClient := meta.(*clients.Client).MSSQL.ElasticPoolsClient
-	databaseSecurityAlertPoliciesClient := meta.(*clients.Client).MSSQL.DatabaseSecurityAlertPoliciesClient
-	longTermRetentionClient := meta.(*clients.Client).MSSQL.LongTermRetentionPoliciesClient
-	shortTermRetentionClient := meta.(*clients.Client).MSSQL.BackupShortTermRetentionPoliciesClient
-	geoBackupPoliciesClient := meta.(*clients.Client).MSSQL.GeoBackupPoliciesClient
-	replicationLinksClient := meta.(*clients.Client).MSSQL.ReplicationLinksClient
-	resourcesClient := meta.(*clients.Client).Resource.ResourcesClient
-	transparentEncryptionClient := meta.(*clients.Client).MSSQL.TransparentDataEncryptionsClient
+	client := mssqlclient.From(meta).DatabasesClient
+	serversClient := mssqlclient.From(meta).ServersClient
+	elasticPoolClient := mssqlclient.From(meta).ElasticPoolsClient
+	databaseSecurityAlertPoliciesClient := mssqlclient.From(meta).DatabaseSecurityAlertPoliciesClient
+	longTermRetentionClient := mssqlclient.From(meta).LongTermRetentionPoliciesClient
+	shortTermRetentionClient := mssqlclient.From(meta).BackupShortTermRetentionPoliciesClient
+	geoBackupPoliciesClient := mssqlclient.From(meta).GeoBackupPoliciesClient
+	replicationLinksClient := mssqlclient.From(meta).ReplicationLinksClient
+	resourcesClient := resourceclient.From(meta).ResourcesClient
+	transparentEncryptionClient := mssqlclient.From(meta).TransparentDataEncryptionsClient
 
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	if strings.HasPrefix(d.Get("sku_name").(string), "GP_S_") && d.Get("license_type").(string) != "" {
-		return fmt.Errorf("serverless databases do not support license type")
+		return errors.New("serverless databases do not support license type")
 	}
 
 	name := d.Get("name").(string)
 
 	serverId, err := commonids.ParseSqlServerID(d.Get("server_id").(string))
 	if err != nil {
-		return fmt.Errorf("parsing server ID: %+v", err)
+		return err
 	}
 
 	id := commonids.NewSqlDatabaseID(serverId.SubscriptionId, serverId.ResourceGroupName, serverId.ServerName, name)
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		if existing, err := client.Get(ctx, id, databases.DefaultGetOperationOptions()); err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
 				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -77,7 +79,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if server.Model == nil {
-		return fmt.Errorf("server model was nil")
+		return errors.New("server model was nil")
 	}
 
 	if server.Model.Location == "" {
@@ -120,7 +122,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 		for _, partnerDatabase := range partnerDatabases {
 			partnerDatabaseId, err := commonids.ParseSqlDatabaseIDInsensitively(*partnerDatabase.Id)
 			if err != nil {
-				return fmt.Errorf("parsing ID for Replication Partner Database %q: %+v", *partnerDatabase.Id, err)
+				return err
 			}
 
 			locks.ByID(partnerDatabaseId.ID())
@@ -131,10 +133,10 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 		for _, partnerDatabase := range partnerDatabases {
 			partnerDatabaseId, err := commonids.ParseSqlDatabaseIDInsensitively(*partnerDatabase.Id)
 			if err != nil {
-				return fmt.Errorf("parsing ID for Replication Partner Database %q: %+v", *partnerDatabase.Id, err)
+				return err
 			}
 
-			// See: https://docs.microsoft.com/azure/azure-sql/database/active-geo-replication-overview#configuring-secondary-database
+			// See: https://learn.microsoft.com/azure/azure-sql/database/active-geo-replication-overview#configuring-secondary-database
 			if partnerDatabase.Sku != nil && partnerDatabase.Sku.Name != "" && CompareDatabaseSkuServiceTiers(skuName, partnerDatabase.Sku.Name) {
 				if err := client.UpdateThenPoll(ctx, *partnerDatabaseId, databases.DatabaseUpdate{
 					Sku: &databases.Sku{
@@ -162,7 +164,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 
 		elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 		if err != nil {
-			return fmt.Errorf("retrieving %s: %v", elasticId, err)
+			return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 		}
 
 		if elasticPool.Model != nil {
@@ -222,7 +224,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 			// We need to make sure the enclave types match...
 			primaryDatabaseId, err := commonids.ParseSqlDatabaseID(creationSourceDatabaseId.(string))
 			if err != nil {
-				return fmt.Errorf("parsing creation source database ID: %+v", err)
+				return err
 			}
 
 			primaryDatabase, err := client.Get(ctx, *primaryDatabaseId, databases.DefaultGetOperationOptions())
@@ -365,7 +367,7 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 
 	// NOTE: Internal x-ref, this is another case of hashicorp/go-azure-sdk#307 so this can be removed once that's fixed

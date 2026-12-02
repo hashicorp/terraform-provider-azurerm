@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/user"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +20,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceApiManagementUserRead,
+		Description: "Use this data source to access information about an existing API Management User.",
+		Read:        dataSourceApiManagementUserRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -33,37 +35,42 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"first_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The First Name for the User.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"email": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Email Address used for this User.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"last_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Last Name for the User.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"note": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Any notes about this User.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"state": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The current state of this User, for example `active`, `blocked` or `pending`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceApiManagementUserRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.UsersClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).UsersClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := user.NewUserID(subscriptionId, d.Get("resource_group_name").(string), d.Get("api_management_name").(string), d.Get("user_id").(string))
