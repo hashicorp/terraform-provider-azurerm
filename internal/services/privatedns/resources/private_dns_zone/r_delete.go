@@ -8,14 +8,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatezones"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	privatednsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourcePrivateDnsZoneDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).PrivateDns.PrivateZonesClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := privatednsclient.From(meta).PrivateZonesClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := privatezones.ParsePrivateDnsZoneID(d.Id())
