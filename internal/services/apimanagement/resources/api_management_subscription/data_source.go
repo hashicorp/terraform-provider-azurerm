@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/subscription"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -120,7 +121,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ApiManagement.SubscriptionsClient
+			client := apimanagementclient.From(metadata.Client).SubscriptionsClient
 
 			var state ApiManagementSubscriptionDataSourceModel
 
@@ -130,7 +131,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 
 			api_management_id, err := apimanagementservice.ParseServiceID(state.ApiManagementId)
 			if err != nil {
-				return fmt.Errorf("parsing: %+v", err)
+				return err
 			}
 
 			id := subscription.NewSubscriptions2ID(api_management_id.SubscriptionId, api_management_id.ResourceGroupName, api_management_id.ServiceName, state.SubscriptionId)

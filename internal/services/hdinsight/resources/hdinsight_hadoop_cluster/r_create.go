@@ -19,8 +19,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/clusters"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -28,10 +30,10 @@ import (
 )
 
 func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).HDInsight.Clusters
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	extensionsClient := meta.(*clients.Client).HDInsight.Extensions
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := hdinsightclient.From(meta).Clusters
+	subscriptionId := account.From(meta).SubscriptionId
+	extensionsClient := hdinsightclient.From(meta).Extensions
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewHDInsightClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -63,7 +65,7 @@ func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) e
 	storageAccountsGen2Raw := d.Get("storage_account_gen2").([]any)
 	storageAccounts, expandedIdentity, err := helpers.ExpandHDInsightsStorageAccounts(storageAccountsRaw, storageAccountsGen2Raw)
 	if err != nil {
-		return fmt.Errorf("expanding `storage_account`: %s", err)
+		return fmt.Errorf("expanding `storage_account`: %+v", err)
 	}
 
 	rolesRaw := d.Get("roles").([]any)
@@ -77,7 +79,7 @@ func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) e
 		return fmt.Errorf("expanding `roles`: %+v", err)
 	}
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -148,7 +150,7 @@ func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) e
 	// We can only add an edge node after creation
 	if v, ok := d.GetOk("roles.0.edge_node"); ok {
 		edgeNodeRaw := v.([]any)
-		applicationsClient := meta.(*clients.Client).HDInsight.Applications
+		applicationsClient := hdinsightclient.From(meta).Applications
 		edgeNodeConfig := edgeNodeRaw[0].(map[string]any)
 		applicationId := applications.NewApplicationID(id.SubscriptionId, id.ResourceGroupName, id.ClusterName, id.ClusterName) // 2 id.ClusterName's are intentional
 

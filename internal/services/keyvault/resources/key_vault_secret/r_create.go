@@ -17,15 +17,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/secrets"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -39,15 +40,15 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("looking up Secret %q vault url from id %q: %+v", name, *keyVaultId, err)
 	}
 
-	client := meta.(*clients.Client).KeyVault.DataPlaneKeyVaultClient.Secrets.Clone(*keyVaultBaseUrl)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Secrets.Clone(*keyVaultBaseUrl)
 	secretId := secrets.NewSecretID(*keyVaultBaseUrl, name)
 	secretVersionId := secrets.NewSecretversionID(secretId.BaseURI, secretId.SecretName, "")
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.GetSecret(ctx, secretVersionId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Secret %q (Key Vault %q): %s", name, *keyVaultBaseUrl, err)
+				return fmt.Errorf("checking for presence of existing Secret %q (Key Vault %q): %+v", name, *keyVaultBaseUrl, err)
 			}
 		}
 
@@ -89,8 +90,8 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 	if resp, err := client.SetSecret(ctx, secretId, parameters); err != nil {
 		// In the case that the Secret already exists in a Soft Deleted / Recoverable state we check if `recover_soft_deleted_key_vaults` is set
 		// and attempt recovery where appropriate
-		if meta.(*clients.Client).Features.KeyVault.RecoverSoftDeletedSecrets && response.WasConflict(resp.HttpResponse) {
-			deletedSecretsClient := meta.(*clients.Client).KeyVault.DataPlaneKeyVaultClient.DeletedSecrets.Clone(*keyVaultBaseUrl)
+		if features.From(meta).KeyVault.RecoverSoftDeletedSecrets && response.WasConflict(resp.HttpResponse) {
+			deletedSecretsClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.DeletedSecrets.Clone(*keyVaultBaseUrl)
 			deletedSecretId := deletedsecrets.NewDeletedsecretID(*keyVaultBaseUrl, name)
 			recoveredSecret, err := deletedSecretsClient.RecoverDeletedSecret(ctx, deletedSecretId)
 			if err != nil {
@@ -112,7 +113,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 					}
 
 					if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-						return fmt.Errorf("waiting for Key Vault Secret %q to become available: %s", name, err)
+						return fmt.Errorf("waiting for Key Vault Secret %q to become available: %+v", name, err)
 					}
 					log.Printf("[DEBUG] Secret %q recovered with ID: %q", name, *secretIdStr)
 

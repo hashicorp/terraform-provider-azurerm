@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/snapshots"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/volumes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -33,6 +34,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_elastic_san_volume_snapshot"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing Elastic SAN Volume Snapshot."
+}
+
 func (r DataSource) ModelObject() any {
 	return &ElasticSANVolumeSnapshotDataSourceModel{}
 }
@@ -40,12 +45,14 @@ func (r DataSource) ModelObject() any {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Elastic SAN Volume Snapshot.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.ElasticSanSnapshotName,
 		},
 
 		"volume_group_id": {
+			Description:  "The Elastic SAN Volume Group ID within which the Elastic SAN Volume Snapshot exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -57,18 +64,21 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"source_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The resource ID from which the Snapshot is created.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"source_volume_size_in_gib": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "The size of source volume.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"volume_name": {
-			Computed: true,
-			Type:     pluginsdk.TypeString,
+			Description: "The source volume name of the Snapshot.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -77,7 +87,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ElasticSan.Snapshots
+			client := elasticsanclient.From(metadata.Client).Snapshots
 
 			var state ElasticSANVolumeSnapshotDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
