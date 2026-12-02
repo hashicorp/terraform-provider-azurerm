@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/emailtemplates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -84,7 +85,7 @@ func TestAccApiManagementEmailTemplate_update(t *testing.T) {
 	})
 }
 
-func (ApiManagementEmailTemplateResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementEmailTemplateResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := emailtemplates.ParseTemplateIDInsensitively(state.ID)
 	if err != nil {
 		return nil, err
@@ -93,7 +94,7 @@ func (ApiManagementEmailTemplateResource) Exists(ctx context.Context, clients *c
 	templateName := emailtemplates.TemplateName(cases.Title(language.English, cases.NoLower).String(string(id.TemplateName)))
 	newId := emailtemplates.NewTemplateID(id.SubscriptionId, id.ResourceGroupName, id.ServiceName, templateName)
 
-	if _, err = clients.ApiManagement.EmailTemplatesClient.EmailTemplateGet(ctx, newId); err != nil {
+	if _, err = apimanagementclient.From(clients).EmailTemplatesClient.EmailTemplateGet(ctx, newId); err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", newId, err)
 	}
 

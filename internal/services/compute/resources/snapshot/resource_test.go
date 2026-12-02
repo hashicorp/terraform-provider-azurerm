@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/snapshots"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -54,6 +55,7 @@ func TestAccSnapshot_networkAccessPolicy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -68,6 +70,7 @@ func TestAccSnapshot_networkAccessPolicyAllowPrivate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -82,6 +85,7 @@ func TestAccSnapshot_publicNetworkAccess(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -136,12 +140,14 @@ func TestAccSnapshot_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 		{
 			Config: r.fromManagedDiskUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -156,6 +162,7 @@ func TestAccSnapshot_extendingManagedDisk(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -170,6 +177,7 @@ func TestAccSnapshot_fromExistingSnapshot(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri", "source_resource_id"),
 	})
 }
 
@@ -235,13 +243,13 @@ func TestAccSnapshot_copyStart(t *testing.T) {
 	})
 }
 
-func (t SnapshotResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t SnapshotResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := snapshots.ParseSnapshotID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.SnapshotsClient.Get(ctx, *id)
+	resp, err := computeclient.From(clients).SnapshotsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Compute Shared Image Gallery %q", id)
 	}
