@@ -5,6 +5,7 @@ package static_web_app_custom_domain
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -12,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/staticsites"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -20,7 +23,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.StaticSitesClient
+			client := appserviceclient.From(metadata.Client).StaticSitesClient
 
 			model := StaticWebAppCustomDomainResourceModel{}
 
@@ -35,7 +38,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := staticsites.NewCustomDomainID(siteId.SubscriptionId, siteId.ResourceGroupName, siteId.StaticSiteName, model.DomainName)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetStaticSiteCustomDomain(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -67,7 +70,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 				deadline, ok := ctx.Deadline()
 				if !ok {
-					return fmt.Errorf("internal-error: context was missing a deadline")
+					return errors.New("internal-error: context was missing a deadline")
 				}
 
 				stateConf := &pluginsdk.StateChangeConf{
@@ -86,7 +89,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 						}
 
 						if domain.Model == nil || domain.Model.Properties == nil {
-							return nil, "Failed", fmt.Errorf("`properties` was missing from the response")
+							return nil, "Failed", errors.New("`properties` was missing from the response")
 						}
 						return domain, pointer.FromEnum(domain.Model.Properties.Status), nil
 					},
