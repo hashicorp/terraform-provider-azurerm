@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package main
@@ -33,7 +33,7 @@ func main() {
 	websitePath := f.String("website-path", "", "The relative path to the website folder")
 
 	// example generation related flags
-	genExample := f.Bool("example", false, "Wether to generate the Terraform configuration example from AccTest")
+	genExample := f.Bool("example", false, "Whether to generate the Terraform configuration example from AccTest")
 	rootDir := f.String("root-dir", "", "The path to the project root. Required when `-example` is set.")
 	servicePkg := f.String("service-pkg", "", "The service package where the AccTest resides in. Required when `-example` is set.")
 	testCase := f.String("testcase", "", "The name of the AccTest where the Terraform configuration derives from. Required when `-example` is set.")
@@ -93,7 +93,7 @@ func main() {
 func run(resourceName, brandName string, resourceId *string, isResource bool, websitePath string, expsrc *examplegen.ExampleSource) error {
 	content, err := getContent(resourceName, brandName, resourceId, isResource, expsrc)
 	if err != nil {
-		return fmt.Errorf("building content: %s", err)
+		return fmt.Errorf("building content: %+v", err)
 	}
 
 	return saveContent(resourceName, websitePath, *content, isResource)
@@ -259,7 +259,7 @@ func (gen documentationGenerator) generate() string {
 // blocks
 func (gen documentationGenerator) argumentsBlock() string {
 	documentationForArguments := func(input map[string]*schema.Schema, onlyRequired, onlyOptional bool, blockName string) string {
-		fields := ""
+		var fields strings.Builder
 
 		for _, fieldName := range gen.sortFields(input) {
 			field := input[fieldName]
@@ -299,10 +299,10 @@ func (gen documentationGenerator) argumentsBlock() string {
 			if field.ForceNew {
 				value += " Changing this forces a new resource to be created."
 			}
-			fields += fmt.Sprintf("* `%s` - (%s) %s\n\n", fieldName, status, value)
+			fmt.Fprintf(&fields, "* `%s` - (%s) %s\n\n", fieldName, status, value)
 		}
 
-		return fields
+		return fields.String()
 	}
 
 	// first output the Required fields
@@ -321,29 +321,28 @@ func (gen documentationGenerator) argumentsBlock() string {
 	// then we need to collect a list of all block names, everywhere
 	blockNames, blocks := gen.uniqueBlockNamesForArgument(gen.resource.Schema)
 
+	var blockFields strings.Builder
 	for _, blockName := range blockNames {
 		block := blocks[blockName]
 
-		fields += "---\n\n"
-		fields += fmt.Sprintf("A `%s` block supports the following:\n\n", blockName)
+		blockFields.WriteString("---\n\n")
+		fmt.Fprintf(&blockFields, "A `%s` block supports the following:\n\n", blockName)
 		// required
-		fields += documentationForArguments(block, true, false, blockName)
+		blockFields.WriteString(documentationForArguments(block, true, false, blockName))
 		// optional
-		fields += documentationForArguments(block, false, true, blockName)
+		blockFields.WriteString(documentationForArguments(block, false, true, blockName))
 	}
+
+	fields += blockFields.String()
 
 	fields = strings.TrimSuffix(fields, "\n\n")
 
-	return fmt.Sprintf(`## Arguments Reference
-
-The following arguments are supported:
-
-%s`, fields)
+	return "## Arguments Reference\n\nThe following arguments are supported:\n\n" + fields
 }
 
 func (gen documentationGenerator) attributesBlock() string {
 	documentationForAttributes := func(input map[string]*schema.Schema, onlyComputed bool, blockName string) string {
-		fields := ""
+		var fields strings.Builder
 
 		// now list all of the top-level fields / blocks alphabetically
 		for _, fieldName := range gen.sortFields(input) {
@@ -357,10 +356,10 @@ func (gen documentationGenerator) attributesBlock() string {
 			}
 
 			value := gen.buildDescriptionForAttribute(fieldName, field, blockName)
-			fields += fmt.Sprintf("* `%s` - %s\n\n", fieldName, value)
+			fmt.Fprintf(&fields, "* `%s` - %s\n\n", fieldName, value)
 		}
 
-		return fields
+		return fields.String()
 	}
 
 	// present in everything
@@ -372,29 +371,28 @@ func (gen documentationGenerator) attributesBlock() string {
 	// then we need to collect a list of all block names, everywhere
 	blockNames, blocks := gen.uniqueBlockNamesForAttribute(gen.resource.Schema)
 
+	var blockFields strings.Builder
 	for _, blockName := range blockNames {
 		block := blocks[blockName]
 
-		fields += "---\n\n"
-		fields += fmt.Sprintf("A `%s` block exports the following:\n\n", blockName)
-		fields += documentationForAttributes(block, false, blockName)
+		blockFields.WriteString("---\n\n")
+		fmt.Fprintf(&blockFields, "A `%s` block exports the following:\n\n", blockName)
+		blockFields.WriteString(documentationForAttributes(block, false, blockName))
 	}
+
+	fields += blockFields.String()
 
 	fields = strings.TrimSuffix(fields, "\n\n")
 
-	return fmt.Sprintf(`## Attributes Reference
-
-In addition to the Arguments listed above - the following Attributes are exported: 
-
-%s`, fields)
+	return "## Attributes Reference\n\nIn addition to the Arguments listed above - the following Attributes are exported:\n\n" + fields
 }
 
 func (gen documentationGenerator) description() string {
 	if gen.isDataSource {
-		return fmt.Sprintf("Use this data source to access information about an existing %s", gen.brandName)
+		return "Use this data source to access information about an existing " + gen.brandName
 	}
 
-	return fmt.Sprintf("Manages a %s", gen.brandName)
+	return "Manages a " + gen.brandName
 }
 
 func (gen documentationGenerator) exampleUsageBlock() string {
@@ -427,16 +425,16 @@ func (gen documentationGenerator) frontMatterBlock() string {
 		if len(gen.websiteCategories) == 1 {
 			category = gen.websiteCategories[0]
 		} else {
-			category = fmt.Sprintf("TODO - pick from: %s", strings.Join(gen.websiteCategories, "|"))
+			category = "TODO - pick from: " + strings.Join(gen.websiteCategories, "|")
 		}
 	}
 
 	title := gen.title()
 	var description string
 	if gen.isDataSource {
-		description = fmt.Sprintf("Gets information about an existing %s", gen.brandName)
+		description = "Gets information about an existing " + gen.brandName
 	} else {
-		description = fmt.Sprintf("Manages a %s", gen.brandName)
+		description = "Manages a " + gen.brandName
 	}
 
 	return fmt.Sprintf(`
@@ -538,7 +536,7 @@ func (gen documentationGenerator) timeoutsBlock() string {
 
 func (gen documentationGenerator) title() string {
 	if gen.isDataSource {
-		return fmt.Sprintf("Data Source: %s", gen.resourceName)
+		return "Data Source: " + gen.resourceName
 	}
 
 	return gen.resourceName
@@ -556,11 +554,11 @@ func (gen documentationGenerator) blockIsBefore(name string, blockName string) b
 }
 
 func (gen documentationGenerator) buildIndentForExample(level int) string {
-	out := ""
-	for i := 0; i < level; i++ {
-		out += "  "
+	var out strings.Builder
+	for range level {
+		out.WriteString("  ")
 	}
-	return out
+	return out.String()
 }
 
 func (gen documentationGenerator) buildDescriptionForArgument(name string, field *schema.Schema, blockName string) string {
@@ -692,7 +690,7 @@ func (gen documentationGenerator) determineDefaultValueForExample(name string, f
 		}
 
 		if v, ok := field.Default.(int); ok {
-			return fmt.Sprintf("%d", v)
+			return strconv.Itoa(v)
 		}
 
 		if v, ok := field.Default.(string); ok {
@@ -744,7 +742,7 @@ func (gen documentationGenerator) distinctBlockNames(input []string) []string {
 	return output
 }
 
-func (gen documentationGenerator) processElementForExample(field string, indentLevel int, elem interface{}, isAttribute bool) string {
+func (gen documentationGenerator) processElementForExample(field string, indentLevel int, elem any, isAttribute bool) string {
 	indent := gen.buildIndentForExample(indentLevel)
 
 	// it's an array of something, work out what
@@ -777,7 +775,7 @@ func (gen documentationGenerator) processElementForExample(field string, indentL
 
 func (gen documentationGenerator) requiredFieldsForExampleBlock(fields map[string]*schema.Schema, indentLevel int) string {
 	indent := gen.buildIndentForExample(indentLevel)
-	output := ""
+	var output strings.Builder
 
 	processField := func(name string, field *schema.Schema) string {
 		value := gen.determineDefaultValueForExample(name, field)
@@ -786,13 +784,13 @@ func (gen documentationGenerator) requiredFieldsForExampleBlock(fields map[strin
 
 	// if we have a "name", "location" "resource_group_name" field output those first as per convention
 	if v, ok := fields["name"]; ok && v.Required {
-		output += processField("name", v)
+		output.WriteString(processField("name", v))
 	}
 	if v, ok := fields["resource_group_name"]; ok && v.Required {
-		output += processField("resource_group_name", v)
+		output.WriteString(processField("resource_group_name", v))
 	}
 	if v, ok := fields["location"]; ok && v.Required {
-		output += processField("location", v)
+		output.WriteString(processField("location", v))
 	}
 
 	for field, v := range fields {
@@ -805,13 +803,13 @@ func (gen documentationGenerator) requiredFieldsForExampleBlock(fields map[strin
 
 		if v.Elem != nil {
 			isAttribute := v.ConfigMode == schema.SchemaConfigModeAttr
-			output += gen.processElementForExample(field, indentLevel, v.Elem, isAttribute)
+			output.WriteString(gen.processElementForExample(field, indentLevel, v.Elem, isAttribute))
 			continue
 		}
 
-		output += processField(field, v)
+		output.WriteString(processField(field, v))
 	}
-	return strings.TrimSuffix(output, "\n")
+	return strings.TrimSuffix(output.String(), "\n")
 }
 
 func (gen documentationGenerator) sortFields(input map[string]*schema.Schema) []string {
@@ -892,7 +890,7 @@ func (gen documentationGenerator) uniqueBlockNamesForAttribute(fields map[string
 	for _, fieldName := range gen.sortFields(fields) {
 		field := fields[fieldName]
 
-		// fields which are setable but aren't computed-only can be skipped
+		// fields which are settable but aren't computed-only can be skipped
 		if (field.Optional || field.Required) && !field.Computed {
 			continue
 		}

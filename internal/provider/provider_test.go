@@ -1,11 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package provider
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"log"
 	"os"
 	"reflect"
@@ -32,7 +32,7 @@ func TestProvider(t *testing.T) {
 func TestDataSourcesSupportCustomTimeouts(t *testing.T) {
 	provider := TestAzureProvider()
 	for dataSourceName, dataSource := range provider.DataSourcesMap {
-		t.Run(fmt.Sprintf("DataSource/%s", dataSourceName), func(t *testing.T) {
+		t.Run("DataSource/"+dataSourceName, func(t *testing.T) {
 			t.Logf("[DEBUG] Testing Data Source %q..", dataSourceName)
 
 			if dataSource.Timeouts == nil {
@@ -68,7 +68,7 @@ func TestDataSourcesSupportCustomTimeouts(t *testing.T) {
 func TestResourcesSupportCustomTimeouts(t *testing.T) {
 	provider := TestAzureProvider()
 	for resourceName, resource := range provider.ResourcesMap {
-		t.Run(fmt.Sprintf("Resource/%s", resourceName), func(t *testing.T) {
+		t.Run("Resource/"+resourceName, func(t *testing.T) {
 			t.Logf("[DEBUG] Testing Resource %q..", resourceName)
 
 			if resource.Timeouts == nil {
@@ -83,10 +83,10 @@ func TestResourcesSupportCustomTimeouts(t *testing.T) {
 			// every Resource has to have a Create, Read & Destroy timeout
 
 			//lint:ignore SA1019 SDKv2 migration  - staticcheck's own linter directives are currently being ignored under golanci-lint
-			if (resource.Timeouts.Create == nil) != (resource.Create == nil && resource.CreateContext == nil) { //nolint:staticcheck
+			if (resource.Timeouts.Create == nil) != (resource.Create == nil && resource.CreateContext == nil) {
 				t.Fatalf("Resource %q should define/not define the Create(Context) method and the Create Timeout at the same time", resourceName)
 			}
-			if (resource.Timeouts.Delete == nil) != (resource.Delete == nil && resource.DeleteContext == nil) { //nolint:staticcheck
+			if (resource.Timeouts.Delete == nil) != (resource.Delete == nil && resource.DeleteContext == nil) {
 				t.Fatalf("Resource %q should define/not define the Delete(Context) method and the Delete Timeout at the same time", resourceName)
 			}
 			if resource.Timeouts.Read == nil {
@@ -107,7 +107,7 @@ func TestResourcesSupportCustomTimeouts(t *testing.T) {
 			}
 
 			// Optional
-			if (resource.Timeouts.Update == nil) != (resource.Update == nil && resource.UpdateContext == nil) { //nolint:staticcheck
+			if (resource.Timeouts.Update == nil) != (resource.Update == nil && resource.UpdateContext == nil) {
 				t.Fatalf("Resource %q should define/not define the Update(Context) method and the Update Timeout at the same time", resourceName)
 			}
 		})
@@ -139,7 +139,7 @@ func TestAccProvider_resourceProviders_core(t *testing.T) {
 	logging.SetOutput(t)
 
 	provider := TestAzureProvider()
-	config := map[string]interface{}{
+	config := map[string]any{
 		"resource_provider_registrations": "core",
 	}
 
@@ -166,9 +166,9 @@ func TestAccProvider_resourceProviders_coreWithAdditional(t *testing.T) {
 	logging.SetOutput(t)
 
 	provider := TestAzureProvider()
-	config := map[string]interface{}{
+	config := map[string]any{
 		"resource_provider_registrations": "core",
-		"resource_providers_to_register": []interface{}{
+		"resource_providers_to_register": []any{
 			"Microsoft.ApiManagement",
 			"Microsoft.KeyVault",
 		},
@@ -200,9 +200,9 @@ func TestAccProvider_resourceProviders_explicit(t *testing.T) {
 	logging.SetOutput(t)
 
 	provider := TestAzureProvider()
-	config := map[string]interface{}{
+	config := map[string]any{
 		"resource_provider_registrations": "none",
-		"resource_providers_to_register": []interface{}{
+		"resource_providers_to_register": []any{
 			"Microsoft.Compute",
 			"Microsoft.Network",
 			"Microsoft.Storage",
@@ -354,7 +354,7 @@ func TestAccProvider_cliAuth(t *testing.T) {
 	defer cancel()
 
 	// Support only Azure CLI authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -403,7 +403,7 @@ func TestAccProvider_clientCertificateAuth(t *testing.T) {
 	defer cancel()
 
 	// Support only Client Certificate authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -482,7 +482,7 @@ func testAccProvider_clientSecretAuthFromEnvironment(t *testing.T) {
 	defer cancel()
 
 	// Support only Client Secret authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -550,7 +550,7 @@ func testAccProvider_clientSecretAuthFromFiles(t *testing.T) {
 	defer cancel()
 
 	// Support only Client Secret authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -610,7 +610,7 @@ func TestAccProvider_genericOidcAuth(t *testing.T) {
 	defer cancel()
 
 	// Support only OIDC authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -673,7 +673,7 @@ func TestAccProvider_githubOidcAuth(t *testing.T) {
 	defer cancel()
 
 	// Support only GitHub OIDC authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -735,7 +735,7 @@ func TestAccProvider_adoOidcAuth(t *testing.T) {
 	defer cancel()
 
 	// Support only ADO OIDC authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -798,7 +798,7 @@ func TestAccProvider_aksWorkloadIdentityAuth(t *testing.T) {
 	defer cancel()
 
 	// Support only AKS Workload Identity authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (interface{}, diag.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -832,7 +832,7 @@ func TestAccProvider_aksWorkloadIdentityAuth(t *testing.T) {
 	}
 
 	// Ensure we enable AKS Workload Identity else the configuration will not be detected
-	conf := map[string]interface{}{"use_aks_workload_identity": true}
+	conf := map[string]any{"use_aks_workload_identity": true}
 	d := provider.Configure(ctx, terraform.NewResourceConfigRaw(conf))
 	if d != nil && d.HasError() {
 		t.Fatalf("err: %+v", d)
@@ -849,28 +849,28 @@ func testCheckProvider(provider *schema.Provider) (errs []error) {
 	client := provider.Meta().(*clients.Client)
 
 	if endpoint, ok := client.Account.Environment.MicrosoftGraph.Endpoint(); !ok || *endpoint == "" {
-		errs = append(errs, fmt.Errorf("client.Account.Environment returned blank endpoint for Microsoft Graph"))
+		errs = append(errs, errors.New("client.Account.Environment returned blank endpoint for Microsoft Graph"))
 	}
 
 	if endpoint, ok := client.Account.Environment.ResourceManager.Endpoint(); !ok || *endpoint == "" {
-		errs = append(errs, fmt.Errorf("client.Account.Environment returned blank endpoint for Microsoft Graph"))
+		errs = append(errs, errors.New("client.Account.Environment returned blank endpoint for Microsoft Graph"))
 	}
 
 	if client.Account.ClientId == "" {
-		errs = append(errs, fmt.Errorf("client.Account.ClientId was empty"))
+		errs = append(errs, errors.New("client.Account.ClientId was empty"))
 	}
 
 	if client.Account.ObjectId == "" {
-		errs = append(errs, fmt.Errorf("client.Account.ObjectId was empty"))
+		errs = append(errs, errors.New("client.Account.ObjectId was empty"))
 	}
 
 	if client.Account.SubscriptionId == "" {
-		errs = append(errs, fmt.Errorf("client.Account.SubscriptionId was empty"))
+		errs = append(errs, errors.New("client.Account.SubscriptionId was empty"))
 	}
 
 	if client.Account.TenantId == "" {
-		errs = append(errs, fmt.Errorf("client.Account.TenantId was empty"))
+		errs = append(errs, errors.New("client.Account.TenantId was empty"))
 	}
 
-	return //nolint:nakedret
+	return
 }
