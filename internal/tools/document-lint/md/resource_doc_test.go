@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package md
@@ -6,10 +6,10 @@ package md
 import (
 	"bufio"
 	"bytes"
-	"fmt"
 	"os"
 	"path"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -75,7 +75,7 @@ func TestExtractBlockNames(t *testing.T) {
 	}
 
 	for idx, test := range tests {
-		t.Run(fmt.Sprint(idx), func(t *testing.T) {
+		t.Run(strconv.Itoa(idx), func(t *testing.T) {
 			names := extractBlockNames(test.line)
 			if !reflect.DeepEqual(names, test.names) {
 				t.Fatalf("test %d want: %v, got: A%v", idx, test.names, names)
