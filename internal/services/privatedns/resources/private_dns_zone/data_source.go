@@ -12,14 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatezones"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	privatednsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatedns/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourcePrivateDnsZoneRead,
+		Description: "Use this data source to access information about an existing Private DNS Zone.",
+		Read:        dataSourcePrivateDnsZoneRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,34 +30,40 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Private DNS Zone.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
-				Computed: true, // azignore:AZS007 - pre-existing violation
+				Description: "The name of the Resource Group where the Private DNS Zone exists. If the name of the Resource Group is not provided, the first Private DNS Zone from the list of Private DNS Zones in your subscription that matches `name` will be returned.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
+				Computed:    true, // azignore:AZS007 - pre-existing violation
 			},
 
 			"number_of_record_sets": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of recordsets currently in the zone.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"max_number_of_record_sets": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "Maximum number of recordsets that can be created in this Private Zone.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"max_number_of_virtual_network_links": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "Maximum number of Virtual Networks that can be linked to this Private Zone.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"max_number_of_virtual_network_links_with_registration": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "Maximum number of Virtual Networks that can be linked to this Private Zone with registration enabled.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"tags": commonschema.Tags(),
@@ -63,10 +72,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePrivateDnsZoneRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).PrivateDns
-	resourceGroupsClient := meta.(*clients.Client).Resource.ResourceGroupsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := privatednsclient.From(meta)
+	resourceGroupsClient := resourceclient.From(meta).ResourceGroupsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := privatezones.NewPrivateDnsZoneID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

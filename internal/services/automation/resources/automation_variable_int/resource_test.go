@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -71,6 +71,7 @@ func TestAccAutomationVariableInt_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("1234"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -79,6 +80,7 @@ func TestAccAutomationVariableInt_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("12345"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -86,6 +88,7 @@ func TestAccAutomationVariableInt_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("1234"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -133,7 +136,7 @@ func TestAccAutomationVariableInt_encryptedUpdate(t *testing.T) {
 	})
 }
 
-func (t AutomationVariableIntResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t AutomationVariableIntResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	return testCheckAzureRMAutomationVariableExists(ctx, clients, state, "Int")
 }
 

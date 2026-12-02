@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-05-01-preview/diagnosticsettingscategories"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -36,33 +36,33 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"log_category_types": {
 				Description: "A list of the supported log category types of this resource to send to the destination.",
 				Type:        pluginsdk.TypeSet,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-				Set:         pluginsdk.HashString,
 				Computed:    true,
+				Set:         pluginsdk.HashString,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"log_category_groups": {
 				Description: "A list of the supported log category groups of this resource to send to the destination.",
 				Type:        pluginsdk.TypeSet,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-				Set:         pluginsdk.HashString,
 				Computed:    true,
+				Set:         pluginsdk.HashString,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"metrics": {
 				Description: "A list of the Metric Categories supported for this Resource.",
 				Type:        pluginsdk.TypeSet,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-				Set:         pluginsdk.HashString,
 				Computed:    true,
+				Set:         pluginsdk.HashString,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 		},
 	}
 }
 
 func dataSourceMonitorDiagnosticCategoriesRead(d *pluginsdk.ResourceData, meta any) error {
-	categoriesClient := meta.(*clients.Client).Monitor.DiagnosticSettingsCategoryClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	categoriesClient := monitorclient.From(meta).DiagnosticSettingsCategoryClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	actualResourceId := commonids.NewScopeID(d.Get("resource_id").(string))
@@ -70,7 +70,7 @@ func dataSourceMonitorDiagnosticCategoriesRead(d *pluginsdk.ResourceData, meta a
 	resourceId := strings.TrimPrefix(actualResourceId.Scope, "/")
 	resourceIdToList, err := commonids.ParseScopeID(resourceId)
 	if err != nil {
-		return fmt.Errorf("parsing resource id error: %+v", err)
+		return err
 	}
 
 	// then retrieve the possible Diagnostics Categories for this Resource
