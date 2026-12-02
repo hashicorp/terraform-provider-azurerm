@@ -10,8 +10,9 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 )
 
 func TestShareV0ToV1(t *testing.T) {
@@ -31,7 +32,7 @@ func TestShareV0ToV1(t *testing.T) {
 		"quota":                5120,
 	}
 
-	actual, err := ShareV0ToV1{}.UpgradeFunc()(context.TODO(), input, &clients.Client{})
+	actual, err := ShareV0ToV1{}.UpgradeFunc()(context.TODO(), input, sdktest.ClientProvider{})
 	if err != nil {
 		t.Fatalf("Expected no error but got: %s", err)
 	}
@@ -66,11 +67,13 @@ func TestShareV1ToV2(t *testing.T) {
 			t.Fatalf("determining domain suffix for storage in environment: %s", cloud.Name)
 		}
 
-		meta := &clients.Client{
-			Account: &clients.ResourceManagerAccount{
-				Environment: *cloud,
+		meta := storageMeta{
+			ClientProvider: sdktest.ClientProvider{
+				Account: &account.ResourceManagerAccount{
+					Environment: *cloud,
+				},
 			},
-			Storage: &client.Client{
+			storage: &storageclient.Client{
 				StorageDomainSuffix: *storageSuffix,
 			},
 		}
@@ -94,4 +97,15 @@ func TestShareV1ToV2(t *testing.T) {
 
 		t.Logf("[DEBUG] Ok!")
 	}
+}
+
+// storageMeta is what these tests hand to a migration: the shared stand-in, plus the storage client the migration asks for.
+type storageMeta struct {
+	sdktest.ClientProvider
+
+	storage *storageclient.Client
+}
+
+func (m storageMeta) StorageClient() *storageclient.Client {
+	return m.storage
 }

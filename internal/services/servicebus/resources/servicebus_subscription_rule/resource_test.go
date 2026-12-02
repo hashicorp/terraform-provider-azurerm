@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/rules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -30,6 +31,7 @@ func TestAccServiceBusSubscriptionRule_basicSqlFilter(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -59,6 +61,7 @@ func TestAccServiceBusSubscriptionRule_basicCorrelationFilter(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -73,6 +76,7 @@ func TestAccServiceBusSubscriptionRule_sqlFilterWithAction(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -87,6 +91,7 @@ func TestAccServiceBusSubscriptionRule_correlationFilterWithAction(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -102,6 +107,7 @@ func TestAccServiceBusSubscriptionRule_sqlFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("sql_filter").HasValue("2=2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicSqlFilterUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -109,6 +115,7 @@ func TestAccServiceBusSubscriptionRule_sqlFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("sql_filter").HasValue("3=3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -125,6 +132,7 @@ func TestAccServiceBusSubscriptionRule_correlationFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("correlation_filter.0.reply_to").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.correlationFilterUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -133,6 +141,7 @@ func TestAccServiceBusSubscriptionRule_correlationFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("correlation_filter.0.reply_to").HasValue("test_reply_to_added"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -147,12 +156,14 @@ func TestAccServiceBusSubscriptionRule_updateSqlFilterToCorrelationFilter(t *tes
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicCorrelationFilter(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -168,13 +179,13 @@ func TestAccServiceBusSubscriptionRule_correlationFilterWhiteSpace(t *testing.T)
 	})
 }
 
-func (t ServiceBusSubscriptionRuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ServiceBusSubscriptionRuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := rules.ParseRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ServiceBus.SubscriptionRulesClient.Get(ctx, *id)
+	resp, err := servicebusclient.From(clients).SubscriptionRulesClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privateendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -322,10 +323,16 @@ func TestAccPrivateEndpoint_updateToPrivateConnectionAlias(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.privateConnectionAlias(data, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.privateConnectionAlias(data, true),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -383,13 +390,13 @@ func TestAccPrivateEndpoint_ipVersionTypeDualStack(t *testing.T) {
 	})
 }
 
-func (t PrivateEndpointResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t PrivateEndpointResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := privateendpoints.ParsePrivateEndpointID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.PrivateEndpoints.Get(ctx, *id, privateendpoints.DefaultGetOperationOptions())
+	resp, err := networkclient.From(clients).PrivateEndpoints.Get(ctx, *id, privateendpoints.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("reading Private Endpoint (%s): %+v", id.String(), err)
 	}
@@ -409,7 +416,7 @@ func TestAccPrivateEndpoint_multipleInstances(t *testing.T) {
 
 	config := r.multipleInstances(data, instanceCount, false)
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - every instance is checked, and an import step cannot handle several
 			Config: config,
 			Check:  acceptance.ComposeTestCheckFunc(checks...),
 		},
@@ -428,7 +435,7 @@ func TestAccPrivateEndpoint_multipleInstancesWithLinkAlias(t *testing.T) {
 
 	config := r.multipleInstances(data, instanceCount, true)
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - every instance is checked, and an import step cannot handle several
 			Config: config,
 			Check:  acceptance.ComposeTestCheckFunc(checks...),
 		},

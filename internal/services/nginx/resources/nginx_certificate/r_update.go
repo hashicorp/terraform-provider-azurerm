@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxcertificate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
 
 func (m Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) error {
-			client := meta.Client.Nginx.NginxCertificate
+			client := nginxclient.From(meta.Client).NginxCertificate
 			id, err := nginxcertificate.ParseCertificateID(meta.ResourceData.Id())
 			if err != nil {
 				return err
@@ -31,10 +32,11 @@ func (m Resource) Update() sdk.ResourceFunc {
 			// retrieve from GET
 			existing, err := client.CertificatesGet(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving exists when updating: +%v", *id)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
-			if existing.Model == nil && existing.Model.Properties == nil {
-				return fmt.Errorf("retrieving as nil when updating for %v", *id)
+
+			if existing.Model == nil || existing.Model.Properties == nil {
+				return fmt.Errorf("retrieving %s: `model` or `properties` was nil", *id)
 			}
 
 			// have to pass all existing properties to update
@@ -52,7 +54,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if err = client.CertificatesCreateOrUpdateThenPoll(ctx, *id, *upd); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 			return nil
 		},

@@ -59,7 +59,7 @@ jobs:
           go-version-file: ./.go-version
           cache: false
       - name: Build Provider
-        run: go build -v -o /dev/null main.go
+        run: go build -v -ldflags="-w" -o /dev/null main.go
 
   depscheck:
     runs-on: ubuntu-latest
@@ -125,13 +125,16 @@ jobs:
         run: make .tools/bin/gotestsum
       - name: Run tests
         run: |
+          pkg_list="$(./scripts/list-unit-test-pkgs.sh)"
+          readarray -t pkgs <<< "$pkg_list"
           .tools/bin/gotestsum \
            --format pkgname-and-test-fails \
            --format-hide-empty-pkg -- \
+           -ldflags="-s -w" \
            -timeout=30s \
            -parallel=32 \
            -run='^Test[^A]|^TestA[^c]|^TestAc[^c]' \
-           ./...
+           "${pkgs[@]}"
 
   preview-api-version-linter:
     runs-on: ubuntu-latest

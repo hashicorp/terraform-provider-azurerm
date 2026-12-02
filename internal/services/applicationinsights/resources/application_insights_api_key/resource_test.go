@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/componentapikeysapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -145,13 +146,13 @@ func TestAccApplicationInsightsAPIKey_multiple_keys(t *testing.T) {
 	})
 }
 
-func (t ApplicationInsightsApiKeyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ApplicationInsightsApiKeyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := componentapikeysapis.ParseApiKeyID(state.Attributes["id"])
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppInsights.APIKeysClient.APIKeysGet(ctx, *id)
+	resp, err := applicationinsightsclient.From(clients).APIKeysClient.APIKeysGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s", id)
 	}

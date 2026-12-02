@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/costmanagement/2025-03-01/exports"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -92,14 +93,14 @@ func TestAccResourceGroupCostManagementExport_requiresImport(t *testing.T) {
 	})
 }
 
-func (t ResourceGroupCostManagementExportResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ResourceGroupCostManagementExportResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := exports.ParseScopedExportID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	var opts exports.GetOperationOptions
-	resp, err := clients.CostManagement.ExportClient.Get(ctx, *id, opts)
+	resp, err := costmanagementclient.From(clients).ExportClient.Get(ctx, *id, opts)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving (%s): %+v", *id, err)
 	}

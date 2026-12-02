@@ -199,7 +199,7 @@ func NewResourceID(typeName, servicePackageName, resourceId string) (*ResourceId
 	// split the string, but remove the prefix of `/` since it's an empty segment
 	split := strings.Split(strings.TrimPrefix(resourceId, "/"), "/")
 	if len(split)%2 != 0 {
-		return nil, fmt.Errorf("segments weren't divisible by 2: %q", resourceId)
+		return nil, fmt.Errorf("segments were not divisible by 2: %q", resourceId)
 	}
 
 	segments := make([]ResourceIdSegment, 0)

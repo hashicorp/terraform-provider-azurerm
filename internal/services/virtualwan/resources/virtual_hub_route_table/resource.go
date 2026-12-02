@@ -17,10 +17,11 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubRouteTableCreate,
-		Read:   resourceVirtualHubRouteTableRead,
-		Update: resourceVirtualHubRouteTableUpdate,
-		Delete: resourceVirtualHubRouteTableDelete,
+		Description: "Manages a Virtual Hub Route Table.",
+		Create:      resourceVirtualHubRouteTableCreate,
+		Read:        resourceVirtualHubRouteTableRead,
+		Update:      resourceVirtualHubRouteTableUpdate,
+		Delete:      resourceVirtualHubRouteTableDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
