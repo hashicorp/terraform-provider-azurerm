@@ -4,7 +4,7 @@
 package common
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
@@ -57,7 +57,7 @@ func SetResourceDataThroughputFromResponse(throughputResponse openapis.Throughpu
 
 func CheckForChangeFromAutoscaleAndManualThroughput(d *pluginsdk.ResourceData) error {
 	if d.HasChange("throughput") && d.HasChange("autoscale_settings") {
-		return fmt.Errorf("switching between autoscale and manually provisioned throughput via Terraform is not supported at this time")
+		return errors.New("switching between autoscale and manually provisioned throughput via Terraform is not supported at this time")
 	}
 
 	return nil

@@ -5,7 +5,7 @@ package function_app_hybrid_connection
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
@@ -22,6 +22,10 @@ var _ sdk.ResourceWithCustomImporter = Resource{}
 
 func (r Resource) ResourceType() string {
 	return "azurerm_function_app_hybrid_connection"
+}
+
+func (r Resource) Description() string {
+	return "Manages a Function App Hybrid Connection."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
@@ -43,7 +47,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 		}
 
 		if helpers.PlanIsConsumption(sku) {
-			return fmt.Errorf("unsupported plan type. Hybrid Connections are not supported on Consumption service plans")
+			return errors.New("unsupported plan type. Hybrid Connections are not supported on Consumption service plans")
 		}
 
 		return nil
