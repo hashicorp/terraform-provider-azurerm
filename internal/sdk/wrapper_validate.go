@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -11,14 +12,14 @@ import (
 
 // ValidateModelObject validates that the object contains the specified `tfschema` tags
 // required to be used with the Encode and Decode functions
-func ValidateModelObject(input interface{}) error {
+func ValidateModelObject(input any) error {
 	if input == nil {
 		// model not used for this resource
 		return nil
 	}
 
-	if reflect.TypeOf(input).Kind() != reflect.Ptr {
-		return fmt.Errorf("need a pointer to the model object")
+	if reflect.TypeOf(input).Kind() != reflect.Pointer {
+		return errors.New("need a pointer to the model object")
 	}
 
 	// TODO: could we also validate that each `tfschema` tag exists in the schema?
@@ -27,7 +28,7 @@ func ValidateModelObject(input interface{}) error {
 	objVal := reflect.ValueOf(input).Elem()
 
 	if objVal.Kind() == reflect.Interface {
-		return fmt.Errorf("cannot resolve pointer to interface")
+		return errors.New("cannot resolve pointer to interface")
 	}
 
 	return validateModelObjectRecursively("", objType, objVal)

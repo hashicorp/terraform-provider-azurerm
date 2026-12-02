@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package recoveryservices_test
@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryservicesproviders"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -45,8 +47,8 @@ const HostName = "acctest-nested-server"
 
 type HyperVHostTestResource struct{}
 
-func (r HyperVHostTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.RecoveryServices.VaultReplicationProvider
+func (r HyperVHostTestResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := recoveryservicesclient.From(clients).VaultReplicationProvider
 
 	parsedFabricId, err := replicationrecoveryservicesproviders.ParseReplicationFabricID(state.ID)
 	if err != nil {
@@ -67,7 +69,7 @@ func (r HyperVHostTestResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(false), nil
 }
 
-func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -76,7 +78,7 @@ func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s does not exist", *id)
@@ -88,11 +90,11 @@ func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *
 	return nil
 }
 
-func (HyperVHostTestResource) rebootVirtualMachine(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (HyperVHostTestResource) rebootVirtualMachine(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 
-	client := clients.Compute.VirtualMachinesClient
+	client := computeclient.From(clients).VirtualMachinesClient
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -168,7 +170,7 @@ func (HyperVHostTestResource) keyVault() string {
 	return `
 data "azurerm_client_config" "current" {}
 
-resource "azurerm_key_vault" "hybird" {
+resource "azurerm_key_vault" "hybrid" {
   name                       = local.keyvault_name
   resource_group_name        = azurerm_resource_group.hybrid.name
   rbac_authorization_enabled = false
@@ -233,7 +235,7 @@ resource "azurerm_key_vault" "hybird" {
 
 resource "azurerm_key_vault_certificate" "winrm" {
   name         = local.cert_name
-  key_vault_id = azurerm_key_vault.hybird.id
+  key_vault_id = azurerm_key_vault.hybrid.id
 
   certificate_policy {
     issuer_parameters {
@@ -413,7 +415,7 @@ resource "azurerm_windows_virtual_machine" "host" {
   }
 
   secret {
-    key_vault_id = azurerm_key_vault.hybird.id
+    key_vault_id = azurerm_key_vault.hybrid.id
 
     certificate {
       store = "My"

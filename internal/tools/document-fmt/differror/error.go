@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package differror
@@ -29,7 +29,7 @@ func (e DiffError) Error() string {
 
 	fmt.Fprintf(&b, "%s\n", e.t)
 	b.WriteString(util.Red(fmt.Sprintf("- %s\n", e.c)))
-	b.WriteString(util.Green(fmt.Sprintf("+ %s", e.e)))
+	b.WriteString(util.Green("+ " + e.e))
 
 	return b.String()
 }
