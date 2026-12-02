@@ -17,10 +17,11 @@ const azurermLbRuleResourceName = "azurerm_lb_rule"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmLoadBalancerRuleCreateUpdate,
-		Read:   resourceArmLoadBalancerRuleRead,
-		Update: resourceArmLoadBalancerRuleCreateUpdate,
-		Delete: resourceArmLoadBalancerRuleDelete,
+		Description: "Manages a Load Balancer Rule.",
+		Create:      resourceArmLoadBalancerRuleCreateUpdate,
+		Read:        resourceArmLoadBalancerRuleRead,
+		Update:      resourceArmLoadBalancerRuleCreateUpdate,
+		Delete:      resourceArmLoadBalancerRuleDelete,
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&loadbalancers.LoadBalancingRuleId{}),
