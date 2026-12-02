@@ -109,6 +109,7 @@ func TestAccLinuxVirtualMachine_linuxPatchModeSetting(t *testing.T) {
 				check.That(data.ResourceName).Key("patch_mode").HasValue("AutomaticByPlatform"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.linuxPatchModeSetting(data, "ImageDefault"),
 			Check: acceptance.ComposeTestCheckFunc(

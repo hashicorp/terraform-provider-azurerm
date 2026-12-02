@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,7 +30,7 @@ func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, resp
 }
 
 func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.DesktopVirtualization.AppAttachPackagesClient
+	client := desktopvirtualizationclient.From(metadata.Client).AppAttachPackagesClient
 
 	var data sdk.DefaultListModel
 	diags := request.Config.Get(ctx, &data)

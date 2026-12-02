@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -64,6 +65,7 @@ func TestAccDnsPtrRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).Key("records.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.updateRecords(data),
@@ -72,6 +74,7 @@ func TestAccDnsPtrRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).Key("records.#").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -87,6 +90,7 @@ func TestAccDnsPtrRecord_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.withTagsUpdate(data),
@@ -99,13 +103,13 @@ func TestAccDnsPtrRecord_withTags(t *testing.T) {
 	})
 }
 
-func (DnsPtrRecordResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DnsPtrRecordResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := recordsets.ParseRecordTypeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Dns.RecordSets.Get(ctx, *id)
+	resp, err := dnsclient.From(clients).RecordSets.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

@@ -12,16 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachineextensions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVirtualMachineExtensionsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachineExtensionsClient
-	vmClient := meta.(*clients.Client).Compute.VirtualMachinesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).VirtualMachineExtensionsClient
+	vmClient := computeclient.From(meta).VirtualMachinesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := virtualmachineextensions.ParseExtensionID(d.Id())
@@ -48,7 +48,7 @@ func resourceVirtualMachineExtensionsRead(d *pluginsdk.ResourceData, meta any) e
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %s", id.ExtensionName, err)
+		return fmt.Errorf("retrieving %s: %+v", id.ExtensionName, err)
 	}
 
 	d.Set("name", id.ExtensionName)

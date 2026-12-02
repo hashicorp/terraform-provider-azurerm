@@ -11,10 +11,11 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/msiximage"
 	"github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 )
 
 func expandMsixImage(ctx context.Context, metadata sdk.ResourceMetaData, id msiximage.HostPoolId, input msiximage.MSIXImageURI) (result msiximage.ExpandOperationResponse, err error) {
-	msixImageClient := metadata.Client.DesktopVirtualization.MsixImagesClient
+	msixImageClient := desktopvirtualizationclient.From(metadata.Client).MsixImagesClient
 	opts := client.RequestOptions{
 		ContentType: "application/json; charset=utf-8",
 		ExpectedStatusCodes: []int{
