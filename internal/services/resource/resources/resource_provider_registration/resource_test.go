@@ -17,8 +17,10 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/resourceproviders/custompollers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -132,13 +134,13 @@ func TestAccResourceProviderRegistration_feature(t *testing.T) {
 	})
 }
 
-func (ResourceProviderRegistrationResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ResourceProviderRegistrationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := providers.ParseSubscriptionProviderID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Resource.ResourceProvidersClient.Get(ctx, *id, providers.DefaultGetOperationOptions())
+	resp, err := resourceclient.From(client).ResourceProvidersClient.Get(ctx, *id, providers.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -196,11 +198,11 @@ func (r ResourceProviderRegistrationResource) unRegisterProviders(subscriptionID
 	return nil
 }
 
-func (r ResourceProviderRegistrationResource) unRegisterProvider(client *clients.Client, subscriptionID, resourceProvider string) error {
-	ctx, cancel := context.WithDeadline(client.StopContext, time.Now().Add(30*time.Minute))
+func (r ResourceProviderRegistrationResource) unRegisterProvider(client sdk.ClientProvider, subscriptionID, resourceProvider string) error {
+	ctx, cancel := context.WithDeadline(account.StopContext(client), time.Now().Add(30*time.Minute))
 	defer cancel()
 
-	providersClient := client.Resource.ResourceProvidersClient
+	providersClient := resourceclient.From(client).ResourceProvidersClient
 	id := providers.NewSubscriptionProviderID(subscriptionID, resourceProvider)
 	provider, err := providersClient.Get(ctx, id, providers.DefaultGetOperationOptions())
 	if err != nil {

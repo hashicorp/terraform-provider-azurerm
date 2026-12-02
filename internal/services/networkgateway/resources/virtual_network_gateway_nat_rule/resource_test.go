@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkgateways"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -107,13 +108,13 @@ func TestAccVirtualNetworkGatewayNatRule_updatePortRange(t *testing.T) {
 	})
 }
 
-func (r VirtualNetworkGatewayNatRuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VirtualNetworkGatewayNatRuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := networkgateways.ParseVirtualNetworkGatewayNatRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetworkGateway.NetworkGateways.VirtualNetworkGatewayNatRulesGet(ctx, *id)
+	resp, err := networkgatewayclient.From(clients).NetworkGateways.VirtualNetworkGatewayNatRulesGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
