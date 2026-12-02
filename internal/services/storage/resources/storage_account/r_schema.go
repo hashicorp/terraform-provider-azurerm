@@ -412,12 +412,6 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 
 					"cors_rule": SchemaStorageAccountCorsRule(true),
 
-					"nfs_encryption_in_transit_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
-					},
-
 					"default_service_version": {
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
@@ -513,6 +507,12 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cors_rule": SchemaStorageAccountCorsRule(true),
+
+					"nfs_encryption_in_transit_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+					},
 
 					"retention_policy": {
 						Type:     pluginsdk.TypeList,
