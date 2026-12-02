@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -19,7 +19,7 @@ func AgentLifetime(i any, k string) (warnings []string, errors []error) {
 
 	days, hours, minutes, seconds, err := parseTimeSpan(v)
 	if err != nil {
-		errors = append(errors, fmt.Errorf("%q is not a valid timespan (expected format: dd.hh:mm:ss or hh:mm:ss): %s", k, err))
+		errors = append(errors, fmt.Errorf("%q is not a valid timespan (expected format: dd.hh:mm:ss or hh:mm:ss): %+v", k, err))
 		return
 	}
 
