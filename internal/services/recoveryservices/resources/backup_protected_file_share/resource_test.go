@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -128,7 +129,7 @@ func TestAccBackupProtectedFileShare_stopAndRetainData(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// Keep the container registered until the retained backup has been checked and deleted.
 			Config: r.protectionStopOnDestroy(data),
 			Check:  data.CheckWithClientWithoutResource(r.checkRetainedProtectionStateAndDelete(data)),
@@ -159,14 +160,16 @@ func (t BackupProtectedFileShareResource) Exists(ctx context.Context, clients sd
 }
 
 func (BackupProtectedFileShareResource) checkRetainedProtectionStateAndDelete(data acceptance.TestData) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, _ *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, _ *pluginsdk.InstanceState) error {
+		subscriptionId := account.From(clients).SubscriptionId
+		recoveryServicesClient := recoveryservicesclient.From(clients)
 		resourceGroupName := fmt.Sprintf("acctestRG-backup-%d", data.RandomInteger)
 		vaultName := fmt.Sprintf("acctest-VAULT-%d", data.RandomInteger)
 		fileShareName := fmt.Sprintf("acctest-ss-%d", data.RandomInteger)
-		storageAccountId := commonids.NewStorageAccountID(clients.Account.SubscriptionId, resourceGroupName, fmt.Sprintf("acctest%s", data.RandomString))
+		storageAccountId := commonids.NewStorageAccountID(subscriptionId, resourceGroupName, "acctest"+data.RandomString)
 
-		vaultId := backupprotecteditems.NewVaultID(clients.Account.SubscriptionId, resourceGroupName, vaultName)
-		protectedItems, err := clients.RecoveryServices.ProtectedItemsGroupClient.ListComplete(ctx, vaultId, backupprotecteditems.ListOperationOptions{
+		vaultId := backupprotecteditems.NewVaultID(subscriptionId, resourceGroupName, vaultName)
+		protectedItems, err := recoveryServicesClient.ProtectedItemsGroupClient.ListComplete(ctx, vaultId, backupprotecteditems.ListOperationOptions{
 			Filter: pointer.To("backupManagementType eq 'AzureStorage'"),
 		})
 		if err != nil {
@@ -188,7 +191,7 @@ func (BackupProtectedFileShareResource) checkRetainedProtectionStateAndDelete(da
 				return err
 			}
 
-			if err := clients.RecoveryServices.ProtectedItemsClient.DeleteThenPoll(ctx, *protectedItemId); err != nil {
+			if err := recoveryServicesClient.ProtectedItemsClient.DeleteThenPoll(ctx, *protectedItemId); err != nil {
 				return fmt.Errorf("deleting retained protected file share %s: %+v", protectedItemId, err)
 			}
 

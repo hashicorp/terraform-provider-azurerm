@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -24,9 +25,7 @@ func resourceBackupProtectedFileShareDelete(d *pluginsdk.ResourceData, meta any)
 		return err
 	}
 
-	features := meta.(*clients.Client).Features.RecoveryService
-
-	if features.FileShareBackupStopProtectionAndRetainDataOnDestroy {
+	if features.From(meta).RecoveryService.FileShareBackupStopProtectionAndRetainDataOnDestroy {
 		existing, err := client.Get(ctx, *id, protecteditems.GetOperationOptions{})
 		if err != nil {
 			if response.WasNotFound(existing.HttpResponse) {
