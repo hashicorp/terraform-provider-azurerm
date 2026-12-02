@@ -10,10 +10,12 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/distributedavailabilitygroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -132,14 +134,17 @@ func (MssqlManagedInstanceLinkResource) preCheck(t *testing.T) {
 	}
 }
 
-func (MssqlManagedInstanceLinkResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (MssqlManagedInstanceLinkResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := distributedavailabilitygroups.ParseDistributedAvailabilityGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.MSSQLManagedInstance.ManagedInstanceDistributedAvailabilityGroupsClient.Get(ctx, *id)
+	resp, err := mssqlmanagedinstanceclient.From(client).ManagedInstanceDistributedAvailabilityGroupsClient.Get(ctx, *id)
 	if err != nil {
+		if response.WasNotFound(resp.HttpResponse) {
+			return pointer.To(false), nil
+		}
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
