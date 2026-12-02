@@ -60,14 +60,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"collection_name": {
-									Description:  "The name of the Mongo DB Collection that the Role Definition is applied to.",
+									Description:  "The name of the Mongo DB Collection that the Role Definition is applied.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validate.CosmosEntityName,
 								},
 
 								"db_name": {
-									Description:  "The name of the Mongo DB that the Role Definition is applied to.",
+									Description:  "The name of the Mongo DB that the Role Definition is applied.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validate.CosmosEntityName,

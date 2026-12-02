@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -48,13 +49,13 @@ func TestAccSpringCloudStorage_requiresImport(t *testing.T) {
 	})
 }
 
-func (r SpringCloudStorageResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SpringCloudStorageResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := appplatform.ParseStorageID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppPlatform.StoragesClient.Get(ctx, id.ResourceGroupName, id.SpringName, id.StorageName)
+	resp, err := springcloudclient.From(clients).StoragesClient.Get(ctx, id.ResourceGroupName, id.SpringName, id.StorageName)
 	if err != nil {
 		return nil, fmt.Errorf("unable to read %q: %+v", id, err)
 	}

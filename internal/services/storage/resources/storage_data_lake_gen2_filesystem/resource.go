@@ -8,7 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/datalakestore/filesystems"
@@ -16,17 +17,18 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageDataLakeGen2FileSystemCreate,
-		Read:   resourceStorageDataLakeGen2FileSystemRead,
-		Update: resourceStorageDataLakeGen2FileSystemUpdate,
-		Delete: resourceStorageDataLakeGen2FileSystemDelete,
+		Description: "Manages a Data Lake Gen2 File System within an Azure Storage Account.",
+		Create:      resourceStorageDataLakeGen2FileSystemCreate,
+		Read:        resourceStorageDataLakeGen2FileSystemRead,
+		Update:      resourceStorageDataLakeGen2FileSystemUpdate,
+		Delete:      resourceStorageDataLakeGen2FileSystemDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceIdThen(func(id, storageDomainSuffix string) error {
 			_, err := filesystems.ParseFileSystemID(id, storageDomainSuffix)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			storageClient := meta.(*clients.Client).Storage
-			subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+			storageClient := storageclient.From(meta)
+			subscriptionId := clientsaccount.From(meta).SubscriptionId
 			ctx, cancel := context.WithTimeout(ctx, d.Timeout(pluginsdk.TimeoutRead))
 			defer cancel()
 
@@ -38,7 +40,7 @@ func RegisterResource() *pluginsdk.Resource {
 			// we then need to look up the Storage Account ID
 			account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 			if err != nil {
-				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account %q for Data Lake Gen2 File System %q: %s", id.AccountId.AccountName, id.FileSystemName, err)
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving Account %q for Data Lake Gen2 File System %q: %+v", id.AccountId.AccountName, id.FileSystemName, err)
 			}
 			if account == nil {
 				return []*pluginsdk.ResourceData{d}, fmt.Errorf("unable to locate Storage Account: %q", id.AccountId.AccountName)

@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 )
 
 type NetAppAccountEncryptionResource struct{}
@@ -85,13 +86,13 @@ func TestAccNetAppAccountEncryption_updateKey(t *testing.T) {
 	})
 }
 
-func (t NetAppAccountEncryptionResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
+func (t NetAppAccountEncryptionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) (*bool, error) {
 	id, err := netappaccounts.ParseNetAppAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetApp.AccountClient.AccountsGet(ctx, *id)
+	resp, err := netappclient.From(clients).AccountClient.AccountsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Netapp Account (%s): %+v", id.String(), err)
 	}

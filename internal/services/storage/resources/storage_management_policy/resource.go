@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageManagementPolicyCreateOrUpdate,
-		Read:   resourceStorageManagementPolicyRead,
-		Update: resourceStorageManagementPolicyCreateOrUpdate,
-		Delete: resourceStorageManagementPolicyDelete,
+		Description: "Manages an Azure Storage Account Management Policy.",
+		Create:      resourceStorageManagementPolicyCreateOrUpdate,
+		Read:        resourceStorageManagementPolicyRead,
+		Update:      resourceStorageManagementPolicyCreateOrUpdate,
+		Delete:      resourceStorageManagementPolicyDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := parse.StorageAccountManagementPolicyID(id)
 			return err
