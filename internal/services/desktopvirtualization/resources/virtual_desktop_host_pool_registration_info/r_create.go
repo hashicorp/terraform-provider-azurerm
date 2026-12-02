@@ -35,9 +35,9 @@ func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.Res
 	existing, err := client.Get(ctx, *hostPoolId)
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("%s could not be found: %s", hostPoolId, err)
+			return fmt.Errorf("%s could not be found: %+v", hostPoolId, err)
 		}
-		return fmt.Errorf("reading %s: %s", hostPoolId, err)
+		return fmt.Errorf("reading %s: %+v", hostPoolId, err)
 	}
 
 	payload := hostpool.HostPoolPatch{

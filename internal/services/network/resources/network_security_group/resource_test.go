@@ -79,6 +79,7 @@ func TestAccNetworkSecurityGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("security_rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -90,6 +91,7 @@ func TestAccNetworkSecurityGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("security_rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.rulesExplicitZero(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -101,6 +103,7 @@ func TestAccNetworkSecurityGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("security_rule.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -152,6 +155,7 @@ func TestAccNetworkSecurityGroup_addingExtraRules(t *testing.T) {
 				check.That(data.ResourceName).Key("security_rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.anotherRule(data),
@@ -160,6 +164,7 @@ func TestAccNetworkSecurityGroup_addingExtraRules(t *testing.T) {
 				check.That(data.ResourceName).Key("security_rule.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

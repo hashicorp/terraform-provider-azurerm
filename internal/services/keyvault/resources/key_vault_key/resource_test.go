@@ -74,6 +74,7 @@ func TestAccKeyVaultKey_basicECHSM(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -213,6 +214,7 @@ func TestAccKeyVaultKey_softDeleteRecovery(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.hello").HasValue("world"),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -229,6 +231,7 @@ func TestAccKeyVaultKey_update(t *testing.T) {
 				check.That(data.ResourceName).Key("key_opts.0").HasValue("decrypt"),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 		{
 			Config: r.basicUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -237,6 +240,7 @@ func TestAccKeyVaultKey_update(t *testing.T) {
 				check.That(data.ResourceName).Key("key_opts.0").HasValue("encrypt"),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -245,7 +249,7 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 	r := KeyVaultKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basicEC(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -253,7 +257,7 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 			),
 			ExpectNonEmptyPlan: true,
 		},
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basicECUpdatedExternally(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -261,7 +265,7 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 			),
 			ExpectNonEmptyPlan: true,
 		},
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basicECUpdatedExternally(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -275,11 +279,11 @@ func TestAccKeyVaultKey_updatedExternally(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 		{
 			Config:   r.basicECUpdatedExternally(data),
 			PlanOnly: true,
 		},
-		data.ImportStep("key_size", "key_vault_id"),
 	})
 }
 
@@ -300,9 +304,10 @@ func TestAccKeyVaultKey_disappearsWhenParentKeyVaultDeleted(t *testing.T) {
 	r := KeyVaultKeyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basicEC(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClientForResource(r.destroyParentKeyVault, "azurerm_key_vault.test"),
 			),
 			ExpectNonEmptyPlan: true,
@@ -343,6 +348,7 @@ func TestAccKeyVaultKey_purge(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("key_size", "key_vault_id"),
 		{
 			Config:  r.basicEC(data),
 			Destroy: true,
@@ -484,6 +490,9 @@ func TestAccKeyVaultKey_releasePolicyCustomizeDiff(t *testing.T) {
 		data.ImportStep("key_size"),
 		{
 			Config: r.releasePolicyUpdated(data, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
@@ -500,6 +509,9 @@ func TestAccKeyVaultKey_releasePolicyCustomizeDiff(t *testing.T) {
 		data.ImportStep("key_size"),
 		{
 			Config: r.releasePolicy(data, true),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),

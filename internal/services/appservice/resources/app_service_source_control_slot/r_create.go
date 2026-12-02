@@ -60,7 +60,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 
 				if _, err := client.UpdateSlot(ctx, *id, sitePatch); err != nil {
-					return fmt.Errorf("setting App Source Control Type for %s: %v", id, err)
+					return fmt.Errorf("setting App Source Control Type for %s: %+v", id, err)
 				}
 			} else {
 				app, err := client.GetSlot(ctx, *id)
@@ -94,7 +94,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 
 				if _, err = client.UpdateSourceControlSlot(ctx, *id, sourceControl); err != nil {
-					return fmt.Errorf("creating Source Control configuration for %s: %v", id, err)
+					return fmt.Errorf("creating Source Control configuration for %s: %+v", id, err)
 				}
 			}
 

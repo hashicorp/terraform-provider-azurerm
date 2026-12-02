@@ -38,7 +38,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					}
 					return fmt.Errorf("retrieving %s: %+v", id, err)
 				}
-				if existing.Model.Properties != nil && pointer.From(existing.Model.Properties.Token) != "" {
+				if existing.Model != nil && existing.Model.Properties != nil && pointer.From(existing.Model.Properties.Token) != "" {
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
 			}

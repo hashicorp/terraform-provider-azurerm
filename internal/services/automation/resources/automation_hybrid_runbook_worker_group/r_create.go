@@ -36,7 +36,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 				existing, err := client.Get(ctx, id)
 				if !response.WasNotFound(existing.HttpResponse) {
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %v", id, err)
+						return fmt.Errorf("retrieving %s: %+v", id, err)
 					}
 					return metadata.ResourceRequiresImport(m.ResourceType(), id)
 				}
@@ -53,7 +53,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 			// return 201 cause err in autorest sdk
 			// Workaround swagger issue https://github.com/Azure/azure-rest-api-specs/issues/19741
 			if _, err := client.Create(ctx, id, req); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)

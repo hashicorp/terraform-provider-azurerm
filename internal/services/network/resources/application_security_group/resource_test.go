@@ -31,6 +31,7 @@ func TestAccApplicationSecurityGroup_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -65,6 +66,7 @@ func TestAccApplicationSecurityGroup_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Hello").HasValue("World"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -80,6 +82,7 @@ func TestAccApplicationSecurityGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -88,6 +91,7 @@ func TestAccApplicationSecurityGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Hello").HasValue("World"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

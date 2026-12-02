@@ -93,7 +93,7 @@ func main() {
 func run(resourceName, brandName string, resourceId *string, isResource bool, websitePath string, expsrc *examplegen.ExampleSource) error {
 	content, err := getContent(resourceName, brandName, resourceId, isResource, expsrc)
 	if err != nil {
-		return fmt.Errorf("building content: %s", err)
+		return fmt.Errorf("building content: %+v", err)
 	}
 
 	return saveContent(resourceName, websitePath, *content, isResource)

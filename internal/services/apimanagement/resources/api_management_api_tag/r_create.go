@@ -38,14 +38,14 @@ func resourceApiManagementApiTagCreate(d *pluginsdk.ResourceData, meta any) erro
 		tagExists, err := tagClient.Get(ctx, tagId)
 		if err != nil {
 			if !response.WasNotFound(tagExists.HttpResponse) {
-				return fmt.Errorf("checking for presence of Tag %q: %s", id, err)
+				return fmt.Errorf("checking for presence of Tag %q: %+v", id, err)
 			}
 		}
 
 		tagAssignmentExist, err := client.TagGetByApi(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(tagAssignmentExist.HttpResponse) {
-				return fmt.Errorf("checking for presence of Tag Assignment %q: %s", id, err)
+				return fmt.Errorf("checking for presence of Tag Assignment %q: %+v", id, err)
 			}
 		}
 

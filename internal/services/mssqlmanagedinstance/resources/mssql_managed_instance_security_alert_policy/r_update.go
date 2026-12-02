@@ -103,7 +103,7 @@ func resourceMsSqlManagedInstanceSecurityAlertPolicyUpdate(d *pluginsdk.Resource
 	}
 
 	if err = client.CreateOrUpdateThenPoll(ctx, managedInstanceId, *payload); err != nil {
-		return fmt.Errorf("updating managed instance security alert policy: %v", err)
+		return fmt.Errorf("updating managed instance security alert policy: %+v", err)
 	}
 
 	d.SetId(id.ID())

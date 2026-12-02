@@ -75,6 +75,7 @@ func TestAccApiManagementUser_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("active"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updatedBlocked(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -84,6 +85,7 @@ func TestAccApiManagementUser_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("blocked"),
 			),
 		},
+		data.ImportStep("confirmation"),
 		{
 			Config: r.updatedActive(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -93,6 +95,7 @@ func TestAccApiManagementUser_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("active"),
 			),
 		},
+		data.ImportStep("confirmation"),
 	})
 }
 

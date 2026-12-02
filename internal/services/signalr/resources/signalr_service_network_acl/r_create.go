@@ -73,12 +73,12 @@ func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, met
 
 	if d.IsNewResource() {
 		if err := client.UpdateCallbackThenPoll(ctx, *id, model, sdk.SetIDCallback(meta, id, d)); err != nil {
-			return fmt.Errorf("creating Network ACL for %s: %v", id, err)
+			return fmt.Errorf("creating Network ACL for %s: %+v", id, err)
 		}
 		d.SetId(id.ID())
 	} else {
 		if err := client.UpdateThenPoll(ctx, *id, model); err != nil {
-			return fmt.Errorf("updating Network ACL for %s: %v", id, err)
+			return fmt.Errorf("updating Network ACL for %s: %+v", id, err)
 		}
 	}
 
