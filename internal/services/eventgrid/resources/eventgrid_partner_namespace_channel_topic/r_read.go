@@ -43,7 +43,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *channels.ChannelId,
 	}
 	if model != nil {
 		if props := model.Properties; props != nil {
-			if props.ChannelType == nil || *props.ChannelType != channels.ChannelTypePartnerTopic {
+			if props.ChannelType == nil || pointer.From(props.ChannelType) != channels.ChannelTypePartnerTopic {
 				return fmt.Errorf("%s is not a Partner Topic channel", *id)
 			}
 			state.ActivationMessage = pointer.From(props.MessageForActivation)
