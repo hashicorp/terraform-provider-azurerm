@@ -10,10 +10,11 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2025-12-01/rulesets"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rulesets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -64,7 +65,7 @@ func TestAccCdnFrontDoorBatchRuleSet_importNonBatchRuleSet(t *testing.T) {
 	r := CdnFrontdoorBatchRuleSetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: CdnFrontDoorRuleSetResource{}.basic(data, false),
 		},
 		{
@@ -283,6 +284,7 @@ func TestAccCdnFrontDoorBatchRuleSet_originGroupIdOptionalUpdate_unattachedRoute
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.originGroupIdOptionalWithoutOrigin(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -373,12 +375,14 @@ func TestAccCdnFrontDoorBatchRuleSet_collectionReorderUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.deleteAndReorder(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -797,13 +801,13 @@ func TestAccCdnFrontDoorBatchRuleSet_allActionsUpdate(t *testing.T) {
 	})
 }
 
-func (r CdnFrontdoorBatchRuleSetResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CdnFrontdoorBatchRuleSetResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := rulesets.ParseRuleSetID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	batchModeRuleSetClient := clients.Cdn.FrontDoorRuleSetsClient
+	batchModeRuleSetClient := cdnclient.From(clients).FrontDoorRuleSetsClient
 	resp, err := batchModeRuleSetClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
