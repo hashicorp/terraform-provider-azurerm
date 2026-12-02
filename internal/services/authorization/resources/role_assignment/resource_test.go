@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package role_assignment_test
@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-04-01/roleassignments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -181,6 +182,7 @@ func TestAccRoleAssignment_ServicePrincipal(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data.ResourceName, "principal_type", "ServicePrincipal"),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -198,6 +200,7 @@ func TestAccRoleAssignment_ServicePrincipalWithType(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -215,6 +218,7 @@ func TestAccRoleAssignment_ServicePrincipalGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -230,6 +234,7 @@ func TestAccRoleAssignment_managementGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -314,7 +319,7 @@ func TestAccRoleAssignment_resourceScoped(t *testing.T) {
 
 func TestAccRoleAssignment_subscriptionScoped(t *testing.T) {
 	// Only user account is able to run the test, the user account needs to be elevated.
-	// See: https://docs.microsoft.com/answers/questions/604740/user-does-not-have-access-microsoftsubscriptionali.html
+	// See: https://learn.microsoft.com/answers/questions/604740/user-does-not-have-access-microsoftsubscriptionali.html
 	t.Skip("Skipping this test as only elevated user account is able to run the test (i.e. via CLI auth)")
 
 	data := acceptance.BuildTestData(t, "azurerm_role_assignment", "test")
@@ -358,7 +363,7 @@ func TestAccRoleAssignment_applicationGroupScoped(t *testing.T) {
 	})
 }
 
-func (r RoleAssignmentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r RoleAssignmentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ScopedRoleAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
@@ -369,7 +374,7 @@ func (r RoleAssignmentResource) Exists(ctx context.Context, client *clients.Clie
 		options.TenantId = pointer.To(id.TenantId)
 	}
 
-	resp, err := client.Authorization.ScopedRoleAssignmentsClient.Get(ctx, id.ScopedId, options)
+	resp, err := authorizationclient.From(client).ScopedRoleAssignmentsClient.Get(ctx, id.ScopedId, options)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

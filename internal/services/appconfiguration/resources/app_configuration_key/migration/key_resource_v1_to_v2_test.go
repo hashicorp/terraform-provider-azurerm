@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package migration
@@ -9,7 +9,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
 )
 
 func TestKeyResourceV1ToV2(t *testing.T) {
@@ -86,8 +87,8 @@ func TestKeyResourceV1ToV2(t *testing.T) {
 	}
 	for _, test := range testData {
 		t.Logf("Testing %q...", test.name)
-		client := &clients.Client{
-			Account: &clients.ResourceManagerAccount{
+		client := sdktest.ClientProvider{
+			Account: &account.ResourceManagerAccount{
 				Environment: environments.Environment{
 					AppConfiguration: test.appConfigurationEnvironment,
 				},
