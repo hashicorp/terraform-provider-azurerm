@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package azure
@@ -28,7 +28,7 @@ type ResourceID struct {
 func ParseAzureResourceID(id string) (*ResourceID, error) {
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure ID: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure ID: %+v", err)
 	}
 
 	path := idURL.Path
@@ -113,7 +113,7 @@ func ParseAzureResourceID(id string) (*ResourceID, error) {
 func ParseAzureResourceIDWithoutSubscription(id string) (*ResourceID, error) {
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure ID: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure ID: %+v", err)
 	}
 
 	path := idURL.Path
