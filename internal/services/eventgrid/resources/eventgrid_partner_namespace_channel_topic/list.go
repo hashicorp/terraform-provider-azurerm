@@ -70,7 +70,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 			}
 			result := request.NewListResult(ctx)
 			result.DisplayName = pointer.From(channel.Name)
-			id, err := channels.ParseChannelID(pointer.From(channel.Id))
+			id, err := channels.ParseChannelIDInsensitively(pointer.From(channel.Id))
 			if err != nil {
 				sdk.SetErrorDiagnosticAndPushListResult(result, push, "parsing Channel ID", err)
 				return
