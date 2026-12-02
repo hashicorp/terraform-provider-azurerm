@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automation_powershell72_module_test
@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2023-11-01/module"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type PowerShell72ModuleResource struct{}
+type AutomationPowershell72ModuleResource struct{}
 
 func TestAccAutomationPowerShell72Module_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_automation_powershell72_module", "test")
-	r := PowerShell72ModuleResource{}
+	r := AutomationPowershell72ModuleResource{}
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -30,7 +31,7 @@ func TestAccAutomationPowerShell72Module_regressionTest(t *testing.T) {
 
 func TestAccAutomationPowerShell72Module_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_automation_powershell72_module", "test")
-	r := PowerShell72ModuleResource{}
+	r := AutomationPowershell72ModuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -45,7 +46,7 @@ func TestAccAutomationPowerShell72Module_basic(t *testing.T) {
 
 func TestAccAutomationPowerShell72Module_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_automation_powershell72_module", "test")
-	r := PowerShell72ModuleResource{}
+	r := AutomationPowershell72ModuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -60,7 +61,7 @@ func TestAccAutomationPowerShell72Module_requiresImport(t *testing.T) {
 
 func TestAccAutomationPowerShell72Module_multipleModules(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_automation_powershell72_module", "test")
-	r := PowerShell72ModuleResource{}
+	r := AutomationPowershell72ModuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -75,7 +76,7 @@ func TestAccAutomationPowerShell72Module_multipleModules(t *testing.T) {
 
 func TestAccAutomationPowerShell72Module_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_automation_powershell72_module", "test")
-	r := PowerShell72ModuleResource{}
+	r := AutomationPowershell72ModuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -88,13 +89,13 @@ func TestAccAutomationPowerShell72Module_complete(t *testing.T) {
 	})
 }
 
-func (t PowerShell72ModuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t AutomationPowershell72ModuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := module.ParsePowerShell72ModuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Automation.ModuleClientV2023.PowerShell72ModuleGet(ctx, *id)
+	resp, err := automationclient.From(clients).ModuleClientV2023.PowerShell72ModuleGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -102,7 +103,7 @@ func (t PowerShell72ModuleResource) Exists(ctx context.Context, clients *clients
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (PowerShell72ModuleResource) basic(data acceptance.TestData) string {
+func (AutomationPowershell72ModuleResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -131,7 +132,7 @@ resource "azurerm_automation_powershell72_module" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (PowerShell72ModuleResource) multipleModules(data acceptance.TestData) string {
+func (AutomationPowershell72ModuleResource) multipleModules(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -171,8 +172,8 @@ resource "azurerm_automation_powershell72_module" "second" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (PowerShell72ModuleResource) requiresImport(data acceptance.TestData) string {
-	template := PowerShell72ModuleResource{}.basic(data)
+func (AutomationPowershell72ModuleResource) requiresImport(data acceptance.TestData) string {
+	template := AutomationPowershell72ModuleResource{}.basic(data)
 	return fmt.Sprintf(`
 %s
 
@@ -187,7 +188,7 @@ resource "azurerm_automation_powershell72_module" "import" {
 `, template)
 }
 
-func (PowerShell72ModuleResource) complete(data acceptance.TestData) string {
+func (AutomationPowershell72ModuleResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

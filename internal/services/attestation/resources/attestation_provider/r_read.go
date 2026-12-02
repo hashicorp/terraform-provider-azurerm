@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package attestation_provider
@@ -12,15 +12,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/attestation/2020-10-01/attestationproviders"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	attestationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/kermit/sdk/attestation/2022-08-01/attestation"
 )
 
 func resourceAttestationProviderRead(d *pluginsdk.ResourceData, meta any) error {
-	attestationClients := meta.(*clients.Client).Attestation
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	attestationClients := attestationclient.From(meta)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := attestationproviders.ParseAttestationProvidersID(d.Id())

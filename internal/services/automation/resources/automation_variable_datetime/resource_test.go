@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automation_variable_datetime_test
@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -71,6 +71,7 @@ func TestAccAutomationVariableDateTime_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("2019-04-24T21:40:54.074Z"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -79,6 +80,7 @@ func TestAccAutomationVariableDateTime_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("2019-04-20T08:40:04.02Z"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -86,6 +88,7 @@ func TestAccAutomationVariableDateTime_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("2019-04-24T21:40:54.074Z"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -133,7 +136,7 @@ func TestAccAutomationVariableDateTime_encryptedUpdate(t *testing.T) {
 	})
 }
 
-func (t AutomationVariableDateTimeResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t AutomationVariableDateTimeResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	return testCheckAzureRMAutomationVariableExists(ctx, clients, state, "Datetime")
 }
 
