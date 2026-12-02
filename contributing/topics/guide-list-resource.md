@@ -145,7 +145,7 @@ Before adding a List Resource, the resource must have Resource Identity implemen
     ```go
     func (NetworkProfileListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
 
-        client := metadata.Client.Network.NetworkProfiles
+        client := networkclient.From(metadata.Client).NetworkProfiles
 
         // Read the list config data into the model
         var data sdk.DefaultListModel
@@ -229,7 +229,7 @@ Before adding a List Resource, the resource must have Resource Identity implemen
 
     ```go
     func (ExampleListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-        client := metadata.Client.Example.ExampleResourceClient
+        client := exampleclient.From(metadata.Client).ExampleResourceClient
 
         var data sdk.DefaultListModel
         diags := request.Config.Get(ctx, &data)
@@ -492,7 +492,7 @@ For these sub-resources:
 * Parse that parent ID and call the API that lists directly beneath that parent.
 * Apply the same rule to deeper hierarchies by taking the ID of the immediate parent resource at each level.
 
-Example: see [mysql_flexible_database_resource_list.go](../../internal/services/mysql/mysql_flexible_database_resource_list.go) and [mysql_flexible_database.html.markdown](../../website/docs/list-resources/mysql_flexible_database.html.markdown).
+Example: see [mysql_flexible_database_resource_list.go](../../internal/services/mysql/resources/mysql_flexible_database/list.go) and [mysql_flexible_database.html.markdown](../../website/docs/list-resources/mysql_flexible_database.html.markdown).
 
 ## Known Issues and Considerations
 
