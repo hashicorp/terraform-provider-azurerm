@@ -12,8 +12,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryplans"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/edgezones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -61,6 +63,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_site_recovery_replication_recovery_plan"
 }
 
+func (r DataSource) Description() string {
+	return "Get information about an Azure Site Recovery Plan within a Recovery Services Vault. A recovery plan gathers machines into recovery groups for failover."
+}
+
 func (r DataSource) ModelObject() any {
 	return &SiteRecoveryReplicationRecoveryPlanModel{}
 }
@@ -78,8 +84,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := metadata.Client.RecoveryServices.ReplicationRecoveryPlansClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := recoveryservicesclient.From(metadata.Client).ReplicationRecoveryPlansClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			vaultId, err := replicationrecoveryplans.ParseVaultID(metaModel.RecoveryVaultId)
 			if err != nil {
@@ -190,12 +196,14 @@ func flattenDataSourceRecoveryPlanActions(input *[]replicationrecoveryplans.Reco
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Replication Plan.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"recovery_vault_id": {
+			Description:  "The ID of the vault that should be updated.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: replicationrecoveryplans.ValidateVaultID,
@@ -222,13 +230,15 @@ func flattenDataSourceRecoveryPlanProviderSpecficInput(input *[]replicationrecov
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"source_recovery_fabric_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of source fabric to be recovered from.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"target_recovery_fabric_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of target fabric to recover.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"failover_deployment_model": {
