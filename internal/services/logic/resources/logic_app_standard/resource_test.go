@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -257,6 +258,7 @@ func TestAccLogicAppStandard_tagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("production"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.tagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -266,6 +268,7 @@ func TestAccLogicAppStandard_tagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.hello").HasValue("Berlin"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1217,13 +1220,13 @@ func TestAccLogicAppStandard_storageKeyVaultSecretUpdate(t *testing.T) {
 	})
 }
 
-func (r LogicAppStandardResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r LogicAppStandardResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseLogicAppId(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppService.WebAppsClient.Get(ctx, *id)
+	resp, err := appserviceclient.From(clients).WebAppsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -1231,8 +1234,8 @@ func (r LogicAppStandardResource) Exists(ctx context.Context, clients *clients.C
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r LogicAppStandardResource) hasAppSettings(settingNames ...string) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (r LogicAppStandardResource) hasAppSettings(settingNames ...string) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := commonids.ParseLogicAppId(state.ID)
 		if err != nil {
 			return err
@@ -1241,7 +1244,7 @@ func (r LogicAppStandardResource) hasAppSettings(settingNames ...string) func(ct
 		ctx, cancel := context.WithTimeout(ctx, time.Minute*5)
 		defer cancel()
 
-		appSettingsResp, err := clients.AppService.WebAppsClient.ListApplicationSettings(ctx, *id)
+		appSettingsResp, err := appserviceclient.From(clients).WebAppsClient.ListApplicationSettings(ctx, *id)
 		if err != nil {
 			return fmt.Errorf("listing AppSettings: %+v", err)
 		}
