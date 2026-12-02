@@ -4,6 +4,7 @@
 package windows_virtual_machine
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -14,16 +15,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachinesClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).VirtualMachinesClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := virtualmachines.ParseVirtualMachineID(d.Id())
@@ -127,7 +129,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 	if d.HasChange("patch_assessment_mode") {
 		assessmentMode := d.Get("patch_assessment_mode").(string)
 		if assessmentMode == string(virtualmachines.WindowsPatchAssessmentModeAutomaticByPlatform) && !d.Get("provision_vm_agent").(bool) {
-			return fmt.Errorf("`provision_vm_agent` must be set to `true` when `patch_assessment_mode` is set to `AutomaticByPlatform`")
+			return errors.New("`provision_vm_agent` must be set to `true` when `patch_assessment_mode` is set to `AutomaticByPlatform`")
 		}
 
 		shouldUpdate = true
@@ -150,7 +152,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 	isPatchModeAutomaticByPlatform := d.Get("patch_mode") == string(virtualmachines.WindowsVMGuestPatchModeAutomaticByPlatform)
 	bypassPlatformSafetyChecksOnUserScheduleEnabled := d.Get("bypass_platform_safety_checks_on_user_schedule_enabled").(bool)
 	if bypassPlatformSafetyChecksOnUserScheduleEnabled && !isPatchModeAutomaticByPlatform {
-		return fmt.Errorf("`patch_mode` must be set to `AutomaticByPlatform` when `bypass_platform_safety_checks_on_user_schedule_enabled` is set to `true`")
+		return errors.New("`patch_mode` must be set to `AutomaticByPlatform` when `bypass_platform_safety_checks_on_user_schedule_enabled` is set to `true`")
 	}
 	if d.HasChange("bypass_platform_safety_checks_on_user_schedule_enabled") {
 		shouldUpdate = true
@@ -178,7 +180,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	rebootSetting := d.Get("reboot_setting").(string)
 	if rebootSetting != "" && !isPatchModeAutomaticByPlatform {
-		return fmt.Errorf("`patch_mode` must be set to `AutomaticByPlatform` when `reboot_setting` is specified")
+		return errors.New("`patch_mode` must be set to `AutomaticByPlatform` when `reboot_setting` is specified")
 	}
 	if d.HasChange("reboot_setting") {
 		shouldUpdate = true
@@ -234,15 +236,20 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	if d.HasChange("capacity_reservation_group_id") {
 		shouldUpdate = true
-		shouldDeallocate = true
 
 		if v, ok := d.GetOk("capacity_reservation_group_id"); ok {
+			oldCRGId, _ := d.GetChange("capacity_reservation_group_id")
+			if _, ok := d.GetOk("zone"); !ok || oldCRGId.(string) != "" {
+				shouldDeallocate = true
+			}
+
 			update.Properties.CapacityReservation = &virtualmachines.CapacityReservationProfile{
 				CapacityReservationGroup: &virtualmachines.SubResource{
 					Id: pointer.To(v.(string)),
 				},
 			}
 		} else {
+			shouldDeallocate = true
 			update.Properties.CapacityReservation = &virtualmachines.CapacityReservationProfile{
 				CapacityReservationGroup: &virtualmachines.SubResource{},
 			}
@@ -560,8 +567,8 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 		newSize := d.Get("os_disk.0.disk_size_gb").(int)
 		log.Printf("[DEBUG] Resizing OS Disk %q for Windows %s to %dGB..", diskName, id, newSize)
 
-		disksClient := meta.(*clients.Client).Compute.DisksClient
-		subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+		disksClient := computeclient.From(meta).DisksClient
+		subscriptionId := account.From(meta).SubscriptionId
 		id := commonids.NewManagedDiskID(subscriptionId, id.ResourceGroupName, diskName)
 
 		update := disks.DiskUpdate{
@@ -581,13 +588,13 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 		if diskEncryptionSetId := d.Get("os_disk.0.disk_encryption_set_id").(string); diskEncryptionSetId != "" {
 			diskName := d.Get("os_disk.0.name").(string)
 
-			encryptionType, err := helpers.RetrieveDiskEncryptionSetEncryptionType(ctx, meta.(*clients.Client).Compute.DiskEncryptionSetsClient, diskEncryptionSetId)
+			encryptionType, err := helpers.RetrieveDiskEncryptionSetEncryptionType(ctx, computeclient.From(meta).DiskEncryptionSetsClient, diskEncryptionSetId)
 			if err != nil {
 				return err
 			}
 
-			disksClient := meta.(*clients.Client).Compute.DisksClient
-			subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+			disksClient := computeclient.From(meta).DisksClient
+			subscriptionId := account.From(meta).SubscriptionId
 			id := commonids.NewManagedDiskID(subscriptionId, id.ResourceGroupName, diskName)
 
 			update := disks.DiskUpdate{
@@ -603,7 +610,7 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 				return fmt.Errorf("updating encryption settings of OS Disk %q for Windows Virtual Machine %q (Resource Group %q): %+v", diskName, id.DiskName, id.ResourceGroupName, err)
 			}
 		} else {
-			return fmt.Errorf("once a customer-managed key is used, you can’t change the selection back to a platform-managed key")
+			return errors.New("once a customer-managed key is used, you can’t change the selection back to a platform-managed key")
 		}
 	}
 

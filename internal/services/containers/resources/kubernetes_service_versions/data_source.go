@@ -15,14 +15,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2019-08-01/containerservices"
 	"github.com/hashicorp/go-version"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceKubernetesServiceVersionsRead,
+		Description: "Use this data source to retrieve the version of Kubernetes supported by Azure Kubernetes Service.",
+		Read:        dataSourceKubernetesServiceVersionsRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -32,39 +34,44 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.Location(),
 
 			"version_prefix": {
-				Type:     pluginsdk.TypeString,
-				Optional: true,
+				Description: "A prefix filter for the versions of Kubernetes which should be returned; for example `1.` will return `1.9` to `1.14`, whereas `1.12` will return `1.12.2`.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
 			},
 
 			"versions": {
-				Type:     pluginsdk.TypeList,
-				Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-				Computed: true,
+				Description: "The list of all supported versions.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
+				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			},
 
 			"latest_version": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The most recent version available. If `include_preview == false`, this is the most recent non-preview version available.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"default_version": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The N-1 minor non-preview version and latest patch.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"include_preview": {
-				Type:     pluginsdk.TypeBool,
-				Optional: true,
-				Default:  true,
+				Description: "Whether Preview versions of Kubernetes in AKS should be included.",
+				Type:        pluginsdk.TypeBool,
+				Optional:    true,
+				Default:     true,
 			},
 		},
 	}
 }
 
 func dataSourceKubernetesServiceVersionsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Containers.ServicesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ServicesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := containerservices.NewLocationID(subscriptionId, location.Normalize(d.Get("location").(string)))
