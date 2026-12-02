@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/staticsites"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -189,6 +190,7 @@ func TestAccStaticWebApp_basicUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.updated").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -353,13 +355,13 @@ func TestAccStaticWebApp_privateEndpointUpdate(t *testing.T) {
 	})
 }
 
-func (r StaticWebAppResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r StaticWebAppResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := staticsites.ParseStaticSiteID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppService.StaticSitesClient.GetStaticSite(ctx, *id)
+	resp, err := appserviceclient.From(clients).StaticSitesClient.GetStaticSite(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

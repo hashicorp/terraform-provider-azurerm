@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -144,7 +144,7 @@ During the Preview it was possible to create a Kubernetes Cluster using Mixed Mo
 meaning that you could specify both a Service Principal and a Managed Identity. Now that this has
 entered General Availability, Managed Identity is used for all cluster related authentication.
 
-This means that it's no longer possible to create a Mixed-Mode cluster - as such the 'identity'
+This means that it is no longer possible to create a Mixed-Mode cluster - as such the 'identity'
 and 'service_principal' block cannot be specified together.
 
 Existing clusters using Mixed-Mode authentication will be updated to use only Managed Identity for
@@ -168,7 +168,7 @@ var ErrExistingClusterRequiresUpgrading = func(resourceGroup, name string) error
 %s
 
 This Kubernetes Cluster requires upgrading to use a Managed Identity rather than Mixed-Mode
-authentication. Whilst Terraform could attempt to do this automatically, unfortunately this wouldn't
+authentication. Whilst Terraform could attempt to do this automatically, unfortunately this would not
 work for all users - and as such this needs to be performed out-of-band.
 
 You can do this by making any change to the Cluster (not the Node Pool/Resource Group) - for example
@@ -211,7 +211,7 @@ var ErrExistingClusterServicePrincipalRemoved = errors.New(`
 A Service Principal exists for this Kubernetes Cluster but has not been defined in the Terraform
 Configuration.
 
-At this time it's not possible to migrate from using a Service Principal for Cluster Authentication
+At this time it is not possible to migrate from using a Service Principal for Cluster Authentication
 to using a Managed Identity for Cluster Authentication - although support for this is being tracked
 in this Github issue: https://github.com/Azure/AKS/issues/1520
 
@@ -228,7 +228,7 @@ During the Preview it was possible to create a Kubernetes Cluster using Mixed Mo
 meaning that you could specify both a Service Principal and a Managed Identity. Now that this has
 entered General Availability, Managed Identity is used for all cluster related authentication.
 
-This means that it's no longer possible to create a Mixed-Mode cluster - as such the 'identity'
+This means that it is no longer possible to create a Mixed-Mode cluster - as such the 'identity'
 and 'service_principal' block cannot be specified together. Instead you can either use a Service
 Principal or Managed Identity for Cluster Authentication - but not both.
 
@@ -239,7 +239,7 @@ In order to create this Kubernetes Cluster, please remove either the 'identity' 
 var ErrClusterControlPlaneMustBeUpgraded = func(resourceGroup, clusterName, nodePoolName string, clusterVersion *string, desiredNodePoolVersion string, availableVersions []string) error {
 	versions := make([]string, 0)
 	for _, version := range availableVersions {
-		versions = append(versions, fmt.Sprintf(" * %s", version))
+		versions = append(versions, " * "+version)
 	}
 	versionsList := strings.Join(versions, "\n")
 	clusterVersionDetails := "We were unable to determine the version of Kubernetes available on the Kubernetes Cluster."
@@ -262,7 +262,7 @@ Node Pools cannot use a version of Kubernetes that is not supported on the Contr
 details can be found at https://aka.ms/version-skew-policy`, desiredNodePoolVersion, nodePoolName, clusterName, resourceGroup, clusterVersionDetails, versionsList)
 }
 
-func ValidateNodePoolSupportsVersion(ctx context.Context, client *client.Client, currentNodePoolVersion string, defaultNodePoolId agentpools.AgentPoolId, desiredNodePoolVersion string) error {
+func ValidateNodePoolSupportsVersion(ctx context.Context, client *containersclient.Client, currentNodePoolVersion string, defaultNodePoolId agentpools.AgentPoolId, desiredNodePoolVersion string) error {
 	// confirm the version being used is >= the version of the control plane
 	clusterId := commonids.NewKubernetesClusterID(defaultNodePoolId.SubscriptionId, defaultNodePoolId.ResourceGroupName, defaultNodePoolId.ManagedClusterName)
 	resp, err := client.AgentPoolsClient.GetAvailableAgentPoolVersions(ctx, clusterId)

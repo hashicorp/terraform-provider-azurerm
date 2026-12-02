@@ -11,14 +11,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2026-01-01/armdisasterrecoveries"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubNamespaceDisasterRecoveryConfigRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Eventhub.DisasterRecoveryConfigsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := eventhubclient.From(meta).DisasterRecoveryConfigsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := armdisasterrecoveries.ParseDisasterRecoveryConfigID(d.Id())
@@ -69,13 +69,13 @@ func resourceEventHubNamespaceDisasterRecoveryConfigWaitForState(ctx context.Con
 					}
 
 					if *props.ProvisioningState == armdisasterrecoveries.ProvisioningStateDRFailed {
-						return read, "failed", fmt.Errorf("replication failed for %s: %+v", id, err)
+						return read, "failed", fmt.Errorf("replication failed for %s", id)
 					}
 					return read, string(*props.ProvisioningState), nil
 				}
 			}
 
-			return read, "nil", fmt.Errorf("waiting for replication of %s: %+v", id, err)
+			return read, "nil", fmt.Errorf("waiting for replication of %s: `properties` was nil", id)
 		},
 	}
 

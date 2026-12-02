@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2019-06-01-preview/runs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2019-06-01-preview/tasks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +24,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			taskClient := metadata.Client.Containers.ContainerRegistryClient_v2019_06_01_preview.Tasks
+			taskClient := containersclient.From(metadata.Client).ContainerRegistryClient_v2019_06_01_preview.Tasks
 
 			var model ContainerRegistryTaskScheduleModel
 			if err := metadata.Decode(&model); err != nil {
@@ -51,7 +52,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			registryId := registries.NewRegistryID(taskId.SubscriptionId, taskId.ResourceGroupName, taskId.RegistryName)
-			registryClient := metadata.Client.Containers.ContainerRegistryClient_v2019_06_01_preview.Registries
+			registryClient := containersclient.From(metadata.Client).ContainerRegistryClient_v2019_06_01_preview.Registries
 
 			scheduleResp, err := registryClient.ScheduleRun(ctx, registryId, req)
 			if err != nil {
@@ -64,7 +65,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					if err = json.
 						NewDecoder(scheduleResp.HttpResponse.Body).
 						Decode(&scheduleRunModel); err != nil {
-						return fmt.Errorf("can't decode ScheduleRun model, err: %w for taskID %s", err, taskId)
+						return fmt.Errorf("cannot decode ScheduleRun model, err: %w for taskID %s", err, taskId)
 					}
 
 					scheduleResp.Model = &scheduleRunModel
@@ -83,7 +84,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			runId := runs.NewRunID(registryId.SubscriptionId, registryId.ResourceGroupName, registryId.RegistryName, runName)
 
-			runsClient := metadata.Client.Containers.ContainerRegistryClient_v2019_06_01_preview.Runs
+			runsClient := containersclient.From(metadata.Client).ContainerRegistryClient_v2019_06_01_preview.Runs
 
 			timeout, _ := ctx.Deadline()
 			stateConf := &pluginsdk.StateChangeConf{
@@ -92,7 +93,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Refresh: func() (any, string, error) {
 					resp, err := runsClient.Get(ctx, runId)
 					if err != nil {
-						return nil, "", fmt.Errorf("getting the scheduled run: %v", err)
+						return nil, "", fmt.Errorf("getting the scheduled run: %+v", err)
 					}
 
 					if resp.Model == nil {
