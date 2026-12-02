@@ -5,6 +5,7 @@ package mssql_database
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 
@@ -13,15 +14,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/replicationlinks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MSSQL.DatabasesClient
+	client := mssqlclient.From(meta).DatabasesClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseSqlDatabaseID(d.Id())
@@ -41,13 +44,13 @@ func resourceMsSqlDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	return resourceMssqlDatabaseSetFlatten(d, id, resp.Model, meta.(*clients.Client))
+	return resourceMssqlDatabaseSetFlatten(d, id, resp.Model, meta.(sdk.ClientProvider))
 }
 
 func resourceMsSqlDatabaseImporter(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-	replicationLinksClient := meta.(*clients.Client).MSSQL.ReplicationLinksClient
-	client := meta.(*clients.Client).MSSQL.DatabasesClient
-	resourcesClient := meta.(*clients.Client).Resource.ResourcesClient
+	replicationLinksClient := mssqlclient.From(meta).ReplicationLinksClient
+	client := mssqlclient.From(meta).DatabasesClient
+	resourcesClient := resourceclient.From(meta).ResourcesClient
 
 	id, err := commonids.ParseSqlDatabaseID(d.Id())
 	if err != nil {
@@ -71,7 +74,7 @@ func resourceMsSqlDatabaseImporter(ctx context.Context, d *pluginsdk.ResourceDat
 
 		partnerDatabaseId, err := commonids.ParseSqlDatabaseIDInsensitively(*partnerDatabase.Id)
 		if err != nil {
-			return nil, fmt.Errorf("parsing ID for Replication Partner Database %q: %+v", *partnerDatabase.Id, err)
+			return nil, err
 		}
 
 		d.Set("create_mode", string(databases.CreateModeSecondary))
@@ -98,7 +101,7 @@ func calculateMaxSizeBytes(v float64) (*int64, error) {
 		case 5:
 			maxSizeBytes = 524288000
 		default:
-			return nil, fmt.Errorf("`max_size_gb` allows `0.1`, `0.5` and positive integers greater than or equal to 1")
+			return nil, errors.New("`max_size_gb` allows `0.1`, `0.5` and positive integers greater than or equal to 1")
 		}
 	}
 	return pointer.To(maxSizeBytes), nil
