@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/raiblocklists"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -108,13 +109,13 @@ func TestAccCognitiveRaiBlocklist_update(t *testing.T) {
 	})
 }
 
-func (c CognitiveAccountRaiBlocklistResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (c CognitiveAccountRaiBlocklistResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := raiblocklists.ParseRaiBlocklistID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	existing, err := clients.Cognitive.RaiBlocklistsClient.Get(ctx, *id)
+	existing, err := cognitiveclient.From(clients).RaiBlocklistsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

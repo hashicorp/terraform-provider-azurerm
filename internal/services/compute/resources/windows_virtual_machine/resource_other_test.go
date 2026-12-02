@@ -880,6 +880,7 @@ func TestAccWindowsVirtualMachine_otherUltraSsdUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("additional_capabilities.0.ultra_ssd_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("admin_password"),
 	})
 }
 
@@ -902,6 +903,7 @@ func TestAccWindowsVirtualMachine_otherUltraSsdEmptyToUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("additional_capabilities.0.ultra_ssd_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep("admin_password"),
 	})
 }
 

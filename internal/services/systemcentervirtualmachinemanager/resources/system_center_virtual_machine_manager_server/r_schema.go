@@ -14,6 +14,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the System Center Virtual Machine Manager Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +28,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"custom_location_id": commonschema.ResourceIDReferenceRequiredForceNew(&customlocations.CustomLocationId{}, "Custom Location"),
 
 		"fqdn": {
+			Description:  "The FQDN of the System Center Virtual Machine Manager Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,6 +36,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"username": {
+			Description:  "The username that is used to connect to the System Center Virtual Machine Manager Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -41,6 +44,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"password": {
+			Description:  "The password that is used to connect to the System Center Virtual Machine Manager Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -49,6 +53,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"port": {
+			Description:  "The port on which the System Center Virtual Machine Manager Server is listening.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,

@@ -40,7 +40,7 @@ func ValidateResourceID(i any, k string) (warnings []string, errors []error) {
 	}
 
 	if _, err := ParseAzureResourceID(v); err != nil {
-		errors = append(errors, fmt.Errorf("cannot parse %q as a resource id: %v", k, err))
+		errors = append(errors, fmt.Errorf("cannot parse %q as a resource id: %+v", k, err))
 	}
 
 	return warnings, errors

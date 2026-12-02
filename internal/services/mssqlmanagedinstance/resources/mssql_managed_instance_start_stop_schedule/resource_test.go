@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -54,14 +55,14 @@ func TestAccMsSqlManagedInstanceStartStopSchedule_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_mssql_managed_instance_start_stop_schedule", "test")
 	r := MssqlManagedInstanceStartStopScheduleResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - `importStep` is the import step
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		r.importStep(data),
-		{
+		{ // azignore:AZT012 - `importStep` is the import step
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -75,7 +76,7 @@ func TestAccMsSqlManagedInstanceStartStopSchedule_multipleSchedules(t *testing.T
 	data := acceptance.BuildTestData(t, "azurerm_mssql_managed_instance_start_stop_schedule", "test")
 	r := MssqlManagedInstanceStartStopScheduleResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - `importStep` is the import step
 			Config: r.multipleSchedules(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -84,7 +85,7 @@ func TestAccMsSqlManagedInstanceStartStopSchedule_multipleSchedules(t *testing.T
 			),
 		},
 		r.importStep(data),
-		{
+		{ // azignore:AZT012 - `importStep` is the import step
 			Config: r.multipleSchedulesUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -93,7 +94,7 @@ func TestAccMsSqlManagedInstanceStartStopSchedule_multipleSchedules(t *testing.T
 			),
 		},
 		r.importStep(data),
-		{
+		{ // azignore:AZT012 - `importStep` is the import step
 			Config: r.multipleSchedules(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -173,13 +174,13 @@ func (r MssqlManagedInstanceStartStopScheduleResource) importStep(data acceptanc
 	return step
 }
 
-func (r MssqlManagedInstanceStartStopScheduleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MssqlManagedInstanceStartStopScheduleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ManagedInstanceStartStopScheduleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.MSSQLManagedInstance.ManagedInstanceStartStopSchedulesClient
+	client := mssqlmanagedinstanceclient.From(clients).ManagedInstanceStartStopSchedulesClient
 
 	managedInstanceId := commonids.NewSqlManagedInstanceID(id.SubscriptionId, id.ResourceGroup, id.ManagedInstanceName)
 
