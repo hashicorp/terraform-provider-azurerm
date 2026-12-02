@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/subscription"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -40,57 +41,66 @@ type ApiManagementSubscriptionDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"api_management_id": {
+			Description:  "The ID of the API Management Service in which this Subscription exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: apimanagementservice.ValidateServiceID,
 		},
 
-		"subscription_id": schemaz.SchemaApiManagementChildDataSourceName(),
+		"subscription_id": schemaz.SchemaApiManagementChildDataSourceName("The Identifier for the API Management Subscription."),
 	}
 }
 
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"allow_tracing": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether tracing is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"api_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the API assigned to this Subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"display_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The display name of this Subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"primary_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The primary key for this subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"product_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Product assigned to this Subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"secondary_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The secondary key for this subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"state": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The state of this Subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"user_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the User assigned to this Subscription.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -103,11 +113,15 @@ func (DataSource) ResourceType() string {
 	return "azurerm_api_management_subscription"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing API Management Subscription."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ApiManagement.SubscriptionsClient
+			client := apimanagementclient.From(metadata.Client).SubscriptionsClient
 
 			var state ApiManagementSubscriptionDataSourceModel
 
@@ -117,7 +131,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 
 			api_management_id, err := apimanagementservice.ParseServiceID(state.ApiManagementId)
 			if err != nil {
-				return fmt.Errorf("parsing: %+v", err)
+				return err
 			}
 
 			id := subscription.NewSubscriptions2ID(api_management_id.SubscriptionId, api_management_id.ResourceGroupName, api_management_id.ServiceName, state.SubscriptionId)

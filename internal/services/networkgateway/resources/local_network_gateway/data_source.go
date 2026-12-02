@@ -12,14 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/localnetworkgateways"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	networkgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceLocalNetworkGatewayRead,
+		Description: "Use this data source to access information about an existing Local Network Gateway.",
+		Read:        dataSourceLocalNetworkGatewayRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,8 +29,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Local Network Gateway.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -36,18 +39,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"gateway_address": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The gateway IP address the Local Network Gateway uses.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"gateway_fqdn": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The gateway FQDN the Local Network Gateway uses.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"address_space": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "The list of string CIDRs representing the address spaces the gateway exposes.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -59,18 +65,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"asn": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The BGP speaker's ASN.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 
 						"bgp_peering_address": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The BGP peering address and BGP identifier of this BGP speaker.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"peer_weight": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							Description: "The weight added to routes learned from this BGP speaker.",
+							Type:        pluginsdk.TypeInt,
+							Computed:    true,
 						},
 					},
 				},
@@ -82,9 +91,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceLocalNetworkGatewayRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).NetworkGateway.LocalNetworkGateways
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkgatewayclient.From(meta).LocalNetworkGateways
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := localnetworkgateways.NewLocalNetworkGatewayID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
