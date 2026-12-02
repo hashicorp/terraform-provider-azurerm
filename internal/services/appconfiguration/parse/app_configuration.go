@@ -37,7 +37,7 @@ func parseAzureResourceID(id string) (*azure.ResourceID, error) {
 
 		// Check key/value for empty strings.
 		if key == "" || value == "" {
-			return nil, fmt.Errorf("Key/Value cannot be empty strings. Key: '%s', Value: '%s'", key, value)
+			return nil, fmt.Errorf("key/value cannot be empty strings. Key: '%s', Value: '%s'", key, value)
 		}
 
 		switch {
