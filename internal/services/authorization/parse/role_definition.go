@@ -60,11 +60,11 @@ func RoleDefinitionId(input string) (*RoleDefinitionID, error) {
 		Scope:      parts[1],
 	}
 
-	if len(idParts) < 1 {
+	if len(idParts) < 2 {
 		return nil, fmt.Errorf("failed to parse Role Definition ID from resource ID %q", input)
-	} else {
-		roleDefinitionID.RoleID = idParts[1]
 	}
+
+	roleDefinitionID.RoleID = idParts[1]
 
 	return &roleDefinitionID, nil
 }
