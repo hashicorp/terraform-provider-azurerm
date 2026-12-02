@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	horizondbclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -104,7 +105,7 @@ func TestAccHorizondbCluster_restore(t *testing.T) {
 			Check:  check.That(data.ResourceName).ExistsInAzure(r),
 		},
 		data.ImportStep("administrator_password"),
-		{
+		{ // azignore:AZT012 - `restoreImport` is the import step
 			PreConfig: func() {
 				restoreVariables["point_in_time_utc"] = config.StringVariable(time.Now().UTC().Format(time.RFC3339))
 				time.Sleep(time.Minute)
@@ -133,7 +134,7 @@ func TestAccHorizondbCluster_restoreCrossRegion(t *testing.T) {
 			Check:  check.That(data.ResourceName).ExistsInAzure(r),
 		},
 		data.ImportStep("administrator_password"),
-		{
+		{ // azignore:AZT012 - `restoreImport` is the import step
 			PreConfig: func() {
 				restoreVariables["point_in_time_utc"] = config.StringVariable(time.Now().UTC().Format(time.RFC3339))
 				time.Sleep(time.Minute)
@@ -173,12 +174,12 @@ func TestAccHorizondbCluster_identity(t *testing.T) {
 	})
 }
 
-func (HorizondbClusterResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (HorizondbClusterResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := clusters.ParseClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.HorizonDB.ClustersClient.Get(ctx, *id)
+	resp, err := horizondbclient.From(client).ClustersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

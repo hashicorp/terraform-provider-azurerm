@@ -12,8 +12,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/jackofallops/kermit/sdk/keyvault/7.4/keyvault"
 )
@@ -21,8 +23,8 @@ import (
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			vaultClient := metadata.Client.KeyVault
-			client := metadata.Client.KeyVault.ManagementClient
+			vaultClient := keyvaultclient.From(metadata.Client)
+			client := keyvaultclient.From(metadata.Client).ManagementClient
 			var state KeyVaultCertificateContactsResourceModel
 			if err := metadata.Decode(&state); err != nil {
 				return err
@@ -30,7 +32,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			keyVaultId, err := commonids.ParseKeyVaultID(state.KeyVaultId)
 			if err != nil {
-				return fmt.Errorf("parsing `key_vault_id`, %+v", err)
+				return err
 			}
 
 			keyVaultBaseUri, err := vaultClient.BaseUriForKeyVault(ctx, *keyVaultId)
@@ -46,11 +48,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 			locks.ByID(id.ID())
 			defer locks.UnlockByID(id.ID())
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetCertificateContacts(ctx, *keyVaultBaseUri)
 				if err != nil {
 					if !response.WasNotFound(existing.Response.Response) {
-						return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %s", *keyVaultBaseUri, err)
+						return fmt.Errorf("checking for presence of existing Certificate Contacts (Key Vault %q): %+v", *keyVaultBaseUri, err)
 					}
 				}
 
