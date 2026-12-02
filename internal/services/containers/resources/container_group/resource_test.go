@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerinstance/2025-09-01/containerinstance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -140,6 +141,9 @@ func TestAccContainerGroup_UserAssignedIdentityWithVirtualNetwork(t *testing.T) 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.UserAssignedIdentityWithVirtualNetwork(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -177,6 +181,7 @@ func TestAccContainerGroup_AssignedIdentityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep("identity.0.principal_id"),
 		{
 			Config: r.UserAssignedIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -186,6 +191,7 @@ func TestAccContainerGroup_AssignedIdentityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.MultipleAssignedIdentities(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -195,6 +201,7 @@ func TestAccContainerGroup_AssignedIdentityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -234,12 +241,14 @@ func TestAccContainerGroup_imageRegistryCredentialsUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("image_registry_credential.0.password", "image_registry_credential.1.password"),
 		{
 			Config: r.imageRegistryCredentialsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("image_registry_credential.0.password", "image_registry_credential.1.password"),
 	})
 }
 
@@ -274,12 +283,14 @@ func TestAccContainerGroup_AssignedIdentityUpdateWithLogWorkspace(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("diagnostics.0.log_analytics.0.workspace_key"),
 		{
 			Config: r.UserAssignedIdentityWithLogWorkspace(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("diagnostics.0.log_analytics.0.workspace_key"),
 	})
 }
 
@@ -392,6 +403,7 @@ func TestAccContainerGroup_linuxBasicMultipleContainers(t *testing.T) {
 				check.That(data.ResourceName).Key("container.0.ports.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -407,6 +419,7 @@ func TestAccContainerGroup_linuxBasicTagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("container.#").HasValue("1"),
 			),
 		},
+		data.ImportStep("image_registry_credential.0.password", "image_registry_credential.1.password"),
 		{
 			Config: r.linuxBasicTagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -415,6 +428,7 @@ func TestAccContainerGroup_linuxBasicTagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.OS").HasValue("Linux"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -444,7 +458,7 @@ func TestAccContainerGroup_virtualNetworkParallel(t *testing.T) {
 	r := ContainerGroupResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - every instance is checked, and an import step cannot handle several
 			Config: r.virtualNetworkParallel(data, 4),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName+".0").ExistsInAzure(r),
@@ -2383,13 +2397,13 @@ resource "azurerm_container_group" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (t ContainerGroupResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ContainerGroupResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := containerinstance.ParseContainerGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Containers.ContainerInstanceClient.ContainerGroupsGet(ctx, *id)
+	resp, err := containersclient.From(clients).ContainerInstanceClient.ContainerGroupsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Container Group (%s): %+v", id.String(), err)
 	}

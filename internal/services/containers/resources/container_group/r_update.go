@@ -6,17 +6,18 @@ package container_group
 import (
 	"fmt"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerinstance/2025-09-01/containerinstance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Containers.ContainerInstanceClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ContainerInstanceClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := containerinstance.ParseContainerGroupID(d.Id())
@@ -27,7 +28,7 @@ func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("identity") || d.HasChange("container") {
 		existing, err := client.ContainerGroupsGet(ctx, *id)
 		if err != nil {
-			return fmt.Errorf("reading %s: %v", id, err)
+			return fmt.Errorf("reading %s: %+v", id, err)
 		}
 		if existing.Model == nil {
 			return fmt.Errorf("reading %s: `model` was nil", id)
@@ -52,7 +53,7 @@ func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 		if containerGroupVolumes != nil {
 			containerGroupVolumes = append(containerGroupVolumes, containerVolumes...)
 		}
-		model.Properties.Volumes = new(containerGroupVolumes)
+		model.Properties.Volumes = pointer.To(containerGroupVolumes)
 
 		// As API doesn't return the value of WorkspaceKey, so it has to get the value from tf config and set it to request payload. Otherwise, the Update API call would fail
 		if diagnostics := expandContainerGroupDiagnostics(d.Get("diagnostics").([]any)); diagnostics != nil && diagnostics.LogAnalytics != nil {

@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/deletedkeys"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/keys"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -24,8 +25,8 @@ import (
 )
 
 func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -38,15 +39,15 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 	if err != nil {
 		return fmt.Errorf("looking up Key %q vault url from id %q: %+v", name, *keyVaultId, err)
 	}
-	client := meta.(*clients.Client).KeyVault.DataPlaneKeyVaultClient.Keys.Clone(*keyVaultBaseUri)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Keys.Clone(*keyVaultBaseUri)
 	keyId := keys.NewKeyID(*keyVaultBaseUri, name)
 	keyVersionId := keys.NewKeyversionID(keyId.BaseURI, keyId.KeyName, "")
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.GetKey(ctx, keyVersionId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Key %q (Key Vault %q): %s", name, *keyVaultBaseUri, err)
+				return fmt.Errorf("checking for presence of existing Key %q (Key Vault %q): %+v", name, *keyVaultBaseUri, err)
 			}
 		}
 
@@ -96,8 +97,8 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if resp, err := client.CreateKey(ctx, keyId, parameters); err != nil {
-		if meta.(*clients.Client).Features.KeyVault.RecoverSoftDeletedKeys && response.WasConflict(resp.HttpResponse) {
-			deletedKeysClient := meta.(*clients.Client).KeyVault.DataPlaneKeyVaultClient.DeletedKeys.Clone(*keyVaultBaseUri)
+		if features.From(meta).KeyVault.RecoverSoftDeletedKeys && response.WasConflict(resp.HttpResponse) {
+			deletedKeysClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.DeletedKeys.Clone(*keyVaultBaseUri)
 			deletedKeyId := deletedkeys.NewDeletedkeyID(*keyVaultBaseUri, name)
 			recoveredKey, err := deletedKeysClient.RecoverDeletedKey(ctx, deletedKeyId)
 			if err != nil {
@@ -118,7 +119,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 					}
 
 					if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-						return fmt.Errorf("waiting for Key Vault Secret %q to become available: %s", name, err)
+						return fmt.Errorf("waiting for Key Vault Secret %q to become available: %+v", name, err)
 					}
 					log.Printf("[DEBUG] Key %q recovered with ID: %q", name, *kid)
 				}
@@ -131,7 +132,7 @@ func resourceKeyVaultKeyCreate(d *pluginsdk.ResourceData, meta any) error {
 	if v, ok := d.GetOk("rotation_policy"); ok {
 		if respPolicy, err := client.UpdateKeyRotationPolicy(ctx, keyId, expandKeyVaultKeyRotationPolicy(v.([]any))); err != nil {
 			if response.WasForbidden(respPolicy.HttpResponse) {
-				return fmt.Errorf("current client lacks permissions to create Key Rotation Policy for Key %q (%q, Vault url: %q), please update this as described here: %s : %v", name, *keyVaultId, *keyVaultBaseUri, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
+				return fmt.Errorf("current client lacks permissions to create Key Rotation Policy for Key %q (%q, Vault url: %q), please update this as described here: %s : %+v", name, *keyVaultId, *keyVaultBaseUri, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
 			}
 			return fmt.Errorf("creating Key Rotation Policy: %+v", err)
 		}
