@@ -18,6 +18,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
+	"github.com/hashicorp/go-azure-sdk/sdk/internal/transport"
 )
 
 var _ pollers.PollerType = &longRunningOperationPoller{}
@@ -134,10 +135,11 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 		var respBody []byte
 		respBody, err = io.ReadAll(result.HttpResponse.Body)
 		if err != nil {
+			transport.DrainAndClose(result.HttpResponse.Body)
 			err = fmt.Errorf("parsing response body: %+v", err)
 			return
 		}
-		result.HttpResponse.Body.Close()
+		_ = result.HttpResponse.Body.Close()
 
 		result.HttpResponse.Body = io.NopCloser(bytes.NewReader(respBody))
 
@@ -158,6 +160,16 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 		// 202's don't necessarily return a body, so there's nothing to deserialize
 		if result.HttpResponse.StatusCode == http.StatusAccepted {
 			result.Status = pollers.PollingStatusInProgress
+			return
+		}
+
+		// While returning a success on a response with a `204 No Content` status may seem odd, Microsoft explicitly documents this:
+		// https://learn.microsoft.com/azure/azure-resource-manager/management/async-operations
+		// "When the operation successfully completes, it returns either:
+		//  - 200 (OK)
+		//  - 204 (No Content)"
+		if result.HttpResponse.StatusCode == http.StatusNoContent {
+			result.Status = pollers.PollingStatusSucceeded
 			return
 		}
 
