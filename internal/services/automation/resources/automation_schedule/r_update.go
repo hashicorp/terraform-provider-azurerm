@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automation_schedule
@@ -13,22 +13,23 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/schedule"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationScheduleUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Automation.Schedule
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := automationclient.From(meta).Schedule
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id := schedule.NewScheduleID(subscriptionId, d.Get("resource_group_name").(string), d.Get("automation_account_name").(string), d.Get("name").(string))
 
 	existing, err := client.Get(ctx, id)
 	if err != nil {
-		return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+		return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 	}
 
 	if existing.Model == nil || existing.Model.Properties == nil {

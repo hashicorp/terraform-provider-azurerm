@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cognitive_account_project
@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesprojects"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -41,6 +43,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_cognitive_account_project"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing Cognitive Services Account Project."
+}
+
 func (r DataSource) ModelObject() any {
 	return &CognitiveAccountProjectDataSourceModel{}
 }
@@ -52,12 +58,14 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r DataSource) Arguments() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"name": {
+			Description:  "The name of the Cognitive Services Account Project.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.AccountProjectName(),
 		},
 
 		"cognitive_account_name": {
+			Description:  "The name of the Cognitive Services Account in which the Project exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.AccountName(),
@@ -72,23 +80,27 @@ func (r DataSource) Attributes() map[string]*schema.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"default": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether this is the default project for the Cognitive Services Account.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The description of the Cognitive Services Account Project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"display_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The display name of the Cognitive Services Account Project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"endpoints": {
-			Type:     pluginsdk.TypeMap,
-			Computed: true,
+			Description: "A mapping of endpoint names to endpoint URLs for the Cognitive Services Account Project.",
+			Type:        pluginsdk.TypeMap,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -104,8 +116,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Cognitive.ProjectsClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := cognitiveclient.From(metadata.Client).ProjectsClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model CognitiveAccountProjectDataSourceModel
 			if err := metadata.Decode(&model); err != nil {

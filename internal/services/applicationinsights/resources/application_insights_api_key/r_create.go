@@ -1,22 +1,24 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_api_key
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/componentapikeysapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsAPIKeyCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.APIKeysClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).APIKeysClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	appInsightsId, err := componentapikeysapis.ParseComponentID(d.Get("application_insights_id").(string))
@@ -26,7 +28,7 @@ func resourceApplicationInsightsAPIKeyCreate(d *pluginsdk.ResourceData, meta any
 
 	name := d.Get("name").(string)
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		var existingAPIKeyList componentapikeysapis.APIKeysListOperationResponse
 		var existingAPIKeyId *componentapikeysapis.ApiKeyId
 		existingAPIKeyList, err = client.APIKeysList(ctx, *appInsightsId)
@@ -53,7 +55,7 @@ func resourceApplicationInsightsAPIKeyCreate(d *pluginsdk.ResourceData, meta any
 	linkedReadProperties := expandApplicationInsightsAPIKeyLinkedProperties(d.Get("read_permissions").(*pluginsdk.Set), appInsightsId.ID())
 	linkedWriteProperties := expandApplicationInsightsAPIKeyLinkedProperties(d.Get("write_permissions").(*pluginsdk.Set), appInsightsId.ID())
 	if len(*linkedReadProperties) == 0 && len(*linkedWriteProperties) == 0 {
-		return fmt.Errorf("at least one read or write permission must be defined")
+		return errors.New("at least one read or write permission must be defined")
 	}
 	apiKeyProperties := componentapikeysapis.APIKeyRequest{
 		Name:                  &name,
