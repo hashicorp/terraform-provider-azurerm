@@ -12,8 +12,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -27,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := webapps.ParseSlotID(appSourceControlSlot.SlotID)
 			if err != nil {
@@ -38,7 +40,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			locks.ByID(appId)
 			defer locks.UnlockByID(appId)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetConfigurationSlot(ctx, *id)
 				if err != nil || existing.Model == nil || existing.Model.Properties == nil {
 					return fmt.Errorf("checking for existing Source Control configuration on %s: %+v", id, err)
@@ -58,7 +60,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 
 				if _, err := client.UpdateSlot(ctx, *id, sitePatch); err != nil {
-					return fmt.Errorf("setting App Source Control Type for %s: %v", id, err)
+					return fmt.Errorf("setting App Source Control Type for %s: %+v", id, err)
 				}
 			} else {
 				app, err := client.GetSlot(ctx, *id)
@@ -92,7 +94,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 
 				if _, err = client.UpdateSourceControlSlot(ctx, *id, sourceControl); err != nil {
-					return fmt.Errorf("creating Source Control configuration for %s: %v", id, err)
+					return fmt.Errorf("creating Source Control configuration for %s: %+v", id, err)
 				}
 			}
 
