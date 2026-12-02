@@ -89,6 +89,29 @@ For more information on the environment variables above, see [Azure Provider: Au
 
 ---
 
+## Running Linting and Validation Locally
+
+Run checks from the repository root using `GNUmakefile` targets and the pinned binaries in `.tools/bin/` rather than globally installed tools.
+
+| Purpose | Command | Notes |
+| --- | --- | --- |
+| Format Go code & whitespace | `make fmt` | Runs `gofmt`, `gofumpt`, and whitespace fixes |
+| Sort & group Go imports | `make goimports` | Runs `golangci-lint fmt -E goimports,gci` |
+| Format HCL in tests & docs | `make terrafmt` | Formats Terraform blocks in `*_test.go` and `website/**/*.html.markdown` |
+| Run `go:generate` directives | `make generate` | Regenerates `*_resource_identity_gen_test.go` and other generated files (`make gencheck` verifies clean diff) |
+| Check/fix license headers | `make copyright` / `make copyright-fix` | Uses `license-eye` per `.licenserc.yaml` |
+| Lint changed Go packages (committed) | `make lint-diff` | Selects packages with committed changes vs. `origin/main` and lints their working-tree files via `.tools/bin/golangci-with-modules` (`azproviderlint` + `tfproviderlint`); in forks, keep `origin/main` up to date |
+| Lint Go packages directly | `.tools/bin/golangci-with-modules run ./internal/services/<service>/...` | Build once via `make golangci-with-modules` first; use this for uncommitted edits or new packages not yet committed against `origin/main` |
+| Check schema properties (CI diff mode) | `bash ./scripts/checks/pr-guide-suggestions.sh` | Reproduces CI (`SL002`–`SL013`, `SL001` disabled) on tracked flat-layout `*_resource.go` / `*_data_source.go` / `*_datasource.go` files changed since `origin/main` (new files must be tracked in git; per-entity subpackages are not matched by diff mode) |
+| Check schema properties (per-entity subpackage) | `go run ./internal/tools/pr-guide-suggestions check -disable SL001 ./internal/services/<service>/resources/<name>` | Scans the entire subpackage without diff filtering; act only on findings for properties you added (renaming existing properties is a breaking change) |
+| Validate docs & `## API Providers` | `make document-validate` (auto-fix: `make document-fix`) | CI runs `make document-validate` across the repo; `make document-fix` modifies files and still exits `0` on remaining errors, so always re-run validate afterward. Scope to one service with `go run ./internal/tools/document-fmt/main.go validate -s <service>` (or `fix -s <service> --rules S001` for generated `## API Providers` sections, including sibling docs) |
+| Lint touched resource docs | `ONLY_RESOURCE=azurerm_<name> make document-lint` | Scope to touched resources; whole-repo `make document-lint` can fail on legacy docs |
+| Website, spelling & link checks | `make website-lint`, `make typos`, `make linkcheck-local`, `make markdownlint` | Checks doc format, locale-free Learn links, spelling, internal doc links, and markdown style |
+| Sync dependencies | `make depscheck` | Verifies `go.mod`, `go.sum`, `vendor/`, and `.tools/` are in sync (also run in CI on Go changes) |
+| Local subset of CI checks | `make pr-check` | Runs `generate`, `build`, `test`, `lint`, and `website-lint` (does not run all CI checks — e.g. `gencheck`, `depscheck`, `copyright`, `document-validate`, `linkcheck-local`, `markdownlint`, or `typos`) |
+
+---
+
 ## Using the locally compiled provider
 
 After successfully compiling the Azure Provider, you must [instruct Terraform to use your locally compiled provider binary](https://developer.hashicorp.com/terraform/cli/config/config-file#development-overrides-for-provider-developers) instead of the official binary from the Terraform Registry.
