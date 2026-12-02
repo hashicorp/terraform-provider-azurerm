@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceVpnGatewayConnectionResourceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).VirtualWan.VirtualWANs
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := virtualwanclient.From(meta).VirtualWANs
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseVPNConnectionID(d.Id())
@@ -55,11 +55,11 @@ func resourceVpnGatewayConnectionResourceRead(d *pluginsdk.ResourceData, meta an
 			d.Set("internet_security_enabled", pointer.From(props.EnableInternetSecurity))
 
 			if err := d.Set("routing", flattenVpnGatewayConnectionRoutingConfiguration(props.RoutingConfiguration)); err != nil {
-				return fmt.Errorf(`setting "routing": %v`, err)
+				return fmt.Errorf(`setting "routing": %+v`, err)
 			}
 
 			if err := d.Set("vpn_link", flattenVpnGatewayConnectionVpnSiteLinkConnections(props.VpnLinkConnections)); err != nil {
-				return fmt.Errorf(`setting "vpn_link": %v`, err)
+				return fmt.Errorf(`setting "vpn_link": %+v`, err)
 			}
 
 			if err := d.Set("traffic_selector_policy", flattenVpnGatewayConnectionTrafficSelectorPolicy(props.TrafficSelectorPolicies)); err != nil {

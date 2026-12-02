@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStreamAnalyticsStreamInputEventHubCreateUpdate,
-		Read:   resourceStreamAnalyticsStreamInputEventHubRead,
-		Update: resourceStreamAnalyticsStreamInputEventHubCreateUpdate,
-		Delete: resourceStreamAnalyticsStreamInputEventHubDelete,
+		Description: "Manages a Stream Analytics Stream Input EventHub.",
+		Create:      resourceStreamAnalyticsStreamInputEventHubCreateUpdate,
+		Read:        resourceStreamAnalyticsStreamInputEventHubRead,
+		Update:      resourceStreamAnalyticsStreamInputEventHubCreateUpdate,
+		Delete:      resourceStreamAnalyticsStreamInputEventHubDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := inputs.ParseInputID(id)

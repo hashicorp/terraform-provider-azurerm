@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageTableEntityCreate,
-		Read:   resourceStorageTableEntityRead,
-		Update: resourceStorageTableEntityUpdate,
-		Delete: resourceStorageTableEntityDelete,
+		Description: "Manages an Entity within a Table in an Azure Storage Account.",
+		Create:      resourceStorageTableEntityCreate,
+		Read:        resourceStorageTableEntityRead,
+		Update:      resourceStorageTableEntityUpdate,
+		Delete:      resourceStorageTableEntityDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceId(func(id, storageDomainSuffix string) error {
 			_, err := entities.ParseEntityID(id, storageDomainSuffix)

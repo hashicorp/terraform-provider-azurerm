@@ -13,6 +13,7 @@ import (
 func (s Resource) Arguments() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Application Live View.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"spring_cloud_service_id": {
+			Description:  "The ID of the Spring Cloud Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVirtualHubRead,
+		Description: "Uses this data source to access information about an existing Virtual Hub.",
+		Read:        dataSourceVirtualHubRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,6 +30,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Virtual Hub.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.VirtualHubName,
@@ -38,23 +41,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"address_prefix": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Address Prefix used for this Virtual Hub.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"virtual_wan_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual WAN within which the Virtual Hub exists.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"virtual_router_asn": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The Autonomous System Number of the Virtual Hub BGP router.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"virtual_router_ips": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "The IP addresses of the Virtual Hub BGP router.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -63,17 +70,18 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"tags": commonschema.TagsDataSource(),
 
 			"default_route_table_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the default Route Table in the Virtual Hub.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceVirtualHubRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).VirtualWan.VirtualWANs
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := virtualwanclient.From(meta).VirtualWANs
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualwans.NewVirtualHubID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

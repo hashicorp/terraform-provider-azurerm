@@ -31,7 +31,7 @@ func resourceAnalysisServicesServerFlatten(d *pluginsdk.ResourceData, id *server
 			enablePowerBi, fwRules := flattenAnalysisServicesServerFirewallSettings(props)
 			d.Set("power_bi_service_enabled", enablePowerBi)
 			if err := d.Set("ipv4_firewall_rule", fwRules); err != nil {
-				return fmt.Errorf("setting `ipv4_firewall_rule`: %s", err)
+				return fmt.Errorf("setting `ipv4_firewall_rule`: %+v", err)
 			}
 
 			connectionMode := ""
