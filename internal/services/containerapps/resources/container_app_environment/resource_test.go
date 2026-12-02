@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -121,6 +122,39 @@ func TestAccContainerAppEnvironment_consumptionWorkloadProfile(t *testing.T) {
 			),
 		},
 		data.ImportStep("log_analytics_workspace_id", "workload_profile"),
+	})
+}
+
+func TestAccContainerAppEnvironment_consumptionGPUWorkloadProfile(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_container_app_environment", "test")
+	r := ContainerAppEnvironmentResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.consumptionGPUWorkloadProfile(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
+func TestAccContainerAppEnvironment_consumptionWorkloadProfileWithCountsShouldFail(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_container_app_environment", "test")
+	r := ContainerAppEnvironmentResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.consumptionWorkloadProfileWithCounts(data, "Consumption"),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`minimum_count` and `maximum_count` cannot be set for `workload_profile`"),
+		},
+		{
+			Config:      r.consumptionWorkloadProfileWithCounts(data, "Consumption-GPU-NC8as-T4"),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`minimum_count` and `maximum_count` cannot be set for `workload_profile`"),
+		},
 	})
 }
 
@@ -441,13 +475,13 @@ func TestAccContainerAppEnvironment_infraResourceGroupWithConsumptionWorkloadPro
 	})
 }
 
-func (r ContainerAppEnvironmentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ContainerAppEnvironmentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managedenvironments.ParseManagedEnvironmentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.ContainerApps.ManagedEnvironmentClient.Get(ctx, *id)
+	resp, err := containerappsclient.From(client).ManagedEnvironmentClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -824,6 +858,55 @@ resource "azurerm_container_app_environment" "test" {
   }
 }
 `, r.templateVNet(data), data.RandomInteger)
+}
+
+func (r ContainerAppEnvironmentResource) consumptionGPUWorkloadProfile(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%[1]s
+
+resource "azurerm_container_app_environment" "test" {
+  name                = "acctest-CAEnv%[2]d"
+  resource_group_name = azurerm_resource_group.test.name
+  location            = azurerm_resource_group.test.location
+
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
+
+  workload_profile {
+    name                  = "Consumption-GPU-T4"
+    workload_profile_type = "Consumption-GPU-NC8as-T4"
+  }
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r ContainerAppEnvironmentResource) consumptionWorkloadProfileWithCounts(data acceptance.TestData, workloadProfileType string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%[1]s
+
+resource "azurerm_container_app_environment" "test" {
+  name                = "acctest-CAEnv%[2]d"
+  resource_group_name = azurerm_resource_group.test.name
+  location            = azurerm_resource_group.test.location
+
+  workload_profile {
+    maximum_count         = 2
+    minimum_count         = 1
+    name                  = "consumption-profile"
+    workload_profile_type = "%[3]s"
+  }
+}
+`, r.template(data), data.RandomInteger, workloadProfileType)
 }
 
 func (r ContainerAppEnvironmentResource) completeUpdate(data acceptance.TestData) string {
