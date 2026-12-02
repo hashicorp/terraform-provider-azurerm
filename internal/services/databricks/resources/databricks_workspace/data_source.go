@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -62,15 +63,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 						"principal_id": {
 							Description: "The principal UUID for the internal databricks disks identity needed to provide access to the workspace for enabling Customer Managed Keys.",
 							Type:        pluginsdk.TypeString,
-							Sensitive:   true,
 							Computed:    true,
+							Sensitive:   true,
 						},
 
 						"tenant_id": {
 							Description: "The UUID of the tenant where the internal databricks disks identity was created.",
 							Type:        pluginsdk.TypeString,
-							Sensitive:   true,
 							Computed:    true,
+							Sensitive:   true,
 						},
 
 						"type": {
@@ -90,15 +91,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 						"principal_id": {
 							Description: "The principal UUID for the internal databricks Storage Account needed to provide access to the workspace for enabling Customer Managed Keys.",
 							Type:        pluginsdk.TypeString,
-							Sensitive:   true,
 							Computed:    true,
+							Sensitive:   true,
 						},
 
 						"tenant_id": {
 							Description: "The UUID of the tenant where the internal databricks Storage Account was created.",
 							Type:        pluginsdk.TypeString,
-							Sensitive:   true,
 							Computed:    true,
+							Sensitive:   true,
 						},
 
 						"type": {
@@ -259,9 +260,9 @@ func flattenWorkspaceCustomParametersForDataSource(input *workspaces.WorkspaceCu
 }
 
 func dataSourceDatabricksWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataBricks.WorkspacesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := databricksclient.From(meta).WorkspacesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := workspaces.NewWorkspaceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
