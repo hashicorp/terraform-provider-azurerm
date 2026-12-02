@@ -55,7 +55,7 @@ func resourceIotHubDPSSharedAccessPolicyCreateUpdate(d *pluginsdk.ResourceData, 
 	}
 
 	if err := accessRights.validate(); err != nil {
-		return fmt.Errorf("building Access Rights: %s", err)
+		return fmt.Errorf("building Access Rights: %+v", err)
 	}
 
 	expandedAccessPolicy := iotdpsresource.SharedAccessSignatureAuthorizationRuleAccessRightsDescription{

@@ -53,12 +53,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 				existing, err := client.AccountsGet(ctx, pointer.From(accountID))
 				if err != nil {
 					if response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("not found %s: %s", accountID.ID(), err)
+						return fmt.Errorf("not found %s: %+v", accountID.ID(), err)
 					}
+
+					return fmt.Errorf("retrieving %s: %+v", accountID, err)
 				}
 
 				if !response.WasNotFound(existing.HttpResponse) {
-					if existing.Model.Properties.Encryption != nil && existing.Model.Properties.Encryption.KeySource != nil && pointer.From(existing.Model.Properties.Encryption.KeySource) == netappaccounts.KeySourceMicrosoftPointKeyVault {
+					if existing.Model != nil && existing.Model.Properties != nil && existing.Model.Properties.Encryption != nil && existing.Model.Properties.Encryption.KeySource != nil && pointer.From(existing.Model.Properties.Encryption.KeySource) == netappaccounts.KeySourceMicrosoftPointKeyVault {
 						return tf.ImportAsExistsError(r.ResourceType(), accountID.ID())
 					}
 				}
@@ -109,7 +111,7 @@ func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyvau
 		// Same-tenant scenario: lookup the key vault ID
 		keyVaultID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionID, keyId.KeyVaultBaseURL)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving the resource id the key vault at url %q: %s", keyId.KeyVaultBaseURL, err)
+			return nil, fmt.Errorf("retrieving the resource id the key vault at url %q: %+v", keyId.KeyVaultBaseURL, err)
 		}
 
 		if keyVaultID == nil {

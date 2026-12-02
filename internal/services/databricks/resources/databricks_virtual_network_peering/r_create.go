@@ -44,7 +44,7 @@ func resourceDatabricksVirtualNetworkPeeringCreate(d *pluginsdk.ResourceData, me
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Databricks %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing Databricks %s: %+v", id, err)
 			}
 		}
 

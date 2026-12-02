@@ -77,7 +77,7 @@ func (r Resource) flattenEnvironmentSettings(input *[]jobs.EnvironmentSetting) m
 func (r Resource) GetEndpoint(ctx context.Context, client *batchaccount.BatchAccountClient, accountID batchaccount.BatchAccountId) (string, error) {
 	account, err := client.Get(ctx, accountID)
 	if err != nil {
-		return "", fmt.Errorf("retrieving %s: %v", accountID, err)
+		return "", fmt.Errorf("retrieving %s: %+v", accountID, err)
 	}
 
 	endpoint := ""

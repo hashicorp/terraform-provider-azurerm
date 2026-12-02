@@ -197,6 +197,7 @@ func TestAccPostgresqlFlexibleServer_updateVersion(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("administrator_password", "create_mode"),
 		{
 			Config: r.withVersion(data, 17, "Update"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -228,7 +229,9 @@ func TestAccPostgresqlFlexibleServer_geoRestore(t *testing.T) {
 		{
 			PreConfig: func() { time.Sleep(30 * time.Minute) },
 			Config:    r.geoRestore(data),
-			Check:     acceptance.ComposeTestCheckFunc(),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep("administrator_password", "create_mode"),
 	})
@@ -285,6 +288,7 @@ func TestAccPostgresqlFlexibleServer_failover(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("administrator_password", "create_mode"),
 		{
 			Config: r.failover(data, "2", "1"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -617,6 +621,7 @@ func TestAccPostgresqlFlexibleServer_updateOnlyWithStorageMb(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("administrator_password", "create_mode"),
 	})
 }
 
@@ -655,6 +660,7 @@ func TestAccPostgresqlFlexibleServer_updateOnlyWithStorageTier(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_tier").HasValue("P15"),
 			),
 		},
+		data.ImportStep("administrator_password", "create_mode"),
 	})
 }
 

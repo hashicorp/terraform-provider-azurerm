@@ -47,21 +47,21 @@ func resourceApiManagementBackendRead(d *pluginsdk.ResourceData, meta any) error
 			d.Set("title", pointer.From(props.Title))
 			d.Set("url", props.Url)
 			if err := d.Set("circuit_breaker_rule", flattenApiManagementBackendCircuitBreaker(props.CircuitBreaker)); err != nil {
-				return fmt.Errorf("setting `circuit_breaker_rule`: %s", err)
+				return fmt.Errorf("setting `circuit_breaker_rule`: %+v", err)
 			}
 			if err := d.Set("credentials", flattenApiManagementBackendCredentials(props.Credentials)); err != nil {
-				return fmt.Errorf("setting `credentials`: %s", err)
+				return fmt.Errorf("setting `credentials`: %+v", err)
 			}
 			if err := d.Set("proxy", flattenApiManagementBackendProxy(props.Proxy)); err != nil {
-				return fmt.Errorf("setting `proxy`: %s", err)
+				return fmt.Errorf("setting `proxy`: %+v", err)
 			}
 			if properties := props.Properties; properties != nil {
 				if err := d.Set("service_fabric_cluster", flattenApiManagementBackendServiceFabricCluster(properties.ServiceFabricCluster)); err != nil {
-					return fmt.Errorf("setting `service_fabric_cluster`: %s", err)
+					return fmt.Errorf("setting `service_fabric_cluster`: %+v", err)
 				}
 			}
 			if err := d.Set("tls", flattenApiManagementBackendTls(props.Tls)); err != nil {
-				return fmt.Errorf("setting `tls`: %s", err)
+				return fmt.Errorf("setting `tls`: %+v", err)
 			}
 		}
 	}

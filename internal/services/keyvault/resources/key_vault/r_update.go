@@ -103,7 +103,7 @@ func resourceKeyVaultUpdate(d *pluginsdk.ResourceData, meta any) error {
 		// whilst this should have got caught in the customizeDiff this won't work if that fields interpolated
 		// hence the double-checking here
 		if oldValue && !newValue {
-			return fmt.Errorf("updating %s: once Purge Protection has been Enabled it's not possible to disable it", *id)
+			return fmt.Errorf("updating %s: once Purge Protection has been Enabled it is not possible to disable it", *id)
 		}
 
 		update.Properties.EnablePurgeProtection = pointer.To(newValue)

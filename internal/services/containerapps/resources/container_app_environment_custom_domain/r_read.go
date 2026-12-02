@@ -84,7 +84,7 @@ func findLogAnalyticsWorkspaceSecret(ctx context.Context, client *workspaces.Wor
 			if err != nil {
 				return "", fmt.Errorf("retrieving access keys for %s: %+v", *law.Id, err)
 			}
-			if keys.Model.PrimarySharedKey == nil {
+			if keys.Model == nil || keys.Model.PrimarySharedKey == nil {
 				return "", fmt.Errorf("reading shared key for %s", *law.Id)
 			}
 			return *keys.Model.PrimarySharedKey, nil

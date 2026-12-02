@@ -33,12 +33,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(appSourceControl.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("reading Source Control for %s: %v", id, err)
+				return fmt.Errorf("reading Source Control for %s: %+v", id, err)
 			}
 
 			siteConfig, err := client.GetConfiguration(ctx, *id)
 			if err != nil || siteConfig.Model == nil || siteConfig.Model.Properties == nil {
-				return fmt.Errorf("reading App for Source Control %s: %v", id, err)
+				return fmt.Errorf("reading App for Source Control %s: %+v", id, err)
 			}
 
 			if pointer.From(siteConfig.Model.Properties.ScmType) == webapps.ScmTypeNone {

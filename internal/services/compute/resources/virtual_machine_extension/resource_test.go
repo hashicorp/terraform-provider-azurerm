@@ -109,6 +109,7 @@ func TestAccVirtualMachineExtension_concurrent(t *testing.T) {
 				acceptance.TestMatchResourceAttr(secondResourceName, "type", regexp.MustCompile("NetworkWatcherAgentLinux")),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -126,6 +127,7 @@ func TestAccVirtualMachineExtension_provisionAfterExtensions(t *testing.T) {
 				acceptance.TestMatchResourceAttr(secondResourceName, "type", regexp.MustCompile("NetworkWatcherAgentLinux")),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

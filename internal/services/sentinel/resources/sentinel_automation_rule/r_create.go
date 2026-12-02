@@ -64,7 +64,7 @@ func resourceSentinelAutomationRuleCreateOrUpdate(d *pluginsdk.ResourceData, met
 
 	conditions, err := expandAutomationRuleConditionsFromJSON(d.Get("condition_json").(string))
 	if err != nil {
-		return fmt.Errorf("expanding `condition_json`: %v", err)
+		return fmt.Errorf("expanding `condition_json`: %+v", err)
 	}
 	params.Properties.TriggeringLogic.Conditions = conditions
 

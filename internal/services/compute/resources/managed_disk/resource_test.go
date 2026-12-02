@@ -80,6 +80,7 @@ func TestAccManagedDisk_zeroGbFromPlatformImage(t *testing.T) {
 			),
 			ExpectNonEmptyPlan: true, // since the `disk_size_gb` will have changed
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -94,6 +95,7 @@ func TestAccManagedDisk_copy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -108,6 +110,7 @@ func TestAccManagedDisk_fromPlatformImage(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -158,6 +161,7 @@ func TestAccManagedDisk_update(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_type").HasValue(string(disks.DiskStorageAccountTypesStandardLRS)),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.empty_updated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -168,6 +172,7 @@ func TestAccManagedDisk_update(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_type").HasValue(string(disks.DiskStorageAccountTypesPremiumLRS)),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -182,12 +187,14 @@ func TestAccManagedDisk_optimizedFrequentAttach(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -202,6 +209,7 @@ func TestAccManagedDisk_performancePlus(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -277,6 +285,7 @@ func TestAccManagedDisk_update_withUltraSSD(t *testing.T) {
 				check.That(data.ResourceName).Key("disk_mbps_read_write").HasValue("10"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update_withUltraSSD(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -285,6 +294,7 @@ func TestAccManagedDisk_update_withUltraSSD(t *testing.T) {
 				check.That(data.ResourceName).Key("disk_mbps_read_write").HasValue("11"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -653,6 +663,7 @@ func TestAccManagedDisk_update_withMaxShares(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -734,6 +745,7 @@ func TestAccManagedDisk_update_withIOpsReadOnlyAndMBpsReadOnly(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

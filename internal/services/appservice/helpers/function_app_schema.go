@@ -2546,7 +2546,7 @@ func FlattenSiteConfigLinuxFunctionApp(functionAppSiteConfig *webapps.SiteConfig
 	if functionAppSiteConfig.LinuxFxVersion != nil {
 		decoded, err := DecodeFunctionAppLinuxFxVersion(*functionAppSiteConfig.LinuxFxVersion)
 		if err != nil {
-			return nil, fmt.Errorf("flattening site config: %s", err)
+			return nil, fmt.Errorf("flattening site config: %+v", err)
 		}
 		appStack = decoded
 	}
