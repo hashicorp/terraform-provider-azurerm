@@ -13,6 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
+	"github.com/hashicorp/terraform-plugin-testing/querycheck/queryfilter"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
@@ -44,6 +46,16 @@ func TestAccCognitiveAccountProjectConnectionAccountKey_list(t *testing.T) {
 							"subscription_id":     knownvalue.StringExact(data.Subscriptions.Primary),
 							"account_name":        knownvalue.StringRegexp(regexp.MustCompile(strconv.Itoa(data.RandomInteger))),
 							"project_name":        knownvalue.StringRegexp(regexp.MustCompile(strconv.Itoa(data.RandomInteger))),
+						},
+					),
+					querycheck.ExpectResourceKnownValues(
+						"azurerm_cognitive_account_project_connection_account_key.list",
+						queryfilter.ByDisplayName(knownvalue.StringRegexp(regexp.MustCompile("acctest-conn2-"))),
+						[]querycheck.KnownValueCheck{
+							{
+								Path:       tfjsonpath.New("authentication_type"),
+								KnownValue: knownvalue.StringExact("AccountKey"),
+							},
 						},
 					),
 				},

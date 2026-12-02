@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -151,7 +152,7 @@ func TestAccCognitiveAccountProjectConnectionAccountKey_importMismatchedAuthType
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.importMismatchedAuthType(data),
+			Config: r.withEntraConnection(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -171,13 +172,13 @@ func TestAccCognitiveAccountProjectConnectionAccountKey_importMismatchedAuthType
 	})
 }
 
-func (r CognitiveAccountProjectConnectionAccountKeyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CognitiveAccountProjectConnectionAccountKeyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := projectconnectionresource.ParseProjectConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Cognitive.ProjectConnectionResourceClient.ProjectConnectionsGet(ctx, *id)
+	resp, err := cognitiveclient.From(clients).ProjectConnectionResourceClient.ProjectConnectionsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -349,7 +350,7 @@ resource "azurerm_cognitive_account_project_connection_account_key" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r CognitiveAccountProjectConnectionAccountKeyResource) importMismatchedAuthType(data acceptance.TestData) string {
+func (r CognitiveAccountProjectConnectionAccountKeyResource) withEntraConnection(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 

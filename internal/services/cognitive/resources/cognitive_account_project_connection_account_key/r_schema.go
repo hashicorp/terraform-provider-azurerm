@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesprojects"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/projectconnectionresource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/validate"
@@ -21,15 +20,17 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Cognitive Services Account Project Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: validate.AccountConnectionName(),
+			ValidateFunc: validate.AccountProjectConnectionName(),
 		},
 
-		"cognitive_account_project_id": commonschema.ResourceIDReferenceRequiredForceNew(&cognitiveservicesprojects.ProjectId{}),
+		"cognitive_account_project_id": commonschema.ResourceIDReferenceRequiredForceNew(&projectconnectionresource.ProjectId{}, "Cognitive Account Project"),
 
 		"account_key": {
+			Description:  "The account key used for authentication.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			Sensitive:    true,
@@ -37,6 +38,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"category": {
+			Description:  "The category of the connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -44,14 +46,16 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"target": {
+			Description:  "The target endpoint or resource for the connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"metadata": {
-			Type:     pluginsdk.TypeMap,
-			Required: true,
+			Description: "A mapping of metadata key-value pairs for the connection. Must include a non-empty ResourceId.",
+			Type:        pluginsdk.TypeMap,
+			Required:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -60,7 +64,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{}
+	return map[string]*pluginsdk.Schema{
+		"authentication_type": {
+			Description: "The authentication type of the connection.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+		},
+	}
 }
 
 func (r Resource) CustomizeDiff() sdk.ResourceFunc {

@@ -11,6 +11,7 @@ type CognitiveAccountProjectConnectionAccountKeyModel struct {
 	Name                      string            `tfschema:"name"`
 	CognitiveAccountProjectId string            `tfschema:"cognitive_account_project_id"`
 	AccountKey                string            `tfschema:"account_key"`
+	AuthType                  string            `tfschema:"authentication_type"`
 	Category                  string            `tfschema:"category"`
 	Metadata                  map[string]string `tfschema:"metadata"`
 	Target                    string            `tfschema:"target"`

@@ -37,3 +37,7 @@ func (r Resource) ResourceType() string {
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return projectconnectionresource.ValidateProjectConnectionID
 }
+
+func (r Resource) Description() string {
+	return "Manages a Cognitive Services (Microsoft Foundry) Account Project Connection with Account Key authentication."
+}
