@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/attachednetworkconnections"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/devcenters"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -30,6 +32,7 @@ type DevCenterAttachedNetworkDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Dev Center Attached Network.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -42,8 +45,9 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"network_connection_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the attached Dev Center Network Connection.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -56,12 +60,16 @@ func (DataSource) ResourceType() string {
 	return "azurerm_dev_center_attached_network"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Dev Center Attached Network."
+}
+
 func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DevCenter.V20250201.AttachedNetworkConnections
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := devcenterclient.From(metadata.Client).V20250201.AttachedNetworkConnections
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DevCenterAttachedNetworkDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

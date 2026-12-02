@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/devcenters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/environmenttypes"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -31,6 +33,7 @@ type DevCenterEnvironmentTypeDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Dev Center Environment Type.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.DevCenterEnvironmentTypeName,
@@ -54,12 +57,16 @@ func (DataSource) ResourceType() string {
 	return "azurerm_dev_center_environment_type"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Dev Center Environment Type."
+}
+
 func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DevCenter.V20250201.EnvironmentTypes
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := devcenterclient.From(metadata.Client).V20250201.EnvironmentTypes
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DevCenterEnvironmentTypeDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

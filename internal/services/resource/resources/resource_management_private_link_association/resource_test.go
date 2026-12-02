@@ -13,18 +13,19 @@ import (
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ResourceManagementPrivateLinkAssociationTestResource struct {
+type ResourceManagementPrivateLinkAssociationResource struct {
 	uuid string
 }
 
 func TestAccResourceManagementPrivateLinkAssociation_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_resource_management_private_link_association", "test")
 	randomUUID, _ := uuid.GenerateUUID()
-	r := ResourceManagementPrivateLinkAssociationTestResource{
+	r := ResourceManagementPrivateLinkAssociationResource{
 		uuid: randomUUID,
 	}
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
@@ -37,7 +38,7 @@ func TestAccResourceManagementPrivateLinkAssociation_regressionTest(t *testing.T
 func TestAccResourceManagementPrivateLinkAssociation_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_resource_management_private_link_association", "test")
 	randomUUID, _ := uuid.GenerateUUID()
-	r := ResourceManagementPrivateLinkAssociationTestResource{
+	r := ResourceManagementPrivateLinkAssociationResource{
 		uuid: randomUUID,
 	}
 
@@ -55,7 +56,7 @@ func TestAccResourceManagementPrivateLinkAssociation_basic(t *testing.T) {
 func TestAccResourceManagementPrivateLinkAssociation_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_resource_management_private_link_association", "test")
 	randomUUID, _ := uuid.GenerateUUID()
-	r := ResourceManagementPrivateLinkAssociationTestResource{
+	r := ResourceManagementPrivateLinkAssociationResource{
 		uuid: randomUUID,
 	}
 
@@ -72,7 +73,7 @@ func TestAccResourceManagementPrivateLinkAssociation_requiresImport(t *testing.T
 
 func TestAccResourceManagementPrivateLinkAssociation_generateName(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_resource_management_private_link_association", "test")
-	r := ResourceManagementPrivateLinkAssociationTestResource{}
+	r := ResourceManagementPrivateLinkAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -85,13 +86,13 @@ func TestAccResourceManagementPrivateLinkAssociation_generateName(t *testing.T) 
 	})
 }
 
-func (r ResourceManagementPrivateLinkAssociationTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ResourceManagementPrivateLinkAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := privatelinkassociation.ParsePrivateLinkAssociationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Resource.PrivateLinkAssociationClient.Get(ctx, *id)
+	resp, err := resourceclient.From(clients).PrivateLinkAssociationClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -99,7 +100,7 @@ func (r ResourceManagementPrivateLinkAssociationTestResource) Exists(ctx context
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ResourceManagementPrivateLinkAssociationTestResource) basic(data acceptance.TestData) string {
+func (r ResourceManagementPrivateLinkAssociationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -116,7 +117,7 @@ resource "azurerm_resource_management_private_link_association" "test" {
 `, r.template(data), r.uuid)
 }
 
-func (r ResourceManagementPrivateLinkAssociationTestResource) generateName(data acceptance.TestData) string {
+func (r ResourceManagementPrivateLinkAssociationResource) generateName(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -135,7 +136,7 @@ resource "azurerm_resource_management_private_link_association" "test" {
 `, r.template(data))
 }
 
-func (r ResourceManagementPrivateLinkAssociationTestResource) requiresImport(data acceptance.TestData) string {
+func (r ResourceManagementPrivateLinkAssociationResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -148,7 +149,7 @@ resource "azurerm_resource_management_private_link_association" "import" {
 `, r.basic(data))
 }
 
-func (r ResourceManagementPrivateLinkAssociationTestResource) template(data acceptance.TestData) string {
+func (r ResourceManagementPrivateLinkAssociationResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "test" {}
 

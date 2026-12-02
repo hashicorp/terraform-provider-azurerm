@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/hostpool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -31,6 +32,7 @@ func TestAccVirtualDesktopHostPool_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -46,6 +48,7 @@ func TestAccVirtualDesktopHostPool_vmTemplate(t *testing.T) {
 				check.That(data.ResourceName).Key("vm_template").IsNotEmpty(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -63,6 +66,7 @@ func TestAccVirtualDesktopHostPool_agentupdates(t *testing.T) {
 				check.That(data.ResourceName).Key("scheduled_agent_updates.0.schedule.0.day_of_week").HasValue("Saturday"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.agentUpdateComplete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -74,6 +78,7 @@ func TestAccVirtualDesktopHostPool_agentupdates(t *testing.T) {
 				check.That(data.ResourceName).Key("scheduled_agent_updates.0.schedule.1.day_of_week").HasValue("Sunday"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.agentUpdateDisabled(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -82,6 +87,7 @@ func TestAccVirtualDesktopHostPool_agentupdates(t *testing.T) {
 				check.That(data.ResourceName).Key("scheduled_agent_updates.0.enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -97,6 +103,7 @@ func TestAccVirtualDesktopHostPool_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -112,6 +119,7 @@ func TestAccVirtualDesktopHostPool_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -119,6 +127,7 @@ func TestAccVirtualDesktopHostPool_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -126,6 +135,7 @@ func TestAccVirtualDesktopHostPool_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -141,6 +151,7 @@ func TestAccVirtualDesktopHostPool_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access").HasValue("Enabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.publicNetworkAccessDisabledUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -148,6 +159,7 @@ func TestAccVirtualDesktopHostPool_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access").HasValue("Disabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.publicNetworkAccessClientOnlyUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -155,6 +167,7 @@ func TestAccVirtualDesktopHostPool_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access").HasValue("EnabledForClientsOnly"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.publicNetworkAccessSessionHostOnlyUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -162,6 +175,7 @@ func TestAccVirtualDesktopHostPool_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access").HasValue("EnabledForSessionHostsOnly"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -169,6 +183,7 @@ func TestAccVirtualDesktopHostPool_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access").HasValue("Enabled"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -199,6 +214,7 @@ func TestAccVirtualDesktopHostPool_multiplePersistent(t *testing.T) {
 				check.That(data.ResourceName).Key("load_balancer_type").HasValue("MultiplePersistent"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -214,6 +230,7 @@ func TestAccVirtualDesktopHostPool_persistent(t *testing.T) {
 				check.That(data.ResourceName).Key("load_balancer_type").HasValue("Persistent"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -229,13 +246,13 @@ func TestAccVirtualDesktopHostPool_multiplePersistentInvalid(t *testing.T) {
 	})
 }
 
-func (VirtualDesktopHostPoolResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualDesktopHostPoolResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := hostpool.ParseHostPoolID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DesktopVirtualization.HostPoolsClient.Get(ctx, *id)
+	resp, err := desktopvirtualizationclient.From(clients).HostPoolsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
