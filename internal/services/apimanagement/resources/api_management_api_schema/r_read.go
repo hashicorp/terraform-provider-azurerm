@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/apischema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementApiSchemaRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ApiSchemasClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).ApiSchemasClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := apischema.ParseApiSchemaID(d.Id())
@@ -34,7 +34,7 @@ func resourceApiManagementApiSchemaRead(d *pluginsdk.ResourceData, meta any) err
 			return nil
 		}
 
-		return fmt.Errorf("making Read request for %s: %s", *id, err)
+		return fmt.Errorf("making Read request for %s: %+v", *id, err)
 	}
 
 	d.Set("resource_group_name", id.ResourceGroupName)
