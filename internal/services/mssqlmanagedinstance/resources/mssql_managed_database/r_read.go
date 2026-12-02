@@ -14,15 +14,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/manageddatabases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstancelongtermretentionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MSSQLManagedInstance.ManagedDatabasesClient
-			longTermRetentionClient := metadata.Client.MSSQLManagedInstance.ManagedInstancesLongTermRetentionPoliciesClient
-			shortTermRetentionClient := metadata.Client.MSSQLManagedInstance.ManagedInstancesShortTermRetentionPoliciesClient
+			client := mssqlmanagedinstanceclient.From(metadata.Client).ManagedDatabasesClient
+			longTermRetentionClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesLongTermRetentionPoliciesClient
+			shortTermRetentionClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesShortTermRetentionPoliciesClient
 
 			id, err := commonids.ParseManagedInstanceDatabaseID(metadata.ResourceData.Id())
 			if err != nil {
@@ -39,7 +40,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(result.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 
 			managedInstanceId := commonids.NewSqlManagedInstanceID(id.SubscriptionId, id.ResourceGroupName, id.ManagedInstanceName)
@@ -53,7 +54,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if result.Model != nil && result.Model.Properties != nil && pointer.From(result.Model.Properties.Status) != manageddatabases.ManagedDatabaseStatusStopped {
 				ltrResp, err := longTermRetentionClient.Get(ctx, *id)
 				if err != nil {
-					return fmt.Errorf("retrieving Long Term Retention Policy for %s: %v", *id, err)
+					return fmt.Errorf("retrieving Long Term Retention Policy for %s: %+v", *id, err)
 				}
 
 				if ltrResp.Model != nil && ltrResp.Model.Properties != nil {
@@ -66,7 +67,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			shortTermRetentionResp, err := shortTermRetentionClient.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving Short Term Retention Policy for  %s: %v", *id, err)
+				return fmt.Errorf("retrieving Short Term Retention Policy for  %s: %+v", *id, err)
 			}
 
 			if shortTermRetentionResp.Model != nil && shortTermRetentionResp.Model.Properties != nil {

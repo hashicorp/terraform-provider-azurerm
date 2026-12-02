@@ -5,12 +5,14 @@ package resource_group_cost_management_export
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/costmanagement/2025-03-01/exports"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/helpers"
 )
 
@@ -18,7 +20,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CostManagement.ExportClient
+			client := costmanagementclient.From(metadata.Client).ExportClient
 
 			id, err := exports.ParseScopedExportID(metadata.ResourceData.Id())
 			if err != nil {
@@ -86,7 +88,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					return fmt.Errorf("expanding `export_data_storage_location`: %+v", err)
 				}
 				if deliveryInfo == nil {
-					return fmt.Errorf("`export_data_storage_location` was empty")
+					return errors.New("`export_data_storage_location` was empty")
 				}
 				props.DeliveryInfo = *deliveryInfo
 			}
@@ -98,7 +100,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("export_data_options") {
 				definition := helpers.ExpandExportDataOptionsFromModel(config.ExportDataOptions)
 				if definition == nil {
-					return fmt.Errorf("`export_data_options` was empty")
+					return errors.New("`export_data_options` was empty")
 				}
 				props.Definition = *definition
 			}
