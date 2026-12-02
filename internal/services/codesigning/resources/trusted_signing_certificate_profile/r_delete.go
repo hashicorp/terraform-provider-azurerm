@@ -10,13 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/codesigning/2025-10-13/certificateprofiles"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	codesigningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
 )
 
 func (Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CodeSigning.Client.CertificateProfiles
+			client := codesigningclient.From(metadata.Client).Client.CertificateProfiles
 			id, err := certificateprofiles.ParseCertificateProfileID(metadata.ResourceData.Id())
 			if err != nil {
 				return err

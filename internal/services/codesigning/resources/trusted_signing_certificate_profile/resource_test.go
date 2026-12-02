@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/codesigning/2025-10-13/certificateprofiles"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	codesigningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -103,12 +104,12 @@ func (TrustedSigningCertificateProfileResource) preCheck(t *testing.T, identityE
 	}
 }
 
-func (TrustedSigningCertificateProfileResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (TrustedSigningCertificateProfileResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := certificateprofiles.ParseCertificateProfileID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.CodeSigning.Client.CertificateProfiles.Get(ctx, *id)
+	resp, err := codesigningclient.From(client).Client.CertificateProfiles.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
