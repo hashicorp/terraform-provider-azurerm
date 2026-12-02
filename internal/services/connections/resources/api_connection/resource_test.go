@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2016-06-01/connections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ApiConnectionTestResource struct{}
+type ApiConnectionResource struct{}
 
 func TestAccApiConnection_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -31,7 +32,7 @@ func TestAccApiConnection_regressionTest(t *testing.T) {
 
 func TestAccApiConnection_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -45,7 +46,7 @@ func TestAccApiConnection_basic(t *testing.T) {
 
 func TestAccApiConnection_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
@@ -59,7 +60,7 @@ func TestAccApiConnection_requiresImport(t *testing.T) {
 
 func TestAccApiConnection_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -81,7 +82,7 @@ func TestAccApiConnection_complete(t *testing.T) {
 
 func TestAccApiConnection_kind(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.kind(data),
@@ -96,7 +97,7 @@ func TestAccApiConnection_kind(t *testing.T) {
 
 func TestAccApiConnection_parameterValueSet(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.parameterValueSet(data, "azurerm_key_vault.test.name"),
@@ -117,7 +118,7 @@ func TestAccApiConnection_parameterValueSet(t *testing.T) {
 
 func TestAccApiConnection_parameterValueType(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_connection", "test")
-	r := ApiConnectionTestResource{}
+	r := ApiConnectionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.parameterValueType(data),
@@ -129,13 +130,13 @@ func TestAccApiConnection_parameterValueType(t *testing.T) {
 	})
 }
 
-func (t ApiConnectionTestResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ApiConnectionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := connections.ParseConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Connections.ConnectionsClient.Get(ctx, *id)
+	resp, err := connectionsclient.From(client).ConnectionsClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -147,7 +148,7 @@ func (t ApiConnectionTestResource) Exists(ctx context.Context, client *clients.C
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (t ApiConnectionTestResource) basic(data acceptance.TestData) string {
+func (t ApiConnectionResource) basic(data acceptance.TestData) string {
 	template := t.template(data)
 	return fmt.Sprintf(`
 %[1]s
@@ -160,7 +161,7 @@ resource "azurerm_api_connection" "test" {
 `, template, data.RandomInteger)
 }
 
-func (t ApiConnectionTestResource) requiresImport(data acceptance.TestData) string {
+func (t ApiConnectionResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -172,7 +173,7 @@ resource "azurerm_api_connection" "import" {
 `, t.basic(data))
 }
 
-func (t ApiConnectionTestResource) complete(data acceptance.TestData) string {
+func (t ApiConnectionResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -228,7 +229,7 @@ resource "azurerm_api_connection" "test_sftpwithssh" {
 `, t.template(data), data.RandomInteger)
 }
 
-func (t ApiConnectionTestResource) completeUpdated(data acceptance.TestData) string {
+func (t ApiConnectionResource) completeUpdated(data acceptance.TestData) string {
 	template := t.template(data)
 	return fmt.Sprintf(`
 %[1]s
@@ -286,7 +287,7 @@ resource "azurerm_api_connection" "test_sftpwithssh" {
 `, template, data.RandomInteger)
 }
 
-func (ApiConnectionTestResource) template(data acceptance.TestData) string {
+func (ApiConnectionResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -322,7 +323,7 @@ data "azurerm_managed_api" "test_sftpwithssh" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (t ApiConnectionTestResource) kind(data acceptance.TestData) string {
+func (t ApiConnectionResource) kind(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -335,7 +336,7 @@ resource "azurerm_api_connection" "test" {
 `, t.template(data), data.RandomInteger)
 }
 
-func (t ApiConnectionTestResource) parameterValueSet(data acceptance.TestData, vaultName string) string {
+func (t ApiConnectionResource) parameterValueSet(data acceptance.TestData, vaultName string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -384,7 +385,7 @@ resource "azurerm_api_connection" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, vaultName)
 }
 
-func (t ApiConnectionTestResource) parameterValueType(data acceptance.TestData) string {
+func (t ApiConnectionResource) parameterValueType(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

@@ -14,20 +14,22 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2016-06-01/managedapis"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/azuresdkhacks"
+	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiConnectionCreate(d *schema.ResourceData, meta any) error {
-	client := azuresdkhacks.NewConnectionsWorkaroundClient(meta.(*clients.Client).Connections.ConnectionsClient)
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := azuresdkhacks.NewConnectionsWorkaroundClient(connectionsclient.From(meta).ConnectionsClient)
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := connections.NewConnectionID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -41,7 +43,7 @@ func resourceApiConnectionCreate(d *schema.ResourceData, meta any) error {
 
 	managedAppId, err := managedapis.ParseManagedApiID(d.Get("managed_api_id").(string))
 	if err != nil {
-		return fmt.Errorf("parsing `managed_app_id`: %+v", err)
+		return err
 	}
 	location := location.Normalize(managedAppId.LocationName)
 	model := azuresdkhacks.ApiConnectionDefinition{

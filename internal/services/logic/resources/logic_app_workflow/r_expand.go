@@ -30,32 +30,32 @@ func expandLogicAppWorkflowParameters(input map[string]any, paramDefs map[string
 		case workflows.ParameterTypeBool:
 			var uv bool
 			if err := json.Unmarshal([]byte(v), &uv); err != nil {
-				return nil, fmt.Errorf("unmarshalling %s to bool: %v", k, err)
+				return nil, fmt.Errorf("unmarshalling %s to bool: %+v", k, err)
 			}
 			value = uv
 		case workflows.ParameterTypeFloat:
 			var uv float64
 			if err := json.Unmarshal([]byte(v), &uv); err != nil {
-				return nil, fmt.Errorf("unmarshalling %s to float64: %v", k, err)
+				return nil, fmt.Errorf("unmarshalling %s to float64: %+v", k, err)
 			}
 			value = uv
 		case workflows.ParameterTypeInt:
 			var uv int
 			if err := json.Unmarshal([]byte(v), &uv); err != nil {
-				return nil, fmt.Errorf("unmarshalling %s to int: %v", k, err)
+				return nil, fmt.Errorf("unmarshalling %s to int: %+v", k, err)
 			}
 			value = uv
 		case workflows.ParameterTypeArray:
 			var uv []any
 			if err := json.Unmarshal([]byte(v), &uv); err != nil {
-				return nil, fmt.Errorf("unmarshalling %s to []interface{}: %v", k, err)
+				return nil, fmt.Errorf("unmarshalling %s to []interface{}: %+v", k, err)
 			}
 			value = uv
 		case workflows.ParameterTypeObject,
 			workflows.ParameterTypeSecureObject:
 			var uv map[string]any
 			if err := json.Unmarshal([]byte(v), &uv); err != nil {
-				return nil, fmt.Errorf("unmarshalling %s to map[string]interface{}: %v", k, err)
+				return nil, fmt.Errorf("unmarshalling %s to map[string]interface{}: %+v", k, err)
 			}
 			value = uv
 		case workflows.ParameterTypeString,

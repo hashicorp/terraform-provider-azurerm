@@ -4,6 +4,7 @@
 package helpers
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -97,13 +98,13 @@ func ContainerAppRegistrySchemaComputed() *pluginsdk.Schema {
 
 func ValidateContainerAppRegistry(r Registry) error {
 	if r.Identity != "" && (r.UserName != "" || r.PasswordSecretRef != "") {
-		return fmt.Errorf("identity and username/password_secret_name are mutually exclusive")
+		return errors.New("identity and username/password_secret_name are mutually exclusive")
 	}
 	if r.Identity == "" && r.UserName == "" && r.PasswordSecretRef == "" {
-		return fmt.Errorf("must supply either identity or username/password_secret_name")
+		return errors.New("must supply either identity or username/password_secret_name")
 	}
 	if (r.UserName != "" && r.PasswordSecretRef == "") || (r.UserName == "" && r.PasswordSecretRef != "") {
-		return fmt.Errorf("must supply both username and password_secret_name")
+		return errors.New("must supply both username and password_secret_name")
 	}
 	return nil
 }
@@ -820,7 +821,7 @@ func FlattenContainerAppIngressTraffic(input *[]containerapps.TrafficWeight, app
 
 	result := make([]TrafficWeight, 0)
 	for _, v := range *input {
-		prefix := fmt.Sprintf("%s--", appName)
+		prefix := appName + "--"
 		result = append(result, TrafficWeight{
 			Label:          pointer.From(v.Label),
 			LatestRevision: pointer.From(v.LatestRevision),
@@ -3249,7 +3250,7 @@ func CustomScaleRuleSchema() *pluginsdk.Schema {
 func CustomScaleRuleSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
-		Optional: true,
+		Computed: true,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"name": {
