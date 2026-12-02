@@ -17,7 +17,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -29,7 +31,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 			appId, err := commonids.ParseWebAppID(webAppSlot.AppServiceId)
 			if err != nil {
 				return err
@@ -45,7 +47,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			var servicePlanId *commonids.AppServicePlanId
 			differentServicePlanToParent := false
 			if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-				return fmt.Errorf("could not determine Service Plan ID for %s: %+v", id, err)
+				return fmt.Errorf("could not determine Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 			}
 
 			servicePlanId, err = commonids.ParseAppServicePlanIDInsensitively(*webApp.Model.Properties.ServerFarmId)
@@ -56,7 +58,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if webAppSlot.ServicePlanID != "" {
 				newServicePlanId, err := commonids.ParseAppServicePlanID(webAppSlot.ServicePlanID)
 				if err != nil {
-					return fmt.Errorf("parsing service_plan_id for %s: %+v", id, err)
+					return err
 				}
 				// we only set `service_plan_id` when it differs from the parent `service_plan_id` which is causing issues
 				// https://github.com/hashicorp/terraform-provider-azurerm/issues/21024
@@ -68,7 +70,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				servicePlanId = newServicePlanId
 			}
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetSlot(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing Windows %s: %+v", id, err)

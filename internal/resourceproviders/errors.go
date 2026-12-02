@@ -14,7 +14,7 @@ var ErrNoAuthorization = errors.New("authorization failed")
 const registrationErrorV4Fmt = `%s.
 Terraform automatically attempts to register the Azure Resource Providers it supports, to
 ensure it is able to provision resources.
-If you don't have permission to register Resource Providers you may wish to disable this
+If you do not have permission to register Resource Providers you may wish to disable this
 functionality by adding the following to the Provider block:
 
 provider "azurerm" {
@@ -28,14 +28,14 @@ may appear misleading - for example:
 > API version 2019-XX-XX was not found for Microsoft.Foo
 
 Could suggest that the Resource Provider "Microsoft.Foo" requires registration, but
-this could also indicate that this Azure Region doesn't support this API version.
+this could also indicate that this Azure Region does not support this API version.
 
 More information on the "resource_provider_registrations" property can be found here:
 https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs#resource-provider-registrations
 
 Encountered the following errors:
 
-%v`
+%+v`
 
 // userError exposes custom messaging depending on the type of error(s) received when attempting to register
 // resource providers.

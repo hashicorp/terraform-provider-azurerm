@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/resources/windows_function_app/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -30,14 +31,18 @@ func (r Resource) ResourceType() string {
 	return "azurerm_windows_function_app"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Windows Function App."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return commonids.ValidateFunctionAppID
 }
 
 func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 	return func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-		client := metadata.Client.AppService.WebAppsClient
-		servicePlanClient := metadata.Client.AppService.ServicePlanClient
+		client := appserviceclient.From(metadata.Client).WebAppsClient
+		servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 		id, err := commonids.ParseFunctionAppID(metadata.ResourceData.Id())
 		if err != nil {
@@ -49,7 +54,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 		}
 		props := site.Model.Properties
 		if props.ServerFarmId == nil {
-			return fmt.Errorf("determining Service Plan ID for Windows %s: %+v", id, err)
+			return fmt.Errorf("determining Service Plan ID for Windows %s: `properties.serverFarmId` was nil", id)
 		}
 		servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(pointer.From(props.ServerFarmId))
 		if err != nil {
