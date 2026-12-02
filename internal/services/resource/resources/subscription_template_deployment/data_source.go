@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/deployments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,12 +20,14 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSubscriptionTemplateDeploymentRead,
+		Description: "Use this data source to access information about an existing Subscription Template Deployment.",
+		Read:        dataSourceSubscriptionTemplateDeploymentRead,
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Subscription Template Deployment.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.TemplateDeploymentName,
@@ -32,8 +35,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 			// Computed
 			"output_content": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The JSON Content of the Outputs of the ARM Template Deployment.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 				// NOTE:  outputs can be strings, ints, objects etc - whilst using a nested object was considered
 				// parsing the JSON using `jsondecode` allows the users to interact with/map objects as required
 			},
@@ -42,9 +46,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceSubscriptionTemplateDeploymentRead(d *schema.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Resource.LegacyDeploymentsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := resourceclient.From(meta).LegacyDeploymentsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := deployments.NewProviderDeploymentID(subscriptionId, d.Get("name").(string))
