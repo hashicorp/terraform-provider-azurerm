@@ -45,7 +45,7 @@ func resourceArmApiManagementIdentityProviderAADB2CCreateUpdate(d *pluginsdk.Res
 			existing, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing %s: %s", id.String(), err)
+					return fmt.Errorf("checking for presence of existing %s: %+v", id.String(), err)
 				}
 			} else {
 				return tf.ImportAsExistsError("azurerm_api_management_identity_provider_aadb2c", id.ID())

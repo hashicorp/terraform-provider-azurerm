@@ -37,7 +37,7 @@ func resourceMsSqlServerRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("retrieving SQL Server %s: %v", id, err)
+		return fmt.Errorf("retrieving SQL Server %s: %+v", id, err)
 	}
 	return resourceMssqlServerSetFlatten(ctx, d, id, resp.Model, meta.(sdk.ClientProvider))
 }

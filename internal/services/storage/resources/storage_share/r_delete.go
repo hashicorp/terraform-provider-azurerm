@@ -25,7 +25,7 @@ func resourceStorageShareDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	if resp, err := fileSharesClient.Delete(ctx, *id, fileshares.DefaultDeleteOperationOptions()); err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting %s: %v", id, err)
+			return fmt.Errorf("deleting %s: %+v", id, err)
 		}
 	}
 

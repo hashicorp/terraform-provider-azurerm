@@ -126,7 +126,7 @@ func dataSourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("flattening `identity`: %+v", err)
 	}
 	if err := d.Set("identity", identity); err != nil {
-		return fmt.Errorf("setting `identity`: %s", err)
+		return fmt.Errorf("setting `identity`: %+v", err)
 	}
 
 	if prop := resp.Properties; prop != nil {
@@ -137,7 +137,7 @@ func dataSourceSpringCloudAppRead(d *pluginsdk.ResourceData, meta any) error {
 		d.Set("tls_enabled", prop.EnableEndToEndTLS)
 
 		if err := d.Set("persistent_disk", flattenSpringCloudAppPersistentDisk(prop.PersistentDisk)); err != nil {
-			return fmt.Errorf("setting `persistent_disk`: %s", err)
+			return fmt.Errorf("setting `persistent_disk`: %+v", err)
 		}
 	}
 

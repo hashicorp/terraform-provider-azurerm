@@ -185,7 +185,7 @@ func TestAccAzureRMLoadBalancerRule_vmssBackendPoolUpdateRemoveLBRule(t *testing
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.vmssBackendPoolWithoutLBRule(data),
 		},
 	})

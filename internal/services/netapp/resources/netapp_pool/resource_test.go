@@ -109,6 +109,7 @@ func TestAccNetAppPool_update(t *testing.T) {
 				check.That(data.ResourceName).Key("qos_type").HasValue("Manual"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -34,6 +34,7 @@ func TestAccVirtualMachine_winTimeZone(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -51,6 +52,7 @@ func TestAccVirtualMachine_SystemAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -68,6 +70,7 @@ func TestAccVirtualMachine_UserAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").HasValue(""),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -85,6 +88,7 @@ func TestAccVirtualMachine_multipleAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 
@@ -100,6 +104,7 @@ func TestAccVirtualMachine_withPPG(t *testing.T) {
 				check.That(data.ResourceName).Key("proximity_placement_group_id").Exists(),
 			),
 		},
+		data.ImportStep("delete_data_disks_on_termination", "delete_os_disk_on_termination"),
 	})
 }
 

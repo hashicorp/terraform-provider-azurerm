@@ -80,14 +80,14 @@ func TestAccWindowsVirtualMachineScaleSet_imagesFromCapturedVirtualMachineImage(
 	r := WindowsVirtualMachineScaleSetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// provision a Virtual Machine and generalize it
 			Config: r.imagesFromVirtualMachinePrerequisitesWithVM(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(WindowsVirtualMachineResource{}.generalizeVirtualMachine, "azurerm_windows_virtual_machine.source"),
 			),
 		},
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// then capture two images from its managed OS disk
 			Config: r.imagesFromVirtualMachinePrerequisitesWithImage(data),
 		},
@@ -187,7 +187,7 @@ func TestAccWindowsVirtualMachineScaleSet_imagesPlan(t *testing.T) {
 	sku := "plsk-win-byol-azr-m"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(publisher, offer, sku)),

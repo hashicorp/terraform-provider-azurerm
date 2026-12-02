@@ -63,7 +63,7 @@ func resourceApiManagementApiRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("terms_of_service_url", pointer.From(props.TermsOfServiceURL))
 
 			if err := d.Set("protocols", flattenApiManagementApiProtocols(props.Protocols)); err != nil {
-				return fmt.Errorf("setting `protocols`: %s", err)
+				return fmt.Errorf("setting `protocols`: %+v", err)
 			}
 
 			if err := d.Set("subscription_key_parameter_names", flattenApiManagementApiSubscriptionKeyParamNames(props.SubscriptionKeyParameterNames)); err != nil {

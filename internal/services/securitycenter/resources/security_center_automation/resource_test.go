@@ -116,6 +116,7 @@ func TestAccSecurityCenterAutomation_ruleSingle(t *testing.T) {
 		{
 			Config: r.ruleSingle(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("source.#").HasValue("1"),
 				check.That(data.ResourceName).Key("source.0.rule_set.#").HasValue("1"),
 			),
@@ -132,6 +133,7 @@ func TestAccSecurityCenterAutomation_ruleMulti(t *testing.T) {
 		{
 			Config: r.ruleMulti(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("source.#").HasValue("1"),
 				check.That(data.ResourceName).Key("source.0.rule_set.#").HasValue("1"),
 				check.That(data.ResourceName).Key("source.0.rule_set.0.rule.#").HasValue("3"),
@@ -149,6 +151,7 @@ func TestAccSecurityCenterAutomation_ruleSetMulti(t *testing.T) {
 		{
 			Config: r.ruleSetMulti(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("source.#").HasValue("1"),
 				check.That(data.ResourceName).Key("source.0.rule_set.#").HasValue("2"),
 				check.That(data.ResourceName).Key("source.0.rule_set.0.rule.#").HasValue("2"),
@@ -167,6 +170,7 @@ func TestAccSecurityCenterAutomation_scopeMulti(t *testing.T) {
 		{
 			Config: r.scopeMulti(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("scopes.#").HasValue("3"),
 			),
 		},
@@ -182,6 +186,7 @@ func TestAccSecurityCenterAutomation_actionMulti(t *testing.T) {
 		{
 			Config: r.actionMulti(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("action.#").HasValue("2"),
 			),
 		},
@@ -197,6 +202,7 @@ func TestAccSecurityCenterAutomation_sourceMulti(t *testing.T) {
 		{
 			Config: r.sourceMulti(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("source.#").HasValue("9"),
 				check.That(data.ResourceName).Key("source.0.rule_set.#").HasValue("1"),
 				check.That(data.ResourceName).Key("source.1.rule_set.#").HasValue("1"),

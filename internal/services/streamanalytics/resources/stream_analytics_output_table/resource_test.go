@@ -47,6 +47,7 @@ func TestAccStreamAnalyticsOutputTable_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("storage_account_key"),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(

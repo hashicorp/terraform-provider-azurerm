@@ -60,6 +60,7 @@ func TestAccDataFactoryLinkedServiceKeyVault_update(t *testing.T) {
 				check.That(data.ResourceName).Key("description").HasValue("test description"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update2(data),
 			Check: acceptance.ComposeTestCheckFunc(

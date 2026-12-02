@@ -34,7 +34,7 @@ func TestAccManagedDiskSASToken_basic(t *testing.T) {
 	r := ManagedDiskSASTokenResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the token is not read back, so an import has nothing to compare
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -55,7 +55,7 @@ func (t ManagedDiskSASTokenResource) Exists(ctx context.Context, clients sdk.Cli
 	}
 
 	if string(*resp.Model.Properties.DiskState) != "ActiveSAS" {
-		return nil, fmt.Errorf("Disk SAS token %s (resource group %s): %s", id.DiskName, id.ResourceGroupName, err)
+		return nil, fmt.Errorf("Disk SAS token %s (resource group %s) was not active", id.DiskName, id.ResourceGroupName)
 	}
 
 	return pointer.To(resp.Model != nil), nil

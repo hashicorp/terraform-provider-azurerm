@@ -23,7 +23,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			}
 			client := automationclient.From(meta.Client).SourceControl
 			if _, err = client.Delete(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %s: %v", *id, err)
+				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 			return nil
 		},

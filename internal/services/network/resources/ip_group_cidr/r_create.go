@@ -38,7 +38,7 @@ func resourceIpGroupCidrCreate(d *pluginsdk.ResourceData, meta any) error {
 	existing, err := client.Get(ctx, *ipGroupId, ipgroups.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("checking for presence of existing %s: %s", ipGroupId, err)
+			return fmt.Errorf("checking for presence of existing %s: %+v", ipGroupId, err)
 		}
 	}
 
