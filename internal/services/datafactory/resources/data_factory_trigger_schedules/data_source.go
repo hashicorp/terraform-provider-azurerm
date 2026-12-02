@@ -12,10 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type DataSource struct{}
+
+var _ sdk.DataSource = DataSource{}
 
 type TriggerSchedulesDataSourceModel struct {
 	DataFactoryID string   `tfschema:"data_factory_id"`
@@ -25,6 +28,7 @@ type TriggerSchedulesDataSourceModel struct {
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"data_factory_id": {
+			Description:  "The ID of the Azure Data Factory to fetch trigger schedules from.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: factories.ValidateFactoryID,
@@ -35,8 +39,9 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"items": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of trigger schedule names available in this Azure Data Factory.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -52,6 +57,10 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_data_factory_trigger_schedules"
 }
 
+func (d DataSource) Description() string {
+	return "Use this data source to access information about all existing trigger schedules in Azure Data Factory."
+}
+
 func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
@@ -61,7 +70,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.DataFactory.TriggersClient
+			client := datafactoryclient.From(metadata.Client).TriggersClient
 
 			dataFactoryId, err := factories.ParseFactoryID(model.DataFactoryID)
 			if err != nil {
