@@ -536,7 +536,6 @@ func TestAccVirtualNetwork_tagCount(t *testing.T) {
 	})
 }
 
-<<<<<<< HEAD:internal/services/network/virtual_network_resource_test.go
 func TestAccVirtualNetwork_overlappedSummarizedGatewayPrefixesError(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_virtual_network", "test")
 	r := VirtualNetworkResource{}
@@ -549,10 +548,7 @@ func TestAccVirtualNetwork_overlappedSummarizedGatewayPrefixesError(t *testing.T
 	})
 }
 
-func (r VirtualNetworkResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-=======
 func (r VirtualNetworkResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
->>>>>>> main:internal/services/network/resources/virtual_network/resource_test.go
 	id, err := commonids.ParseVirtualNetworkID(state.ID)
 	if err != nil {
 		return nil, err
