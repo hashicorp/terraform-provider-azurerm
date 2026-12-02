@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -11,15 +12,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/componentfeaturesandpricingapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.ComponentsClient
-	billingClient := meta.(*clients.Client).AppInsights.BillingClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).ComponentsClient
+	billingClient := applicationinsightsclient.From(meta).BillingClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := componentsapis.ParseComponentID(d.Id())
@@ -29,7 +30,7 @@ func resourceApplicationInsightsUpdate(d *pluginsdk.ResourceData, meta any) erro
 
 	existing, err := client.ComponentsGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 	if existing.Model == nil {
 		return fmt.Errorf("retrieving %s: `model` was nil", id)
@@ -42,7 +43,7 @@ func resourceApplicationInsightsUpdate(d *pluginsdk.ResourceData, meta any) erro
 
 	oldWorkspaceId, newWorkspaceId := d.GetChange("workspace_id")
 	if oldWorkspaceId.(string) != "" && newWorkspaceId.(string) == "" {
-		return fmt.Errorf("`workspace_id` cannot be removed after set. If `workspace_id` is not specified but you encounter a diff, this might indicate a Microsoft initiated automatic migration from classic resources to workspace-based resources. If this is the case, please update `workspace_id` in your config file to the new value")
+		return errors.New("`workspace_id` cannot be removed after set. If `workspace_id` is not specified but you encounter a diff, this might indicate a Microsoft initiated automatic migration from classic resources to workspace-based resources. If this is the case, please update `workspace_id` in your config file to the new value")
 	}
 
 	if d.HasChange("sampling_percentage") {
