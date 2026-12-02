@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package kubernetes
@@ -108,7 +108,7 @@ func ParseKubeConfig(config string) (*KubeConfig, error) {
 
 func ParseKubeConfigAAD(config string) (*KubeConfigAAD, error) {
 	if config == "" {
-		return nil, fmt.Errorf("cannot parse empty config")
+		return nil, errors.New("cannot parse empty config")
 	}
 
 	var kubeConfig KubeConfigAAD
