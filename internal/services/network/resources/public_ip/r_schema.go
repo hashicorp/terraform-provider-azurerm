@@ -62,10 +62,10 @@ func publicIpSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"sku": {
-			Description: "The SKU of the Public IP.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
-			Default:     string(publicipaddresses.PublicIPAddressSkuNameStandard),
+			Description:  "The SKU of the Public IP.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			Default:      string(publicipaddresses.PublicIPAddressSkuNameStandard),
 			ValidateFunc: validation.StringInSlice(publicipaddresses.PossibleValuesForPublicIPAddressSkuName(), false),
 		},
 
