@@ -11,15 +11,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2025-08-01/vaults"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceRecoveryServicesVaultUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).RecoveryServices.VaultsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := recoveryservicesclient.From(meta).VaultsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id := vaults.NewVaultID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -41,10 +42,10 @@ func resourceRecoveryServicesVaultUpdate(d *pluginsdk.ResourceData, meta any) er
 		prop := model.Properties
 		if prop.Encryption != nil {
 			if encryption == nil {
-				return errors.New("once encryption with your own key has been enabled it's not possible to disable it")
+				return errors.New("once encryption with your own key has been enabled it is not possible to disable it")
 			}
 			if *encryption.InfrastructureEncryption != *prop.Encryption.InfrastructureEncryption {
-				return errors.New("once `infrastructure_encryption_enabled` has been set it's not possible to change it")
+				return errors.New("once `infrastructure_encryption_enabled` has been set it is not possible to change it")
 			}
 			if d.HasChange("sku") {
 				// Once encryption has been enabled, calling `CreateOrUpdate` without it is not allowed.

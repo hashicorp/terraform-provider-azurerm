@@ -681,7 +681,7 @@ func FlattenSiteConfigLinuxFunctionAppSlot(functionAppSlotSiteConfig *webapps.Si
 	if functionAppSlotSiteConfig.LinuxFxVersion != nil {
 		decoded, err := helpers.DecodeFunctionAppLinuxFxVersion(*functionAppSlotSiteConfig.LinuxFxVersion)
 		if err != nil {
-			return nil, fmt.Errorf("flattening site config: %s", err)
+			return nil, fmt.Errorf("flattening site config: %+v", err)
 		}
 		appStack = decoded
 	}

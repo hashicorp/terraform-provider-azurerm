@@ -15,6 +15,7 @@ import (
 func RegisterResource() *pluginsdk.Resource {
 	schema := map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name (or path) of the Directory that should be created within this File Share.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		"storage_share_url": {
+			Description:  "The Storage Share URL in which this file will be placed into.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,10 +33,11 @@ func RegisterResource() *pluginsdk.Resource {
 		"metadata": helpers.MetaDataSchema(),
 	}
 	return &pluginsdk.Resource{
-		Create: resourceStorageShareDirectoryCreate,
-		Read:   resourceStorageShareDirectoryRead,
-		Update: resourceStorageShareDirectoryUpdate,
-		Delete: resourceStorageShareDirectoryDelete,
+		Description: "Manages a Directory within an Azure Storage File Share.",
+		Create:      resourceStorageShareDirectoryCreate,
+		Read:        resourceStorageShareDirectoryRead,
+		Update:      resourceStorageShareDirectoryUpdate,
+		Delete:      resourceStorageShareDirectoryDelete,
 
 		Importer: helpers.ImporterValidatingStorageResourceId(func(id, storageDomainSuffix string) error {
 			_, err := directories.ParseDirectoryID(id, storageDomainSuffix)

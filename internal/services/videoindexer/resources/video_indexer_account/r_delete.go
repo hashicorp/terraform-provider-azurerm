@@ -10,13 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/videoindexer/2025-04-01/accounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	videoindexerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/videoindexer/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.VideoIndexer.AccountClient
+			client := videoindexerclient.From(metadata.Client).AccountClient
 
 			id, err := accounts.ParseAccountID(metadata.ResourceData.Id())
 			if err != nil {
@@ -24,7 +25,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			}
 
 			if _, err := client.Delete(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %s: %v", id, err)
+				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 
 			return nil
