@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
 
 import (
 	"fmt"
+	"net/http"
 
 	storage "github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storageactions/2023-01-01/storagetasks"
@@ -39,6 +40,7 @@ type Client struct {
 	StorageUseAzureAD bool
 
 	authConfigForAzureAD *auth.Credentials
+	transport            http.RoundTripper
 }
 
 func NewClient(o *common.ClientOptions) (*Client, error) {
@@ -113,6 +115,7 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		StorageTasksClient: storageTasksClient,
 
 		StorageDomainSuffix: *storageSuffix,
+		transport:           o.Transport,
 	}
 
 	if o.StorageUseAzureAD {
