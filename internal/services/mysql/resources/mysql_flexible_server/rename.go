@@ -14,8 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/checknameavailability"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/servers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	mysqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -60,7 +60,7 @@ func mysqlFlexibleServerHasOtherChanges(d interface{ HasChange(string) bool }) b
 	return false
 }
 
-func resourceMysqlFlexibleServerRename(ctx context.Context, d *pluginsdk.ResourceData, meta *clients.Client, sourceID servers.FlexibleServerId) (err error) {
+func resourceMysqlFlexibleServerRename(ctx context.Context, d *pluginsdk.ResourceData, meta any, sourceID servers.FlexibleServerId) (err error) {
 	// Until completion is verified, the source remains the only identity we can safely retain.
 	defer func() {
 		if err != nil && d.Id() == sourceID.ID() {
@@ -85,7 +85,7 @@ func resourceMysqlFlexibleServerRename(ctx context.Context, d *pluginsdk.Resourc
 		return fmt.Errorf("renaming a MySQL Flexible Server requires a different name, ignoring case")
 	}
 
-	client := meta.MySQL.FlexibleServers.Servers
+	client := mysqlclient.From(meta).FlexibleServers.Servers
 	source, err := client.Get(ctx, sourceID)
 	if err != nil {
 		return fmt.Errorf("retrieving rename source %s: %+v", sourceID, err)
@@ -109,7 +109,7 @@ func resourceMysqlFlexibleServerRename(ctx context.Context, d *pluginsdk.Resourc
 		return fmt.Errorf("checking rename destination %s: %+v", destinationID, err)
 	}
 
-	availabilityClient := meta.MySQL.FlexibleServers.CheckNameAvailability
+	availabilityClient := mysqlclient.From(meta).FlexibleServers.CheckNameAvailability
 	availabilityRequest := checknameavailability.NameAvailabilityRequest{
 		Name: destinationID.FlexibleServerName,
 		Type: pointer.To("Microsoft.DBforMySQL/flexibleServers"),
@@ -132,7 +132,7 @@ func resourceMysqlFlexibleServerRename(ctx context.Context, d *pluginsdk.Resourc
 		return fmt.Errorf("name %q is unavailable: %s", destinationID.FlexibleServerName, pointer.From(availability.Model.Message))
 	}
 
-	result, err := meta.MySQL.FlexibleServerRename.Create(ctx, destinationID, servers.Server{
+	result, err := mysqlclient.From(meta).FlexibleServerRename.Create(ctx, destinationID, servers.Server{
 		Location: source.Model.Location,
 		Properties: &servers.ServerProperties{
 			CreateMode:             pointer.To(servers.CreateMode("Rename")),
