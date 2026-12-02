@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SiteRecoveryReplicationPolicyHyperVResource struct{}
+type SiteRecoveryHypervReplicationPolicyResource struct{}
 
 func TestAccSiteRecoveryReplicationPolicyHyperV_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_site_recovery_hyperv_replication_policy", "test")
-	r := SiteRecoveryReplicationPolicyHyperVResource{}
+	r := SiteRecoveryHypervReplicationPolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func TestAccSiteRecoveryReplicationPolicyHyperV_basic(t *testing.T) {
 
 func TestAccSiteRecoveryReplicationPolicyHyperV_noSnapshots(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_site_recovery_hyperv_replication_policy", "test")
-	r := SiteRecoveryReplicationPolicyHyperVResource{}
+	r := SiteRecoveryHypervReplicationPolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -51,7 +52,7 @@ func TestAccSiteRecoveryReplicationPolicyHyperV_noSnapshots(t *testing.T) {
 	})
 }
 
-func (SiteRecoveryReplicationPolicyHyperVResource) basic(data acceptance.TestData, retentionInHours int, snapshotFrequencyInHours int, replicationInterval int) string {
+func (SiteRecoveryHypervReplicationPolicyResource) basic(data acceptance.TestData, retentionInHours int, snapshotFrequencyInHours int, replicationInterval int) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -79,13 +80,13 @@ resource "azurerm_site_recovery_hyperv_replication_policy" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, retentionInHours, snapshotFrequencyInHours, replicationInterval)
 }
 
-func (t SiteRecoveryReplicationPolicyHyperVResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t SiteRecoveryHypervReplicationPolicyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := replicationpolicies.ParseReplicationPolicyID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RecoveryServices.ReplicationPoliciesClient.Get(ctx, *id)
+	resp, err := recoveryservicesclient.From(clients).ReplicationPoliciesClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
