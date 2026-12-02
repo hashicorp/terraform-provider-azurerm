@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2022-10-01/tables"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2025-07-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
@@ -26,7 +27,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			workspaceId := workspaces.NewWorkspaceID(id.SubscriptionId, id.ResourceGroupName, id.WorkspaceName)
 
-			client := metadata.Client.LogAnalytics.TablesClient
+			client := loganalyticsclient.From(metadata.Client).TablesClient
 
 			resp, err := client.Get(ctx, *id)
 			if err != nil {

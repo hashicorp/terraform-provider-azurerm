@@ -13,6 +13,7 @@ import (
 func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Build Deployment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The ID of the Spring Cloud Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,15 +29,17 @@ func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"build_result_id": {
+			Description:  "The ID of the Spring Cloud Build Result.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"application_performance_monitoring_ids": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MinItems: 1,
+			Description: "A list of Spring Cloud Application Performance Monitoring IDs.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MinItems:    1,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: appplatform.ValidateApmID,
@@ -43,6 +47,7 @@ func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"addon_json": {
+			Description:      "A JSON object that contains the addon configurations of the Spring Cloud Build Deployment.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			Computed:         true, // azignore:AZS007 - pre-existing violation
@@ -51,8 +56,9 @@ func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"environment_variables": {
-			Type:     pluginsdk.TypeMap,
-			Optional: true,
+			Description: "The environment variables of the Spring Cloud Deployment as a map of key-value pairs.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -60,6 +66,7 @@ func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"instance_count": {
+			Description:  "The required instance count of the Spring Cloud Deployment.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
@@ -74,17 +81,19 @@ func springCloudBuildDeploymentSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Computed: true, // azignore:AZS007 - pre-existing violation
+						Description: "The required CPU of the Spring Cloud Deployment.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Computed:    true, // azignore:AZS007 - pre-existing violation
 						// NOTE: we're intentionally not validating this field since additional values are possible when enabled by the service team
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"memory": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Computed: true, // azignore:AZS007 - pre-existing violation
+						Description: "The required memory size of the Spring Cloud Deployment.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Computed:    true, // azignore:AZS007 - pre-existing violation
 						// NOTE: we're intentionally not validating this field since additional values are possible when enabled by the service team
 						ValidateFunc: validation.StringIsNotEmpty,
 					},

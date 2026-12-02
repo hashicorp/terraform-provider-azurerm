@@ -13,13 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2020-03-01/privateendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.StreamAnalytics.EndpointsClient
+			client := streamanalyticsclient.From(metadata.Client).EndpointsClient
 			id, err := privateendpoints.ParsePrivateEndpointID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -33,7 +34,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("reading %s: %+v", *id, err)
 			}
 
-			if resp.Model.Properties.ManualPrivateLinkServiceConnections == nil {
+			if resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.ManualPrivateLinkServiceConnections == nil {
 				return errors.New("no private link service connections available")
 			}
 

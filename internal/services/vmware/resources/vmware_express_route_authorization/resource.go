@@ -12,9 +12,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVmwareExpressRouteAuthorizationCreate,
-		Read:   resourceVmwareExpressRouteAuthorizationRead,
-		Delete: resourceVmwareExpressRouteAuthorizationDelete,
+		Description: "Manages an Azure VMware Solution ExpressRoute Circuit Authorization.",
+		Create:      resourceVmwareExpressRouteAuthorizationCreate,
+		Read:        resourceVmwareExpressRouteAuthorizationRead,
+		Delete:      resourceVmwareExpressRouteAuthorizationDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

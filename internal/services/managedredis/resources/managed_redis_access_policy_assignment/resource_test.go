@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redisenterprise/2025-07-01/databases"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -58,13 +59,13 @@ func TestAccManagedRedisAccessPolicyAssignment_requiresImport(t *testing.T) {
 	})
 }
 
-func (r ManagedRedisAccessPolicyAssignmentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ManagedRedisAccessPolicyAssignmentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := databases.ParseAccessPolicyAssignmentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ManagedRedis.DatabaseClient.AccessPolicyAssignmentGet(ctx, *id)
+	resp, err := managedredisclient.From(clients).DatabaseClient.AccessPolicyAssignmentGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

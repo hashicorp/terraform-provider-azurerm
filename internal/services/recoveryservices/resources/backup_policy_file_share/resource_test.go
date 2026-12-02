@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2024-10-01/protectionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -288,6 +289,7 @@ func TestAccBackupProtectionPolicyFileShare_updateDaily(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeDaily(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -321,6 +323,7 @@ func TestAccBackupProtectionPolicyFileShare_updateDailyRetentionToWeekly(t *test
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.WeeklyRetention(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -347,6 +350,7 @@ func TestAccBackupProtectionPolicyFileShare_updateWeeklyRetentionToMonthly(t *te
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.MonthlyRetention(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -374,6 +378,7 @@ func TestAccBackupProtectionPolicyFileShare_updateMonthlyRetentionToYearly(t *te
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.YearlyRetention(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -402,6 +407,7 @@ func TestAccBackupProtectionPolicyFileShare_updateYearlyRetentionToDaily(t *test
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicDaily(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -467,13 +473,13 @@ func TestAccBackupProtectionPolicyFileShare_completeDays(t *testing.T) {
 	})
 }
 
-func (t BackupPolicyFileShareResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BackupPolicyFileShareResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := protectionpolicies.ParseBackupPolicyID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RecoveryServices.ProtectionPoliciesClient.Get(ctx, *id)
+	resp, err := recoveryservicesclient.From(clients).ProtectionPoliciesClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Recovery Service Protection Policy (%s): %+v", id, err)
 	}

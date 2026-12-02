@@ -15,9 +15,12 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/netappaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	keyVaultClient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 )
 
@@ -25,9 +28,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 90 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetApp.AccountClient
-			keyVaultsClient := metadata.Client.KeyVault
-			subscriptionId := commonids.NewSubscriptionID(metadata.Client.Account.SubscriptionId)
+			client := netappclient.From(metadata.Client).AccountClient
+			keyVaultsClient := keyvaultclient.From(metadata.Client)
+			subscriptionId := commonids.NewSubscriptionID(account.From(metadata.Client).SubscriptionId)
 
 			var model models.NetAppAccountEncryption
 			if err := metadata.Decode(&model); err != nil {
@@ -46,16 +49,18 @@ func (r Resource) Create() sdk.ResourceFunc {
 			locks.ByID(accountID.ID())
 			defer locks.UnlockByID(accountID.ID())
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.AccountsGet(ctx, pointer.From(accountID))
 				if err != nil {
 					if response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("not found %s: %s", accountID.ID(), err)
+						return fmt.Errorf("not found %s: %+v", accountID.ID(), err)
 					}
+
+					return fmt.Errorf("retrieving %s: %+v", accountID, err)
 				}
 
 				if !response.WasNotFound(existing.HttpResponse) {
-					if existing.Model.Properties.Encryption != nil && existing.Model.Properties.Encryption.KeySource != nil && pointer.From(existing.Model.Properties.Encryption.KeySource) == netappaccounts.KeySourceMicrosoftPointKeyVault {
+					if existing.Model != nil && existing.Model.Properties != nil && existing.Model.Properties.Encryption != nil && existing.Model.Properties.Encryption.KeySource != nil && pointer.From(existing.Model.Properties.Encryption.KeySource) == netappaccounts.KeySourceMicrosoftPointKeyVault {
 						return tf.ImportAsExistsError(r.ResourceType(), accountID.ID())
 					}
 				}
@@ -83,7 +88,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	}
 }
 
-func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyVaultClient.Client, subscriptionID commonids.SubscriptionId, model *models.NetAppAccountEncryption) (*netappaccounts.AccountEncryption, error) {
+func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyvaultclient.Client, subscriptionID commonids.SubscriptionId, model *models.NetAppAccountEncryption) (*netappaccounts.AccountEncryption, error) {
 	encryptionProperty := netappaccounts.AccountEncryption{
 		KeySource: pointer.To(netappaccounts.KeySourceMicrosoftPointNetApp),
 	}
@@ -106,7 +111,7 @@ func expandEncryption(ctx context.Context, input string, keyVaultsClient *keyVau
 		// Same-tenant scenario: lookup the key vault ID
 		keyVaultID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionID, keyId.KeyVaultBaseURL)
 		if err != nil {
-			return nil, fmt.Errorf("retrieving the resource id the key vault at url %q: %s", keyId.KeyVaultBaseURL, err)
+			return nil, fmt.Errorf("retrieving the resource id the key vault at url %q: %+v", keyId.KeyVaultBaseURL, err)
 		}
 
 		if keyVaultID == nil {

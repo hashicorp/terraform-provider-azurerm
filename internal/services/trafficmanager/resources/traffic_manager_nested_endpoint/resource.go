@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceNestedEndpointCreateUpdate,
-		Read:   resourceNestedEndpointRead,
-		Update: resourceNestedEndpointCreateUpdate,
-		Delete: resourceNestedEndpointDelete,
+		Description: "Manages a Nested Endpoint within a Traffic Manager Profile.",
+		Create:      resourceNestedEndpointCreateUpdate,
+		Read:        resourceNestedEndpointRead,
+		Update:      resourceNestedEndpointCreateUpdate,
+		Delete:      resourceNestedEndpointDelete,
 		Importer: schema.ValidateResourceIDPriorToImport(func(id string) error {
 			endpointType, err := trafficmanagers.ParseEndpointTypeID(id)
 			if err != nil {
