@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package marketplace_agreement_test
@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/marketplaceordering/2015-06-01/agreements"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -47,7 +49,7 @@ func TestAccMarketplaceAgreement_basic(t *testing.T) {
 	offer := "waf"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(offer)),
@@ -71,7 +73,7 @@ func TestAccMarketplaceAgreement_requiresImport(t *testing.T) {
 	offer := "barracuda-ng-firewall"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(offer)),
@@ -90,20 +92,20 @@ func TestAccMarketplaceAgreement_requiresImport(t *testing.T) {
 	})
 }
 
-func (t MarketplaceAgreementResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t MarketplaceAgreementResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := agreements.ParsePlanID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	agreementId := agreements.NewOfferPlanID(id.SubscriptionId, id.PublisherId, id.OfferId, id.PlanId)
-	resp, err := clients.Compute.MarketplaceAgreementsClient.MarketplaceAgreementsGet(ctx, agreementId)
+	resp, err := computeclient.From(clients).MarketplaceAgreementsClient.MarketplaceAgreementsGet(ctx, agreementId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Compute Marketplace Agreement %q", id)
 	}
 
 	if resp.Model == nil {
-		return pointer.To(false), fmt.Errorf("retrieving %s, %+v", *id, err)
+		return pointer.To(false), fmt.Errorf("retrieving %s: `model` was nil", *id)
 	}
 
 	if model := resp.Model; model != nil {
@@ -152,9 +154,9 @@ provider "azurerm" {
 }
 
 func (r MarketplaceAgreementResource) cancelExistingAgreement(offer string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		client := clients.Compute.MarketplaceAgreementsClient
-		subscriptionId := clients.Account.SubscriptionId
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		client := computeclient.From(clients).MarketplaceAgreementsClient
+		subscriptionId := account.From(clients).SubscriptionId
 		ctx, cancel := context.WithDeadline(ctx, time.Now().Add(15*time.Minute))
 		defer cancel()
 
