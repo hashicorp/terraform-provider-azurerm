@@ -196,6 +196,29 @@ BEGIN
 END
 "@
 
+$agReady = $false
+for ($i = 0; $i -lt 60; $i++) {
+  $readyCount = [int](Invoke-Sql -Query @"
+USE master;
+SELECT COUNT(1)
+FROM sys.dm_hadr_availability_replica_states rs
+JOIN sys.availability_groups ag ON rs.group_id = ag.group_id
+WHERE ag.name = N'$sqlAgName'
+  AND rs.is_local = 1
+  AND rs.role_desc = N'PRIMARY'
+  AND rs.operational_state_desc = N'ONLINE'
+  AND rs.recovery_health = 1;
+"@ -Scalar)
+  if ($readyCount -ge 1) {
+    $agReady = $true
+    break
+  }
+  Start-Sleep -Seconds 2
+}
+if (-not $agReady) {
+  throw "Timed out waiting for availability group '$sqlAgName' to become PRIMARY and ONLINE."
+}
+
 Invoke-Sql -Query @"
 USE master;
 IF NOT EXISTS (SELECT 1 FROM sys.availability_groups WHERE name = N'$dagName')
