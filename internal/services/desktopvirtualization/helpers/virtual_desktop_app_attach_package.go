@@ -61,7 +61,7 @@ func GetMsixImageProperties(ctx context.Context, metadata sdk.ResourceMetaData, 
 
 	var concatenatedAvailableMsixPackageNameBuilder strings.Builder
 	for hostPoolReference, packageFullNames := range availableMsixPackageNames {
-		concatenatedAvailableMsixPackageNameBuilder.WriteString(fmt.Sprintf("%v from %s, ", packageFullNames, hostPoolReference))
+		fmt.Fprintf(&concatenatedAvailableMsixPackageNameBuilder, "%v from %s, ", packageFullNames, hostPoolReference)
 	}
 
 	concatenatedAvailableMsixPackageNames := strings.TrimSuffix(concatenatedAvailableMsixPackageNameBuilder.String(), ", ")

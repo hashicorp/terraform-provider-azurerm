@@ -116,13 +116,13 @@ func (r VirtualDesktopAppAttachPackageResource) template(data acceptance.TestDat
 
 	var fileShareConfigBuilder strings.Builder
 	for i, cimFileName := range cimFileNames {
-		fileShareConfigBuilder.WriteString(fmt.Sprintf(`
+		fmt.Fprintf(&fileShareConfigBuilder, `
 resource "azurerm_storage_share_file" "test%[1]d" {
   name              = "%[2]s"
   source            = "${path.module}/../../testdata/%[2]s"
   storage_share_url = azurerm_storage_share.test.url
 }
-`, i, cimFileName))
+`, i, cimFileName)
 	}
 
 	return fmt.Sprintf(`
