@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/marketplaceordering/2015-06-01/agreements"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceMarketplaceAgreementRead,
+		Description: "Uses this data source to access information about an existing Marketplace Agreement.",
+		Read:        dataSourceMarketplaceAgreementRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,26 +28,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"offer": {
+				Description:  "The Offer of the Marketplace Image.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"plan": {
+				Description:  "The Plan of the Marketplace Image.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"publisher": {
+				Description:  "The Publisher of the Marketplace Image.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"accepted": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the Marketplace Agreement has been accepted.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"license_text_link": {
@@ -62,9 +68,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.MarketplaceAgreementsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).MarketplaceAgreementsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	// The Resource ID for this is the Plan ID, however we have to retrieve information about the signed plan
@@ -77,7 +83,7 @@ func dataSourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) err
 			return fmt.Errorf("%s was not found", getId)
 		}
 
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

@@ -12,18 +12,19 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/helpers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Oracle.OracleClient.AutonomousDatabases
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := oracleclient.From(metadata.Client).OracleClient.AutonomousDatabases
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model AutonomousDatabaseRegularResourceModel
 			if err := metadata.Decode(&model); err != nil {
@@ -34,7 +35,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				model.ResourceGroupName,
 				model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -51,6 +52,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				ComputeCount:                      pointer.To(model.ComputeCount),
 				ComputeModel:                      pointer.ToEnum[autonomousdatabases.ComputeModel](model.ComputeModel),
 				DataBaseType:                      "Regular",
+				DataStorageSizeInTbs:              pointer.To(model.DataStorageSizeInTbs),
 				DbWorkload:                        pointer.ToEnum[autonomousdatabases.WorkloadType](model.DbWorkload),
 				DbVersion:                         pointer.To(model.DbVersion),
 				DisplayName:                       pointer.To(model.DisplayName),
@@ -61,12 +63,6 @@ func (r Resource) Create() sdk.ResourceFunc {
 				NcharacterSet:                     pointer.To(model.NationalCharacterSet),
 				AutonomousMaintenanceScheduleType: pointer.ToEnum[autonomousdatabases.AutonomousMaintenanceScheduleType](model.MaintenancePatchLevel),
 				WhitelistedIPs:                    pointer.To(model.AllowedIps),
-			}
-
-			if !features.SixPointOh() && !pluginsdk.IsExplicitlyNullInConfig(metadata.ResourceData, "data_storage_size_in_tbs") {
-				properties.DataStorageSizeInTbs = pointer.To(model.DataStorageSizeInTbs)
-			} else {
-				properties.DataStorageSizeInGbs = pointer.To(model.DataStorageSizeInGb)
 			}
 
 			if len(model.CustomerContacts) > 0 {

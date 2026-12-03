@@ -13,17 +13,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceHDInsightSparkClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	clustersClient := meta.(*clients.Client).HDInsight.Clusters
-	configurationsClient := meta.(*clients.Client).HDInsight.Configurations
-	extensionsClient := meta.(*clients.Client).HDInsight.Extensions
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	clustersClient := hdinsightclient.From(meta).Clusters
+	configurationsClient := hdinsightclient.From(meta).Configurations
+	extensionsClient := hdinsightclient.From(meta).Extensions
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseHDInsightClusterID(d.Id())
@@ -54,7 +54,7 @@ func resourceHDInsightSparkClusterRead(d *pluginsdk.ResourceData, meta any) erro
 	}
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration for Spark %s: %+v", *id, err)
+		return fmt.Errorf("retrieving Gateway Configuration for Spark %s: `gateway` was not found", *id)
 	}
 
 	monitor, err := extensionsClient.GetMonitoringStatus(ctx, *id)
