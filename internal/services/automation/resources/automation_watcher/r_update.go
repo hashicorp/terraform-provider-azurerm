@@ -54,7 +54,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			status := pointer.From(pollerModel.Properties.Status)
 			if status == "Running" {
 				if _, err = client.Stop(ctx, *id); err != nil {
-					return fmt.Errorf("stopping %s: %v", *id, err)
+					return fmt.Errorf("stopping %s: %+v", *id, err)
 				}
 			}
 
@@ -63,7 +63,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.Start(ctx, *id); err != nil {
-				return fmt.Errorf("starting %s: %v", *id, err)
+				return fmt.Errorf("starting %s: %+v", *id, err)
 			}
 
 			return nil
