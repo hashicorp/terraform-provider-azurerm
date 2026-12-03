@@ -2334,11 +2334,11 @@ func ValidateLocalDNSProfileOverrides(prefix string) schema.CustomizeDiffFunc {
 				serveStale := override["serve_stale"].(string)
 
 				if domain == "." && strings.EqualFold(forwardDest, string(agentpools.LocalDNSForwardDestinationClusterCoreDNS)) {
-					return fmt.Errorf("under `virtual_network_dns_override`, the `forward_destination` for the root zone ('.') cannot be 'ClusterCoreDNS'")
+					return errors.New("under `virtual_network_dns_override`, the `forward_destination` for the root zone ('.') cannot be 'ClusterCoreDNS'")
 				}
 
 				if domain == "cluster.local" && strings.EqualFold(forwardDest, string(agentpools.LocalDNSForwardDestinationVnetDNS)) {
-					return fmt.Errorf("under `virtual_network_dns_override`, the `forward_destination` for 'cluster.local' cannot be 'VnetDNS'")
+					return errors.New("under `virtual_network_dns_override`, the `forward_destination` for 'cluster.local' cannot be 'VnetDNS'")
 				}
 
 				if strings.EqualFold(protocol, string(agentpools.LocalDNSProtocolForceTCP)) && strings.EqualFold(serveStale, string(agentpools.LocalDNSServeStaleVerify)) {
