@@ -13,15 +13,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient *clients.Client, d *pluginsdk.ResourceData, id *virtualmachines.VirtualMachineId, model *virtualmachines.VirtualMachine, includeResource bool) error {
-	disksClient := metaClient.Compute.DisksClient
-	networkInterfacesClient := metaClient.Network.NetworkInterfacesClient
-	publicIPAddressesClient := metaClient.Network.PublicIPAddresses
+func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient sdk.ClientProvider, d *pluginsdk.ResourceData, id *virtualmachines.VirtualMachineId, model *virtualmachines.VirtualMachine, includeResource bool) error {
+	disksClient := computeclient.From(metaClient).DisksClient
+	networkInterfacesClient := networkclient.From(metaClient).NetworkInterfacesClient
+	publicIPAddressesClient := networkclient.From(metaClient).PublicIPAddresses
 
 	d.Set("name", id.VirtualMachineName)
 	d.Set("resource_group_name", id.ResourceGroupName)
@@ -125,6 +127,7 @@ func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient *clien
 			}
 			d.Set("platform_fault_domain", platformFaultDomain)
 
+			bypassPlatformSafetyChecksOnUserScheduleEnabled := false
 			if profile := props.OsProfile; profile != nil {
 				d.Set("admin_username", profile.AdminUsername)
 				d.Set("allow_extension_operations", profile.AllowExtensionOperations)
@@ -140,7 +143,6 @@ func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient *clien
 					d.Set("vm_agent_platform_updates_enabled", config.EnableVMAgentPlatformUpdates)
 
 					assessmentMode := string(virtualmachines.WindowsPatchAssessmentModeImageDefault)
-					bypassPlatformSafetyChecksOnUserScheduleEnabled := false
 					rebootSetting := ""
 					if patchSettings := config.PatchSettings; patchSettings != nil {
 						d.Set("patch_mode", pointer.From(patchSettings.PatchMode))
@@ -156,7 +158,6 @@ func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient *clien
 					}
 
 					d.Set("patch_assessment_mode", assessmentMode)
-					d.Set("bypass_platform_safety_checks_on_user_schedule_enabled", bypassPlatformSafetyChecksOnUserScheduleEnabled)
 					d.Set("reboot_setting", rebootSetting)
 
 					d.Set("timezone", config.TimeZone)
@@ -170,6 +171,7 @@ func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient *clien
 					}
 				}
 			}
+			d.Set("bypass_platform_safety_checks_on_user_schedule_enabled", bypassPlatformSafetyChecksOnUserScheduleEnabled)
 
 			// Resources created with azurerm_virtual_machine have priority set to ""
 			// We need to treat "" as equal to "Regular" to allow migration azurerm_virtual_machine -> azurerm_linux_virtual_machine
