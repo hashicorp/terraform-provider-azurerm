@@ -120,6 +120,7 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 			// Default cannot be used: it would apply to every Node Pool, and Azure rejects
 			// a gateway profile on pools whose `mode` is not `Gateway`.
 			Computed:     true,
+			ForceNew:     true,
 			ValidateFunc: validation.IntBetween(28, 31),
 		},
 
