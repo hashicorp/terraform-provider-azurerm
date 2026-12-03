@@ -18,7 +18,7 @@ import (
 
 func resourceLogAnalyticsSavedSearchCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := loganalyticsclient.From(meta).SavedSearchesClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	workspaceId, err := savedsearches.ParseWorkspaceID(d.Get("log_analytics_workspace_id").(string))
