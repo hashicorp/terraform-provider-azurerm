@@ -2,8 +2,8 @@
 name: Upgrade Guide Check
 
 # Standalone PR check: a best-effort reminder to update the upgrade guide
-# (scripts/checks/upgrade-guide-check.sh). Diff based, so it is not mirrored
-# into main-checks.yaml.
+# (scripts/checks/upgrade-guide-check.sh), unless the no-upgrade-guide-needed
+# label is applied. Diff based, so it is not mirrored into main-checks.yaml.
 # Display name is matched by the workflow_run list in pr-waiting-response-on-ci-fail.yaml.
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 
 on:
   pull_request:
-    types: ['opened', 'synchronize', 'reopened']
+    types: ['opened', 'synchronize', 'reopened', 'labeled', 'unlabeled']
     paths:
       - '.github/workflows/pr-check-upgrade-guide.yaml'
       - 'scripts/checks/upgrade-guide-check.sh'
@@ -36,8 +36,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # The label skips the step rather than the job, so the job still passes
+      # and comment-outdated-on-pass strikes through an earlier failure comment.
+      - name: Skipped by label
+        if: ${{ contains(github.event.pull_request.labels.*.name, 'no-upgrade-guide-needed') }}
+        run: |
+          echo "The 'no-upgrade-guide-needed' label is applied, skipping the upgrade guide check."
       - name: Check the upgrade guide
         id: check
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-upgrade-guide-needed') }}
         shell: bash
         run: |
           set +e

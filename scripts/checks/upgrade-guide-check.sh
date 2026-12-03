@@ -11,8 +11,10 @@
 #   - a deprecated resource or data source (`DeprecationMessage`,
 #     `DeprecatedInFavourOfResource()`, `DeprecatedInFavourOfDataSource()`)
 #
-# Only added lines are looked at, so moved code is reported as new. To skip a
-# line, put `// lintignore: upgrade-guide` on it or on the line above.
+# Only added lines are looked at, so moved code is reported as new. When every
+# line found is already covered by the upgrade guide, a maintainer can skip the
+# check in CI by applying the "no-upgrade-guide-needed" label to the pull
+# request (see .github/workflows/pr-check-upgrade-guide.yaml).
 
 set -euo pipefail
 
@@ -89,20 +91,9 @@ candidates="$(printf '%s\n' "${diff}" | awk '
   }
 ')" || exit 2
 
-ignore_re='lintignore:[[:space:]]*upgrade-guide'
 found=()
 while IFS=$'\t' read -r file line text; do
   [ -n "${file}" ] || continue
-  if [[ "${text}" =~ ${ignore_re} ]]; then
-    continue
-  fi
-  # the directive on the line above must be a comment of its own
-  if [ "${line}" -gt 1 ] && [ -f "${file}" ]; then
-    above="$(sed -n "$((line - 1))p" "${file}")"
-    if [[ "${above}" =~ ^[[:space:]]*// ]] && [[ "${above}" =~ ${ignore_re} ]]; then
-      continue
-    fi
-  fi
   found+=("${file}:${line}: ${text}")
 done <<< "${candidates}"
 
@@ -141,8 +132,8 @@ update the section for each resource or data source listed above. See
 contributing/topics/guide-breaking-changes.md.
 
 This check cannot tell new code from code that was moved or reworded. If every
-line listed above is already covered by the upgrade guide, a maintainer can
-disregard this failure. To make the check pass, add a
-"// lintignore: upgrade-guide" comment on the line or the line above it.
+line listed above is already covered by the upgrade guide, say so in the pull
+request and a maintainer will apply the "no-upgrade-guide-needed" label to
+skip this check.
 MSG
 exit 1
