@@ -6,7 +6,7 @@ package data_factory_linked_custom_service
 import (
 	"time"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -19,7 +19,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceDataFactoryLinkedCustomServiceDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := parse.LinkedServiceID(id)
+			_, err := linkedservices.ParseLinkedServiceIDInsensitively(id)
 			return err
 		}),
 

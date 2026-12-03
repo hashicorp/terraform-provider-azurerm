@@ -9,11 +9,11 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -94,6 +94,14 @@ func TestAccDataFactoryLinkedCustomService_update(t *testing.T) {
 			),
 		},
 		data.ImportStep("type_properties_json"),
+		// Remove the reference before deleting the runtime in a separate apply.
+		{
+			Config: fmt.Sprintf("%s\n%s", r.integrationRuntime(), r.basic(data)),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("type_properties_json"),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -135,17 +143,17 @@ func TestAccDataFactoryLinkedCustomService_search(t *testing.T) {
 }
 
 func (t DataFactoryLinkedCustomServiceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := parse.LinkedServiceID(state.ID)
+	id, err := linkedservices.ParseLinkedServiceIDInsensitively(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := datafactoryclient.From(clients).LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).LinkedServicesClient.Get(ctx, *id, linkedservices.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", id, err)
 	}
 
-	return pointer.To(resp.ID != nil), nil
+	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
 func (r DataFactoryLinkedCustomServiceResource) basic(data acceptance.TestData) string {
@@ -182,12 +190,7 @@ func (r DataFactoryLinkedCustomServiceResource) complete(data acceptance.TestDat
 	return fmt.Sprintf(`
 %s
 
-resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
-  name            = "managed-integration-runtime"
-  data_factory_id = azurerm_data_factory.test.id
-  location        = azurerm_resource_group.test.location
-  node_size       = "Standard_D8_v3"
-}
+%s
 
 resource "azurerm_data_factory_linked_custom_service" "test" {
   name                 = "acctestls%d"
@@ -223,7 +226,18 @@ JSON
     "Env" : "Test"
   }
 }
-`, r.template(data), data.RandomInteger)
+`, r.template(data), r.integrationRuntime(), data.RandomInteger)
+}
+
+func (r DataFactoryLinkedCustomServiceResource) integrationRuntime() string {
+	return `
+resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
+  name            = "managed-integration-runtime"
+  data_factory_id = azurerm_data_factory.test.id
+  location        = azurerm_resource_group.test.location
+  node_size       = "Standard_D8_v3"
+}
+`
 }
 
 func (r DataFactoryLinkedCustomServiceResource) web(data acceptance.TestData) string {

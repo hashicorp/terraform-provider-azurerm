@@ -6,23 +6,23 @@ package data_factory_linked_custom_service
 import (
 	"fmt"
 
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryLinkedCustomServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryclient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServicesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := parse.LinkedServiceID(d.Id())
+	id, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Id())
 	if err != nil {
 		return err
 	}
 
-	if _, err := client.Delete(ctx, id.ResourceGroup, id.FactoryName, id.Name); err != nil {
+	if _, err := client.Delete(ctx, *id); err != nil {
 		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 

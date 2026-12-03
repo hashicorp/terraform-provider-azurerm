@@ -10,19 +10,17 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
-	"github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory"
 )
 
 func resourceDataFactoryLinkedCustomServiceCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryclient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
@@ -32,16 +30,16 @@ func resourceDataFactoryLinkedCustomServiceCreateUpdate(d *pluginsdk.ResourceDat
 		return err
 	}
 
-	id := parse.NewLinkedServiceID(subscriptionId, dataFactoryId.ResourceGroupName, dataFactoryId.FactoryName, d.Get("name").(string))
+	id := linkedservices.NewLinkedServiceID(subscriptionId, dataFactoryId.ResourceGroupName, dataFactoryId.FactoryName, d.Get("name").(string))
 	if d.IsNewResource() {
 		if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
-			existing, err := client.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+			existing, err := client.Get(ctx, id, linkedservices.DefaultGetOperationOptions())
 			if err != nil {
-				if !response.WasNotFound(existing.Response.Response) {
+				if !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 				}
 			}
-			if !response.WasNotFound(existing.Response.Response) {
+			if !response.WasNotFound(existing.HttpResponse) {
 				return tf.ImportAsExistsError("azurerm_data_factory_linked_custom_service", id.ID())
 			}
 		}
@@ -62,7 +60,7 @@ func resourceDataFactoryLinkedCustomServiceCreateUpdate(d *pluginsdk.ResourceDat
 	}
 
 	if v, ok := d.GetOk("parameters"); ok {
-		props["parameters"] = helpers.ExpandLinkedServiceParameters(v.(map[string]any))
+		props["parameters"] = expandLinkedServiceParameters(v.(map[string]any))
 	}
 
 	if v, ok := d.GetOk("annotations"); ok {
@@ -72,19 +70,15 @@ func resourceDataFactoryLinkedCustomServiceCreateUpdate(d *pluginsdk.ResourceDat
 	additionalProperties := d.Get("additional_properties").(map[string]any)
 	maps.Copy(props, additionalProperties)
 
-	jsonData, err := json.Marshal(map[string]any{
-		"properties": props,
-	})
-	if err != nil {
-		return err
+	// Preserve custom properties that the SDK's typed linked service models do not expose.
+	linkedService := linkedservices.LinkedServiceResource{
+		Properties: linkedservices.RawLinkedServiceImpl{
+			Type:   d.Get("type").(string),
+			Values: props,
+		},
 	}
 
-	linkedService := &datafactory.LinkedServiceResource{}
-	if err := linkedService.UnmarshalJSON(jsonData); err != nil {
-		return err
-	}
-
-	if _, err := client.CreateOrUpdate(ctx, id.ResourceGroup, id.FactoryName, id.Name, *linkedService, ""); err != nil {
+	if _, err := client.CreateOrUpdate(ctx, id, linkedService, linkedservices.DefaultCreateOrUpdateOperationOptions()); err != nil {
 		return fmt.Errorf("creating/updating %s: %+v", id, err)
 	}
 
