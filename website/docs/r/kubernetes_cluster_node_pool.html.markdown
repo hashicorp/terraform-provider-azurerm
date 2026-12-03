@@ -240,7 +240,7 @@ A `local_dns` block supports the following:
 
 * `kube_dns_override` - (Optional) One or more `kube_dns_override` blocks as defined below.
 
-* `vnet_dns_override` - (Optional) One or more `vnet_dns_override` blocks as defined below.
+* `virtual_network_dns_override` - (Optional) One or more `virtual_network_dns_override` blocks as defined below.
 
 ---
 
@@ -258,7 +258,7 @@ A `kube_dns_override` block supports the following:
 
 * `forward_policy` - (Optional) The forward policy. Possible values are `Random`, `RoundRobin`, and `Sequential`.
 
-* `max_concurrent` - (Optional) The maximum number of concurrent queries. Defaults to `1000`.
+* `maximum_concurrent` - (Optional) The maximum number of concurrent queries. Defaults to `1000`.
 
 * `protocol` - (Optional) The protocol. Possible values are `ForceTCP` and `PreferUDP`.
 
@@ -270,19 +270,21 @@ A `kube_dns_override` block supports the following:
 
 ---
 
-A `vnet_dns_override` block supports the following:
+A `virtual_network_dns_override` block supports the following:
 
 * `domain` - (Required) The domain to override.
 
 -> **Note:** Only one entry per domain is supported.
 
-* `cache_duration_in_seconds` - (Optional) The cache duration in seconds. Defaults to `0`.
+* `cache_duration_in_seconds` - (Optional) The cache duration in seconds. Defaults to `3600`.
+
+-> **Note:** The service will cache records for the lower of this value or the TTL on the record, it will not extend the TTL.
 
 * `forward_destination` - (Optional) The forward destination. Possible values are `ClusterCoreDNS` and `VnetDNS`.
 
 * `forward_policy` - (Optional) The forward policy. Possible values are `Random`, `RoundRobin`, and `Sequential`.
 
-* `max_concurrent` - (Optional) The maximum number of concurrent queries. Defaults to `0`.
+* `maximum_concurrent` - (Optional) The maximum number of concurrent queries. Defaults to `1000`.
 
 * `protocol` - (Optional) The protocol. Possible values are `ForceTCP` and `PreferUDP`.
 

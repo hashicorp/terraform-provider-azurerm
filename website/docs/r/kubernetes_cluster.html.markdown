@@ -405,7 +405,7 @@ A `default_node_pool` block supports the following:
 
 * `local_dns` - (Optional) A `local_dns` block as defined below.
 
-~> **Note:** The `local_dns_profile` block requires that the `vm_size` has at least `4` cores.
+~> **Note:** The `local_dns` block requires that the `vm_size` has at least `4` cores.
 
 ~> **Note:** The Azure API enforces strict validation rules for LocalDNS configurations. For example, `serve_stale` cannot be `Verify` when `protocol` is `ForceTCP`, and the `.` and `cluster.local` domains have restricted forward destinations. See the [Azure LocalDNS validation rules](https://learn.microsoft.com/azure/aks/localdns-custom#configuration-validation-rules) for the full list of restrictions.
 
@@ -575,11 +575,37 @@ A `local_dns` block supports the following:
 
 * `kube_dns_override` - (Optional) One or more `kube_dns_override` blocks as defined below.
 
-* `vnet_dns_override` - (Optional) One or more `vnet_dns_override` blocks as defined below.
+* `virtual_network_dns_override` - (Optional) One or more `virtual_network_dns_override` blocks as defined below.
 
 ---
 
-A `kube_dns_override` or `vnet_dns_override` block supports the following:
+A `kube_dns_override` block supports the following:
+
+* `domain` - (Required) The domain to override.
+
+-> **Note:** Only one entry per domain is supported.
+
+* `cache_duration_in_seconds` - (Optional) The cache duration in seconds. Defaults to `3600`. 
+
+-> **Note:** The service will cache records for the lower of this value or the TTL on the record, it will not extend the TTL.
+
+* `forward_destination` - (Optional) The forward destination. Possible values are `ClusterCoreDNS` and `VnetDNS`.
+
+* `forward_policy` - (Optional) The forward policy. Possible values are `Random`, `RoundRobin`, and `Sequential`.
+
+* `maximum_concurrent` - (Optional) The maximum number of concurrent queries. Defaults to `1000`.
+
+* `protocol` - (Optional) The protocol. Possible values are `ForceTCP` and `PreferUDP`.
+
+* `query_logging` - (Optional) The query logging configuration. Possible values are `Log`, `Error`, and `None`.
+
+* `serve_stale` - (Optional) The serve stale configuration. Possible values are `Immediate`, `Verify`, and `Disable`.
+
+* `serve_stale_duration_in_seconds` - (Optional) The serve stale duration in seconds. Defaults to `0`.
+
+---
+
+A `virtual_network_dns_override` block supports the following:
 
 * `domain` - (Required) The domain to override.
 

@@ -707,32 +707,36 @@ func SchemaNodePoolSysctlConfig() *pluginsdk.Schema {
 
 func SchemaNodePoolLocalDNSProfile() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
-		Type:     pluginsdk.TypeList,
-		Optional: true,
-		MaxItems: 1,
+		Description: "The Local DNS configuration for this Node Pool.",
+		Type:        pluginsdk.TypeList,
+		Optional:    true,
+		MaxItems:    1,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"kube_dns_override": {
-					Type:     pluginsdk.TypeSet,
-					Optional: true,
-					Set:      LocalDNSOverrideSetHash,
+					Description: "Override settings for `kube-dns`.",
+					Type:        pluginsdk.TypeSet,
+					Optional:    true,
+					Set:         LocalDNSOverrideSetHash,
 					Elem: &pluginsdk.Resource{
 						Schema: schemaLocalDNSOverride(),
 					},
 				},
 
 				"virtual_network_dns_override": {
-					Type:     pluginsdk.TypeSet,
-					Optional: true,
-					Set:      LocalDNSOverrideSetHash,
+					Description: "Override settings for Virtual Network DNS.",
+					Type:        pluginsdk.TypeSet,
+					Optional:    true,
+					Set:         LocalDNSOverrideSetHash,
 					Elem: &pluginsdk.Resource{
 						Schema: schemaLocalDNSOverride(),
 					},
 				},
 
 				"mode": {
-					Type:     pluginsdk.TypeString,
-					Required: true,
+					Description: "The mode of the Local DNS Profile.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 					ValidateFunc: validation.StringInSlice(slices.DeleteFunc(agentpools.PossibleValuesForLocalDNSMode(), func(s string) bool {
 						return strings.EqualFold(s, string(agentpools.LocalDNSModeDisabled))
 					}), false),
@@ -749,28 +753,36 @@ func LocalDNSOverrideSetHash(v any) int {
 	if val, ok := m["domain"].(string); ok && val != "" {
 		fmt.Fprintf(&buf, "%s-", val)
 	}
-	if val, ok := m["cache_duration_in_seconds"].(int); ok && val != 0 {
+
+	if val, ok := m["cache_duration_in_seconds"].(int); ok {
 		fmt.Fprintf(&buf, "%d-", val)
 	}
+
 	if val, ok := m["forward_destination"].(string); ok && val != "" {
 		fmt.Fprintf(&buf, "%s-", val)
 	}
+
 	if val, ok := m["forward_policy"].(string); ok && val != "" {
 		fmt.Fprintf(&buf, "%s-", val)
 	}
-	if val, ok := m["maximum_concurrent"].(int); ok && val != 0 {
+
+	if val, ok := m["maximum_concurrent"].(int); ok {
 		fmt.Fprintf(&buf, "%d-", val)
 	}
+
 	if val, ok := m["protocol"].(string); ok && val != "" {
 		fmt.Fprintf(&buf, "%s-", val)
 	}
+
 	if val, ok := m["query_logging"].(string); ok && val != "" {
 		fmt.Fprintf(&buf, "%s-", val)
 	}
+
 	if val, ok := m["serve_stale"].(string); ok && val != "" {
 		fmt.Fprintf(&buf, "%s-", val)
 	}
-	if val, ok := m["serve_stale_duration_in_seconds"].(int); ok && val != 0 {
+
+	if val, ok := m["serve_stale_duration_in_seconds"].(int); ok {
 		fmt.Fprintf(&buf, "%d-", val)
 	}
 
@@ -780,51 +792,69 @@ func LocalDNSOverrideSetHash(v any) int {
 func schemaLocalDNSOverride() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"domain": {
+			Description:  "The domain to override.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotWhiteSpace,
 		},
+
 		"cache_duration_in_seconds": {
+			Description:  "The cache duration in seconds.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      3600,                             // Note: API sets 0 in the return body, i.e. no limit, however, the service actually internally has a default of 3600 until set, so we send the default.
 			ValidateFunc: validation.IntBetween(0, 604800), // Technically this can be much larger, but the accepted max at DNS providers is 604,800 (7 days)
 		},
+
 		"forward_destination": {
+			Description:  "The forward destination.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSForwardDestination(), true),
+			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSForwardDestination(), false),
 		},
+
 		"forward_policy": {
+			Description:  "The forward policy.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSForwardPolicy(), true),
+			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSForwardPolicy(), false),
 		},
+
 		"maximum_concurrent": {
+			Description:  "The maximum number of concurrent queries.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1000, // Note: API sets 0 in the return body if omitted, however, the service actually internally has a default of 1000 until set, so we send the default.
 			ValidateFunc: validation.IntAtLeast(0),
 		},
+
 		"protocol": {
+			Description:  "The protocol.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSProtocol(), true),
+			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSProtocol(), false),
 		},
+
 		"query_logging": {
+			Description:  "The query logging configuration.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSQueryLogging(), true),
+			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSQueryLogging(), false),
 		},
+
 		"serve_stale": {
+			Description:  "The serve stale configuration.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSServeStale(), true),
+			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForLocalDNSServeStale(), false),
 		},
+
 		"serve_stale_duration_in_seconds": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
-			Default:  0,
+			Description:  "The serve stale duration in seconds.",
+			Type:         pluginsdk.TypeInt,
+			Optional:     true,
+			Default:      0,
+			ValidateFunc: validation.IntAtLeast(0),
 		},
 	}
 }
@@ -1433,7 +1463,7 @@ func expandClusterNodePoolLocalDNSProfile(input []any) *managedclusters.LocalDNS
 func expandClusterNodePoolLocalDNSOverride(raw map[string]any) managedclusters.LocalDNSOverride {
 	var override managedclusters.LocalDNSOverride
 
-	if v, ok := raw["cache_duration_in_seconds"].(int); ok && v != 0 {
+	if v, ok := raw["cache_duration_in_seconds"].(int); ok {
 		override.CacheDurationInSeconds = pointer.To(int64(v))
 	}
 	if v, ok := raw["forward_destination"].(string); ok && v != "" {
@@ -1454,7 +1484,7 @@ func expandClusterNodePoolLocalDNSOverride(raw map[string]any) managedclusters.L
 	if v, ok := raw["serve_stale"].(string); ok && v != "" {
 		override.ServeStale = pointer.ToEnum[managedclusters.LocalDNSServeStale](v)
 	}
-	if v, ok := raw["serve_stale_duration_in_seconds"].(int); ok && v != 0 {
+	if v, ok := raw["serve_stale_duration_in_seconds"].(int); ok {
 		override.ServeStaleDurationInSeconds = pointer.To(int64(v))
 	}
 
@@ -1785,17 +1815,16 @@ func flattenClusterNodePoolLocalDNSProfile(input *managedclusters.LocalDNSProfil
 }
 
 func flattenClusterNodePoolLocalDNSOverride(v managedclusters.LocalDNSOverride) map[string]any {
-	m := make(map[string]any)
-	m["cache_duration_in_seconds"] = pointer.From(v.CacheDurationInSeconds)
-	m["forward_destination"] = pointer.From(v.ForwardDestination)
-	m["forward_policy"] = pointer.From(v.ForwardPolicy)
-	m["maximum_concurrent"] = pointer.From(v.MaxConcurrent)
-	m["protocol"] = pointer.From(v.Protocol)
-	m["query_logging"] = pointer.From(v.QueryLogging)
-	m["serve_stale"] = pointer.From(v.ServeStale)
-	m["serve_stale_duration_in_seconds"] = pointer.From(v.ServeStaleDurationInSeconds)
-
-	return m
+	return map[string]any{
+		"cache_duration_in_seconds":       int(pointer.From(v.CacheDurationInSeconds)),
+		"forward_destination":             pointer.FromEnum(v.ForwardDestination),
+		"forward_policy":                  pointer.FromEnum(v.ForwardPolicy),
+		"maximum_concurrent":              int(pointer.From(v.MaxConcurrent)),
+		"protocol":                        pointer.FromEnum(v.Protocol),
+		"query_logging":                   pointer.FromEnum(v.QueryLogging),
+		"serve_stale":                     pointer.FromEnum(v.ServeStale),
+		"serve_stale_duration_in_seconds": int(pointer.From(v.ServeStaleDurationInSeconds)),
+	}
 }
 
 func FlattenClusterNodePoolUpgradeSettings(input *managedclusters.AgentPoolUpgradeSettings) []any {
@@ -2319,16 +2348,22 @@ func FlattenClusterPoolNetworkProfileNodePublicIPTags(input *[]managedclusters.I
 	return out
 }
 
-func ValidateLocalDNSProfileOverrides(prefix string) schema.CustomizeDiffFunc {
-	return func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+func ValidateLocalDNSProfileOverrides(prefix string) pluginsdk.CustomizeDiffFunc {
+	return func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 		if _, ok := d.GetOk(prefix + "local_dns"); !ok {
 			return nil
 		}
 
 		if v, ok := d.GetOk(prefix + "local_dns.0.virtual_network_dns_override"); ok {
+			seenDomains := make(map[string]struct{})
 			for _, item := range v.(*pluginsdk.Set).List() {
 				override := item.(map[string]any)
 				domain := override["domain"].(string)
+				if _, exists := seenDomains[domain]; exists {
+					return fmt.Errorf("under `virtual_network_dns_override`, duplicate `domain` %q is not allowed", domain)
+				}
+				seenDomains[domain] = struct{}{}
+
 				forwardDest := override["forward_destination"].(string)
 				protocol := override["protocol"].(string)
 				serveStale := override["serve_stale"].(string)
@@ -2348,9 +2383,15 @@ func ValidateLocalDNSProfileOverrides(prefix string) schema.CustomizeDiffFunc {
 		}
 
 		if v, ok := d.GetOk(prefix + "local_dns.0.kube_dns_override"); ok {
+			seenDomains := make(map[string]struct{})
 			for _, item := range v.(*pluginsdk.Set).List() {
 				override := item.(map[string]any)
 				domain := override["domain"].(string)
+				if _, exists := seenDomains[domain]; exists {
+					return fmt.Errorf("under `kube_dns_override`, duplicate `domain` %q is not allowed", domain)
+				}
+				seenDomains[domain] = struct{}{}
+
 				forwardDest := override["forward_destination"].(string)
 				protocol := override["protocol"].(string)
 				serveStale := override["serve_stale"].(string)

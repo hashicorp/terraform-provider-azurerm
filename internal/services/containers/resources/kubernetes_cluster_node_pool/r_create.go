@@ -128,9 +128,12 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 		VMSize:                 pointer.To(d.Get("vm_size").(string)),
 		UpgradeSettings:        expandAgentPoolUpgradeSettings(d.Get("upgrade_settings").([]any)),
 		WindowsProfile:         expandAgentPoolWindowsProfile(d.Get("windows_profile").([]any)),
-		LocalDNSProfile:        expandAgentPoolLocalDNSProfile(d.Get("local_dns").([]any)),
 		// this must always be sent during creation, but is optional for auto-scaled clusters during update
 		Count: pointer.To(int64(count)),
+	}
+
+	if localDNSRaw := d.Get("local_dns").([]any); len(localDNSRaw) > 0 {
+		profile.LocalDNSProfile = expandAgentPoolLocalDNSProfile(localDNSRaw)
 	}
 
 	if gpuInstanceProfile := d.Get("gpu_instance").(string); gpuInstanceProfile != "" {

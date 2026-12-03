@@ -109,28 +109,35 @@ func expandAgentPoolLocalDNSProfile(input []any) *agentpools.LocalDNSProfile {
 func expandAgentPoolLocalDNSOverride(raw map[string]any) agentpools.LocalDNSOverride {
 	var override agentpools.LocalDNSOverride
 
-	if v, ok := raw["cache_duration_in_seconds"].(int); ok && v != 0 {
+	if v, ok := raw["cache_duration_in_seconds"].(int); ok {
 		override.CacheDurationInSeconds = pointer.To(int64(v))
 	}
+
 	if v, ok := raw["forward_destination"].(string); ok && v != "" {
 		override.ForwardDestination = pointer.ToEnum[agentpools.LocalDNSForwardDestination](v)
 	}
+
 	if v, ok := raw["forward_policy"].(string); ok && v != "" {
 		override.ForwardPolicy = pointer.ToEnum[agentpools.LocalDNSForwardPolicy](v)
 	}
-	if v, ok := raw["max_concurrent"].(int); ok && v != 0 {
+
+	if v, ok := raw["maximum_concurrent"].(int); ok {
 		override.MaxConcurrent = pointer.To(int64(v))
 	}
+
 	if v, ok := raw["protocol"].(string); ok && v != "" {
 		override.Protocol = pointer.ToEnum[agentpools.LocalDNSProtocol](v)
 	}
+
 	if v, ok := raw["query_logging"].(string); ok && v != "" {
 		override.QueryLogging = pointer.ToEnum[agentpools.LocalDNSQueryLogging](v)
 	}
+
 	if v, ok := raw["serve_stale"].(string); ok && v != "" {
 		override.ServeStale = pointer.ToEnum[agentpools.LocalDNSServeStale](v)
 	}
-	if v, ok := raw["serve_stale_duration_in_seconds"].(int); ok && v != 0 {
+
+	if v, ok := raw["serve_stale_duration_in_seconds"].(int); ok {
 		override.ServeStaleDurationInSeconds = pointer.To(int64(v))
 	}
 
@@ -144,7 +151,7 @@ func flattenAgentPoolLocalDNSProfile(input *agentpools.LocalDNSProfile) []any {
 
 	values := make(map[string]any)
 
-	values["mode"] = pointer.From(input.Mode)
+	values["mode"] = pointer.FromEnum(input.Mode)
 
 	if input.KubeDNSOverrides != nil && len(*input.KubeDNSOverrides) > 0 {
 		overrides := make([]any, 0, len(*input.KubeDNSOverrides))
@@ -170,17 +177,16 @@ func flattenAgentPoolLocalDNSProfile(input *agentpools.LocalDNSProfile) []any {
 }
 
 func flattenAgentPoolLocalDNSOverride(v agentpools.LocalDNSOverride) map[string]any {
-	m := make(map[string]any)
-	m["cache_duration_in_seconds"] = pointer.From(v.CacheDurationInSeconds)
-	m["forward_destination"] = pointer.From(v.ForwardDestination)
-	m["forward_policy"] = pointer.From(v.ForwardPolicy)
-	m["max_concurrent"] = pointer.From(v.MaxConcurrent)
-	m["protocol"] = pointer.From(v.Protocol)
-	m["query_logging"] = pointer.From(v.QueryLogging)
-	m["serve_stale"] = pointer.From(v.ServeStale)
-	m["serve_stale_duration_in_seconds"] = pointer.From(v.ServeStaleDurationInSeconds)
-
-	return m
+	return map[string]any{
+		"cache_duration_in_seconds":       int(pointer.From(v.CacheDurationInSeconds)),
+		"forward_destination":             pointer.FromEnum(v.ForwardDestination),
+		"forward_policy":                  pointer.FromEnum(v.ForwardPolicy),
+		"maximum_concurrent":              int(pointer.From(v.MaxConcurrent)),
+		"protocol":                        pointer.FromEnum(v.Protocol),
+		"query_logging":                   pointer.FromEnum(v.QueryLogging),
+		"serve_stale":                     pointer.FromEnum(v.ServeStale),
+		"serve_stale_duration_in_seconds": int(pointer.From(v.ServeStaleDurationInSeconds)),
+	}
 }
 
 func expandAgentPoolUpgradeSettings(input []any) *agentpools.AgentPoolUpgradeSettings {
