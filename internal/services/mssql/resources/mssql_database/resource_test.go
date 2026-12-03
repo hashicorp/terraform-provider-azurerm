@@ -804,21 +804,21 @@ func TestAccMsSqlDatabase_withShortTermRetentionPolicyImmutability(t *testing.T)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.withShortTermRetentionPolicyImmutability(data, false, 1),
+			Config: r.withShortTermRetentionPolicyImmutability(data, false, 1, 12),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.withShortTermRetentionPolicyImmutability(data, true, 1),
+			Config: r.withShortTermRetentionPolicyImmutability(data, true, 1, 12),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.withShortTermRetentionPolicyImmutability(data, true, 2),
+			Config: r.withShortTermRetentionPolicyImmutability(data, true, 2, 24),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -833,7 +833,7 @@ func TestAccMsSqlDatabase_withShortTermRetentionPolicyImmutabilityLocked(t *test
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.withShortTermRetentionPolicyImmutability(data, true, 1),
+			Config: r.withShortTermRetentionPolicyImmutability(data, true, 1, 24),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -2443,7 +2443,7 @@ resource "azurerm_mssql_database" "test" {
 `, r.template(data), data.RandomIntOfLength(15), data.RandomInteger)
 }
 
-func (r MssqlDatabaseResource) withShortTermRetentionPolicyImmutability(data acceptance.TestData, locked bool, retentionDays int) string {
+func (r MssqlDatabaseResource) withShortTermRetentionPolicyImmutability(data acceptance.TestData, locked bool, retentionDays int, backupIntervalInHours int) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -2454,11 +2454,11 @@ resource "azurerm_mssql_database" "test" {
 
   short_term_retention_policy {
     retention_days           = %[4]d
-    backup_interval_in_hours = 24
+    backup_interval_in_hours = %[5]d
     immutability_locked      = %[3]t
   }
 }
-`, r.template(data), data.RandomInteger, locked, retentionDays)
+`, r.template(data), data.RandomInteger, locked, retentionDays, backupIntervalInHours)
 }
 
 func (r MssqlDatabaseResource) withGeoBackupPoliciesEnabled(data acceptance.TestData) string {
