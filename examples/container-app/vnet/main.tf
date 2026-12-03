@@ -83,24 +83,21 @@ resource "azurerm_private_dns_zone" "example" {
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "example" {
-  name                  = "${var.prefix}-dnsvnetlink"
-  resource_group_name   = azurerm_resource_group.example.name
-  private_dns_zone_name = azurerm_private_dns_zone.example.name
-  virtual_network_id    = azurerm_virtual_network.example.id
+  name                = "${var.prefix}-dnsvnetlink"
+  private_dns_zone_id = azurerm_private_dns_zone.example.id
+  virtual_network_id  = azurerm_virtual_network.example.id
 }
 
 resource "azurerm_private_dns_a_record" "example_wildcard" {
   name                = "*"
-  resource_group_name = azurerm_resource_group.example.name
-  zone_name           = azurerm_private_dns_zone.example.name
+  private_dns_zone_id = azurerm_private_dns_zone.example.id
   ttl                 = 3600
   records             = [azurerm_container_app_environment.example.static_ip_address]
 }
 
 resource "azurerm_private_dns_a_record" "example_naked" {
   name                = "@"
-  zone_name           = azurerm_private_dns_zone.example.name
-  resource_group_name = azurerm_resource_group.example.name
+  private_dns_zone_id = azurerm_private_dns_zone.example.id
   ttl                 = 3600
   records             = [azurerm_container_app_environment.example.static_ip_address]
 }
