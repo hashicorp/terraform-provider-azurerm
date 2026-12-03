@@ -123,7 +123,6 @@ resource "azurerm_cdn_frontdoor_firewall_policy" "example" {
   managed_rule {
     type    = "Microsoft_BotManagerRuleSet"
     version = "1.1"
-    action  = "Log"
   }
 }
 ```
@@ -224,7 +223,9 @@ A `managed_rule` block supports the following:
 
 * `version` - (Required) The version of the managed rule to use with this resource. Possible values depends on which default rule set type you are using, for the `DefaultRuleSet` type the possible values include `1.0` or `preview-0.1`. For `Microsoft_DefaultRuleSet` the possible values include `1.1`, `2.0`, or `2.1`. For `BotProtection` the value must be `preview-0.1` and for `Microsoft_BotManagerRuleSet` the possible values include `1.0` and `1.1`.
 
-* `action` - (Required) The action to perform for all default rule set rules when the managed rule is matched or when the anomaly score is 5 or greater depending on which version of the default rule set you are using. Possible values include `Allow`, `Log`, `Block`, or `Redirect`.
+* `action` - (Optional) The action to perform for all default rule set rules when the managed rule is matched or when the anomaly score is 5 or greater depending on which version of the default rule set you are using. Possible values include `Allow`, `Log`, `Block`, or `Redirect`.
+
+~> **Note:** `action` is required when `type` is `Microsoft_DefaultRuleSet` and `version` is `2.0` or above. Omit it for `BotProtection` or `Microsoft_BotManagerRuleSet`, which use per rule group defaults.
 
 * `exclusion` - (Optional) One or more `exclusion` blocks as defined below.
 

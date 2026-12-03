@@ -1941,7 +1941,6 @@ resource "azurerm_cdn_frontdoor_firewall_policy" "test" {
   managed_rule {
     type    = "Microsoft_BotManagerRuleSet"
     version = "1.0"
-    action  = "Log"
 
     override {
       rule_group_name = "BadBots"
@@ -2127,7 +2126,6 @@ resource "azurerm_cdn_frontdoor_firewall_policy" "test" {
   managed_rule {
     type    = "Microsoft_BotManagerRuleSet"
     version = "1.0"
-    action  = "Log"
   }
 }
 `, r.template(data), data.RandomInteger)
