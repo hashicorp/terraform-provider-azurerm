@@ -193,9 +193,11 @@ func resourceVirtualNetworkGatewayCustomizeDiff(ctx context.Context, d *pluginsd
 		case identity.TypeSystemAssigned, identity.TypeSystemAssignedUserAssigned:
 			return fmt.Errorf("`identity.0.type` property of `%s` and `%s` are not supported", identity.TypeSystemAssigned, identity.TypeSystemAssignedUserAssigned)
 		case identity.TypeUserAssigned:
-			identityIds := d.GetRawConfig().AsValueMap()["identity"].AsValueSlice()[0].AsValueMap()["identity_ids"]
-			if identityIds.IsNull() || identityIds.LengthInt() == 0 {
-				return fmt.Errorf("`identity.0.identity_ids` property must be specified when `identity.0.type` property is set to `%s`", identity.TypeUserAssigned)
+			if identityValue := d.GetRawConfig().AsValueMap()["identity"]; identityValue.IsKnown() {
+				identityIds := identityValue.AsValueSlice()[0].AsValueMap()["identity_ids"]
+				if identityIds.IsNull() || (identityIds.IsKnown() && identityIds.LengthInt() == 0) {
+					return fmt.Errorf("`identity.0.identity_ids` property must be specified when `identity.0.type` property is set to `%s`", identity.TypeUserAssigned)
+				}
 			}
 		}
 	}
