@@ -63,18 +63,19 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 					},
 
 					"exclude_blobs_with_prefix": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Type:         pluginsdk.TypeList,
+						Optional:     true,
+						AtLeastOneOf: s.securityCenterStorageDefenderMalwareScanningOnUploadFilterConstraint(),
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validate.BlobPrefix,
 						},
-						AtLeastOneOf: s.securityCenterStorageDefenderMalwareScanningOnUploadFilterConstraint(),
 					},
 
 					"exclude_blobs_with_suffix": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Type:         pluginsdk.TypeList,
+						Optional:     true,
+						AtLeastOneOf: s.securityCenterStorageDefenderMalwareScanningOnUploadFilterConstraint(),
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 							ValidateFunc: validation.All(
@@ -82,7 +83,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 								validation.StringLenBetween(1, 512),
 							),
 						},
-						AtLeastOneOf: s.securityCenterStorageDefenderMalwareScanningOnUploadFilterConstraint(),
 					},
 				},
 			},

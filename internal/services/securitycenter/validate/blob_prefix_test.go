@@ -17,7 +17,7 @@ func TestBlobPrefix(t *testing.T) {
 		"container/blob",
 		"con/blob",
 		strings.Repeat("a", 63),
-		fmt.Sprintf("container/%s", strings.Repeat("a", 479)),
+		"container/" + strings.Repeat("a", 479),
 	}
 	for _, v := range validPrefixes {
 		_, errors := BlobPrefix(v, "prefix")
@@ -28,7 +28,7 @@ func TestBlobPrefix(t *testing.T) {
 
 	invalidPrefixes := []string{
 		"",
-		fmt.Sprintf("container/%s", strings.Repeat("a", 480)),
+		"container/" + strings.Repeat("a", 480),
 		"/blob",
 		"container?",
 		"container/blob\\",
