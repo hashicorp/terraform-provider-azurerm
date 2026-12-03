@@ -18,19 +18,16 @@ func (s SpringCloudAppMySqlAssociationV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"mysql_server_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"database_name": {
@@ -44,9 +41,8 @@ func (s SpringCloudAppMySqlAssociationV0ToV1) Schema() map[string]*pluginsdk.Sch
 		},
 
 		"password": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 	}
 }

@@ -19,7 +19,6 @@ func (s SecurityCenterIotSecuritySolutionV0ToV1) Schema() map[string]*pluginsdk.
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
@@ -83,13 +82,11 @@ func (s SecurityCenterIotSecuritySolutionV0ToV1) Schema() map[string]*pluginsdk.
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"log_unmasked_ips_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"events_to_export": {
@@ -104,103 +101,86 @@ func (s SecurityCenterIotSecuritySolutionV0ToV1) Schema() map[string]*pluginsdk.
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"acr_authentication": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"agent_send_unutilized_msg": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"baseline": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"edge_hub_mem_optimize": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"edge_logging_option": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"inconsistent_module_settings": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"install_agent": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"ip_filter_deny_all": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"ip_filter_permissive_rule": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"open_ports": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"permissive_firewall_policy": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"permissive_input_firewall_rules": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"permissive_output_firewall_rules": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"privileged_docker_options": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"shared_credentials": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"vulnerable_tls_cipher_suite": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 				},
 			},

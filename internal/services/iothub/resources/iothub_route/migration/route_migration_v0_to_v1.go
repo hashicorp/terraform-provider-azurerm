@@ -19,19 +19,16 @@ func (s IoTHubRouteV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"iothub_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"source": {
@@ -43,13 +40,11 @@ func (s IoTHubRouteV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			// https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-query-language#device-to-cloud-message-routes-query-expressions
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "true",
 		},
 		"endpoint_names": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
 			// Currently only one endpoint is allowed. With that comment from Microsoft, we'll leave this open to enhancement when they add multiple endpoint support.
-			MaxItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

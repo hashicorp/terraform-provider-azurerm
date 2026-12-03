@@ -69,7 +69,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"profile": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 20,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -79,7 +78,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"capacity": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"minimum": {
@@ -100,13 +98,11 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"rule": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 10,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"metric_trigger": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"metric_name": {
@@ -183,7 +179,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 								"scale_action": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"direction": {
@@ -211,7 +206,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"fixed_date": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"timezone": {
@@ -232,7 +226,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"recurrence": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"timezone": {
@@ -249,7 +242,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 								"hours": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeInt,
 									},
@@ -257,7 +249,6 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 								"minutes": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeInt,
 									},
@@ -272,13 +263,11 @@ func autoscaleSettingSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"notification": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"email": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"send_to_subscription_administrator": {

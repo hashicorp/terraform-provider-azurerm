@@ -22,7 +22,6 @@ func (RoleDefinitionV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
 		},
 
 		"name": {
@@ -33,7 +32,6 @@ func (RoleDefinitionV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"scope": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"description": {

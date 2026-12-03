@@ -39,19 +39,16 @@ func workspaceSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cmk_for_query_forced": {
@@ -62,19 +59,16 @@ func workspaceSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"internet_ingestion_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"internet_query_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"sku": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"retention_in_days": {
@@ -86,7 +80,6 @@ func workspaceSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"daily_quota_gb": {
 			Type:     pluginsdk.TypeFloat,
 			Optional: true,
-			Default:  -1.0,
 		},
 
 		"workspace_id": {
@@ -100,15 +93,13 @@ func workspaceSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		},
 
 		"primary_shared_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"secondary_shared_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"tags": {

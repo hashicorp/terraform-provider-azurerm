@@ -20,26 +20,22 @@ func (DataFactoryV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"identity": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -66,10 +62,8 @@ func (DataFactoryV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"github_configuration": {
-			Type:          pluginsdk.TypeList,
-			Optional:      true,
-			MaxItems:      1,
-			ConflictsWith: []string{"vsts_configuration"},
+			Type:     pluginsdk.TypeList,
+			Optional: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"account_name": {
@@ -97,10 +91,8 @@ func (DataFactoryV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"vsts_configuration": {
-			Type:          pluginsdk.TypeList,
-			Optional:      true,
-			MaxItems:      1,
-			ConflictsWith: []string{"github_configuration"},
+			Type:     pluginsdk.TypeList,
+			Optional: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"account_name": {
@@ -133,13 +125,11 @@ func (DataFactoryV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		"public_network_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"customer_managed_key_id": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			RequiredWith: []string{"identity.0.identity_ids"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"tags": {

@@ -69,9 +69,8 @@ func apiKeySchemaForV1AndV2() map[string]*pluginsdk.Schema {
 		},
 
 		"api_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 	}
 }

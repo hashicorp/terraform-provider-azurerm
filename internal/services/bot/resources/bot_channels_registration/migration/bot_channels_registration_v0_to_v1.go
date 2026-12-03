@@ -96,13 +96,11 @@ func (BotChannelsRegistrationV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"icon_url": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "https://docs.botframework.com/static/devportal/client/images/bot-framework-default.png",
 		},
 
 		"streaming_endpoint_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"public_network_access_enabled": {

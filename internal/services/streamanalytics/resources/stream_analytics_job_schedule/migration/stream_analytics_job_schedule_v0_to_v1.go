@@ -18,7 +18,6 @@ func (s StreamAnalyticsJobScheduleV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"stream_analytics_job_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"start_mode": {

@@ -18,13 +18,11 @@ func (s SpringCloudGatewayCustomDomainV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_gateway_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"thumbprint": {

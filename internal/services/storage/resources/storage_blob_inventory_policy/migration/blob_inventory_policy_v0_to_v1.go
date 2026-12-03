@@ -18,7 +18,6 @@ func (BlobInventoryPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"storage_account_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"rules": {
@@ -62,7 +61,6 @@ func (BlobInventoryPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"filter": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"blob_types": {
@@ -76,25 +74,21 @@ func (BlobInventoryPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"include_blob_versions": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"include_deleted": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"include_snapshots": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"prefix_match": {
 									Type:     pluginsdk.TypeSet,
 									Optional: true,
-									MaxItems: 10,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -103,7 +97,6 @@ func (BlobInventoryPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"exclude_prefixes": {
 									Type:     pluginsdk.TypeSet,
 									Optional: true,
-									MaxItems: 10,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},

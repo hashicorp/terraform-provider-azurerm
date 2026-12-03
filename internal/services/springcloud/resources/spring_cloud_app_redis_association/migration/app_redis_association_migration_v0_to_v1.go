@@ -18,19 +18,16 @@ func (s SpringCloudAppRedisAssociationV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"redis_cache_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"redis_access_key": {
@@ -41,7 +38,6 @@ func (s SpringCloudAppRedisAssociationV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"ssl_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 	}
 }

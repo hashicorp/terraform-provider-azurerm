@@ -18,19 +18,16 @@ func (s StreamAnalyticsOutputBlobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"date_format": {
@@ -61,7 +58,6 @@ func (s StreamAnalyticsOutputBlobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"serialization": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -102,9 +98,8 @@ func (s StreamAnalyticsOutputBlobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_key": {
-			Type:      pluginsdk.TypeString,
-			Optional:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 	}
 }

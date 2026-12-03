@@ -18,19 +18,16 @@ func (s StreamAnalyticsReferenceInputMsSqlV0ToV1) Schema() map[string]*pluginsdk
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"server": {
@@ -49,9 +46,8 @@ func (s StreamAnalyticsReferenceInputMsSqlV0ToV1) Schema() map[string]*pluginsdk
 		},
 
 		"password": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"refresh_type": {

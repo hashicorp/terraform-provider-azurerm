@@ -19,19 +19,16 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"service_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"addon_json": {
@@ -43,7 +40,6 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"type": {
@@ -72,7 +68,6 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"custom_persistent_disk": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MinItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"storage_name": {
@@ -101,7 +96,6 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"read_only_enabled": {
 						Type:     schema.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 				},
 			},
@@ -110,20 +104,17 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"is_public": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"https_only": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"ingress_settings": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"backend_protocol": {
@@ -134,13 +125,11 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"read_timeout_in_seconds": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  300,
 					},
 
 					"send_timeout_in_seconds": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  60,
 					},
 
 					"session_affinity": {
@@ -160,7 +149,6 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"size_in_gb": {
@@ -171,7 +159,6 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"mount_path": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "/persistent",
 					},
 				},
 			},
@@ -185,7 +172,6 @@ func (s SpringCloudAppV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"tls_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"fqdn": {

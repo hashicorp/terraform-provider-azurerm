@@ -18,13 +18,11 @@ func (s AutomationSourceControlV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"automation_account_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"repository_url": {
@@ -45,13 +43,11 @@ func (s AutomationSourceControlV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"automatic_sync": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"publish_runbook_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"source_control_type": {
@@ -67,8 +63,6 @@ func (s AutomationSourceControlV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"security": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MinItems: 1,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"token": {

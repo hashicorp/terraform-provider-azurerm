@@ -21,27 +21,22 @@ func (m ManagedHSMRoleAssignmentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"vault_base_url": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"scope": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"role_definition_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"principal_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"resource_id": {
 			Type:     pluginsdk.TypeString,

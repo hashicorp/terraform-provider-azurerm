@@ -128,7 +128,6 @@ linters:
             - AZS024 # TODO 6.0 - enable and fix the schema: strings with no validation should get at least a not-empty check
             - AZS025 # TODO 6.0 - enable and fix the schema: numbers with no validation should get at least a lower bound
             - AZS035 # TODO 6.0 - enable and fix the schema: properties named for a secret should be sensitive, which breaks outputs that use them
-            - AZM001 # state migration schemas keep fields old state does not need - fixed in its own pr
           AZG002:
             use: pointer.To # rather than the go1.26 new(<expr>) builtin
           AZG006:

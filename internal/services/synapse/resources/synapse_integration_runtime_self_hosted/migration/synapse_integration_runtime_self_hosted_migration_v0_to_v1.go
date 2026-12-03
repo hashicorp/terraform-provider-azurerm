@@ -18,13 +18,11 @@ func (s SynapseIntegrationRuntimeSelfHostedV0ToV1) Schema() map[string]*pluginsd
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"synapse_workspace_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"description": {

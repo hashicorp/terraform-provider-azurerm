@@ -18,13 +18,11 @@ func (s SpringCloudJavaDeploymentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"environment_variables": {
@@ -38,7 +36,6 @@ func (s SpringCloudJavaDeploymentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"instance_count": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  1,
 		},
 
 		"jvm_options": {
@@ -50,7 +47,6 @@ func (s SpringCloudJavaDeploymentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {

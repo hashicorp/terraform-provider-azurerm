@@ -18,19 +18,16 @@ func (s StreamAnalyticsOutputServiceBusQueueV0ToV1) Schema() map[string]*plugins
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"queue_name": {
@@ -44,9 +41,8 @@ func (s StreamAnalyticsOutputServiceBusQueueV0ToV1) Schema() map[string]*plugins
 		},
 
 		"shared_access_policy_key": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"shared_access_policy_name": {
@@ -57,7 +53,6 @@ func (s StreamAnalyticsOutputServiceBusQueueV0ToV1) Schema() map[string]*plugins
 		"serialization": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {

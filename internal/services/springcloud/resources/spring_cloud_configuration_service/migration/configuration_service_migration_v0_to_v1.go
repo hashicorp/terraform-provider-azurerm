@@ -18,13 +18,11 @@ func (s SpringCloudConfigurationServiceV0ToV1) Schema() map[string]*pluginsdk.Sc
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_service_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"repository": {

@@ -18,13 +18,11 @@ func (s StreamAnalyticsOutputPowerBiV0ToV1) Schema() map[string]*pluginsdk.Schem
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"dataset": {

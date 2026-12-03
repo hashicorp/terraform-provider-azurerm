@@ -18,19 +18,16 @@ func (s StreamAnalyticsOutputTableV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"storage_account_name": {
@@ -39,9 +36,8 @@ func (s StreamAnalyticsOutputTableV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		},
 
 		"storage_account_key": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"table": {

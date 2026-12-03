@@ -18,13 +18,11 @@ func (s SentinelAutomationRuleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"log_analytics_workspace_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"display_name": {
@@ -40,7 +38,6 @@ func (s SentinelAutomationRuleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"expiration": {

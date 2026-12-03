@@ -19,43 +19,36 @@ func (s KustoDatabaseDataConnectionEventHubV0ToV1) Schema() map[string]*pluginsd
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cluster_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"compression": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"database_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"eventhub_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"event_system_properties": {
@@ -70,7 +63,6 @@ func (s KustoDatabaseDataConnectionEventHubV0ToV1) Schema() map[string]*pluginsd
 		"consumer_group": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"table_name": {
@@ -96,7 +88,6 @@ func (s KustoDatabaseDataConnectionEventHubV0ToV1) Schema() map[string]*pluginsd
 		"database_routing_type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 	}
 }

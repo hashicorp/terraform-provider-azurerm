@@ -14,19 +14,16 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"account_kind": {
@@ -37,7 +34,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"account_tier": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"account_replication_type": {
@@ -55,7 +51,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"azure_files_authentication": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"directory_type": {
@@ -67,7 +62,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
 						Computed: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"storage_sid": {
@@ -109,7 +103,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"custom_domain": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -120,7 +113,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"use_subdomain": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 				},
 			},
@@ -129,7 +121,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"enable_https_traffic_only": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"min_tls_version": {
@@ -140,34 +131,27 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"is_hns_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
-			Default:  false,
 		},
 
 		"nfsv3_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
-			Default:  false,
 		},
 
 		"allow_blob_public_access": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"shared_access_key_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"network_rules": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"bypass": {
@@ -229,7 +213,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -247,7 +230,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"identity_ids": {
 						Type:     pluginsdk.TypeSet,
 						Optional: true,
-						MinItems: 1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -260,19 +242,16 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cors_rule": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 5,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"allowed_origins": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -280,8 +259,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"exposed_headers": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -289,8 +266,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"allowed_headers": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -298,7 +273,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"allowed_methods": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -313,13 +287,11 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"delete_retention_policy": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"days": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  7,
 								},
 							},
 						},
@@ -328,13 +300,11 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"versioning_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"change_feed_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"default_service_version": {
@@ -346,19 +316,16 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"last_access_time_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"container_delete_retention_policy": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"days": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  7,
 								},
 							},
 						},
@@ -371,19 +338,16 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cors_rule": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 5,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"allowed_origins": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -391,8 +355,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"exposed_headers": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -400,8 +362,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"allowed_headers": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -409,7 +369,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"allowed_methods": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -424,7 +383,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"logging": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"version": {
@@ -453,7 +411,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"hour_metrics": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"version": {
@@ -478,7 +435,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"minute_metrics": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"version": {
@@ -508,19 +464,16 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"publish_internet_endpoints": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"publish_microsoft_endpoints": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"choice": {
@@ -535,19 +488,16 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cors_rule": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 5,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"allowed_origins": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -555,8 +505,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"exposed_headers": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -564,8 +512,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"allowed_headers": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -573,7 +519,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 								"allowed_methods": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MaxItems: 64,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -589,13 +534,11 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"retention_policy": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"days": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  7,
 								},
 							},
 						},
@@ -604,7 +547,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 					"smb": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"versions": {
@@ -649,7 +591,6 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		"static_website": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"index_document": {
@@ -801,39 +742,33 @@ func accountSchemaForV2() map[string]*pluginsdk.Schema {
 		},
 
 		"primary_access_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"secondary_access_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"primary_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"secondary_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"primary_blob_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"secondary_blob_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"tags": {

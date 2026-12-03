@@ -18,25 +18,21 @@ func (s StreamAnalyticsFunctionJavaScriptUDFV0ToV1) Schema() map[string]*plugins
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"input": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -55,7 +51,6 @@ func (s StreamAnalyticsFunctionJavaScriptUDFV0ToV1) Schema() map[string]*plugins
 		"output": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {

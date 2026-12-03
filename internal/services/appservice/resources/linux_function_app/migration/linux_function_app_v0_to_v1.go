@@ -43,15 +43,13 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_access_key": {
-			Type:      pluginsdk.TypeString,
-			Optional:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"storage_uses_managed_identity": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"storage_key_vault_secret_id": {
@@ -70,7 +68,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"auth_settings": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"enabled": {
@@ -115,13 +112,11 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"token_refresh_extension_hours": {
 						Type:     pluginsdk.TypeFloat,
 						Optional: true,
-						Default:  72,
 					},
 
 					"token_store_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"unauthenticated_client_action": {
@@ -133,7 +128,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"active_directory": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -142,9 +136,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"client_secret": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"client_secret_setting_name": {
@@ -166,7 +159,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"facebook": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"app_id": {
@@ -175,9 +167,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"app_secret": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"app_secret_setting_name": {
@@ -199,7 +190,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"github": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -208,9 +198,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"client_secret": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"client_secret_setting_name": {
@@ -232,7 +221,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"google": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -241,9 +229,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"client_secret": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"client_secret_setting_name": {
@@ -265,7 +252,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"microsoft": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -274,9 +260,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"client_secret": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"client_secret_setting_name": {
@@ -298,7 +283,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"twitter": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"consumer_key": {
@@ -307,9 +291,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"consumer_secret": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"consumer_secret_setting_name": {
@@ -326,7 +309,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"auth_settings_v2": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"auth_enabled": {
@@ -337,7 +319,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"runtime_version": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  `~1`,
 					},
 
 					"config_file_path": {
@@ -353,7 +334,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"unauthenticated_action": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "RedirectToLoginPage",
 					},
 
 					"default_provider": {
@@ -372,7 +352,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"apple_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -399,7 +378,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"active_directory_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -568,18 +546,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"facebook_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
-						AtLeastOneOf: []string{
-							"auth_settings_v2.0.apple_v2",
-							"auth_settings_v2.0.active_directory_v2",
-							"auth_settings_v2.0.azure_static_web_app_v2",
-							"auth_settings_v2.0.custom_oidc_v2",
-							"auth_settings_v2.0.facebook_v2",
-							"auth_settings_v2.0.github_v2",
-							"auth_settings_v2.0.google_v2",
-							"auth_settings_v2.0.microsoft_v2",
-							"auth_settings_v2.0.twitter_v2",
-						},
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"app_id": {
@@ -612,7 +578,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"github_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -639,7 +604,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"google_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -674,7 +638,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"microsoft_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"client_id": {
@@ -709,7 +672,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"twitter_v2": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"consumer_key": {
@@ -728,7 +690,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"login": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"logout_endpoint": {
@@ -739,13 +700,11 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"token_store_enabled": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"token_refresh_extension_time": {
 									Type:     pluginsdk.TypeFloat,
 									Optional: true,
-									Default:  72,
 								},
 
 								"token_store_path": {
@@ -761,7 +720,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"preserve_url_fragments_for_logins": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"allowed_external_redirect_urls": {
@@ -775,47 +733,39 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"cookie_expiration_convention": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "FixedTime",
 								},
 
 								"cookie_expiration_time": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "08:00:00",
 								},
 
 								"validate_nonce": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  true,
 								},
 
 								"nonce_expiration_time": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "00:05:00",
 								},
 							},
 						},
 					},
 
 					"require_https": {
-						Description: "Whether HTTPS should be required on connections.",
-						Type:        pluginsdk.TypeBool,
-						Optional:    true,
-						Default:     true,
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
 					},
 
 					"http_route_api_prefix": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "/.auth",
 					},
 
 					"forward_proxy_convention": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "NoProxy",
 					},
 
 					"forward_proxy_custom_host_header_name": {
@@ -834,7 +784,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"backup": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -843,21 +792,18 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"storage_account_url": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 
 					"enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"schedule": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"frequency_interval": {
@@ -873,13 +819,11 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"keep_at_least_one_backup": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"retention_period_days": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  30,
 								},
 
 								"start_time": {
@@ -889,9 +833,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"last_execution_time": {
-									Description: "The time the backup was last attempted.",
-									Type:        pluginsdk.TypeString,
-									Computed:    true,
+									Type:     pluginsdk.TypeString,
+									Computed: true,
 								},
 							},
 						},
@@ -901,23 +844,18 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"builtin_logging_enabled": {
-			Description: "Whether built in logging should be enabled. Configures `AzureWebJobsDashboard` app setting based on the configured storage setting.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
-			Default:     true,
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
 		},
 
 		"client_certificate_enabled": {
-			Description: "Whether the Function App should use Client Certificates.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
-			Default:     false,
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
 		},
 
 		"client_certificate_mode": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "Optional",
 		},
 
 		"client_certificate_exclusion_paths": {
@@ -941,9 +879,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"value": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 				},
 			},
@@ -952,37 +889,31 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"daily_memory_time_quota": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  0,
 		},
 
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"content_share_force_disabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"functions_extension_version": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "~4",
 		},
 
 		"https_only": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"type": {
@@ -1017,25 +948,21 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"public_network_access_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"webdeploy_publish_basic_authentication_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"ftp_publish_basic_authentication_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"site_config": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"always_on": {
@@ -1066,21 +993,18 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"application_insights_key": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"application_insights_connection_string": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"application_stack": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"dotnet_version": {
@@ -1091,7 +1015,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"use_dotnet_isolated_runtime": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"python_version": {
@@ -1125,15 +1048,13 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											},
 
 											"registry_username": {
-												Type:      pluginsdk.TypeString,
-												Optional:  true,
-												Sensitive: true,
+												Type:     pluginsdk.TypeString,
+												Optional: true,
 											},
 
 											"registry_password": {
-												Type:      pluginsdk.TypeString,
-												Optional:  true,
-												Sensitive: true,
+												Type:     pluginsdk.TypeString,
+												Optional: true,
 											},
 
 											"image_name": {
@@ -1160,13 +1081,11 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"app_service_logs": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*schema.Schema{
 								"disk_quota_mb": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  35,
 								},
 								"retention_period_days": {
 									Type:     pluginsdk.TypeInt,
@@ -1179,7 +1098,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"container_registry_use_managed_identity": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"container_registry_managed_identity_client_id": {
@@ -1205,7 +1123,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"http2_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"ip_restriction": {
@@ -1237,26 +1154,22 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"priority": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  65000,
 								},
 
 								"action": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "Allow",
 								},
 
 								"headers": {
 									Type:       pluginsdk.TypeList,
 									Optional:   true,
-									MaxItems:   1,
 									ConfigMode: pluginsdk.SchemaConfigModeAttr,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"x_forwarded_host": {
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1265,7 +1178,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											"x_forwarded_for": {
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1274,7 +1186,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											"x_azure_fdid": { // Front Door ID (UUID)
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1283,7 +1194,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											"x_fd_health_probe": { // 1 or absent
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 1,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1296,10 +1206,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"scm_use_main_ip_restriction": {
-						Description: "Whether the Linux Function App `ip_restriction` configuration should be used for the SCM also.",
-						Type:        pluginsdk.TypeBool,
-						Optional:    true,
-						Default:     false,
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
 					},
 
 					"scm_ip_restriction": {
@@ -1331,26 +1239,22 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"priority": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  65000,
 								},
 
 								"action": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "Allow",
 								},
 
 								"headers": {
 									Type:       pluginsdk.TypeList,
 									Optional:   true,
-									MaxItems:   1,
 									ConfigMode: pluginsdk.SchemaConfigModeAttr,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"x_forwarded_host": {
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1359,7 +1263,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											"x_forwarded_for": {
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1368,7 +1271,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											"x_azure_fdid": { // Front Door ID (UUID)
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1377,7 +1279,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 											"x_fd_health_probe": { // 1 or absent
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 1,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1392,13 +1293,11 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"load_balancing_mode": { // Supported on Function Apps?
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "LeastRequests",
 					},
 
 					"managed_pipeline_mode": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "Integrated",
 					},
 
 					"pre_warmed_instance_count": {
@@ -1410,7 +1309,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"remote_debugging_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"remote_debugging_version": {
@@ -1432,19 +1330,16 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"use_32_bit_worker": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"websockets_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"ftps_state": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "Disabled",
 					},
 
 					"health_check_path": {
@@ -1467,25 +1362,21 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"minimum_tls_version": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "1.2",
 					},
 
 					"scm_minimum_tls_version": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "1.2",
 					},
 
 					"cors": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"allowed_origins": {
 									Type:     pluginsdk.TypeSet,
 									Optional: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -1494,7 +1385,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								"support_credentials": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 							},
 						},
@@ -1503,7 +1393,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"vnet_route_all_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"detailed_error_logging_enabled": {
@@ -1522,13 +1411,11 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"sticky_settings": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"app_setting_names": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MinItems: 1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -1537,7 +1424,6 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					"connection_string_names": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MinItems: 1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -1572,9 +1458,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"access_key": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 
 					"mount_path": {

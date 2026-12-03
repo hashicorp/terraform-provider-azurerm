@@ -32,7 +32,6 @@ func (WindowsEventV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
@@ -43,7 +42,6 @@ func (WindowsEventV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"workspace_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"event_log_name": {
@@ -54,7 +52,6 @@ func (WindowsEventV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"event_types": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MinItems: 1,
 			Set:      set.HashStringIgnoreCase,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,

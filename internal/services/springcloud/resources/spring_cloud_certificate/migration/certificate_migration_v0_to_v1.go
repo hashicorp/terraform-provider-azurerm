@@ -19,33 +19,26 @@ func (s SpringCloudCertificateV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"service_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"certificate_content": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			AtLeastOneOf: []string{"key_vault_certificate_id", "certificate_content"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"key_vault_certificate_id": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			AtLeastOneOf: []string{"key_vault_certificate_id", "certificate_content"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"thumbprint": {

@@ -18,12 +18,10 @@ func (ApiManagementGatewayApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"api_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"gateway_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

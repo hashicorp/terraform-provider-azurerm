@@ -18,19 +18,16 @@ func (s StreamAnalyticsStreamInputIotHubV0ToV1) Schema() map[string]*pluginsdk.S
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"endpoint": {
@@ -49,10 +46,8 @@ func (s StreamAnalyticsStreamInputIotHubV0ToV1) Schema() map[string]*pluginsdk.S
 		},
 
 		"shared_access_policy_key": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			ForceNew:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"shared_access_policy_name": {
@@ -63,7 +58,6 @@ func (s StreamAnalyticsStreamInputIotHubV0ToV1) Schema() map[string]*pluginsdk.S
 		"serialization": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {

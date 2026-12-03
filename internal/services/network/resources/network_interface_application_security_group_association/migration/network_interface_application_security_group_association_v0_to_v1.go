@@ -20,13 +20,11 @@ func (NetworkInterfaceApplicationSecurityGroupAssociationV0ToV1) Schema() map[st
 		"network_interface_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"application_security_group_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

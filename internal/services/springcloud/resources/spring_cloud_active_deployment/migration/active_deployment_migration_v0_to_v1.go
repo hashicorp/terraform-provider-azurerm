@@ -18,7 +18,6 @@ func (s SpringCloudActiveDeploymentV0ToV1) Schema() map[string]*pluginsdk.Schema
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"deployment_name": {

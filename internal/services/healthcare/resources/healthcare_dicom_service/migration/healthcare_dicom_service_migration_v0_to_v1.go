@@ -7,8 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/dicomservices"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -21,28 +19,21 @@ func (s HealthCareDicomServiceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"workspace_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
-			Type:             schema.TypeString,
-			Required:         true,
-			ForceNew:         true,
-			ValidateFunc:     location.EnhancedValidate,
-			StateFunc:        location.StateFunc,
-			DiffSuppressFunc: location.DiffSuppressFunc,
+			Type:     schema.TypeString,
+			Required: true,
 		},
 
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"type": {
@@ -53,8 +44,7 @@ func (s HealthCareDicomServiceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Type:     schema.TypeSet,
 						Optional: true,
 						Elem: &schema.Schema{
-							Type:         schema.TypeString,
-							ValidateFunc: commonids.ValidateUserAssignedIdentityID,
+							Type: schema.TypeString,
 						},
 					},
 					"principal_id": {

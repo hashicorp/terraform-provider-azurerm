@@ -53,7 +53,6 @@ func policySchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"api_management_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"xml_content": {

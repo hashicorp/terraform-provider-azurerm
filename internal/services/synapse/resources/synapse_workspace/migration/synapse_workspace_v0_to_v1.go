@@ -186,7 +186,6 @@ func (SynapseWorkspaceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"public_network_access_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"purview_id": {
@@ -211,7 +210,6 @@ func (SynapseWorkspaceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"key_name": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "cmk",
 					},
 					"user_assigned_identity_id": {
 						Type:     pluginsdk.TypeString,
@@ -224,7 +222,6 @@ func (SynapseWorkspaceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"azuread_authentication_only": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"tags": {

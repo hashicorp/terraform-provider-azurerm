@@ -22,19 +22,16 @@ func (AssignmentVirtualMachineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"maintenance_configuration_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"virtual_machine_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

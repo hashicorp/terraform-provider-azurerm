@@ -89,7 +89,6 @@ func webTestSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"geo_locations": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

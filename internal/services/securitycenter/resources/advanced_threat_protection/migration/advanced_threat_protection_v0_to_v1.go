@@ -21,7 +21,6 @@ func (AdvancedThreatProtectionV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"target_resource_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"enabled": {

@@ -45,13 +45,11 @@ func (BotChannelDirectlineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"user_upload_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"endpoint_parameters_enabled": {
@@ -62,25 +60,21 @@ func (BotChannelDirectlineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"storage_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"v1_allowed": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"v3_allowed": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"enhanced_authentication_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"trusted_origins": {

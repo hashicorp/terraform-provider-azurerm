@@ -18,19 +18,16 @@ func (s StreamAnalyticsOutputEventHubV0ToV1) Schema() map[string]*pluginsdk.Sche
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"eventhub_name": {
@@ -44,9 +41,8 @@ func (s StreamAnalyticsOutputEventHubV0ToV1) Schema() map[string]*pluginsdk.Sche
 		},
 
 		"shared_access_policy_key": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"shared_access_policy_name": {
@@ -75,7 +71,6 @@ func (s StreamAnalyticsOutputEventHubV0ToV1) Schema() map[string]*pluginsdk.Sche
 		"serialization": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {

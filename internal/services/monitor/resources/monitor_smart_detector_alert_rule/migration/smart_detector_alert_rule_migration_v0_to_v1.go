@@ -19,13 +19,11 @@ func (s SmartDetectorAlertRuleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"detector_type": {
@@ -54,7 +52,6 @@ func (s SmartDetectorAlertRuleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"action_group": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"ids": {
@@ -86,7 +83,6 @@ func (s SmartDetectorAlertRuleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"throttling_duration": {

@@ -18,19 +18,16 @@ func (s StreamAnalyticsOutputCosmosDbV0ToV1) Schema() map[string]*pluginsdk.Sche
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cosmosdb_account_key": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"cosmosdb_sql_database_id": {

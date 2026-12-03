@@ -18,19 +18,16 @@ func (s StreamAnalyticsOutputFunctionV0ToV1) Schema() map[string]*pluginsdk.Sche
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"function_app": {
@@ -44,9 +41,8 @@ func (s StreamAnalyticsOutputFunctionV0ToV1) Schema() map[string]*pluginsdk.Sche
 		},
 
 		"api_key": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"batch_max_in_bytes": {

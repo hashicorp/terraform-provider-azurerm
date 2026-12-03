@@ -19,20 +19,17 @@ func (s IoTHubEndPointStorageContainerV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		// lintignore: S013
 		"iothub_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"container_name": {
@@ -43,19 +40,16 @@ func (s IoTHubEndPointStorageContainerV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"file_name_format": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "{iothub}/{partition}/{YYYY}/{MM}/{DD}/{HH}/{mm}",
 		},
 
 		"batch_frequency_in_seconds": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  300,
 		},
 
 		"max_chunk_size_in_bytes": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  314572800,
 		},
 
 		"authentication_type": {
@@ -64,29 +58,23 @@ func (s IoTHubEndPointStorageContainerV0ToV1) Schema() map[string]*pluginsdk.Sch
 		},
 
 		"identity_id": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"connection_string"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"endpoint_uri": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ExactlyOneOf: []string{"endpoint_uri", "connection_string"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"connection_string": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			Sensitive:     true,
-			ConflictsWith: []string{"identity_id"},
-			ExactlyOneOf:  []string{"endpoint_uri", "connection_string"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"encoding": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 	}
 }

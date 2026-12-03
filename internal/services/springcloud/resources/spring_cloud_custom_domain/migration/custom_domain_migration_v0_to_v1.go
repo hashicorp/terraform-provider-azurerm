@@ -18,26 +18,21 @@ func (s SpringCloudCustomDomainV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"certificate_name": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			RequiredWith: []string{"thumbprint"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"thumbprint": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			RequiredWith: []string{"certificate_name"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 	}
 }

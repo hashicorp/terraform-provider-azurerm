@@ -20,7 +20,6 @@ func (HostPoolV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
@@ -36,13 +35,11 @@ func (HostPoolV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"type": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"load_balancer_type": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"friendly_name": {
@@ -58,32 +55,26 @@ func (HostPoolV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"validate_environment": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"personal_desktop_assignment_type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"maximum_sessions_allowed": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  999999,
 		},
 
 		"preferred_app_group_type": {
-			Description: "Preferred App Group type to display.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
-			ForceNew:    true,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"registration_info": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"expiration_date": {
@@ -97,9 +88,8 @@ func (HostPoolV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"token": {
-						Type:      pluginsdk.TypeString,
-						Computed:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 				},
 			},

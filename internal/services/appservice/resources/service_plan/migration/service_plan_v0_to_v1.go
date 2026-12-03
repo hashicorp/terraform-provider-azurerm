@@ -20,19 +20,16 @@ func (s ServicePlanV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"sku_name": {
@@ -43,7 +40,6 @@ func (s ServicePlanV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"os_type": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"app_service_environment_id": {
@@ -54,7 +50,6 @@ func (s ServicePlanV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"per_site_scaling_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"worker_count": {
@@ -72,7 +67,6 @@ func (s ServicePlanV0toV1) Schema() map[string]*pluginsdk.Schema {
 		"zone_balancing_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"tags": {

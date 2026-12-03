@@ -19,19 +19,16 @@ func (s IoTHubEnrichmentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"key": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"iothub_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"value": {
@@ -42,7 +39,6 @@ func (s IoTHubEnrichmentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"endpoint_names": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

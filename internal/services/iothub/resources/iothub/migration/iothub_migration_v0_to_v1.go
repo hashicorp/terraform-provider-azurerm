@@ -19,25 +19,21 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"sku": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -63,14 +59,12 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Computed: true,
 					},
 					"primary_key": {
-						Type:      pluginsdk.TypeString,
-						Computed:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"secondary_key": {
-						Type:      pluginsdk.TypeString,
-						Computed:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 					"permissions": {
 						Type:     pluginsdk.TypeString,
@@ -94,13 +88,11 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"file_upload": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"connection_string": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 					"container_name": {
 						Type:     pluginsdk.TypeString,
@@ -117,12 +109,10 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"notifications": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 					"max_delivery_count": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  10,
 					},
 					"sas_ttl": {
 						Type:     pluginsdk.TypeString,
@@ -175,9 +165,8 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"connection_string": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"name": {
@@ -188,13 +177,11 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"batch_frequency_in_seconds": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  300,
 					},
 
 					"max_chunk_size_in_bytes": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  314572800,
 					},
 
 					"container_name": {
@@ -205,7 +192,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"encoding": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						ForceNew: true,
 					},
 
 					"file_name_format": {
@@ -238,7 +224,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"condition": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "true",
 					},
 					"endpoint_names": {
 						Type:     pluginsdk.TypeList,
@@ -260,7 +245,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Optional: true,
 			Computed: true,
 			// Currently only 10 enrichments is allowed for standard or basic tier, 2 for Free tier.
-			MaxItems: 10,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"key": {
@@ -286,7 +270,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"source": {
@@ -298,7 +281,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						// https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-query-language#device-to-cloud-message-routes-query-expressions
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "true",
 					},
 					"endpoint_names": {
 						Type:     pluginsdk.TypeList,
@@ -329,7 +311,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"apply_to_builtin_eventhub_endpoint": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 					"ip_rule": {
 						Type:     pluginsdk.TypeList,
@@ -359,18 +340,15 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"max_delivery_count": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  10,
 					},
 					"default_ttl": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "PT1H",
 					},
 					"feedback": {
 						Type:     pluginsdk.TypeList,
@@ -380,17 +358,14 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"time_to_live": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "PT1H",
 								},
 								"max_delivery_count": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
-									Default:  10,
 								},
 								"lock_duration": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "PT60S",
 								},
 							},
 						},
@@ -402,7 +377,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"min_tls_version": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"public_network_access_enabled": {
@@ -445,7 +419,6 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"type": {

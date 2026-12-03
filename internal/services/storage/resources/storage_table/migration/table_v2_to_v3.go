@@ -24,12 +24,10 @@ func (TableV2ToV3) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"storage_account_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"acl": {
 			Type:     pluginsdk.TypeSet,

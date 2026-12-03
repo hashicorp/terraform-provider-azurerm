@@ -49,7 +49,6 @@ func (SubscriptionConsumptionBudgetV0ToV1) Schema() map[string]*pluginsdk.Schema
 		"filter": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"dimension": {
@@ -213,8 +212,6 @@ func (SubscriptionConsumptionBudgetV0ToV1) Schema() map[string]*pluginsdk.Schema
 		"time_period": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MinItems: 1,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"start_date": {

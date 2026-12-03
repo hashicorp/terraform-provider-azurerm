@@ -57,7 +57,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"revision": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"revision_description": {
@@ -75,8 +74,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"contact": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MinItems: 1,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"email": {
@@ -103,7 +100,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"import": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"content_value": {
@@ -119,7 +115,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"wsdl_selector": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"service_name": {
@@ -141,8 +136,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"license": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MinItems: 1,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -167,7 +160,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"header": {
@@ -200,7 +192,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"oauth2_authorization": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"authorization_server_name": {
@@ -218,7 +209,6 @@ func (ApiV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"openid_authentication": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"openid_provider_name": {

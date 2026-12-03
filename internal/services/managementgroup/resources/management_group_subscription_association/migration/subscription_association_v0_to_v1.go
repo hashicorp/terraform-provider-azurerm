@@ -8,8 +8,6 @@ import (
 	"log"
 	"strings"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -33,17 +31,13 @@ func (ManagementGroupSubscriptionAssociationV0ToV1) UpgradeFunc() pluginsdk.Stat
 func (ManagementGroupSubscriptionAssociationV0ToV1) Schema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"management_group_id": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: validate.ManagementGroupID,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"subscription_id": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: commonids.ValidateSubscriptionID,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 	}
 }

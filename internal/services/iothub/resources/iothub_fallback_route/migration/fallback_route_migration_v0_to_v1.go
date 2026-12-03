@@ -19,13 +19,11 @@ func (s IoTHubFallbackRouteV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"iothub_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"source": {
@@ -36,13 +34,11 @@ func (s IoTHubFallbackRouteV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"condition": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "true",
 		},
 
 		"endpoint_names": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
