@@ -4,7 +4,6 @@
 package virtual_desktop_app_attach_package
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
