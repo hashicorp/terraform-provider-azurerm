@@ -27,7 +27,7 @@ func GetMsixImageProperties(ctx context.Context, metadata sdk.ResourceMetaData, 
 		availableMsixPackageNames[hostPoolReference] = make([]string, 0)
 		hostPoolId, err := hostpool.ParseHostPoolIDInsensitively(hostPoolReference)
 		if err != nil {
-			return nil, fmt.Errorf("parsing host pool ID %s: %+v", hostPoolReference, err)
+			return nil, err
 		}
 
 		msixImageHostPoolId := msiximage.NewHostPoolID(hostPoolId.SubscriptionId, hostPoolId.ResourceGroupName, hostPoolId.HostPoolName)
@@ -59,12 +59,12 @@ func GetMsixImageProperties(ctx context.Context, metadata sdk.ResourceMetaData, 
 		}
 	}
 
-	concatenatedAvailableMsixPackageNames := ""
+	var concatenatedAvailableMsixPackageNameBuilder strings.Builder
 	for hostPoolReference, packageFullNames := range availableMsixPackageNames {
-		concatenatedAvailableMsixPackageNames += fmt.Sprintf("%v from %s, ", packageFullNames, hostPoolReference)
+		concatenatedAvailableMsixPackageNameBuilder.WriteString(fmt.Sprintf("%v from %s, ", packageFullNames, hostPoolReference))
 	}
 
-	concatenatedAvailableMsixPackageNames = strings.TrimSuffix(concatenatedAvailableMsixPackageNames, ", ")
+	concatenatedAvailableMsixPackageNames := strings.TrimSuffix(concatenatedAvailableMsixPackageNameBuilder.String(), ", ")
 
 	return nil, fmt.Errorf("no matched MSIX image with package name %s was found. The available package names are %s. The list of errors encountered is: %v", msixPackageName, concatenatedAvailableMsixPackageNames, errs)
 }

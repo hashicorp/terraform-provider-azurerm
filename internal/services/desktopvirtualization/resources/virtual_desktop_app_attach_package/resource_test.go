@@ -6,6 +6,7 @@ package virtual_desktop_app_attach_package_test
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -113,15 +114,15 @@ func (r VirtualDesktopAppAttachPackageResource) template(data acceptance.TestDat
 		"icon.png",
 	}
 
-	fileShareConfig := ""
+	var fileShareConfigBuilder strings.Builder
 	for i, cimFileName := range cimFileNames {
-		fileShareConfig += fmt.Sprintf(`
+		fileShareConfigBuilder.WriteString(fmt.Sprintf(`
 resource "azurerm_storage_share_file" "test%[1]d" {
   name              = "%[2]s"
   source            = "${path.module}/../../testdata/%[2]s"
   storage_share_url = azurerm_storage_share.test.url
 }
-`, i, cimFileName)
+`, i, cimFileName))
 	}
 
 	return fmt.Sprintf(`
@@ -307,7 +308,7 @@ resource "time_sleep" "test" {
 
   create_duration = "2m"
 }
-`, data.RandomInteger, data.Locations.Secondary, data.RandomString, fileShareConfig, time.Now().UTC().AddDate(0, 0, 1).Format(time.RFC3339))
+`, data.RandomInteger, data.Locations.Secondary, data.RandomString, fileShareConfigBuilder.String(), time.Now().UTC().AddDate(0, 0, 1).Format(time.RFC3339))
 }
 
 func (r VirtualDesktopAppAttachPackageResource) basic(data acceptance.TestData) string {

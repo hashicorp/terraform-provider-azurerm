@@ -32,7 +32,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *appattachpackage.Ap
 			if image.ImagePath != nil {
 				// Convert from UNC format (`ImagePath`) to URL format (`StorageShareFileId`)
 				storageShareFileId := strings.ReplaceAll(pointer.From(image.ImagePath), "\\", "/")
-				storageShareFileId = fmt.Sprintf("https:%s", storageShareFileId)
+				storageShareFileId = "https:" + storageShareFileId
 				state.StorageShareFileId = storageShareFileId
 			}
 
@@ -56,7 +56,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *appattachpackage.Ap
 		for i, hostPoolId := range state.HostPoolIds {
 			parsedHostPoolId, err := hostpool.ParseHostPoolIDInsensitively(hostPoolId)
 			if err != nil {
-				return fmt.Errorf("parsing host pool ID %s: %+v", hostPoolId, err)
+				return err
 			}
 			state.HostPoolIds[i] = parsedHostPoolId.ID()
 		}

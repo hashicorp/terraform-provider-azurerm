@@ -23,7 +23,7 @@ func expandMsixImage(ctx context.Context, metadata sdk.ResourceMetaData, id msix
 		},
 		HttpMethod: http.MethodPost,
 		Pager:      &msiximage.ExpandCustomPager{},
-		Path:       fmt.Sprintf("%s/expandMsixImage", id.ID()),
+		Path:       id.ID() + "/expandMsixImage",
 	}
 
 	req, err := msixImageClient.Client.NewRequest(ctx, opts)
