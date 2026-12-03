@@ -49,10 +49,10 @@ func resourceApiManagementBackendRead(d *pluginsdk.ResourceData, meta any) error
 			if err := d.Set("circuit_breaker_rule", flattenApiManagementBackendCircuitBreaker(props.CircuitBreaker)); err != nil {
 				return fmt.Errorf("setting `circuit_breaker_rule`: %+v", err)
 			}
-			if err := d.Set("credentials", flattenApiManagementBackendCredentials(props.Credentials)); err != nil {
+			if err := d.Set("credentials", flattenApiManagementBackendCredentials(props.Credentials, d.Get("credentials.0.authorization.0.parameter").(string), d.Get("credentials.0.header").(map[string]any), d.Get("credentials.0.query").(map[string]any))); err != nil {
 				return fmt.Errorf("setting `credentials`: %+v", err)
 			}
-			if err := d.Set("proxy", flattenApiManagementBackendProxy(props.Proxy)); err != nil {
+			if err := d.Set("proxy", flattenApiManagementBackendProxy(props.Proxy, d.Get("proxy.0.password").(string))); err != nil {
 				return fmt.Errorf("setting `proxy`: %+v", err)
 			}
 			if properties := props.Properties; properties != nil {

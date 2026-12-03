@@ -121,7 +121,7 @@ func TestAccApiManagementBackend_allProperties(t *testing.T) {
 				check.That(data.ResourceName).Key("tls.0.validate_certificate_name").HasValue("true"),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStep("proxy.0.password", "credentials.0.authorization.0.parameter", "credentials.0.header", "credentials.0.query"),
 	})
 }
 
@@ -171,7 +171,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tls.0.validate_certificate_name").HasValue("true"),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStep("proxy.0.password"),
 		{
 			Config: r.basic(data, "update"),
 			Check: acceptance.ComposeTestCheckFunc(
