@@ -40,34 +40,6 @@ func (TableV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 	}
 }
 
-var _ pluginsdk.StateUpgrade = TableV1ToV2{}
-
-type TableV1ToV2 struct{}
-
-func (TableV1ToV2) Schema() map[string]*pluginsdk.Schema {
-	return tableSchemaV0AndV1()
-}
-
-func (TableV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
-	// this should have been applied from pre-0.12 migration system; backporting just in-case
-	return func(ctx context.Context, rawState map[string]any, meta any) (map[string]any, error) {
-		tableName := rawState["name"].(string)
-		accountName := rawState["storage_account_name"].(string)
-		environment := account.From(meta).Environment
-		storageDomainSuffix, ok := environment.Storage.DomainSuffix()
-		if !ok {
-			return nil, fmt.Errorf("could not determine Storage domain suffix for environment %q", environment.Name)
-		}
-
-		id := rawState["id"].(string)
-		newResourceID := fmt.Sprintf("https://%s.table.%s/Tables('%s')", accountName, *storageDomainSuffix, tableName)
-		log.Printf("[DEBUG] Updating ID from %q to %q", id, newResourceID)
-
-		rawState["id"] = newResourceID
-		return rawState, nil
-	}
-}
-
 // the schema was used for both V0 and V1
 func tableSchemaV0AndV1() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{

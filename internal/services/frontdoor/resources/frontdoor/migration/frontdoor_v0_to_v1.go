@@ -5,9 +5,7 @@ package migration
 
 import (
 	"context"
-	"log"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/frontdoor/2020-05-01/frontdoors"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -23,34 +21,6 @@ func (FrontDoorUpgradeV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 	return func(ctx context.Context, rawState map[string]any, meta any) (map[string]any, error) {
 		// this resource was set to "schema version 1" unintentionally.. so we're adding
 		// a "fake" upgrade here to account for it
-		return rawState, nil
-	}
-}
-
-var _ pluginsdk.StateUpgrade = FrontDoorUpgradeV1ToV2{}
-
-type FrontDoorUpgradeV1ToV2 struct{}
-
-func (FrontDoorUpgradeV1ToV2) Schema() map[string]*pluginsdk.Schema {
-	return frontDoorSchemaForV0AndV1()
-}
-
-func (FrontDoorUpgradeV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
-	return func(ctx context.Context, rawState map[string]any, meta any) (map[string]any, error) {
-		// old
-		// 	/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/frontdoors/{frontDoorName}
-		// new:
-		// 	/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/frontDoors/{frontDoorName}
-		oldId := rawState["id"].(string)
-		id, err := frontdoors.ParseFrontDoorIDInsensitively(oldId)
-		if err != nil {
-			return rawState, err
-		}
-
-		newId := id.ID()
-		log.Printf("[DEBUG] Updating ID from %q to %q", oldId, newId)
-		rawState["id"] = newId
-
 		return rawState, nil
 	}
 }
