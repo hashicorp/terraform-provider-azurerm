@@ -14,9 +14,9 @@ Use this data source to access information about an existing Automation Runbook.
 
 ```hcl
 data "azurerm_automation_runbook" "example" {
-  name                    = "existing-runbook"
-  resource_group_name     = "existing"
-  automation_account_name = "existing-automation"
+  name                    = "example-runbook"
+  resource_group_name     = "example-resources"
+  automation_account_name = "example-automation"
 }
 
 output "id" {
@@ -66,4 +66,4 @@ The `timeouts` block allows you to specify [timeouts](https://developer.hashicor
 <!-- This section is generated, changes will be overwritten -->
 This data source uses the following Azure API Providers:
 
-* `Microsoft.Automation` - 2023-11-01
+* `Microsoft.Automation` - 2024-10-23

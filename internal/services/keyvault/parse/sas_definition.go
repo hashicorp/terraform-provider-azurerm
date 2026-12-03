@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -24,7 +24,7 @@ func SasDefinitionID(id string) (*SasDefinitionId, error) {
 	// example: https://example-keyvault.vault.azure.net/storage/exampleStorageAcc01/sas/exampleSasDefinition01
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure KeyVault Managed Storage Sas Definition Id: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure KeyVault Managed Storage Sas Definition Id: %+v", err)
 	}
 
 	path := idURL.Path
@@ -43,7 +43,7 @@ func SasDefinitionID(id string) (*SasDefinitionId, error) {
 	}
 
 	sasDefinitionId := SasDefinitionId{
-		KeyVaultBaseUrl:    fmt.Sprintf("https://%s", idURL.Host),
+		KeyVaultBaseUrl:    "https://" + idURL.Host,
 		StorageAccountName: components[1],
 		Name:               components[3],
 	}

@@ -6,9 +6,9 @@ package tags
 import (
 	"testing"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/utils"
 )
 
 func TestMergeDefaultTags_NoDefaults(t *testing.T) {
@@ -32,8 +32,8 @@ func TestMergeDefaultTags_NoDefaults(t *testing.T) {
 
 func TestMergeDefaultTags_NoResourceTags(t *testing.T) {
 	defaultTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"owner":      utils.String("platform"),
+		"managed_by": pointer.To("terraform"),
+		"owner":      pointer.To("platform"),
 	}
 
 	result := MergeDefaultTags(defaultTags, map[string]interface{}{})
@@ -51,8 +51,8 @@ func TestMergeDefaultTags_NoResourceTags(t *testing.T) {
 
 func TestMergeDefaultTags_BothPresent(t *testing.T) {
 	defaultTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"owner":      utils.String("platform"),
+		"managed_by": pointer.To("terraform"),
+		"owner":      pointer.To("platform"),
 	}
 	resourceTags := map[string]interface{}{
 		"env":  "prod",
@@ -80,8 +80,8 @@ func TestMergeDefaultTags_BothPresent(t *testing.T) {
 
 func TestMergeDefaultTags_Conflict(t *testing.T) {
 	defaultTags := map[string]*string{
-		"env":        utils.String("dev"),
-		"managed_by": utils.String("terraform"),
+		"env":        pointer.To("dev"),
+		"managed_by": pointer.To("terraform"),
 	}
 	resourceTags := map[string]interface{}{
 		"env":  "prod", // This should override the default
@@ -115,14 +115,14 @@ func TestMergeDefaultTags_EmptyMaps(t *testing.T) {
 
 func TestRemoveDefaultTags_Basic(t *testing.T) {
 	allTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"owner":      utils.String("platform"),
-		"env":        utils.String("prod"),
-		"team":       utils.String("backend"),
+		"managed_by": pointer.To("terraform"),
+		"owner":      pointer.To("platform"),
+		"env":        pointer.To("prod"),
+		"team":       pointer.To("backend"),
 	}
 	defaultTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"owner":      utils.String("platform"),
+		"managed_by": pointer.To("terraform"),
+		"owner":      pointer.To("platform"),
 	}
 
 	result := RemoveDefaultTags(allTags, defaultTags)
@@ -146,12 +146,12 @@ func TestRemoveDefaultTags_Basic(t *testing.T) {
 
 func TestRemoveDefaultTags_NoMatches(t *testing.T) {
 	allTags := map[string]*string{
-		"env":  utils.String("prod"),
-		"team": utils.String("backend"),
+		"env":  pointer.To("prod"),
+		"team": pointer.To("backend"),
 	}
 	defaultTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"owner":      utils.String("platform"),
+		"managed_by": pointer.To("terraform"),
+		"owner":      pointer.To("platform"),
 	}
 
 	result := RemoveDefaultTags(allTags, defaultTags)
@@ -169,7 +169,7 @@ func TestRemoveDefaultTags_NoMatches(t *testing.T) {
 
 func TestRemoveDefaultTags_NilAllTags(t *testing.T) {
 	defaultTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
+		"managed_by": pointer.To("terraform"),
 	}
 
 	result := RemoveDefaultTags(nil, defaultTags)
@@ -181,13 +181,13 @@ func TestRemoveDefaultTags_NilAllTags(t *testing.T) {
 
 func TestRemoveDefaultTags_PartialValueOverride(t *testing.T) {
 	allTags := map[string]*string{
-		"managed_by": utils.String("custom"),   // Different value from default
-		"owner":      utils.String("platform"), // Same value as default
-		"env":        utils.String("prod"),
+		"managed_by": pointer.To("custom"),   // Different value from default
+		"owner":      pointer.To("platform"), // Same value as default
+		"env":        pointer.To("prod"),
 	}
 	defaultTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"owner":      utils.String("platform"),
+		"managed_by": pointer.To("terraform"),
+		"owner":      pointer.To("platform"),
 	}
 
 	result := RemoveDefaultTags(allTags, defaultTags)
@@ -258,8 +258,8 @@ func TestEnsureTagsAllSet_NoDefaults(t *testing.T) {
 func TestEnsureTagsAllSet_WithDefaults(t *testing.T) {
 	client := &clients.Client{
 		DefaultTags: map[string]*string{
-			"managed_by": utils.String("terraform"),
-			"owner":      utils.String("platform"),
+			"managed_by": pointer.To("terraform"),
+			"owner":      pointer.To("platform"),
 		},
 	}
 
@@ -304,7 +304,7 @@ func TestEnsureTagsAllSet_WithDefaults(t *testing.T) {
 func TestEnsureTagsAllSet_WithOverride(t *testing.T) {
 	client := &clients.Client{
 		DefaultTags: map[string]*string{
-			"env": utils.String("dev"),
+			"env": pointer.To("dev"),
 		},
 	}
 
@@ -338,7 +338,7 @@ func TestEnsureTagsAllSet_WithOverride(t *testing.T) {
 func TestEnsureTagsAllReadSet_Basic(t *testing.T) {
 	client := &clients.Client{
 		DefaultTags: map[string]*string{
-			"managed_by": utils.String("terraform"),
+			"managed_by": pointer.To("terraform"),
 		},
 	}
 
@@ -356,8 +356,8 @@ func TestEnsureTagsAllReadSet_Basic(t *testing.T) {
 
 	// API returns all tags (including defaults)
 	apiTags := map[string]*string{
-		"managed_by": utils.String("terraform"),
-		"env":        utils.String("prod"),
+		"managed_by": pointer.To("terraform"),
+		"env":        pointer.To("prod"),
 	}
 
 	err := EnsureTagsAllReadSet(d, apiTags, client)
@@ -387,7 +387,7 @@ func TestEnsureTagsAllReadSet_Basic(t *testing.T) {
 func TestEnsureTagsAllReadSetFromStringMap_Basic(t *testing.T) {
 	client := &clients.Client{
 		DefaultTags: map[string]*string{
-			"owner": utils.String("platform"),
+			"owner": pointer.To("platform"),
 		},
 	}
 

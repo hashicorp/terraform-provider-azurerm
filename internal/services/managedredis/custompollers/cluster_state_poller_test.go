@@ -1,10 +1,11 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package custompollers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"testing"
@@ -67,7 +68,7 @@ func TestClusterStatePoller_InProgress(t *testing.T) {
 					HttpResponse: &http.Response{StatusCode: 200},
 					Model: &redisenterprise.Cluster{
 						Properties: &redisenterprise.ClusterCreateProperties{
-							ResourceState: pointer.To(tc.state),
+							ResourceState: new(tc.state),
 						},
 					},
 				},
@@ -103,7 +104,7 @@ func TestClusterStatePoller_UnexpectedState(t *testing.T) {
 			HttpResponse: &http.Response{StatusCode: 200},
 			Model: &redisenterprise.Cluster{
 				Properties: &redisenterprise.ClusterCreateProperties{
-					ResourceState: pointer.To(redisenterprise.ResourceState("UnexpectedState")),
+					ResourceState: pointer.ToEnum[redisenterprise.ResourceState]("UnexpectedState"),
 				},
 			},
 		},
@@ -132,7 +133,7 @@ func TestClusterStatePoller_GetError(t *testing.T) {
 	id := redisenterprise.NewRedisEnterpriseID("12345678-1234-1234-1234-123456789012", "test-rg", "test-cluster")
 
 	mockClient := &mockRedisEnterpriseClient{
-		getError: fmt.Errorf("API error"),
+		getError: errors.New("API error"),
 	}
 
 	pollerType := &clusterStatePoller{
@@ -208,7 +209,7 @@ func (m *mockRedisEnterpriseClient) Get(ctx context.Context, id redisenterprise.
 	if m.getResponse != nil {
 		return *m.getResponse, nil
 	}
-	return redisenterprise.GetOperationResponse{}, fmt.Errorf("no mock response configured")
+	return redisenterprise.GetOperationResponse{}, errors.New("no mock response configured")
 }
 
 type statefulMockClient struct {
@@ -234,7 +235,7 @@ func (m *statefulMockClient) Get(ctx context.Context, id redisenterprise.RedisEn
 		HttpResponse: &http.Response{StatusCode: 200},
 		Model: &redisenterprise.Cluster{
 			Properties: &redisenterprise.ClusterCreateProperties{
-				ResourceState: pointer.To(state),
+				ResourceState: new(state),
 			},
 		},
 	}, nil

@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
@@ -11,7 +11,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2023-07-01/managedhsms"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/managedhsms"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 )
 
@@ -162,7 +162,7 @@ func (c *Client) populateCache(ctx context.Context, subscriptionId commonids.Sub
 		// Populate the Managed HSM into the cache
 		managedHsm, err := managedhsms.ParseManagedHSMIDInsensitively(*item.Id)
 		if err != nil {
-			return fmt.Errorf("parsing %q as a Managed HSM ID: %+v", *item.Id, err)
+			return err
 		}
 		dataPlaneUri := *item.Properties.HsmUri
 		c.AddToCache(*managedHsm, dataPlaneUri)

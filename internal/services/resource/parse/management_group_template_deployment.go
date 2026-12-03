@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -44,7 +44,7 @@ func (id ManagementGroupTemplateDeploymentId) ID() string {
 func ManagementGroupTemplateDeploymentID(input string) (*ManagementGroupTemplateDeploymentId, error) {
 	idURL, err := url.ParseRequestURI(input)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure ID: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure ID: %+v", err)
 	}
 
 	path := idURL.Path

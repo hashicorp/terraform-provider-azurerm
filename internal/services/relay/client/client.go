@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
@@ -19,13 +19,13 @@ type Client struct {
 func NewClient(o *common.ClientOptions) (*Client, error) {
 	hybridConnectionsClient, err := hybridconnections.NewHybridConnectionsClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
-		return nil, fmt.Errorf("building Hybrid Connections client: %v", err)
+		return nil, fmt.Errorf("building Hybrid Connections client: %+v", err)
 	}
 	o.Configure(hybridConnectionsClient.Client, o.Authorizers.ResourceManager)
 
 	namespacesClient, err := namespaces.NewNamespacesClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
-		return nil, fmt.Errorf("building Relay Namespaces client: %v", err)
+		return nil, fmt.Errorf("building Relay Namespaces client: %+v", err)
 	}
 	o.Configure(namespacesClient.Client, o.Authorizers.ResourceManager)
 

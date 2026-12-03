@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package main
@@ -31,13 +31,13 @@ The following arguments are supported:
 
 * 'list' - (Required) Specifies a list of TODO.
 
-* 'location' - (Required) The Azure Region where the Foobar should exist. Changing this forces a new Foobar to be created.
+* 'location' - (Required) The Azure Region where the Foobar should exist. Changing this forces a new resource to be created.
 
 * 'map' - (Required) Specifies a list of TODO.
 
-* 'name' - (Required) The name which should be used for this Foobar. Changing this forces a new Foobar to be created.
+* 'name' - (Required) The name which should be used for this Foobar. Changing this forces a new resource to be created.
 
-* 'resource_group_name' - (Required) The name of the Resource Group where the Foobar should exist. Changing this forces a new Foobar to be created.
+* 'resource_group_name' - (Required) The name of the Resource Group where the Foobar should exist. Changing this forces a new resource to be created.
 
 * 'set' - (Required) Specifies a list of TODO.
 
@@ -104,8 +104,8 @@ A 'block3' block supports the following:
 						// lintignore:XS003
 						"block1": {
 							Type:     schema.TypeList,
-							MaxItems: 1,
 							Required: true,
+							MaxItems: 1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"nest_attr1": {
@@ -118,8 +118,8 @@ A 'block3' block supports the following:
 						// lintignore:XS003
 						"block3": {
 							Type:     schema.TypeList,
-							MinItems: 1,
 							Required: true,
+							MinItems: 1,
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
 									"nest_attr3": {

@@ -27,6 +27,8 @@ The following arguments are supported:
 
 * `resource_group_name` - (Required) The name of the Resource Group where this Container App exists.
 
+* `read_secrets` - (Optional) Should the data source read the secrets from the Container App? Defaults to `true`.
+
 ## Attributes Reference
 
 In addition to the Arguments listed above - the following Attributes are exported:
@@ -76,6 +78,10 @@ A `template` block exports the following:
 * `max_replicas` - The maximum number of replicas for this container.
 
 * `min_replicas` - The minimum number of replicas for this container.
+
+* `cooldown_period_in_seconds` - The number of seconds to wait before scaling down the number of instances again.
+
+* `polling_interval_in_seconds` - The interval in seconds used for polling KEDA.
 
 * `revision_suffix` - The suffix for the revision.
 
@@ -283,6 +289,8 @@ An `ingress` block exports the following:
 
 * `ip_security_restriction` - One or more `ip_security_restriction` blocks for IP-filtering rules as defined below.
 
+* `session_affinity_enabled`- Is session affinity enabled.
+
 * `target_port` - The target port on the container for the Ingress traffic.
 
 * `traffic_weight` - A `traffic_weight` block as detailed below.
@@ -353,7 +361,7 @@ A `dapr` block exports the following:
 
 A `registry` block exports the following:
 
-* `server` - The hostname for the Container Registry.
+* `server` - The FQDN for the Container Registry.
 
 * `identity` - Resource ID for the User Assigned Managed identity to use when pulling from the Container Registry.
 

@@ -73,7 +73,7 @@ The following arguments are supported:
 
 * `active` - (Optional) Is the cost management export active? Default is `true`.
 
-* * `file_format` - (Optional) Format for export. Valid values are `Csv` only. Default is `Csv`.
+* `file_format` - (Optional) Format for export. Valid values are `Csv` only. Default is `Csv`.
 
 ---
 
@@ -120,4 +120,4 @@ terraform import azurerm_billing_account_cost_management_export.example /provide
 <!-- This section is generated, changes will be overwritten -->
 This resource uses the following Azure API Providers:
 
-* `Microsoft.CostManagement` - 2023-08-01
+* `Microsoft.CostManagement` - 2025-03-01

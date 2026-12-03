@@ -1,9 +1,10 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -44,10 +45,10 @@ func NewManagedHSMDataPlaneVersionedKeyID(managedHsmName, domainSuffix, keyName,
 // ManagedHSMDataPlaneVersionedKeyID parses the Data Plane Managed HSM Key ID which requires a Version.
 func ManagedHSMDataPlaneVersionedKeyID(input string, domainSuffix *string) (*ManagedHSMDataPlaneVersionedKeyId, error) {
 	if input == "" {
-		return nil, fmt.Errorf("`input` was empty")
+		return nil, errors.New("`input` was empty")
 	}
 	if domainSuffix != nil && !strings.HasPrefix(strings.ToLower(*domainSuffix), "managedhsm.") {
-		return nil, fmt.Errorf("internal-error: the domainSuffix for Managed HSM %q didn't contain `managedhsm.`", *domainSuffix)
+		return nil, fmt.Errorf("internal-error: the domainSuffix for Managed HSM %q did not contain `managedhsm.`", *domainSuffix)
 	}
 
 	uri, err := url.Parse(input)
@@ -84,15 +85,4 @@ func (id ManagedHSMDataPlaneVersionedKeyId) BaseUri() string {
 // ID returns the full Resource ID for this Managed HSM Data Plane Versioned Key
 func (id ManagedHSMDataPlaneVersionedKeyId) ID() string {
 	return fmt.Sprintf("https://%s.%s/keys/%s/%s", id.ManagedHSMName, id.DomainSuffix, id.KeyName, id.KeyVersion)
-}
-
-// String returns a human-readable description of this Managed HSM Key ID
-func (id ManagedHSMDataPlaneVersionedKeyId) String() string {
-	components := []string{
-		fmt.Sprintf("Managed HSM Name: %q", id.ManagedHSMName),
-		fmt.Sprintf("Domain Suffix: %q", id.DomainSuffix),
-		fmt.Sprintf("Key Name: %q", id.KeyName),
-		fmt.Sprintf("Key Version: %q", id.KeyVersion),
-	}
-	return fmt.Sprintf("Managed HSM Key (%s)", strings.Join(components, "\n"))
 }

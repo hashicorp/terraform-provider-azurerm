@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/types"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
 
 // ApplyStep returns a Test Step which applies a Configuration and then check that the
@@ -65,7 +65,7 @@ func (td TestData) DisappearsStep(data DisappearsStepData) resource.TestStep {
 	}
 }
 
-type ClientCheckFunc func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error
+type ClientCheckFunc func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error
 
 // CheckWithClient returns a TestCheckFunc which will call a ClientCheckFunc
 // with the provider context and clients
@@ -106,19 +106,20 @@ func (td TestData) CheckWithClientWithoutResource(check ClientCheckFunc) resourc
 	)
 }
 
-func (td TestData) ImportBlockWithIDStep() resource.TestStep {
-	return resource.TestStep{
-		ResourceName:    td.ResourceName,
-		ImportState:     true,
-		ImportStateKind: resource.ImportBlockWithID,
-	}
+func (td TestData) ImportBlockWithIDStep(expectNonEmptyPlan bool) resource.TestStep {
+	return td.ImportStepBlock(resource.ImportBlockWithID, expectNonEmptyPlan)
 }
 
-func (td TestData) ImportBlockWithResourceIdentityStep() resource.TestStep {
+func (td TestData) ImportBlockWithResourceIdentityStep(expectNonEmptyPlan bool) resource.TestStep {
+	return td.ImportStepBlock(resource.ImportBlockWithResourceIdentity, expectNonEmptyPlan)
+}
+
+func (td TestData) ImportStepBlock(kind resource.ImportStateKind, expectNonEmptyPlan bool) resource.TestStep {
 	return resource.TestStep{
-		ResourceName:    td.ResourceName,
-		ImportState:     true,
-		ImportStateKind: resource.ImportBlockWithResourceIdentity,
+		ResourceName:       td.ResourceName,
+		ExpectNonEmptyPlan: expectNonEmptyPlan,
+		ImportState:        true,
+		ImportStateKind:    kind,
 	}
 }
 

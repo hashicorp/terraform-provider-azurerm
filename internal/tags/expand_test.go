@@ -1,15 +1,15 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package tags
 
 import (
-	"fmt"
+	"strconv"
 	"testing"
 )
 
 func TestExpand(t *testing.T) {
-	testData := make(map[string]interface{})
+	testData := make(map[string]any)
 	testData["key1"] = "value1"
 	testData["key2"] = 21
 	testData["key3"] = "value3"
@@ -26,7 +26,7 @@ func TestExpand(t *testing.T) {
 		case string:
 			strVal = v
 		case int:
-			strVal = fmt.Sprintf("%d", v)
+			strVal = strconv.Itoa(v)
 		}
 
 		if *expanded[k] != strVal {

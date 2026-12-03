@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -35,7 +35,7 @@ func (id AdvancedThreatProtectionId) String() string {
 		fmt.Sprintf("Target Resource ID %q", id.TargetResourceID),
 		fmt.Sprintf("Setting Name %q", id.SettingName),
 	}
-	return fmt.Sprintf("Advanced Protection %s", strings.Join(components, " / "))
+	return "Advanced Protection " + strings.Join(components, " / ")
 }
 
 func AdvancedThreatProtectionID(input string) (*AdvancedThreatProtectionId, error) {
