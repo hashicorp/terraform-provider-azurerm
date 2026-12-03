@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package check
@@ -36,11 +36,12 @@ func (f formatErr) String() string {
 	case strings.Contains(f.msg, md.IncorrectlyBlockMarked):
 		return fmt.Sprintf("%s %s", base, util.IssueLine(f.msg))
 	case strings.TrimSpace(f.Origin) == "*":
-		return fmt.Sprintf("%s Found a list marker with no field name or content. This should be removed", base)
+		return base + " Found a list marker with no field name or content. This should be removed"
 	case strings.HasPrefix(f.Origin, "* ~>"):
 		return fmt.Sprintf("%s a %s block should not start with `*`", base, util.Bold("Note"))
 	default:
-		return fmt.Sprintf("%s should be formatted as: %s", base,
+		return fmt.Sprintf(
+			"%s should be formatted as: %s", base,
 			util.FormatCode("* `field` - (Required/Optional) Xxx..."),
 		)
 	}

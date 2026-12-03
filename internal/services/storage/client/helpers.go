@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
@@ -124,6 +124,10 @@ func (ad *AccountDetails) DataPlaneEndpoint(endpointType EndpointType) (*string,
 	}
 
 	if baseUri == nil {
+		if StorageDomainSuffix != nil && ad.StorageAccountId.StorageAccountName != "" {
+			uri := fmt.Sprintf("https://%s.%s.%s", ad.StorageAccountId.StorageAccountName, endpointType, *StorageDomainSuffix)
+			return &uri, nil
+		}
 		return nil, fmt.Errorf("determining %s endpoint for %s: missing primary endpoint", endpointType, ad.StorageAccountId)
 	}
 	return baseUri, nil
@@ -171,7 +175,7 @@ func (c Client) FindAccount(ctx context.Context, subscriptionIdRaw, accountName 
 
 		storageAccountId, err := commonids.ParseStorageAccountIDInsensitively(*item.Id)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q: %+v", *item.Id, err)
+			return nil, err
 		}
 
 		account, err := populateAccountDetails(*storageAccountId, item)
@@ -199,7 +203,7 @@ func (c Client) GetAccount(ctx context.Context, id commonids.StorageAccountId) (
 
 	resp, err := c.ResourceManager.StorageAccounts.GetProperties(ctx, id, storageaccounts.DefaultGetPropertiesOperationOptions())
 	if err != nil {
-		return nil, fmt.Errorf("retrieving %s: %v", id, err)
+		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if resp.Model == nil {

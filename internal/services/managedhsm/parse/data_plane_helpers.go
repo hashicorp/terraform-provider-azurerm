@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -21,7 +22,6 @@ func (e ManagedHSMDataPlaneEndpoint) BaseURI() string {
 }
 
 func ManagedHSMEndpoint(input string, domainSuffix *string) (*ManagedHSMDataPlaneEndpoint, error) {
-	// NOTE: this function can be removed in 4.0
 	uri, err := url.Parse(input)
 	if err != nil {
 		return nil, fmt.Errorf("parsing %q: %+v", input, err)
@@ -40,7 +40,7 @@ func parseDataPlaneEndpoint(input *url.URL, domainSuffix *string) (*ManagedHSMDa
 		if port != "443" {
 			return nil, fmt.Errorf("expected port to be '443' but got %q", port)
 		}
-		hostname = strings.TrimSuffix(hostname, fmt.Sprintf(":%s", input.Port()))
+		hostname = strings.TrimSuffix(hostname, ":"+input.Port())
 	}
 	hostnameComponents := strings.Split(hostname, ".")
 	if len(hostnameComponents) <= 2 {
@@ -88,8 +88,7 @@ func parseDataPlaneResource(input *url.URL, expectedType string, requireVersion 
 		return nil, fmt.Errorf("expected the Nested Item Type to be %q but got %q", expectedType, nestedItemType)
 	}
 	output := dataPlaneResource{
-		itemName:    path[1],
-		itemVersion: nil,
+		itemName: path[1],
 	}
 	if err := validateSegment(output.itemName); err != nil {
 		return nil, fmt.Errorf("expected the path to be in the format %q but %+v", expectedFormatExample, err)
@@ -109,10 +108,10 @@ func parseDataPlaneResource(input *url.URL, expectedType string, requireVersion 
 func validateSegment(input string) error {
 	val := strings.TrimSpace(input)
 	if val == "" {
-		return fmt.Errorf("unexpected empty value")
+		return errors.New("unexpected empty value")
 	}
 	if val != input {
-		return fmt.Errorf("contained extra whitespace")
+		return errors.New("contained extra whitespace")
 	}
 
 	return nil

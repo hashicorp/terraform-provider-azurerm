@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pluginsdk
@@ -56,13 +56,13 @@ func SegmentTypeSupported(segment resourceids.SegmentType) bool {
 func SegmentName(segment resourceids.Segment, idType ResourceTypeForIdentity, numSegments, idx int) (name string) {
 	switch idType {
 	case ResourceTypeForIdentityVirtual:
-		name = toSnakeCase(segment.Name)
+		name = ToSnakeCase(segment.Name)
 	default:
 		// For the last segment, if it's a `*Name` field, we generate it as `name` rather than snake casing the segment's name
 		if (idx+1) == numSegments && strings.HasSuffix(segment.Name, "Name") {
 			return "name"
 		}
-		name = toSnakeCase(segment.Name)
+		name = ToSnakeCase(segment.Name)
 	}
 
 	return normaliseSegmentName(name)
@@ -101,13 +101,15 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 		return fmt.Errorf("getting identity: %+v", err)
 	}
 
-	identityString := "/"
+	var identityBuilder strings.Builder
+	identityBuilder.WriteString("/")
+
 	segments := id.Segments()
 	numSegments := len(segments)
 	for idx, segment := range segments {
 		switch segment.Type {
 		case resourceids.StaticSegmentType, resourceids.ResourceProviderSegmentType:
-			identityString += pointer.From(segment.FixedValue) + "/"
+			identityBuilder.WriteString(pointer.From(segment.FixedValue) + "/")
 		}
 
 		if SegmentTypeSupported(segment.Type) {
@@ -127,20 +129,19 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 				return fmt.Errorf("%q cannot be empty", name)
 			}
 
-			err := identity.Set(name, value)
-			if err != nil {
+			if err := identity.Set(name, value); err != nil {
 				return fmt.Errorf("error setting id: %+v", err)
 			}
 
-			identityString += value + "/"
+			identityBuilder.WriteString(value + "/")
 		}
 	}
 
-	identityString = strings.TrimRight(identityString, "/")
+	identityString := strings.TrimRight(identityBuilder.String(), "/")
 
 	parser := resourceids.NewParserFromResourceIdType(id)
 	if _, err := parser.Parse(identityString, true); err != nil {
-		return fmt.Errorf("parsing after building Resource ID: %s", err)
+		return fmt.Errorf("parsing after building Resource ID: %+v", err)
 	}
 
 	d.SetId(identityString)
@@ -166,7 +167,7 @@ func resourceIdentityData(identity *schema.IdentityData, id resourceids.Resource
 	parser := resourceids.NewParserFromResourceIdType(id)
 	parsed, err := parser.Parse(id.ID(), true)
 	if err != nil {
-		return fmt.Errorf("parsing resource ID: %s", err)
+		return fmt.Errorf("parsing resource ID: %+v", err)
 	}
 
 	segments := id.Segments()
@@ -204,9 +205,9 @@ func normaliseSegmentName(input string) string {
 	return input
 }
 
-// toSnakeCase is a slightly altered version of `strcase.ToSnake()`
+// ToSnakeCase is a slightly altered version of `strcase.ToSnake()`
 // the main difference is that it doesn't split patterns like `v2` to `v_2`
-func toSnakeCase(input string) string {
+func ToSnakeCase(input string) string {
 	delimiter := uint8('_')
 
 	input = strings.TrimSpace(input)

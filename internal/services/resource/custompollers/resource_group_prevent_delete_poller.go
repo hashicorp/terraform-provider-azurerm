@@ -1,3 +1,6 @@
+// Copyright IBM Corp. 2014, 2026
+// SPDX-License-Identifier: MPL-2.0
+
 package custompollers
 
 import (
@@ -38,7 +41,7 @@ func (p resourceGroupPreventDeletePoller) Poll(ctx context.Context) (*pollers.Po
 		if response.WasNotFound(results.LatestHttpResponse) {
 			return pollingSuccess, nil
 		}
-		return pollingFailed, fmt.Errorf("listing resources in %s: %v", p.id, err)
+		return pollingFailed, fmt.Errorf("listing resources in %s: %+v", p.id, err)
 	}
 
 	nestedResourceIds := make([]string, 0)

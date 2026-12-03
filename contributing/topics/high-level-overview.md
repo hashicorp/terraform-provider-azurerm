@@ -14,91 +14,82 @@ The Provider is split up into Service Packages (see [terminology](reference-glos
 
 At a high-level, the Provider structure is:
 
-| Directory/Package | Description |
-|-------------------|-------------|
-| `./examples` | More complete example usages of Data Sources and Resources offered by this Provider. |
-| `./helpers` | **This package is deprecated (and so intentionally not documented) - new functionality should instead be added to either the Service Package or [go-azure-helpers](https://github.com/hashicorp/go-azure-helpers)**. |
-| `./internal/acceptance` | The Acceptance Test wrappers that we use in the Azure Provider, offering common patterns across the Provider to be reused. |
-| `./internal/clients` | Refers to the Client from each Service Package, which is used in Data Sources and Resources to access the Azure APIs. |
-| `./internal/common` | Helper functions for registering Clients (for example, setting the user agent, configuring credentials etc.). |
-| `./internal/features` | Feature Toggles for Provider functionality and behaviour (for example, enabling Betas or changing a resource type's soft delete or purge protection). This also contains the struct and parsing of/default values for the `features` block (within the Provider block). |
-| `./internal/locks` | Common locking across resources where necessary to workaround API consistency issues. |
-| `./internal/provider` | The Provider implementation itself, the Provider schema and a reference to each Service Registration so that Data Sources and Resources can be surfaced within the Provider. |
-| `./internal/resourceid` | Helper functions and types for working with Azure Resource IDs. This package is **deprecated** in favour of `github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids` and will be removed in the future. |
-| `./internal/resourceproviders` | The list of Resource Providers which should be auto-registered by the Provider. |
-| `./internal/sdk` | The Typed Plugin SDK functionality used in this Provider. |
-| `./internal/services` | Packages for each service that the provider supports (e.g. `appconfiguration`, `compute`) which contain the Data Sources and Resources supported by the service. |
-| `./internal/tags` | Helpers for parsing Tags from the Terraform Configuration and setting Tags into the Terraform State. |
-| `./internal/tf` | Helpers and abstractions on top of the Terraform Plugin SDK. |
-| `./internal/timeouts` | Helpers for computing the Timeouts for a Data Source / Resource - used in Untyped Data Sources and Untyped Resources. |
-| `./internal/tools` | Tooling used to generate functionality within the Provider, for example for Resource IDs and Website Documentation. |
-| `./scripts` | Scripts used during testing, linting, and building the provider. |
-| `./utils` | Helper functions for converting simple types (e.g. bool/int/strings) to pointers (e.g. `pointer.To(“someValue”)`). **We intend to deprecate this folder in time** and new functionality should be added to individual service packages where possible. The existing functions will be gradually moved (via aliasing) into another repository. |
-| `./vendor` | Vendored copies of the go modules the provider uses. For more information please refer to the official [Go Documentation](https://go.dev/ref/mod#vendoring). |
-| `./website` | Guides and documentation for each resource (in `./website/docs/r`) and data source (in `./website/docs/d`) that are published to the Terraform [registry](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs). |.
+| Directory/Package              | Description                                                                                                                                                                                                                                                                                                                             |
+|--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `./examples`                   | More complete example usages of Data Sources and Resources offered by this Provider.                                                                                                                                                                                                                                                    |
+| `./helpers`                    | **This package is deprecated (and so intentionally not documented) - new functionality should instead be added to either the Service Package or [go-azure-helpers](https://github.com/hashicorp/go-azure-helpers)**.                                                                                                                    |
+| `./internal/acceptance`        | The Acceptance Test wrappers that we use in the Azure Provider, offering common patterns across the Provider to be reused.                                                                                                                                                                                                              |
+| `./internal/clients`           | Wires up the Client from each Service Package at the provider root (`*clients.Client`) and implements each service's `client.Provider` interface. Production resource and data source packages import their own `./internal/services/{service}/client` package (or `internal/clients/account`) rather than `internal/clients` directly. |
+| `./internal/common`            | Helper functions for registering Clients (for example, setting the user agent, configuring credentials etc.).                                                                                                                                                                                                                           |
+| `./internal/features`          | Feature Toggles for Provider functionality and behaviour (for example, enabling Betas or changing a resource type's soft delete or purge protection). This also contains the struct and parsing of/default values for the `features` block (within the Provider block).                                                                 |
+| `./internal/locks`             | Common locking across resources where necessary to workaround API consistency issues.                                                                                                                                                                                                                                                   |
+| `./internal/provider`          | The Provider implementation itself, the Provider schema and a reference to each Service Registration so that Data Sources and Resources can be surfaced within the Provider.                                                                                                                                                            |
+| `./internal/resourceproviders` | The list of Resource Providers which should be auto-registered by the Provider.                                                                                                                                                                                                                                                         |
+| `./internal/sdk`               | The Typed Plugin SDK functionality used in this Provider.                                                                                                                                                                                                                                                                               |
+| `./internal/services`          | Packages for each service that the provider supports (e.g. `appconfiguration`, `compute`) which contain the Data Sources and Resources supported by the service.                                                                                                                                                                        |
+| `./internal/tags`              | Helpers for parsing Tags from the Terraform Configuration and setting Tags into the Terraform State.                                                                                                                                                                                                                                    |
+| `./internal/tf`                | Helpers and abstractions on top of the Terraform Plugin SDK.                                                                                                                                                                                                                                                                            |
+| `./internal/timeouts`          | Helpers for computing the Timeouts for a Data Source / Resource - used in Untyped Data Sources and Untyped Resources.                                                                                                                                                                                                                   |
+| `./internal/tools`             | Tooling used to generate functionality within the Provider, for example for Resource IDs and Website Documentation.                                                                                                                                                                                                                     |
+| `./scripts`                    | Scripts used during testing, linting, and building the provider.                                                                                                                                                                                                                                                                        |
+| `./vendor`                     | Vendored copies of the go modules the provider uses. For more information please refer to the official [Go Documentation](https://go.dev/ref/mod#vendoring).                                                                                                                                                                            |
+| `./website`                    | Guides and documentation for each resource (in `./website/docs/r`) and data source (in `./website/docs/d`) that are published to the Terraform [registry](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs).                                                                                                       |
 
 > **Note:** Due to the size of the codebase and open Pull Requests - when functionality is moved we use aliasing to try and avoid breaking open Pull Requests / big-bang migrations. These aliases stick around for a few weeks to allow open PRs to be merged without extra out-of-scope changes - at which point these aliases are removed.
 
 Each Service Package consists of (to take `appconfiguration` as an example):
 
-| File/Directory | Description |
-|----------------|-------------|
-| `./services/appconfiguration` | |
-| `./client` | A Client struct, with a reference to any SDK Clients used to access the Azure APIs within this Service Package. |
-| `./parse` | Resource ID Formatters and Parsers. |
-| `./validate` | Validation functions for this Service Package, including Resource ID Validators. |
-| `./app_configuration_data_source.go` | The Data Source `azurerm_app_configuration`. |
-| `./app_configuration_data_source_test.go` | Acceptance tests for the Data Source `azurerm_app_configuration`. |
-| `./app_configuration_key_resource.go` | The Resource `azurerm_app_configuration_key`. |
-| `./app_configuration_key_resource_test.go` | Acceptance Tests for the Resource `azurerm_app_configuration_key`. |
-| `./app_configuration_resource.go` | The Resource `azurerm_app_configuration`. |
-| `./app_configuration_resource_test.go` | Acceptance tests for the Resource `azurerm_app_configuration`. |
-| `./registration.go` | The Service Registration for this Service Package. |
+| File/Directory                         | Description                                                                                                                                                                                |
+|----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `./internal/services/appconfiguration` | "top level" package that collects the resources and data sources together                                                                                                                  |
+| `./client`                             | A Client struct with a reference to any SDK Clients used to access the Azure APIs within this Service Package, plus generated `Provider` / `From` helpers (`provider_gen.go`).             |
+| `./parse`                              | Resource ID Formatters and Parsers.                                                                                                                                                        |
+| `./validate`                           | Validation functions for this Service Package, including Resource ID Validators.                                                                                                           |
+| `./resources/{resource_name}`          | A dedicated Go package per resource (e.g. `./resources/app_configuration`, `./resources/app_configuration_key`) containing its Resource, Data Source, List Resource, and Acceptance Tests. |
+| `./registration.go`                    | The Service Registration for this Service Package, wiring together the resources and data sources from `./resources/*`.                                                                    |
+
+Inside each `./resources/{resource_name}` package, files follow a consistent split:
+
+| File                                                     | Description                                                                                               |
+|----------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| `resource.go`                                            | Resource struct definition, registration wiring, and `ResourceType` / `ModelObject` / `IDValidationFunc`. |
+| `r_schema.go`                                            | `Arguments()` and `Attributes()` schema definitions.                                                      |
+| `r_models.go`                                            | Terraform state model structs (sometimes in `resource.go` for smaller resources).                         |
+| `r_create.go`, `r_read.go`, `r_update.go`, `r_delete.go` | CRUD methods (`Create`, `Read`, `Update`, `Delete`).                                                      |
+| `resource_test.go`                                       | Acceptance tests for the Resource (in `package {resource_name}_test`).                                    |
+| `data_source.go`, `data_source_test.go`                  | Data Source implementation and acceptance tests, if one exists for the resource.                          |
+| `list.go`, `list_test.go`                                | List Resource implementation and acceptance tests, if one exists for the resource.                        |
 
 Some Service Packages may also contain:
 
 | File/Directory         | Description                                                                                  |
 |------------------------|----------------------------------------------------------------------------------------------|
 | `./migration`          | Any State Migrations used in Resources.                                                      |
-| `./sdk`                | Any Embedded SDKs used to access the Azure APIs (either Resource Manager or Data Plane).     |
 | `./resourceids.go`     | Used to generate Resource ID Formatters, Parsers and Validators.                             |
 
 ---
 
-* Data Sources use the filename format: `{name}_data_source.go`
-* Acceptance Tests for Data Sources use the filename format: `{name}_data_source_test.go` (note: Golang requires that Tests are contained within a `test.go` file)
-* Resources use the filename format: `{name}_resource.go`
-* Acceptance Tests for Resources use the filename format: `{name}_resource_test.go` (note: Golang requires that Tests are contained within a `test.go` file)
-
-> **Note:** there are a handful of exceptions to these to reduce stuttering (e.g. Resource Provider Registration Resource)
+* Each resource folder uses `package {resource_name}` for implementation files and `package {resource_name}_test` for `*_test.go` files so Go can compile and test each resource independently.
+* Legacy/unmigrated services may still place `{name}_resource.go` and `{name}_data_source.go` directly in the service root; all new work and refactored services use `./resources/{resource_name}/`.
 
 ## Types of Data Sources/Resources within the Provider
 
-Whilst the Azure Provider is built on-top of [the Terraform Plugin SDK](https://github.com/hashicorp/terraform-plugin-sdk) - as this is a large codebase with a number of behavioural similarities across the Provider, we've added an abstraction atop the Terraform Plugin SDK to make development easier.
+The provider is built on [the Terraform Plugin SDK](https://github.com/hashicorp/terraform-plugin-sdk), with a Typed SDK of our own layered on top in [`internal/sdk`](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/internal/sdk). That gives four kinds of Data Source and Resource:
 
-This means that at this point in time, there are four types of Data Source/Resources which can be added in this Provider:
+1. Untyped Data Sources ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/2ff15cca48adc7315f67d8b653409e621963ca64/internal/services/search/search_service_data_source.go#L16-L131)).
+2. Untyped Resources ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/2ff15cca48adc7315f67d8b653409e621963ca64/internal/services/search/search_service_resource.go#L24-L289)).
+3. Typed Data Sources ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/internal/services/privatednsresolver/resources/private_dns_resolver/data_source.go)).
+4. Typed Resources ([example](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/internal/services/privatednsresolver/resources/private_dns_resolver)).
 
-1. (Untyped) Data Sources (based on the Terraform Plugin SDK) ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/2ff15cca48adc7315f67d8b653409e621963ca64/internal/services/search/search_service_data_source.go#L16-L131)).
-2. (Untyped) Resources (based on the Terraform Plugin SDK) ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/2ff15cca48adc7315f67d8b653409e621963ca64/internal/services/search/search_service_resource.go#L24-L289)).
-3. Typed Data Sources (based [on top of the Typed SDK within this Repository](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/internal/sdk)) ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/internal/services/privatednsresolver/private_dns_resolver_data_source.go)).
-4. Typed Resources (based [on top of the Typed SDK within this Repository](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/internal/sdk)) ([example](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/internal/services/privatednsresolver/private_dns_resolver_resource.go)).
-
-At this point in time the codebase uses a mixture of both (primarily the Untyped Data Sources/Resources) - in time we plan to migrate across to using Typed Data Sources/Resources instead. For differences between these two patterns, see [the Typed vs Untyped guide](best-practices.md#typed-vs-untyped-resources).
-
-Ultimately this approach will allow us to switch from using the [Terraform Plugin SDK](https://github.com/hashicorp/terraform-plugin-sdk) to [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework), enabling us to fix a number of long-standing issues in the Provider - whilst reducing the lines of code needed for each resource.
+Most of the codebase is still untyped. New work is typed, and existing resources move across over time, which is also what will let the provider move to the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework) later. See [Typed vs Untyped](best-practices.md#typed-vs-untyped-resources) for the differences.
 
 ## Interaction with Azure
 
 This Provider makes use of a number of SDKs to interact with both the Azure Resource Manager and a number of associated Data Plane APIs, these are:
 
-* [go-azure-sdk](https://github.com/hashicorp/go-azure-sdk) - an opinionated Go SDK generated by Hashicorp for interaction with Azure Resource Manager
-* [The Azure SDK for Go](https://github.com/Azure/azure-sdk-for-go) - for interaction with Azure Resource Manager (generated from the Swagger files within [the Azure/azure-rest-api-specs repository](https://github.com/Azure/azure-rest-api-specs)).
-* [Hamilton](https://github.com/manicminer/hamilton) - for interaction with Microsoft Graph - and obtaining an authentication token using MSAL.
+* [go-azure-sdk](https://github.com/hashicorp/go-azure-sdk) - HashiCorp's generated SDK for Azure Resource Manager and a number of Data Plane APIs. New work uses this.
+* [The Azure SDK for Go](https://github.com/Azure/azure-sdk-for-go) - the older Microsoft SDK, built on [Azure/go-autorest](https://github.com/Azure/go-autorest). A handful of services still use it and are being moved to go-azure-sdk. New work does not build on it: no new resources, and no new fields on a resource that still uses it until that resource has moved.
 * [Giovanni](https://github.com/jackofallops/giovanni) - for interaction with the Azure Storage Data Plane APIs.
-
-There's also a number of Embedded SDKs within the provider for interaction with Resource Manager Services which are not supported by the Azure SDK for Go - generated from the Swagger files within [the Azure/azure-rest-api-specs repository](https://github.com/Azure/azure-rest-api-specs).
-
-At this point in time, each of the SDKs mentioned above (excluding Hamilton) make use of [Azure/go-autorest](https://github.com/Azure/go-autorest) as a base layer (e.g. for sending requests/responses/handling retries from Azure).
 
 ## Testing the Provider
 

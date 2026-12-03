@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package md
@@ -6,10 +6,10 @@ package md
 import (
 	"bufio"
 	"bytes"
-	"fmt"
 	"os"
 	"path"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -75,7 +75,7 @@ func TestExtractBlockNames(t *testing.T) {
 	}
 
 	for idx, test := range tests {
-		t.Run(fmt.Sprint(idx), func(t *testing.T) {
+		t.Run(strconv.Itoa(idx), func(t *testing.T) {
 			names := extractBlockNames(test.line)
 			if !reflect.DeepEqual(names, test.names) {
 				t.Fatalf("test %d want: %v, got: A%v", idx, test.names, names)
@@ -135,8 +135,7 @@ func TestDefaultValueReg(t *testing.T) {
 func TestForceNewReg(t *testing.T) {
 	// str := "* `address` - (Required) The list of upto 3 lines for address information. Changing this forces a new Databox Edge Order to be created.\n"
 	str := "* `proximity_placement_group_id` - (Optional) The ID of the Proximity Placement Group to which this Virtual Machine should be assigned. Changing this forces a new resource to be created"
-	res := ForceNewReg.MatchString(str)
-	t.Log(res)
+	t.Log(ForceNewReg.MatchString(str))
 	str = ForceNewReg.ReplaceAllString(str, "")
 	t.Log(str)
 }

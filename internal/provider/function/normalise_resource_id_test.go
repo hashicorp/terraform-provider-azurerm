@@ -1,14 +1,15 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package function_test
 
 import (
-	"context"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/go-version"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov5"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
@@ -31,7 +32,11 @@ func TestProviderFunctionNormaliseResourceID_multiple(t *testing.T) {
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.8.0-beta1"))),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+		ProtoV5ProviderFactories: map[string]func() (tfprotov5.ProviderServer, error){
+			"azurerm": func() (tfprotov5.ProviderServer, error) {
+				return framework.V5ProviderWithoutPluginSDK()(), nil
+			},
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: testOutputMultiple(cases),
@@ -48,9 +53,9 @@ func TestProviderFunctionNormaliseResourceID_multiple(t *testing.T) {
 }
 
 func testOutputMultiple(cases map[string][]string) string {
-	outputs := ""
+	var outputsBuilder strings.Builder
 	for k, v := range cases {
-		outputs += fmt.Sprintf(`
+		fmt.Fprintf(&outputsBuilder, `
 
 output "%s" {
   value = provider::azurerm::normalise_resource_id("%s")
@@ -58,6 +63,8 @@ output "%s" {
 
 `, k, v[0])
 	}
+	outputs := outputsBuilder.String()
+
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
