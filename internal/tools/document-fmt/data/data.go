@@ -229,7 +229,7 @@ func (rd *TerraformNodeData) populateDocumentData(fs afero.Fs) {
 
 	if rd.Document.Exists {
 		if err := rd.Document.Parse(fs); err != nil {
-			rd.Errors = append(rd.Errors, fmt.Errorf("failed to parse documentation: %+v", err)) // Output error instead?
+			rd.Errors = append(rd.Errors, fmt.Errorf("parsing documentation: %+v", err)) // Output error instead?
 		}
 	}
 }

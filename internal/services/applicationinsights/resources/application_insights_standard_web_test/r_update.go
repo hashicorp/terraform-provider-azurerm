@@ -34,8 +34,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.WebTestsGet(ctx, *id)
-			if err != nil || existing.Model == nil {
+			if err != nil {
 				return fmt.Errorf("reading %s: %+v", *id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("reading %s: `model` was nil", *id)
 			}
 
 			props := pointer.From(existing.Model.Properties)
