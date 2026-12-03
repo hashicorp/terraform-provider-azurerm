@@ -59,7 +59,7 @@ resource "azurerm_function_app_flex_consumption" "example" {
   service_plan_id     = azurerm_service_plan.example.id
 
   backend_storage {
-    name       = azurerm_storage_account.example.primary_access_key
+    name = azurerm_storage_account.example.primary_access_key
   }
 
   deployment_storage {
