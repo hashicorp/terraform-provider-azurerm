@@ -400,6 +400,56 @@ func TestAccKubernetesClusterNodePool_modeUpdate(t *testing.T) {
 	})
 }
 
+func TestAccKubernetesClusterNodePool_modeGateway(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
+	r := KubernetesClusterNodePoolResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.modeGatewayConfig(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("mode").HasValue("Gateway"),
+				check.That(data.ResourceName).Key("gateway_public_ip_prefix_size").HasValue("30"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.modeGatewayUpdatedConfig(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("node_count").HasValue("3"),
+				check.That(data.ResourceName).Key("gateway_public_ip_prefix_size").HasValue("30"),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
+func TestAccKubernetesClusterNodePool_errorGatewayPublicIPPrefixSize(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
+	r := KubernetesClusterNodePoolResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.errorGatewayPublicIPPrefixSize(data),
+			ExpectError: regexp.MustCompile("`gateway_public_ip_prefix_size` can only be configured when `mode` is set to `Gateway`"),
+		},
+	})
+}
+
+func TestAccKubernetesClusterNodePool_errorGatewayUpgradeSettings(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
+	r := KubernetesClusterNodePoolResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.errorGatewayUpgradeSettings(data),
+			ExpectError: regexp.MustCompile("`upgrade_settings` cannot be configured when `mode` is set to `Gateway`"),
+		},
+	})
+}
+
 func TestAccKubernetesClusterNodePool_nodeTaints(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
 	r := KubernetesClusterNodePoolResource{}
@@ -4172,57 +4222,6 @@ resource "azurerm_kubernetes_cluster_node_pool" "pool2" {
 	)
 }
 
-func TestAccKubernetesClusterNodePool_modeGateway(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
-	r := KubernetesClusterNodePoolResource{}
-
-	// changing `mode` to or from `Gateway` is rejected by Azure, so the pool is
-	// replaced rather than updated - the default no-recreate plan check can't apply
-	data.ResourceTestIgnoreRecreate(t, r, []acceptance.TestStep{
-		{
-			Config: r.modeGatewayConfig(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("mode").HasValue("Gateway"),
-				check.That(data.ResourceName).Key("gateway_public_ip_prefix_size").HasValue("30"),
-			),
-		},
-		data.ImportStep(),
-		{
-			// Azure rejects changing `mode` to or from `Gateway` in place, so this
-			// transition must replace the pool rather than update it
-			Config: r.modeGatewayUserConfig(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("mode").HasValue("User"),
-				check.That(data.ResourceName).Key("gateway_public_ip_prefix_size").HasValue("0"),
-			),
-		},
-		data.ImportStep(),
-		{
-			Config: r.modeGatewayConfig(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("mode").HasValue("Gateway"),
-				check.That(data.ResourceName).Key("gateway_public_ip_prefix_size").HasValue("30"),
-			),
-		},
-		data.ImportStep(),
-	})
-}
-
-func TestAccKubernetesClusterNodePool_gatewayValidation(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
-	r := KubernetesClusterNodePoolResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config:      r.gatewayValidationConfig(data),
-			ExpectError: regexp.MustCompile("`gateway_public_ip_prefix_size` can only be configured when `mode` is set to `Gateway`"),
-		},
-	})
-}
-
 func (r KubernetesClusterNodePoolResource) modeGatewayConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -4248,7 +4247,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
 `, r.templateStaticEgressGatewayConfig(data))
 }
 
-func (r KubernetesClusterNodePoolResource) modeGatewayUserConfig(data acceptance.TestData) string {
+func (r KubernetesClusterNodePoolResource) modeGatewayUpdatedConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -4260,30 +4259,24 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
   name                  = "internal"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   vm_size               = "Standard_DS2_v2"
-  node_count            = 2
-  mode                  = "User"
+  node_count            = 3
+  mode                  = "Gateway"
   vnet_subnet_id        = azurerm_subnet.test.id
 
-  upgrade_settings {
-    max_surge = "10%%"
+  gateway_public_ip_prefix_size = 30
+
+  node_taints = [
+    "kubernetes.azure.com/mode=gateway:NoSchedule",
+  ]
+
+  tags = {
+    environment = "Staging"
   }
 }
 `, r.templateStaticEgressGatewayConfig(data))
 }
 
-func TestAccKubernetesClusterNodePool_gatewayUpgradeSettingsValidation(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
-	r := KubernetesClusterNodePoolResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config:      r.gatewayUpgradeSettingsValidationConfig(data),
-			ExpectError: regexp.MustCompile("`upgrade_settings` cannot be configured when `mode` is set to `Gateway`"),
-		},
-	})
-}
-
-func (r KubernetesClusterNodePoolResource) gatewayUpgradeSettingsValidationConfig(data acceptance.TestData) string {
+func (r KubernetesClusterNodePoolResource) errorGatewayUpgradeSettings(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -4308,7 +4301,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
 `, r.templateStaticEgressGatewayConfig(data))
 }
 
-func (r KubernetesClusterNodePoolResource) gatewayValidationConfig(data acceptance.TestData) string {
+func (r KubernetesClusterNodePoolResource) errorGatewayPublicIPPrefixSize(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
