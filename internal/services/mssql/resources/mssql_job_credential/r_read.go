@@ -29,7 +29,7 @@ func resourceMsSqlJobCredentialRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading %s: %s", *id, err)
+		return fmt.Errorf("reading %s: %+v", *id, err)
 	}
 
 	d.Set("name", id.CredentialName)

@@ -194,7 +194,7 @@ func checkSubnetDelegations(ctx context.Context, client *subnets.SubnetsClient, 
 		subnetID := commonids.NewSubnetID(id.SubscriptionId, id.ResourceGroupName, id.VirtualNetworkName, publicSubnetName)
 		resp, err := client.Get(ctx, subnetID, subnets.DefaultGetOperationOptions())
 		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
-			return fmt.Errorf("failed to check public subnet delegation for %s: %s", publicSubnetName, err)
+			return fmt.Errorf("failed to check public subnet delegation for %s: %+v", publicSubnetName, err)
 		}
 		if resp.Model.Properties.Delegations == nil {
 			return fmt.Errorf("required public subnet delegation to %s on %s not found", requiredDelegationService, publicSubnetName)
@@ -224,7 +224,7 @@ func checkSubnetDelegations(ctx context.Context, client *subnets.SubnetsClient, 
 		subnetID := commonids.NewSubnetID(id.SubscriptionId, id.ResourceGroupName, id.VirtualNetworkName, privateSubnetName)
 		resp, err := client.Get(ctx, subnetID, subnets.DefaultGetOperationOptions())
 		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
-			return fmt.Errorf("failed to check private subnet delegation for %s: %s", privateSubnetName, err)
+			return fmt.Errorf("failed to check private subnet delegation for %s: %+v", privateSubnetName, err)
 		}
 
 		if delegations := resp.Model.Properties.Delegations; delegations == nil {

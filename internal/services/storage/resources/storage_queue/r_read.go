@@ -35,7 +35,7 @@ func resourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", *id, err)
+		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
 	d.Set("name", id.QueueName)
@@ -45,7 +45,7 @@ func resourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 		if prop := model.Properties; prop != nil {
 			if metadata := prop.Metadata; metadata != nil {
 				if err := d.Set("metadata", helpers.FlattenMetaData(*metadata)); err != nil {
-					return fmt.Errorf("setting `metadata`: %s", err)
+					return fmt.Errorf("setting `metadata`: %+v", err)
 				}
 			}
 		}
@@ -53,12 +53,12 @@ func resourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account for Queue %q: %v", id, err)
+		return fmt.Errorf("retrieving Account for Queue %q: %+v", id, err)
 	}
 	// Determine the queue endpoint, so we can build a data plane ID
 	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeQueue)
 	if err != nil {
-		return fmt.Errorf("determining Queue endpoint: %v", err)
+		return fmt.Errorf("determining Queue endpoint: %+v", err)
 	}
 	// Parse the queue endpoint as a data plane account ID
 	accountDpId, err := accounts.ParseAccountID(*endpoint, storageclient.From(meta).StorageDomainSuffix)

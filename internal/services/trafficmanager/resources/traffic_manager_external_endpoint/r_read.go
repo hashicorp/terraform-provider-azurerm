@@ -57,10 +57,10 @@ func resourceExternalEndpointRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			if err := d.Set("custom_header", helpers.FlattenEndpointCustomHeaderConfig(props.CustomHeaders)); err != nil {
-				return fmt.Errorf("setting `custom_header`: %s", err)
+				return fmt.Errorf("setting `custom_header`: %+v", err)
 			}
 			if err := d.Set("subnet", helpers.FlattenEndpointSubnetConfig(props.Subnets)); err != nil {
-				return fmt.Errorf("setting `subnet`: %s", err)
+				return fmt.Errorf("setting `subnet`: %+v", err)
 			}
 		}
 	}

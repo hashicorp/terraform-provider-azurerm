@@ -183,6 +183,7 @@ func TestAccBackupProtectionPolicyVM_updateDaily(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeDaily(data, "V1"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -216,6 +217,7 @@ func TestAccBackupProtectionPolicyVM_updateWeekly(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeWeekly(data, "V1"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -427,6 +429,7 @@ func TestAccBackupProtectionPolicyVM_updateHourlyV2(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeHourly(data, "V2"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -448,6 +451,7 @@ func TestAccBackupProtectionPolicyVM_updateDailyV2(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeDaily(data, "V2"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -469,6 +473,7 @@ func TestAccBackupProtectionPolicyVM_updateWeeklyV2(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeWeekly(data, "V2"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(

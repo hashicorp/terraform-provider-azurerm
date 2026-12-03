@@ -53,7 +53,7 @@ func resourceGroupPolicyRemediationCancellationRefreshFunc(ctx context.Context, 
 			return nil, "", fmt.Errorf("issuing read request for %s: %+v", id.ID(), err)
 		}
 
-		if resp.Model.Properties == nil {
+		if resp.Model == nil || resp.Model.Properties == nil {
 			return nil, "", errors.New("`properties` was nil")
 		}
 		if resp.Model.Properties.ProvisioningState == nil {

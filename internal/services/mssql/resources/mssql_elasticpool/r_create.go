@@ -35,7 +35,7 @@ func resourceMsSqlElasticPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 			existing, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for existing %s: %s", id, err)
+					return fmt.Errorf("checking for existing %s: %+v", id, err)
 				}
 			}
 

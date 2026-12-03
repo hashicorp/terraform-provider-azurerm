@@ -75,6 +75,7 @@ func TestAccApiManagementProductPolicy_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("xml_link"),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(

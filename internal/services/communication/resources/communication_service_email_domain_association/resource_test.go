@@ -82,7 +82,7 @@ func (r CommunicationServiceEmailDomainAssociationResource) Exists(ctx context.C
 		for _, v := range pointer.From(input.Model.Properties.LinkedDomains) {
 			tmpID, tmpErr := domains.ParseDomainID(v)
 			if tmpErr != nil {
-				return pointer.To(false), fmt.Errorf("parsing domain ID %q from LinkedDomains for %s: %+v", v, id.First, err)
+				return pointer.To(false), fmt.Errorf("parsing domain ID %q from LinkedDomains for %s: %+v", v, id.First, tmpErr)
 			}
 			if strings.EqualFold(id.Second.ID(), tmpID.ID()) {
 				return pointer.To(true), nil

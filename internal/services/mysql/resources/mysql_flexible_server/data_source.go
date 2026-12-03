@@ -253,7 +253,7 @@ func dataSourceMysqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) erro
 
 		sku, err := flattenDataSourceFlexibleServerSku(model.Sku)
 		if err != nil {
-			return fmt.Errorf("flattening `sku_name` for %q: %v", id, err)
+			return fmt.Errorf("flattening `sku_name` for %q: %+v", id, err)
 		}
 
 		d.Set("sku_name", sku)

@@ -35,7 +35,7 @@ func resourceApiManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any)
 			existing, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of %s: %s", id, err)
+					return fmt.Errorf("checking for presence of %s: %+v", id, err)
 				}
 			}
 
