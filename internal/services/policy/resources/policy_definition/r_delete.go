@@ -6,8 +6,8 @@ package policy_definition
 import (
 	"fmt"
 
-	"github.com/Azure/go-autorest/autorest"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2025-01-01/policydefinitions"
 	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,34 +15,34 @@ import (
 )
 
 func resourcePolicyDefinitionDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := policyclient.From(meta).DefinitionsClient
+	client := policyclient.From(meta).PolicyDefinitionsClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := parse.PolicyDefinitionID(d.Id())
+	oldId, err := parse.PolicyDefinitionID(d.Id())
 	if err != nil {
 		return err
 	}
 
-	managementGroupName := ""
-	switch scopeId := id.PolicyScopeId.(type) { //nolint:gocritic
+	switch scopeId := oldId.PolicyScopeId.(type) {
 	case parse.ScopeAtManagementGroup:
-		managementGroupName = scopeId.ManagementGroupName
-	}
-
-	var resp autorest.Response
-	if managementGroupName == "" {
-		resp, err = client.Delete(ctx, id.Name)
-	} else {
-		resp, err = client.DeleteAtManagementGroup(ctx, id.Name, managementGroupName)
-	}
-
-	if err != nil {
-		if response.WasNotFound(resp.Response) {
-			return nil
+		id := policydefinitions.NewProviders2PolicyDefinitionID(scopeId.ManagementGroupName, oldId.Name)
+		if resp, err := client.DeleteAtManagementGroup(ctx, id); err != nil {
+			if response.WasNotFound(resp.HttpResponse) {
+				return nil
+			}
+			return fmt.Errorf("deleting %s: %+v", id, err)
 		}
-
-		return fmt.Errorf("deleting Policy Definition %q: %+v", id.Name, err)
+	case parse.ScopeAtSubscription:
+		id := policydefinitions.NewProviderPolicyDefinitionID(scopeId.SubscriptionId, oldId.Name)
+		if resp, err := client.Delete(ctx, id); err != nil {
+			if response.WasNotFound(resp.HttpResponse) {
+				return nil
+			}
+			return fmt.Errorf("deleting %s: %+v", id, err)
+		}
+	default:
+		return fmt.Errorf("unsupported scope for policy definition ID `%s`: expected a subscription or management group scope", d.Id())
 	}
 
 	return nil

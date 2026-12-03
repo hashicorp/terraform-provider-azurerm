@@ -4,7 +4,7 @@
 package policy_definition
 
 import (
-	"github.com/Azure/azure-sdk-for-go/services/preview/resources/mgmt/2021-06-01-preview/policy" //nolint:staticcheck
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2025-01-01/policydefinitions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -24,7 +24,7 @@ func resourcePolicyDefinitionSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringInEnumSlice(policy.PossibleTypeValues(), false),
+			ValidateFunc: validation.StringInSlice(policydefinitions.PossibleValuesForPolicyType(), false),
 		},
 
 		"mode": {
@@ -79,7 +79,7 @@ func resourcePolicyDefinitionSchema() map[string]*pluginsdk.Schema {
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ValidateFunc:     validation.StringIsJSON,
-			DiffSuppressFunc: pluginsdk.SuppressJsonDiff,
+			DiffSuppressFunc: policyDefinitionParametersDiffSuppressFunc,
 		},
 
 		"role_definition_ids": {

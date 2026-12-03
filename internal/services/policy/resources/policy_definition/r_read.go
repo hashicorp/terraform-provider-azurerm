@@ -6,7 +6,10 @@ package policy_definition
 import (
 	"fmt"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2025-01-01/policydefinitions"
 	mgmtGrpParse "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/helpers"
@@ -16,60 +19,70 @@ import (
 )
 
 func resourcePolicyDefinitionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := policyclient.From(meta).DefinitionsClient
+	client := policyclient.From(meta).PolicyDefinitionsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := parse.PolicyDefinitionID(d.Id())
+	oldId, err := parse.PolicyDefinitionID(d.Id())
 	if err != nil {
 		return err
 	}
 
+	var id resourceids.ResourceId
 	managementGroupName := ""
 	var managementGroupId mgmtGrpParse.ManagementGroupId
-	switch scopeId := id.PolicyScopeId.(type) { //nolint:gocritic
+	switch scopeId := oldId.PolicyScopeId.(type) {
 	case parse.ScopeAtManagementGroup:
 		managementGroupId = mgmtGrpParse.NewManagementGroupId(scopeId.ManagementGroupName)
 		managementGroupName = managementGroupId.Name
+		scopedId := policydefinitions.NewProviders2PolicyDefinitionID(managementGroupName, oldId.Name)
+		id = &scopedId
+	case parse.ScopeAtSubscription:
+		scopedId := policydefinitions.NewProviderPolicyDefinitionID(scopeId.SubscriptionId, oldId.Name)
+		id = &scopedId
+	default:
+		return fmt.Errorf("unsupported scope for policy definition ID `%s`: expected a subscription or management group scope", d.Id())
 	}
 
-	resp, err := helpers.GetPolicyDefinitionByName(ctx, client, id.Name, managementGroupName)
+	resp, model, err := getPolicyDefinitionByID(ctx, client, id)
 	if err != nil {
-		if response.WasNotFound(resp.Response.Response) {
+		if response.WasNotFound(resp) {
 			d.SetId("")
 			return nil
 		}
 
-		return fmt.Errorf("reading Policy Definition %+v", err)
+		return fmt.Errorf("reading policy definition: %+v", err)
 	}
 
-	d.Set("name", resp.Name)
+	d.Set("name", oldId.Name)
 
-	d.Set("management_group_id", managementGroupName)
+	d.Set("management_group_id", "")
 	if managementGroupName != "" {
 		d.Set("management_group_id", managementGroupId.ID())
 	}
 
-	if props := resp.DefinitionProperties; props != nil {
-		d.Set("policy_type", props.PolicyType)
-		d.Set("mode", props.Mode)
-		d.Set("display_name", props.DisplayName)
-		d.Set("description", props.Description)
+	if model != nil {
+		if props := model.Properties; props != nil {
+			d.Set("policy_type", pointer.FromEnum(props.PolicyType))
+			d.Set("mode", props.Mode)
+			d.Set("display_name", props.DisplayName)
+			d.Set("description", props.Description)
 
-		if policyRuleStr := helpers.FlattenJSON(props.PolicyRule); policyRuleStr != "" {
-			d.Set("policy_rule", policyRuleStr)
-			roleIDs, _ := helpers.GetPolicyRoleDefinitionIDs(policyRuleStr)
-			d.Set("role_definition_ids", roleIDs)
-		}
+			if policyRuleStr := helpers.FlattenJSON(pointer.From(props.PolicyRule)); policyRuleStr != "" {
+				d.Set("policy_rule", policyRuleStr)
+				roleIDs, _ := helpers.GetPolicyRoleDefinitionIDs(policyRuleStr)
+				d.Set("role_definition_ids", roleIDs)
+			}
 
-		if metadataStr := helpers.FlattenJSON(props.Metadata); metadataStr != "" {
-			d.Set("metadata", metadataStr)
-		}
+			if metadataStr := helpers.FlattenJSON(pointer.From(props.Metadata)); metadataStr != "" {
+				d.Set("metadata", metadataStr)
+			}
 
-		if parametersStr, err := helpers.FlattenParameterDefinitionsValueToStringTrack1(props.Parameters); err == nil {
-			d.Set("parameters", parametersStr)
-		} else {
-			return fmt.Errorf("flattening policy definition parameters %+v", err)
+			if parametersStr, err := flattenParameterDefinitionsValueToStringForPolicyDefinition(props.Parameters); err == nil {
+				d.Set("parameters", parametersStr)
+			} else {
+				return fmt.Errorf("flattening policy definition parameters: %+v", err)
+			}
 		}
 	}
 

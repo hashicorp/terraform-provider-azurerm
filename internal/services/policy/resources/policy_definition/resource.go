@@ -8,8 +8,12 @@ import (
 	"fmt"
 	"time"
 
+	"encoding/json"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2025-01-01/policydefinitions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"reflect"
+	"strings"
 )
 
 func RegisterResource() *pluginsdk.Resource {
@@ -44,17 +48,17 @@ func RegisterResource() *pluginsdk.Resource {
 						return d.ForceNew("parameters")
 					}
 
-					oldParameters, err := expandParameterDefinitionsValueFromStringTrack1(oldParametersString)
+					oldParameters, err := expandParameterDefinitionsValueForPolicyDefinition(oldParametersString)
 					if err != nil {
 						return fmt.Errorf("expanding JSON for `parameters`: %+v", err)
 					}
 
-					newParameters, err := expandParameterDefinitionsValueFromStringTrack1(newParametersString)
+					newParameters, err := expandParameterDefinitionsValueForPolicyDefinition(newParametersString)
 					if err != nil {
 						return fmt.Errorf("expanding JSON for `parameters`: %+v", err)
 					}
 
-					if len(newParameters) < len(oldParameters) {
+					if len(*newParameters) < len(*oldParameters) {
 						return d.ForceNew("parameters")
 					}
 				}
@@ -63,4 +67,36 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		}),
 	}
+}
+
+// The SDK normalizes parameter type casing, so ignore those differences without ignoring case-sensitive values elsewhere in the JSON for existing resources.
+func policyDefinitionParametersDiffSuppressFunc(_, old, new string, _ *pluginsdk.ResourceData) bool {
+	var oldParameters, newParameters map[string]any
+	if err := json.Unmarshal([]byte(old), &oldParameters); err != nil {
+		return false
+	}
+	if err := json.Unmarshal([]byte(new), &newParameters); err != nil {
+		return false
+	}
+
+	for _, parameters := range []map[string]any{oldParameters, newParameters} {
+		for _, parameter := range parameters {
+			definition, ok := parameter.(map[string]any)
+			if !ok {
+				continue
+			}
+			parameterType, ok := definition["type"].(string)
+			if !ok {
+				continue
+			}
+			for _, knownType := range policydefinitions.PossibleValuesForParameterType() {
+				if strings.EqualFold(parameterType, knownType) {
+					definition["type"] = knownType
+					break
+				}
+			}
+		}
+	}
+
+	return reflect.DeepEqual(oldParameters, newParameters)
 }
