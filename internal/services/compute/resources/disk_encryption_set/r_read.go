@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
+	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/keys"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/diskencryptionsets"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
@@ -94,7 +95,7 @@ func resourceDiskEncryptionSetRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func getKeyURL(ctx context.Context, id *keyvault.NestedItemID, rotationToLatestKeyVersionEnabled bool, meta any) (string, error) {
-	keyVaultClient := keyvaultclient.From(meta).ManagementClient
+	keyVaultClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Keys
 	managedHSMClient := managedhsmclient.From(meta).DataPlaneKeysClient
 
 	keyURL := ""
@@ -114,13 +115,13 @@ func getKeyURL(ctx context.Context, id *keyvault.NestedItemID, rotationToLatestK
 				keyURL = pointer.From(keyBundle.Key.Kid)
 			}
 		} else {
-			keyBundle, err := keyVaultClient.GetKey(ctx, id.KeyVaultBaseURL, id.Name, "")
+			resp, err := keyVaultClient.Clone(id.KeyVaultBaseURL).GetKey(ctx, keys.NewKeyversionID(id.KeyVaultBaseURL, id.Name, ""))
 			if err != nil {
 				return keyURL, err
 			}
 
-			if keyBundle.Key != nil {
-				keyURL = pointer.From(keyBundle.Key.Kid)
+			if resp.Model != nil && resp.Model.Key != nil {
+				keyURL = pointer.From(resp.Model.Key.Kid)
 			}
 		}
 	} else {

@@ -20,7 +20,7 @@ import (
 
 func resourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
 	client := keyvaultclient.From(meta).VaultsClient
-	managementClient := keyvaultclient.From(meta).ManagementClient
+	certificatesClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Certificates
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
@@ -50,7 +50,7 @@ func resourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
 		keyvaultclient.From(meta).AddToCache(*id, vaultUri)
 	}
 
-	return resourceKeyVaultFlatten(ctx, managementClient, d, id, resp.Model, true)
+	return resourceKeyVaultFlatten(ctx, certificatesClient, d, id, resp.Model, true)
 }
 
 func keyVaultRefreshFunc(ctx context.Context, vaultUri string) pluginsdk.StateRefreshFunc {

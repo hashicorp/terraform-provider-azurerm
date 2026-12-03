@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/certificates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
@@ -17,7 +18,6 @@ import (
 )
 
 func resourceKeyVaultCertificateIssuerDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := keyvaultclient.From(meta).ManagementClient
 	keyVaultsClient := keyvaultclient.From(meta)
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
@@ -49,9 +49,11 @@ func resourceKeyVaultCertificateIssuerDelete(d *pluginsdk.ResourceData, meta any
 		return nil
 	}
 
-	resp, err := client.GetCertificateIssuer(ctx, id.KeyVaultBaseUrl, id.Name)
+	client := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Certificates.Clone(id.KeyVaultBaseUrl)
+	issuerId := certificates.NewIssuernameID(id.KeyVaultBaseUrl, id.Name)
+	resp, err := client.GetCertificateIssuer(ctx, issuerId)
 	if err != nil {
-		if response.WasNotFound(resp.Response.Response) {
+		if response.WasNotFound(resp.HttpResponse) {
 			log.Printf("[DEBUG] Certificate Issuer %q was not found in Key Vault at URI %q - removing from state", id.Name, id.KeyVaultBaseUrl)
 			return nil
 		}
@@ -59,6 +61,6 @@ func resourceKeyVaultCertificateIssuerDelete(d *pluginsdk.ResourceData, meta any
 		return fmt.Errorf("checking if Issuer %q in key vault %q at url %q exists: %+v", id.Name, *keyVaultId, id.KeyVaultBaseUrl, err)
 	}
 
-	_, err = client.DeleteCertificateIssuer(ctx, id.KeyVaultBaseUrl, id.Name)
+	_, err = client.DeleteCertificateIssuer(ctx, issuerId)
 	return err
 }

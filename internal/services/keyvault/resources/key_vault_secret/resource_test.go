@@ -378,6 +378,12 @@ func (KeyVaultSecretResource) Destroy(ctx context.Context, client sdk.ClientProv
 }
 
 func (KeyVaultSecretResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	if _, ok := ctx.Deadline(); !ok {
+		ctx2, cancel := context.WithTimeout(ctx, time.Minute*5)
+		defer cancel()
+		ctx = ctx2
+	}
+
 	ok, err := KeyVaultResource{}.Destroy(ctx, client, state)
 	if err != nil {
 		return err

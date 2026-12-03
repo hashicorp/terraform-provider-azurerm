@@ -21,7 +21,6 @@ import (
 
 func resourceKeyVaultCertificateDelete(d *pluginsdk.ResourceData, meta any) error {
 	keyVaultsClient := keyvaultclient.From(meta)
-	client := keyvaultclient.From(meta).ManagementClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
@@ -62,9 +61,10 @@ func resourceKeyVaultCertificateDelete(d *pluginsdk.ResourceData, meta any) erro
 
 	description := fmt.Sprintf("Certificate %q (Key Vault %q)", id.Name, id.KeyVaultBaseURL)
 	deleter := deleteAndPurgeCertificate{
-		client:      client,
-		keyVaultUri: id.KeyVaultBaseURL,
-		name:        id.Name,
+		certificatesClient:        keyVaultsClient.DataPlaneKeyVaultClient.Certificates.Clone(id.KeyVaultBaseURL),
+		deletedCertificatesClient: keyVaultsClient.DataPlaneKeyVaultClient.DeletedCertificates.Clone(id.KeyVaultBaseURL),
+		keyVaultUri:               id.KeyVaultBaseURL,
+		name:                      id.Name,
 	}
 	if err := helpers.DeleteAndOptionallyPurge(ctx, description, shouldPurge, deleter); err != nil {
 		return err

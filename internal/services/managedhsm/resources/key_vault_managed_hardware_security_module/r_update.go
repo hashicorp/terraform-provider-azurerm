@@ -64,8 +64,8 @@ func resourceArmKeyVaultManagedHardwareSecurityModuleUpdate(d *pluginsdk.Resourc
 			return fmt.Errorf("got nil HSMUri for %s: %+v", id, err)
 		}
 
-		keyVaultClient := keyvaultclient.From(meta).ManagementClient
-		encData, err := securityDomainDownload(ctx, kvClient.DataPlaneSecurityDomainsClient, *keyVaultClient, *resp.Model.Properties.HsmUri, d.Get("security_domain_key_vault_certificate_ids").([]any), d.Get("security_domain_quorum").(int))
+		certificatesClient := keyvaultclient.From(meta).DataPlaneKeyVaultClient.Certificates
+		encData, err := securityDomainDownload(ctx, kvClient.DataPlaneSecurityDomainsClient, certificatesClient, *resp.Model.Properties.HsmUri, d.Get("security_domain_key_vault_certificate_ids").([]any), d.Get("security_domain_quorum").(int))
 		if err != nil {
 			return fmt.Errorf("downloading security domain for %q: %+v", id, err)
 		}
