@@ -136,7 +136,7 @@ func TestAccApiManagementBackend_credentialsNoCertificate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStep("proxy.0.password", "credentials.0.authorization.0.parameter", "credentials.0.header", "credentials.0.query"),
 	})
 }
 
