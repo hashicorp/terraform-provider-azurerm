@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package resourceproviders
@@ -14,7 +14,7 @@ var ErrNoAuthorization = errors.New("authorization failed")
 const registrationErrorV4Fmt = `%s.
 Terraform automatically attempts to register the Azure Resource Providers it supports, to
 ensure it is able to provision resources.
-If you don't have permission to register Resource Providers you may wish to disable this
+If you do not have permission to register Resource Providers you may wish to disable this
 functionality by adding the following to the Provider block:
 
 provider "azurerm" {
@@ -28,14 +28,14 @@ may appear misleading - for example:
 > API version 2019-XX-XX was not found for Microsoft.Foo
 
 Could suggest that the Resource Provider "Microsoft.Foo" requires registration, but
-this could also indicate that this Azure Region doesn't support this API version.
+this could also indicate that this Azure Region does not support this API version.
 
 More information on the "resource_provider_registrations" property can be found here:
 https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs#resource-provider-registrations
 
 Encountered the following errors:
 
-%v`
+%+v`
 
 // userError exposes custom messaging depending on the type of error(s) received when attempting to register
 // resource providers.
@@ -46,24 +46,24 @@ func userError(err error) error {
 	return fmt.Errorf(registrationErrorV4Fmt, "Encountered an error whilst ensuring Resource Providers are registered", err)
 }
 
-// registrationErrors is a container for errors encountered when attempting to register resource providers. It makes
+// registrationError is a container for errors encountered when attempting to register resource providers. It makes
 // use of unwrap support in `errors.Is()` to detect whether any of the contained errors match a target error, which
 // allows us to expose different user-facing messages depending on the types of errors encountered. A mutex is
 // necessary, as we populate this from goroutines.
-type registrationErrors struct {
+type registrationError struct {
 	errs []error
 	lock sync.Mutex
 }
 
-func (e *registrationErrors) Error() (out string) {
+func (e *registrationError) Error() (out string) {
 	return errors.Join(e.errs...).Error()
 }
 
-func (e *registrationErrors) Unwrap() []error {
+func (e *registrationError) Unwrap() []error {
 	return e.errs
 }
 
-func (e *registrationErrors) append(err error) {
+func (e *registrationError) append(err error) {
 	e.lock.Lock()
 	defer e.lock.Unlock()
 
@@ -74,6 +74,6 @@ func (e *registrationErrors) append(err error) {
 	e.errs = append(e.errs, err)
 }
 
-func (e *registrationErrors) hasErr() bool {
+func (e *registrationError) hasErr() bool {
 	return len(e.errs) > 0
 }

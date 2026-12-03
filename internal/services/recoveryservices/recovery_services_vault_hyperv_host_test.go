@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package recoveryservices_test
@@ -10,14 +10,14 @@ import (
 	"os"
 	"time"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
-
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryservicesproviders"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -47,8 +47,8 @@ const HostName = "acctest-nested-server"
 
 type HyperVHostTestResource struct{}
 
-func (r HyperVHostTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.RecoveryServices.VaultReplicationProvider
+func (r HyperVHostTestResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := recoveryservicesclient.From(clients).VaultReplicationProvider
 
 	parsedFabricId, err := replicationrecoveryservicesproviders.ParseReplicationFabricID(state.ID)
 	if err != nil {
@@ -69,7 +69,7 @@ func (r HyperVHostTestResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(false), nil
 }
 
-func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -78,7 +78,7 @@ func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s does not exist", *id)
@@ -90,11 +90,11 @@ func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *
 	return nil
 }
 
-func (HyperVHostTestResource) rebootVirtualMachine(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (HyperVHostTestResource) rebootVirtualMachine(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 
-	client := clients.Compute.VirtualMachinesClient
+	client := computeclient.From(clients).VirtualMachinesClient
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -170,7 +170,7 @@ func (HyperVHostTestResource) keyVault() string {
 	return `
 data "azurerm_client_config" "current" {}
 
-resource "azurerm_key_vault" "hybird" {
+resource "azurerm_key_vault" "hybrid" {
   name                       = local.keyvault_name
   resource_group_name        = azurerm_resource_group.hybrid.name
   rbac_authorization_enabled = false
@@ -235,7 +235,7 @@ resource "azurerm_key_vault" "hybird" {
 
 resource "azurerm_key_vault_certificate" "winrm" {
   name         = local.cert_name
-  key_vault_id = azurerm_key_vault.hybird.id
+  key_vault_id = azurerm_key_vault.hybrid.id
 
   certificate_policy {
     issuer_parameters {
@@ -415,7 +415,7 @@ resource "azurerm_windows_virtual_machine" "host" {
   }
 
   secret {
-    key_vault_id = azurerm_key_vault.hybird.id
+    key_vault_id = azurerm_key_vault.hybrid.id
 
     certificate {
       store = "My"
@@ -466,78 +466,6 @@ resource "azurerm_windows_virtual_machine" "host" {
 }
 
 func (r HyperVHostTestResource) template(data acceptance.TestData) string {
-	if !features.FivePointOh() {
-		return fmt.Sprintf(`
-		%s
-# register the server could only be done by CustomScriptExtension because it requires local admin to run.
-
-resource "azurerm_storage_account" "hybrid" {
-  name                     = local.storage_account_name
-  resource_group_name      = azurerm_resource_group.hybrid.name
-  location                 = azurerm_resource_group.hybrid.location
-  account_tier             = "Standard"
-  account_kind             = "StorageV2"
-  account_replication_type = "LRS"
-}
-
-resource "azurerm_storage_container" "hybrid" {
-  name                  = "hyperv-setup"
-  storage_account_id    = azurerm_storage_account.hybrid.id
-  container_access_type = "private"
-}
-
-resource "azurerm_role_assignment" "hybrid" {
-  scope                = azurerm_storage_account.hybrid.id
-  role_definition_name = "Storage Blob Data Reader"
-  principal_id         = azurerm_windows_virtual_machine.host.identity.0.principal_id
-}
-
-resource "azurerm_storage_blob" "setup_script" {
-  name                 = "setup_script.ps1"
-  storage_container_id = azurerm_storage_container.hybrid.id
-  type                 = "Block"
-  source_content       = <<EOF
-		Set-VMHost -VirtualHardDiskPath c:\Disks -VirtualMachinePath c:\Machines
-		New-VMSwitch -Name HyperV-NAT -SwitchType Internal
-		$switchIndex=(Get-NetAdapter -Name "vEthernet (HyperV-NAT)").ifIndex
-		New-NetIPAddress -IPAddress 192.168.0.1 -PrefixLength 24 -InterfaceIndex $switchIndex
-		New-NetNat -Name HyperV-NAT -InternalIPInterfaceAddressPrefix 192.168.0.0/24
-		Install-WindowsFeature -Name DHCP -IncludeManagementTools
-		Add-DhcpServerv4Scope -Name "Hyper-V NAT" -StartRange 192.168.0.100 -EndRange 192.168.0.199 -SubnetMask 255.255.255.0 -LeaseDuration 0.00:59:00
-		Set-DhcpServerv4OptionValue -ScopeId 192.168.0.0 -DnsServer 168.63.129.16 -Router 192.168.0.1
-		New-NetFirewallRule -DisplayName "Allow all guest traffic" -Direction Inbound -RemoteAddress 192.168.0.0/24 -Profile Any -Action Allow
-		New-VM -Name VM1 -Generation 1 -MemoryStartupBytes 16GB -BootDevice VHD -VHDPath C:\Disks\VM1.vhd -SwitchName HyperV-NAT
-		Start-VM -Name VM1
-		C:\AzureSiteRecoveryProvider\SETUPDR.EXE /i
-		cd "C:\Program Files\Microsoft Azure Site Recovery Provider\"
-		.\DRConfigurator.exe /r /Friendlyname "%[2]s" /Credentials "C:\temp\hyperv-credential"
-		EOF
-}
-
-resource "azurerm_virtual_machine_extension" "script" {
-  name                       = "setup-provider"
-  publisher                  = "Microsoft.Compute"
-  type                       = "CustomScriptExtension"
-  type_handler_version       = "1.9"
-  auto_upgrade_minor_version = true
-  virtual_machine_id         = azurerm_windows_virtual_machine.host.id
-
-  protected_settings = jsonencode(
-    {
-      "commandToExecute" = "powershell -ExecutionPolicy Unrestricted -File ${azurerm_storage_blob.setup_script.name}",
-      "fileUris" = [
-        azurerm_storage_blob.setup_script.url,
-      ],
-      "managedIdentity" = {}
-    }
-  )
-
-  depends_on = [
-    azurerm_role_assignment.hybrid
-  ]
-}
-		`, r.hyperVTemplate(data), HostName)
-	}
 	return fmt.Sprintf(`
 	%s
 # register the server could only be done by CustomScriptExtension because it requires local admin to run.

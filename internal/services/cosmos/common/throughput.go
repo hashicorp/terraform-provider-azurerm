@@ -1,10 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package common
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
@@ -25,7 +25,7 @@ func GetThroughputFromResult(throughputResponse cosmosdb.ThroughputSettingsGetRe
 	return res.Throughput
 }
 
-func ConvertThroughputFromResourceData(throughput interface{}) *int64 {
+func ConvertThroughputFromResourceData(throughput any) *int64 {
 	return pointer.To(int64(throughput.(int)))
 }
 
@@ -52,13 +52,12 @@ func ExpandCosmosDBThroughputSettingsUpdateParameters(d *pluginsdk.ResourceData)
 func SetResourceDataThroughputFromResponse(throughputResponse cosmosdb.ThroughputSettingsGetResults, d *pluginsdk.ResourceData) {
 	d.Set("throughput", GetThroughputFromResult(throughputResponse))
 
-	autoscaleSettings := FlattenCosmosDbAutoscaleSettings(throughputResponse)
-	d.Set("autoscale_settings", autoscaleSettings)
+	d.Set("autoscale_settings", FlattenCosmosDbAutoscaleSettings(throughputResponse))
 }
 
 func CheckForChangeFromAutoscaleAndManualThroughput(d *pluginsdk.ResourceData) error {
 	if d.HasChange("throughput") && d.HasChange("autoscale_settings") {
-		return fmt.Errorf("switching between autoscale and manually provisioned throughput via Terraform is not supported at this time")
+		return errors.New("switching between autoscale and manually provisioned throughput via Terraform is not supported at this time")
 	}
 
 	return nil

@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package custompollers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"testing"
@@ -69,7 +70,7 @@ func TestDatabaseStatePoller_InProgress(t *testing.T) {
 					HttpResponse: &http.Response{StatusCode: 200},
 					Model: &databases.Database{
 						Properties: &databases.DatabaseCreateProperties{
-							ResourceState: pointer.To(tc.state),
+							ResourceState: new(tc.state),
 						},
 					},
 				},
@@ -105,7 +106,7 @@ func TestDatabaseStatePoller_UnexpectedState(t *testing.T) {
 			HttpResponse: &http.Response{StatusCode: 200},
 			Model: &databases.Database{
 				Properties: &databases.DatabaseCreateProperties{
-					ResourceState: pointer.To(databases.ResourceState("UnexpectedState")),
+					ResourceState: pointer.ToEnum[databases.ResourceState]("UnexpectedState"),
 				},
 			},
 		},
@@ -134,7 +135,7 @@ func TestDatabaseStatePoller_GetError(t *testing.T) {
 	id := databases.NewDatabaseID("12345678-1234-1234-1234-123456789012", "test-rg", "test-cluster", "default")
 
 	mockClient := &mockDatabasesClient{
-		getError: fmt.Errorf("API error"),
+		getError: errors.New("API error"),
 	}
 
 	pollerType := &dbStatePoller{
@@ -210,7 +211,7 @@ func (m *mockDatabasesClient) Get(ctx context.Context, id databases.DatabaseId) 
 	if m.getResponse != nil {
 		return *m.getResponse, nil
 	}
-	return databases.GetOperationResponse{}, fmt.Errorf("no mock response configured")
+	return databases.GetOperationResponse{}, errors.New("no mock response configured")
 }
 
 type statefulMockDatabaseClient struct {
@@ -236,7 +237,7 @@ func (m *statefulMockDatabaseClient) Get(ctx context.Context, id databases.Datab
 		HttpResponse: &http.Response{StatusCode: 200},
 		Model: &databases.Database{
 			Properties: &databases.DatabaseCreateProperties{
-				ResourceState: pointer.To(state),
+				ResourceState: new(state),
 			},
 		},
 	}, nil
