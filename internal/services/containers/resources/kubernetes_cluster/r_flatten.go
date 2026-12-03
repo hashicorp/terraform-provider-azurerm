@@ -313,9 +313,8 @@ func flattenKubernetesClusterNetworkProfile(profile *managedclusters.ContainerSe
 
 		ng["effective_outbound_ips"] = resourceReferencesToIds(profile.NatGatewayProfile.EffectiveOutboundIPs)
 
-		if sku := ngwp.Sku; sku != nil {
-			ng["sku"] = sku
-		}
+		ng["sku"] = pointer.FromEnum(ngwp.Sku)
+
 		ngwProfiles = append(ngwProfiles, ng)
 	}
 

@@ -317,6 +317,10 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 				natGatewayProfile.EffectiveOutboundIPs = nil
 			}
 
+			if key := "network_profile.0.nat_gateway_profile.0.sku"; d.HasChange(key) {
+				natGatewayProfile.Sku = pointer.ToEnum[managedclusters.ManagedClusterNATGatewaySku](d.Get(key).(string))
+			}
+
 			existing.Model.Properties.NetworkProfile.NatGatewayProfile = &natGatewayProfile
 		}
 
