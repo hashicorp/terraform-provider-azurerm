@@ -5,6 +5,7 @@ package mssql_managed_database
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -153,12 +154,13 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			rd := metadata.ResourceDiff
-			if oldVal, newVal := rd.GetChange("short_term_retention_immutability_locked"); oldVal.(bool) && !newVal.(bool) {
-				// the service does not support unlock.
-				if err := rd.ForceNew("short_term_retention_immutability_locked"); err != nil {
-					return err
+			if rd.NewValueKnown("short_term_retention_immutability_locked") {
+				if oldVal, newVal := rd.GetChange("short_term_retention_immutability_locked"); oldVal.(bool) && !newVal.(bool) {
+					// the service does not support unlock.
+					return errors.New("`short_term_retention_immutability_locked` cannot be set to `false` once it has been set to `true`")
 				}
 			}
+
 			return nil
 		},
 	}

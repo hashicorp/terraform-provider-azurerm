@@ -63,12 +63,19 @@ func RegisterResource() *pluginsdk.Resource {
 
 				return false
 			}),
-			pluginsdk.ForceNewIfChange("short_term_retention_policy.0.immutability_locked", func(ctx context.Context, old, new, _ any) bool {
-				oldLocked, ok1 := old.(bool)
-				newLocked, ok2 := new.(bool)
-				// the service does not support unlock.
-				return ok1 && ok2 && oldLocked && !newLocked
-			}),
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
+				if d.NewValueKnown("short_term_retention_policy.0.immutability_locked") {
+					oldVal, newVal := d.GetChange("short_term_retention_policy.0.immutability_locked")
+					oldLocked, ok1 := oldVal.(bool)
+					newLocked, ok2 := newVal.(bool)
+					// the service does not support unlock.
+					if ok1 && ok2 && oldLocked && !newLocked {
+						return errors.New("`short_term_retention_policy.0.immutability_locked` cannot be set to `false` once it has been set to `true`")
+					}
+				}
+
+				return nil
+			},
 			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
 				transparentDataEncryption := d.Get("transparent_data_encryption_enabled").(bool)
 				skuName := d.Get("sku_name").(string)
