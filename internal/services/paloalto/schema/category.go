@@ -1,10 +1,10 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package schema
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2022-08-29/localrules"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/localrulesresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -24,9 +24,10 @@ func CategorySchema() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"feeds": {
-					Type:     pluginsdk.TypeList,
-					Optional: true,
-					MinItems: 1,
+					Description: "A list of feeds to match.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
+					MinItems:    1,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -34,9 +35,10 @@ func CategorySchema() *pluginsdk.Schema {
 				},
 
 				"custom_urls": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MinItems: 1,
+					Description: "A list of URL categories to match.",
+					Type:        pluginsdk.TypeList,
+					Required:    true,
+					MinItems:    1,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validate.CategoryNames,
@@ -47,20 +49,20 @@ func CategorySchema() *pluginsdk.Schema {
 	}
 }
 
-func ExpandCategory(input []Category) *localrules.Category {
+func ExpandCategory(input []Category) *localrulesresources.Category {
 	if len(input) == 0 {
 		return nil
 	}
 
 	c := input[0]
 
-	return &localrules.Category{
+	return &localrulesresources.Category{
 		Feeds:     c.Feeds,
 		UrlCustom: c.CustomUrls,
 	}
 }
 
-func FlattenCategory(input *localrules.Category) []Category {
+func FlattenCategory(input *localrulesresources.Category) []Category {
 	if input == nil {
 		return []Category{}
 	}

@@ -18,8 +18,8 @@ provider "azurerm" {
 }
 
 data "azurerm_digital_twins_instance" "example" {
-  name                = "existing-digital-twins"
-  resource_group_name = "existing-resgroup"
+  name                = "example-digital-twins"
+  resource_group_name = "example-resources"
 }
 
 output "id" {
@@ -49,7 +49,7 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 ## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/language/resources/syntax#operation-timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `read` - (Defaults to 5 minutes) Used when retrieving the Digital Twins instance.
 

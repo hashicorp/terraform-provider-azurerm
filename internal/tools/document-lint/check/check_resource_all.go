@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package check
@@ -35,10 +35,10 @@ func (d *DiffResult) FixDocuments() (err error) {
 	for _, r := range d.result {
 		fix := NewFixer(r)
 		if err = fix.TryFix(); err != nil {
-			return fmt.Errorf("when try fix document: %v", err)
+			return fmt.Errorf("when try fix document: %+v", err)
 		}
 		if err = fix.WriteBack(); err != nil {
-			return fmt.Errorf("when write back: %v", err)
+			return fmt.Errorf("when write back: %+v", err)
 		}
 	}
 	return nil
@@ -105,7 +105,9 @@ func (d *DiffResult) ToString() string {
 			`------
 %d issues found in %d resources
 ------`,
-			count, resourceCount))
+			count, resourceCount,
+		),
+	)
 	return bs.String()
 }
 

@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package statecheck
@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	tfjson "github.com/hashicorp/terraform-json"
+	tfjson "github.com/hashicorp/terraform-json" // azignore:AZG010 - package name does not match its path
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
@@ -26,19 +26,19 @@ func (e expectStateContainsIdentityValueAtPath) CheckState(ctx context.Context, 
 	var resource *tfjson.StateResource
 
 	if req.State == nil {
-		resp.Error = fmt.Errorf("state is nil")
+		resp.Error = errors.New("state is nil")
 
 		return
 	}
 
 	if req.State.Values == nil {
-		resp.Error = fmt.Errorf("state does not contain any state values")
+		resp.Error = errors.New("state does not contain any state values")
 
 		return
 	}
 
 	if req.State.Values.RootModule == nil {
-		resp.Error = fmt.Errorf("state does not contain a root module")
+		resp.Error = errors.New("state does not contain a root module")
 
 		return
 	}

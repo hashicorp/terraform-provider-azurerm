@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
@@ -70,7 +70,7 @@ func (c *Client) ConfigurationStoreIDFromEndpoint(ctx context.Context, subscript
 		endpointUri := *item.Properties.Endpoint
 		configurationStoreId, err := configurationstores.ParseConfigurationStoreIDInsensitively(itemId)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q: %+v", itemId, err)
+			return nil, err
 		}
 
 		c.AddToCache(*configurationStoreId, endpointUri)

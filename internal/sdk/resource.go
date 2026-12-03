@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
@@ -9,8 +9,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -33,7 +33,7 @@ type resourceBase interface {
 	resourceWithPluginSdkSchema
 
 	// ModelObject is an instance of the object the Schema is decoded/encoded into
-	ModelObject() interface{}
+	ModelObject() any
 
 	// ResourceType is the exposed name of this resource (e.g. `azurerm_example`)
 	ResourceType() string
@@ -58,7 +58,6 @@ type DataSource interface {
 type DataSourceWithDeprecationReplacedBy interface {
 	DataSource
 
-	// nolint gocritic
 	// DeprecatedInFavourOfDataSource returns the name of the resource that this has been deprecated in favour of
 	// NOTE: this must return a non-empty string
 	DeprecatedInFavourOfDataSource() string
@@ -143,7 +142,6 @@ type ResourceWithUpdate interface {
 type ResourceWithDeprecationReplacedBy interface {
 	Resource
 
-	// nolint gocritic
 	// DeprecatedInFavourOfResource returns the name of the resource that this has been deprecated in favour of
 	// NOTE: this must return a non-empty string
 	DeprecatedInFavourOfResource() string
@@ -151,7 +149,6 @@ type ResourceWithDeprecationReplacedBy interface {
 
 // ResourceWithDeprecationAndNoReplacement is an optional interface
 //
-// nolint gocritic
 // Resources implementing this interface will be marked as Deprecated
 // and output the DeprecationMessage during Terraform operations.
 type ResourceWithDeprecationAndNoReplacement interface {
@@ -197,8 +194,9 @@ type ResourceFunc struct {
 }
 
 type ResourceMetaData struct {
-	// Client is a reference to the Azure Providers Client - providing a typed reference to this object
-	Client *clients.Client
+	// Client is the provider's client, handed to a service's `client.From` to get that service's clients. It is an interface, not
+	// *clients.Client, so that internal/sdk does not have to import every service's client.
+	Client ClientProvider
 
 	// Logger provides a logger for debug purposes
 	Logger Logger
@@ -227,4 +225,14 @@ func (rmd ResourceMetaData) MarkAsGone(idFormatter resourceids.Id) error {
 func (rmd ResourceMetaData) ResourceRequiresImport(resourceName string, idFormatter resourceids.Id) error {
 	resourceId := idFormatter.ID()
 	return tf.ImportAsExistsError(resourceName, resourceId)
+}
+
+// NewResourceMetaData returns the metadata for a Typed Resource as if it came from a plugin sdk v2 resource
+func NewResourceMetaData(clients ClientProvider, resource Resource) ResourceMetaData {
+	return ResourceMetaData{
+		Client:                   clients,
+		ResourceData:             WrappedResource(resource).Data(&terraform.InstanceState{}),
+		Logger:                   ConsoleLogger{},
+		serializationDebugLogger: NullLogger{},
+	}
 }

@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package recoveryservices_test
@@ -6,15 +6,17 @@ package recoveryservices_test
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2024-01-01/vaults"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2024-04-01/vaultcertificates"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2025-08-01/vaults"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/azuresdkhacks"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -24,9 +26,9 @@ const (
 	xmlContentVersion      string = "2.0"
 )
 
-func (HyperVHostTestResource) generateHyperVHostRegistrationCert(callbackFunc func(xmlContent string) error) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		client := clients.RecoveryServices.VaultCertificatesClient
+func (HyperVHostTestResource) generateHyperVHostRegistrationCert(callbackFunc func(xmlContent string) error) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		client := recoveryservicesclient.From(clients).VaultCertificatesClient
 
 		FabricId, err := replicationfabrics.ParseReplicationFabricID(state.ID)
 		if err != nil {
@@ -57,17 +59,17 @@ func (HyperVHostTestResource) generateHyperVHostRegistrationCert(callbackFunc fu
 
 		detail, ok := resp.Model.Properties.(vaultcertificates.ResourceCertificateAndAadDetails)
 		if !ok {
-			return fmt.Errorf("unexpected response type")
+			return errors.New("unexpected response type")
 		}
 
 		vaultId := vaults.NewVaultID(id.SubscriptionId, id.ResourceGroupName, id.VaultName)
 
-		vault, err := fetchRecoveryServicesVaultDetails(ctx2, clients.RecoveryServices.VaultsClient, vaultId)
+		vault, err := fetchRecoveryServicesVaultDetails(ctx2, recoveryservicesclient.From(clients).VaultsClient, vaultId)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
-		fabric, err := fetchRecoveryServicesFabricDetails(ctx2, clients.RecoveryServices.FabricClient, *FabricId)
+		fabric, err := fetchRecoveryServicesFabricDetails(ctx2, recoveryservicesclient.From(clients).FabricClient, *FabricId)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
 		}
@@ -143,11 +145,11 @@ type aadDetailsXMLModel struct {
 
 func flattenHostRegistrationKeyXMLModel(id vaultcertificates.CertificateId, vaultDetail *vaults.Vault, fabricDetails *replicationfabrics.Fabric, certDetails vaultcertificates.ResourceCertificateAndAadDetails) (string, error) {
 	if vaultDetail == nil {
-		return "", fmt.Errorf("vault was nil")
+		return "", errors.New("vault was nil")
 	}
 
 	if fabricDetails == nil {
-		return "", fmt.Errorf("fabric was nil")
+		return "", errors.New("fabric was nil")
 	}
 
 	xmlModel := hyperVHostRegistrationKeyXMLModel{

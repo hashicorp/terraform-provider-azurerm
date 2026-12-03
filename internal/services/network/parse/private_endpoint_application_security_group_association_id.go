@@ -1,15 +1,16 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2024-05-01/applicationsecuritygroups"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2024-05-01/privateendpoints"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationsecuritygroups"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/privateendpoints"
 )
 
 var _ resourceids.Id = PrivateEndpointApplicationSecurityGroupAssociationId{}
@@ -25,10 +26,10 @@ func (p PrivateEndpointApplicationSecurityGroupAssociationId) ID() string {
 
 func (p PrivateEndpointApplicationSecurityGroupAssociationId) String() string {
 	components := []string{
-		fmt.Sprintf("PrivateEndpointId %s", p.PrivateEndpointId.ID()),
-		fmt.Sprintf("ApplicationSecurityGroupId %s", p.ApplicationSecurityGroupId.ID()),
+		"PrivateEndpointId " + p.PrivateEndpointId.ID(),
+		"ApplicationSecurityGroupId " + p.ApplicationSecurityGroupId.ID(),
 	}
-	return fmt.Sprintf("Private Endpoint Application Security Group Association: %s", strings.Join(components, " / "))
+	return "Private Endpoint Application Security Group Association: " + strings.Join(components, " / ")
 }
 
 func NewPrivateEndpointApplicationSecurityGroupAssociationId(endpointId privateendpoints.PrivateEndpointId, securityGroupId applicationsecuritygroups.ApplicationSecurityGroupId) PrivateEndpointApplicationSecurityGroupAssociationId {
@@ -55,7 +56,7 @@ func PrivateEndpointApplicationSecurityGroupAssociationID(input string) (Private
 	}
 
 	if endpointId == nil || securityGroupId == nil {
-		return PrivateEndpointApplicationSecurityGroupAssociationId{}, fmt.Errorf("parse error, both PrivateEndpointId and ApplicationSecurityGroupId should not be nil")
+		return PrivateEndpointApplicationSecurityGroupAssociationId{}, errors.New("parse error, both PrivateEndpointId and ApplicationSecurityGroupId should not be nil")
 	}
 
 	return PrivateEndpointApplicationSecurityGroupAssociationId{
@@ -64,7 +65,7 @@ func PrivateEndpointApplicationSecurityGroupAssociationID(input string) (Private
 	}, nil
 }
 
-func PrivateEndpointApplicationSecurityGroupAssociationIDValidation(input interface{}, key string) (warnings []string, errors []error) {
+func PrivateEndpointApplicationSecurityGroupAssociationIDValidation(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

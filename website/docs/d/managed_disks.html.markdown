@@ -13,16 +13,16 @@ Use this data source to access information about an existing Managed Disk.
 ## Example Usage
 
 ```hcl
-data "azurerm_managed_disks" "existing" {
+data "azurerm_managed_disks" "example" {
   resource_group_name = "example-resources"
 }
 
 output "first_disk_id" {
-  value = data.azurerm_managed_disk.existing.disk.0.id
+  value = data.azurerm_managed_disk.example.disk.0.id
 }
 ```
 
-## Argument Reference
+## Arguments Reference
 
 * `resource_group_name` - Specifies the name of the Resource Group where this Managed Disk exists.
 
@@ -94,7 +94,7 @@ The `key_encryption_key` block exports:
 
 ## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/language/resources/syntax#operation-timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `read` - (Defaults to 5 minutes) Used when retrieving the Managed Disk.
 

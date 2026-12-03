@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -49,7 +49,7 @@ func AccessPolicyID(input string) (*AccessPolicyId, error) {
 		}, nil
 	}
 
-	return nil, fmt.Errorf("%q didn't parse as either an Object ID ('{keyVaultId}/objectId/{objId}') or an Application ID ('{keyVaultId}/objectId/{objId}/applicationId/{appId}')", input)
+	return nil, fmt.Errorf("%q did not parse as either an Object ID ('{keyVaultId}/objectId/{objId}') or an Application ID ('{keyVaultId}/objectId/{objId}/applicationId/{appId}')", input)
 }
 
 func (a AccessPolicyId) ID() string {

@@ -1,10 +1,10 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package suppress
 
 import (
-	"fmt"
+	"errors"
 	"log"
 	"strings"
 
@@ -36,16 +36,18 @@ func SSHKey(_, old, new string, _ *pluginsdk.ResourceData) bool {
 // when querying the Azure APIs
 func NormalizeSSHKey(input string) (*string, error) {
 	if input == "" {
-		return nil, fmt.Errorf("empty string supplied")
+		return nil, errors.New("empty string supplied")
 	}
 
 	output := input
-	output = strings.ReplaceAll(output, "<<~EOT", "")
-	output = strings.ReplaceAll(output, "EOT", "")
+	if strings.HasPrefix(output, "<<~EOT") && strings.HasSuffix(output, "EOT") {
+		output = strings.TrimPrefix(output, "<<~EOT")
+		output = strings.TrimSuffix(output, "EOT")
+	}
 	output = strings.ReplaceAll(output, "\r", "")
 
 	lines := make([]string, 0)
-	for _, line := range strings.Split(output, "\n") {
+	for line := range strings.SplitSeq(output, "\n") {
 		lines = append(lines, strings.TrimSpace(line))
 	}
 

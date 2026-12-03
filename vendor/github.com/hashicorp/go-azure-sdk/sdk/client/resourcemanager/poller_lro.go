@@ -18,6 +18,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/sdk/client"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
+	"github.com/hashicorp/go-azure-sdk/sdk/internal/transport"
 )
 
 var _ pollers.PollerType = &longRunningOperationPoller{}
@@ -41,9 +42,9 @@ func pollingUriForLongRunningOperation(resp *client.Response) string {
 	return pollingUrl
 }
 
-func longRunningOperationPollerFromResponse(resp *client.Response, client *client.Client) (*longRunningOperationPoller, error) {
+func longRunningOperationPollerFromResponse(resp *client.Response, c *client.Client) (*longRunningOperationPoller, error) {
 	poller := longRunningOperationPoller{
-		client:                client,
+		client:                c,
 		initialRetryDuration:  10 * time.Second,
 		maxDroppedConnections: 3,
 	}
@@ -70,6 +71,10 @@ func longRunningOperationPollerFromResponse(resp *client.Response, client *clien
 		if sleep, err := strconv.ParseInt(s[0], 10, 64); err == nil {
 			poller.initialRetryDuration = time.Second * time.Duration(sleep)
 		}
+	}
+
+	if s, ok := resp.Header[client.SkipPollingDelayHeader]; ok && s[0] == "true" {
+		poller.initialRetryDuration = 0
 	}
 
 	return &poller, nil
@@ -130,10 +135,11 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 		var respBody []byte
 		respBody, err = io.ReadAll(result.HttpResponse.Body)
 		if err != nil {
+			transport.DrainAndClose(result.HttpResponse.Body)
 			err = fmt.Errorf("parsing response body: %+v", err)
 			return
 		}
-		result.HttpResponse.Body.Close()
+		_ = result.HttpResponse.Body.Close()
 
 		result.HttpResponse.Body = io.NopCloser(bytes.NewReader(respBody))
 
@@ -157,6 +163,16 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 			return
 		}
 
+		// While returning a success on a response with a `204 No Content` status may seem odd, Microsoft explicitly documents this:
+		// https://learn.microsoft.com/azure/azure-resource-manager/management/async-operations
+		// "When the operation successfully completes, it returns either:
+		//  - 200 (OK)
+		//  - 204 (No Content)"
+		if result.HttpResponse.StatusCode == http.StatusNoContent {
+			result.Status = pollers.PollingStatusSucceeded
+			return
+		}
+
 		// Automation@2022-08-08 - Runbooks - returns a 200 OK with no Body
 		if result.HttpResponse.StatusCode == http.StatusOK && result.HttpResponse.ContentLength == 0 {
 			result.Status = pollers.PollingStatusSucceeded
@@ -174,7 +190,7 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 			return nil, fmt.Errorf("internal-error: polling support for the Content-Type %q was not implemented: %+v", contentType, err)
 		}
 
-		if result.Status == pollers.PollingStatusFailed || op.Status == statusFailed || op.Properties.ProvisioningState == statusFailed {
+		if strings.EqualFold(string(result.Status), string(pollers.PollingStatusFailed)) || strings.EqualFold(string(op.Status), string(statusFailed)) || strings.EqualFold(string(op.Properties.ProvisioningState), string(statusFailed)) {
 			lroError, parseError := parseErrorFromApiResponse(result.HttpResponse.Response)
 			if parseError != nil {
 				return nil, parseError
@@ -188,7 +204,7 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 			return
 		}
 
-		if result.Status == pollers.PollingStatusCancelled || op.Status == statusCanceled || op.Properties.ProvisioningState == statusCanceled {
+		if strings.EqualFold(string(result.Status), string(pollers.PollingStatusCancelled)) || strings.EqualFold(string(op.Status), string(statusCanceled)) || strings.EqualFold(string(op.Properties.ProvisioningState), string(statusCanceled)) {
 			lroError, parseError := parseErrorFromApiResponse(result.HttpResponse.Response)
 			if parseError != nil {
 				return nil, parseError
@@ -202,7 +218,7 @@ func (p *longRunningOperationPoller) Poll(ctx context.Context) (result *pollers.
 			return
 		}
 
-		if result.Status == pollers.PollingStatusSucceeded || op.Status == statusSucceeded || op.Properties.ProvisioningState == statusSucceeded {
+		if strings.EqualFold(string(result.Status), string(pollers.PollingStatusSucceeded)) || strings.EqualFold(string(op.Status), string(statusSucceeded)) || strings.EqualFold(string(op.Properties.ProvisioningState), string(statusSucceeded)) {
 			result.Status = pollers.PollingStatusSucceeded
 			return
 		}

@@ -49,7 +49,7 @@ The following arguments are supported:
 
 * `api_management_id` - (Required) The ID of the API Management Resource in which the gateway will be created. Changing this forces a new API Management Gateway resource to be created.
 
-* `location_data` - (Required) A `location_data` block as documented below.
+* `location_data` - (Required) A `location_data` block as defined below.
 
 * `description` - (Optional) The description of the API Management Gateway.
 
@@ -73,7 +73,7 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 ## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/language/resources/syntax#operation-timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 30 minutes) Used when creating the API Management Gateway.
 * `read` - (Defaults to 5 minutes) Used when retrieving the API Management Gateway.

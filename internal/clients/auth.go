@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package clients
@@ -13,22 +13,12 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/claims"
-	"github.com/hashicorp/go-azure-sdk/sdk/environments"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/graph"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/resourceproviders"
 )
 
-type ResourceManagerAccount struct {
-	Environment environments.Environment
-
-	ClientId       string
-	ObjectId       string
-	SubscriptionId string
-	TenantId       string
-
-	AuthenticatedAsAServicePrincipal bool
-	RegisteredResourceProviders      resourceproviders.ResourceProviders
-}
+type ResourceManagerAccount = account.ResourceManagerAccount
 
 func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, subscriptionId string, registeredResourceProviders resourceproviders.ResourceProviders) (*ResourceManagerAccount, error) {
 	authorizer, err := auth.NewAuthorizerFromCredentials(ctx, config, config.Environment.MicrosoftGraph)
@@ -47,10 +37,7 @@ func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, sub
 		return nil, fmt.Errorf("parsing claims from access token: %+v", err)
 	}
 
-	authenticatedAsServicePrincipal := true
-	if strings.Contains(strings.ToLower(tokenClaims.Scopes), "openid") {
-		authenticatedAsServicePrincipal = false
-	}
+	authenticatedAsServicePrincipal := !strings.Contains(strings.ToLower(tokenClaims.Scopes), "openid")
 
 	clientId := tokenClaims.AppId
 	if clientId == "" {
@@ -85,7 +72,7 @@ func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, sub
 		tenantId = config.TenantID
 	}
 
-	// Finally, defer to Azure CLI to obtain tenant ID and client ID when not specified and missing from claims
+	// Finally, defer to Azure CLI to obtain tenant ID, subscription ID and client ID when not specified and missing from claims
 	realAuthorizer := authorizer
 	if cache, ok := authorizer.(*auth.CachedAuthorizer); ok {
 		realAuthorizer = cache.Source
@@ -104,6 +91,12 @@ func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, sub
 		if id, ok := config.Environment.MicrosoftAzureCli.AppId(); ok {
 			clientId = *id
 			log.Printf("[DEBUG] Using client ID from Azure CLI: %q", clientId)
+		}
+
+		// Use the Azure CLI default subscription ID
+		if subscriptionId == "" {
+			subscriptionId = cli.DefaultSubscriptionID
+			log.Printf("[DEBUG] Using the default subscription ID from Azure CLI: %q", subscriptionId)
 		}
 	}
 

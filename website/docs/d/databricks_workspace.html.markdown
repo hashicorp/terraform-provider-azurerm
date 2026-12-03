@@ -23,7 +23,7 @@ output "databricks_workspace_id" {
 }
 ```
 
-## Argument Reference
+## Arguments Reference
 
 * `name` - The name of the Databricks Workspace.
 * `resource_group_name` - The Name of the Resource Group where the Databricks Workspace exists.
@@ -40,13 +40,13 @@ output "databricks_workspace_id" {
 
 * `workspace_url` - URL this Databricks Workspace is accessible on.
 
-* `managed_disk_identity` - A `managed_disk_identity` block as documented below.
+* `managed_disk_identity` - A `managed_disk_identity` block as defined below.
 
-* `storage_account_identity` - A `storage_account_identity` block as documented below.
+* `storage_account_identity` - A `storage_account_identity` block as defined below.
 
-* `enhanced_security_compliance` - An `enhanced_security_compliance` block as documented below.
+* `enhanced_security_compliance` - An `enhanced_security_compliance` block as defined below.
 
-* `custom_parameters` - A `custom_parameters` block as documented below.
+* `custom_parameters` - A `custom_parameters` block as defined below.
 * 
 * `tags` - A mapping of tags to assign to the Databricks Workspace.
 
@@ -108,7 +108,7 @@ A `custom_parameters` block exports the following:
 
 ## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/language/resources/syntax#operation-timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `read` - (Defaults to 5 minutes) Used when retrieving the Databricks Workspace.
 
@@ -116,4 +116,4 @@ The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/l
 <!-- This section is generated, changes will be overwritten -->
 This data source uses the following Azure API Providers:
 
-* `Microsoft.Databricks` - 2024-05-01
+* `Microsoft.Databricks` - 2026-01-01

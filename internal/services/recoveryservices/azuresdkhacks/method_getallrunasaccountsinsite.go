@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package azuresdkhacks
@@ -16,7 +16,7 @@ import (
 
 // workaround for https://github.com/Azure/azure-rest-api-specs/issues/24712
 // the difference is in the struct `RunAsAccountProperties`
-// TODO 4.0: check if this could be removed
+// TODO 6.0: check if this could be removed
 
 type RunAsAccountsClient struct {
 	Client *resourcemanager.Client
@@ -40,7 +40,7 @@ func (c RunAsAccountsClient) GetAllRunAsAccountsInSite(ctx context.Context, id r
 			http.StatusOK,
 		},
 		HttpMethod: http.MethodGet,
-		Path:       fmt.Sprintf("%s/runAsAccounts", id.ID()),
+		Path:       id.ID() + "/runAsAccounts",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)

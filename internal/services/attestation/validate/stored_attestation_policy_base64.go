@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -13,7 +13,7 @@ import (
 	"github.com/jackofallops/kermit/sdk/attestation/2022-08-01/attestation"
 )
 
-func ContainsABase64UriEncodedJWTOfAStoredAttestationPolicy(value interface{}, key string) (warnings []string, errs []error) {
+func ContainsABase64UriEncodedJWTOfAStoredAttestationPolicy(value any, key string) (warnings []string, errs []error) {
 	v, ok := value.(string)
 	if !ok {
 		errs = append(errs, fmt.Errorf("%q cannot be an empty string", key))
@@ -38,7 +38,7 @@ func ContainsABase64UriEncodedJWTOfAStoredAttestationPolicy(value interface{}, k
 		return
 	}
 	if result.AttestationPolicy == nil {
-		errs = append(errs, errors.New("expected a key for AttestationPolicy but didn't get one - see https://learn.microsoft.com/azure/attestation/author-sign-policy for more information"))
+		errs = append(errs, errors.New("expected a key for AttestationPolicy but did not get one - see https://learn.microsoft.com/azure/attestation/author-sign-policy for more information"))
 		return
 	}
 

@@ -14,8 +14,8 @@ Use this data source to access information about an existing Cloud VM Cluster.
 
 ```hcl
 data "azurerm_oracle_cloud_vm_cluster" "example" {
-  name                = "existing"
-  resource_group_name = "existing"
+  name                = "example-cloud-vm-cluster"
+  resource_group_name = "example-resources"
 }
 
 output "id" {
@@ -184,7 +184,7 @@ A `file_system_configuration` block exports the following:
 
 ## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/language/resources/syntax#operation-timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `read` - (Defaults to 5 minutes) Used when retrieving the Cloud VM Cluster.
 
@@ -192,4 +192,4 @@ The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/l
 <!-- This section is generated, changes will be overwritten -->
 This data source uses the following Azure API Providers:
 
-* `Oracle.Database` - 2025-03-01
+* `Oracle.Database` - 2025-09-01

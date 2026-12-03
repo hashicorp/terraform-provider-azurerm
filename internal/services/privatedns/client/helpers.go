@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package client
@@ -27,7 +27,7 @@ func (c *Client) FindPrivateDnsZoneId(ctx context.Context, resourceGroupsClient 
 		itemId := *item.Id
 		parsed, err := privatezones.ParsePrivateDnsZoneIDInsensitively(itemId)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q as a Private DNS Zone ID: %+v", itemId, err)
+			return nil, err
 		}
 
 		if parsed.PrivateDnsZoneName != name {
@@ -47,5 +47,5 @@ func (c *Client) FindPrivateDnsZoneId(ctx context.Context, resourceGroupsClient 
 		return parsed, nil
 	}
 
-	return nil, fmt.Errorf("No Private DNS Zones found with name: %q", name)
+	return nil, fmt.Errorf("no Private DNS Zones found with name: %q", name)
 }
