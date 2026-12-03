@@ -88,12 +88,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"topic_spaces_configuration": {
-			Type:       pluginsdk.TypeList,
-			ConfigMode: pluginsdk.SchemaConfigModeAttr,
-			Optional:   true,
+			Type:     pluginsdk.TypeList,
+			Optional: true,
 			// NOTE: O+C - `route_topic_id` property value is computed when `azurerm_eventgrid_namespace_topic` resource `routing_enabled` property is set as `true`
-			Computed: true,
-			ForceNew: true,
+			Computed:   true,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
+			ForceNew:   true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"alternative_authentication_name_source": {
@@ -134,8 +134,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 					"dynamic_routing_enrichment": {
 						Type:       pluginsdk.TypeList,
-						ConfigMode: pluginsdk.SchemaConfigModeAttr,
 						Optional:   true,
+						ConfigMode: pluginsdk.SchemaConfigModeAttr,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"key": {
@@ -157,8 +157,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 					"static_routing_enrichment": {
 						Type:       pluginsdk.TypeList,
-						ConfigMode: pluginsdk.SchemaConfigModeAttr,
 						Optional:   true,
+						ConfigMode: pluginsdk.SchemaConfigModeAttr,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"key": {
