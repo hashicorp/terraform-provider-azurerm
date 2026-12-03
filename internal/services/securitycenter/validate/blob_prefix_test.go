@@ -4,7 +4,6 @@
 package validate
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 )
