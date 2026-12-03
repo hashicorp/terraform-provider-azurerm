@@ -10,8 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/mongorbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -27,14 +26,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := cosmosclient.From(metadata.Client).MongoRBACClient
-			databaseId, err := cosmosdb.ParseMongodbDatabaseID(model.CosmosMongoDatabaseId)
+			client := cosmosclient.From(metadata.Client).OpenapisClient
+			databaseId, err := openapis.ParseMongodbDatabaseID(model.CosmosMongoDatabaseId)
 			if err != nil {
 				return err
 			}
 
 			mongoUserDefinitionId := fmt.Sprintf("%s.%s", databaseId.MongodbDatabaseName, model.Username)
-			id := mongorbacs.NewMongodbUserDefinitionID(databaseId.SubscriptionId, databaseId.ResourceGroupName, databaseId.DatabaseAccountName, mongoUserDefinitionId)
+			id := openapis.NewMongodbUserDefinitionID(databaseId.SubscriptionId, databaseId.ResourceGroupName, databaseId.DatabaseAccountName, mongoUserDefinitionId)
 
 			locks.ByName(id.DatabaseAccountName, CosmosDbAccountResourceName)
 			defer locks.UnlockByName(id.DatabaseAccountName, CosmosDbAccountResourceName)
@@ -50,8 +49,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			properties := mongorbacs.MongoUserDefinitionCreateUpdateParameters{
-				Properties: &mongorbacs.MongoUserDefinitionResource{
+			properties := openapis.MongoUserDefinitionCreateUpdateParameters{
+				Properties: &openapis.MongoUserDefinitionResource{
 					DatabaseName: pointer.To(databaseId.MongodbDatabaseName),
 					Mechanisms:   pointer.To("SCRAM-SHA-256"),
 					Password:     pointer.To(model.Password),
@@ -70,15 +69,15 @@ func (r Resource) Create() sdk.ResourceFunc {
 	}
 }
 
-func expandInheritedRole(input []string, dbName string) *[]mongorbacs.Role {
+func expandInheritedRole(input []string, dbName string) *[]openapis.Role {
 	if len(input) == 0 {
 		return nil
 	}
 
-	result := make([]mongorbacs.Role, 0)
+	result := make([]openapis.Role, 0)
 
 	for _, v := range input {
-		role := mongorbacs.Role{
+		role := openapis.Role{
 			Db:   pointer.To(dbName),
 			Role: pointer.To(v),
 		}

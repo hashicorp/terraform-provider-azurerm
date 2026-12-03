@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,12 +15,12 @@ import (
 )
 
 func resourceCosmosDbCassandraTableUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseCassandraKeyspaceTableID(d.Id())
+	id, err := openapis.ParseCassandraKeyspaceTableID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -46,14 +46,14 @@ func resourceCosmosDbCassandraTableUpdate(d *pluginsdk.ResourceData, meta any) e
 		return fmt.Errorf("retrieving %s: resource was nil", id)
 	}
 
-	table := cosmosdb.CassandraTableCreateUpdateParameters{
-		Properties: cosmosdb.CassandraTableCreateUpdateProperties{
-			Resource: cosmosdb.CassandraTableResource{
+	table := openapis.CassandraTableCreateUpdateParameters{
+		Properties: openapis.CassandraTableCreateUpdateProperties{
+			Resource: openapis.CassandraTableResource{
 				Id:         id.TableName,
 				Schema:     existing.Model.Properties.Resource.Schema,
 				DefaultTtl: existing.Model.Properties.Resource.DefaultTtl,
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

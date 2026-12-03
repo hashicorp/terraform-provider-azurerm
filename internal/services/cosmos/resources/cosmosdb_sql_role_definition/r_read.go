@@ -8,19 +8,19 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/rbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCosmosDbSQLRoleDefinitionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).RbacsClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := rbacs.ParseSqlRoleDefinitionID(d.Id())
+	id, err := openapis.ParseSqlRoleDefinitionID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -53,7 +53,7 @@ func resourceCosmosDbSQLRoleDefinitionRead(d *pluginsdk.ResourceData, meta any) 
 	return nil
 }
 
-func flattenSqlRoleDefinitionPermissions(input *[]rbacs.Permission) []any {
+func flattenSqlRoleDefinitionPermissions(input *[]openapis.Permission) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results

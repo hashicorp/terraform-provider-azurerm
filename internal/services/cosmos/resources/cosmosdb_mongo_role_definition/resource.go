@@ -4,7 +4,7 @@
 package cosmosdb_mongo_role_definition
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/mongorbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,5 +24,5 @@ func (r Resource) Description() string {
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
-	return mongorbacs.ValidateMongodbRoleDefinitionID
+	return openapis.ValidateMongodbRoleDefinitionID
 }

@@ -8,7 +8,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_gremlin_graph/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -22,7 +22,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceCosmosDbGremlinGraphDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := cosmosdb.ParseGraphID(id)
+			_, err := openapis.ParseGraphID(id)
 			return err
 		}),
 

@@ -9,8 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/restorables"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
@@ -40,7 +39,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Description:  "The Offer Type to use for this CosmosDB Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForDatabaseAccountOfferType(), false),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForDatabaseAccountOfferType(), false),
 		},
 
 		"analytical_storage": {
@@ -54,7 +53,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 						Description:  "The schema type of the Analytical Storage for this Cosmos DB account.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForAnalyticalStorageSchemaType(), false),
+						ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForAnalyticalStorageSchemaType(), false),
 					},
 				},
 			},
@@ -82,9 +81,9 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Description: "The minimal TLS version for the CosmosDB account.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			Default:     string(cosmosdb.MinimalTlsVersionTlsOneTwo),
+			Default:     string(openapis.MinimalTlsVersionTlsOneTwo),
 			ValidateFunc: validation.StringInSlice([]string{
-				string(cosmosdb.MinimalTlsVersionTlsOneTwo),
+				string(openapis.MinimalTlsVersionTlsOneTwo),
 			}, false),
 		},
 
@@ -94,7 +93,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
 			ForceNew:     true,
-			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForCreateMode(), false),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForCreateMode(), false),
 		},
 
 		// Per Documentation: "The default identity needs to be explicitly set by the users." This should not be optional without a default anymore.
@@ -118,8 +117,8 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			Default:      string(cosmosdb.DatabaseAccountKindGlobalDocumentDB),
-			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForDatabaseAccountKind(), false),
+			Default:      string(openapis.DatabaseAccountKindGlobalDocumentDB),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForDatabaseAccountKind(), false),
 		},
 
 		"ip_range_filter": {
@@ -179,7 +178,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 						Description:  "The Consistency Level to use for this CosmosDB Account.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForDefaultConsistencyLevel(), false),
+						ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForDefaultConsistencyLevel(), false),
 					},
 
 					// This value can only change if the 'consistency_level' is set to 'BoundedStaleness'
@@ -324,7 +323,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
-			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForServerVersion(), false),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForServerVersion(), false),
 		},
 
 		"multiple_write_locations_enabled": {
@@ -375,7 +374,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 						Description:  "The type of the `backup`.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForBackupPolicyType(), false),
+						ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForBackupPolicyType(), false),
 					},
 
 					// Though `tier` has the default value `Continuous30Days` but `tier` is only for the backup type `Continuous`. So the default value isn't added in the property schema.
@@ -384,7 +383,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation
-						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForContinuousTier(), false),
+						ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForContinuousTier(), false),
 					},
 
 					"interval_in_minutes": {
@@ -408,7 +407,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation
-						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForBackupStorageRedundancy(), false),
+						ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForBackupStorageRedundancy(), false),
 					},
 				},
 			},
@@ -429,7 +428,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
-						ValidateFunc: restorables.ValidateRestorableDatabaseAccountID,
+						ValidateFunc: openapis.ValidateRestorableDatabaseAccountID,
 					},
 
 					"restore_timestamp_in_utc": {

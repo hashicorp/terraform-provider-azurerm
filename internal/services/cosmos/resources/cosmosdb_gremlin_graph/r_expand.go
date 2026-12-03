@@ -7,20 +7,20 @@ import (
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func expandAzureRmCosmosDbGremlinGraphIndexingPolicy(d *pluginsdk.ResourceData) *cosmosdb.IndexingPolicy {
+func expandAzureRmCosmosDbGremlinGraphIndexingPolicy(d *pluginsdk.ResourceData) *openapis.IndexingPolicy {
 	i := d.Get("index_policy").([]any)
 	if len(i) == 0 || i[0] == nil {
 		return nil
 	}
 
 	input := i[0].(map[string]any)
-	indexingPolicy := cosmosdb.IndexingMode(strings.ToLower(input["indexing_mode"].(string)))
-	policy := &cosmosdb.IndexingPolicy{
+	indexingPolicy := openapis.IndexingMode(strings.ToLower(input["indexing_mode"].(string)))
+	policy := &openapis.IndexingPolicy{
 		IndexingMode:  &indexingPolicy,
 		IncludedPaths: expandAzureRmCosmosDbGremlinGraphIncludedPath(input),
 		ExcludedPaths: expandAzureRmCosmosDbGremlinGraphExcludedPath(input),
@@ -38,13 +38,13 @@ func expandAzureRmCosmosDbGremlinGraphIndexingPolicy(d *pluginsdk.ResourceData) 
 	return policy
 }
 
-func expandAzureRmCosmosDbGremlinGraphIncludedPath(input map[string]any) *[]cosmosdb.IncludedPath {
+func expandAzureRmCosmosDbGremlinGraphIncludedPath(input map[string]any) *[]openapis.IncludedPath {
 	includedPath := input["included_paths"].(*pluginsdk.Set).List()
-	paths := make([]cosmosdb.IncludedPath, len(includedPath))
+	paths := make([]openapis.IncludedPath, len(includedPath))
 
 	for i, pathConfig := range includedPath {
 		attrs := pathConfig.(string)
-		paths[i] = cosmosdb.IncludedPath{
+		paths[i] = openapis.IncludedPath{
 			Path: pointer.To(attrs),
 		}
 	}
@@ -52,13 +52,13 @@ func expandAzureRmCosmosDbGremlinGraphIncludedPath(input map[string]any) *[]cosm
 	return &paths
 }
 
-func expandAzureRmCosmosDbGremlinGraphExcludedPath(input map[string]any) *[]cosmosdb.ExcludedPath {
+func expandAzureRmCosmosDbGremlinGraphExcludedPath(input map[string]any) *[]openapis.ExcludedPath {
 	excludedPath := input["excluded_paths"].(*pluginsdk.Set).List()
-	paths := make([]cosmosdb.ExcludedPath, len(excludedPath))
+	paths := make([]openapis.ExcludedPath, len(excludedPath))
 
 	for i, pathConfig := range excludedPath {
 		attrs := pathConfig.(string)
-		paths[i] = cosmosdb.ExcludedPath{
+		paths[i] = openapis.ExcludedPath{
 			Path: pointer.To(attrs),
 		}
 	}
@@ -66,13 +66,13 @@ func expandAzureRmCosmosDbGremlinGraphExcludedPath(input map[string]any) *[]cosm
 	return &paths
 }
 
-func expandAzureRmCosmosDbGremlinGraphUniqueKeys(s *pluginsdk.Set) *[]cosmosdb.UniqueKey {
+func expandAzureRmCosmosDbGremlinGraphUniqueKeys(s *pluginsdk.Set) *[]openapis.UniqueKey {
 	i := s.List()
 	if len(i) == 0 || i[0] == nil {
 		return nil
 	}
 
-	keys := make([]cosmosdb.UniqueKey, 0)
+	keys := make([]openapis.UniqueKey, 0)
 	for _, k := range i {
 		key := k.(map[string]any)
 
@@ -81,7 +81,7 @@ func expandAzureRmCosmosDbGremlinGraphUniqueKeys(s *pluginsdk.Set) *[]cosmosdb.U
 			continue
 		}
 
-		keys = append(keys, cosmosdb.UniqueKey{
+		keys = append(keys, openapis.UniqueKey{
 			Paths: pluginsdk.ExpandStringSlice(paths),
 		})
 	}

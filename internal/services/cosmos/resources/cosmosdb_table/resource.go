@@ -6,7 +6,7 @@ package cosmosdb_table
 import (
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_table/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -20,7 +20,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceCosmosDbTableDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := cosmosdb.ParseTableID(id)
+			_, err := openapis.ParseTableID(id)
 			return err
 		}),
 

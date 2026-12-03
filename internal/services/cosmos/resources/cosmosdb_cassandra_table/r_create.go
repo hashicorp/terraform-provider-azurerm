@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -20,17 +20,17 @@ import (
 )
 
 func resourceCosmosDbCassandraTableCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	keyspaceId, err := cosmosdb.ParseCassandraKeyspaceID(d.Get("cassandra_keyspace_id").(string))
+	keyspaceId, err := openapis.ParseCassandraKeyspaceID(d.Get("cassandra_keyspace_id").(string))
 	if err != nil {
 		return err
 	}
 
-	id := cosmosdb.NewCassandraKeyspaceTableID(account.From(meta).SubscriptionId, keyspaceId.ResourceGroupName, keyspaceId.DatabaseAccountName, keyspaceId.CassandraKeyspaceName, d.Get("name").(string))
+	id := openapis.NewCassandraKeyspaceTableID(account.From(meta).SubscriptionId, keyspaceId.ResourceGroupName, keyspaceId.DatabaseAccountName, keyspaceId.CassandraKeyspaceName, d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.CassandraResourcesGetCassandraTable(ctx, id)
@@ -42,10 +42,10 @@ func resourceCosmosDbCassandraTableCreate(d *pluginsdk.ResourceData, meta any) e
 		}
 	}
 
-	table := cosmosdb.CassandraTableCreateUpdateParameters{
-		Properties: cosmosdb.CassandraTableCreateUpdateProperties{
-			Options: &cosmosdb.CreateUpdateOptions{},
-			Resource: cosmosdb.CassandraTableResource{
+	table := openapis.CassandraTableCreateUpdateParameters{
+		Properties: openapis.CassandraTableCreateUpdateProperties{
+			Options: &openapis.CreateUpdateOptions{},
+			Resource: openapis.CassandraTableResource{
 				Id:     id.TableName,
 				Schema: expandTableSchema(d),
 			},

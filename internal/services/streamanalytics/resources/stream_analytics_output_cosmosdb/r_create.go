@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2020-03-01/streamingjobs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/outputs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -48,7 +48,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			databaseId, err := cosmosdb.ParseSqlDatabaseID(model.Database)
+			databaseId, err := openapis.ParseSqlDatabaseID(model.Database)
 			if err != nil {
 				return err
 			}

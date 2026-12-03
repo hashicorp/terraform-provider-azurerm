@@ -11,18 +11,18 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCassandraDatacenterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).OpenapisClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := managedcassandras.ParseDataCenterID(d.Id())
+	id, err := openapis.ParseDataCenterID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -37,7 +37,7 @@ func resourceCassandraDatacenterRead(d *pluginsdk.ResourceData, meta any) error 
 		return fmt.Errorf("reading %q: %+v", id, err)
 	}
 
-	clusterId := managedcassandras.NewCassandraClusterID(id.SubscriptionId, id.ResourceGroupName, id.CassandraClusterName)
+	clusterId := openapis.NewCassandraClusterID(id.SubscriptionId, id.ResourceGroupName, id.CassandraClusterName)
 	d.Set("name", id.DataCenterName)
 	d.Set("cassandra_cluster_id", clusterId.ID())
 	if model := resp.Model; model != nil {
@@ -61,7 +61,7 @@ func resourceCassandraDatacenterRead(d *pluginsdk.ResourceData, meta any) error 
 	return nil
 }
 
-func flattenCassandraDatacenterSeedNodes(input *[]managedcassandras.SeedNode) []any {
+func flattenCassandraDatacenterSeedNodes(input *[]openapis.SeedNode) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
@@ -76,7 +76,7 @@ func flattenCassandraDatacenterSeedNodes(input *[]managedcassandras.SeedNode) []
 	return results
 }
 
-func cassandraDatacenterStateRefreshFunc(ctx context.Context, client *managedcassandras.ManagedCassandrasClient, id managedcassandras.DataCenterId) pluginsdk.StateRefreshFunc {
+func cassandraDatacenterStateRefreshFunc(ctx context.Context, client *openapis.OpenapisClient, id openapis.DataCenterId) pluginsdk.StateRefreshFunc {
 	return func() (any, string, error) {
 		res, err := client.CassandraDataCentersGet(ctx, id)
 		if err != nil {

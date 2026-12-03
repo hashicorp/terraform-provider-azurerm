@@ -5,10 +5,10 @@ package cosmosdb_cassandra_table
 
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 )
 
-func flattenTableSchemaColumns(input *[]cosmosdb.Column) []any {
+func flattenTableSchemaColumns(input *[]openapis.Column) []any {
 	if input == nil {
 		return []any{}
 	}
@@ -27,7 +27,7 @@ func flattenTableSchemaColumns(input *[]cosmosdb.Column) []any {
 	return columns
 }
 
-func flattenTableSchemaPartitionKeys(input *[]cosmosdb.CassandraPartitionKey) []any {
+func flattenTableSchemaPartitionKeys(input *[]openapis.CassandraPartitionKey) []any {
 	if input == nil {
 		return []any{}
 	}
@@ -43,7 +43,7 @@ func flattenTableSchemaPartitionKeys(input *[]cosmosdb.CassandraPartitionKey) []
 	return keys
 }
 
-func flattenTableSchemaClusterKeys(input *[]cosmosdb.ClusterKey) []any {
+func flattenTableSchemaClusterKeys(input *[]openapis.ClusterKey) []any {
 	if input == nil {
 		return []any{}
 	}

@@ -6,7 +6,7 @@ package cosmosdb_cassandra_cluster
 import (
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -19,7 +19,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceCassandraClusterDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := managedcassandras.ParseCassandraClusterID(id)
+			_, err := openapis.ParseCassandraClusterID(id)
 			return err
 		}),
 

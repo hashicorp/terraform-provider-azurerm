@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -20,12 +20,12 @@ import (
 )
 
 func resourceCosmosDbGremlinGraphCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id := cosmosdb.NewGraphID(subscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("name").(string))
+	id := openapis.NewGraphID(subscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("name").(string))
 	partitionkeypaths := d.Get("partition_key_path").(string)
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
@@ -40,14 +40,14 @@ func resourceCosmosDbGremlinGraphCreate(d *pluginsdk.ResourceData, meta any) err
 		}
 	}
 
-	db := cosmosdb.GremlinGraphCreateUpdateParameters{
-		Properties: cosmosdb.GremlinGraphCreateUpdateProperties{
-			Resource: cosmosdb.GremlinGraphResource{
+	db := openapis.GremlinGraphCreateUpdateParameters{
+		Properties: openapis.GremlinGraphCreateUpdateProperties{
+			Resource: openapis.GremlinGraphResource{
 				Id:                       id.GraphName,
 				IndexingPolicy:           expandAzureRmCosmosDbGremlinGraphIndexingPolicy(d),
 				ConflictResolutionPolicy: common.ExpandCosmosDbConflicResolutionPolicy(d.Get("conflict_resolution_policy").([]any)),
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 
@@ -56,9 +56,9 @@ func resourceCosmosDbGremlinGraphCreate(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if partitionkeypaths != "" {
-		db.Properties.Resource.PartitionKey = &cosmosdb.ContainerPartitionKey{
+		db.Properties.Resource.PartitionKey = &openapis.ContainerPartitionKey{
 			Paths: &[]string{partitionkeypaths},
-			Kind:  pointer.To(cosmosdb.PartitionKindHash),
+			Kind:  pointer.To(openapis.PartitionKindHash),
 		}
 		if partitionKeyVersion, ok := d.GetOk("partition_key_version"); ok {
 			db.Properties.Resource.PartitionKey.Version = pointer.To(int64(partitionKeyVersion.(int)))
@@ -66,7 +66,7 @@ func resourceCosmosDbGremlinGraphCreate(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if keys := expandAzureRmCosmosDbGremlinGraphUniqueKeys(d.Get("unique_key").(*pluginsdk.Set)); keys != nil {
-		db.Properties.Resource.UniqueKeyPolicy = &cosmosdb.UniqueKeyPolicy{
+		db.Properties.Resource.UniqueKeyPolicy = &openapis.UniqueKeyPolicy{
 			UniqueKeys: keys,
 		}
 	}

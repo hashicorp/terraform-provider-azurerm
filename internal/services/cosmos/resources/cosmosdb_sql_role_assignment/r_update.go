@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/rbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -15,12 +15,12 @@ import (
 )
 
 func resourceCosmosDbSQLRoleAssignmentUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).RbacsClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
-	id, err := rbacs.ParseSqlRoleAssignmentID(d.Id())
+	id, err := openapis.ParseSqlRoleAssignmentID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -28,8 +28,8 @@ func resourceCosmosDbSQLRoleAssignmentUpdate(d *pluginsdk.ResourceData, meta any
 	locks.ByName(id.DatabaseAccountName, CosmosDbAccountResourceName)
 	defer locks.UnlockByName(id.DatabaseAccountName, CosmosDbAccountResourceName)
 
-	parameters := rbacs.SqlRoleAssignmentCreateUpdateParameters{
-		Properties: &rbacs.SqlRoleAssignmentResource{
+	parameters := openapis.SqlRoleAssignmentCreateUpdateParameters{
+		Properties: &openapis.SqlRoleAssignmentResource{
 			PrincipalId:      pointer.To(d.Get("principal_id").(string)),
 			RoleDefinitionId: pointer.To(d.Get("role_definition_id").(string)),
 			Scope:            pointer.To(d.Get("scope").(string)),

@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -20,12 +20,12 @@ import (
 )
 
 func resourceCosmosDbSQLContainerCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id := cosmosdb.NewContainerID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("name").(string))
+	id := openapis.NewContainerID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.SqlResourcesGetSqlContainer(ctx, id)
@@ -44,19 +44,19 @@ func resourceCosmosDbSQLContainerCreate(d *pluginsdk.ResourceData, meta any) err
 		return fmt.Errorf("validating `indexing_policy`: %w", err)
 	}
 
-	db := cosmosdb.SqlContainerCreateUpdateParameters{
-		Properties: cosmosdb.SqlContainerCreateUpdateProperties{
-			Resource: cosmosdb.SqlContainerResource{
+	db := openapis.SqlContainerCreateUpdateParameters{
+		Properties: openapis.SqlContainerCreateUpdateProperties{
+			Resource: openapis.SqlContainerResource{
 				Id:                       id.ContainerName,
 				IndexingPolicy:           indexingPolicy,
 				ConflictResolutionPolicy: common.ExpandCosmosDbConflicResolutionPolicy(d.Get("conflict_resolution_policy").([]any)),
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 
-	db.Properties.Resource.PartitionKey = &cosmosdb.ContainerPartitionKey{
-		Kind: pointer.ToEnum[cosmosdb.PartitionKind](d.Get("partition_key_kind").(string)),
+	db.Properties.Resource.PartitionKey = &openapis.ContainerPartitionKey{
+		Kind: pointer.ToEnum[openapis.PartitionKind](d.Get("partition_key_kind").(string)),
 	}
 
 	if v, ok := d.GetOk("partition_key_paths"); ok {
@@ -68,7 +68,7 @@ func resourceCosmosDbSQLContainerCreate(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if keys := expandCosmosSQLContainerUniqueKeys(d.Get("unique_key").(*pluginsdk.Set)); keys != nil {
-		db.Properties.Resource.UniqueKeyPolicy = &cosmosdb.UniqueKeyPolicy{
+		db.Properties.Resource.UniqueKeyPolicy = &openapis.UniqueKeyPolicy{
 			UniqueKeys: keys,
 		}
 	}
@@ -100,13 +100,13 @@ func resourceCosmosDbSQLContainerCreate(d *pluginsdk.ResourceData, meta any) err
 	return resourceCosmosDbSQLContainerRead(d, meta)
 }
 
-func expandCosmosSQLContainerUniqueKeys(s *pluginsdk.Set) *[]cosmosdb.UniqueKey {
+func expandCosmosSQLContainerUniqueKeys(s *pluginsdk.Set) *[]openapis.UniqueKey {
 	i := s.List()
 	if len(i) == 0 || i[0] == nil {
 		return nil
 	}
 
-	keys := make([]cosmosdb.UniqueKey, 0)
+	keys := make([]openapis.UniqueKey, 0)
 	for _, k := range i {
 		key := k.(map[string]any)
 
@@ -115,7 +115,7 @@ func expandCosmosSQLContainerUniqueKeys(s *pluginsdk.Set) *[]cosmosdb.UniqueKey 
 			continue
 		}
 
-		keys = append(keys, cosmosdb.UniqueKey{
+		keys = append(keys, openapis.UniqueKey{
 			Paths: pluginsdk.ExpandStringSlice(paths),
 		})
 	}

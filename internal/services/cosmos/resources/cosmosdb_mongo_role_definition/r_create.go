@@ -10,8 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/mongorbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -27,14 +26,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			client := cosmosclient.From(metadata.Client).MongoRBACClient
-			databaseId, err := cosmosdb.ParseMongodbDatabaseID(model.CosmosMongoDatabaseId)
+			client := cosmosclient.From(metadata.Client).OpenapisClient
+			databaseId, err := openapis.ParseMongodbDatabaseID(model.CosmosMongoDatabaseId)
 			if err != nil {
 				return err
 			}
 
 			mongoRoleDefinitionId := fmt.Sprintf("%s.%s", databaseId.MongodbDatabaseName, model.RoleName)
-			id := mongorbacs.NewMongodbRoleDefinitionID(databaseId.SubscriptionId, databaseId.ResourceGroupName, databaseId.DatabaseAccountName, mongoRoleDefinitionId)
+			id := openapis.NewMongodbRoleDefinitionID(databaseId.SubscriptionId, databaseId.ResourceGroupName, databaseId.DatabaseAccountName, mongoRoleDefinitionId)
 
 			locks.ByName(id.DatabaseAccountName, CosmosDbAccountResourceName)
 			defer locks.UnlockByName(id.DatabaseAccountName, CosmosDbAccountResourceName)
@@ -50,9 +49,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			roleType := mongorbacs.MongoRoleDefinitionTypeCustomRole
-			parameters := mongorbacs.MongoRoleDefinitionCreateUpdateParameters{
-				Properties: &mongorbacs.MongoRoleDefinitionResource{
+			roleType := openapis.MongoRoleDefinitionTypeCustomRole
+			parameters := openapis.MongoRoleDefinitionCreateUpdateParameters{
+				Properties: &openapis.MongoRoleDefinitionResource{
 					DatabaseName: pointer.To(databaseId.MongodbDatabaseName),
 					Roles:        expandInheritedRoles(model.InheritedRoleNames, databaseId.MongodbDatabaseName),
 					RoleName:     pointer.To(model.RoleName),
@@ -71,14 +70,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 	}
 }
 
-func expandPrivilege(input []Privilege) *[]mongorbacs.Privilege {
+func expandPrivilege(input []Privilege) *[]openapis.Privilege {
 	if len(input) == 0 {
 		return nil
 	}
 
-	result := make([]mongorbacs.Privilege, 0, len(input))
+	result := make([]openapis.Privilege, 0, len(input))
 	for _, v := range input {
-		output := mongorbacs.Privilege{
+		output := openapis.Privilege{
 			Actions:  pointer.To(v.Actions),
 			Resource: expandResource(v.Resource),
 		}
@@ -89,13 +88,13 @@ func expandPrivilege(input []Privilege) *[]mongorbacs.Privilege {
 	return &result
 }
 
-func expandResource(input []ResourceModel) *mongorbacs.PrivilegeResource {
+func expandResource(input []ResourceModel) *openapis.PrivilegeResource {
 	if len(input) == 0 {
 		return nil
 	}
 
 	privilegeResource := &input[0]
-	result := mongorbacs.PrivilegeResource{}
+	result := openapis.PrivilegeResource{}
 
 	if privilegeResource.CollectionName != "" {
 		result.Collection = pointer.To(privilegeResource.CollectionName)
@@ -108,14 +107,14 @@ func expandResource(input []ResourceModel) *mongorbacs.PrivilegeResource {
 	return &result
 }
 
-func expandInheritedRoles(input []string, dbName string) *[]mongorbacs.Role {
+func expandInheritedRoles(input []string, dbName string) *[]openapis.Role {
 	if len(input) == 0 {
 		return nil
 	}
 
-	result := make([]mongorbacs.Role, 0, len(input))
+	result := make([]openapis.Role, 0, len(input))
 	for _, v := range input {
-		inheritedRole := mongorbacs.Role{
+		inheritedRole := openapis.Role{
 			Db:   pointer.To(dbName),
 			Role: pointer.To(v),
 		}

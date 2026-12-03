@@ -6,7 +6,7 @@ package cosmosdb_sql_role_definition
 import (
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/rbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -28,7 +28,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := rbacs.ParseSqlRoleDefinitionID(id)
+			_, err := openapis.ParseSqlRoleDefinitionID(id)
 			return err
 		}),
 

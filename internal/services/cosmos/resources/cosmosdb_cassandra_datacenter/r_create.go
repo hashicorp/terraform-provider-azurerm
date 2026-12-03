@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -19,15 +19,15 @@ import (
 )
 
 func resourceCassandraDatacenterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).OpenapisClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	clusterId, err := managedcassandras.ParseCassandraClusterID(d.Get("cassandra_cluster_id").(string))
+	clusterId, err := openapis.ParseCassandraClusterID(d.Get("cassandra_cluster_id").(string))
 	if err != nil {
 		return err
 	}
-	id := managedcassandras.NewDataCenterID(clusterId.SubscriptionId, clusterId.ResourceGroupName, clusterId.CassandraClusterName, d.Get("name").(string))
+	id := openapis.NewDataCenterID(clusterId.SubscriptionId, clusterId.ResourceGroupName, clusterId.CassandraClusterName, d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.CassandraDataCentersGet(ctx, id)
@@ -41,8 +41,8 @@ func resourceCassandraDatacenterCreate(d *pluginsdk.ResourceData, meta any) erro
 		}
 	}
 
-	payload := managedcassandras.DataCenterResource{
-		Properties: &managedcassandras.DataCenterResourceProperties{
+	payload := openapis.DataCenterResource{
+		Properties: &openapis.DataCenterResourceProperties{
 			DelegatedSubnetId:  pointer.To(d.Get("delegated_management_subnet_id").(string)),
 			NodeCount:          pointer.To(int64(d.Get("node_count").(int))),
 			AvailabilityZone:   pointer.To(d.Get("availability_zones_enabled").(bool)),

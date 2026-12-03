@@ -4,12 +4,12 @@
 package cosmosdb_gremlin_graph
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func flattenAzureRmCosmosDBGremlinGraphIndexingPolicy(input *cosmosdb.IndexingPolicy) []any {
+func flattenAzureRmCosmosDBGremlinGraphIndexingPolicy(input *openapis.IndexingPolicy) []any {
 	if input == nil {
 		return []any{}
 	}
@@ -25,7 +25,7 @@ func flattenAzureRmCosmosDBGremlinGraphIndexingPolicy(input *cosmosdb.IndexingPo
 	return []any{indexPolicy}
 }
 
-func flattenAzureRmCosmosDBGremlinGraphIncludedPaths(input *[]cosmosdb.IncludedPath) []any {
+func flattenAzureRmCosmosDBGremlinGraphIncludedPaths(input *[]openapis.IncludedPath) []any {
 	if input == nil {
 		return []any{}
 	}
@@ -42,7 +42,7 @@ func flattenAzureRmCosmosDBGremlinGraphIncludedPaths(input *[]cosmosdb.IncludedP
 	return includedPaths
 }
 
-func flattenAzureRmCosmosDBGremlinGraphExcludedPaths(input *[]cosmosdb.ExcludedPath) []any {
+func flattenAzureRmCosmosDBGremlinGraphExcludedPaths(input *[]openapis.ExcludedPath) []any {
 	if input == nil {
 		return []any{}
 	}
@@ -59,7 +59,7 @@ func flattenAzureRmCosmosDBGremlinGraphExcludedPaths(input *[]cosmosdb.ExcludedP
 	return excludedPaths
 }
 
-func flattenCosmosGremlinGraphUniqueKeys(keys *[]cosmosdb.UniqueKey) *[]map[string]any {
+func flattenCosmosGremlinGraphUniqueKeys(keys *[]openapis.UniqueKey) *[]map[string]any {
 	if keys == nil {
 		return nil
 	}

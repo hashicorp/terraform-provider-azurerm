@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,26 +18,26 @@ import (
 )
 
 func resourceCassandraClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).OpenapisClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	resourceGroupName := d.Get("resource_group_name").(string)
 	name := d.Get("name").(string)
-	id := managedcassandras.NewCassandraClusterID(subscriptionId, resourceGroupName, name)
+	id := openapis.NewCassandraClusterID(subscriptionId, resourceGroupName, name)
 
 	expandedIdentity, err := expandCassandraClusterIdentity(d.Get("identity").([]any))
 	if err != nil {
 		return fmt.Errorf("expanding `identity`: %+v", err)
 	}
 
-	authenticationMethod := managedcassandras.AuthenticationMethod(d.Get("authentication_method").(string))
+	authenticationMethod := openapis.AuthenticationMethod(d.Get("authentication_method").(string))
 
-	body := managedcassandras.ClusterResource{
+	body := openapis.ClusterResource{
 		Identity: expandedIdentity,
 		Location: pointer.To(location.Normalize(d.Get("location").(string))),
-		Properties: &managedcassandras.ClusterResourceProperties{
+		Properties: &openapis.ClusterResourceProperties{
 			AuthenticationMethod:          &authenticationMethod,
 			CassandraVersion:              pointer.To(d.Get("version").(string)),
 			DelegatedManagementSubnetId:   pointer.To(d.Get("delegated_management_subnet_id").(string)),
@@ -71,8 +71,8 @@ func resourceCassandraClusterUpdate(d *pluginsdk.ResourceData, meta any) error {
 	// It has to wait a while after that. Then the property can be updated successfully.
 	stateConf := &pluginsdk.StateChangeConf{
 		Delay:      1 * time.Minute,
-		Pending:    []string{string(managedcassandras.ManagedCassandraProvisioningStateUpdating)},
-		Target:     []string{string(managedcassandras.ManagedCassandraProvisioningStateSucceeded)},
+		Pending:    []string{string(openapis.ManagedCassandraProvisioningStateUpdating)},
+		Target:     []string{string(openapis.ManagedCassandraProvisioningStateSucceeded)},
 		Refresh:    cosmosdbCassandraClusterStateRefreshFunc(ctx, client, id),
 		MinTimeout: 15 * time.Second,
 		Timeout:    d.Timeout(pluginsdk.TimeoutUpdate),

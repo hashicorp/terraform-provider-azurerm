@@ -7,19 +7,19 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCosmosDbSQLStoredProcedureUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseStoredProcedureID(d.Id())
+	id, err := openapis.ParseStoredProcedureID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -28,13 +28,13 @@ func resourceCosmosDbSQLStoredProcedureUpdate(d *pluginsdk.ResourceData, meta an
 		return fmt.Errorf("retrieving %s: %w", id, err)
 	}
 
-	storedProcParams := cosmosdb.SqlStoredProcedureCreateUpdateParameters{
-		Properties: cosmosdb.SqlStoredProcedureCreateUpdateProperties{
-			Resource: cosmosdb.SqlStoredProcedureResource{
+	storedProcParams := openapis.SqlStoredProcedureCreateUpdateParameters{
+		Properties: openapis.SqlStoredProcedureCreateUpdateProperties{
+			Resource: openapis.SqlStoredProcedureResource{
 				Id:   id.StoredProcedureName,
 				Body: pointer.To(d.Get("body").(string)),
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

@@ -8,8 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2022-05-15/sqldedicatedgateway"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/sqldedicatedgateway"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 )
@@ -41,8 +40,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			parameters := &sqldedicatedgateway.ServiceResourceCreateUpdateParameters{
-				Properties: &sqldedicatedgateway.ServiceResourceCreateUpdateProperties{
-					ServiceType:   pointer.To(sqldedicatedgateway.ServiceTypeSqlDedicatedGateway),
+				Properties: &sqldedicatedgateway.SqlDedicatedGatewayServiceResourceCreateUpdateProperties{
+					ServiceType:   sqldedicatedgateway.ServiceTypeSqlDedicatedGateway,
 					InstanceCount: &model.InstanceCount,
 					InstanceSize:  &model.InstanceSize,
 				},

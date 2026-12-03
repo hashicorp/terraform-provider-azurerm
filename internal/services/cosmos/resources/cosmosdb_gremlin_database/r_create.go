@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -19,12 +19,12 @@ import (
 )
 
 func resourceCosmosGremlinDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id := cosmosdb.NewGremlinDatabaseID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("name").(string))
+	id := openapis.NewGremlinDatabaseID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.GremlinResourcesGetGremlinDatabase(ctx, id)
@@ -38,12 +38,12 @@ func resourceCosmosGremlinDatabaseCreate(d *pluginsdk.ResourceData, meta any) er
 		}
 	}
 
-	db := cosmosdb.GremlinDatabaseCreateUpdateParameters{
-		Properties: cosmosdb.GremlinDatabaseCreateUpdateProperties{
-			Resource: cosmosdb.GremlinDatabaseResource{
+	db := openapis.GremlinDatabaseCreateUpdateParameters{
+		Properties: openapis.GremlinDatabaseCreateUpdateProperties{
+			Resource: openapis.GremlinDatabaseResource{
 				Id: id.GremlinDatabaseName,
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

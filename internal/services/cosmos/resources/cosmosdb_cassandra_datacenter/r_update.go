@@ -9,24 +9,24 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCassandraDatacenterUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).OpenapisClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
-	id, err := managedcassandras.ParseDataCenterID(d.Id())
+	id, err := openapis.ParseDataCenterID(d.Id())
 	if err != nil {
 		return err
 	}
 
-	payload := managedcassandras.DataCenterResource{
-		Properties: &managedcassandras.DataCenterResourceProperties{
+	payload := openapis.DataCenterResource{
+		Properties: &openapis.DataCenterResourceProperties{
 			DelegatedSubnetId:  pointer.To(d.Get("delegated_management_subnet_id").(string)),
 			NodeCount:          pointer.To(int64(d.Get("node_count").(int))),
 			Sku:                pointer.To(d.Get("sku_name").(string)),
@@ -57,8 +57,8 @@ func resourceCassandraDatacenterUpdate(d *pluginsdk.ResourceData, meta any) erro
 	// It has to wait a while after that. Then the property can be updated successfully.
 	stateConf := &pluginsdk.StateChangeConf{
 		Delay:      1 * time.Minute,
-		Pending:    []string{string(managedcassandras.ManagedCassandraProvisioningStateUpdating)},
-		Target:     []string{string(managedcassandras.ManagedCassandraProvisioningStateSucceeded)},
+		Pending:    []string{string(openapis.ManagedCassandraProvisioningStateUpdating)},
+		Target:     []string{string(openapis.ManagedCassandraProvisioningStateSucceeded)},
 		Refresh:    cassandraDatacenterStateRefreshFunc(ctx, client, *id),
 		MinTimeout: 15 * time.Second,
 		Timeout:    d.Timeout(pluginsdk.TimeoutUpdate),

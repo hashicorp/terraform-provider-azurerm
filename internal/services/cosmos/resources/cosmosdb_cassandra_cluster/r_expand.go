@@ -6,7 +6,7 @@ package cosmosdb_cassandra_cluster
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 )
 
 func expandCassandraClusterIdentity(input []any) (*identity.SystemAssigned, error) {
@@ -20,11 +20,11 @@ func expandCassandraClusterIdentity(input []any) (*identity.SystemAssigned, erro
 	}, nil
 }
 
-func expandCassandraClusterCertificate(input []any) *[]managedcassandras.Certificate {
-	results := make([]managedcassandras.Certificate, 0)
+func expandCassandraClusterCertificate(input []any) *[]openapis.Certificate {
+	results := make([]openapis.Certificate, 0)
 
 	for _, pem := range input {
-		result := managedcassandras.Certificate{
+		result := openapis.Certificate{
 			Pem: pointer.To(pem.(string)),
 		}
 		results = append(results, result)
@@ -33,11 +33,11 @@ func expandCassandraClusterCertificate(input []any) *[]managedcassandras.Certifi
 	return &results
 }
 
-func expandCassandraClusterExternalSeedNode(input []any) *[]managedcassandras.SeedNode {
-	results := make([]managedcassandras.SeedNode, 0)
+func expandCassandraClusterExternalSeedNode(input []any) *[]openapis.SeedNode {
+	results := make([]openapis.SeedNode, 0)
 
 	for _, ipAddress := range input {
-		result := managedcassandras.SeedNode{
+		result := openapis.SeedNode{
 			IPAddress: pointer.To(ipAddress.(string)),
 		}
 		results = append(results, result)

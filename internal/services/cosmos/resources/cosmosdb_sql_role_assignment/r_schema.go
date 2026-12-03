@@ -5,7 +5,7 @@ package cosmosdb_sql_role_assignment
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/rbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -52,7 +52,7 @@ func cosmosdbSqlRoleAssignmentSchema() map[string]*pluginsdk.Schema {
 			Description:  "The resource ID of the Cosmos DB SQL Role Definition.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: rbacs.ValidateSqlRoleDefinitionID,
+			ValidateFunc: openapis.ValidateSqlRoleDefinitionID,
 		},
 	}
 }

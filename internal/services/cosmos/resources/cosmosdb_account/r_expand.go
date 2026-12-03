@@ -10,11 +10,11 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func expandAzureRmCosmosDBAccountConsistencyPolicy(d *pluginsdk.ResourceData) *cosmosdb.ConsistencyPolicy {
+func expandAzureRmCosmosDBAccountConsistencyPolicy(d *pluginsdk.ResourceData) *openapis.ConsistencyPolicy {
 	i := d.Get("consistency_policy").([]any)
 	if len(i) == 0 || i[0] == nil {
 		return nil
@@ -22,8 +22,8 @@ func expandAzureRmCosmosDBAccountConsistencyPolicy(d *pluginsdk.ResourceData) *c
 	input := i[0].(map[string]any)
 
 	consistencyLevel := input["consistency_level"].(string)
-	policy := cosmosdb.ConsistencyPolicy{
-		DefaultConsistencyLevel: cosmosdb.DefaultConsistencyLevel(consistencyLevel),
+	policy := openapis.ConsistencyPolicy{
+		DefaultConsistencyLevel: openapis.DefaultConsistencyLevel(consistencyLevel),
 	}
 
 	if stalenessPrefix, ok := input["max_staleness_prefix"].(int); ok {
@@ -42,12 +42,12 @@ func expandAzureRmCosmosDBAccountConsistencyPolicy(d *pluginsdk.ResourceData) *c
 	return &policy
 }
 
-func expandAzureRmCosmosDBAccountGeoLocations(d *pluginsdk.ResourceData) ([]cosmosdb.Location, error) {
-	locations := make([]cosmosdb.Location, 0)
+func expandAzureRmCosmosDBAccountGeoLocations(d *pluginsdk.ResourceData) ([]openapis.Location, error) {
+	locations := make([]openapis.Location, 0)
 	for _, l := range d.Get("geo_location").(*pluginsdk.Set).List() {
 		data := l.(map[string]any)
 
-		location := cosmosdb.Location{
+		location := openapis.Location{
 			LocationName:     pointer.To(location.Normalize(data["location"].(string))),
 			FailoverPriority: pointer.To(int64(data["failover_priority"].(int))),
 			IsZoneRedundant:  pointer.To(data["zone_redundant"].(bool)),
@@ -89,25 +89,25 @@ func expandAzureRmCosmosDBAccountGeoLocations(d *pluginsdk.ResourceData) ([]cosm
 	return locations, nil
 }
 
-func expandAzureRmCosmosDBAccountCapabilities(d *pluginsdk.ResourceData) *[]cosmosdb.Capability {
+func expandAzureRmCosmosDBAccountCapabilities(d *pluginsdk.ResourceData) *[]openapis.Capability {
 	capabilities := d.Get("capabilities").(*pluginsdk.Set).List()
-	s := make([]cosmosdb.Capability, 0)
+	s := make([]openapis.Capability, 0)
 
 	for _, c := range capabilities {
 		m := c.(map[string]any)
-		s = append(s, cosmosdb.Capability{Name: pointer.To(m["name"].(string))})
+		s = append(s, openapis.Capability{Name: pointer.To(m["name"].(string))})
 	}
 
 	return &s
 }
 
-func expandAzureRmCosmosDBAccountVirtualNetworkRules(d *pluginsdk.ResourceData) *[]cosmosdb.VirtualNetworkRule {
+func expandAzureRmCosmosDBAccountVirtualNetworkRules(d *pluginsdk.ResourceData) *[]openapis.VirtualNetworkRule {
 	virtualNetworkRules := d.Get("virtual_network_rule").(*pluginsdk.Set).List()
 
-	s := make([]cosmosdb.VirtualNetworkRule, len(virtualNetworkRules))
+	s := make([]openapis.VirtualNetworkRule, len(virtualNetworkRules))
 	for i, r := range virtualNetworkRules {
 		m := r.(map[string]any)
-		s[i] = cosmosdb.VirtualNetworkRule{
+		s[i] = openapis.VirtualNetworkRule{
 			Id:                               pointer.To(m["id"].(string)),
 			IgnoreMissingVNetServiceEndpoint: pointer.To(m["ignore_missing_vnet_service_endpoint"].(bool)),
 		}
@@ -116,47 +116,47 @@ func expandAzureRmCosmosDBAccountVirtualNetworkRules(d *pluginsdk.ResourceData) 
 	return &s
 }
 
-func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode string) (cosmosdb.BackupPolicy, error) {
+func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode string) (openapis.BackupPolicy, error) {
 	if len(input) == 0 || input[0] == nil {
 		return nil, nil
 	}
 	attr := input[0].(map[string]any)
 
 	switch attr["type"].(string) {
-	case string(cosmosdb.BackupPolicyTypeContinuous):
+	case string(openapis.BackupPolicyTypeContinuous):
 		if v := attr["interval_in_minutes"].(int); v != 0 && !backupHasChange {
-			return nil, fmt.Errorf("`interval_in_minutes` cannot be defined when the `backup.type` is set to %q", cosmosdb.BackupPolicyTypeContinuous)
+			return nil, fmt.Errorf("`interval_in_minutes` cannot be defined when the `backup.type` is set to %q", openapis.BackupPolicyTypeContinuous)
 		}
 
 		if v := attr["retention_in_hours"].(int); v != 0 && !backupHasChange {
-			return nil, fmt.Errorf("`retention_in_hours` cannot be defined when the `backup.type` is set to %q", cosmosdb.BackupPolicyTypeContinuous)
+			return nil, fmt.Errorf("`retention_in_hours` cannot be defined when the `backup.type` is set to %q", openapis.BackupPolicyTypeContinuous)
 		}
 
 		if v := attr["storage_redundancy"].(string); v != "" && !backupHasChange {
-			return nil, fmt.Errorf("`storage_redundancy` cannot be defined when the `backup.type` is set to %q", cosmosdb.BackupPolicyTypeContinuous)
+			return nil, fmt.Errorf("`storage_redundancy` cannot be defined when the `backup.type` is set to %q", openapis.BackupPolicyTypeContinuous)
 		}
 
-		result := cosmosdb.ContinuousModeBackupPolicy{}
+		result := openapis.ContinuousModeBackupPolicy{}
 
 		if v := attr["tier"].(string); v != "" {
-			result.ContinuousModeProperties = &cosmosdb.ContinuousModeProperties{
-				Tier: pointer.ToEnum[cosmosdb.ContinuousTier](v),
+			result.ContinuousModeProperties = &openapis.ContinuousModeProperties{
+				Tier: pointer.ToEnum[openapis.ContinuousTier](v),
 			}
 		}
 
 		return result, nil
 
-	case string(cosmosdb.BackupPolicyTypePeriodic):
+	case string(openapis.BackupPolicyTypePeriodic):
 		if createMode != "" {
-			return nil, fmt.Errorf("`create_mode` can only be defined when the `backup.type` is set to %q, got %q", cosmosdb.BackupPolicyTypeContinuous, cosmosdb.BackupPolicyTypePeriodic)
+			return nil, fmt.Errorf("`create_mode` can only be defined when the `backup.type` is set to %q, got %q", openapis.BackupPolicyTypeContinuous, openapis.BackupPolicyTypePeriodic)
 		}
 
 		if v := attr["tier"].(string); v != "" && !backupHasChange {
 			return nil, errors.New("`tier` can not be set when `type` in `backup` is `Periodic`")
 		}
 
-		periodicModeBackupPolicy := cosmosdb.PeriodicModeBackupPolicy{
-			PeriodicModeProperties: &cosmosdb.PeriodicModeProperties{},
+		periodicModeBackupPolicy := openapis.PeriodicModeBackupPolicy{
+			PeriodicModeProperties: &openapis.PeriodicModeProperties{},
 		}
 
 		if v := attr["interval_in_minutes"].(int); v != 0 {
@@ -168,7 +168,7 @@ func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode s
 		}
 
 		if v := attr["storage_redundancy"].(string); v != "" {
-			periodicModeBackupPolicy.PeriodicModeProperties.BackupStorageRedundancy = pointer.ToEnum[cosmosdb.BackupStorageRedundancy](attr["storage_redundancy"].(string))
+			periodicModeBackupPolicy.PeriodicModeProperties.BackupStorageRedundancy = pointer.ToEnum[openapis.BackupStorageRedundancy](attr["storage_redundancy"].(string))
 		}
 
 		return periodicModeBackupPolicy, nil
@@ -178,38 +178,38 @@ func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode s
 	}
 }
 
-func expandCosmosDBAccountAnalyticalStorageConfiguration(input []any) *cosmosdb.AnalyticalStorageConfiguration {
+func expandCosmosDBAccountAnalyticalStorageConfiguration(input []any) *openapis.AnalyticalStorageConfiguration {
 	if len(input) == 0 {
 		return nil
 	}
 
 	v := input[0].(map[string]any)
 
-	return &cosmosdb.AnalyticalStorageConfiguration{
-		SchemaType: pointer.ToEnum[cosmosdb.AnalyticalStorageSchemaType](v["schema_type"].(string)),
+	return &openapis.AnalyticalStorageConfiguration{
+		SchemaType: pointer.ToEnum[openapis.AnalyticalStorageSchemaType](v["schema_type"].(string)),
 	}
 }
 
-func expandCosmosDBAccountCapacity(input []any) *cosmosdb.Capacity {
+func expandCosmosDBAccountCapacity(input []any) *openapis.Capacity {
 	if len(input) == 0 {
 		return nil
 	}
 
 	v := input[0].(map[string]any)
 
-	return &cosmosdb.Capacity{
+	return &openapis.Capacity{
 		TotalThroughputLimit: pointer.To(int64(v["total_throughput_limit"].(int))),
 	}
 }
 
-func expandCosmosdbAccountRestoreParameters(input []any) *cosmosdb.RestoreParameters {
+func expandCosmosdbAccountRestoreParameters(input []any) *openapis.RestoreParameters {
 	if len(input) == 0 {
 		return nil
 	}
 	v := input[0].(map[string]any)
 
-	restoreParameters := cosmosdb.RestoreParameters{
-		RestoreMode:               pointer.To(cosmosdb.RestoreModePointInTime),
+	restoreParameters := openapis.RestoreParameters{
+		RestoreMode:               pointer.To(openapis.RestoreModePointInTime),
 		RestoreSource:             pointer.To(v["source_cosmosdb_account_id"].(string)),
 		DatabasesToRestore:        expandCosmosdbAccountDatabasesToRestore(v["database"].(*pluginsdk.Set).List()),
 		GremlinDatabasesToRestore: expandCosmosdbAccountGremlinDatabasesToRestore(v["gremlin_database"].([]any)),
@@ -225,13 +225,13 @@ func expandCosmosdbAccountRestoreParameters(input []any) *cosmosdb.RestoreParame
 	return &restoreParameters
 }
 
-func expandCosmosdbAccountDatabasesToRestore(input []any) *[]cosmosdb.DatabaseRestoreResource {
-	results := make([]cosmosdb.DatabaseRestoreResource, 0)
+func expandCosmosdbAccountDatabasesToRestore(input []any) *[]openapis.DatabaseRestoreResource {
+	results := make([]openapis.DatabaseRestoreResource, 0)
 
 	for _, item := range input {
 		v := item.(map[string]any)
 
-		results = append(results, cosmosdb.DatabaseRestoreResource{
+		results = append(results, openapis.DatabaseRestoreResource{
 			DatabaseName:    pointer.To(v["name"].(string)),
 			CollectionNames: pluginsdk.ExpandStringSlice(v["collection_names"].(*pluginsdk.Set).List()),
 		})
@@ -239,13 +239,13 @@ func expandCosmosdbAccountDatabasesToRestore(input []any) *[]cosmosdb.DatabaseRe
 	return &results
 }
 
-func expandCosmosdbAccountGremlinDatabasesToRestore(input []any) *[]cosmosdb.GremlinDatabaseRestoreResource {
-	results := make([]cosmosdb.GremlinDatabaseRestoreResource, 0)
+func expandCosmosdbAccountGremlinDatabasesToRestore(input []any) *[]openapis.GremlinDatabaseRestoreResource {
+	results := make([]openapis.GremlinDatabaseRestoreResource, 0)
 
 	for _, item := range input {
 		v := item.(map[string]any)
 
-		results = append(results, cosmosdb.GremlinDatabaseRestoreResource{
+		results = append(results, openapis.GremlinDatabaseRestoreResource{
 			DatabaseName: pointer.To(v["name"].(string)),
 			GraphNames:   pluginsdk.ExpandStringSlice(v["graph_names"].([]any)),
 		})
@@ -254,16 +254,16 @@ func expandCosmosdbAccountGremlinDatabasesToRestore(input []any) *[]cosmosdb.Gre
 	return &results
 }
 
-func expandCosmosdbAccountNetworkBypass(input bool) *cosmosdb.NetworkAclBypass {
+func expandCosmosdbAccountNetworkBypass(input bool) *openapis.NetworkAclBypass {
 	if input {
-		return pointer.To(cosmosdb.NetworkAclBypassAzureServices)
+		return pointer.To(openapis.NetworkAclBypassAzureServices)
 	}
-	return pointer.To(cosmosdb.NetworkAclBypassNone)
+	return pointer.To(openapis.NetworkAclBypassNone)
 }
 
-func expandCosmosdbAccountPublicNetworkAccess(input bool) *cosmosdb.PublicNetworkAccess {
+func expandCosmosdbAccountPublicNetworkAccess(input bool) *openapis.PublicNetworkAccess {
 	if input {
-		return pointer.To(cosmosdb.PublicNetworkAccessEnabled)
+		return pointer.To(openapis.PublicNetworkAccessEnabled)
 	}
-	return pointer.To(cosmosdb.PublicNetworkAccessDisabled)
+	return pointer.To(openapis.PublicNetworkAccessDisabled)
 }

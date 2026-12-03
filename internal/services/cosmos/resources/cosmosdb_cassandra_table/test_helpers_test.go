@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 )
 
 type CosmosDBAccountResource struct{}
 
-func (CosmosDBAccountResource) capabilities(data acceptance.TestData, kind cosmosdb.DatabaseAccountKind, capabilities []string) string {
+func (CosmosDBAccountResource) capabilities(data acceptance.TestData, kind openapis.DatabaseAccountKind, capabilities []string) string {
 	var capeTfBuilder strings.Builder
 	for _, c := range capabilities {
 		fmt.Fprintf(&capeTfBuilder, "capabilities {name = \"%s\"}\n", c)
@@ -62,7 +62,7 @@ resource "azurerm_cosmosdb_cassandra_keyspace" "test" {
   resource_group_name = azurerm_cosmosdb_account.test.resource_group_name
   account_name        = azurerm_cosmosdb_account.test.name
 }
-`, CosmosDBAccountResource{}.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}), data.RandomInteger)
+`, CosmosDBAccountResource{}.capabilities(data, openapis.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}), data.RandomInteger)
 }
 
 func (CosmosDbCassandraKeyspaceResource) serverless(data acceptance.TestData) string {
@@ -74,5 +74,5 @@ resource "azurerm_cosmosdb_cassandra_keyspace" "test" {
   resource_group_name = azurerm_cosmosdb_account.test.resource_group_name
   account_name        = azurerm_cosmosdb_account.test.name
 }
-`, CosmosDBAccountResource{}.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra", "EnableServerless"}), data.RandomInteger)
+`, CosmosDBAccountResource{}.capabilities(data, openapis.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra", "EnableServerless"}), data.RandomInteger)
 }

@@ -5,14 +5,14 @@ package cosmosdb_cassandra_table
 
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 )
 
-func expandTableSchemaColumns(input []any) *[]cosmosdb.Column {
-	columns := make([]cosmosdb.Column, 0)
+func expandTableSchemaColumns(input []any) *[]openapis.Column {
+	columns := make([]openapis.Column, 0)
 	for _, col := range input {
 		data := col.(map[string]any)
-		column := cosmosdb.Column{
+		column := openapis.Column{
 			Name: pointer.To(data["name"].(string)),
 			Type: pointer.To(data["type"].(string)),
 		}
@@ -22,11 +22,11 @@ func expandTableSchemaColumns(input []any) *[]cosmosdb.Column {
 	return &columns
 }
 
-func expandTableSchemaPartitionKeys(input []any) *[]cosmosdb.CassandraPartitionKey {
-	keys := make([]cosmosdb.CassandraPartitionKey, 0)
+func expandTableSchemaPartitionKeys(input []any) *[]openapis.CassandraPartitionKey {
+	keys := make([]openapis.CassandraPartitionKey, 0)
 	for _, key := range input {
 		data := key.(map[string]any)
-		k := cosmosdb.CassandraPartitionKey{
+		k := openapis.CassandraPartitionKey{
 			Name: pointer.To(data["name"].(string)),
 		}
 		keys = append(keys, k)
@@ -35,11 +35,11 @@ func expandTableSchemaPartitionKeys(input []any) *[]cosmosdb.CassandraPartitionK
 	return &keys
 }
 
-func expandTableSchemaClusterKeys(input []any) *[]cosmosdb.ClusterKey {
-	keys := make([]cosmosdb.ClusterKey, 0)
+func expandTableSchemaClusterKeys(input []any) *[]openapis.ClusterKey {
+	keys := make([]openapis.ClusterKey, 0)
 	for _, key := range input {
 		data := key.(map[string]any)
-		k := cosmosdb.ClusterKey{
+		k := openapis.ClusterKey{
 			Name:    pointer.To(data["name"].(string)),
 			OrderBy: pointer.To(data["order_by"].(string)),
 		}

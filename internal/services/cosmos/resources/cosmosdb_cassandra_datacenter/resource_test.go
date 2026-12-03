@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -108,12 +108,12 @@ func testAccCassandraDatacenter_updateSku(t *testing.T) {
 }
 
 func (t CosmosdbCassandraDatacenterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := managedcassandras.ParseDataCenterID(state.ID)
+	id, err := openapis.ParseDataCenterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := cosmosclient.From(clients).ManagedCassandraClient.CassandraDataCentersGet(ctx, *id)
+	resp, err := cosmosclient.From(clients).OpenapisClient.CassandraDataCentersGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %q: %+v", id, err)
 	}

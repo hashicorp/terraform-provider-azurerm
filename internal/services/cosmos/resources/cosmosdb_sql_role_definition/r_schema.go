@@ -5,7 +5,7 @@ package cosmosdb_sql_role_definition
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/rbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -37,8 +37,8 @@ func cosmosdbSqlRoleDefinitionSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			Default:      string(rbacs.RoleDefinitionTypeCustomRole),
-			ValidateFunc: validation.StringInSlice(rbacs.PossibleValuesForRoleDefinitionType(), false),
+			Default:      string(openapis.RoleDefinitionTypeCustomRole),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForRoleDefinitionType(), false),
 		},
 
 		"assignable_scopes": {

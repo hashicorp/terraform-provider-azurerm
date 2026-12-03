@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/helpers"
@@ -17,12 +17,12 @@ import (
 )
 
 func resourceCosmosDbMongoCollectionRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseMongodbDatabaseCollectionID(d.Id())
+	id, err := openapis.ParseMongodbDatabaseCollectionID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -42,7 +42,7 @@ func resourceCosmosDbMongoCollectionRead(d *pluginsdk.ResourceData, meta any) er
 	d.Set("database_name", id.MongodbDatabaseName)
 	d.Set("name", id.CollectionName)
 
-	databaseAccountID := cosmosdb.NewDatabaseAccountID(id.SubscriptionId, id.ResourceGroupName, id.DatabaseAccountName)
+	databaseAccountID := openapis.NewDatabaseAccountID(id.SubscriptionId, id.ResourceGroupName, id.DatabaseAccountName)
 	accResp, err := client.DatabaseAccountsGet(ctx, databaseAccountID)
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", databaseAccountID, err)
@@ -112,7 +112,7 @@ func resourceCosmosDbMongoCollectionRead(d *pluginsdk.ResourceData, meta any) er
 	return nil
 }
 
-func flattenCosmosMongoCollectionIndex(input *[]cosmosdb.MongoIndex, accountIsVersion36 bool) (*[]map[string]any, *[]map[string]any, *int64) {
+func flattenCosmosMongoCollectionIndex(input *[]openapis.MongoIndex, accountIsVersion36 bool) (*[]map[string]any, *[]map[string]any, *int64) {
 	indexes := make([]map[string]any, 0)
 	systemIndexes := make([]map[string]any, 0)
 	var ttl *int64

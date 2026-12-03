@@ -5,10 +5,10 @@ package cosmosdb_mongo_role_definition
 
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/mongorbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 )
 
-func flattenPrivilege(input *[]mongorbacs.Privilege) []Privilege {
+func flattenPrivilege(input *[]openapis.Privilege) []Privilege {
 	if input == nil {
 		return []Privilege{}
 	}
@@ -26,7 +26,7 @@ func flattenPrivilege(input *[]mongorbacs.Privilege) []Privilege {
 	return result
 }
 
-func flattenResource(input *mongorbacs.PrivilegeResource) []ResourceModel {
+func flattenResource(input *openapis.PrivilegeResource) []ResourceModel {
 	var result []ResourceModel
 	if input == nil {
 		return []ResourceModel{}
@@ -40,7 +40,7 @@ func flattenResource(input *mongorbacs.PrivilegeResource) []ResourceModel {
 	return append(result, resource)
 }
 
-func flattenInheritedRoles(input *[]mongorbacs.Role) []string {
+func flattenInheritedRoles(input *[]openapis.Role) []string {
 	if input == nil {
 		return []string{}
 	}

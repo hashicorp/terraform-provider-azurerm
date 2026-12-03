@@ -6,7 +6,7 @@ package cosmosdb_mongo_collection
 import (
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_mongo_collection/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -20,7 +20,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceCosmosDbMongoCollectionDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := cosmosdb.ParseMongodbDatabaseCollectionID(id)
+			_, err := openapis.ParseMongodbDatabaseCollectionID(id)
 			return err
 		}),
 

@@ -6,7 +6,7 @@ package cosmosdb_cassandra_table
 import (
 	"math"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -28,7 +28,7 @@ func cosmosdbCassandraTableSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: cosmosdb.ValidateCassandraKeyspaceID,
+			ValidateFunc: openapis.ValidateCassandraKeyspaceID,
 		},
 
 		"default_ttl": {
@@ -63,7 +63,7 @@ func cosmosdbCassandraTableSchema() map[string]*pluginsdk.Schema {
 	}
 }
 
-func expandTableSchema(d *pluginsdk.ResourceData) *cosmosdb.CassandraSchema {
+func expandTableSchema(d *pluginsdk.ResourceData) *openapis.CassandraSchema {
 	i := d.Get("schema").([]any)
 
 	if len(i) == 0 || i[0] == nil {
@@ -71,7 +71,7 @@ func expandTableSchema(d *pluginsdk.ResourceData) *cosmosdb.CassandraSchema {
 	}
 	input := i[0].(map[string]any)
 
-	cassandraSchema := cosmosdb.CassandraSchema{}
+	cassandraSchema := openapis.CassandraSchema{}
 
 	if v, ok := input["column"].([]any); ok {
 		cassandraSchema.Columns = expandTableSchemaColumns(v)
@@ -88,7 +88,7 @@ func expandTableSchema(d *pluginsdk.ResourceData) *cosmosdb.CassandraSchema {
 	return &cassandraSchema
 }
 
-func flattenTableSchema(input *cosmosdb.CassandraSchema) []any {
+func flattenTableSchema(input *openapis.CassandraSchema) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results

@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -21,14 +21,14 @@ import (
 )
 
 func resourceCassandraClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).OpenapisClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	resourceGroupName := d.Get("resource_group_name").(string)
 	name := d.Get("name").(string)
-	id := managedcassandras.NewCassandraClusterID(subscriptionId, resourceGroupName, name)
+	id := openapis.NewCassandraClusterID(subscriptionId, resourceGroupName, name)
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.CassandraClustersGet(ctx, id)
@@ -47,12 +47,12 @@ func resourceCassandraClusterCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("expanding `identity`: %+v", err)
 	}
 
-	authenticationMethod := managedcassandras.AuthenticationMethod(d.Get("authentication_method").(string))
+	authenticationMethod := openapis.AuthenticationMethod(d.Get("authentication_method").(string))
 
-	body := managedcassandras.ClusterResource{
+	body := openapis.ClusterResource{
 		Identity: expandedIdentity,
 		Location: pointer.To(location.Normalize(d.Get("location").(string))),
-		Properties: &managedcassandras.ClusterResourceProperties{
+		Properties: &openapis.ClusterResourceProperties{
 			AuthenticationMethod:          &authenticationMethod,
 			CassandraVersion:              pointer.To(d.Get("version").(string)),
 			DelegatedManagementSubnetId:   pointer.To(d.Get("delegated_management_subnet_id").(string)),

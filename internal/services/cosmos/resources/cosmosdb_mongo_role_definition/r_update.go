@@ -9,8 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/mongorbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
@@ -20,9 +19,9 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := cosmosclient.From(metadata.Client).MongoRBACClient
+			client := cosmosclient.From(metadata.Client).OpenapisClient
 
-			id, err := mongorbacs.ParseMongodbRoleDefinitionID(metadata.ResourceData.Id())
+			id, err := openapis.ParseMongodbRoleDefinitionID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
 			}
@@ -45,14 +44,14 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: properties was nil", id)
 			}
 
-			databaseId, err := cosmosdb.ParseMongodbDatabaseID(model.CosmosMongoDatabaseId)
+			databaseId, err := openapis.ParseMongodbDatabaseID(model.CosmosMongoDatabaseId)
 			if err != nil {
 				return err
 			}
 
-			roleType := mongorbacs.MongoRoleDefinitionTypeCustomRole
-			parameters := mongorbacs.MongoRoleDefinitionCreateUpdateParameters{
-				Properties: &mongorbacs.MongoRoleDefinitionResource{
+			roleType := openapis.MongoRoleDefinitionTypeCustomRole
+			parameters := openapis.MongoRoleDefinitionCreateUpdateParameters{
+				Properties: &openapis.MongoRoleDefinitionResource{
 					DatabaseName: pointer.To(databaseId.MongodbDatabaseName),
 					RoleName:     pointer.To(model.RoleName),
 					Roles:        expandInheritedRoles(model.InheritedRoleNames, databaseId.MongodbDatabaseName),

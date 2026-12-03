@@ -6,10 +6,10 @@ package cosmosdb_cassandra_cluster
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 )
 
-func flattenCassandraClusterCertificate(input *[]managedcassandras.Certificate) []any {
+func flattenCassandraClusterCertificate(input *[]openapis.Certificate) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
@@ -22,7 +22,7 @@ func flattenCassandraClusterCertificate(input *[]managedcassandras.Certificate) 
 	return results
 }
 
-func flattenCassandraClusterExternalSeedNode(input *[]managedcassandras.SeedNode) []any {
+func flattenCassandraClusterExternalSeedNode(input *[]openapis.SeedNode) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results

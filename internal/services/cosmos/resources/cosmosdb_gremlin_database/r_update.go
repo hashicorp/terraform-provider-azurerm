@@ -6,7 +6,7 @@ package cosmosdb_gremlin_database
 import (
 	"fmt"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -14,11 +14,11 @@ import (
 )
 
 func resourceCosmosGremlinDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseGremlinDatabaseID(d.Id())
+	id, err := openapis.ParseGremlinDatabaseID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -27,12 +27,12 @@ func resourceCosmosGremlinDatabaseUpdate(d *pluginsdk.ResourceData, meta any) er
 		return fmt.Errorf("checking `autoscale_settings` and `throughput` for %s: %w", id, err)
 	}
 
-	db := cosmosdb.GremlinDatabaseCreateUpdateParameters{
-		Properties: cosmosdb.GremlinDatabaseCreateUpdateProperties{
-			Resource: cosmosdb.GremlinDatabaseResource{
+	db := openapis.GremlinDatabaseCreateUpdateParameters{
+		Properties: openapis.GremlinDatabaseCreateUpdateProperties{
+			Resource: openapis.GremlinDatabaseResource{
 				Id: id.GremlinDatabaseName,
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

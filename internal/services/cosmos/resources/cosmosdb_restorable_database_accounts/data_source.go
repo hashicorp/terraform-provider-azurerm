@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/restorables"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
@@ -106,15 +106,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceCosmosDbRestorableDatabaseAccountsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).RestorablesClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	locationName := d.Get("location").(string)
-	id := restorables.NewRestorableDatabaseAccountID(account.From(meta).SubscriptionId, locationName, "read")
+	id := openapis.NewRestorableDatabaseAccountID(account.From(meta).SubscriptionId, locationName, "read")
 
-	locationID := restorables.NewLocationID(id.SubscriptionId, location.Normalize(locationName))
+	locationID := openapis.NewLocationID(id.SubscriptionId, location.Normalize(locationName))
 	resp, err := client.RestorableDatabaseAccountsListByLocation(ctx, locationID)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
@@ -125,11 +125,9 @@ func dataSourceCosmosDbRestorableDatabaseAccountsRead(d *pluginsdk.ResourceData,
 
 	d.Set("location", locationName)
 
-	if resp.Model != nil {
-		if v := resp.Model.Value; v != nil {
-			if err := d.Set("accounts", flattenCosmosDbRestorableDatabaseAccounts(v, d.Get("name").(string))); err != nil {
-				return fmt.Errorf("flattening `accounts`: %+v", err)
-			}
+	if v := resp.Model; v != nil {
+		if err := d.Set("accounts", flattenCosmosDbRestorableDatabaseAccounts(v, d.Get("name").(string))); err != nil {
+			return fmt.Errorf("flattening `accounts`: %+v", err)
 		}
 	}
 
@@ -138,7 +136,7 @@ func dataSourceCosmosDbRestorableDatabaseAccountsRead(d *pluginsdk.ResourceData,
 	return nil
 }
 
-func flattenCosmosDbRestorableDatabaseAccounts(input *[]restorables.RestorableDatabaseAccountGetResult, accountName string) []any {
+func flattenCosmosDbRestorableDatabaseAccounts(input *[]openapis.RestorableDatabaseAccountGetResult, accountName string) []any {
 	result := make([]any, 0)
 
 	if input == nil {
@@ -160,7 +158,7 @@ func flattenCosmosDbRestorableDatabaseAccounts(input *[]restorables.RestorableDa
 	return result
 }
 
-func flattenCosmosDbRestorableDatabaseAccountsRestorableLocations(input *[]restorables.RestorableLocationResource) []any {
+func flattenCosmosDbRestorableDatabaseAccountsRestorableLocations(input *[]openapis.RestorableLocationResource) []any {
 	result := make([]any, 0)
 
 	if input == nil {

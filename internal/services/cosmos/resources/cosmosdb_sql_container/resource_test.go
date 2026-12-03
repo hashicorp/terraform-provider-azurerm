@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -241,12 +241,12 @@ func TestAccCosmosDbSqlContainer_hierarchicalPartitionKeys(t *testing.T) {
 }
 
 func (t CosmosdbSqlContainerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := cosmosdb.ParseContainerID(state.ID)
+	id, err := openapis.ParseContainerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := cosmosclient.From(clients).CosmosDBClient.SqlResourcesGetSqlContainer(ctx, *id)
+	resp, err := cosmosclient.From(clients).OpenapisClient.SqlResourcesGetSqlContainer(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

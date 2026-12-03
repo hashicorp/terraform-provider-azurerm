@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/mongorbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -87,12 +87,12 @@ func TestAccCosmosDbMongoUserDefinition_update(t *testing.T) {
 }
 
 func (r CosmosdbMongoUserDefinitionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := mongorbacs.ParseMongodbUserDefinitionID(state.ID)
+	id, err := openapis.ParseMongodbUserDefinitionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := cosmosclient.From(clients).MongoRBACClient.MongoDBResourcesGetMongoUserDefinition(ctx, *id)
+	resp, err := cosmosclient.From(clients).OpenapisClient.MongoDBResourcesGetMongoUserDefinition(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

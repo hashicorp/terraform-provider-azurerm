@@ -6,7 +6,7 @@ package cosmosdb_sql_stored_procedure
 import (
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -19,7 +19,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceCosmosDbSQLStoredProcedureDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := cosmosdb.ParseStoredProcedureID(id)
+			_, err := openapis.ParseStoredProcedureID(id)
 			return err
 		}),
 

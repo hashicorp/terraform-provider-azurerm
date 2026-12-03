@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -22,12 +22,12 @@ import (
 )
 
 func resourceCosmosDbMongoCollectionCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id := cosmosdb.NewMongodbDatabaseCollectionID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("name").(string))
+	id := openapis.NewMongodbDatabaseCollectionID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("database_name").(string), d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.MongoDBResourcesGetMongoDBCollection(ctx, id)
@@ -49,13 +49,13 @@ func resourceCosmosDbMongoCollectionCreate(d *pluginsdk.ResourceData, meta any) 
 		return errors.New("index with '_id' key is required")
 	}
 
-	db := cosmosdb.MongoDBCollectionCreateUpdateParameters{
-		Properties: cosmosdb.MongoDBCollectionCreateUpdateProperties{
-			Resource: cosmosdb.MongoDBCollectionResource{
+	db := openapis.MongoDBCollectionCreateUpdateParameters{
+		Properties: openapis.MongoDBCollectionCreateUpdateProperties{
+			Resource: openapis.MongoDBCollectionResource{
 				Id:      id.CollectionName,
 				Indexes: indexes,
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 
@@ -88,8 +88,8 @@ func resourceCosmosDbMongoCollectionCreate(d *pluginsdk.ResourceData, meta any) 
 	return resourceCosmosDbMongoCollectionRead(d, meta)
 }
 
-func expandCosmosMongoCollectionIndex(indexes []any, defaultTtl *int) (*[]cosmosdb.MongoIndex, bool) {
-	results := make([]cosmosdb.MongoIndex, 0)
+func expandCosmosMongoCollectionIndex(indexes []any, defaultTtl *int) (*[]openapis.MongoIndex, bool) {
+	results := make([]openapis.MongoIndex, 0)
 
 	hasIdKey := false
 
@@ -104,11 +104,11 @@ func expandCosmosMongoCollectionIndex(indexes []any, defaultTtl *int) (*[]cosmos
 				}
 			}
 
-			results = append(results, cosmosdb.MongoIndex{
-				Key: &cosmosdb.MongoIndexKeys{
+			results = append(results, openapis.MongoIndex{
+				Key: &openapis.MongoIndexKeys{
 					Keys: pluginsdk.ExpandStringSlice(index["keys"].([]any)),
 				},
-				Options: &cosmosdb.MongoIndexOptions{
+				Options: &openapis.MongoIndexOptions{
 					Unique: pointer.To(index["unique"].(bool)),
 				},
 			})
@@ -116,11 +116,11 @@ func expandCosmosMongoCollectionIndex(indexes []any, defaultTtl *int) (*[]cosmos
 	}
 
 	if defaultTtl != nil {
-		results = append(results, cosmosdb.MongoIndex{
-			Key: &cosmosdb.MongoIndexKeys{
+		results = append(results, openapis.MongoIndex{
+			Key: &openapis.MongoIndexKeys{
 				Keys: &[]string{"_ts"},
 			},
-			Options: &cosmosdb.MongoIndexOptions{
+			Options: &openapis.MongoIndexOptions{
 				ExpireAfterSeconds: pointer.To(int64(*defaultTtl)),
 			},
 		})

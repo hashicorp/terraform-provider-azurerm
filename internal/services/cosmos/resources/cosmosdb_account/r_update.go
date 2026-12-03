@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,12 +22,12 @@ import (
 )
 
 func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseDatabaseAccountID(d.Id())
+	id, err := openapis.ParseDatabaseAccountID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -52,11 +52,11 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// Normalize Locations...
-	cosmosLocations := make([]cosmosdb.Location, 0)
-	cosmosLocationsMap := map[string]cosmosdb.Location{}
+	cosmosLocations := make([]openapis.Location, 0)
+	cosmosLocationsMap := map[string]openapis.Location{}
 
 	for _, l := range pointer.From(existing.Model.Properties.Locations) {
-		loc := cosmosdb.Location{
+		loc := openapis.Location{
 			Id:               l.Id,
 			LocationName:     l.LocationName,
 			FailoverPriority: l.FailoverPriority,
@@ -68,7 +68,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// backup must be updated independently
-	var backup cosmosdb.BackupPolicy
+	var backup openapis.BackupPolicy
 	if existing.Model.Properties.BackupPolicy != nil {
 		backup = existing.Model.Properties.BackupPolicy
 		if d.HasChange("backup") {
@@ -77,8 +77,8 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 				if err != nil {
 					return fmt.Errorf("expanding `backup`: %+v", err)
 				}
-				updateParameters := cosmosdb.DatabaseAccountUpdateParameters{
-					Properties: &cosmosdb.DatabaseAccountUpdateProperties{
+				updateParameters := openapis.DatabaseAccountUpdateParameters{
+					Properties: &openapis.DatabaseAccountUpdateProperties{
 						BackupPolicy: newBackup,
 					},
 				}
@@ -128,16 +128,16 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	//             first, then address the replication locations and/or updating/enabling of
 	//             multiple write locations.
 
-	account := cosmosdb.DatabaseAccountCreateUpdateParameters{
+	account := openapis.DatabaseAccountCreateUpdateParameters{
 		Location: pointer.To(location.NormalizeNilable(existing.Model.Location)),
-		Kind:     pointer.ToEnum[cosmosdb.DatabaseAccountKind](d.Get("kind").(string)),
-		Properties: cosmosdb.DatabaseAccountCreateUpdateProperties{
-			DatabaseAccountOfferType:           cosmosdb.DatabaseAccountOfferType(d.Get("offer_type").(string)),
+		Kind:     pointer.ToEnum[openapis.DatabaseAccountKind](d.Get("kind").(string)),
+		Properties: openapis.DatabaseAccountCreateUpdateProperties{
+			DatabaseAccountOfferType:           openapis.DatabaseAccountOfferType(d.Get("offer_type").(string)),
 			IPRules:                            common.CosmosDBIpRangeFilterToIpRules(*pluginsdk.ExpandStringSlice(d.Get("ip_range_filter").(*pluginsdk.Set).List())),
 			IsVirtualNetworkFilterEnabled:      pointer.To(d.Get("is_virtual_network_filter_enabled").(bool)),
 			EnableFreeTier:                     existing.Model.Properties.EnableFreeTier,
 			EnableAutomaticFailover:            pointer.To(d.Get("automatic_failover_enabled").(bool)),
-			MinimalTlsVersion:                  pointer.ToEnum[cosmosdb.MinimalTlsVersion](d.Get("minimal_tls_version").(string)),
+			MinimalTlsVersion:                  pointer.ToEnum[openapis.MinimalTlsVersion](d.Get("minimal_tls_version").(string)),
 			Capabilities:                       existing.Model.Properties.Capabilities,
 			ConsistencyPolicy:                  expandAzureRmCosmosDBAccountConsistencyPolicy(d),
 			KeyVaultKeyUri:                     existing.Model.Properties.KeyVaultKeyUri,
@@ -181,7 +181,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	var createMode string
 	if v, ok := d.GetOk("create_mode"); ok {
 		createMode = v.(string)
-		account.Properties.CreateMode = pointer.ToEnum[cosmosdb.CreateMode](createMode)
+		account.Properties.CreateMode = pointer.ToEnum[openapis.CreateMode](createMode)
 	}
 
 	if v, ok := d.GetOk("restore"); ok {
@@ -189,8 +189,8 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if !pluginsdk.IsExplicitlyNullInConfig(d, "mongo_server_version") {
-		account.Properties.ApiProperties = &cosmosdb.ApiProperties{
-			ServerVersion: pointer.ToEnum[cosmosdb.ServerVersion](d.Get("mongo_server_version").(string)),
+		account.Properties.ApiProperties = &openapis.ApiProperties{
+			ServerVersion: pointer.ToEnum[openapis.ServerVersion](d.Get("mongo_server_version").(string)),
 		}
 	}
 
@@ -233,7 +233,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if updateLocations {
-		locationsUnchanged := make([]cosmosdb.Location, 0, len(cosmosLocationsMap))
+		locationsUnchanged := make([]openapis.Location, 0, len(cosmosLocationsMap))
 		for _, value := range cosmosLocationsMap {
 			locationsUnchanged = append(locationsUnchanged, value)
 		}
@@ -265,7 +265,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		// resulting in a diff...
 
 		// can't set this back to account, because that will hit the bug...
-		identityVal := cosmosdb.DatabaseAccountUpdateParameters{
+		identityVal := openapis.DatabaseAccountUpdateParameters{
 			Identity: pointer.To(identity.LegacySystemAndUserAssignedMap{
 				Type: identity.TypeNone,
 			}),
@@ -284,7 +284,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		// If the Identity was removed from the configuration file it will be set as type None
 		// so we can skip setting the Identity if it is going to be set to None...
 		if expandedIdentity.Type != identity.TypeNone {
-			identityVal := cosmosdb.DatabaseAccountUpdateParameters{
+			identityVal := openapis.DatabaseAccountUpdateParameters{
 				Identity: expandedIdentity,
 			}
 
@@ -305,8 +305,8 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		// is not set in the config, which is correct.
 
 		// PATCH instead of PUT...
-		defaultIdentity := cosmosdb.DatabaseAccountUpdateParameters{
-			Properties: &cosmosdb.DatabaseAccountUpdateProperties{
+		defaultIdentity := openapis.DatabaseAccountUpdateParameters{
+			Properties: &openapis.DatabaseAccountUpdateProperties{
 				DefaultIdentity: pointer.To(d.Get("default_identity_type").(string)),
 			},
 		}
@@ -319,8 +319,8 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	if existing.Model.Properties.Capabilities != nil {
 		if d.HasChange("capabilities") {
-			updateParameters := cosmosdb.DatabaseAccountUpdateParameters{
-				Properties: &cosmosdb.DatabaseAccountUpdateProperties{
+			updateParameters := openapis.DatabaseAccountUpdateParameters{
+				Properties: &openapis.DatabaseAccountUpdateProperties{
 					Capabilities: expandAzureRmCosmosDBAccountCapabilities(d),
 				},
 			}
@@ -334,7 +334,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	return resourceCosmosDbAccountRead(d, meta)
 }
 
-func resourceCosmosDbAccountApiUpdate(client *cosmosdb.CosmosDBClient, ctx context.Context, id cosmosdb.DatabaseAccountId, account cosmosdb.DatabaseAccountUpdateParameters) error {
+func resourceCosmosDbAccountApiUpdate(client *openapis.OpenapisClient, ctx context.Context, id openapis.DatabaseAccountId, account openapis.DatabaseAccountUpdateParameters) error {
 	if err := client.DatabaseAccountsUpdateThenPoll(ctx, id, account); err != nil {
 		return fmt.Errorf("updating %s: %+v", id, err)
 	}
@@ -368,7 +368,7 @@ func resourceCosmosDbAccountApiUpdate(client *cosmosdb.CosmosDBClient, ctx conte
 	return nil
 }
 
-func resourceCosmosDbAccountApiCreateOrUpdate(client *cosmosdb.CosmosDBClient, ctx context.Context, id cosmosdb.DatabaseAccountId, account cosmosdb.DatabaseAccountCreateUpdateParameters) error {
+func resourceCosmosDbAccountApiCreateOrUpdate(client *openapis.OpenapisClient, ctx context.Context, id openapis.DatabaseAccountId, account openapis.DatabaseAccountCreateUpdateParameters) error {
 	if err := client.DatabaseAccountsCreateOrUpdateThenPoll(ctx, id, account); err != nil {
 		return fmt.Errorf("creating/updating %s: %+v", id, err)
 	}
@@ -386,7 +386,7 @@ func resourceCosmosDbAccountApiCreateOrUpdate(client *cosmosdb.CosmosDBClient, c
 			}
 			status := "Succeeded"
 			if props := resp.Model.Properties; props != nil {
-				var locations []cosmosdb.Location
+				var locations []openapis.Location
 
 				if props.ReadLocations != nil {
 					locations = append(locations, *props.ReadLocations...)

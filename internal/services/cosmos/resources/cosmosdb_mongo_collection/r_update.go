@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -16,11 +16,11 @@ import (
 )
 
 func resourceCosmosDbMongoCollectionUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseMongodbDatabaseCollectionID(d.Id())
+	id, err := openapis.ParseMongodbDatabaseCollectionID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -46,14 +46,14 @@ func resourceCosmosDbMongoCollectionUpdate(d *pluginsdk.ResourceData, meta any) 
 		return fmt.Errorf("retrieving %s: resource was nil", id)
 	}
 
-	db := cosmosdb.MongoDBCollectionCreateUpdateParameters{
-		Properties: cosmosdb.MongoDBCollectionCreateUpdateProperties{
-			Resource: cosmosdb.MongoDBCollectionResource{
+	db := openapis.MongoDBCollectionCreateUpdateParameters{
+		Properties: openapis.MongoDBCollectionCreateUpdateProperties{
+			Resource: openapis.MongoDBCollectionResource{
 				Id:       id.CollectionName,
 				Indexes:  existing.Model.Properties.Resource.Indexes,
 				ShardKey: existing.Model.Properties.Resource.ShardKey,
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

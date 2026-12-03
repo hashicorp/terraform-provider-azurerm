@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/helpers"
@@ -17,12 +17,12 @@ import (
 )
 
 func resourceCosmosDbSQLContainerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseContainerID(d.Id())
+	id, err := openapis.ParseContainerID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func resourceCosmosDbSQLContainerRead(d *pluginsdk.ResourceData, meta any) error
 		}
 	}
 
-	databaseAccountID := cosmosdb.NewDatabaseAccountID(id.SubscriptionId, id.ResourceGroupName, id.DatabaseAccountName)
+	databaseAccountID := openapis.NewDatabaseAccountID(id.SubscriptionId, id.ResourceGroupName, id.DatabaseAccountName)
 	accResp, err := client.DatabaseAccountsGet(ctx, databaseAccountID)
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", databaseAccountID, err)
@@ -92,7 +92,7 @@ func resourceCosmosDbSQLContainerRead(d *pluginsdk.ResourceData, meta any) error
 	return nil
 }
 
-func flattenCosmosSQLContainerUniqueKeys(keys *[]cosmosdb.UniqueKey) *[]map[string]any {
+func flattenCosmosSQLContainerUniqueKeys(keys *[]openapis.UniqueKey) *[]map[string]any {
 	if keys == nil {
 		return nil
 	}

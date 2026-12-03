@@ -4,7 +4,7 @@
 package stream_analytics_output_cosmosdb
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2020-03-01/streamingjobs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/outputs"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -42,7 +42,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description:  "The ID of the CosmosDB database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: cosmosdb.ValidateSqlDatabaseID,
+			ValidateFunc: openapis.ValidateSqlDatabaseID,
 		},
 
 		"container_name": {

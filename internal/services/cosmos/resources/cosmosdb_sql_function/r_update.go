@@ -7,19 +7,19 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCosmosDbSQLFunctionUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
-	id, err := cosmosdb.ParseUserDefinedFunctionID(d.Id())
+	id, err := openapis.ParseUserDefinedFunctionID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -28,13 +28,13 @@ func resourceCosmosDbSQLFunctionUpdate(d *pluginsdk.ResourceData, meta any) erro
 		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
-	payload := cosmosdb.SqlUserDefinedFunctionCreateUpdateParameters{
-		Properties: cosmosdb.SqlUserDefinedFunctionCreateUpdateProperties{
-			Resource: cosmosdb.SqlUserDefinedFunctionResource{
+	payload := openapis.SqlUserDefinedFunctionCreateUpdateParameters{
+		Properties: openapis.SqlUserDefinedFunctionCreateUpdateProperties{
+			Resource: openapis.SqlUserDefinedFunctionResource{
 				Id:   id.UserDefinedFunctionName,
 				Body: pointer.To(d.Get("body").(string)),
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

@@ -4,7 +4,7 @@
 package cosmosdb_sql_trigger
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -25,7 +25,7 @@ func cosmosdbSqlTriggerSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: cosmosdb.ValidateContainerID,
+			ValidateFunc: openapis.ValidateContainerID,
 		},
 
 		"body": {
@@ -39,14 +39,14 @@ func cosmosdbSqlTriggerSchema() map[string]*pluginsdk.Schema {
 			Description:  "The operation the trigger is associated with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForTriggerOperation(), false),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForTriggerOperation(), false),
 		},
 
 		"type": {
 			Description:  "Type of the Trigger.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForTriggerType(), false),
+			ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForTriggerType(), false),
 		},
 	}
 }

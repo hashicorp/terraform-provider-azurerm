@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -137,12 +137,12 @@ func TestAccCosmosDbCassandraKeyspace_serverless(t *testing.T) {
 }
 
 func (r CosmosDbCassandraKeyspaceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := cosmosdb.ParseCassandraKeyspaceID(state.ID)
+	id, err := openapis.ParseCassandraKeyspaceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := cosmosclient.From(clients).CosmosDBClient.CassandraResourcesGetCassandraKeyspace(ctx, *id)
+	resp, err := cosmosclient.From(clients).OpenapisClient.CassandraResourcesGetCassandraKeyspace(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

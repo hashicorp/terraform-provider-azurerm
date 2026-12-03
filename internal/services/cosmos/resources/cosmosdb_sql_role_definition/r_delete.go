@@ -6,7 +6,7 @@ package cosmosdb_sql_role_definition
 import (
 	"fmt"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/rbacs"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -14,12 +14,12 @@ import (
 )
 
 func resourceCosmosDbSQLRoleDefinitionDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).RbacsClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := rbacs.ParseSqlRoleDefinitionID(d.Id())
+	id, err := openapis.ParseSqlRoleDefinitionID(d.Id())
 	if err != nil {
 		return err
 	}

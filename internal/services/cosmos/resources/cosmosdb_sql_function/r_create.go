@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -19,17 +19,17 @@ import (
 )
 
 func resourceCosmosDbSQLFunctionCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	containerId, err := cosmosdb.ParseContainerID(d.Get("container_id").(string))
+	containerId, err := openapis.ParseContainerID(d.Get("container_id").(string))
 	if err != nil {
 		return err
 	}
 
-	id := cosmosdb.NewUserDefinedFunctionID(account.From(meta).SubscriptionId, containerId.ResourceGroupName, containerId.DatabaseAccountName, containerId.SqlDatabaseName, containerId.ContainerName, d.Get("name").(string))
+	id := openapis.NewUserDefinedFunctionID(account.From(meta).SubscriptionId, containerId.ResourceGroupName, containerId.DatabaseAccountName, containerId.SqlDatabaseName, containerId.ContainerName, d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.SqlResourcesGetSqlUserDefinedFunction(ctx, id)
@@ -41,13 +41,13 @@ func resourceCosmosDbSQLFunctionCreate(d *pluginsdk.ResourceData, meta any) erro
 		}
 	}
 
-	payload := cosmosdb.SqlUserDefinedFunctionCreateUpdateParameters{
-		Properties: cosmosdb.SqlUserDefinedFunctionCreateUpdateProperties{
-			Resource: cosmosdb.SqlUserDefinedFunctionResource{
+	payload := openapis.SqlUserDefinedFunctionCreateUpdateParameters{
+		Properties: openapis.SqlUserDefinedFunctionCreateUpdateProperties{
+			Resource: openapis.SqlUserDefinedFunctionResource{
 				Id:   id.UserDefinedFunctionName,
 				Body: pointer.To(d.Get("body").(string)),
 			},
-			Options: &cosmosdb.CreateUpdateOptions{},
+			Options: &openapis.CreateUpdateOptions{},
 		},
 	}
 

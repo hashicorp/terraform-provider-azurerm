@@ -6,7 +6,7 @@ package cosmosdb_cassandra_cluster
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -47,10 +47,10 @@ func cosmosdbCassandraClusterSchema() map[string]*pluginsdk.Schema {
 			Description: "The authentication method that is used to authenticate clients.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			Default:     string(managedcassandras.AuthenticationMethodCassandra),
+			Default:     string(openapis.AuthenticationMethodCassandra),
 			ValidateFunc: validation.StringInSlice([]string{
-				string(managedcassandras.AuthenticationMethodNone),
-				string(managedcassandras.AuthenticationMethodCassandra),
+				string(openapis.AuthenticationMethodNone),
+				string(openapis.AuthenticationMethodCassandra),
 			}, false),
 		},
 

@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -100,12 +100,12 @@ func TestAccCosmosDbMongoDatabase_serverless(t *testing.T) {
 }
 
 func (t CosmosdbMongoDatabaseResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := cosmosdb.ParseMongodbDatabaseID(state.ID)
+	id, err := openapis.ParseMongodbDatabaseID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := cosmosclient.From(clients).CosmosDBClient.MongoDBResourcesGetMongoDBDatabase(ctx, *id)
+	resp, err := cosmosclient.From(clients).OpenapisClient.MongoDBResourcesGetMongoDBDatabase(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -122,7 +122,7 @@ resource "azurerm_cosmosdb_mongo_database" "test" {
   resource_group_name = azurerm_cosmosdb_account.test.resource_group_name
   account_name        = azurerm_cosmosdb_account.test.name
 }
-`, CosmosDBAccountResource{}.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong), data.RandomInteger)
+`, CosmosDBAccountResource{}.basicMongoDB(data, openapis.DefaultConsistencyLevelStrong), data.RandomInteger)
 }
 
 func (CosmosdbMongoDatabaseResource) complete(data acceptance.TestData) string {
@@ -135,7 +135,7 @@ resource "azurerm_cosmosdb_mongo_database" "test" {
   account_name        = azurerm_cosmosdb_account.test.name
   throughput          = 700
 }
-`, CosmosDBAccountResource{}.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong), data.RandomInteger)
+`, CosmosDBAccountResource{}.basicMongoDB(data, openapis.DefaultConsistencyLevelStrong), data.RandomInteger)
 }
 
 func (CosmosdbMongoDatabaseResource) autoscale(data acceptance.TestData, maxThroughput int) string {
@@ -150,7 +150,7 @@ resource "azurerm_cosmosdb_mongo_database" "test" {
     max_throughput = %[3]d
   }
 }
-`, CosmosDBAccountResource{}.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong), data.RandomInteger, maxThroughput)
+`, CosmosDBAccountResource{}.basicMongoDB(data, openapis.DefaultConsistencyLevelStrong), data.RandomInteger, maxThroughput)
 }
 
 func (CosmosdbMongoDatabaseResource) serverless(data acceptance.TestData) string {
@@ -162,7 +162,7 @@ resource "azurerm_cosmosdb_mongo_database" "test" {
   resource_group_name = azurerm_cosmosdb_account.test.resource_group_name
   account_name        = azurerm_cosmosdb_account.test.name
 }
-`, CosmosDBAccountResource{}.capabilities(data, cosmosdb.DatabaseAccountKindMongoDB, []string{"EnableServerless", "mongoEnableDocLevelTTL", "EnableMongo"}), data.RandomInteger)
+`, CosmosDBAccountResource{}.capabilities(data, openapis.DatabaseAccountKindMongoDB, []string{"EnableServerless", "mongoEnableDocLevelTTL", "EnableMongo"}), data.RandomInteger)
 }
 
 func checkAccCosmosDBAccount_mongodb(resourceName string) acceptance.TestCheckFunc {

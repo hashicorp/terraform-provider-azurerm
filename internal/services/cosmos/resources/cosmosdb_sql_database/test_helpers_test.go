@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 )
 
 type CosmosDBAccountResource struct{}
 
-func (CosmosDBAccountResource) basic(data acceptance.TestData, kind cosmosdb.DatabaseAccountKind, consistency cosmosdb.DefaultConsistencyLevel) string {
+func (CosmosDBAccountResource) basic(data acceptance.TestData, kind openapis.DatabaseAccountKind, consistency openapis.DefaultConsistencyLevel) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -43,7 +43,7 @@ resource "azurerm_cosmosdb_account" "test" {
 `, data.RandomInteger, data.Locations.Primary, string(kind), string(consistency))
 }
 
-func (CosmosDBAccountResource) capabilities(data acceptance.TestData, kind cosmosdb.DatabaseAccountKind, capabilities []string) string {
+func (CosmosDBAccountResource) capabilities(data acceptance.TestData, kind openapis.DatabaseAccountKind, capabilities []string) string {
 	var capeTfBuilder strings.Builder
 	for _, c := range capabilities {
 		fmt.Fprintf(&capeTfBuilder, "capabilities {name = \"%s\"}\n", c)

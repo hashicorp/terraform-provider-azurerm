@@ -13,18 +13,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2023-04-15/managedcassandras"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCassandraClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).ManagedCassandraClient
+	client := cosmosclient.From(meta).OpenapisClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := managedcassandras.ParseCassandraClusterID(d.Id())
+	id, err := openapis.ParseCassandraClusterID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func resourceCassandraClusterRead(d *pluginsdk.ResourceData, meta any) error {
 	return nil
 }
 
-func cosmosdbCassandraClusterStateRefreshFunc(ctx context.Context, client *managedcassandras.ManagedCassandrasClient, id managedcassandras.CassandraClusterId) pluginsdk.StateRefreshFunc {
+func cosmosdbCassandraClusterStateRefreshFunc(ctx context.Context, client *openapis.OpenapisClient, id openapis.CassandraClusterId) pluginsdk.StateRefreshFunc {
 	return func() (any, string, error) {
 		res, err := client.CassandraClustersGet(ctx, id)
 		if err != nil {

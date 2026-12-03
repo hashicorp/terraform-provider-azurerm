@@ -7,7 +7,7 @@ import (
 	"math"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -104,7 +104,7 @@ func cosmosdbGremlinGraphSchema() map[string]*pluginsdk.Schema {
 						Description:  "The indexing mode.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringInSlice(cosmosdb.PossibleValuesForIndexingMode(), false),
+						ValidateFunc: validation.StringInSlice(openapis.PossibleValuesForIndexingMode(), false),
 					},
 
 					"included_paths": {

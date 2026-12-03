@@ -8,11 +8,11 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func flattenAzureRmCosmosDBAccountConsistencyPolicy(policy *cosmosdb.ConsistencyPolicy) []any {
+func flattenAzureRmCosmosDBAccountConsistencyPolicy(policy *openapis.ConsistencyPolicy) []any {
 	result := map[string]any{}
 	result["consistency_level"] = string(policy.DefaultConsistencyLevel)
 	if policy.MaxIntervalInSeconds != nil {
@@ -25,7 +25,7 @@ func flattenAzureRmCosmosDBAccountConsistencyPolicy(policy *cosmosdb.Consistency
 	return []any{result}
 }
 
-func flattenAzureRmCosmosDBAccountGeoLocations(account *cosmosdb.DatabaseAccountGetProperties) *pluginsdk.Set {
+func flattenAzureRmCosmosDBAccountGeoLocations(account *openapis.DatabaseAccountGetProperties) *pluginsdk.Set {
 	locationSet := pluginsdk.Set{
 		F: resourceAzureRMCosmosDBAccountGeoLocationHash,
 	}
@@ -53,7 +53,7 @@ func flattenAzureRmCosmosDBAccountGeoLocations(account *cosmosdb.DatabaseAccount
 	return &locationSet
 }
 
-func flattenAzureRmCosmosDBAccountCapabilities(capabilities *[]cosmosdb.Capability) *pluginsdk.Set {
+func flattenAzureRmCosmosDBAccountCapabilities(capabilities *[]openapis.Capability) *pluginsdk.Set {
 	s := pluginsdk.Set{
 		F: resourceAzureRMCosmosDBAccountCapabilitiesHash,
 	}
@@ -70,7 +70,7 @@ func flattenAzureRmCosmosDBAccountCapabilities(capabilities *[]cosmosdb.Capabili
 	return &s
 }
 
-func flattenAzureRmCosmosDBAccountVirtualNetworkRules(rules *[]cosmosdb.VirtualNetworkRule) *pluginsdk.Set {
+func flattenAzureRmCosmosDBAccountVirtualNetworkRules(rules *[]openapis.VirtualNetworkRule) *pluginsdk.Set {
 	results := pluginsdk.Set{
 		F: resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
 	}
@@ -88,25 +88,25 @@ func flattenAzureRmCosmosDBAccountVirtualNetworkRules(rules *[]cosmosdb.VirtualN
 	return &results
 }
 
-func flattenCosmosdbAccountBackup(input cosmosdb.BackupPolicy) ([]any, error) {
+func flattenCosmosdbAccountBackup(input openapis.BackupPolicy) ([]any, error) {
 	if input == nil {
 		return []any{}, nil
 	}
 
 	switch backupPolicy := input.(type) {
-	case cosmosdb.ContinuousModeBackupPolicy:
-		var tier cosmosdb.ContinuousTier
+	case openapis.ContinuousModeBackupPolicy:
+		var tier openapis.ContinuousTier
 		if v := backupPolicy.ContinuousModeProperties; v != nil {
 			tier = pointer.From(v.Tier)
 		}
 		return []any{
 			map[string]any{
-				"type": string(cosmosdb.BackupPolicyTypeContinuous),
+				"type": string(openapis.BackupPolicyTypeContinuous),
 				"tier": string(tier),
 			},
 		}, nil
 
-	case cosmosdb.PeriodicModeBackupPolicy:
+	case openapis.PeriodicModeBackupPolicy:
 		var interval, retention int
 		if v := backupPolicy.PeriodicModeProperties.BackupIntervalInMinutes; v != nil {
 			interval = int(*v)
@@ -116,14 +116,14 @@ func flattenCosmosdbAccountBackup(input cosmosdb.BackupPolicy) ([]any, error) {
 			retention = int(*v)
 		}
 
-		var storageRedundancy cosmosdb.BackupStorageRedundancy
+		var storageRedundancy openapis.BackupStorageRedundancy
 		if backupPolicy.PeriodicModeProperties.BackupStorageRedundancy != nil {
 			storageRedundancy = pointer.From(backupPolicy.PeriodicModeProperties.BackupStorageRedundancy)
 		}
 
 		return []any{
 			map[string]any{
-				"type":                string(cosmosdb.BackupPolicyTypePeriodic),
+				"type":                string(openapis.BackupPolicyTypePeriodic),
 				"interval_in_minutes": interval,
 				"retention_in_hours":  retention,
 				"storage_redundancy":  storageRedundancy,
@@ -135,12 +135,12 @@ func flattenCosmosdbAccountBackup(input cosmosdb.BackupPolicy) ([]any, error) {
 	}
 }
 
-func flattenCosmosDBAccountAnalyticalStorageConfiguration(input *cosmosdb.AnalyticalStorageConfiguration) []any {
+func flattenCosmosDBAccountAnalyticalStorageConfiguration(input *openapis.AnalyticalStorageConfiguration) []any {
 	if input == nil {
 		return make([]any, 0)
 	}
 
-	var schemaType cosmosdb.AnalyticalStorageSchemaType
+	var schemaType openapis.AnalyticalStorageSchemaType
 	if input.SchemaType != nil {
 		schemaType = pointer.From(input.SchemaType)
 	}
@@ -152,7 +152,7 @@ func flattenCosmosDBAccountAnalyticalStorageConfiguration(input *cosmosdb.Analyt
 	}
 }
 
-func flattenCosmosDBAccountCapacity(input *cosmosdb.Capacity) []any {
+func flattenCosmosDBAccountCapacity(input *openapis.Capacity) []any {
 	if input == nil {
 		return make([]any, 0)
 	}
@@ -164,7 +164,7 @@ func flattenCosmosDBAccountCapacity(input *cosmosdb.Capacity) []any {
 	}
 }
 
-func flattenCosmosdbAccountRestoreParameters(input *cosmosdb.RestoreParameters) []any {
+func flattenCosmosdbAccountRestoreParameters(input *openapis.RestoreParameters) []any {
 	if input == nil {
 		return make([]any, 0)
 	}
@@ -186,7 +186,7 @@ func flattenCosmosdbAccountRestoreParameters(input *cosmosdb.RestoreParameters) 
 	}
 }
 
-func flattenCosmosdbAccountDatabasesToRestore(input *[]cosmosdb.DatabaseRestoreResource) []any {
+func flattenCosmosdbAccountDatabasesToRestore(input *[]openapis.DatabaseRestoreResource) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
@@ -203,7 +203,7 @@ func flattenCosmosdbAccountDatabasesToRestore(input *[]cosmosdb.DatabaseRestoreR
 	return results
 }
 
-func flattenCosmosdbAccountGremlinDatabasesToRestore(input *[]cosmosdb.GremlinDatabaseRestoreResource) []any {
+func flattenCosmosdbAccountGremlinDatabasesToRestore(input *[]openapis.GremlinDatabaseRestoreResource) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
@@ -219,7 +219,7 @@ func flattenCosmosdbAccountGremlinDatabasesToRestore(input *[]cosmosdb.GremlinDa
 	return results
 }
 
-func flattenCosmosdbAccountReadWriteEndpoints(input *[]cosmosdb.Location) []string {
+func flattenCosmosdbAccountReadWriteEndpoints(input *[]openapis.Location) []string {
 	result := make([]string, 0)
 	if input == nil {
 		return result

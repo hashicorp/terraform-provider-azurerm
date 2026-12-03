@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2026-03-15/openapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -25,12 +25,12 @@ import (
 )
 
 func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := cosmosclient.From(meta).CosmosDBClient
+	client := cosmosclient.From(meta).OpenapisClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id := cosmosdb.NewDatabaseAccountID(clientsaccount.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
+	id := openapis.NewDatabaseAccountID(clientsaccount.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.DatabaseAccountsGet(ctx, id)
@@ -45,7 +45,7 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	databaseAccountNameID := cosmosdb.NewDatabaseAccountNameID(id.DatabaseAccountName)
+	databaseAccountNameID := openapis.NewDatabaseAccountNameID(id.DatabaseAccountName)
 	dbCheckNameResp, err := client.DatabaseAccountsCheckNameExists(ctx, databaseAccountNameID)
 	if !response.WasNotFound(dbCheckNameResp.HttpResponse) {
 		if err != nil {
@@ -66,12 +66,12 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("expanding `identity`: %+v", err)
 	}
 
-	account := cosmosdb.DatabaseAccountCreateUpdateParameters{
+	account := openapis.DatabaseAccountCreateUpdateParameters{
 		Location: pointer.To(location.Normalize(d.Get("location").(string))),
-		Kind:     pointer.ToEnum[cosmosdb.DatabaseAccountKind](d.Get("kind").(string)),
+		Kind:     pointer.ToEnum[openapis.DatabaseAccountKind](d.Get("kind").(string)),
 		Identity: expandedIdentity,
-		Properties: cosmosdb.DatabaseAccountCreateUpdateProperties{
-			DatabaseAccountOfferType:           cosmosdb.DatabaseAccountOfferType(d.Get("offer_type").(string)),
+		Properties: openapis.DatabaseAccountCreateUpdateProperties{
+			DatabaseAccountOfferType:           openapis.DatabaseAccountOfferType(d.Get("offer_type").(string)),
 			IPRules:                            common.CosmosDBIpRangeFilterToIpRules(*pluginsdk.ExpandStringSlice(d.Get("ip_range_filter").(*pluginsdk.Set).List())),
 			IsVirtualNetworkFilterEnabled:      pointer.To(d.Get("is_virtual_network_filter_enabled").(bool)),
 			EnableFreeTier:                     pointer.To(d.Get("free_tier_enabled").(bool)),
@@ -79,7 +79,7 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 			ConsistencyPolicy:                  expandAzureRmCosmosDBAccountConsistencyPolicy(d),
 			Locations:                          geoLocations,
 			Capabilities:                       expandAzureRmCosmosDBAccountCapabilities(d),
-			MinimalTlsVersion:                  pointer.ToEnum[cosmosdb.MinimalTlsVersion](d.Get("minimal_tls_version").(string)),
+			MinimalTlsVersion:                  pointer.ToEnum[openapis.MinimalTlsVersion](d.Get("minimal_tls_version").(string)),
 			VirtualNetworkRules:                expandAzureRmCosmosDBAccountVirtualNetworkRules(d),
 			EnableMultipleWriteLocations:       pointer.To(d.Get("multiple_write_locations_enabled").(bool)),
 			EnablePartitionMerge:               pointer.To(d.Get("partition_merge_enabled").(bool)),
@@ -110,7 +110,7 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	var createMode string
 	if v, ok := d.GetOk("create_mode"); ok {
 		createMode = v.(string)
-		account.Properties.CreateMode = pointer.ToEnum[cosmosdb.CreateMode](createMode)
+		account.Properties.CreateMode = pointer.ToEnum[openapis.CreateMode](createMode)
 	}
 
 	if v, ok := d.GetOk("restore"); ok {
@@ -118,8 +118,8 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if v, ok := d.GetOk("mongo_server_version"); ok {
-		account.Properties.ApiProperties = &cosmosdb.ApiProperties{
-			ServerVersion: pointer.ToEnum[cosmosdb.ServerVersion](v.(string)),
+		account.Properties.ApiProperties = &openapis.ApiProperties{
+			ServerVersion: pointer.ToEnum[openapis.ServerVersion](v.(string)),
 		}
 	}
 
@@ -148,7 +148,7 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	// additional validation on MaxStalenessPrefix as it varies depending on if the DB is multi region or not
 	consistencyPolicy := account.Properties.ConsistencyPolicy
-	if len(geoLocations) > 1 && consistencyPolicy != nil && consistencyPolicy.DefaultConsistencyLevel == cosmosdb.DefaultConsistencyLevelBoundedStaleness {
+	if len(geoLocations) > 1 && consistencyPolicy != nil && consistencyPolicy.DefaultConsistencyLevel == openapis.DefaultConsistencyLevelBoundedStaleness {
 		if msp := consistencyPolicy.MaxStalenessPrefix; msp != nil && pointer.From(msp) < 100000 {
 			return fmt.Errorf("max_staleness_prefix (%d) must be greater than 100000 when more then one geo_location is used", *msp)
 		}
@@ -165,7 +165,7 @@ func resourceCosmosDbAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	// NOTE: this is to work around the issue here: https://github.com/Azure/azure-rest-api-specs/issues/27596
 	// Once the above issue is resolved we shouldn't need this check and update anymore
-	if d.Get("create_mode").(string) == string(cosmosdb.CreateModeRestore) {
+	if d.Get("create_mode").(string) == string(openapis.CreateModeRestore) {
 		if err = resourceCosmosDbAccountApiCreateOrUpdate(client, ctx, id, account); err != nil {
 			return fmt.Errorf("updating %s: %+v", id, err)
 		}
