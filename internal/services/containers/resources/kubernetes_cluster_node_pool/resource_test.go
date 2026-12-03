@@ -1578,10 +1578,40 @@ func TestAccKubernetesClusterNodePool_sysctlConfigZeroValues(t *testing.T) {
 			Config: r.sysctlConfigZeroValues(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
+				data.CheckWithClient(r.checkSysctlZeroValues()),
 			),
 		},
 		data.ImportStep(),
 	})
+}
+
+func (KubernetesClusterNodePoolResource) checkSysctlZeroValues() acceptance.ClientCheckFunc {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		id, err := agentpools.ParseAgentPoolID(state.ID)
+		if err != nil {
+			return err
+		}
+
+		resp, err := containersclient.From(clients).AgentPoolsClient.Get(ctx, *id)
+		if err != nil {
+			return fmt.Errorf("retrieving %s: %+v", *id, err)
+		}
+
+		if resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.LinuxOSConfig == nil || resp.Model.Properties.LinuxOSConfig.Sysctls == nil {
+			return fmt.Errorf("expected `linux_os_config.sysctls` to be populated for %s", *id)
+		}
+
+		sysctls := resp.Model.Properties.LinuxOSConfig.Sysctls
+		if sysctls.VMSwappiness == nil || *sysctls.VMSwappiness != 0 {
+			return fmt.Errorf("expected `vm_swappiness` to be `0`, got %v", sysctls.VMSwappiness)
+		}
+
+		if sysctls.VMVfsCachePressure == nil || *sysctls.VMVfsCachePressure != 0 {
+			return fmt.Errorf("expected `vm_vfs_cache_pressure` to be `0`, got %v", sysctls.VMVfsCachePressure)
+		}
+
+		return nil
+	}
 }
 
 func (r KubernetesClusterNodePoolResource) autoScaleConfig(data acceptance.TestData) string {

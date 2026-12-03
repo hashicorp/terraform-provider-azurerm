@@ -15,8 +15,9 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 )
 
-// Note: Verifies the same zero-value vs omitted behavior for standalone node pools
-// (`azurerm_kubernetes_cluster_node_pool`) via `expandAgentPoolLinuxOSConfig`.
+// Note: Included to verify the non-standard GetRawConfigAt cty-path lookup used to
+// distinguish explicit `0` from omitted (`null`) values for `vm_swappiness` and
+// `vm_vfs_cache_pressure` on standalone node pools (`azurerm_kubernetes_cluster_node_pool`).
 func TestExpandAgentPoolSysctlConfig_ZeroValues(t *testing.T) {
 	s := map[string]*schema.Schema{
 		"linux_os_config": helpers.SchemaNodePoolLinuxOSConfig(),

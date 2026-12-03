@@ -25,7 +25,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipprefixes"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/ctyhelpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -1310,30 +1309,9 @@ func ExpandClusterNodePoolSysctlConfig(d *pluginsdk.ResourceData, prefix string,
 	if v := raw["vm_max_map_count"].(int); v != 0 {
 		result.VMMaxMapCount = pointer.To(int64(v))
 	}
-	if d != nil {
-		if val, diags := d.GetRawConfigAt(ctyhelpers.ConstructCtyPath(prefix + "vm_swappiness")); !diags.HasError() {
-			if val.IsKnown() && !val.IsNull() {
-				result.VMSwappiness = pointer.To(int64(raw["vm_swappiness"].(int)))
-			}
-		} else if v := raw["vm_swappiness"].(int); v != 0 {
-			result.VMSwappiness = pointer.To(int64(v))
-		}
+	result.VMSwappiness = pluginsdk.ExpandOptionalIntWithZero(d, prefix+"vm_swappiness", raw["vm_swappiness"].(int))
+	result.VMVfsCachePressure = pluginsdk.ExpandOptionalIntWithZero(d, prefix+"vm_vfs_cache_pressure", raw["vm_vfs_cache_pressure"].(int))
 
-		if val, diags := d.GetRawConfigAt(ctyhelpers.ConstructCtyPath(prefix + "vm_vfs_cache_pressure")); !diags.HasError() {
-			if val.IsKnown() && !val.IsNull() {
-				result.VMVfsCachePressure = pointer.To(int64(raw["vm_vfs_cache_pressure"].(int)))
-			}
-		} else if v := raw["vm_vfs_cache_pressure"].(int); v != 0 {
-			result.VMVfsCachePressure = pointer.To(int64(v))
-		}
-	} else {
-		if v := raw["vm_swappiness"].(int); v != 0 {
-			result.VMSwappiness = pointer.To(int64(v))
-		}
-		if v := raw["vm_vfs_cache_pressure"].(int); v != 0 {
-			result.VMVfsCachePressure = pointer.To(int64(v))
-		}
-	}
 	return result, nil
 }
 
