@@ -183,6 +183,7 @@ func windowsVirtualMachineSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"custom_data_wo": {
+			Description:  "The Base64-Encoded Custom Data which should be used for this Virtual Machine.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			WriteOnly:    true,
@@ -197,8 +198,9 @@ func windowsVirtualMachineSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"custom_data_wo_version": {
-			Type:     pluginsdk.TypeInt,
-			Optional: true,
+			Description: "An integer value used to trigger replacement with a new `custom_data_wo`. This property should be incremented when updating `custom_data_wo`.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
 			// `custom_data_wo` can't be `ForceNew` as it's `WriteOnly`, so its version replaces the Virtual Machine instead
 			ForceNew:     true,
 			ValidateFunc: validation.IntAtLeast(1),
