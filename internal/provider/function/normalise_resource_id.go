@@ -26,9 +26,9 @@ func (a NormaliseResourceIDFunction) Definition(_ context.Context, _ function.De
 	response.Definition = function.Definition{
 		Summary: "normalise_resource_id",
 		Description: "Takes an Azure Resource ID and attempts to normalise the case-sensitive system segments as required by the AzureRM provider.\n\n" +
-			"~> **Note:** User specified segments are not affected or corrected. (e.g. resource names). Please ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.",
+			"~> **Note:** User specified segments are not affected or corrected. (e.g. resource names). Ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.",
 		MarkdownDescription: "Takes an Azure Resource ID and attempts to normalise the case-sensitive system segments as required by the AzureRM provider.\n\n" +
-			"~> **Note:** User specified segments are not affected or corrected. (e.g. resource names). Please ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.",
+			"~> **Note:** User specified segments are not affected or corrected. (e.g. resource names). Ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.",
 		Parameters: []function.Parameter{
 			function.StringParameter{
 				Name:                "id",

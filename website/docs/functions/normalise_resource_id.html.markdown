@@ -4,14 +4,14 @@ page_title: "Function: normalise_resource_id"
 subcategory: ""
 description: |-
   Takes an Azure Resource ID and attempts to normalise the case-sensitive system segments as required by the AzureRM provider.
-  ~> Note: User specified segments are not affected or corrected. (e.g. resource names). Please ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.
+  ~> Note: User specified segments are not affected or corrected. (e.g. resource names). Ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.
 ---
 
 # Function: normalise_resource_id
 
 Takes an Azure Resource ID and attempts to normalise the case-sensitive system segments as required by the AzureRM provider.
 
-~> **Note:** User specified segments are not affected or corrected. (e.g. resource names). Please ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.
+~> **Note:** User specified segments are not affected or corrected. (e.g. resource names). Ensure that these match your configuration correctly to avoid errors. If a resource is not supported by the provider, this function may not provide a correct result.
 
 ## Example Usage
 
