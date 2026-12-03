@@ -92,8 +92,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			// NOTE: O+C - `route_topic_id` property value is computed when `azurerm_eventgrid_namespace_topic` resource `routing_enabled` property is set as `true`
 			Computed:   true,
-			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 			ForceNew:   true,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"alternative_authentication_name_source": {
