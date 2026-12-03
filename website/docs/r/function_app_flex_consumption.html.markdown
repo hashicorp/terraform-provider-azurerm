@@ -59,12 +59,11 @@ resource "azurerm_function_app_flex_consumption" "example" {
   service_plan_id     = azurerm_service_plan.example.id
 
   backend_storage {
-    name       = azurerm_storage_account.test.name
-    access_key = azurerm_storage_account.test.primary_access_key
+    name       = azurerm_storage_account.example.primary_access_key
   }
 
   deployment_storage {
-    container_endpoint        = "${azurerm_storage_account.test.primary_blob_endpoint}${azurerm_storage_container.test.name}"
+    container_endpoint        = "${azurerm_storage_account.example.primary_blob_endpoint}${azurerm_storage_container.example.name}"
     user_assigned_identity_id = azurerm_user_assigned_identity.test.id
   }
 
@@ -171,7 +170,7 @@ A `backend_storage` block supports the following:
 
 * `access_key` - (Optional) The access key used by the Function App backend runtime to access the deployment backend storage.
 
-~> **Note:** When using `name`, if `access_key` is not provided, access via the storage account’s managed identity will automatically be enabled.
+~> **Note:** When using `name` without `access_key`, identity-based authentication is configured. Enable the Function App's system-assigned managed identity using the `identity` block and grant it the required Storage Account data-plane roles; these permissions are not created automatically.
 
 * `key_vault_secret_id` - (Optional) The Key Vault Secret ID, optionally including version, that contains the Connection String to connect to the storage account.
 
@@ -185,14 +184,15 @@ A `deployment_storage` block supports the following:
 
 * `container_endpoint` - (Required) The endpoint of the storage container that hosts the application deployment package.
 
-* `access_key` - (Optional) The storage account connection string used to access the deployment storage. Conflicts with `user_assigned_identity_id`.
+* `access_key` - (Optional) The storage account access key used to access the deployment storage. Conflicts with `user_assigned_identity_id`.
 
-~> **Note:** When specified, the value of `access_key` is exposed to the app as the environment variable `DEPLOYMENT_STORAGE_CONNECTION_STRING`.
+~> **Note:** When specified, a connection string generated from `access_key` and `container_endpoint` is exposed to the app as the environment variable `DEPLOYMENT_STORAGE_CONNECTION_STRING`.
 
 * `user_assigned_identity_id` - (Optional) The resource ID of the user-assigned managed identity used to access the deployment storage. Conflicts with `access_key`.
 
 ~> **Note:** if `access_key` and `user_assigned_identity_id` is not specified, storage authentication type will be set to `SystemAssignedIdentity`.
-~> **Note:** Using this value requires either `WEBSITE_RUN_FROM_PACKAGE=1` or `SCM_DO_BUILD_DURING_DEPLOYMENT=true` to be set on the App in `app_settings`. Refer to the [Azure docs](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies) for further details.
+
+~> **Note:** Flex Consumption apps run from a package by default. Do not set `WEBSITE_RUN_FROM_PACKAGE` for this hosting plan. Refer to the [package deployment documentation](https://learn.microsoft.com/azure/azure-functions/deployment-zip-push) for Flex Consumption deployment guidance.
 
 ---
 

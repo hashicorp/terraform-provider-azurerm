@@ -110,6 +110,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 					},
 				}
 				endpoint, _ := url.Parse(functionAppFlexConsumption.StorageContainerEndpoint)
+				if err != nil {
+					return fmt.Errorf("parsing storage container endpoint %q: %+v", functionAppFlexConsumption.StorageContainerEndpoint, err)
+				}
 				deploymentStorageName, _, ok := strings.Cut(endpoint.Hostname(), ".")
 				if !ok {
 					return fmt.Errorf("extracting storage account name from endpoint `%s`", functionAppFlexConsumption.StorageContainerEndpoint)

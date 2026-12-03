@@ -110,7 +110,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			_, deploymentStorageKey := helpers.ParseWebJobsStorageString(deploymentSaConStrVal)
 			deploymentStorage := model.Properties.FunctionAppConfig.Deployment.Storage
 
-			if !features.SixPointOh() {
+			if !features.SixPointOh() && !metadata.ResourceData.GetRawConfig().AsValueMap()["storage_container_type"].IsNull() {
 				endpoint, err := url.Parse(state.StorageContainerEndpoint)
 				if err != nil {
 					return fmt.Errorf("parsing storage container endpoint error, the expected format is https://storagename.blob.core.windows.net/containername, the received value is %s", state.StorageContainerEndpoint)
@@ -128,36 +128,37 @@ func (r Resource) Update() sdk.ResourceFunc {
 					deploymentStorage.Type = pointer.ToEnum[webapps.FunctionsDeploymentStorageType](state.StorageContainerType)
 				}
 
-				if metadata.ResourceData.HasChange("storage_access_key") {
-					deploymentStorageKey = state.StorageAccessKey
-					state.AppSettings[DeploymentStorageConnStr] = fmt.Sprintf(helpers.StorageStringFmt, deploymentStorageName, deploymentStorageKey, *storageDomainSuffix)
-				}
-
 				if metadata.ResourceData.HasChange("storage_authentication_type") {
 					deploymentStorage.Authentication = &webapps.FunctionsDeploymentStorageAuthentication{}
 					storageAuthType := webapps.AuthenticationType(state.StorageAuthType)
-					switch storageAuthType {
-					case webapps.AuthenticationTypeStorageAccountConnectionString:
-						if deploymentStorageKey == "" {
-							return errors.New("the storage account access key must be specified when using the storage key based access")
-						}
-						backendStorageUseMsi = false
-						backendSaConStr = fmt.Sprintf(StorageStringFmt, deploymentStorageName, deploymentStorageKey, *storageDomainSuffix)
-						deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(string(DeploymentStorageConnStr))
-					case webapps.AuthenticationTypeUserAssignedIdentity:
+					if storageAuthType == webapps.AuthenticationTypeStorageAccountConnectionString {
+						deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(DeploymentStorageConnStr)
+					} else if storageAuthType == webapps.AuthenticationTypeUserAssignedIdentity {
 						if state.StorageUserAssignedIdentityID == "" {
 							return errors.New("the user assigned identity id must be specified when using the user assigned identity to access the storage account")
 						}
-						backendStorageUseMsi = true
-						backendSaConStr = deploymentStorageName
-						deploymentSaConStrVal = ""
 						deploymentStorage.Authentication.UserAssignedIdentityResourceId = pointer.To(state.StorageUserAssignedIdentityID)
-					case webapps.AuthenticationTypeSystemAssignedIdentity:
+					}
+					deploymentStorage.Authentication.Type = &storageAuthType
+				}
+
+				if metadata.ResourceData.HasChanges("storage_access_key", "storage_container_endpoint", "storage_authentication_type") {
+					if metadata.ResourceData.HasChange("storage_access_key") {
+						deploymentStorageKey = state.StorageAccessKey
+					}
+
+					if webapps.AuthenticationType(state.StorageAuthType) == webapps.AuthenticationTypeStorageAccountConnectionString {
+						if deploymentStorageKey == "" {
+							return errors.New("the storage account access key must be specified when using the storage key based access")
+						}
+						deploymentSaConStrVal = fmt.Sprintf(StorageStringFmt, deploymentStorageName, deploymentStorageKey, *storageDomainSuffix)
+						backendStorageUseMsi = false
+						backendSaConStr = deploymentSaConStrVal
+					} else {
 						backendStorageUseMsi = true
 						backendSaConStr = deploymentStorageName
 						deploymentSaConStrVal = ""
 					}
-					deploymentStorage.Authentication.Type = &storageAuthType
 				}
 
 				if metadata.ResourceData.HasChange("storage_user_assigned_identity_id") {
