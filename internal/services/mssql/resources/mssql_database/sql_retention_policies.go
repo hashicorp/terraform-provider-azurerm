@@ -4,7 +4,11 @@
 package mssql_database
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/longtermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2026-08-01-preview/backupshorttermretentionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -214,4 +218,22 @@ func FlattenShortTermRetentionPolicy(input *backupshorttermretentionpolicies.Bac
 	result = append(result, output)
 
 	return result
+}
+
+func validateShortTermRetentionImmutabilityLock(ctx context.Context, client *backupshorttermretentionpolicies.BackupShortTermRetentionPoliciesClient, id commonids.SqlDatabaseId) error {
+	shortTermPolicy, err := client.Get(ctx, id)
+	if err != nil {
+		return fmt.Errorf("retrieving Short Term Retention Policies for %s: %+v", id, err)
+	}
+
+	var immutabilityStatus backupshorttermretentionpolicies.ImmutabilityStatus
+	if shortTermPolicy.Model != nil && shortTermPolicy.Model.Properties != nil {
+		immutabilityStatus = pointer.From(shortTermPolicy.Model.Properties.ImmutabilityStatus)
+	}
+
+	if immutabilityStatus != backupshorttermretentionpolicies.ImmutabilityStatusEnabled {
+		return fmt.Errorf("`short_term_retention_policy.0.immutability_locked` cannot be set to `true` when `immutabilityStatus` is `%s` (must be `%s`)", immutabilityStatus, backupshorttermretentionpolicies.ImmutabilityStatusEnabled)
+	}
+
+	return nil
 }

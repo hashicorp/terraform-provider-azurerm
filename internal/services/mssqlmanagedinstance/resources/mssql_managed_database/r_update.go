@@ -70,17 +70,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if d.HasChanges("short_term_retention_days", "short_term_retention_immutability_locked") {
 				if d.HasChange("short_term_retention_immutability_locked") && model.ShortTermRetentionImmutabilityLocked {
-					existingPolicy, err := shortTermRetentionClient.Get(ctx, id)
-					if err != nil {
-						return fmt.Errorf("retrieving Short Term Retention Policy for %s: %+v", id, err)
-					}
-
-					var immutabilityStatus managedbackupshorttermretentionpolicies.ImmutabilityStatus
-					if existingPolicy.Model != nil && existingPolicy.Model.Properties != nil {
-						immutabilityStatus = pointer.From(existingPolicy.Model.Properties.ImmutabilityStatus)
-					}
-					if immutabilityStatus != managedbackupshorttermretentionpolicies.ImmutabilityStatusEnabled {
-						return fmt.Errorf("`short_term_retention_immutability_locked` cannot be set to `true` when `immutabilityStatus` is `%s` (must be `%s`)", immutabilityStatus, managedbackupshorttermretentionpolicies.ImmutabilityStatusEnabled)
+					if err := validateShortTermRetentionImmutabilityLock(ctx, shortTermRetentionClient, id); err != nil {
+						return err
 					}
 				}
 

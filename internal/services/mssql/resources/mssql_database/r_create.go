@@ -501,17 +501,8 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 	shortTermRetentionPolicyProps := ExpandShortTermRetentionPolicy(d.Get("short_term_retention_policy").([]any))
 	if shortTermRetentionPolicyProps != nil {
 		if pointer.From(shortTermRetentionPolicyProps.LockImmutability) {
-			shortTermPolicy, err := shortTermRetentionClient.Get(ctx, id)
-			if err != nil {
-				return fmt.Errorf("retrieving Short Term Retention Policies for %s: %+v", id, err)
-			}
-
-			var immutabilityStatus backupshorttermretentionpolicies.ImmutabilityStatus
-			if shortTermPolicy.Model != nil && shortTermPolicy.Model.Properties != nil {
-				immutabilityStatus = pointer.From(shortTermPolicy.Model.Properties.ImmutabilityStatus)
-			}
-			if immutabilityStatus != backupshorttermretentionpolicies.ImmutabilityStatusEnabled {
-				return fmt.Errorf("`short_term_retention_policy.0.immutability_locked` cannot be set to `true` when `immutabilityStatus` is `%s` (must be `%s`)", immutabilityStatus, backupshorttermretentionpolicies.ImmutabilityStatusEnabled)
+			if err := validateShortTermRetentionImmutabilityLock(ctx, shortTermRetentionClient, id); err != nil {
+				return err
 			}
 		}
 
