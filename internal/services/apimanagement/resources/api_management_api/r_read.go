@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2023-05-01-preview/api"
 	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -93,7 +93,9 @@ func resourceApiManagementApiRead(d *pluginsdk.ResourceData, meta any) error {
 func soapApiTypeFromApiType(apiType api.ApiType) api.SoapApiType {
 	return map[api.ApiType]api.SoapApiType{
 		api.ApiTypeGraphql:   api.SoapApiTypeGraphql,
+		api.ApiTypeGrpc:      api.SoapApiTypeGrpc,
 		api.ApiTypeHTTP:      api.SoapApiTypeHTTP,
+		api.ApiTypeOdata:     api.SoapApiTypeOdata,
 		api.ApiTypeSoap:      api.SoapApiTypeSoap,
 		api.ApiTypeWebsocket: api.SoapApiTypeWebsocket,
 	}[apiType]

@@ -5,7 +5,7 @@ package api_management_api
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2023-05-01-preview/api"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -125,10 +125,15 @@ func apiManagementApiSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
+							string(api.ContentFormatGraphqlNegativelink),
+							string(api.ContentFormatGrpc),
+							string(api.ContentFormatGrpcNegativelink),
+							string(api.ContentFormatOdata),
+							string(api.ContentFormatOdataNegativelink),
 							string(api.ContentFormatOpenapi),
+							string(api.ContentFormatOpenapiNegativelink),
 							string(api.ContentFormatOpenapiPositivejson),
 							string(api.ContentFormatOpenapiPositivejsonNegativelink),
-							string(api.ContentFormatOpenapiNegativelink),
 							string(api.ContentFormatSwaggerNegativejson),
 							string(api.ContentFormatSwaggerNegativelinkNegativejson),
 							string(api.ContentFormatWadlNegativelinkNegativejson),

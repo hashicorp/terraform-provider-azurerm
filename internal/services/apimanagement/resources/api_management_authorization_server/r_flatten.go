@@ -4,7 +4,7 @@
 package api_management_authorization_server
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/authorizationserver"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2023-05-01-preview/authorizationserver"
 )
 
 func flattenApiManagementAuthorizationServerGrantTypes(input []authorizationserver.GrantType) []any {
