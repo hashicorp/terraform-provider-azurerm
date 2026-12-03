@@ -83,6 +83,7 @@ func flattenApiManagementBackendCredentialsObject(input *map[string][]string, ex
 	if input == nil {
 		return results
 	}
+	// the API returns the keys with null values, so the values from config/state are preserved unless the API returns one
 	for k, v := range *input {
 		if joined := strings.Join(v, ","); joined != "" {
 			results[k] = joined
