@@ -17,8 +17,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_autonomous_database"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -38,7 +38,9 @@ func (a AdbsRegularResource) Exists(ctx context.Context, client sdk.ClientProvid
 	return pointer.To(resp.Model != nil), nil
 }
 
-func TestAccAdbsRegularResource_characterSetDiff(t *testing.T) {
+// This unit test covers workload-dependent CustomizeDiff handling of omitted, null,
+// and unknown values without provisioning Azure resources.
+func TestAdbsRegularResource_characterSetDiff(t *testing.T) {
 	// Terraform Plugin SDK sentinel for a value that is unknown until apply.
 	const unknownValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
 
@@ -110,7 +112,7 @@ func TestAccAdbsRegularResource_characterSetDiff(t *testing.T) {
 				}
 			}
 			state := &terraform.InstanceState{RawConfig: cty.ObjectVal(rawConfig)}
-			diff, err := resource.Diff(context.Background(), state, terraform.NewResourceConfigRaw(config), &clients.Client{})
+			diff, err := resource.Diff(context.Background(), state, terraform.NewResourceConfigRaw(config), sdktest.ClientProvider{})
 			if test.expectedError != "" {
 				if err == nil || !strings.Contains(err.Error(), test.expectedError) {
 					t.Fatalf("expected error containing %q, got %v", test.expectedError, err)

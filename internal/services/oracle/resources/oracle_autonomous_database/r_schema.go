@@ -51,8 +51,8 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description:  "The character set for the autonomous database.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			Default:      "AL32UTF8",
 			ForceNew:     true,
+			Default:      "AL32UTF8",
 			ValidateFunc: validate.AutonomousDatabaseCharacterSet,
 		},
 
@@ -159,8 +159,8 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description:  "The national character set for the autonomous database.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			Default:      "AL16UTF16",
 			ForceNew:     true,
+			Default:      "AL16UTF16",
 			ValidateFunc: validate.AutonomousDatabaseNationalCharacterSet,
 		},
 
