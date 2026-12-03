@@ -109,7 +109,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 						Type: pointer.ToEnum[webapps.AuthenticationType](functionAppFlexConsumption.StorageAuthType),
 					},
 				}
-				endpoint, _ := url.Parse(functionAppFlexConsumption.StorageContainerEndpoint)
+				endpoint, err := url.Parse(functionAppFlexConsumption.StorageContainerEndpoint)
 				if err != nil {
 					return fmt.Errorf("parsing storage container endpoint %q: %+v", functionAppFlexConsumption.StorageContainerEndpoint, err)
 				}

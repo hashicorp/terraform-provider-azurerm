@@ -131,9 +131,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if metadata.ResourceData.HasChange("storage_authentication_type") {
 					deploymentStorage.Authentication = &webapps.FunctionsDeploymentStorageAuthentication{}
 					storageAuthType := webapps.AuthenticationType(state.StorageAuthType)
-					if storageAuthType == webapps.AuthenticationTypeStorageAccountConnectionString {
+					switch storageAuthType {
+					case webapps.AuthenticationTypeStorageAccountConnectionString:
 						deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(DeploymentStorageConnStr)
-					} else if storageAuthType == webapps.AuthenticationTypeUserAssignedIdentity {
+					case webapps.AuthenticationTypeUserAssignedIdentity:
 						if state.StorageUserAssignedIdentityID == "" {
 							return errors.New("the user assigned identity id must be specified when using the user assigned identity to access the storage account")
 						}
