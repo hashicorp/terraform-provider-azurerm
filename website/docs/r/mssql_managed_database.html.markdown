@@ -72,9 +72,11 @@ The following arguments are supported:
 
 * `short_term_retention_days` - (Optional) The backup retention period in days. This is how many days Point-in-Time Restore will be supported.
 
-* `short_term_retention_immutability_locked` - (Optional) Whether to lock the immutability of backups governed by the short term retention policy. Defaults to `false`. Changing this from `true` to `false` forces a new resource to be created.
+* `short_term_retention_immutability_locked` - (Optional) Whether to lock the immutability of backups governed by the short term retention policy. Defaults to `false`.
 
--> **Note:** Setting `short_term_retention_immutability_locked` to `false` does not disable default backup immutability. More information on can be found in the [Microsoft documentation](https://learn.microsoft.com/azure/azure-sql/automatic-backup-immutability).
+!> **Note:** Once `short_term_retention_immutability_locked` is set to `true`, it cannot be changed back to `false`.
+
+-> **Note:** Setting `short_term_retention_immutability_locked` to `false` does not disable default backup immutability. More information can be found in the [Microsoft documentation](https://learn.microsoft.com/azure/azure-sql/automatic-backup-immutability).
 
 -> **Note:** Backup immutability requires the managed instance's `database_format` to be `AlwaysUpToDate` or `SQLServer2025`. It is not supported with `SQLServer2022`. See the [Microsoft documentation](https://learn.microsoft.com/azure/azure-sql/automatic-backup-immutability#limitations).
 
