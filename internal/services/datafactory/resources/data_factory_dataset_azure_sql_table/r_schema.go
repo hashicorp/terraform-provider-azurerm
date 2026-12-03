@@ -35,12 +35,12 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			// TODO 6.0 - remove the legacy `validate.LinkedServiceID` validator, `AsGeneratedID` wrapper, and DiffSuppressFunc if all Linked Service resources have migrated their IDs to go-azure-sdk IDs
-			DiffSuppressFunc:      suppress.CaseDifference,
-			DiffSuppressOnRefresh: true,
 			ValidateFunc: validation.Any(
 				validation.AsGeneratedID(linkedservices.ParseLinkedServiceIDInsensitively),
 				validate.LinkedServiceID,
 			),
+			DiffSuppressFunc:      suppress.CaseDifference,
+			DiffSuppressOnRefresh: true,
 		},
 
 		"schema": {
