@@ -81,6 +81,26 @@ func TestAccDataSourceManagedDisk_diskAccess(t *testing.T) {
 	})
 }
 
+func TestAccDataSourceManagedDisk_dataAccessAuthentication(t *testing.T) {
+	data := acceptance.BuildTestData(t, "data.azurerm_managed_disk", "test")
+
+	data.DataSourceTest(t, []acceptance.TestStep{
+		{
+			Config: fmt.Sprintf(`
+%s
+
+data "azurerm_managed_disk" "test" {
+  name                = azurerm_managed_disk.test.name
+  resource_group_name = azurerm_managed_disk.test.resource_group_name
+}
+`, ManagedDiskResource{}.dataAccessAuthentication(data, `data_access_authentication_mode = "AzureActiveDirectory"`)),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+			),
+		},
+	})
+}
+
 func TestAccDataSourceManagedDisk_encryptionSettings(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_managed_disk", "test")
 	r := ManagedDiskDataSource{}

@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2015-04-01/activitylogs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
@@ -31,6 +32,43 @@ func TestAccManagedDisk_regressionTest(t *testing.T) {
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.empty(data),
+		},
+	}, "")
+}
+
+func TestAccManagedDisk_dataAccessAuthentication_upgrade(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_managed_disk", "test")
+	r := ManagedDiskResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.empty(data),
+		},
+		{
+			PreConfig: func() {
+				client, err := testclient.BuildWithTestName(t.Name())
+				if err != nil {
+					t.Fatalf("building test client: %v", err)
+				}
+
+				id := commonids.NewManagedDiskID(
+					account.From(client).SubscriptionId,
+					fmt.Sprintf("acctestRG-%d", data.RandomInteger),
+					fmt.Sprintf("acctestd-%d", data.RandomInteger),
+				)
+				update := disks.DiskUpdate{
+					Properties: &disks.DiskUpdateProperties{
+						DataAccessAuthMode: pointer.To(disks.DataAccessAuthModeAzureActiveDirectory),
+					},
+				}
+				if err := computeclient.From(client).DisksClient.UpdateThenPoll(context.Background(), id, update); err != nil {
+					t.Fatalf("setting disk authentication mode: %v", err)
+				}
+			},
+			Config: r.empty(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+			),
 		},
 	}, "")
 }
@@ -526,6 +564,55 @@ func TestAccManagedDisk_networkPolicy(t *testing.T) {
 	})
 }
 
+func TestAccManagedDisk_dataAccessAuthentication(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_managed_disk", "test")
+	r := ManagedDiskResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.dataAccessAuthentication(data, `data_access_authentication_mode = "AzureActiveDirectory"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.dataAccessAuthentication(data, `data_access_authentication_mode = "None"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("None"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.dataAccessAuthentication(data, `data_access_authentication_mode = "AzureActiveDirectory"`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.dataAccessAuthentication(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.dataAccessAuthentication(data, `tags = { environment = "updated" }`),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+				check.That(data.ResourceName).Key("tags.environment").HasValue("updated"),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccManagedDisk_networkPolicy_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_managed_disk", "test")
 	r := ManagedDiskResource{}
@@ -959,6 +1046,30 @@ resource "azurerm_managed_disk" "test" {
   }
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
+}
+
+func (ManagedDiskResource) dataAccessAuthentication(data acceptance.TestData, setting string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+}
+
+resource "azurerm_managed_disk" "test" {
+  name                 = "acctestd-%d"
+  location             = azurerm_resource_group.test.location
+  resource_group_name  = azurerm_resource_group.test.name
+  storage_account_type = "Standard_LRS"
+  create_option        = "Empty"
+  disk_size_gb         = 1
+
+  %s
+}
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, setting)
 }
 
 func (ManagedDiskResource) optimizedFrequentAttach(data acceptance.TestData) string {
