@@ -13,6 +13,7 @@ import (
 func storageAccountCustomerManagedKeySchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,18 +21,21 @@ func storageAccountCustomerManagedKeySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"key_vault_key_id": {
+			Description:  "The ID of the Key Vault Key.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeAny, keyvault.NestedItemTypeKey),
 		},
 
 		"user_assigned_identity_id": {
+			Description:  "The ID of a User Assigned Identity.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 		},
 
 		"federated_identity_client_id": {
+			Description:  "The Client ID of the multi-tenant application to be used in conjunction with the user-assigned identity for cross-tenant customer-managed-keys server-side encryption on the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,

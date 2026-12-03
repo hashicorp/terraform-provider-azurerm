@@ -14,13 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/topics"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/security/2025-06-01/defenderforstorage"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 )
 
 func (s Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.SecurityCenter.DefenderForStorageClient
+			client := securitycenterclient.From(metadata.Client).DefenderForStorageClient
 
 			id, err := commonids.ParseScopeID(metadata.ResourceData.Id())
 			if err != nil {

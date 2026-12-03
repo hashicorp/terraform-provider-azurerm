@@ -14,6 +14,7 @@ import (
 func springCloudCertificateSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Spring Cloud Certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,6 +24,7 @@ func springCloudCertificateSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"service_name": {
+			Description:  "The name of the Spring Cloud Service resource.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -30,6 +32,7 @@ func springCloudCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"certificate_content": {
+			Description:  "The content of uploaded certificate.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -38,12 +41,14 @@ func springCloudCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"exclude_private_key": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
+			Description: "Whether the private key should be excluded from the Key Vault Certificate.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
 		},
 
 		"key_vault_certificate_id": {
+			Description:  "The ID of the Key Vault Certificate resource.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -52,8 +57,9 @@ func springCloudCertificateSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The thumbprint of the Spring Cloud Certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

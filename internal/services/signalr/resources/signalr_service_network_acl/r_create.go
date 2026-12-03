@@ -8,16 +8,16 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/signalr/2024-03-01/signalr"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).SignalR.SignalRClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := signalrclient.From(meta).SignalRClient
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	id, err := signalr.ParseSignalRID(d.Get("signalr_service_id").(string))
@@ -73,12 +73,12 @@ func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, met
 
 	if d.IsNewResource() {
 		if err := client.UpdateCallbackThenPoll(ctx, *id, model, sdk.SetIDCallback(meta, id, d)); err != nil {
-			return fmt.Errorf("creating Network ACL for %s: %v", id, err)
+			return fmt.Errorf("creating Network ACL for %s: %+v", id, err)
 		}
 		d.SetId(id.ID())
 	} else {
 		if err := client.UpdateThenPoll(ctx, *id, model); err != nil {
-			return fmt.Errorf("updating Network ACL for %s: %v", id, err)
+			return fmt.Errorf("updating Network ACL for %s: %+v", id, err)
 		}
 	}
 

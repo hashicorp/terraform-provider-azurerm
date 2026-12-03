@@ -23,6 +23,10 @@ func (a Resource) ResourceType() string {
 	return "azurerm_storage_account_static_website"
 }
 
+func (a Resource) Description() string {
+	return "Manages the Static Website of an Azure Storage Account."
+}
+
 func (a Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return commonids.ValidateStorageAccountID
 }

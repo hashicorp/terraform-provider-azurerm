@@ -13,9 +13,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseRoleAssignmentCreate,
-		Read:   resourceSynapseRoleAssignmentRead,
-		Delete: resourceSynapseRoleAssignmentDelete,
+		Description: "Manages a Synapse Role Assignment.",
+		Create:      resourceSynapseRoleAssignmentCreate,
+		Read:        resourceSynapseRoleAssignmentRead,
+		Delete:      resourceSynapseRoleAssignmentDelete,
 
 		SchemaVersion: 1,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{

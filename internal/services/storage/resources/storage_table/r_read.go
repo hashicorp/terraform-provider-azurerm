@@ -8,7 +8,7 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,8 +16,8 @@ import (
 )
 
 func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	rmId, err := parse.StorageTableResourceManagerID(d.Id())
@@ -30,7 +30,7 @@ func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.GetAccount(ctx, commonids.NewStorageAccountID(rmId.SubscriptionId, rmId.ResourceGroup, rmId.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Storage Account %q for Table %q: %v", accountName, tableName, err)
+		return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 	if account == nil {
 		log.Printf("Unable to determine Resource Group for Storage Table %q (Account %s) - assuming removed & removing from state", tableName, accountName)
@@ -40,12 +40,12 @@ func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
 
 	client, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Tables Client: %v", err)
+		return fmt.Errorf("building Tables Client: %+v", err)
 	}
 
 	exists, err := client.Exists(ctx, tableName)
 	if err != nil {
-		return fmt.Errorf("retrieving table %q: %v", tableName, err)
+		return fmt.Errorf("retrieving table %q: %+v", tableName, err)
 	}
 	if exists == nil || !*exists {
 		log.Printf("[DEBUG] table %q not found, removing from state", tableName)
@@ -55,19 +55,19 @@ func resourceStorageTableRead(d *pluginsdk.ResourceData, meta any) error {
 
 	aclClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Tables Client: %v", err)
+		return fmt.Errorf("building Tables Client: %+v", err)
 	}
 
 	acls, err := aclClient.GetACLs(ctx, tableName)
 	if err != nil {
-		return fmt.Errorf("retrieving ACLs for table %q: %v", tableName, err)
+		return fmt.Errorf("retrieving ACLs for table %q: %+v", tableName, err)
 	}
 
 	d.Set("name", tableName)
 	d.Set("storage_account_id", commonids.NewStorageAccountID(rmId.SubscriptionId, rmId.ResourceGroup, rmId.StorageAccountName).ID())
 
 	if err = d.Set("acl", flattenStorageTableACLs(acls)); err != nil {
-		return fmt.Errorf("setting `acl`: %v", err)
+		return fmt.Errorf("setting `acl`: %+v", err)
 	}
 
 	return nil

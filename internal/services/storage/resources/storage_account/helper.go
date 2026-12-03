@@ -34,42 +34,47 @@ func SchemaStorageAccountCorsRule(patchEnabled bool) *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"allowed_origins": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MaxItems: 64,
+					Description: "A list of origin domains that will be allowed by CORS.",
+					Type:        pluginsdk.TypeList,
+					Required:    true,
+					MaxItems:    64,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 				},
 				"exposed_headers": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MinItems: 1,
-					MaxItems: 64,
+					Description: "A list of response headers that are exposed to CORS clients.",
+					Type:        pluginsdk.TypeList,
+					Required:    true,
+					MinItems:    1,
+					MaxItems:    64,
 					Elem: &pluginsdk.Schema{
 						Type: pluginsdk.TypeString,
 					},
 				},
 				"allowed_headers": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MinItems: 1,
-					MaxItems: 64,
+					Description: "A list of headers that are allowed to be a part of the cross-origin request.",
+					Type:        pluginsdk.TypeList,
+					Required:    true,
+					MinItems:    1,
+					MaxItems:    64,
 					Elem: &pluginsdk.Schema{
 						Type: pluginsdk.TypeString,
 					},
 				},
 				"allowed_methods": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MaxItems: 64,
+					Description: "A list of HTTP methods that are allowed to be executed by the origin.",
+					Type:        pluginsdk.TypeList,
+					Required:    true,
+					MaxItems:    64,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringInSlice(allowedMethods, false),
 					},
 				},
 				"max_age_in_seconds": {
+					Description:  "The number of seconds the client should cache a preflight response.",
 					Type:         pluginsdk.TypeInt,
 					Required:     true,
 					ValidateFunc: validation.IntBetween(0, 2000000000),

@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStreamAnalyticsFunctionUDFCreateUpdate,
-		Read:   resourceStreamAnalyticsFunctionUDFRead,
-		Update: resourceStreamAnalyticsFunctionUDFCreateUpdate,
-		Delete: resourceStreamAnalyticsFunctionUDFDelete,
+		Description: "Manages a JavaScript UDF Function within a Stream Analytics Streaming Job.",
+		Create:      resourceStreamAnalyticsFunctionUDFCreateUpdate,
+		Read:        resourceStreamAnalyticsFunctionUDFRead,
+		Update:      resourceStreamAnalyticsFunctionUDFCreateUpdate,
+		Delete:      resourceStreamAnalyticsFunctionUDFDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := functions.ParseFunctionID(id)
