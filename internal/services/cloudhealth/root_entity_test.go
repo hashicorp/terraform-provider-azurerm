@@ -115,7 +115,7 @@ func TestIsDefaultRootEntity(t *testing.T) {
 			name:            "zero health objective is treated as customized",
 			healthModelName: "example-model",
 			model: withProps(func(p *entities.EntityProperties) {
-				p.HealthObjective = pointerToFloat(0)
+				p.HealthObjective = pointer.To(0.0)
 			}),
 			expected: false,
 		},

@@ -8,6 +8,8 @@ import (
 	"testing"
 )
 
+// These tests check HealthModelChildName against healthModelChildNamePattern for length, letters, numbers, hyphens, and string type.
+// Other tests use only correct names. These tests make sure that HealthModelChildName rejects incorrect values.
 func TestHealthModelChildName(t *testing.T) {
 	cases := []struct {
 		Name     string

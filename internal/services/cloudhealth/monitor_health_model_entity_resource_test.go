@@ -354,6 +354,7 @@ func TestAccMonitorHealthModelEntity_rootMixedCaseMigration(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("health_state"),
 		{
 			Config: r.rootMixedCase(data, true),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -365,6 +366,7 @@ func TestAccMonitorHealthModelEntity_rootMixedCaseMigration(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("health_state"),
 	})
 }
 
@@ -385,6 +387,7 @@ func TestAccMonitorHealthModelEntity_rootOverwritePreservesSignalAggregationGrou
 				data.CheckWithClientForResource(r.assertRootHasAggregationGroup("agg-preserved"), "azurerm_monitor_health_model.test"),
 			),
 		},
+		data.ImportStep("health_state", "signal_aggregation_group.0.aggregated_health_state", "signal_aggregation_group.0.unresolved_members"),
 		{
 			Config: r.rootOverwriteClearedAggregationGroups(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -392,6 +395,7 @@ func TestAccMonitorHealthModelEntity_rootOverwritePreservesSignalAggregationGrou
 				data.CheckWithClientForResource(r.assertRootHasNoAggregationGroups, "azurerm_monitor_health_model.test"),
 			),
 		},
+		data.ImportStep("health_state"),
 	})
 }
 
