@@ -88,12 +88,12 @@ func dataProtectionBackupVaultSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"encryption_settings": {
-			Type:       pluginsdk.TypeList,
-			ConfigMode: pluginsdk.SchemaConfigModeAttr,
-			Optional:   true,
+			Type:     pluginsdk.TypeList,
+			Optional: true,
 			// NOTE: O+C - `encryption_settings` is populated when the properties are configured via `azurerm_data_protection_backup_vault_customer_managed_key` resource
-			Computed: true,
-			MaxItems: 1,
+			Computed:   true,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
+			MaxItems:   1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"identity_id": {
