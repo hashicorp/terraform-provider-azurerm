@@ -85,7 +85,53 @@ func resourceVirtualNetworkFlatten(d *pluginsdk.ResourceData, id commonids.Virtu
 	return pluginsdk.SetResourceIdentityData(d, pointer.To(id))
 }
 
+func expandVirtualNetworkSubnetIPAddressPool(input []any) *[]virtualnetworks.IPamPoolPrefixAllocation {
+	if len(input) == 0 {
+		return nil
+	}
+
+	outputs := make([]virtualnetworks.IPamPoolPrefixAllocation, 0)
+	for _, v := range input {
+		ipPoolRaw := v.(map[string]any)
+		output := virtualnetworks.IPamPoolPrefixAllocation{}
+
+		if v, ok := ipPoolRaw["number_of_ip_addresses"]; ok {
+			output.NumberOfIPAddresses = pointer.To(v.(string))
+		}
+
+		if v, ok := ipPoolRaw["id"]; ok {
+			output.Pool = &virtualnetworks.IPamPoolPrefixAllocationPool{
+				Id: pointer.To(v.(string)),
+			}
+		}
+
+		outputs = append(outputs, output)
+	}
+
+	return &outputs
+}
+
 func flattenVirtualNetworkIPAddressPool(input *[]virtualnetworks.IPamPoolPrefixAllocation) []any {
+	if input == nil {
+		return []any{}
+	}
+
+	outputs := make([]any, 0)
+	for _, v := range *input {
+		output := map[string]any{
+			"number_of_ip_addresses":        pointer.From(v.NumberOfIPAddresses),
+			"allocated_ip_address_prefixes": pointer.From(v.AllocatedAddressPrefixes),
+		}
+		if v.Pool != nil {
+			output["id"] = pointer.From(v.Pool.Id)
+		}
+		outputs = append(outputs, output)
+	}
+
+	return outputs
+}
+
+func flattenVirtualNetworkSubnetIPAddressPool(input *[]virtualnetworks.IPamPoolPrefixAllocation) []any {
 	if input == nil {
 		return []any{}
 	}
@@ -158,14 +204,20 @@ func flattenVirtualNetworkSubnets(input *[]virtualnetworks.Subnet) (*pluginsdk.S
 					}
 				}
 
-				if props.AddressPrefixes == nil {
-					if props.AddressPrefix != nil && len(*props.AddressPrefix) > 0 {
-						output["address_prefixes"] = []string{*props.AddressPrefix}
+				if props.IPamPoolPrefixAllocations != nil && len(*props.IPamPoolPrefixAllocations) > 0 {
+					output["ip_address_pool"] = flattenVirtualNetworkSubnetIPAddressPool(props.IPamPoolPrefixAllocations)
+					output["address_prefixes"] = nil
+				} else {
+					if props.AddressPrefixes == nil {
+						if props.AddressPrefix != nil && len(*props.AddressPrefix) > 0 {
+							output["address_prefixes"] = []string{*props.AddressPrefix}
+						} else {
+							output["address_prefixes"] = props.AddressPrefixes
+						}
 					} else {
 						output["address_prefixes"] = []string{}
 					}
-				} else {
-					output["address_prefixes"] = props.AddressPrefixes
+					output["ip_address_pool"] = nil
 				}
 				output["delegation"] = flattenVirtualNetworkSubnetDelegation(props.Delegations)
 				output["default_outbound_access_enabled"] = pointer.From(props.DefaultOutboundAccess)

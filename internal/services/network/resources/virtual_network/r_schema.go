@@ -195,7 +195,7 @@ func resourceVirtualNetworkSchema() map[string]*pluginsdk.Schema {
 					"address_prefixes": {
 						Description: "The address prefixes to use for the subnet.",
 						Type:        pluginsdk.TypeList,
-						Required:    true,
+						Optional:    true,
 						MinItems:    1,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,

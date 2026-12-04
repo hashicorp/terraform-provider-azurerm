@@ -42,7 +42,7 @@ func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListRes
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"resource_group_name": schema.StringAttribute{
-				Required: true,
+				Optional: true,
 				Validators: []validator.String{
 					typehelpers.WrappedStringValidator{
 						Func: resourcegroups.ValidateName,
