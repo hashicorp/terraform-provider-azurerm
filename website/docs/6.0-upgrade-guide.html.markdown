@@ -98,6 +98,10 @@ Please follow the format in the example below for listing breaking changes in re
 
 * The `password_wo_version` property must now be at least `1`.
 
+### `azurerm_mssql_managed_instance_start_stop_schedule`
+
+* The order of `schedule` blocks no longer affects the resource configuration.
+
 ### `azurerm_mssql_server`
 
 * The `administrator_login_password_wo_version` property must now be at least `1`.
