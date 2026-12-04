@@ -45,6 +45,12 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 			}
 
+			if !diff.GetRawConfig().AsValueMap()["source_virtual_network_id"].IsNull() {
+				if diff.Get("sku_name").(string) != string(natgateways.NatGatewaySkuNameStandardVTwo) {
+					return fmt.Errorf("`source_virtual_network_id` can only be set when `sku_name` is set to `%s`", natgateways.NatGatewaySkuNameStandardVTwo)
+				}
+			}
+
 			return nil
 		},
 
