@@ -6,6 +6,7 @@ package servicebus_topic
 import (
 	"fmt"
 
+	"context"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/namespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/topics"
@@ -28,15 +29,19 @@ func resourceServiceBusTopicRead(d *pluginsdk.ResourceData, meta any) error {
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			d.SetId("")
-			return nil
+			return pluginsdk.SetResourceIdentityData(d, id)
 		}
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
+	return resourceServiceBusTopicFlatten(ctx, d, id, resp.Model, servicebusclient.From(meta).NamespacesClient, true)
+}
+
+func resourceServiceBusTopicFlatten(ctx context.Context, d *pluginsdk.ResourceData, id *topics.TopicId, model *topics.SBTopic, namespacesClient *namespaces.NamespacesClient, includeResource bool) error {
 	d.Set("name", id.TopicName)
 	d.Set("namespace_id", topics.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName).ID())
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		if props := model.Properties; props != nil {
 			status := ""
 			if v := props.Status; v != nil {
@@ -64,17 +69,18 @@ func resourceServiceBusTopicRead(d *pluginsdk.ResourceData, meta any) error {
 				// if the topic is in a premium namespace and partitioning is enabled then the
 				// max size returned by the API will be 16 times greater than the value set
 				if partitioning := props.EnablePartitioning; partitioning != nil && *partitioning {
-					namespacesClient := servicebusclient.From(meta).NamespacesClient
-					namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
-					namespaceResp, err := namespacesClient.Get(ctx, namespaceId)
-					if err != nil {
-						return err
-					}
+					if includeResource {
+						namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
+						namespaceResp, err := namespacesClient.Get(ctx, namespaceId)
+						if err != nil {
+							return err
+						}
 
-					if namespaceModel := namespaceResp.Model; namespaceModel != nil {
-						if namespaceModel.Sku.Name != namespaces.SkuNamePremium {
-							const partitionCount = 16
-							maxSize = int(*props.MaxSizeInMegabytes / partitionCount)
+						if namespaceModel := namespaceResp.Model; namespaceModel != nil {
+							if namespaceModel.Sku.Name != namespaces.SkuNamePremium {
+								const partitionCount = 16
+								maxSize = int(*props.MaxSizeInMegabytes / partitionCount)
+							}
 						}
 					}
 				}

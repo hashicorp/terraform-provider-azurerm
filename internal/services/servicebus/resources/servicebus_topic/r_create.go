@@ -42,7 +42,7 @@ func resourceServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 			}
 
 			if !response.WasNotFound(existing.HttpResponse) {
-				return tf.ImportAsExistsError("azurerm_servicebus_topic", id.ID())
+				return tf.ImportAsExistsError(serviceBusTopicResourceName, id.ID())
 			}
 		}
 	}
@@ -118,6 +118,9 @@ func resourceServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	if d.IsNewResource() {
 		d.SetId(id.ID())
+		if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
+			return err
+		}
 	}
 
 	return resourceServiceBusTopicRead(d, meta)
