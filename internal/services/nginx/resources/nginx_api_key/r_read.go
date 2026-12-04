@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxapikey"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeploymentapikeyresponses"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
@@ -20,8 +20,8 @@ func (m Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) error {
-			client := nginxclient.From(meta.Client).NginxApiKey
-			id, err := nginxapikey.ParseApiKeyID(meta.ResourceData.Id())
+			client := nginxclient.From(meta.Client).NginxDeploymentApiKeyResponses
+			id, err := nginxdeploymentapikeyresponses.ParseApiKeyID(meta.ResourceData.Id())
 			if err != nil {
 				return err
 			}
@@ -45,7 +45,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 
 			var output APIKeyModel
 			output.Name = id.ApiKeyName
-			output.NginxDeploymentId = nginxdeployment.NewNginxDeploymentID(id.SubscriptionId, id.ResourceGroupName, id.NginxDeploymentName).ID()
+			output.NginxDeploymentId = nginxdeployments.NewNginxDeploymentID(id.SubscriptionId, id.ResourceGroupName, id.NginxDeploymentName).ID()
 			// secret_text field is not returned by the API so decode from state
 			output.SecretText = state.SecretText
 			if model := resp.Model; model != nil {

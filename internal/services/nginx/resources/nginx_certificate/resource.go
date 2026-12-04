@@ -4,7 +4,7 @@
 package nginx_certificate
 
 import (
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxcertificate"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxcertificates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -22,5 +22,5 @@ func (m Resource) Description() string {
 }
 
 func (m Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
-	return nginxcertificate.ValidateCertificateID
+	return nginxcertificates.ValidateCertificateID
 }

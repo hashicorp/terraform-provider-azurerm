@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxconfiguration"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxconfigurationresponses"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -21,11 +21,11 @@ import (
 type ConfigurationResource struct{}
 
 func (a ConfigurationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := nginxconfiguration.ParseConfigurationID(state.ID)
+	id, err := nginxconfigurationresponses.ParseConfigurationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := nginxclient.From(client).NginxConfiguration.ConfigurationsGet(ctx, *id)
+	resp, err := nginxclient.From(client).NginxConfigurationResponses.ConfigurationsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

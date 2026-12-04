@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxapikey"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeploymentapikeyresponses"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -22,20 +22,20 @@ func (m Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := nginxclient.From(metadata.Client).NginxApiKey
+			client := nginxclient.From(metadata.Client).NginxDeploymentApiKeyResponses
 
 			var model APIKeyModel
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			deployID, err := nginxdeployment.ParseNginxDeploymentID(model.NginxDeploymentId)
+			deployID, err := nginxdeployments.ParseNginxDeploymentID(model.NginxDeploymentId)
 			if err != nil {
 				return err
 			}
 
 			subscriptionID := account.From(metadata.Client).SubscriptionId
-			id := nginxapikey.NewApiKeyID(
+			id := nginxdeploymentapikeyresponses.NewApiKeyID(
 				subscriptionID,
 				deployID.ResourceGroupName,
 				deployID.NginxDeploymentName,
@@ -52,8 +52,8 @@ func (m Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			req := nginxapikey.NginxDeploymentApiKeyRequest{
-				Properties: &nginxapikey.NginxDeploymentApiKeyRequestProperties{
+			req := nginxdeploymentapikeyresponses.NginxDeploymentApiKeyRequest{
+				Properties: &nginxdeploymentapikeyresponses.NginxDeploymentApiKeyRequestProperties{
 					SecretText:  pointer.To(model.SecretText),
 					EndDateTime: pointer.To(model.EndDateTime),
 				},

@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxconfiguration"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxconfigurationresponses"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
@@ -20,12 +20,12 @@ func (m Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) error {
-			id, err := nginxconfiguration.ParseConfigurationID(meta.ResourceData.Id())
+			id, err := nginxconfigurationresponses.ParseConfigurationID(meta.ResourceData.Id())
 			if err != nil {
 				return err
 			}
 
-			client := nginxclient.From(meta.Client).NginxConfiguration
+			client := nginxclient.From(meta.Client).NginxConfigurationResponses
 			result, err := client.ConfigurationsGet(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(result.HttpResponse) {
@@ -44,7 +44,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			deployID := nginxdeployment.NewNginxDeploymentID(id.SubscriptionId, id.ResourceGroupName, id.NginxDeploymentName)
+			deployID := nginxdeployments.NewNginxDeploymentID(id.SubscriptionId, id.ResourceGroupName, id.NginxDeploymentName)
 			output.NginxDeploymentId = deployID.ID()
 
 			if prop := result.Model.Properties; prop != nil {
@@ -103,8 +103,8 @@ type ConfigFile struct {
 	VirtualPath string `tfschema:"virtual_path"`
 }
 
-func (c ConfigFile) toSDKModel() nginxconfiguration.NginxConfigurationFile {
-	return nginxconfiguration.NginxConfigurationFile{
+func (c ConfigFile) toSDKModel() nginxconfigurationresponses.NginxConfigurationFile {
+	return nginxconfigurationresponses.NginxConfigurationFile{
 		Content:     pointer.To(c.Content),
 		VirtualPath: pointer.To(c.VirtualPath),
 	}
@@ -116,26 +116,26 @@ type ProtectedFile struct {
 	ContentHash string `tfschema:"content_hash"`
 }
 
-func (c ProtectedFile) toSDKModel() nginxconfiguration.NginxConfigurationProtectedFileRequest {
-	return nginxconfiguration.NginxConfigurationProtectedFileRequest{
+func (c ProtectedFile) toSDKModel() nginxconfigurationresponses.NginxConfigurationProtectedFileRequest {
+	return nginxconfigurationresponses.NginxConfigurationProtectedFileRequest{
 		Content:     pointer.To(c.Content),
 		VirtualPath: pointer.To(c.VirtualPath),
 	}
 }
 
-func (c ConfigurationModel) toSDKFiles() *[]nginxconfiguration.NginxConfigurationFile {
-	files := make([]nginxconfiguration.NginxConfigurationFile, 0, len(c.ConfigFile))
+func (c ConfigurationModel) toSDKFiles() *[]nginxconfigurationresponses.NginxConfigurationFile {
+	files := make([]nginxconfigurationresponses.NginxConfigurationFile, 0, len(c.ConfigFile))
 	for _, file := range c.ConfigFile {
 		files = append(files, file.toSDKModel())
 	}
 	return &files
 }
 
-func (c ConfigurationModel) toSDKProtectedFiles() *[]nginxconfiguration.NginxConfigurationProtectedFileRequest {
+func (c ConfigurationModel) toSDKProtectedFiles() *[]nginxconfigurationresponses.NginxConfigurationProtectedFileRequest {
 	if len(c.ProtectedFile) == 0 {
 		return nil
 	}
-	files := []nginxconfiguration.NginxConfigurationProtectedFileRequest{}
+	files := []nginxconfigurationresponses.NginxConfigurationProtectedFileRequest{}
 	for _, file := range c.ProtectedFile {
 		files = append(files, file.toSDKModel())
 	}
@@ -143,10 +143,10 @@ func (c ConfigurationModel) toSDKProtectedFiles() *[]nginxconfiguration.NginxCon
 }
 
 // ToSDKModel used in both Create and Update
-func (c ConfigurationModel) ToSDKModel() nginxconfiguration.NginxConfigurationRequest {
-	req := nginxconfiguration.NginxConfigurationRequest{
+func (c ConfigurationModel) ToSDKModel() nginxconfigurationresponses.NginxConfigurationRequest {
+	req := nginxconfigurationresponses.NginxConfigurationRequest{
 		Name: pointer.To(defaultConfigurationName),
-		Properties: &nginxconfiguration.NginxConfigurationRequestProperties{
+		Properties: &nginxconfigurationresponses.NginxConfigurationRequestProperties{
 			RootFile: pointer.To(c.RootFile),
 		},
 	}
@@ -155,7 +155,7 @@ func (c ConfigurationModel) ToSDKModel() nginxconfiguration.NginxConfigurationRe
 	req.Properties.ProtectedFiles = c.toSDKProtectedFiles()
 
 	if c.PackageData != "" {
-		req.Properties.Package = &nginxconfiguration.NginxConfigurationPackage{
+		req.Properties.Package = &nginxconfigurationresponses.NginxConfigurationPackage{
 			Data: pointer.To(c.PackageData),
 		}
 	}

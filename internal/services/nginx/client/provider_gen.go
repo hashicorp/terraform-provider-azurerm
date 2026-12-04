@@ -6,13 +6,13 @@
 package client
 
 import (
-	nginx_2024_11_01_preview "github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview"
+	nginx_2025_11_01 "github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01"
 )
 
 type Provider interface {
-	NginxClient() *nginx_2024_11_01_preview.Client
+	NginxClient() *nginx_2025_11_01.Client
 }
 
-func From(meta any) *nginx_2024_11_01_preview.Client {
+func From(meta any) *nginx_2025_11_01.Client {
 	return meta.(Provider).NginxClient()
 }

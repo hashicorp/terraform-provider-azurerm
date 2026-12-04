@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -20,7 +20,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := nginxclient.From(metadata.Client).NginxDeployment
+			client := nginxclient.From(metadata.Client).NginxDeployments
 
 			var model DeploymentModel
 			if err := metadata.Decode(&model); err != nil {
@@ -28,7 +28,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 			}
 
 			subscriptionID := account.From(metadata.Client).SubscriptionId
-			id := nginxdeployment.NewNginxDeploymentID(subscriptionID, model.ResourceGroupName, model.Name)
+			id := nginxdeployments.NewNginxDeploymentID(subscriptionID, model.ResourceGroupName, model.Name)
 
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.DeploymentsGet(ctx, id)

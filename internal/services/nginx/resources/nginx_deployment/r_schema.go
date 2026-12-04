@@ -10,13 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
+	"strings"
 )
 
 func (m Resource) Arguments() map[string]*pluginsdk.Schema {
@@ -41,7 +42,7 @@ func (m Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
-		"identity": commonschema.SystemAssignedUserAssignedIdentityOptional(),
+		"identity": commonschema.SystemAssignedUserAssignedIdentityRequired(),
 
 		"location": commonschema.Location(),
 
@@ -126,7 +127,7 @@ func (m Resource) Arguments() map[string]*pluginsdk.Schema {
 						Description:  "The method for allocating the private IP.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringInSlice(nginxdeployment.PossibleValuesForNginxPrivateIPAllocationMethod(), false),
+						ValidateFunc: validation.StringInSlice(nginxdeployments.PossibleValuesForNginxPrivateIPAllocationMethod(), false),
 					},
 
 					"subnet_id": {
@@ -223,6 +224,24 @@ func (m Resource) CustomizeDiff() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			rd := metadata.ResourceDiff
 
+			if v, ok := rd.GetOk("identity"); ok {
+				identityList := v.([]interface{})
+				if len(identityList) > 0 {
+					identityMap := identityList[0].(map[string]interface{})
+					identityType := identityMap["type"].(string)
+
+					if identityType != "SystemAssigned" && identityType != "SystemAssigned, UserAssigned" {
+						return fmt.Errorf("`identity.type` must be `SystemAssigned` or `SystemAssigned, UserAssigned` - a system-assigned managed identity is required for all NGINXaaS deployments")
+					}
+
+					if strings.Contains(identityType, "UserAssigned") {
+						if identityIds, ok := identityMap["identity_ids"].(*pluginsdk.Set); ok && identityIds.Len() > 1 {
+							return fmt.Errorf("`identity.identity_ids` must contain at most one user-assigned managed identity")
+						}
+					}
+				}
+			}
+
 			if features.From(metadata.Client).EnhancedValidation.PreflightEnabled {
 				// Only perform preflight validation if there are changes. This avoids validation failures and
 				// additional API calls for resources that are unchanged between plan invocations
@@ -237,9 +256,9 @@ func (m Resource) CustomizeDiff() sdk.ResourceFunc {
 						return err
 					}
 
-					id := nginxdeployment.NewNginxDeploymentID(account.From(metadata.Client).SubscriptionId, model.ResourceGroupName, model.Name)
+					id := nginxdeployments.NewNginxDeploymentID(account.From(metadata.Client).SubscriptionId, model.ResourceGroupName, model.Name)
 
-					preflightValidate, err := preflight.NewValidationRequest(pointer.To(model.Location), pointer.To(id), "2024-11-01-preview", req)
+					preflightValidate, err := preflight.NewValidationRequest(pointer.To(model.Location), pointer.To(id), "2025-11-01", req)
 					if err != nil {
 						return fmt.Errorf("constructing preflight validation request: %w", err)
 					}

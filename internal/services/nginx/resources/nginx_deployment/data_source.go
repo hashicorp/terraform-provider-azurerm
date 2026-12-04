@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
@@ -71,7 +71,7 @@ func (m DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Computed:    true,
 		},
 
-		"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+		"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 		"sku": {
 			Description: "The NGINX Deployment SKU.",
@@ -274,13 +274,13 @@ func (m DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := nginxclient.From(metadata.Client).NginxDeployment
+			client := nginxclient.From(metadata.Client).NginxDeployments
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 			var model DeploymentDataSourceModel
 			if err := metadata.Decode(&model); err != nil {
 				return err
 			}
-			id := nginxdeployment.NewNginxDeploymentID(subscriptionId, model.ResourceGroupName, model.Name)
+			id := nginxdeployments.NewNginxDeploymentID(subscriptionId, model.ResourceGroupName, model.Name)
 			result, err := client.DeploymentsGet(ctx, id)
 			if err != nil {
 				if response.WasNotFound(result.HttpResponse) {
@@ -295,7 +295,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 			}
 
 			if model := result.Model; model != nil {
-				output.Location = pointer.From(model.Location)
+				output.Location = model.Location
 				if tags := model.Tags; tags != nil {
 					output.Tags = pointer.From(model.Tags)
 				}
@@ -372,7 +372,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 						waf := WebApplicationFirewall{}
 						if state := nap.WebApplicationFirewallSettings.ActivationState; state != nil {
 							switch *state {
-							case nginxdeployment.ActivationStateEnabled:
+							case nginxdeployments.ActivationStateEnabled:
 								waf.ActivationStateEnabled = true
 							default:
 								waf.ActivationStateEnabled = false

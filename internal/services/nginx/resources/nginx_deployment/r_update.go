@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
@@ -21,9 +21,9 @@ func (m Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: time.Minute * 30,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) error {
-			client := nginxclient.From(meta.Client).NginxDeployment
+			client := nginxclient.From(meta.Client).NginxDeployments
 
-			id, err := nginxdeployment.ParseNginxDeploymentID(meta.ResourceData.Id())
+			id, err := nginxdeployments.ParseNginxDeploymentID(meta.ResourceData.Id())
 			if err != nil {
 				return err
 			}
@@ -32,9 +32,9 @@ func (m Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding NginxDeploymentModel %s: %+v", id, err)
 			}
 
-			var req nginxdeployment.NginxDeploymentUpdateParameters
+			var req nginxdeployments.NginxDeploymentUpdateParameters
 			if meta.ResourceData.HasChange("sku") {
-				req.Sku = &nginxdeployment.ResourceSku{Name: model.Sku}
+				req.Sku = &nginxdeployments.ResourceSku{Name: model.Sku}
 			}
 
 			if meta.ResourceData.HasChange("tags") {
@@ -47,40 +47,40 @@ func (m Resource) Update() sdk.ResourceFunc {
 				}
 			}
 
-			req.Properties = &nginxdeployment.NginxDeploymentUpdateProperties{}
+			req.Properties = &nginxdeployments.NginxDeploymentUpdateProperties{}
 
 			if meta.ResourceData.HasChange("capacity") && model.Capacity > 0 {
-				req.Properties.ScalingProperties = &nginxdeployment.NginxDeploymentScalingProperties{
+				req.Properties.ScalingProperties = &nginxdeployments.NginxDeploymentScalingProperties{
 					Capacity: pointer.To(model.Capacity),
 				}
 			}
 
 			if meta.ResourceData.HasChange("auto_scale_profile") && len(model.AutoScaleProfile) > 0 {
-				var autoScaleProfiles []nginxdeployment.ScaleProfile
+				var autoScaleProfiles []nginxdeployments.ScaleProfile
 				for _, profile := range model.AutoScaleProfile {
-					autoScaleProfiles = append(autoScaleProfiles, nginxdeployment.ScaleProfile{
+					autoScaleProfiles = append(autoScaleProfiles, nginxdeployments.ScaleProfile{
 						Name: profile.Name,
-						Capacity: nginxdeployment.ScaleProfileCapacity{
+						Capacity: nginxdeployments.ScaleProfileCapacity{
 							Min: profile.Min,
 							Max: profile.Max,
 						},
 					})
 				}
-				req.Properties.ScalingProperties = &nginxdeployment.NginxDeploymentScalingProperties{
-					AutoScaleSettings: &nginxdeployment.NginxDeploymentScalingPropertiesAutoScaleSettings{
+				req.Properties.ScalingProperties = &nginxdeployments.NginxDeploymentScalingProperties{
+					AutoScaleSettings: &nginxdeployments.NginxDeploymentScalingPropertiesAutoScaleSettings{
 						Profiles: autoScaleProfiles,
 					},
 				}
 			}
 
 			if meta.ResourceData.HasChange("email") {
-				req.Properties.UserProfile = &nginxdeployment.NginxDeploymentUserProfile{
+				req.Properties.UserProfile = &nginxdeployments.NginxDeploymentUserProfile{
 					PreferredEmail: pointer.To(model.Email),
 				}
 			}
 
 			if meta.ResourceData.HasChange("automatic_upgrade_channel") {
-				req.Properties.AutoUpgradeProfile = &nginxdeployment.AutoUpgradeProfile{
+				req.Properties.AutoUpgradeProfile = &nginxdeployments.AutoUpgradeProfile{
 					UpgradeChannel: model.UpgradeChannel,
 				}
 			}
@@ -94,12 +94,12 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if meta.ResourceData.HasChange("web_application_firewall") {
-				activationState := nginxdeployment.ActivationStateDisabled
+				activationState := nginxdeployments.ActivationStateDisabled
 				if model.WebApplicationFirewall[0].ActivationStateEnabled {
-					activationState = nginxdeployment.ActivationStateEnabled
+					activationState = nginxdeployments.ActivationStateEnabled
 				}
-				req.Properties.NginxAppProtect = &nginxdeployment.NginxDeploymentUpdatePropertiesNginxAppProtect{
-					WebApplicationFirewallSettings: &nginxdeployment.WebApplicationFirewallSettings{
+				req.Properties.NginxAppProtect = &nginxdeployments.NginxDeploymentUpdatePropertiesNginxAppProtect{
+					WebApplicationFirewallSettings: &nginxdeployments.WebApplicationFirewallSettings{
 						ActivationState: &activationState,
 					},
 				}

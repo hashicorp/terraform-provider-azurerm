@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxconfiguration"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxconfigurationresponses"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
@@ -18,8 +18,8 @@ func (m Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, meta sdk.ResourceMetaData) (err error) {
-			client := nginxclient.From(meta.Client).NginxConfiguration
-			id, err := nginxconfiguration.ParseConfigurationID(meta.ResourceData.Id())
+			client := nginxclient.From(meta.Client).NginxConfigurationResponses
+			id, err := nginxconfigurationresponses.ParseConfigurationID(meta.ResourceData.Id())
 			if err != nil {
 				return err
 			}
@@ -40,9 +40,9 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			// full update - fill in the existing fields from the API and then patch it
-			upd := nginxconfiguration.NginxConfigurationRequest{
+			upd := nginxconfigurationresponses.NginxConfigurationRequest{
 				Name: pointer.To(defaultConfigurationName),
-				Properties: &nginxconfiguration.NginxConfigurationRequestProperties{
+				Properties: &nginxconfigurationresponses.NginxConfigurationRequestProperties{
 					RootFile: existing.Model.Properties.RootFile,
 					Files:    existing.Model.Properties.Files,
 					Package:  existing.Model.Properties.Package,
@@ -50,9 +50,9 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if existing.Model.Properties.ProtectedFiles != nil {
-				var pfs []nginxconfiguration.NginxConfigurationProtectedFileRequest
+				var pfs []nginxconfigurationresponses.NginxConfigurationProtectedFileRequest
 				for _, f := range *existing.Model.Properties.ProtectedFiles {
-					pfs = append(pfs, nginxconfiguration.NginxConfigurationProtectedFileRequest{
+					pfs = append(pfs, nginxconfigurationresponses.NginxConfigurationProtectedFileRequest{
 						VirtualPath: f.VirtualPath,
 					})
 				}
@@ -72,7 +72,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if meta.ResourceData.HasChange("package_data") {
-				upd.Properties.Package = &nginxconfiguration.NginxConfigurationPackage{
+				upd.Properties.Package = &nginxconfigurationresponses.NginxConfigurationPackage{
 					Data: pointer.To(model.PackageData),
 				}
 			}

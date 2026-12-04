@@ -10,19 +10,19 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2025-11-01/nginxdeployments"
 )
 
-func expandNetworkProfile(public []FrontendPublic, private []FrontendPrivate, networkInterface []NetworkInterface) *nginxdeployment.NginxNetworkProfile {
-	out := nginxdeployment.NginxNetworkProfile{
-		FrontEndIPConfiguration:       &nginxdeployment.NginxFrontendIPConfiguration{},
-		NetworkInterfaceConfiguration: &nginxdeployment.NginxNetworkInterfaceConfiguration{},
+func expandNetworkProfile(public []FrontendPublic, private []FrontendPrivate, networkInterface []NetworkInterface) *nginxdeployments.NginxNetworkProfile {
+	out := nginxdeployments.NginxNetworkProfile{
+		FrontEndIPConfiguration:       &nginxdeployments.NginxFrontendIPConfiguration{},
+		NetworkInterfaceConfiguration: &nginxdeployments.NginxNetworkInterfaceConfiguration{},
 	}
 
 	if len(public) > 0 && len(public[0].IpAddress) > 0 {
-		var publicIPs []nginxdeployment.NginxPublicIPAddress
+		var publicIPs []nginxdeployments.NginxPublicIPAddress
 		for _, ip := range public[0].IpAddress {
-			publicIPs = append(publicIPs, nginxdeployment.NginxPublicIPAddress{
+			publicIPs = append(publicIPs, nginxdeployments.NginxPublicIPAddress{
 				Id: pointer.To(ip),
 			})
 		}
@@ -30,11 +30,11 @@ func expandNetworkProfile(public []FrontendPublic, private []FrontendPrivate, ne
 	}
 
 	if len(private) > 0 {
-		var privateIPs []nginxdeployment.NginxPrivateIPAddress
+		var privateIPs []nginxdeployments.NginxPrivateIPAddress
 		for _, ip := range private {
-			privateIPs = append(privateIPs, nginxdeployment.NginxPrivateIPAddress{
+			privateIPs = append(privateIPs, nginxdeployments.NginxPrivateIPAddress{
 				PrivateIPAddress:          pointer.To(ip.IpAddress),
-				PrivateIPAllocationMethod: pointer.ToEnum[nginxdeployment.NginxPrivateIPAllocationMethod](ip.AllocationMethod),
+				PrivateIPAllocationMethod: pointer.ToEnum[nginxdeployments.NginxPrivateIPAllocationMethod](ip.AllocationMethod),
 				SubnetId:                  pointer.To(ip.SubnetId),
 			})
 		}
@@ -48,17 +48,17 @@ func expandNetworkProfile(public []FrontendPublic, private []FrontendPrivate, ne
 	return &out
 }
 
-func expandCreateForNginxDeployment(model DeploymentModel) (nginxdeployment.NginxDeployment, error) {
-	req := nginxdeployment.NginxDeployment{}
+func expandCreateForNginxDeployment(model DeploymentModel) (nginxdeployments.NginxDeployment, error) {
+	req := nginxdeployments.NginxDeployment{}
 	req.Name = pointer.To(model.Name)
-	req.Location = pointer.To(model.Location)
+	req.Location = model.Location
 	req.Tags = pointer.To(model.Tags)
 
 	if model.Sku != "" {
-		req.Sku = pointer.To(nginxdeployment.ResourceSku{Name: model.Sku})
+		req.Sku = pointer.To(nginxdeployments.ResourceSku{Name: model.Sku})
 	}
 
-	prop := &nginxdeployment.NginxDeploymentProperties{}
+	prop := &nginxdeployments.NginxDeploymentProperties{}
 
 	prop.NetworkProfile = expandNetworkProfile(model.FrontendPublic, model.FrontendPrivate, model.NetworkInterface)
 
@@ -72,49 +72,49 @@ func expandCreateForNginxDeployment(model DeploymentModel) (nginxdeployment.Ngin
 	}
 
 	if model.Capacity > 0 {
-		prop.ScalingProperties = &nginxdeployment.NginxDeploymentScalingProperties{
+		prop.ScalingProperties = &nginxdeployments.NginxDeploymentScalingProperties{
 			Capacity: pointer.To(model.Capacity),
 		}
 	}
 
 	if autoScaleProfile := model.AutoScaleProfile; len(autoScaleProfile) > 0 {
-		var autoScaleProfiles []nginxdeployment.ScaleProfile
+		var autoScaleProfiles []nginxdeployments.ScaleProfile
 		for _, profile := range autoScaleProfile {
-			autoScaleProfiles = append(autoScaleProfiles, nginxdeployment.ScaleProfile{
+			autoScaleProfiles = append(autoScaleProfiles, nginxdeployments.ScaleProfile{
 				Name: profile.Name,
-				Capacity: nginxdeployment.ScaleProfileCapacity{
+				Capacity: nginxdeployments.ScaleProfileCapacity{
 					Min: profile.Min,
 					Max: profile.Max,
 				},
 			})
 		}
-		prop.ScalingProperties = &nginxdeployment.NginxDeploymentScalingProperties{
-			AutoScaleSettings: &nginxdeployment.NginxDeploymentScalingPropertiesAutoScaleSettings{
+		prop.ScalingProperties = &nginxdeployments.NginxDeploymentScalingProperties{
+			AutoScaleSettings: &nginxdeployments.NginxDeploymentScalingPropertiesAutoScaleSettings{
 				Profiles: autoScaleProfiles,
 			},
 		}
 	}
 
 	if model.Email != "" {
-		prop.UserProfile = &nginxdeployment.NginxDeploymentUserProfile{
+		prop.UserProfile = &nginxdeployments.NginxDeploymentUserProfile{
 			PreferredEmail: pointer.To(model.Email),
 		}
 	}
 
 	if model.UpgradeChannel != "" {
-		prop.AutoUpgradeProfile = &nginxdeployment.AutoUpgradeProfile{
+		prop.AutoUpgradeProfile = &nginxdeployments.AutoUpgradeProfile{
 			UpgradeChannel: model.UpgradeChannel,
 		}
 	}
 
 	if len(model.WebApplicationFirewall) > 0 {
-		activationState := nginxdeployment.ActivationStateDisabled
+		activationState := nginxdeployments.ActivationStateDisabled
 		if model.WebApplicationFirewall[0].ActivationStateEnabled {
-			activationState = nginxdeployment.ActivationStateEnabled
+			activationState = nginxdeployments.ActivationStateEnabled
 		}
 
-		prop.NginxAppProtect = &nginxdeployment.NginxDeploymentPropertiesNginxAppProtect{
-			WebApplicationFirewallSettings: nginxdeployment.WebApplicationFirewallSettings{
+		prop.NginxAppProtect = &nginxdeployments.NginxDeploymentPropertiesNginxAppProtect{
+			WebApplicationFirewallSettings: nginxdeployments.WebApplicationFirewallSettings{
 				ActivationState: &activationState,
 			},
 		}
