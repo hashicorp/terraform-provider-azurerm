@@ -20,6 +20,18 @@ import (
 
 type PaloAltoLocalRulestackResource struct{}
 
+func TestAccPaloAltoLocalRulestack_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_palo_alto_local_rulestack", "test")
+
+	r := LocalRulestackResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
+
 func TestAccPaloAltoLocalRulestack_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_palo_alto_local_rulestack", "test")
 
