@@ -52,6 +52,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_elastic_cloud_serverless"
 }
 
+func (r Resource) Description() string {
+	return "Manages an Elastic Cloud Serverless project."
+}
+
 func validateElasticCloudServerlessMonitor(id *elasticmonitorresources.MonitorId, model *elasticmonitorresources.ElasticMonitorResource) error {
 	if model == nil {
 		return fmt.Errorf("retrieving %s: model was nil", id)

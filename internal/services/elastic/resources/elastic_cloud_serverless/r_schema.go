@@ -16,6 +16,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Elastic Cloud Serverless project.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +28,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"configuration_type": {
+			Description:  "The Elastic project configuration type.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,6 +36,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"elastic_cloud_email_address": {
+			Description:  "The email address of the Elastic Cloud user associated with the authenticated Azure principal.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -41,6 +44,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"kind": {
+			Description:  "The Serverless resource kind associated with the selected Elastic project and Marketplace plan.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -48,17 +52,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"offer_id": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Elastic Marketplace offer ID associated with the selected SKU and project type.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[a-z0-9_-]{1,50}$`),
 				"must be between 1 and 50 characters in length and contain only lowercase letters, numbers, hyphens and underscores"),
 		},
 
 		"project_type": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Elastic project type.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(elasticmonitorresources.ProjectTypeElasticsearch),
 				string(elasticmonitorresources.ProjectTypeObservability),
@@ -67,6 +73,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sku": {
+			Description:  "The name of the Elastic Marketplace SKU.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -74,6 +81,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"term_id": {
+			Description:  "The Elastic Marketplace term ID associated with the selected SKU.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -81,29 +89,33 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"generate_api_key": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
-			Default:  false,
+			Description: "Whether Elastic should generate an API key for the project.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     false,
 		},
 
 		"monitoring_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
-			Default:  true,
+			Description: "Whether monitoring is enabled for the Elastic Cloud Serverless project.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     true,
 		},
 
 		"plan_id": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
-			Default:  "ess-consumption-2024",
+			Description: "The Elastic Marketplace plan ID.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     "ess-consumption-2024",
 			ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[a-z0-9_-]{1,50}$`),
 				"must be between 1 and 50 characters in length and contain only lowercase letters, numbers, hyphens and underscores"),
 		},
 
 		"publisher_id": {
+			Description:  "The Elastic Marketplace publisher ID.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -118,23 +130,27 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"elastic_cloud_deployment_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the deployment within Elastic Cloud.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"elasticsearch_service_url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URL of the Elasticsearch service associated with this project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"kibana_service_url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URL of the Kibana service associated with this project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"kibana_sso_uri": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URI used for SSO to the Kibana service associated with this project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
