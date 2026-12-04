@@ -35,7 +35,10 @@ func resourceSubnetNetworkSecurityGroupAssociationRead(d *pluginsdk.ResourceData
 		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
-	model := resp.Model
+	return resourceSubnetNetworkSecurityGroupAssociationFlatten(d, id, resp.Model)
+}
+
+func resourceSubnetNetworkSecurityGroupAssociationFlatten(d *pluginsdk.ResourceData, id *commonids.SubnetId, model *subnets.Subnet) error {
 	if model == nil {
 		return fmt.Errorf("`model` was nil for %s", *id)
 	}
@@ -55,5 +58,5 @@ func resourceSubnetNetworkSecurityGroupAssociationRead(d *pluginsdk.ResourceData
 	d.Set("subnet_id", model.Id)
 	d.Set("network_security_group_id", securityGroup.Id)
 
-	return nil
+	return pluginsdk.SetResourceIdentityData(d, id)
 }
