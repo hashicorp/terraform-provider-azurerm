@@ -100,9 +100,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"short_term_retention_immutability_locked": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to lock the immutability of backups governed by the short term retention policy.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"point_in_time_restore": {

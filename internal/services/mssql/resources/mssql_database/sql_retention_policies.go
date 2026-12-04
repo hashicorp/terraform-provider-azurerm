@@ -93,9 +93,10 @@ func ShortTermRetentionPolicySchema() *pluginsdk.Schema {
 					ValidateFunc: validation.IntInSlice([]int{12, 24}),
 				},
 				"immutability_locked": {
-					Type:     pluginsdk.TypeBool,
-					Optional: true,
-					Default:  false,
+					Description: "Whether to lock the immutability of backups governed by this short term retention policy.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     false,
 				},
 			},
 		},

@@ -123,8 +123,9 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"short_term_retention_immutability_locked": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the immutability of the short term backups is locked.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"point_in_time_restore": {
