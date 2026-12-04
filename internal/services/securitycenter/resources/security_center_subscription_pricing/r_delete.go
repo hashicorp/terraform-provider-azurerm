@@ -36,7 +36,7 @@ func resourceSecurityCenterSubscriptionPricingDelete(d *pluginsdk.ResourceData, 
 		},
 	}
 
-	if _, err := client.Update(ctx, *id, pricing); err != nil {
+	if _, err := updateSecurityCenterSubscriptionPricing(ctx, client, *id, pricing); err != nil {
 		return fmt.Errorf("setting %s: %+v", id, err)
 	}
 
