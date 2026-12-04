@@ -4,8 +4,10 @@
 package storage_account
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -14,9 +16,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
+	storage "github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -25,6 +29,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
+	"golang.org/x/sync/errgroup"
 )
 
 func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
@@ -234,6 +239,10 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	supportLevel := helpers.AvailableFunctionalityForAccount(accountKind, accountTier, replicationType)
 
+	if err := waitForStorageAccountServicesToBecomeAvailable(ctx, storageClient, id, supportLevel); err != nil {
+		return err
+	}
+
 	if val, ok := d.GetOk("blob_properties"); ok {
 		if !supportLevel.SupportBlob {
 			return fmt.Errorf("`blob_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
@@ -313,4 +322,63 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	return resourceStorageAccountRead(d, meta)
+}
+
+func waitForStorageAccountServicesToBecomeAvailable(ctx context.Context, client *storage.Client, id commonids.StorageAccountId, supportLevel helpers.StorageAccountServiceSupportLevel) error {
+	// After recreation, ARM service APIs can return 404 even once account creation has completed.
+	// Static website is part of Blob Service and does not require a separate probe.
+	services := []struct {
+		name      string
+		supported bool
+		get       func(context.Context) (*http.Response, error)
+	}{
+		{
+			name:      "Blob",
+			supported: supportLevel.SupportBlob,
+			get: func(ctx context.Context) (*http.Response, error) {
+				resp, err := client.BlobServices.GetServiceProperties(ctx, id)
+				return resp.HttpResponse, err
+			},
+		},
+		{
+			name:      "File",
+			supported: supportLevel.SupportShare,
+			get: func(ctx context.Context) (*http.Response, error) {
+				resp, err := client.FileServices.GetServiceProperties(ctx, id)
+				return resp.HttpResponse, err
+			},
+		},
+		{
+			name:      "Queue",
+			supported: supportLevel.SupportQueue,
+			get: func(ctx context.Context) (*http.Response, error) {
+				resp, err := client.QueueServices.GetServiceProperties(ctx, id)
+				return resp.HttpResponse, err
+			},
+		},
+		{
+			name:      "Table",
+			supported: supportLevel.SupportTable,
+			get: func(ctx context.Context) (*http.Response, error) {
+				resp, err := client.TableServices.GetServiceProperties(ctx, id)
+				return resp.HttpResponse, err
+			},
+		},
+	}
+
+	g, ctx := errgroup.WithContext(ctx)
+	for _, service := range services {
+		if !service.supported {
+			continue
+		}
+		g.Go(func() error {
+			poller := custompollers.NewEventualConsistencyPoller(1, service.get, custompollers.DefaultCreationEventualConsistencyPollerOptions())
+			if err := poller.PollUntilDone(ctx); err != nil {
+				return fmt.Errorf("waiting for the %s Service for %s to become available: %+v", service.name, id, err)
+			}
+			return nil
+		})
+	}
+
+	return g.Wait()
 }
