@@ -5,13 +5,18 @@ package virtual_network
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
+	"maps"
+	"slices"
+	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -41,6 +46,41 @@ func resourceVirtualNetworkRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	return nil
+}
+
+func resourceVirtualNetworkSchemaSubnetHash(v any) int {
+	m, ok := v.(map[string]any)
+	if !ok {
+		return 0
+	}
+
+	// sort service endpoints (by service then identifier) so their order doesn't affect the hash
+	if endpoints, ok := m["service_endpoint"].([]any); ok && len(endpoints) > 1 {
+		sorted := slices.Clone(endpoints) // avoid changing original slice
+		slices.SortFunc(sorted, func(a, b any) int {
+			aMap, _ := a.(map[string]any)
+			bMap, _ := b.(map[string]any)
+
+			aService, _ := aMap["service"].(string)
+			bService, _ := bMap["service"].(string)
+			aNetworkId, _ := aMap["network_identifier"].(string)
+			bNetworkId, _ := bMap["network_identifier"].(string)
+
+			return cmp.Or(
+				strings.Compare(aService, bService),
+				strings.Compare(aNetworkId, bNetworkId),
+			)
+		})
+
+		m = maps.Clone(m) // avoid changing original map
+		m["service_endpoint"] = sorted
+	}
+
+	// Use default hash from sdkV2
+	var buf bytes.Buffer
+	schema.SerializeResourceForHash(&buf, m, resourceVirtualNetworkSchema()["subnet"].Elem.(*schema.Resource))
+
+	return pluginsdk.HashString(buf.String())
 }
 
 func resourceAzureSubnetHash(v any) int {

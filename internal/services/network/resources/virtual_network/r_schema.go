@@ -183,6 +183,7 @@ func resourceVirtualNetworkSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			Computed:    true, // azignore:AZS007 - pre-existing violation
 			ConfigMode:  pluginsdk.SchemaConfigModeAttr,
+			Set:         resourceVirtualNetworkSchemaSubnetHash,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
