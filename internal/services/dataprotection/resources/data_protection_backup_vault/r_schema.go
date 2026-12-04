@@ -62,6 +62,7 @@ func dataProtectionBackupVaultSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cross_subscription_restore": {
+			Description:  "The state of cross-subscription restore for this Backup Vault.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringInSlice(backupvaultresources.PossibleValuesForCrossSubscriptionRestoreState(), false),
