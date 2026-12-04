@@ -34,8 +34,9 @@ func expandPointToSiteVPNGatewayConnectionConfiguration(input []any) *[]virtualw
 				VpnClientAddressPool: &virtualwans.AddressSpace{
 					AddressPrefixes: &addressPrefixes,
 				},
-				RoutingConfiguration:   expandPointToSiteVPNGatewayConnectionRouteConfiguration(raw["route"].([]any)),
-				EnableInternetSecurity: pointer.To(raw["internet_security_enabled"].(bool)),
+				RoutingConfiguration:                 expandPointToSiteVPNGatewayConnectionRouteConfiguration(raw["route"].([]any)),
+				EnableInternetSecurity:               pointer.To(raw["internet_security_enabled"].(bool)),
+				ConfigurationPolicyGroupAssociations: expandPointToSiteVPNGatewayConnectionConfigurationPolicyGroupAssociations(raw["configuration_policy_group_associations"].([]any)),
 			},
 		})
 	}
