@@ -44,6 +44,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing := *resp.Model
+			if existing.Type != datasources.SearchIndexerDataSourceTypeAdlsgenTwo {
+				return fmt.Errorf("%s has type `%s` and cannot be managed by `%s`", *resourceId, existing.Type, r.ResourceType())
+			}
+
 			if metadata.ResourceData.HasChange("filesystem_name") {
 				existing.Container.Name = state.FilesystemName
 			}

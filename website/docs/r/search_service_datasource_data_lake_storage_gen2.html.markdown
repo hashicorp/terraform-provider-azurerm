@@ -12,7 +12,7 @@ Manages a Search Service Data Lake Storage Gen2 Data Source.
 
 ## Example Usage
 
-This example uses the system-assigned managed identity of the Search Service to access a hierarchical namespace-enabled Storage Account.
+This example configures a Search Service Data Lake Storage Gen2 Data Source using a Storage Account connection string.
 
 ```hcl
 data "azurerm_client_config" "current" {}
@@ -49,7 +49,6 @@ resource "azurerm_storage_data_lake_gen2_filesystem" "example" {
   name               = "example-storage-data-lake-gen2-filesystem"
   storage_account_id = azurerm_storage_account.example.id
 }
-
 
 resource "azurerm_search_service_datasource_data_lake_storage_gen2" "example" {
   name                         = "example-search-service-datasource-data-lake-storage-gen2"
