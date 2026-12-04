@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/vmware/2022-05-01/datastores"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
@@ -22,7 +23,6 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return err
 			}
-			clusterId := datastores.NewClusterID(id.SubscriptionId, id.ResourceGroupName, id.PrivateCloudName, id.ClusterName)
 
 			resp, err := client.Get(ctx, *id)
 			if err != nil {
@@ -32,22 +32,33 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 
-			var netAppVolumeId string
-			if model := resp.Model; model != nil {
-				if props := model.Properties; props != nil {
-					if props.NetAppVolume != nil {
-						netAppVolumeId = props.NetAppVolume.Id
-					}
-				}
-			}
-			return metadata.Encode(&NetappFileVolumeAttachment{
-				Name:            id.DataStoreName,
-				NetAppVolumeId:  netAppVolumeId,
-				VmwareClusterId: clusterId.ID(),
-			})
+			return r.flatten(metadata, id, resp.Model)
 		},
 		Timeout: 5 * time.Minute,
 	}
+}
+
+func (r Resource) flatten(metadata sdk.ResourceMetaData, id *datastores.DataStoreId, model *datastores.Datastore) error {
+	clusterId := datastores.NewClusterID(id.SubscriptionId, id.ResourceGroupName, id.PrivateCloudName, id.ClusterName)
+
+	state := NetappFileVolumeAttachment{
+		Name:            id.DataStoreName,
+		VmwareClusterId: clusterId.ID(),
+	}
+
+	if model != nil {
+		if props := model.Properties; props != nil {
+			if props.NetAppVolume != nil {
+				state.NetAppVolumeId = props.NetAppVolume.Id
+			}
+		}
+	}
+
+	if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, id); err != nil {
+		return err
+	}
+
+	return metadata.Encode(&state)
 }
 
 type NetappFileVolumeAttachment struct {

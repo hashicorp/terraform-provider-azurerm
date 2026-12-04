@@ -18,6 +18,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
+const azureVmwarePrivateCloudResourceName = "azurerm_vmware_private_cloud"
+
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Use this data source to access information about an existing Azure VMware Solution Private Cloud.",
