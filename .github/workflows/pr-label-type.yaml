@@ -2,19 +2,32 @@
 name: PR Label Type
 
 # Labels new/edited PRs by type using the title regexes in
-# .github/labeler-pull-request-triage-type.yml.
+# .github/labeler-pull-request-triage-type.yml. Privileged half of the PR change
+# relay (see README.md): pr-changed.yaml says which PR was opened or edited.
 
-permissions:
-  pull-requests: write
+permissions: {}
 
-# pull_request_target is used to label only; the PR head is never checked out
+# workflow_run is needed for write access on fork PRs, which pull_request cannot provide
 on:  # zizmor: ignore[dangerous-triggers]
-  pull_request_target:
-    types: [opened, edited]
+  workflow_run:
+    workflows:
+      - "Pull Request Changed"
+    types:
+      - completed
 
 jobs:
+  event:
+    uses: $/.github/workflows/pr-read-artifacts.yaml
+    permissions:
+      actions: read
+      pull-requests: read
+
   pr_triage_label_type:
+    needs: event
+    if: contains(fromJSON('["opened", "edited"]'), needs.event.outputs.action)
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
     steps:
       - uses: github/issue-labeler@ccca1e16fcb66762200e616fc29b57b940c1cb67 # v3.5
         continue-on-error: true
@@ -22,3 +35,4 @@ jobs:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
           configuration-path: .github/labeler-pull-request-triage-type.yml
           enable-versioned-regex: 0
+          issue-number: ${{ needs.event.outputs.prnumber }}

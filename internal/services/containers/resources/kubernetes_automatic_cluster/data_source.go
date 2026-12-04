@@ -19,7 +19,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatezones"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -439,8 +441,8 @@ func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Containers.KubernetesClustersClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := containersclient.From(metadata.Client).KubernetesClustersClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state KubernetesAutomaticClusterDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -641,10 +643,15 @@ func flattenKubernetesAutomaticClusterDataSourcePrivateCluster(profile *managedc
 		return []PrivateClusterDataSourceModel{}, nil
 	}
 
-	if privateDNSZoneID != "None" && privateDNSZoneID != "System" && privateDNSZoneID != "" {
+	switch {
+	case strings.EqualFold(privateDNSZoneID, "System"):
+		privateDNSZoneID = "System"
+	case strings.EqualFold(privateDNSZoneID, "None"):
+		privateDNSZoneID = "None"
+	case privateDNSZoneID != "":
 		parsedPrivateDNSZoneID, err := privatezones.ParsePrivateDnsZoneIDInsensitively(privateDNSZoneID)
 		if err != nil {
-			return nil, fmt.Errorf("parsing `private_cluster.0.private_dns_zone_id`: %+v", err)
+			return nil, err
 		}
 		privateDNSZoneID = parsedPrivateDNSZoneID.ID()
 	}
@@ -762,7 +769,7 @@ func flattenKubernetesAutomaticClusterDataSourceWebAppRoutingIngress(input *mana
 	if input.WebAppRouting.Identity != nil {
 		parsedResourceId, err := commonids.ParseUserAssignedIdentityIDInsensitively(pointer.From(input.WebAppRouting.Identity.ResourceId))
 		if err != nil {
-			return nil, fmt.Errorf("parsing `web_app_routing_ingress.0.web_app_routing_identity.0.user_assigned_identity_id`: %+v", err)
+			return nil, err
 		}
 
 		webAppRoutingIdentity = append(webAppRoutingIdentity, WebAppRoutingIdentityDataSourceModel{
