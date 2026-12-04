@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -79,13 +80,29 @@ func flattenAzureRmCosmosDBAccountVirtualNetworkRules(rules *[]cosmosdb.VirtualN
 		for _, r := range *rules {
 			rule := map[string]any{
 				"id":                                   *r.Id,
-				"ignore_missing_vnet_service_endpoint": *r.IgnoreMissingVNetServiceEndpoint,
+				"ignore_missing_vnet_service_endpoint": pointer.From(r.IgnoreMissingVNetServiceEndpoint),
 			}
 			results.Add(rule)
 		}
 	}
 
 	return &results
+}
+
+func flattenAzureRmCosmosDBAccountVirtualNetworkSubnetIds(rules *[]cosmosdb.VirtualNetworkRule) ([]string, []string, error) {
+	var subnets, ignoredEndpoints []string
+	for _, rule := range pointer.From(rules) {
+		id, err := commonids.ParseSubnetIDInsensitively(pointer.From(rule.Id))
+		if err != nil {
+			return nil, nil, err
+		}
+		if pointer.From(rule.IgnoreMissingVNetServiceEndpoint) {
+			ignoredEndpoints = append(ignoredEndpoints, id.ID())
+		} else {
+			subnets = append(subnets, id.ID())
+		}
+	}
+	return subnets, ignoredEndpoints, nil
 }
 
 func flattenCosmosdbAccountBackup(input cosmosdb.BackupPolicy) ([]any, error) {
