@@ -219,6 +219,14 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 			Default:     true,
 		},
 
+		"data_access_authentication_mode": {
+			Description:  "The additional authentication requirements when exporting or uploading to the disk.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			Default:      disks.DataAccessAuthModeNone,
+			ValidateFunc: validation.StringInSlice(disks.PossibleValuesForDataAccessAuthMode(), false),
+		},
+
 		"tier": {
 			Description: "The disk performance tier to use. This feature is currently supported only for premium SSDs.",
 			Type:        pluginsdk.TypeString,

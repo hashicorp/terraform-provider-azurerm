@@ -92,6 +92,7 @@ func resourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("max_shares", props.MaxShares)
 			d.Set("hyper_v_generation", pointer.FromEnum(props.HyperVGeneration))
 			d.Set("network_access_policy", pointer.FromEnum(props.NetworkAccessPolicy))
+			d.Set("data_access_authentication_mode", flattenDataAccessAuthMode(props.DataAccessAuthMode))
 			d.Set("disk_access_id", props.DiskAccessId)
 			d.Set("public_network_access_enabled", *props.PublicNetworkAccess == disks.PublicNetworkAccessEnabled)
 
@@ -132,4 +133,12 @@ func resourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	return pluginsdk.SetResourceIdentityData(d, id)
+}
+
+func flattenDataAccessAuthMode(input *disks.DataAccessAuthMode) string {
+	if input == nil {
+		return string(disks.DataAccessAuthModeNone)
+	}
+
+	return string(*input)
 }

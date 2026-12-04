@@ -178,6 +178,7 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
+	props.DataAccessAuthMode = pointer.ToEnum[disks.DataAccessAuthMode](d.Get("data_access_authentication_mode").(string))
 	props.NetworkAccessPolicy = pointer.ToEnum[disks.NetworkAccessPolicy](d.Get("network_access_policy").(string))
 
 	if diskAccessID := d.Get("disk_access_id").(string); d.HasChange("disk_access_id") {
