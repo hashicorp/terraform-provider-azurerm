@@ -5,14 +5,18 @@ package function_app_flex_consumption_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
@@ -386,6 +390,89 @@ func TestAccFunctionAppFlexConsumption_deploymentStorageUpdate(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("kind").HasValue("functionapp,linux"),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+	})
+}
+
+func TestAccFunctionAppFlexConsumption_backendStorageAuthenticationUpdate(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
+	r := FunctionAppFlexConsumptionResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+		{
+			Config: r.backendStorageUseMsi(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+		{
+			Config: r.backendStorageUseKeyVault(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+	})
+}
+
+func TestAccFunctionAppFlexConsumption_deploymentStorageAuthenticationUpdate(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
+	r := FunctionAppFlexConsumptionResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+		{
+			Config: r.storageUserAssignedIdentity1(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+		{
+			Config: r.storageSystemAssignedIdentity(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("site_credential.0.password"),
+	})
+}
+
+func TestAccFunctionAppFlexConsumption_backendStorageEmptyAccountKeyMigratedToMsi(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
+	r := FunctionAppFlexConsumptionResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			// azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
+			// validate the fix of https://github.com/hashicorp/terraform-provider-azurerm/issues/29149).
+			Config: r.backendStorageUseMsi(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				data.CheckWithClient(r.setBackendStorageEmptyAccountKey),
+			),
+		},
+		{
+			Config: r.backendStorageUseMsiWithTags(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				data.CheckWithClient(r.checkBackendStorageUsesAccountName),
 			),
 		},
 		data.ImportStep("site_credential.0.password"),
@@ -983,6 +1070,71 @@ func (r FunctionAppFlexConsumptionResource) Exists(ctx context.Context, client s
 	return pointer.To(resp.Model != nil), nil
 }
 
+func (r FunctionAppFlexConsumptionResource) setBackendStorageEmptyAccountKey(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+
+	id, err := commonids.ParseFunctionAppID(state.ID)
+	if err != nil {
+		return err
+	}
+
+	storageDomainSuffix, ok := account.From(client).Environment.Storage.DomainSuffix()
+	if !ok {
+		return errors.New("could not determine Storage domain suffix")
+	}
+
+	webAppsClient := appserviceclient.From(client).WebAppsClient
+	appSettings, err := webAppsClient.ListApplicationSettings(ctx, *id)
+	if err != nil {
+		return fmt.Errorf("retrieving App Settings for %s: %+v", id, err)
+	}
+	if appSettings.Model == nil || appSettings.Model.Properties == nil {
+		return fmt.Errorf("retrieving App Settings for %s: `properties` was nil", id)
+	}
+
+	settings := *appSettings.Model.Properties
+	accountName := state.Attributes["backend_storage.0.name"]
+	settings["AzureWebJobsStorage"] = fmt.Sprintf("DefaultEndpointsProtocol=https;AccountName=%s;AccountKey=;EndpointSuffix=%s", accountName, *storageDomainSuffix)
+	delete(settings, "AzureWebJobsStorage__accountName")
+
+	if _, err := webAppsClient.UpdateApplicationSettings(ctx, *id, webapps.StringDictionary{Properties: &settings}); err != nil {
+		return fmt.Errorf("updating App Settings for %s: %+v", id, err)
+	}
+
+	return nil
+}
+
+func (r FunctionAppFlexConsumptionResource) checkBackendStorageUsesAccountName(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+
+	id, err := commonids.ParseFunctionAppID(state.ID)
+	if err != nil {
+		return err
+	}
+
+	appSettings, err := appserviceclient.From(client).WebAppsClient.ListApplicationSettings(ctx, *id)
+	if err != nil {
+		return fmt.Errorf("retrieving App Settings for %s: %+v", id, err)
+	}
+	if appSettings.Model == nil || appSettings.Model.Properties == nil {
+		return fmt.Errorf("retrieving App Settings for %s: `properties` was nil", id)
+	}
+
+	settings := *appSettings.Model.Properties
+	if v, ok := settings["AzureWebJobsStorage"]; ok {
+		return fmt.Errorf("expected `AzureWebJobsStorage` to be removed from %s, got %q", id, v)
+	}
+
+	expected := state.Attributes["backend_storage.0.name"]
+	if v := settings["AzureWebJobsStorage__accountName"]; v != expected {
+		return fmt.Errorf("expected `AzureWebJobsStorage__accountName` on %s to be %q, got %q", id, expected, v)
+	}
+
+	return nil
+}
+
 func TestAccFunctionAppFlexConsumption_vNetIntegrationWithVnetProperties(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -1508,6 +1660,43 @@ resource "azurerm_function_app_flex_consumption" "test" {
   instance_memory_in_mb  = 2048
 
   site_config {}
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r FunctionAppFlexConsumptionResource) backendStorageUseMsiWithTags(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%s
+
+resource "azurerm_function_app_flex_consumption" "test" {
+  name                = "acctest-LFA-%d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  service_plan_id     = azurerm_service_plan.test.id
+
+  backend_storage {
+    name = azurerm_storage_account.test.name
+  }
+
+  deployment_storage {
+    container_endpoint = "${azurerm_storage_account.test.primary_blob_endpoint}${azurerm_storage_container.test.name}"
+    access_key         = azurerm_storage_account.test.primary_access_key
+  }
+
+  runtime_name           = "node"
+  runtime_version        = "20"
+  maximum_instance_count = 50
+  instance_memory_in_mb  = 2048
+
+  site_config {}
+
+  tags = {
+    environment = "AccTest"
+  }
 }
 `, r.template(data), data.RandomInteger)
 }
@@ -2813,90 +3002,6 @@ resource "azurerm_user_assigned_identity" "test" {
 }
 
 func (FunctionAppFlexConsumptionResource) template(data acceptance.TestData) string {
-	if !features.SixPointOh() {
-		return fmt.Sprintf(`
-resource "azurerm_resource_group" "test" {
-  name     = "acctestRG-LFA-%[1]d"
-  location = "%[2]s"
-}
-
-resource "azurerm_storage_account" "backend" {
-  name                     = "acctestdesabk%[3]s"
-  resource_group_name      = azurerm_resource_group.test.name
-  location                 = azurerm_resource_group.test.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-}
-
-resource "azurerm_storage_account" "test" {
-  name                     = "acctestdeploy%[4]s"
-  resource_group_name      = azurerm_resource_group.test.name
-  location                 = azurerm_resource_group.test.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-}
-
-resource "azurerm_storage_container" "test" {
-  name                  = "acctestblobforfc"
-  storage_account_id    = azurerm_storage_account.test.id
-  container_access_type = "private"
-}
-
-resource "azurerm_storage_container" "test1" {
-  name                  = "acctestblobforfc1"
-  storage_account_id    = azurerm_storage_account.test.id
-  container_access_type = "private"
-}
-
-resource "azurerm_storage_container" "backend" {
-  name                  = "acctestblobforbackend"
-  storage_account_id    = azurerm_storage_account.backend.id
-  container_access_type = "private"
-}
-
-data "azurerm_storage_account_sas" "test" {
-  connection_string = azurerm_storage_account.test.primary_connection_string
-  https_only        = true
-
-  resource_types {
-    service   = false
-    container = false
-    object    = true
-  }
-
-  services {
-    blob  = true
-    queue = false
-    table = false
-    file  = false
-  }
-
-  start  = "2021-04-01"
-  expiry = "2024-03-30"
-
-  permissions {
-    read    = false
-    write   = true
-    delete  = false
-    list    = false
-    add     = false
-    create  = false
-    update  = false
-    process = false
-    tag     = false
-    filter  = false
-  }
-}
-
-resource "azurerm_service_plan" "test" {
-  name                = "acctestASP-%[1]d"
-  location            = azurerm_resource_group.test.location
-  resource_group_name = azurerm_resource_group.test.name
-  os_type             = "Linux"
-  sku_name            = "FC1"
-}
-		`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomString)
-	}
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-LFA-%[1]d"
@@ -2982,86 +3087,6 @@ resource "azurerm_service_plan" "test" {
 }
 
 func (FunctionAppFlexConsumptionResource) templateEnabledAiDetector(data acceptance.TestData) string {
-	if !features.SixPointOh() {
-		return fmt.Sprintf(`
-resource "azurerm_resource_group" "test" {
-  name     = "acctestRG-LFA-%[1]d"
-  location = "%s"
-}
-
-resource "azurerm_log_analytics_workspace" "test" {
-  name                = "acctestlaw-%d"
-  location            = azurerm_resource_group.test.location
-  resource_group_name = azurerm_resource_group.test.name
-  sku                 = "PerGB2018"
-  retention_in_days   = 30
-}
-
-resource "azurerm_application_insights" "test" {
-  name                = "acctestappinsights-%d"
-  location            = azurerm_resource_group.test.location
-  resource_group_name = azurerm_resource_group.test.name
-  application_type    = "web"
-  workspace_id        = azurerm_log_analytics_workspace.test.id
-}
-
-resource "azurerm_storage_account" "test" {
-  name                     = "acctestsa%s"
-  resource_group_name      = azurerm_resource_group.test.name
-  location                 = azurerm_resource_group.test.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-}
-
-resource "azurerm_storage_container" "test" {
-  name                  = "acctestblobforfc"
-  storage_account_id    = azurerm_storage_account.test.id
-  container_access_type = "private"
-}
-
-data "azurerm_storage_account_sas" "test" {
-  connection_string = azurerm_storage_account.test.primary_connection_string
-  https_only        = true
-
-  resource_types {
-    service   = false
-    container = false
-    object    = true
-  }
-
-  services {
-    blob  = true
-    queue = false
-    table = false
-    file  = false
-  }
-
-  start  = "2021-04-01"
-  expiry = "2024-03-30"
-
-  permissions {
-    read    = false
-    write   = true
-    delete  = false
-    list    = false
-    add     = false
-    create  = false
-    update  = false
-    process = false
-    tag     = false
-    filter  = false
-  }
-}
-
-resource "azurerm_service_plan" "test" {
-  name                = "acctestASP-%[1]d"
-  location            = azurerm_resource_group.test.location
-  resource_group_name = azurerm_resource_group.test.name
-  os_type             = "Linux"
-  sku_name            = "FC1"
-}
-		`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomString, data.RandomInteger)
-	}
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-LFA-%[1]d"

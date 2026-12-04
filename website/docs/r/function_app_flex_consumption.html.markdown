@@ -59,7 +59,8 @@ resource "azurerm_function_app_flex_consumption" "example" {
   service_plan_id     = azurerm_service_plan.example.id
 
   backend_storage {
-    name = azurerm_storage_account.example.primary_access_key
+    name       = azurerm_storage_account.example.name
+    access_key = azurerm_storage_account.example.primary_access_key
   }
 
   deployment_storage {
@@ -88,11 +89,7 @@ The following arguments are supported:
 
 * `service_plan_id` - (Required) The ID of the App Service Plan within which to create this Function App. Changing this forces a new Linux Function App to be created.
 
-* `backend_storage` - (Required) A `backend_storage` block as defined below.
-
 * `site_config` - (Required) A `site_config` block as defined below.
-
-* `deployment_storage` - (Required) A `deployment_storage` block as defined below.
 
 * `runtime_name` - (Required) The Runtime of the Linux Function App. Possible values are `node`, `dotnet-isolated`, `powershell`, `python`, `java` and `custom`.
 
@@ -104,7 +101,7 @@ The following arguments are supported:
 
 * `app_settings` - (Optional) A map of key-value pairs for [App Settings](https://docs.microsoft.com/azure/azure-functions/functions-app-settings) and custom values.
 
-~> **Note:** For storage related settings, please use related properties that are available such as `storage_access_key`, terraform will assign the value to keys such as `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING`, `AzureWebJobsStorage` in app_setting.
+~> **Note:** For storage related settings, please use the `backend_storage` and `deployment_storage` blocks, terraform will assign the values to keys such as `AzureWebJobsStorage`, `AzureWebJobsStorage__accountName` and `DEPLOYMENT_STORAGE_CONNECTION_STRING` in app_setting.
 
 ~> **Note:** For application insight related settings, please use `application_insights_connection_string` and `application_insights_key`, terraform will assign the value to the key `APPINSIGHTS_INSTRUMENTATIONKEY` and `APPLICATIONINSIGHTS_CONNECTION_STRING` in app setting.
 
@@ -116,6 +113,10 @@ The following arguments are supported:
 
 * `auth_settings_v2` - (Optional) An `auth_settings_v2` block as defined below.
 
+* `backend_storage` - (Optional) A `backend_storage` block as defined below.
+
+~> **Note:** `backend_storage` and `deployment_storage` must be specified together.
+
 * `client_certificate_enabled` - (Optional) Should the Function App use Client Certificates.
 
 * `client_certificate_mode` - (Optional) The mode of the Function App's client certificates requirement for incoming requests. Possible values are `Required`, `Optional`, and `OptionalInteractiveUser`. Defaults to `Optional`.
@@ -123,6 +124,8 @@ The following arguments are supported:
 * `client_certificate_exclusion_paths` - (Optional) Paths to exclude when using client certificates, separated by ;
 
 * `connection_string` - (Optional) One or more `connection_string` blocks as defined below.
+
+* `deployment_storage` - (Optional) A `deployment_storage` block as defined below.
 
 * `enabled` - (Optional) Is the Function App enabled? Defaults to `true`.
 
@@ -132,7 +135,7 @@ The following arguments are supported:
 
 * `identity` - (Optional) A `identity` block as defined below.
 
-* `key_vault_reference_identity_id` - (Optional) The User Assigned Identity ID used for accessing KeyVault secrets. The identity must be assigned to the application in the `identity` block. [For more information see - Access vaults with a user-assigned identity](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references#access-vaults-with-a-user-assigned-identity). Defaults to `SystemAssigned`.
+* `key_vault_reference_identity_id` - (Optional) The User Assigned Identity ID used for accessing KeyVault secrets. The identity must be assigned to the application in the `identity` block. [For more information see - Access vaults with a user-assigned identity](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references#access-vaults-with-a-user-assigned-identity). When not specified, the Function App's System Assigned Identity is used.
 
 * `sticky_settings` - (Optional) A `sticky_settings` block as defined below.
 
@@ -160,21 +163,23 @@ The following arguments are supported:
 
 * `zip_deploy_file` - (Optional) The local path and filename of the Zip packaged application to deploy to this Linux Function App.
 
-~> **Note:** Using this value requires either `WEBSITE_RUN_FROM_PACKAGE=1` or `SCM_DO_BUILD_DURING_DEPLOYMENT=true` to be set on the App in `app_settings`. Refer to the [Azure docs](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies) for further details.
+~> **Note:** Flex Consumption apps run from the deployment package by default, so `WEBSITE_RUN_FROM_PACKAGE` should not be set in `app_settings`. Refer to the [Azure docs](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies) for further details.
 
 ---
 
 A `backend_storage` block supports the following:
 
-* `name` - (Required) The name of the Function App backend runtime to access the deployment backend storage.
+* `name` - (Optional) The name of the Storage Account used by the Function App backend runtime.
 
-* `access_key` - (Optional) The access key used by the Function App backend runtime to access the deployment backend storage.
+* `access_key` - (Optional) The access key used by the Function App backend runtime to access the Storage Account specified by `name`. Conflicts with `key_vault_secret_id`.
 
-~> **Note:** When using `name` without `access_key`, identity-based authentication is configured. Enable the Function App's system-assigned managed identity using the `identity` block and grant it the required Storage Account data-plane roles; these permissions are not created automatically.
+~> **Note:** When `name` is specified without `access_key`, the Function App connects to the Storage Account using its System Assigned Identity, via the `AzureWebJobsStorage__accountName` App Setting. Enable the System Assigned Identity using the `identity` block and grant it the required Storage Account data-plane roles; these permissions are not created automatically.
 
-* `key_vault_secret_id` - (Optional) The Key Vault Secret ID, optionally including version, that contains the Connection String to connect to the storage account.
+~> **Note:** To connect to the Storage Account using a User Assigned Identity instead, assign the identity in the `identity` block and set `AzureWebJobsStorage__credential` to `managedidentity` and `AzureWebJobsStorage__clientId` to the identity's Client ID in `app_settings`.
 
-~> **Note:** `key_vault_secret_id` cannot be used with `name`.
+* `key_vault_secret_id` - (Optional) The Key Vault Secret ID, optionally including version, that contains the Connection String to connect to the Storage Account. Conflicts with `access_key`.
+
+~> **Note:** Exactly one of `name` or `key_vault_secret_id` must be specified.
 
 ~> **Note:** `key_vault_secret_id` used without a version will use the latest version of the secret, however, the service can take up to 24h to pick up a rotation of the latest version. See the [official docs](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references#rotation) for more information.
 
@@ -191,8 +196,6 @@ A `deployment_storage` block supports the following:
 * `user_assigned_identity_id` - (Optional) The resource ID of the user-assigned managed identity used to access the deployment storage. Conflicts with `access_key`.
 
 ~> **Note:** if `access_key` and `user_assigned_identity_id` is not specified, storage authentication type will be set to `SystemAssignedIdentity`.
-
-~> **Note:** Flex Consumption apps run from a package by default. Do not set `WEBSITE_RUN_FROM_PACKAGE` for this hosting plan. Refer to the [package deployment documentation](https://learn.microsoft.com/azure/azure-functions/deployment-zip-push) for Flex Consumption deployment guidance.
 
 ---
 

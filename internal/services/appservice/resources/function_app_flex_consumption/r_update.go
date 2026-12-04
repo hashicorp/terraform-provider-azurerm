@@ -180,7 +180,11 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("key_vault_reference_identity_id") {
-				model.Properties.KeyVaultReferenceIdentity = pointer.To(state.KeyVaultReferenceIdentityId)
+				keyVaultReferenceIdentity := "SystemAssigned"
+				if state.KeyVaultReferenceIdentityId != "" {
+					keyVaultReferenceIdentity = state.KeyVaultReferenceIdentityId
+				}
+				model.Properties.KeyVaultReferenceIdentity = pointer.To(keyVaultReferenceIdentity)
 			}
 
 			// Note: We process this regardless to give us a "clean" view of service-side app_settings, so we can reconcile the user-defined entries later
