@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/schemaregistry"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2026-01-01/schemagroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -61,12 +61,12 @@ func TestAccEventHubNamespaceSchemaRegistry_schemaTypeJson(t *testing.T) {
 }
 
 func (EventhubNamespaceSchemaGroupResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := schemaregistry.ParseSchemaGroupID(state.ID)
+	id, err := schemagroups.ParseSchemaGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := eventhubclient.From(clients).SchemaRegistryClient.Get(ctx, *id)
+	resp, err := eventhubclient.From(clients).SchemaRegistryClient.SchemaRegistryGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", *id, err)
 	}
