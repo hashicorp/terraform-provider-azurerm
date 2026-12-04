@@ -6,7 +6,7 @@ package maintenance_assignment_virtual_machine
 import (
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachines"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/configurationassignments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/resources/maintenance_assignment_virtual_machine/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
