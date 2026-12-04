@@ -6,17 +6,14 @@ package backup_container_storage_account
 import (
 	"fmt"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protectioncontainers"
-	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2025-08-01/protectioncontainers"
 	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBackupProtectionContainerStorageAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 	client := recoveryservicesclient.From(meta).BackupProtectionContainersClient
-	opClient := recoveryservicesclient.From(meta).BackupOperationStatusesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
@@ -25,26 +22,8 @@ func resourceBackupProtectionContainerStorageAccountDelete(d *pluginsdk.Resource
 		return err
 	}
 
-	resp, err := client.Unregister(ctx, *id)
-	if err != nil {
-		return fmt.Errorf("deregistering %s: %+v", id, err)
-	}
-
-	locationURL, err := resp.HttpResponse.Location()
-	if err != nil || locationURL == nil {
-		return fmt.Errorf("unregistering backup protection container %s : Location header missing or empty", id.String())
-	}
-
-	opResourceID := helpers.HandleAzureSdkForGoBug2824(locationURL.Path)
-
-	parsedLocation, err := azure.ParseAzureResourceID(opResourceID)
-	if err != nil {
-		return err
-	}
-	operationID := parsedLocation.Path["backupOperationResults"]
-
-	if err = resourceBackupProtectionContainerStorageAccountWaitForOperation(ctx, opClient, id.VaultName, id.ResourceGroupName, operationID, d); err != nil {
-		return err
+	if err = client.UnregisterThenPoll(ctx, *id); err != nil {
+		return fmt.Errorf("unregistering %s: %+v", id, err)
 	}
 
 	return nil
