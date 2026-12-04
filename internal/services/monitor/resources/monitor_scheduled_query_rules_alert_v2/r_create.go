@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -29,6 +30,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
+
+			severityLevel, err := helpers.NormalizeMonitorSeverity(model.Severity)
+			if err != nil {
+				return fmt.Errorf("invalid severity %q: %s", model.Severity, err)
+			}
+			severity := scheduledqueryrules.AlertSeverity(severityLevel)
 
 			client := monitorclient.From(metadata.Client).ScheduledQueryRulesV2Client
 			subscriptionId := account.From(metadata.Client).SubscriptionId
@@ -53,7 +60,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					CheckWorkspaceAlertsStorageConfigured: &model.CheckWorkspaceAlertsStorageConfigured,
 					Enabled:                               &model.Enabled,
 					Scopes:                                &model.Scopes,
-					Severity:                              &model.Severity,
+					Severity:                              &severity,
 					SkipQueryValidation:                   &model.SkipQueryValidation,
 					TargetResourceTypes:                   &model.TargetResourceTypes,
 				},
