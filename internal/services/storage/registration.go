@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_account_static_website"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_account_table_properties"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_blob"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_blob_content"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_blob_inventory_policy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_container"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_container_immutability_policy"
@@ -111,6 +112,7 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 func (r Registration) DataSources() []sdk.DataSource {
 	return []sdk.DataSource{
 		storage_account_static_website.DataSource{},
+		storage_blob_content.DataSource{},
 		storage_containers.DataSource{},
 		storage_table.DataSource{},
 		storage_table_entities.DataSource{},
