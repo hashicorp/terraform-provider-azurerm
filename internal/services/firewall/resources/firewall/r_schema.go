@@ -177,7 +177,7 @@ func firewallSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      1,
-						ValidateFunc: validation.IntAtLeast(1),
+						ValidateFunc: validation.IntAtLeast(0),
 					},
 					"public_ip_addresses": {
 						Description: "The list of public IP addresses associated with the Firewall.",
