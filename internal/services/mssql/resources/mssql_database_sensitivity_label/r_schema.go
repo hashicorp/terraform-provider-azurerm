@@ -13,6 +13,7 @@ import (
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"column_name": {
+			Description:  "The name of the column to classify.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"database_id": {
+			Description:  "The ID of the MSSQL Database containing the column.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +29,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"schema_name": {
+			Description:  "The name of the schema containing the table.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,6 +37,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"table_name": {
+			Description:  "The name of the table containing the column.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -41,6 +45,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"information_type": {
+			Description:  "The type of information stored in the column.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringLenBetween(1, 128),
@@ -48,18 +53,21 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"information_type_id": {
+			Description:  "The UUID of the information type.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,
 		},
 
 		"label_id": {
+			Description:  "The UUID of the sensitivity label.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,
 		},
 
 		"label_name": {
+			Description:  "The name of the sensitivity label assigned to the column.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringLenBetween(1, 128),
@@ -67,8 +75,9 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"rank": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The sensitivity rank of the column.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				// Note: Whilst the `None` value exists it's handled in the Create/Update and Read functions.
 				string(sensitivitylabels.SensitivityLabelRankCritical),
