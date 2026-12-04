@@ -188,6 +188,51 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 				return nil
 			},
+			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+				if key := "network_profile.0.nat_gateway_profile.0.sku"; d.HasChange(key) {
+					old, updated := d.GetChange(key)
+					if old.(string) == string(managedclusters.ManagedClusterNATGatewaySkuStandardVTwo) &&
+						updated.(string) == string(managedclusters.ManagedClusterNATGatewaySkuStandard) {
+						return errors.New("`network_profile.0.nat_gateway_profile.0.sku` cannot be changed from `StandardV2` to `Standard`, downgrading the NAT Gateway SKU is not supported")
+					}
+				}
+
+				return nil
+			},
+			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+				networkProfiles := d.GetRawConfig().GetAttr("network_profile")
+				if !networkProfiles.IsKnown() || networkProfiles.IsNull() || networkProfiles.LengthInt() == 0 {
+					return nil
+				}
+				networkProfile := networkProfiles.AsValueSlice()[0]
+
+				natGatewayProfile := networkProfile.GetAttr("nat_gateway_profile")
+				if !natGatewayProfile.IsKnown() || natGatewayProfile.IsNull() || natGatewayProfile.LengthInt() == 0 {
+					return nil
+				}
+
+				sku := natGatewayProfile.AsValueSlice()[0].GetAttr("sku")
+				if sku.IsNull() || !sku.IsKnown() {
+					return nil
+				}
+
+				outboundType := networkProfile.GetAttr("outbound_type")
+				if !outboundType.IsKnown() {
+					return nil
+				}
+
+				outboundTypeValue := string(managedclusters.OutboundTypeLoadBalancer)
+				if !outboundType.IsNull() {
+					outboundTypeValue = outboundType.AsString()
+				}
+
+				if outboundTypeValue != string(managedclusters.OutboundTypeManagedNATGateway) &&
+					outboundTypeValue != string(managedclusters.OutboundTypeNone) {
+					return errors.New("`network_profile.0.nat_gateway_profile.0.sku` may only be set when `network_profile.0.outbound_type` is `managedNATGateway` or `none`")
+				}
+
+				return nil
+			},
 		),
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),

@@ -1251,6 +1251,14 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 										Type: pluginsdk.TypeString,
 									},
 								},
+								"sku": {
+									Description: "The SKU of the managed cluster NAT Gateway.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
+									// NOTE: O+C Azure sets a region-specific default if not provided
+									Computed:     true,
+									ValidateFunc: validation.StringInSlice(managedclusters.PossibleValuesForManagedClusterNATGatewaySku(), false),
+								},
 							},
 						},
 					},
