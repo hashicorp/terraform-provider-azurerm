@@ -135,6 +135,7 @@ func resourceMsSqlDatabaseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"federated_client_id": {
+			Description:  "The Client ID of the multi-tenant Microsoft Entra ID application used to access a customer-managed key in a different tenant.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,
