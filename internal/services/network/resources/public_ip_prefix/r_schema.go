@@ -59,7 +59,6 @@ func publicIpPrefixSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
-			Default:      28,
 			ValidateFunc: validation.IntBetween(0, 127),
 		},
 
