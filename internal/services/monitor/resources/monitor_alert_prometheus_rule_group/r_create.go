@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/ctyhelpers"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -82,8 +83,10 @@ func expandPrometheusRuleModel(inputList []PrometheusRuleModel, d *schema.Resour
 		if v.Alert != "" {
 			output.Actions = expandPrometheusRuleGroupActionModel(v.Action)
 			output.Alert = pointer.To(v.Alert)
-			if v, ok := d.GetOk(fmt.Sprintf("rule.%d.severity", i)); ok {
-				output.Severity = pointer.To(int64(v.(int)))
+			// Use raw config for severity so an explicit 0 is distinguished from unset.
+			if rawSeverity, diags := d.GetRawConfigAt(ctyhelpers.ConstructCtyPath(fmt.Sprintf("rule.%d.severity", i))); !diags.HasError() && !rawSeverity.IsNull() {
+				severity, _ := rawSeverity.AsBigFloat().Int64()
+				output.Severity = pointer.To(severity)
 			}
 			output.Annotations = pointer.To(v.Annotations)
 			output.ResolveConfiguration = expandPrometheusRuleAlertResolutionModel(v.AlertResolution)
