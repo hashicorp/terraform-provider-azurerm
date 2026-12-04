@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/edgezones"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/blobservices"
@@ -512,16 +511,5 @@ func expandAccountSASPolicy(input []any) *storageaccounts.SasPolicy {
 	return &storageaccounts.SasPolicy{
 		ExpirationAction:    storageaccounts.ExpirationAction(raw["expiration_action"].(string)),
 		SasExpirationPeriod: raw["expiration_period"].(string),
-	}
-}
-
-func expandEdgeZone(input string) *edgezones.Model {
-	normalized := edgezones.Normalize(input)
-	if normalized == "" {
-		return nil
-	}
-
-	return &edgezones.Model{
-		Name: normalized,
 	}
 }

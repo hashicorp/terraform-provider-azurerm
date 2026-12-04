@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/edgezones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -21,7 +21,7 @@ func resourceNetworkInterfaceFlatten(d *pluginsdk.ResourceData, id *commonids.Ne
 
 	if ni != nil {
 		d.Set("location", location.NormalizeNilable(ni.Location))
-		d.Set("edge_zone", helpers.FlattenEdgeZoneModel(ni.ExtendedLocation))
+		d.Set("edge_zone", edgezones.Flatten(ni.ExtendedLocation))
 
 		if props := ni.Properties; props != nil {
 			primaryPrivateIPAddress, privateIPAddresses := flattenNetworkInterfacePrivateIPAddresses(props.IPConfigurations)
