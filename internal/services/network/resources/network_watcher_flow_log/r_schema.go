@@ -60,6 +60,12 @@ func networkWatcherFlowLogSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 		},
 
+		"filtering_criteria": {
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringLenBetween(0, 1000),
+		},
+
 		"retention_policy": {
 			Type:     pluginsdk.TypeList,
 			Required: true,

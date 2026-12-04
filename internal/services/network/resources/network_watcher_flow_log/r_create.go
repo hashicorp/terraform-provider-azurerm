@@ -73,6 +73,10 @@ func resourceNetworkWatcherFlowLogCreate(d *pluginsdk.ResourceData, meta any) er
 		Tags: tags.Expand(d.Get("tags").(map[string]any)),
 	}
 
+	if criteria, ok := d.GetOk("filtering_criteria"); ok {
+		parameters.Properties.EnabledFilteringCriteria = pointer.To(criteria.(string))
+	}
+
 	if _, ok := d.GetOk("traffic_analytics"); ok {
 		parameters.Properties.FlowAnalyticsConfiguration = expandNetworkWatcherFlowLogTrafficAnalytics(d)
 	}
