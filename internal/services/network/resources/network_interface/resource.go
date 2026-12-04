@@ -4,6 +4,7 @@
 package network_interface
 
 import (
+	"context"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -40,6 +41,18 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		Schema: networkInterfaceSchema(),
+
+		CustomizeDiff: pluginsdk.CustomDiffWithAll(
+			func(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
+				if diff.HasChange("ip_configuration") {
+					if err := diff.SetNewComputed("private_ip_address"); err != nil {
+						return err
+					}
+					return diff.SetNewComputed("private_ip_addresses")
+				}
+				return nil
+			},
+		),
 	}
 
 	if !features.SixPointOh() {
