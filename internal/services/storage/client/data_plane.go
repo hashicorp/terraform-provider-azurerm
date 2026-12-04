@@ -49,7 +49,12 @@ func (c *Client) configureDataPlane(ctx context.Context, clientName, resourceIde
 	}
 
 	if operation.SupportsAadAuthentication && c.authConfigForAzureAD != nil {
-		api := c.authConfigForAzureAD.Environment.Storage.WithResourceIdentifier(resourceIdentifier)
+		rid := c.aadAuthResourceIdentifier
+		if rid == "" {
+			rid = resourceIdentifier
+		}
+		api := c.authConfigForAzureAD.Environment.Storage.WithResourceIdentifier(rid)
+
 		storageAuth, err := auth.NewAuthorizerFromCredentials(ctx, *c.authConfigForAzureAD, api)
 		if err != nil {
 			return fmt.Errorf("unable to build authorizer for Storage API: %+v", err)
