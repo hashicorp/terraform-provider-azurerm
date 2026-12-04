@@ -280,10 +280,19 @@ func resourceLinuxVirtualMachineScaleSetUpdate(d *pluginsdk.ResourceData, meta a
 		updateProps.VirtualMachineProfile.ScheduledEventsProfile = helpers.ExpandVirtualMachineScaleSetScheduledEventsProfile(notificationRaw)
 	}
 
-	if d.HasChange("encryption_at_host_enabled") {
-		updateProps.VirtualMachineProfile.SecurityProfile = &virtualmachinescalesets.SecurityProfile{
-			EncryptionAtHost: pointer.To(d.Get("encryption_at_host_enabled").(bool)),
+	if d.HasChanges("security_profile") {
+		osDiskRaw := d.Get("os_disk").([]any)
+		securityEncryptionType := osDiskRaw[0].(map[string]any)["security_encryption_type"].(string)
+		securityProfile, err := helpers.ExpandVirtualMachineScaleSetSecurityProfile(d.Get("security_profile").([]any), securityEncryptionType)
+		if err != nil {
+			return err
 		}
+		if securityProfile == nil {
+			securityProfile = &virtualmachinescalesets.SecurityProfile{
+				EncryptionAtHost: pointer.To(false),
+			}
+		}
+		updateProps.VirtualMachineProfile.SecurityProfile = securityProfile
 	}
 
 	if d.HasChange("automatic_instance_repair") {

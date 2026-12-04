@@ -247,27 +247,10 @@ func resourceWindowsVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, meta a
 				}
 				d.Set("extensions_time_budget", extensionsTimeBudget)
 
-				encryptionAtHostEnabled := false
-				vtpmEnabled := false
-				secureBootEnabled := false
-
-				if securityProfile := profile.SecurityProfile; securityProfile != nil {
-					if securityProfile.EncryptionAtHost != nil {
-						encryptionAtHostEnabled = *securityProfile.EncryptionAtHost
-					}
-					if uefi := profile.SecurityProfile.UefiSettings; uefi != nil {
-						if uefi.VTpmEnabled != nil {
-							vtpmEnabled = *uefi.VTpmEnabled
-						}
-						if uefi.SecureBootEnabled != nil {
-							secureBootEnabled = *uefi.SecureBootEnabled
-						}
-					}
+				if err := d.Set("security_profile", helpers.FlattenVirtualMachineScaleSetSecurityProfile(profile.SecurityProfile, d)); err != nil {
+					return fmt.Errorf("setting `security_profile`: %+v", err)
 				}
 
-				d.Set("encryption_at_host_enabled", encryptionAtHostEnabled)
-				d.Set("vtpm_enabled", vtpmEnabled)
-				d.Set("secure_boot_enabled", secureBootEnabled)
 				d.Set("user_data", profile.UserData)
 			}
 		}
