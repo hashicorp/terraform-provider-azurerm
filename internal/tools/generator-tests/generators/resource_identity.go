@@ -475,12 +475,12 @@ func (d *resourceIdentityData) exec() error {
 	}
 
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
-		return fmt.Errorf("failed creating output directory %s: %w", outputDir, err)
+		return fmt.Errorf("creating output directory %s: %w", outputDir, err)
 	}
 
 	f, err := os.Create(outputPath)
 	if err != nil {
-		return fmt.Errorf("failed opening output resource file for writing: %+v", err.Error())
+		return fmt.Errorf("opening output resource file for writing: %+v", err.Error())
 	}
 	defer func(f *os.File) {
 		if err := f.Close(); err != nil {
@@ -490,11 +490,11 @@ func (d *resourceIdentityData) exec() error {
 	}(f)
 
 	if err := tpl.Execute(f, d); err != nil {
-		return fmt.Errorf("failed writing output test file (%s): %s", outputPath, err.Error())
+		return fmt.Errorf("writing output test file (%s): %s", outputPath, err.Error())
 	}
 
 	if err := templatehelpers.GoImports(outputPath); err != nil {
-		return fmt.Errorf("failed to run goimports: %w", err)
+		return fmt.Errorf("running goimports: %w", err)
 	}
 
 	if d.RewriteTag {
@@ -502,7 +502,7 @@ func (d *resourceIdentityData) exec() error {
 		if goFile != "" {
 			content, err := os.ReadFile(goFile)
 			if err != nil {
-				return fmt.Errorf("failed reading %s for self-healing: %w", goFile, err)
+				return fmt.Errorf("reading %s for self-healing: %w", goFile, err)
 			}
 
 			// Remove -properties "...", -id "...", and redundant flags
@@ -540,13 +540,13 @@ func (d *resourceIdentityData) exec() error {
 			newContent = reTrailing.ReplaceAllString(newContent, "$1\n")
 
 			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil {
-				return fmt.Errorf("failed writing %s for self-healing: %w", goFile, err)
+				return fmt.Errorf("writing %s for self-healing: %w", goFile, err)
 			}
 
 			// Run gofumpt
 			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile)
 			if err := cmd.Run(); err != nil {
-				return fmt.Errorf("failed running gofumpt on %s: %w", goFile, err)
+				return fmt.Errorf("running gofumpt on %s: %w", goFile, err)
 			}
 		}
 	}
