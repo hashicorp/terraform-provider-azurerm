@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/topics"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/security/2025-06-01/defenderforstorage"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -44,6 +45,16 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 			ValidateFunc: validation.Any(
 				validation.IntAtLeast(1),
 				validation.IntInSlice([]int{-1}),
+			),
+		},
+
+		"malware_scanning_blob_scan_results_options": {
+			Type:     pluginsdk.TypeString,
+			Optional: true,
+			Default:  string(defenderforstorage.BlobScanResultsOptionsBlobIndexTags),
+			ValidateFunc: validation.StringInSlice(
+				defenderforstorage.PossibleValuesForBlobScanResultsOptions(),
+				false,
 			),
 		},
 
