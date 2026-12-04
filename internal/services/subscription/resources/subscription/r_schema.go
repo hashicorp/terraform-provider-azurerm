@@ -79,6 +79,24 @@ func subscriptionSchema() map[string]*pluginsdk.Schema {
 			Computed:    true,
 		},
 
+		"subscription_owner_id": {
+			Type:         pluginsdk.TypeString,
+			Description:  "Owner ID of the subscription",
+			Optional:     true,
+			ForceNew:     true,
+			RequiredWith: []string{"subscription_tenant_id"},
+			ValidateFunc: validation.IsUUID,
+		},
+
+		"subscription_tenant_id": {
+			Type:         pluginsdk.TypeString,
+			Description:  "Tenant ID of the subscription",
+			Optional:     true,
+			ForceNew:     true,
+			RequiredWith: []string{"subscription_owner_id"},
+			ValidateFunc: validation.IsUUID,
+		},
+
 		"tags": commonschema.Tags(),
 	}
 }
