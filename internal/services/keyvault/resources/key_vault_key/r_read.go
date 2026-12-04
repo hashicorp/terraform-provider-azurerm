@@ -38,7 +38,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
+	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeAny, keyvault.NestedItemTypeKey)
 	if err != nil {
 		return err
 	}
@@ -79,6 +79,16 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		return err
+	}
+
+	// an imported ID may be versionless, in which case use the version of the key that was returned
+	version := id.Version
+	if version == "" && resp.Model != nil && resp.Model.Key != nil && resp.Model.Key.Kid != nil {
+		kid, err := keyvault.ParseNestedItemID(*resp.Model.Key.Kid, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
+		if err != nil {
+			return err
+		}
+		version = kid.Version
 	}
 
 	d.Set("name", id.Name)
@@ -127,7 +137,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		// Computed
-		d.Set("version", id.Version)
+		d.Set("version", version)
 		d.Set("versionless_id", id.VersionlessID())
 		if key := resp.Model.Key; key != nil {
 			switch pointer.From(key.Kty) {
@@ -180,7 +190,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	d.Set("resource_id", commonids.NewKeyVaultKeyVersionID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name, id.Version).ID())
+	d.Set("resource_id", commonids.NewKeyVaultKeyVersionID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name, version).ID())
 	d.Set("resource_versionless_id", commonids.NewKeyVaultKeyID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, id.Name).ID())
 
 	keyIdForPolicy := keys.NewKeyID(id.KeyVaultBaseURL, id.Name)

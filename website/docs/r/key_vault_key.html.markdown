@@ -186,3 +186,9 @@ Key Vault Key which is Enabled can be imported using the `resource id`, e.g.
 ```shell
 terraform import azurerm_key_vault_key.example "https://example-keyvault.vault.azure.net/keys/example/fdf067c93bbb4b22bff4d8b7a9a56217"
 ```
+
+The version can be omitted to import the latest version of the Key Vault Key, e.g.
+
+```shell
+terraform import azurerm_key_vault_key.example "https://example-keyvault.vault.azure.net/keys/example"
+```

@@ -20,7 +20,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Update:      resourceKeyVaultSecretUpdate,
 		Delete:      resourceKeyVaultSecretDelete,
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
-			_, err := keyvault.ParseNestedItemID(id, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeSecret)
+			_, err := keyvault.ParseNestedItemID(id, keyvault.VersionTypeAny, keyvault.NestedItemTypeSecret)
 			return err
 		}, helpers.NestedItemResourceImporter),
 
