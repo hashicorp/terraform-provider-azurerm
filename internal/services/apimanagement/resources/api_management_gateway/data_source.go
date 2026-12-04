@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/gateway"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/schemaz"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,24 +19,27 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceApiManagementGatewayRead,
+		Description: "Use this data source to access information about an existing API Management Gateway.",
+		Read:        dataSourceApiManagementGatewayRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
-			"name": schemaz.SchemaApiManagementChildDataSourceName(),
+			"name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Management Gateway."),
 
 			"api_management_id": {
+				Description:  "The ID of the API Management Service in which the Gateway exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: apimanagementservice.ValidateServiceID,
 			},
 
 			"description": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The description of the API Management Gateway.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"location_data": {
@@ -45,16 +48,19 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "A canonical name for the geographic or physical location.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"city": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The city or locality where the resource is located.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"district": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The district, state, or province where the resource is located.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"region": {
 							Type:     pluginsdk.TypeString,
@@ -68,13 +74,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceApiManagementGatewayRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.GatewayClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).GatewayClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	apimId, err := apimanagementservice.ParseServiceID(d.Get("api_management_id").(string))
 	if err != nil {
-		return fmt.Errorf("parsing `api_management_id`: %v", err)
+		return err
 	}
 
 	id := gateway.NewGatewayID(apimId.SubscriptionId, apimId.ResourceGroupName, apimId.ServiceName, d.Get("name").(string))

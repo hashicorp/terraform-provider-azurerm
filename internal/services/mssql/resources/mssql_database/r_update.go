@@ -4,6 +4,7 @@
 package mssql_database
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -24,25 +25,26 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/replicationlinks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).MSSQL.DatabasesClient
-	serversClient := meta.(*clients.Client).MSSQL.ServersClient
-	securityAlertPoliciesClient := meta.(*clients.Client).MSSQL.DatabaseSecurityAlertPoliciesClient
-	longTermRetentionClient := meta.(*clients.Client).MSSQL.LongTermRetentionPoliciesClient
-	shortTermRetentionClient := meta.(*clients.Client).MSSQL.BackupShortTermRetentionPoliciesClient
-	elasticPoolClient := meta.(*clients.Client).MSSQL.ElasticPoolsClient
-	geoBackupPoliciesClient := meta.(*clients.Client).MSSQL.GeoBackupPoliciesClient
-	replicationLinksClient := meta.(*clients.Client).MSSQL.ReplicationLinksClient
-	resourcesClient := meta.(*clients.Client).Resource.ResourcesClient
-	transparentEncryptionClient := meta.(*clients.Client).MSSQL.TransparentDataEncryptionsClient
+	client := mssqlclient.From(meta).DatabasesClient
+	serversClient := mssqlclient.From(meta).ServersClient
+	securityAlertPoliciesClient := mssqlclient.From(meta).DatabaseSecurityAlertPoliciesClient
+	longTermRetentionClient := mssqlclient.From(meta).LongTermRetentionPoliciesClient
+	shortTermRetentionClient := mssqlclient.From(meta).BackupShortTermRetentionPoliciesClient
+	elasticPoolClient := mssqlclient.From(meta).ElasticPoolsClient
+	geoBackupPoliciesClient := mssqlclient.From(meta).GeoBackupPoliciesClient
+	replicationLinksClient := mssqlclient.From(meta).ReplicationLinksClient
+	resourcesClient := resourceclient.From(meta).ResourcesClient
+	transparentEncryptionClient := mssqlclient.From(meta).TransparentDataEncryptionsClient
 
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -55,12 +57,12 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 	isDwSku := strings.HasPrefix(strings.ToLower(skuName), "dw")
 
 	if strings.HasPrefix(skuName, "GP_S_") && !pluginsdk.IsExplicitlyNullInConfig(d, "license_type") {
-		return fmt.Errorf("serverless databases do not support license type")
+		return errors.New("serverless databases do not support license type")
 	}
 
 	serverId, err := commonids.ParseSqlServerID(d.Get("server_id").(string))
 	if err != nil {
-		return fmt.Errorf("parsing server ID: %+v", err)
+		return err
 	}
 
 	id := commonids.NewSqlDatabaseID(serverId.SubscriptionId, serverId.ResourceGroupName, serverId.ServerName, name)
@@ -151,7 +153,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 			elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %s", elasticId, err)
+				return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 			}
 
 			var elasticEnclaveType elasticpools.AlwaysEncryptedEnclaveType
@@ -239,7 +241,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 			for _, v := range partnerDatabases {
 				id, err := commonids.ParseSqlDatabaseIDInsensitively(pointer.From(v.Id))
 				if err != nil {
-					return fmt.Errorf("parsing ID for Replication Partner Database %q: %+v", id.ID(), err)
+					return err
 				}
 
 				locks.ByID(id.ID())
@@ -251,10 +253,10 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 				log.Printf("[INFO] Parsing Replication Partner Database ID: %s", *partnerDatabase.Id)
 				partnerDatabaseId, err := commonids.ParseSqlDatabaseIDInsensitively(*partnerDatabase.Id)
 				if err != nil {
-					return fmt.Errorf("parsing ID for Replication Partner Database %q: %+v", *partnerDatabase.Id, err)
+					return err
 				}
 
-				// See: https://docs.microsoft.com/azure/azure-sql/database/active-geo-replication-overview#configuring-secondary-database
+				// See: https://learn.microsoft.com/azure/azure-sql/database/active-geo-replication-overview#configuring-secondary-database
 				if partnerDatabase.Sku != nil && partnerDatabase.Sku.Name != "" && CompareDatabaseSkuServiceTiers(skuName, partnerDatabase.Sku.Name) {
 					if err := client.UpdateThenPoll(ctx, *partnerDatabaseId, databases.DatabaseUpdate{
 						Sku: &databases.Sku{
@@ -305,7 +307,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		keyId, err := keyvault.ParseNestedItemID(keyVaultKeyId, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
 		if err != nil {
-			return fmt.Errorf("unable to parse key: %q: %+v", keyVaultKeyId, err)
+			return err
 		}
 
 		props.EncryptionProtector = pointer.To(keyId.ID())
@@ -336,7 +338,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 
 	// NOTE: Internal x-ref, this is another case of hashicorp/go-azure-sdk#307 so this can be removed once that's fixed
@@ -489,7 +491,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 				elasticPool, err := elasticPoolClient.Get(ctx, *elasticId)
 				if err != nil {
-					return fmt.Errorf("retrieving %s: %v", elasticId, err)
+					return fmt.Errorf("retrieving %s: %+v", elasticId, err)
 				}
 
 				if elasticPool.Model != nil && elasticPool.Model.Sku != nil {

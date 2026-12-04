@@ -49,7 +49,7 @@ func (id CertificateContactsId) ID() string {
 func CertificateContactsID(input string) (*CertificateContactsId, error) {
 	idURL, err := url.ParseRequestURI(input)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure Key Vault Certificate Contacts Id: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure Key Vault Certificate Contacts Id: %+v", err)
 	}
 
 	path := idURL.Path

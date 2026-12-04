@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2025-08-01/servers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 )
 
 func flattenFlexibleServerSku(sku *servers.Sku) (string, error) {
@@ -105,7 +105,7 @@ func flattenFlexibleServerDataEncryption(de *servers.DataEncryption) ([]any, err
 	if identity := de.PrimaryUserAssignedIdentityId; identity != nil {
 		parsed, err := commonids.ParseUserAssignedIdentityIDInsensitively(*identity)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q: %+v", *identity, err)
+			return nil, err
 		}
 		item["primary_user_assigned_identity_id"] = parsed.ID()
 	}
@@ -116,7 +116,7 @@ func flattenFlexibleServerDataEncryption(de *servers.DataEncryption) ([]any, err
 	if identity := de.GeoBackupUserAssignedIdentityId; identity != nil {
 		parsed, err := commonids.ParseUserAssignedIdentityIDInsensitively(*identity)
 		if err != nil {
-			return nil, fmt.Errorf("parsing %q: %+v", *identity, err)
+			return nil, err
 		}
 		item["geo_backup_user_assigned_identity_id"] = parsed.ID()
 	}
