@@ -55,13 +55,15 @@ func flattenAzureRmDevTestLabScheduleRecurrenceHourly(hourlyRecurrence *schedule
 	return []any{result}
 }
 
-func flattenAzureRmDevTestLabScheduleNotificationSettings(notificationSettings *schedules.NotificationSettings) []any {
+func flattenAzureRmDevTestLabScheduleNotificationSettings(notificationSettings *schedules.NotificationSettings, existingWebhookURL string) []any {
 	if notificationSettings == nil {
 		return []any{}
 	}
 
 	result := make(map[string]any)
 
+	// API no longer returns `webhookUrl`, only returns `hasWebhook`: https://github.com/Azure/azure-rest-api-specs/issues/48644
+	result["webhook_url"] = existingWebhookURL
 	if notificationSettings.WebhookURL != nil {
 		result["webhook_url"] = *notificationSettings.WebhookURL
 	}
