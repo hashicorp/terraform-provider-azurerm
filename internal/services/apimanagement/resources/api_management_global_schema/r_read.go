@@ -33,7 +33,7 @@ func resourceApiManagementGlobalSchemaRead(d *pluginsdk.ResourceData, meta any) 
 			return nil
 		}
 
-		return fmt.Errorf("making Read request for %s: %s", *id, err)
+		return fmt.Errorf("making Read request for %s: %+v", *id, err)
 	}
 
 	d.Set("schema_id", id.SchemaId)
@@ -50,7 +50,7 @@ func resourceApiManagementGlobalSchemaRead(d *pluginsdk.ResourceData, meta any) 
 			if props.SchemaType == schema.SchemaTypeJson && props.Document != nil {
 				var document []byte
 				if document, err = json.Marshal(props.Document); err != nil {
-					return fmt.Errorf(" reading the schema document %s: %s", *id, err)
+					return fmt.Errorf(" reading the schema document %s: %+v", *id, err)
 				}
 				value = string(document)
 			}

@@ -51,7 +51,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			registries, err := helpers.ExpandContainerAppJobRegistries(model.Registries)
 			if err != nil {
-				return fmt.Errorf("expanding registry config for %s: %v", id, err)
+				return fmt.Errorf("expanding registry config for %s: %+v", id, err)
 			}
 
 			job := jobs.Job{

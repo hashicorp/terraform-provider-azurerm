@@ -54,7 +54,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 		}
 		props := site.Model.Properties
 		if props.ServerFarmId == nil {
-			return fmt.Errorf("determining Service Plan ID for Windows %s: %+v", id, err)
+			return fmt.Errorf("determining Service Plan ID for Windows %s: `properties.serverFarmId` was nil", id)
 		}
 		servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(pointer.From(props.ServerFarmId))
 		if err != nil {

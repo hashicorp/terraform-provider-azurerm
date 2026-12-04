@@ -105,7 +105,7 @@ func TestAccHorizondbCluster_restore(t *testing.T) {
 			Check:  check.That(data.ResourceName).ExistsInAzure(r),
 		},
 		data.ImportStep("administrator_password"),
-		{
+		{ // azignore:AZT012 - `restoreImport` is the import step
 			PreConfig: func() {
 				restoreVariables["point_in_time_utc"] = config.StringVariable(time.Now().UTC().Format(time.RFC3339))
 				time.Sleep(time.Minute)
@@ -134,7 +134,7 @@ func TestAccHorizondbCluster_restoreCrossRegion(t *testing.T) {
 			Check:  check.That(data.ResourceName).ExistsInAzure(r),
 		},
 		data.ImportStep("administrator_password"),
-		{
+		{ // azignore:AZT012 - `restoreImport` is the import step
 			PreConfig: func() {
 				restoreVariables["point_in_time_utc"] = config.StringVariable(time.Now().UTC().Format(time.RFC3339))
 				time.Sleep(time.Minute)

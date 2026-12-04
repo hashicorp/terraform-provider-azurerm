@@ -173,7 +173,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(resp.HttpResponse) {
 					return fmt.Errorf("%s was not found", id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			model := MsSqlManagedDatabaseDataSourceModel{
@@ -185,7 +185,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 
 			ltrResp, err := longTermRetentionClient.Get(ctx, id)
 			if err != nil {
-				return fmt.Errorf("retrieving Long Term Retention Policy for  %s: %v", id, err)
+				return fmt.Errorf("retrieving Long Term Retention Policy for  %s: %+v", id, err)
 			}
 
 			if ltrResp.Model != nil && ltrResp.Model.Properties != nil {
@@ -194,7 +194,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 
 			shortTermRetentionResp, err := shortTermRetentionClient.Get(ctx, id)
 			if err != nil {
-				return fmt.Errorf("retrieving Short Term Retention Policy for  %s: %v", id, err)
+				return fmt.Errorf("retrieving Short Term Retention Policy for  %s: %+v", id, err)
 			}
 
 			if shortTermRetentionResp.Model != nil && shortTermRetentionResp.Model.Properties != nil {

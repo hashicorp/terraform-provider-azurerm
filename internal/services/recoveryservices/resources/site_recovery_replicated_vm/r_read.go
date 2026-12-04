@@ -259,15 +259,15 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 		}
 
 		if resp.Model == nil {
-			return nil, "", fmt.Errorf("missing Model in response when making Read request on site recovery replicated vm %s  %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `model` was nil", id)
 		}
 
 		if resp.Model.Properties == nil {
-			return nil, "", fmt.Errorf("missing Properties in response when making Read request on site recovery replicated vm %s  %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties` was nil", id)
 		}
 
 		if resp.Model.Properties.ProviderSpecificDetails == nil {
-			return nil, "", fmt.Errorf("missing Properties.ProviderSpecificDetails in response when making Read request on site recovery replicated vm %s : %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties.providerSpecificDetails` was nil", id)
 		}
 
 		// Find first disk that is not fully replicated yet
@@ -281,7 +281,7 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 		}
 
 		if resp.Model.Properties.ReplicationHealth == nil {
-			return nil, "", fmt.Errorf("missing ReplicationHealth in response when making Read request on site recovery replicated vm %s : %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties.replicationHealth` was nil", id)
 		}
 		return *resp.Model, *resp.Model.Properties.ReplicationHealth, nil
 	}

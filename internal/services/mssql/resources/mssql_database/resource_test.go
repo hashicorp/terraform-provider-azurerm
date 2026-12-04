@@ -338,6 +338,7 @@ func TestAccMsSqlDatabase_hsWithLongRetentionPolicy(t *testing.T) {
 				check.That(data.ResourceName).Key("sku_name").HasValue("HS_Gen5_2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -678,6 +679,7 @@ func TestAccMsSqlDatabase_threatDetectionPolicyNoStorage(t *testing.T) {
 				check.That(data.ResourceName).Key("threat_detection_policy.0.storage_endpoint").IsSet(),
 			),
 		},
+		data.ImportStep("sample_name", "threat_detection_policy.0.storage_account_access_key"),
 		{
 			Config: r.threatDetectionPolicyNoStorage(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -687,6 +689,7 @@ func TestAccMsSqlDatabase_threatDetectionPolicyNoStorage(t *testing.T) {
 				check.That(data.ResourceName).Key("threat_detection_policy.0.storage_endpoint").IsEmpty(),
 			),
 		},
+		data.ImportStep("sample_name", "threat_detection_policy.0.storage_account_access_key"),
 	})
 }
 
@@ -795,6 +798,7 @@ func TestAccMsSqlDatabase_withShortTermRetentionPolicy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -956,6 +960,7 @@ func TestAccMsSqlDatabase_bacpac(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("import"),
 	})
 }
 
@@ -1170,6 +1175,7 @@ func TestAccMsSqlDatabase_updateServerlessToElastic(t *testing.T) {
 				check.That(data.ResourceName).Key("sku_name").HasValue("ElasticPool"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

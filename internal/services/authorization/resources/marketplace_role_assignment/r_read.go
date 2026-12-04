@@ -78,7 +78,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					roleResp, err := roleDefinitionsClient.Get(ctx, *roleDefinitionId)
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %s", roleDefinitionId, err)
+						return fmt.Errorf("retrieving %s: %+v", roleDefinitionId, err)
 					}
 
 					if roleModel := roleResp.Model; roleModel != nil {

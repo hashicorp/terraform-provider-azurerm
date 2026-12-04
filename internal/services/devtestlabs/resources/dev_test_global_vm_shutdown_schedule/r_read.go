@@ -33,7 +33,7 @@ func resourceDevTestGlobalVMShutdownScheduleRead(d *pluginsdk.ResourceData, meta
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on %s: %s", *id, err)
+		return fmt.Errorf("making Read request on %s: %+v", *id, err)
 	}
 
 	if model := resp.Model; model != nil {

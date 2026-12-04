@@ -65,6 +65,7 @@ func TestAccRoute_update(t *testing.T) {
 				check.That(data.ResourceName).Key("next_hop_in_ip_address").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicAppliance(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -73,6 +74,7 @@ func TestAccRoute_update(t *testing.T) {
 				check.That(data.ResourceName).Key("next_hop_in_ip_address").HasValue("192.168.0.1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -81,6 +83,7 @@ func TestAccRoute_update(t *testing.T) {
 				check.That(data.ResourceName).Key("next_hop_in_ip_address").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -107,6 +110,7 @@ func TestAccRoute_multipleRoutes(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.multipleRoutes(data),
@@ -114,6 +118,7 @@ func TestAccRoute_multipleRoutes(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

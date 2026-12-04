@@ -99,6 +99,7 @@ func TestAccStorageAccount_noCrossTenantReplication(t *testing.T) {
 				check.That(data.ResourceName).Key("cross_tenant_replication_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -122,8 +123,11 @@ func TestAccStorageAccount_writeLock(t *testing.T) {
 	r := StorageAccountResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the lock is only read back in the next step
 			Config: r.writeLock(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		{
 			// works around a bug in the test suite where the Storage Account won't be re-read after the Lock's provisioned
@@ -233,6 +237,7 @@ func TestAccStorageAccount_blobConnectionString(t *testing.T) {
 				check.That(data.ResourceName).Key("primary_blob_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -256,6 +261,7 @@ func TestAccStorageAccount_enableHttpsTrafficOnly(t *testing.T) {
 				check.That(data.ResourceName).Key("https_traffic_only_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -346,6 +352,7 @@ func TestAccStorageAccount_fileStorageWithUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("access_tier").HasValue("Cool"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -370,6 +377,7 @@ func TestAccStorageAccount_storageV2WithUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("access_tier").HasValue("Cool"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -387,6 +395,7 @@ func TestAccStorageAccount_systemAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.tenant_id").IsUUID(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -401,6 +410,7 @@ func TestAccStorageAccount_userAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -417,6 +427,7 @@ func TestAccStorageAccount_systemAssignedUserAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.tenant_id").IsUUID(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -431,6 +442,7 @@ func TestAccStorageAccount_updateResourceByEnablingIdentity(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.systemAssignedIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -439,12 +451,14 @@ func TestAccStorageAccount_updateResourceByEnablingIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.tenant_id").IsUUID(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.userAssignedIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.systemAssignedUserAssignedIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -453,6 +467,7 @@ func TestAccStorageAccount_updateResourceByEnablingIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.tenant_id").IsUUID(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -622,6 +637,7 @@ func TestAccStorageAccount_networkRulesDeleted(t *testing.T) {
 				check.That(data.ResourceName).Key("network_rules.0.virtual_network_subnet_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.networkRulesReverted(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -629,6 +645,7 @@ func TestAccStorageAccount_networkRulesDeleted(t *testing.T) {
 				check.That(data.ResourceName).Key("network_rules.0.default_action").HasValue("Allow"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -766,6 +783,7 @@ func TestAccStorageAccount_blobPropertiesEmptyAllowedExposedHeaders(t *testing.T
 				check.That(data.ResourceName).Key("blob_properties.0.cors_rule.0.exposed_headers.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -789,6 +807,7 @@ func TestAccStorageAccount_replicationTypeGZRS(t *testing.T) {
 				check.That(data.ResourceName).Key("account_replication_type").HasValue("RAGZRS"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1174,6 +1193,7 @@ func TestAccStorageAccount_defaultToOAuthAuthentication(t *testing.T) {
 				check.That(data.ResourceName).Key("default_to_oauth_authentication").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.defaultToOAuthAuthenticationUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1185,6 +1205,7 @@ func TestAccStorageAccount_defaultToOAuthAuthentication(t *testing.T) {
 				check.That(data.ResourceName).Key("default_to_oauth_authentication").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1704,6 +1725,7 @@ func TestAccStorageAccount_isSftpEnabled(t *testing.T) {
 				check.That(data.ResourceName).Key("sftp_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1777,6 +1799,7 @@ func TestAccStorageAccount_provisionedV2BillingModelFileStorage(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
