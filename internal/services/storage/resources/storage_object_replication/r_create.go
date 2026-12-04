@@ -68,6 +68,12 @@ func resourceStorageObjectReplicationCreate(d *pluginsdk.ResourceData, meta any)
 			Metrics: &objectreplicationpolicyoperationgroup.ObjectReplicationPolicyPropertiesMetrics{
 				Enabled: pointer.To(d.Get("metrics_enabled").(bool)),
 			},
+			PriorityReplication: &objectreplicationpolicyoperationgroup.ObjectReplicationPolicyPropertiesPriorityReplication{
+				Enabled: pointer.To(d.Get("priority_replication_enabled").(bool)),
+			},
+			TagsReplication: &objectreplicationpolicyoperationgroup.ObjectReplicationPolicyPropertiesTagsReplication{
+				Enabled: pointer.To(d.Get("tags_replication_enabled").(bool)),
+			},
 		},
 	}
 
