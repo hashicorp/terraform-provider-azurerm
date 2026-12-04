@@ -78,7 +78,7 @@ func resourcePublicIpCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	ddosProtectionPlanId, planOk := d.GetOk("ddos_protection_plan_id")
 	if planOk {
-		if !strings.EqualFold(ddosProtectionMode, "enabled") {
+		if !strings.EqualFold(ddosProtectionMode, string(publicipaddresses.DdosSettingsProtectionModeEnabled)) {
 			return errors.New("ddos protection plan id can only be set when ddos protection is enabled")
 		}
 		publicIp.Properties.DdosSettings.DdosProtectionPlan = &publicipaddresses.SubResource{
