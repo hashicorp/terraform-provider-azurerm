@@ -4,9 +4,14 @@
 package mssql_managed_database
 
 import (
+	"context"
+	"errors"
+	"time"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -94,6 +99,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.IntBetween(1, 35),
 		},
 
+		"short_term_retention_immutability_locked": {
+			Description: "Whether to lock the immutability of backups governed by the short term retention policy.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
+		},
+
 		"point_in_time_restore": {
 			Type:          schema.TypeList,
 			Optional:      true,
@@ -136,4 +148,21 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
+}
+
+func (r Resource) CustomizeDiff() sdk.ResourceFunc {
+	return sdk.ResourceFunc{
+		Timeout: 5 * time.Minute,
+		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			rd := metadata.ResourceDiff
+			if rd.NewValueKnown("short_term_retention_immutability_locked") {
+				if oldVal, newVal := rd.GetChange("short_term_retention_immutability_locked"); oldVal.(bool) && !newVal.(bool) {
+					// the service does not support unlock.
+					return errors.New("`short_term_retention_immutability_locked` cannot be set to `false` once it has been set to `true`")
+				}
+			}
+
+			return nil
+		},
+	}
 }

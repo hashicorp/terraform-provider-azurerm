@@ -10,10 +10,10 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedbackupshorttermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/manageddatabases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstancelongtermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2026-08-01-preview/managedbackupshorttermretentionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
@@ -72,10 +72,17 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 			}
 
-			if d.HasChange("short_term_retention_days") {
+			if d.HasChanges("short_term_retention_days", "short_term_retention_immutability_locked") {
+				if d.HasChange("short_term_retention_immutability_locked") && model.ShortTermRetentionImmutabilityLocked {
+					if err := validateShortTermRetentionImmutabilityLock(ctx, shortTermRetentionClient, id); err != nil {
+						return err
+					}
+				}
+
 				shortTermRetentionPolicy := managedbackupshorttermretentionpolicies.ManagedBackupShortTermRetentionPolicy{
 					Properties: &managedbackupshorttermretentionpolicies.ManagedBackupShortTermRetentionPolicyProperties{
-						RetentionDays: pointer.To(model.ShortTermRetentionDays),
+						RetentionDays:    pointer.To(model.ShortTermRetentionDays),
+						LockImmutability: pointer.To(model.ShortTermRetentionImmutabilityLocked),
 					},
 				}
 				if err = shortTermRetentionClient.CreateOrUpdateThenPoll(ctx, id, shortTermRetentionPolicy); err != nil {

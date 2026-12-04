@@ -12,6 +12,15 @@ import (
 type MsSqlManagedInstanceResource struct{}
 
 func (r MsSqlManagedInstanceResource) basic(data acceptance.TestData) string {
+	return r.basicWithDatabaseFormat(data, "")
+}
+
+func (r MsSqlManagedInstanceResource) basicWithDatabaseFormat(data acceptance.TestData, databaseFormat string) string {
+	databaseFormatConfig := ""
+	if databaseFormat != "" {
+		databaseFormatConfig = fmt.Sprintf("  database_format = %q", databaseFormat)
+	}
+
 	return fmt.Sprintf(`
 %[1]s
 
@@ -33,6 +42,7 @@ resource "azurerm_mssql_managed_instance" "test" {
   resource_group_name = azurerm_resource_group.test.name
   location            = azurerm_resource_group.test.location
 
+%[3]s
   license_type       = "BasePrice"
   sku_name           = "GP_Gen5"
   storage_size_in_gb = 32
@@ -53,7 +63,7 @@ resource "azurerm_mssql_managed_instance" "test" {
     database    = "test"
   }
 }
-`, r.template(data, data.Locations.Primary), data.RandomInteger)
+`, r.template(data, data.Locations.Primary), data.RandomInteger, databaseFormatConfig)
 }
 
 func (r MsSqlManagedInstanceResource) template(data acceptance.TestData, location string) string {
