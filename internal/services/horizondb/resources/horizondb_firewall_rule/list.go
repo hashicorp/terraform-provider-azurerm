@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package horizondb
+package horizondb_firewall_rule
 
 import (
 	"context"
@@ -20,23 +20,23 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type HorizondbFirewallRuleListResource struct{}
+type ListResource struct{}
 
 type HorizondbFirewallRuleListModel struct {
 	HorizondbPoolId types.String `tfsdk:"horizondb_pool_id"`
 }
 
-var _ sdk.FrameworkListWrappedResource = HorizondbFirewallRuleListResource{}
+var _ sdk.FrameworkListWrappedResource = ListResource{}
 
-func (HorizondbFirewallRuleListResource) ResourceFunc() *pluginsdk.Resource {
-	return sdk.WrappedResource(HorizondbFirewallRuleResource{})
+func (ListResource) ResourceFunc() *pluginsdk.Resource {
+	return sdk.WrappedResource(Resource{})
 }
 
-func (HorizondbFirewallRuleListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
-	response.TypeName = HorizondbFirewallRuleResource{}.ResourceType()
+func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
+	response.TypeName = Resource{}.ResourceType()
 }
 
-func (HorizondbFirewallRuleListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
+func (ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"horizondb_pool_id": schema.StringAttribute{
@@ -49,7 +49,7 @@ func (HorizondbFirewallRuleListResource) ListResourceConfigSchema(_ context.Cont
 	}
 }
 
-func (r HorizondbFirewallRuleListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
+func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
 	var config HorizondbFirewallRuleListModel
 
 	if diags := request.Config.Get(ctx, &config); diags.HasError() {
@@ -80,11 +80,11 @@ func (r HorizondbFirewallRuleListResource) List(ctx context.Context, request lis
 			}
 
 			result.DisplayName = id.FirewallRuleName
-			resourceMetadata := sdk.NewResourceMetaData(metadata.Client, HorizondbFirewallRuleResource{})
+			resourceMetadata := sdk.NewResourceMetaData(metadata.Client, Resource{})
 			resourceMetadata.ResourceData.SetId(id.ID())
 
-			if err := (HorizondbFirewallRuleResource{}).flatten(resourceMetadata, id, &item); err != nil {
-				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", HorizondbFirewallRuleResource{}.ResourceType()), err)
+			if err := (Resource{}).flatten(resourceMetadata, id, &item); err != nil {
+				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", Resource{}.ResourceType()), err)
 				return
 			}
 
