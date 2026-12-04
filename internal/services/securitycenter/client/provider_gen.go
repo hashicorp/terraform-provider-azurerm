@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	SecurityCenterClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.SecurityCenterClient()
-	}
-
-	return common.ClientOnDemand(meta, "SecurityCenter", NewClient)
+	return meta.(Provider).SecurityCenterClient()
 }

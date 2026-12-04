@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	FrontdoorClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.FrontdoorClient()
-	}
-
-	return common.ClientOnDemand(meta, "Frontdoor", func(o *common.ClientOptions) (*Client, error) { return NewClient(o), nil })
+	return meta.(Provider).FrontdoorClient()
 }

@@ -7,7 +7,6 @@ package client
 
 import (
 	nginx_2024_11_01_preview "github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -15,9 +14,5 @@ type Provider interface {
 }
 
 func From(meta any) *nginx_2024_11_01_preview.Client {
-	if p, ok := meta.(Provider); ok {
-		return p.NginxClient()
-	}
-
-	return common.ClientOnDemand(meta, "Nginx", NewClient)
+	return meta.(Provider).NginxClient()
 }

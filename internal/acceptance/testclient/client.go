@@ -12,7 +12,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/options"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
@@ -68,7 +68,7 @@ func BuildWithTestName(testName string) (sdk.ClientProvider, error) {
 			EnableAuthenticatingUsingClientSecret:      true,
 		}
 
-		clientBuilder := options.Builder{
+		clientBuilder := clients.ClientBuilder{
 			AuthConfig:        &authConfig,
 			TerraformVersion:  os.Getenv("TERRAFORM_CORE_VERSION"),
 			Features:          features.Default(),
@@ -77,7 +77,7 @@ func BuildWithTestName(testName string) (sdk.ClientProvider, error) {
 			TestName:          testName,
 		}
 
-		client, err := build(ctx, clientBuilder)
+		client, err := clients.Build(ctx, clientBuilder)
 		if err != nil {
 			return nil, fmt.Errorf("building test client: %+v", err)
 		}

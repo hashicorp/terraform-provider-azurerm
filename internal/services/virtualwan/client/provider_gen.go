@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	VirtualWanClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.VirtualWanClient()
-	}
-
-	return common.ClientOnDemand(meta, "VirtualWan", NewClient)
+	return meta.(Provider).VirtualWanClient()
 }

@@ -7,7 +7,6 @@ package client
 
 import (
 	servicenetworking_2025_01_01 "github.com/hashicorp/go-azure-sdk/resource-manager/servicenetworking/2025-01-01"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -15,9 +14,5 @@ type Provider interface {
 }
 
 func From(meta any) *servicenetworking_2025_01_01.Client {
-	if p, ok := meta.(Provider); ok {
-		return p.ServiceNetworkingClient()
-	}
-
-	return common.ClientOnDemand(meta, "ServiceNetworking", NewClient)
+	return meta.(Provider).ServiceNetworkingClient()
 }

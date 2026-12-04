@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	MongoClusterClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.MongoClusterClient()
-	}
-
-	return common.ClientOnDemand(meta, "MongoCluster", NewClient)
+	return meta.(Provider).MongoClusterClient()
 }

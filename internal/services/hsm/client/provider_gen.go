@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	HSMClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.HSMClient()
-	}
-
-	return common.ClientOnDemand(meta, "HSM", NewClient)
+	return meta.(Provider).HSMClient()
 }

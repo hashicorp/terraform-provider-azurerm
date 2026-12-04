@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	PostgresClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.PostgresClient()
-	}
-
-	return common.ClientOnDemand(meta, "Postgres", NewClient)
+	return meta.(Provider).PostgresClient()
 }

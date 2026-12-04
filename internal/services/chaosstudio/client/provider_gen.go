@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	ChaosStudioClient() *AutoClient
 }
 
 func From(meta any) *AutoClient {
-	if p, ok := meta.(Provider); ok {
-		return p.ChaosStudioClient()
-	}
-
-	return common.ClientOnDemand(meta, "ChaosStudio", NewClient)
+	return meta.(Provider).ChaosStudioClient()
 }

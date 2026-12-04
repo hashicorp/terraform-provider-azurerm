@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	PreflightClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.PreflightClient()
-	}
-
-	return common.ClientOnDemand(meta, "Preflight", NewClient)
+	return meta.(Provider).PreflightClient()
 }

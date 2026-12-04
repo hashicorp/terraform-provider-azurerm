@@ -7,7 +7,6 @@ package client
 
 import (
 	datadog_v2025_06_11 "github.com/hashicorp/go-azure-sdk/resource-manager/datadog/2025-06-11"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -15,9 +14,5 @@ type Provider interface {
 }
 
 func From(meta any) *datadog_v2025_06_11.Client {
-	if p, ok := meta.(Provider); ok {
-		return p.DatadogClient()
-	}
-
-	return common.ClientOnDemand(meta, "Datadog", NewClient)
+	return meta.(Provider).DatadogClient()
 }

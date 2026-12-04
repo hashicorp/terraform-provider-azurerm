@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	StorageClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.StorageClient()
-	}
-
-	return common.ClientOnDemand(meta, "Storage", NewClient)
+	return meta.(Provider).StorageClient()
 }

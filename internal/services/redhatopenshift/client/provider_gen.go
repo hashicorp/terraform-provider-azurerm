@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	RedHatOpenShiftClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.RedHatOpenShiftClient()
-	}
-
-	return common.ClientOnDemand(meta, "RedHatOpenShift", NewClient)
+	return meta.(Provider).RedHatOpenShiftClient()
 }

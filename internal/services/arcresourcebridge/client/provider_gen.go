@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	ArcResourceBridgeClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.ArcResourceBridgeClient()
-	}
-
-	return common.ClientOnDemand(meta, "ArcResourceBridge", NewClient)
+	return meta.(Provider).ArcResourceBridgeClient()
 }

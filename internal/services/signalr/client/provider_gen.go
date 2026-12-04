@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	SignalRClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.SignalRClient()
-	}
-
-	return common.ClientOnDemand(meta, "SignalR", NewClient)
+	return meta.(Provider).SignalRClient()
 }

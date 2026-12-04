@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	ManagedIdentityClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.ManagedIdentityClient()
-	}
-
-	return common.ClientOnDemand(meta, "ManagedIdentity", NewClient)
+	return meta.(Provider).ManagedIdentityClient()
 }

@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	SentinelClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.SentinelClient()
-	}
-
-	return common.ClientOnDemand(meta, "Sentinel", NewClient)
+	return meta.(Provider).SentinelClient()
 }

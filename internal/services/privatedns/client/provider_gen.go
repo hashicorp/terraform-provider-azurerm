@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	PrivateDnsClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.PrivateDnsClient()
-	}
-
-	return common.ClientOnDemand(meta, "PrivateDns", NewClient)
+	return meta.(Provider).PrivateDnsClient()
 }

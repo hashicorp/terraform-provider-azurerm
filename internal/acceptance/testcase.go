@@ -6,7 +6,6 @@ package acceptance
 import (
 	"context"
 	"fmt"
-	"maps"
 	"os"
 	"regexp"
 	"strings"
@@ -19,9 +18,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/helpers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/localprovider"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/types"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/vcr"
 )
 
@@ -192,7 +191,8 @@ func (td TestData) ResourceRegressionTest(t *testing.T, testResource types.TestR
 		Source:            "hashicorp/azurerm",
 	}
 
-	steps[1].ProtoV5ProviderFactories, steps[1].ExternalProviders = td.localProvider(t, "azurerm", "azurerm-alt")
+	steps[1].ExternalProviders = td.externalProviders()
+	steps[1].ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 	steps[1].ConfigPlanChecks = resource.ConfigPlanChecks{
 		PreApply: []plancheck.PlanCheck{
 			helpers.IsNotResourceAction(td.ResourceName, plancheck.ResourceActionReplace),
@@ -240,7 +240,8 @@ func (td TestData) ResourceSequentialRegressionTest(t *testing.T, testResource t
 		Source:            "hashicorp/azurerm",
 	}
 
-	steps[1].ProtoV5ProviderFactories, steps[1].ExternalProviders = td.localProvider(t, "azurerm", "azurerm-alt")
+	steps[1].ExternalProviders = td.externalProviders()
+	steps[1].ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 	steps[1].ConfigPlanChecks = resource.ConfigPlanChecks{
 		PreApply: []plancheck.PlanCheck{
 			helpers.IsNotResourceAction(td.ResourceName, plancheck.ResourceActionReplace),
@@ -289,7 +290,8 @@ func (td TestData) DataSourceRegressionTest(t *testing.T, steps []TestStep, prev
 		Source:            "hashicorp/azurerm",
 	}
 
-	steps[1].ProtoV5ProviderFactories, steps[1].ExternalProviders = td.localProvider(t, "azurerm", "azurerm-alt")
+	steps[1].ExternalProviders = td.externalProviders()
+	steps[1].ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 	steps[1].ConfigPlanChecks = resource.ConfigPlanChecks{
 		PreApply: []plancheck.PlanCheck{
 			helpers.IsNotResourceAction(td.ResourceName, plancheck.ResourceActionReplace),
@@ -329,7 +331,8 @@ func (td TestData) DataSourceSequentialRegressionTest(t *testing.T, steps []Test
 		Source:            "hashicorp/azurerm",
 	}
 
-	steps[1].ProtoV5ProviderFactories, steps[1].ExternalProviders = td.localProvider(t, "azurerm", "azurerm-alt")
+	steps[1].ExternalProviders = td.externalProviders()
+	steps[1].ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 	steps[1].ConfigPlanChecks = resource.ConfigPlanChecks{
 		PreApply: []plancheck.PlanCheck{
 			helpers.IsNotResourceAction(td.ResourceName, plancheck.ResourceActionReplace),
@@ -368,7 +371,8 @@ func (td TestData) ResourceRegressionAdditionalStepsTest(t *testing.T, testResou
 		}
 	}
 
-	steps[l-1].ProtoV5ProviderFactories, steps[l-1].ExternalProviders = td.localProvider(t, "azurerm", "azurerm-alt")
+	steps[l-1].ExternalProviders = td.externalProviders()
+	steps[l-1].ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 	steps[l-1].ConfigPlanChecks = resource.ConfigPlanChecks{
 		PreApply: []plancheck.PlanCheck{
 			helpers.IsNotResourceAction(td.ResourceName, plancheck.ResourceActionReplace),
@@ -517,7 +521,13 @@ func onlyNewProperties(t *testing.T, msg string) bool {
 	}
 
 	ctx := context.Background()
-	schemas, err := localprovider.ReadSchema(ctx, t.Name())
+	server, _, err := framework.ProtoV5ProviderServerFactoryWithTestName(ctx, t.Name())
+	if err != nil {
+		t.Logf("not checking for new properties, building the local provider failed: %+v", err)
+		return false
+	}
+
+	schemas, err := server().GetProviderSchema(ctx, &tfprotov5.GetProviderSchemaRequest{})
 	if err != nil {
 		t.Logf("not checking for new properties, reading the local provider schema failed: %+v", err)
 		return false
@@ -587,7 +597,8 @@ func (td TestData) runAcceptanceTest(t *testing.T, testCase resource.TestCase) {
 		}(t.Name())
 	}
 
-	testCase.ProtoV5ProviderFactories, testCase.ExternalProviders = td.localProvider(t, "azurerm", "azurerm-alt")
+	testCase.ExternalProviders = td.externalProviders()
+	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 
 	resource.ParallelTest(t, testCase)
 }
@@ -599,23 +610,10 @@ func (td TestData) runAcceptanceSequentialTest(t *testing.T, testCase resource.T
 		}(t.Name())
 	}
 
-	testCase.ProtoV5ProviderFactories, testCase.ExternalProviders = td.localProvider(t, "azurerm")
+	testCase.ExternalProviders = td.externalProviders()
+	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm")
 
 	resource.Test(t, testCase)
-}
-
-// localProvider returns what points a test case or step at the provider built from this code, under each of the names given, along with the other
-// providers a test config can use.
-func (td TestData) localProvider(t *testing.T, names ...string) (map[string]func() (tfprotov5.ProviderServer, error), map[string]resource.ExternalProvider) {
-	factories, local, err := localprovider.Providers(t.Name(), names...)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	external := td.externalProviders()
-	maps.Copy(external, local)
-
-	return factories, external
 }
 
 func (td TestData) externalProviders() map[string]resource.ExternalProvider {

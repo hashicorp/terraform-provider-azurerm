@@ -130,7 +130,6 @@ jobs:
           .tools/bin/gotestsum \
            --format pkgname-and-test-fails \
            --format-hide-empty-pkg -- \
-           -tags=externalprovider \
            -ldflags="-s -w" \
            -timeout=30s \
            -parallel=32 \

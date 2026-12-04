@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	AuthorizationClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.AuthorizationClient()
-	}
-
-	return common.ClientOnDemand(meta, "Authorization", NewClient)
+	return meta.(Provider).AuthorizationClient()
 }

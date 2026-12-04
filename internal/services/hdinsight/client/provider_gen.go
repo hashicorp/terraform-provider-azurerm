@@ -7,7 +7,6 @@ package client
 
 import (
 	hdinsight_v2021_06_01 "github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
 
 type Provider interface {
@@ -15,9 +14,5 @@ type Provider interface {
 }
 
 func From(meta any) *hdinsight_v2021_06_01.Client {
-	if p, ok := meta.(Provider); ok {
-		return p.HDInsightClient()
-	}
-
-	return common.ClientOnDemand(meta, "HDInsight", NewClient)
+	return meta.(Provider).HDInsightClient()
 }

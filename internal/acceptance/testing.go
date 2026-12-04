@@ -6,7 +6,6 @@ package acceptance
 import (
 	"context"
 	"fmt"
-	"maps"
 	"os"
 	"regexp"
 	"testing"
@@ -14,8 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/hashicorp/terraform-plugin-testing/echoprovider"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/localprovider"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/vcr"
 )
 
@@ -113,25 +113,17 @@ func ParallelTest(t *testing.T, testCase resource.TestCase) {
 
 // EchoProviderFactories returns the `echo` provider, which the tests of ephemeral resources use to read back what one returned.
 func EchoProviderFactories() map[string]func() (tfprotov6.ProviderServer, error) {
-	return localprovider.EchoFactories()
+	return map[string]func() (tfprotov6.ProviderServer, error){
+		"echo": echoprovider.NewProviderServer(),
+	}
 }
 
 func useLocalProvider(t *testing.T, testCase *resource.TestCase) {
-	factories, external, err := localprovider.Providers(t.Name(), "azurerm")
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	if os.Getenv("TC_TEST_VIA_VCR") != "" {
 		t.Cleanup(func() {
 			_ = vcr.StopRecorder(t.Name())
 		})
 	}
 
-	if testCase.ExternalProviders == nil {
-		testCase.ExternalProviders = make(map[string]resource.ExternalProvider, len(external))
-	}
-
-	maps.Copy(testCase.ExternalProviders, external)
-	testCase.ProtoV5ProviderFactories = factories
+	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm")
 }

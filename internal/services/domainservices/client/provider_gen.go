@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	DomainServicesClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.DomainServicesClient()
-	}
-
-	return common.ClientOnDemand(meta, "DomainServices", NewClient)
+	return meta.(Provider).DomainServicesClient()
 }

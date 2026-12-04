@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	PowerBIClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.PowerBIClient()
-	}
-
-	return common.ClientOnDemand(meta, "PowerBI", NewClient)
+	return meta.(Provider).PowerBIClient()
 }

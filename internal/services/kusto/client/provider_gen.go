@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	KustoClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.KustoClient()
-	}
-
-	return common.ClientOnDemand(meta, "Kusto", NewClient)
+	return meta.(Provider).KustoClient()
 }

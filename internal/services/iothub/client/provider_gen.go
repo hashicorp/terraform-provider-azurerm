@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	IoTHubClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.IoTHubClient()
-	}
-
-	return common.ClientOnDemand(meta, "IoTHub", NewClient)
+	return meta.(Provider).IoTHubClient()
 }

@@ -14,6 +14,4 @@ fi
 # answers from the cache rather than run tests which it has already seen pass
 #
 # the reporter is told when `go test` started so that it can say how long the tests took to compile
-#
-# the externalprovider tag has the tests start the provider as its own program, built once, so that each test is not built with all of it
-go test -v "${TARGET_PKGS[@]}" -tags=externalprovider -ldflags="-s -w" -count=1 -timeout="%TIMEOUT%h" -test.parallel="%PARALLELISM%" -run="$TEST_PREFIX" -json | go run ./internal/tools/teamcity-test-reporter -started-at="$(date +%s)"
+go test -v "${TARGET_PKGS[@]}" -ldflags="-s -w" -count=1 -timeout="%TIMEOUT%h" -test.parallel="%PARALLELISM%" -run="$TEST_PREFIX" -json | go run ./internal/tools/teamcity-test-reporter -started-at="$(date +%s)"

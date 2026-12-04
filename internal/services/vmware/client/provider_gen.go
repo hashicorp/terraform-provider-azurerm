@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	VmwareClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.VmwareClient()
-	}
-
-	return common.ClientOnDemand(meta, "Vmware", NewClient)
+	return meta.(Provider).VmwareClient()
 }

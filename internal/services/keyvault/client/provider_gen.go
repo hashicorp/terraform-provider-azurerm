@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	KeyVaultClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.KeyVaultClient()
-	}
-
-	return common.ClientOnDemand(meta, "KeyVault", NewClient)
+	return meta.(Provider).KeyVaultClient()
 }

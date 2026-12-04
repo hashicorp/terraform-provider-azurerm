@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	BotClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.BotClient()
-	}
-
-	return common.ClientOnDemand(meta, "Bot", NewClient)
+	return meta.(Provider).BotClient()
 }

@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	ArcKubernetesClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.ArcKubernetesClient()
-	}
-
-	return common.ClientOnDemand(meta, "ArcKubernetes", NewClient)
+	return meta.(Provider).ArcKubernetesClient()
 }

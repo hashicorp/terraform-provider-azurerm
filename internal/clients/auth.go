@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package options
+package clients
 
 import (
 	"context"
@@ -18,7 +18,9 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/resourceproviders"
 )
 
-func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, subscriptionId string, registeredResourceProviders resourceproviders.ResourceProviders) (*account.ResourceManagerAccount, error) {
+type ResourceManagerAccount = account.ResourceManagerAccount
+
+func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, subscriptionId string, registeredResourceProviders resourceproviders.ResourceProviders) (*ResourceManagerAccount, error) {
 	authorizer, err := auth.NewAuthorizerFromCredentials(ctx, config, config.Environment.MicrosoftGraph)
 	if err != nil {
 		return nil, fmt.Errorf("unable to build authorizer for Microsoft Graph API: %+v", err)
@@ -106,7 +108,7 @@ func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, sub
 		return nil, errors.New("unable to configure ResourceManagerAccount: subscription ID could not be determined and was not specified")
 	}
 
-	result := account.ResourceManagerAccount{
+	account := ResourceManagerAccount{
 		Environment: config.Environment,
 
 		ClientId:       clientId,
@@ -118,5 +120,5 @@ func NewResourceManagerAccount(ctx context.Context, config auth.Credentials, sub
 		RegisteredResourceProviders:      registeredResourceProviders,
 	}
 
-	return &result, nil
+	return &account, nil
 }

@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	ElasticClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.ElasticClient()
-	}
-
-	return common.ClientOnDemand(meta, "Elastic", NewClient)
+	return meta.(Provider).ElasticClient()
 }

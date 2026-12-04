@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	PurviewClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.PurviewClient()
-	}
-
-	return common.ClientOnDemand(meta, "Purview", NewClient)
+	return meta.(Provider).PurviewClient()
 }

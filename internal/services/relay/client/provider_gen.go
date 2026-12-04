@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	RelayClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.RelayClient()
-	}
-
-	return common.ClientOnDemand(meta, "Relay", NewClient)
+	return meta.(Provider).RelayClient()
 }

@@ -23,20 +23,6 @@ make testacc TEST=./internal/services/<service>/resources/<resource> TESTARGS='-
 * `<service>` is the name of the folder which contains the file with the test(s) you want to run. The available folders are found in `internal/services/`. So examples are `mssql`, `compute` or `storage`
 * `<nameOfTheTest>` should be self-explanatory as it is the name of the test you want to run. An example could be `TestAccMsSqlServerExtendedAuditingPolicy_basic`. Since `-run` can be used with regular expressions you can use it to specify multiple tests like in `TestAccMsSqlServerExtendedAuditingPolicy_` to run all tests that match that expression
 
-## How the tests run the provider
-
-By default the provider runs inside the test, so its logs appear in the test's output and a debugger attached to the test can stop in it. The cost is that every test package is built with the whole provider.
-
-CI and TeamCity build the tests with `-tags=externalprovider`. The provider is then built once as its own program, which Terraform starts, and each test package is built with only the services it uses. To run the tests that way locally, add the tag to `TESTARGS`:
-
-```sh
-make acctests SERVICE='<service>' TESTARGS='-tags=externalprovider -run=<nameOfTheTest>' TESTTIMEOUT='60m'
-```
-
-Run that way, the provider's logs go through Terraform: set `TF_LOG_PROVIDER` and `TF_ACC_LOG_PATH` to get them. Tests recorded with VCR need the default.
-
-## Environment Variables
-
 The following Environment Variables must be set in your shell prior to running acceptance tests:
 
 * `ARM_CLIENT_ID`

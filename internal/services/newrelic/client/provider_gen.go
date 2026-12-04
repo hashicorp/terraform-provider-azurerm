@@ -5,16 +5,10 @@
 
 package client
 
-import "github.com/hashicorp/terraform-provider-azurerm/internal/common"
-
 type Provider interface {
 	NewRelicClient() *Client
 }
 
 func From(meta any) *Client {
-	if p, ok := meta.(Provider); ok {
-		return p.NewRelicClient()
-	}
-
-	return common.ClientOnDemand(meta, "NewRelic", NewClient)
+	return meta.(Provider).NewRelicClient()
 }
