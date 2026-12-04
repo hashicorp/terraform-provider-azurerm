@@ -29,15 +29,19 @@ func resourceServiceBusSubscriptionRuleRead(d *pluginsdk.ResourceData, meta any)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			d.SetId("")
-			return nil
+			return pluginsdk.SetResourceIdentityData(d, id)
 		}
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
+	return resourceServiceBusSubscriptionRuleFlatten(d, id, resp.Model)
+}
+
+func resourceServiceBusSubscriptionRuleFlatten(d *pluginsdk.ResourceData, id *rules.RuleId, model *rules.Rule) error {
 	d.Set("subscription_id", subscriptions.NewSubscriptions2ID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, id.TopicName, id.SubscriptionName).ID())
 	d.Set("name", id.RuleName)
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		if props := model.Properties; props != nil {
 			d.Set("filter_type", pointer.FromEnum(props.FilterType))
 
