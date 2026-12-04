@@ -557,6 +557,12 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 				Schema: map[string]*pluginsdk.Schema{
 					"cors_rule": SchemaStorageAccountCorsRule(true),
 
+					"nfs_encryption_in_transit_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+					},
+
 					"retention_policy": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
@@ -605,6 +611,12 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 											"AES-256-GCM",
 										}, false),
 									},
+								},
+
+								"encryption_in_transit_enabled": {
+									Type:     pluginsdk.TypeBool,
+									Optional: true,
+									Default:  false,
 								},
 
 								"kerberos_ticket_encryption_type": {
