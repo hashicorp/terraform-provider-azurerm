@@ -17,10 +17,11 @@ const storageSyncResourceName = "azurerm_storage_sync"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageSyncCreate,
-		Read:   resourceStorageSyncRead,
-		Update: resourceStorageSyncUpdate,
-		Delete: resourceStorageSyncDelete,
+		Description: "Manages a Storage Sync.",
+		Create:      resourceStorageSyncCreate,
+		Read:        resourceStorageSyncRead,
+		Update:      resourceStorageSyncUpdate,
+		Delete:      resourceStorageSyncDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&storagesyncservicesresource.StorageSyncServiceId{}),
 

@@ -15,6 +15,7 @@ import (
 func storageEncryptionScopeSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Storage Encryption Scope.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func storageEncryptionScopeSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account where this Storage Encryption Scope is created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,21 +31,24 @@ func storageEncryptionScopeSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"source": {
+			Description:  "The source of the Storage Encryption Scope.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(encryptionscopes.PossibleValuesForEncryptionScopeSource(), false),
 		},
 
 		"key_vault_key_id": {
+			Description:  "The ID of the Key Vault Key.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeAny, keyvault.NestedItemTypeAny),
 		},
 
 		"infrastructure_encryption_required": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
+			Description: "Whether to enable infrastructure encryption.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
 		},
 	}
 }

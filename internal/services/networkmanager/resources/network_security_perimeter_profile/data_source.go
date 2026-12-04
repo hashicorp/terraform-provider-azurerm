@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecurityperimeterprofiles"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networksecurityperimeters"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkmanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkmanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -29,8 +31,9 @@ type NetworkSecurityPerimeterProfileDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of this Network Security Perimeter Profile.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`(^[a-zA-Z0-9]+[a-zA-Z0-9_.-]{0,78}[a-zA-Z0-9_]+$)|(^[a-zA-Z0-9]$)`),
 				"`name` must be between 1 and 80 characters long, start with a letter or number, end with a letter, number, or underscore, and may contain only letters, numbers, underscores (_), periods (.), or hyphens (-).",
@@ -38,6 +41,7 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"network_security_perimeter_id": {
+			Description:  "The ID of the Network Security Perimeter.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: networksecurityperimeterprofiles.ValidateNetworkSecurityPerimeterID,
@@ -57,14 +61,18 @@ func (DataSource) ResourceType() string {
 	return "azurerm_network_security_perimeter_profile"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Network Security Perimeter Profile."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetworkManager.NetworkSecurityPerimeterProfilesClient
+			client := networkmanagerclient.From(metadata.Client).NetworkSecurityPerimeterProfilesClient
 
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state NetworkSecurityPerimeterProfileDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

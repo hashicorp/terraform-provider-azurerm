@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStreamAnalyticsOutputSynapseCreateUpdate,
-		Read:   resourceStreamAnalyticsOutputSynapseRead,
-		Update: resourceStreamAnalyticsOutputSynapseCreateUpdate,
-		Delete: resourceStreamAnalyticsOutputSynapseDelete,
+		Description: "Manages a Stream Analytics Output to an Azure Synapse Analytics Workspace.",
+		Create:      resourceStreamAnalyticsOutputSynapseCreateUpdate,
+		Read:        resourceStreamAnalyticsOutputSynapseRead,
+		Update:      resourceStreamAnalyticsOutputSynapseCreateUpdate,
+		Delete:      resourceStreamAnalyticsOutputSynapseDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := outputs.ParseOutputID(id)

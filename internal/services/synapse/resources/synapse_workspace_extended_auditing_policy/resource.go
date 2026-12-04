@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseWorkspaceExtendedAuditingPolicyCreateUpdate,
-		Read:   resourceSynapseWorkspaceExtendedAuditingPolicyRead,
-		Update: resourceSynapseWorkspaceExtendedAuditingPolicyCreateUpdate,
-		Delete: resourceSynapseWorkspaceExtendedAuditingPolicyDelete,
+		Description: "Manages a Synapse Workspace Extended Auditing Policy.",
+		Create:      resourceSynapseWorkspaceExtendedAuditingPolicyCreateUpdate,
+		Read:        resourceSynapseWorkspaceExtendedAuditingPolicyRead,
+		Update:      resourceSynapseWorkspaceExtendedAuditingPolicyCreateUpdate,
+		Delete:      resourceSynapseWorkspaceExtendedAuditingPolicyDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

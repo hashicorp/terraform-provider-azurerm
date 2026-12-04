@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotectioncontainermappings"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -19,8 +19,8 @@ func resourceSiteRecoveryServicesContainerMappingDelete(d *pluginsdk.ResourceDat
 		return err
 	}
 
-	client := meta.(*clients.Client).RecoveryServices.ContainerMappingClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := recoveryservicesclient.From(meta).ContainerMappingClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	input := replicationprotectioncontainermappings.RemoveProtectionContainerMappingInput{

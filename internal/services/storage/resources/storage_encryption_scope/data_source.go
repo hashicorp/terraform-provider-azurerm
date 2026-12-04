@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/encryptionscopes"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageEncryptionScopeRead,
+		Description: "Use this data source to access information about an existing Storage Encryption Scope.",
+		Read:        dataSourceStorageEncryptionScopeRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -27,33 +28,37 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Storage Encryption Scope.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.StorageEncryptionScopeName,
 			},
 
 			"storage_account_id": {
+				Description:  "The ID of the Storage Account where this Storage Encryption Scope exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: commonids.ValidateStorageAccountID,
 			},
 
 			"source": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The source of the Storage Encryption Scope.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"key_vault_key_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Key Vault Key.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceStorageEncryptionScopeRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Storage.ResourceManager.EncryptionScopes
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := storageclient.From(meta).ResourceManager.EncryptionScopes
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	accountId, err := commonids.ParseStorageAccountID(d.Get("storage_account_id").(string))

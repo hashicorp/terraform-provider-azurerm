@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 )
 
 const (
@@ -218,8 +219,8 @@ func PlanSupportsZoneBalancing(input string) bool {
 
 // ServicePlanInfoForApp returns the OS type and Service Plan SKU for a given App Service Resource
 func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, id commonids.AppServiceId) (osType *string, planSku *string, err error) {
-	client := metadata.Client.AppService.WebAppsClient
-	servicePlanClient := metadata.Client.AppService.ServicePlanClient
+	client := appserviceclient.From(metadata.Client).WebAppsClient
+	servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 	site, err := client.Get(ctx, id)
 	if err != nil || site.Model == nil || site.Model.Properties == nil {
@@ -227,7 +228,7 @@ func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, i
 	}
 	props := *site.Model.Properties
 	if props.ServerFarmId == nil {
-		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: %+v", id, err)
+		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 	}
 	servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
 	if err != nil {
@@ -235,7 +236,7 @@ func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, i
 	}
 
 	sp, err := servicePlanClient.Get(ctx, *servicePlanId)
-	if err != nil || sp.Model.Kind == nil {
+	if err != nil || sp.Model == nil || sp.Model.Kind == nil {
 		return nil, nil, fmt.Errorf("retrieving Service Plan for %s: %+v", id, err)
 	}
 
@@ -254,8 +255,8 @@ func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, i
 
 // ServicePlanInfoForAppSlot returns the OS type and Service Plan SKU for a given App Service Resource
 func ServicePlanInfoForAppSlot(ctx context.Context, metadata sdk.ResourceMetaData, id webapps.SlotId) (osType *string, planSku *string, err error) {
-	client := metadata.Client.AppService.WebAppsClient
-	servicePlanClient := metadata.Client.AppService.ServicePlanClient
+	client := appserviceclient.From(metadata.Client).WebAppsClient
+	servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 	site, err := client.GetSlot(ctx, id)
 	if err != nil || site.Model == nil || site.Model.Properties == nil {
@@ -263,7 +264,7 @@ func ServicePlanInfoForAppSlot(ctx context.Context, metadata sdk.ResourceMetaDat
 	}
 	props := *site.Model.Properties
 	if props.ServerFarmId == nil {
-		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: %+v", id, err)
+		return nil, nil, fmt.Errorf("determining Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 	}
 	servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
 	if err != nil {
@@ -271,7 +272,7 @@ func ServicePlanInfoForAppSlot(ctx context.Context, metadata sdk.ResourceMetaDat
 	}
 
 	sp, err := servicePlanClient.Get(ctx, *servicePlanId)
-	if err != nil || sp.Model.Kind == nil {
+	if err != nil || sp.Model == nil || sp.Model.Kind == nil {
 		return nil, nil, fmt.Errorf("retrieving Service Plan for %s: %+v", id, err)
 	}
 

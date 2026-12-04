@@ -10,17 +10,16 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/table/entities"
 )
 
 func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
+	storageClient := storageclient.From(meta)
 
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := entities.ParseEntityID(d.Id(), storageClient.StorageDomainSuffix)
@@ -30,7 +29,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 
 	var tableName string
 	var accountName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 
 	tableIdRaw, ok := d.GetOk("storage_table_id")
 	if !ok || tableIdRaw.(string) == "" {
@@ -47,7 +46,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 	storageAccountId := commonids.NewStorageAccountID(storageTableId.SubscriptionId, storageTableId.ResourceGroupName, storageTableId.StorageAccountName)
 	account, err = storageClient.GetAccount(ctx, storageAccountId)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Table %q: %v", accountName, tableName, err)
+		return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 
 	if account == nil {
@@ -58,7 +57,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 
 	client, err := storageClient.TableEntityDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Entity Client: %v", err)
+		return fmt.Errorf("building Entity Client: %+v", err)
 	}
 
 	input := entities.InsertOrMergeEntityInput{
@@ -68,7 +67,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if _, err = client.InsertOrMerge(ctx, tableName, input); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

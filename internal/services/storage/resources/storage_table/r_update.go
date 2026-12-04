@@ -7,15 +7,16 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-06-01/tables"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	rmId, err := tables.ParseTableID(d.Id())
@@ -25,7 +26,7 @@ func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, rmId.StorageAccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Storage Account %q for Table %q: %v", rmId.StorageAccountName, rmId.TableName, err)
+		return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", rmId.StorageAccountName, rmId.TableName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", rmId.StorageAccountName)
@@ -37,11 +38,11 @@ func resourceStorageTableUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		aclClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 		if err != nil {
-			return fmt.Errorf("building Tables Client: %v", err)
+			return fmt.Errorf("building Tables Client: %+v", err)
 		}
 
 		if err = aclClient.UpdateACLs(ctx, rmId.TableName, acls); err != nil {
-			return fmt.Errorf("updating ACLs for table %q: %v", rmId.TableName, err)
+			return fmt.Errorf("updating ACLs for table %q: %+v", rmId.TableName, err)
 		}
 	}
 
