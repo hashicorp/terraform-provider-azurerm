@@ -40,45 +40,49 @@ func resourceApiManagementBackendCreateUpdate(d *pluginsdk.ResourceData, meta an
 		}
 	}
 
-	credentialsRaw := d.Get("credentials").([]any)
-	credentials := expandApiManagementBackendCredentials(credentialsRaw)
-	protocol := d.Get("protocol").(string)
-	proxyRaw := d.Get("proxy").([]any)
-	proxy := expandApiManagementBackendProxy(proxyRaw)
-	tlsRaw := d.Get("tls").([]any)
-	tls := expandApiManagementBackendTls(tlsRaw)
-	url := d.Get("url").(string)
+	properties := new(backend.BackendContractProperties)
+
+	// Pool type backends are very particular about what fields can and cannot be set
+	if poolRaw, ok := d.GetOk("pool"); ok {
+		properties.Type = pointer.To(backend.BackendTypePool)
+		properties.Pool = expandApiManagementBackendPool(poolRaw.([]any))
+	} else {
+		properties.Type = pointer.To(backend.BackendTypeSingle) // Set the type to Single if pool is not defined
+		credentialsRaw := d.Get("credentials").([]any)
+		properties.Credentials = expandApiManagementBackendCredentials(credentialsRaw)
+		properties.Protocol = pointer.ToEnum[backend.BackendProtocol](d.Get("protocol").(string))
+		proxyRaw := d.Get("proxy").([]any)
+		properties.Proxy = expandApiManagementBackendProxy(proxyRaw)
+		tlsRaw := d.Get("tls").([]any)
+		properties.Tls = expandApiManagementBackendTls(tlsRaw)
+		properties.Url = pointer.To(d.Get("url").(string))
+
+		if v, ok := d.GetOk("circuit_breaker_rule"); ok {
+			properties.CircuitBreaker = expandApiManagementBackendCircuitBreaker(v.([]any))
+		}
+		if serviceFabricClusterRaw, ok := d.GetOk("service_fabric_cluster"); ok {
+			serviceFabricCluster, err := expandApiManagementBackendServiceFabricCluster(serviceFabricClusterRaw.([]any))
+			if err != nil {
+				return err
+			}
+			properties.Properties = &backend.BackendProperties{
+				ServiceFabricCluster: serviceFabricCluster,
+			}
+		}
+		if resourceID, ok := d.GetOk("resource_id"); ok {
+			properties.ResourceId = pointer.To(resourceID.(string))
+		}
+	}
 
 	backendContract := backend.BackendContract{
-		Properties: &backend.BackendContractProperties{
-			Credentials: credentials,
-			Protocol:    pointer.ToEnum[backend.BackendProtocol](protocol),
-			Proxy:       proxy,
-			Tls:         tls,
-			Url:         pointer.To(url),
-		},
+		Properties: properties,
 	}
-	if v, ok := d.GetOk("circuit_breaker_rule"); ok {
-		backendContract.Properties.CircuitBreaker = expandApiManagementBackendCircuitBreaker(v.([]any))
-	}
+
 	if description, ok := d.GetOk("description"); ok {
 		backendContract.Properties.Description = pointer.To(description.(string))
 	}
-	if resourceID, ok := d.GetOk("resource_id"); ok {
-		backendContract.Properties.ResourceId = pointer.To(resourceID.(string))
-	}
 	if title, ok := d.GetOk("title"); ok {
 		backendContract.Properties.Title = pointer.To(title.(string))
-	}
-
-	if serviceFabricClusterRaw, ok := d.GetOk("service_fabric_cluster"); ok {
-		serviceFabricCluster, err := expandApiManagementBackendServiceFabricCluster(serviceFabricClusterRaw.([]any))
-		if err != nil {
-			return err
-		}
-		backendContract.Properties.Properties = &backend.BackendProperties{
-			ServiceFabricCluster: serviceFabricCluster,
-		}
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id, backendContract, backend.CreateOrUpdateOperationOptions{}); err != nil {
