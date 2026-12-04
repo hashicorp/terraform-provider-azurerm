@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/costmanagement/2025-03-01/exports"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -34,30 +35,35 @@ type CostManagementExportBaseResource struct{}
 func (br CostManagementExportBaseResource) Arguments(fields map[string]*pluginsdk.Schema) map[string]*pluginsdk.Schema {
 	output := map[string]*pluginsdk.Schema{
 		"active": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether the cost management export is active.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"recurrence_type": {
+			Description:  "How often the request information will be exported.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(exports.PossibleValuesForRecurrenceType(), false),
 		},
 
 		"recurrence_period_start_date": {
+			Description:  "The date the export will start capturing information.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsRFC3339Time,
 		},
 
 		"recurrence_period_end_date": {
+			Description:  "The date the export will stop capturing information.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.IsRFC3339Time,
 		},
 
 		"file_format": {
+			Description:  "Format for export.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(exports.FormatTypeCsv),
@@ -66,17 +72,19 @@ func (br CostManagementExportBaseResource) Arguments(fields map[string]*pluginsd
 
 		"export_data_storage_location": {
 			Type:     pluginsdk.TypeList,
-			MaxItems: 1,
 			Required: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"container_id": {
+						Description:  "The Resource Manager ID of the container where exports will be uploaded.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
 						ValidateFunc: commonids.ValidateStorageContainerID,
 					},
 					"root_folder_path": {
+						Description:  "The path of the directory where exports will be uploaded.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
@@ -88,19 +96,21 @@ func (br CostManagementExportBaseResource) Arguments(fields map[string]*pluginsd
 
 		"export_data_options": {
 			Type:     pluginsdk.TypeList,
-			MaxItems: 1,
 			Required: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
+						Description:  "The type of the query.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(exports.PossibleValuesForExportType(), false),
 					},
 
 					"time_frame": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The time frame for pulling date for the query. If custom, then a specific time period must be provided.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							string(exports.TimeframeTypeCustom),
 							string(exports.TimeframeTypeBillingMonthToDate),
@@ -130,7 +140,7 @@ func (br CostManagementExportBaseResource) DeleteFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CostManagement.ExportClient
+			client := costmanagementclient.From(metadata.Client).ExportClient
 
 			id, err := exports.ParseScopedExportID(metadata.ResourceData.Id())
 			if err != nil {
