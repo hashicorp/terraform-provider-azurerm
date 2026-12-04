@@ -2883,6 +2883,7 @@ func SecretsSchema() *pluginsdk.Schema {
 					Type:        pluginsdk.TypeString,
 					Optional:    true,
 					Sensitive:   true,
+					Default:     "",
 				},
 			},
 		},
