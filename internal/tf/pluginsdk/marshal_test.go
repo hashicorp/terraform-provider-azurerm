@@ -158,6 +158,16 @@ func TestExpandStringSliceWithDelimiter(t *testing.T) {
 	}
 }
 
+func TestExpandIntSliceWithDelimiter(t *testing.T) {
+	input := []any{int(1), int(2), nil, int(3)}
+	expected := "1,2,,3"
+	actual := ExpandIntSliceWithDelimiter(input, ",")
+
+	if actual == nil || *actual != expected {
+		t.Fatalf("expected: %v, got: %v", expected, actual)
+	}
+}
+
 func TestFlattenStringSliceWithDelimiter(t *testing.T) {
 	expected := []any{"a", "b", "", "c"}
 	actual := FlattenStringSliceWithDelimiter(pointer.To("a,b,,c"), ",")
