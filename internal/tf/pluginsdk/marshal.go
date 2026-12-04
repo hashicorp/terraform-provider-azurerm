@@ -4,7 +4,6 @@
 package pluginsdk
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -165,11 +164,6 @@ func FlattenPtrMapStringString(input *map[string]string) map[string]any {
 // ExpandStringSliceWithDelimiter converts an interface slice to a delimited string pointer.
 func ExpandStringSliceWithDelimiter(input []any, delimiter string) *string {
 	return ExpandSliceWithDelimiter(input, func(i string) string { return i }, delimiter)
-}
-
-// ExpandIntSliceWithDelimiter converts an interface slice of ints to a delimited string pointer.
-func ExpandIntSliceWithDelimiter(input []any, delimiter string) *string {
-	return ExpandSliceWithDelimiter(input, strconv.Itoa, delimiter)
 }
 
 // FlattenStringSliceWithDelimiter splits a delimited string pointer into a slice of interface{}.

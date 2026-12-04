@@ -11,10 +11,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 )
 
-type CdnFrontdoorSecretResourceDataSource struct {
-	DoNotRunFrontDoorCustomDomainTests string
-}
-
 // NOTE: This is currently not testable due to the cert requirements of the service
 func TestAccCdnFrontDoorSecretDataSource_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_cdn_frontdoor_secret", "test")
