@@ -3,11 +3,18 @@
 
 package monitor_diagnostic_setting
 
+//go:generate go run ../../../../tools/generator-tests resourceidentity -properties "resource_uri:target_resource_id,name" -test-name managementGroup
+
 import (
 	"time"
 
+	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-05-01-preview/diagnosticsettings"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_diagnostic_setting/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
+
+const monitorDiagnosticSettingResourceName = "azurerm_monitor_diagnostic_setting"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -17,9 +24,15 @@ func RegisterResource() *pluginsdk.Resource {
 		Update:      resourceMonitorDiagnosticSettingUpdate,
 		Delete:      resourceMonitorDiagnosticSettingDelete,
 
-		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := ParseMonitorDiagnosticId(id)
-			return err
+		Importer: pluginsdk.ImporterValidatingIdentity(&diagnosticsettings.ScopedDiagnosticSettingId{}),
+
+		Identity: &schema.ResourceIdentity{
+			SchemaFunc: pluginsdk.GenerateIdentitySchema(&diagnosticsettings.ScopedDiagnosticSettingId{}),
+		},
+
+		SchemaVersion: 1,
+		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{
+			0: migration.DiagnosticSettingV0ToV1{},
 		}),
 
 		Timeouts: &pluginsdk.ResourceTimeout{

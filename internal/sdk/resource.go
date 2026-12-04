@@ -121,6 +121,13 @@ type ResourceWithIdentityTypeOverride interface {
 	IdentityType() pluginsdk.ResourceTypeForIdentity
 }
 
+type ResourceWithCompositeIdentity interface {
+	Resource
+
+	// CompositeIdentity returns the composite resource ID and the two identity attribute names
+	CompositeIdentity() (id resourceids.ResourceId, firstName string, secondName string)
+}
+
 // ResourceWithUpdate is an optional interface
 //
 // Notably the Arguments for Resources implementing this interface

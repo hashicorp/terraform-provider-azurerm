@@ -52,6 +52,22 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 		return &duration
 	}
 
+	importThenFunc := func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
+		if v, ok := rw.resource.(ResourceWithCustomImporter); ok {
+			metaData := runArgs(d, meta, rw.logger)
+
+			ctx, cancel := context.WithTimeout(ctx, rw.resource.Read().Timeout)
+			defer cancel()
+			if err := v.CustomImporter()(ctx, metaData); err != nil {
+				return nil, err
+			}
+
+			return []*pluginsdk.ResourceData{metaData.ResourceData}, nil
+		}
+
+		return schema.ImportStatePassthroughContext(ctx, d, meta)
+	}
+
 	resource := schema.Resource{
 		Schema: *resourceSchema,
 
@@ -99,21 +115,7 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 			}
 
 			return nil
-		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			if v, ok := rw.resource.(ResourceWithCustomImporter); ok {
-				metaData := runArgs(d, meta, rw.logger)
-
-				ctx, cancel := context.WithTimeout(ctx, rw.resource.Read().Timeout)
-				defer cancel()
-				if err := v.CustomImporter()(ctx, metaData); err != nil {
-					return nil, err
-				}
-
-				return []*pluginsdk.ResourceData{metaData.ResourceData}, nil
-			}
-
-			return schema.ImportStatePassthroughContext(ctx, d, meta)
-		}),
+		}, importThenFunc),
 	}
 
 	// Not all resources support update - so this is an separate interface
@@ -177,6 +179,12 @@ and we recommend using the %[2]q resource instead.
 	}
 	// TODO: State Migrations
 
+	_, hasIdentity := rw.resource.(ResourceWithIdentity)
+	_, hasCompositeIdentity := rw.resource.(ResourceWithCompositeIdentity)
+	if hasIdentity && hasCompositeIdentity {
+		return nil, fmt.Errorf("resource %q can implement either ResourceWithIdentity or ResourceWithCompositeIdentity but not both", rw.resource.ResourceType())
+	}
+
 	if v, ok := rw.resource.(ResourceWithIdentity); ok {
 		var idType pluginsdk.ResourceTypeForIdentity = pluginsdk.ResourceTypeForIdentityDefault
 		if v, ok := rw.resource.(ResourceWithIdentityTypeOverride); ok {
@@ -188,21 +196,23 @@ and we recommend using the %[2]q resource instead.
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(resourceId, idType),
 		}
 
-		resource.Importer = pluginsdk.ImporterValidatingIdentityThen(resourceId, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			if v, ok := rw.resource.(ResourceWithCustomImporter); ok {
-				metaData := runArgs(d, meta, rw.logger)
+		resource.Importer = pluginsdk.ImporterValidatingIdentityThen(resourceId, importThenFunc, idType)
+	}
 
-				ctx, cancel := context.WithTimeout(ctx, rw.resource.Read().Timeout)
-				defer cancel()
-				if err := v.CustomImporter()(ctx, metaData); err != nil {
-					return nil, err
-				}
+	if v, ok := rw.resource.(ResourceWithCompositeIdentity); ok {
+		resourceId, firstName, secondName := v.CompositeIdentity()
+		if firstName == "" || secondName == "" {
+			return nil, fmt.Errorf("resource %q must return non-empty identity attribute names when implementing ResourceWithCompositeIdentity", rw.resource.ResourceType())
+		}
+		if firstName == secondName {
+			return nil, fmt.Errorf("resource %q must return distinct identity attribute names when implementing ResourceWithCompositeIdentity, got %q", rw.resource.ResourceType(), firstName)
+		}
 
-				return []*pluginsdk.ResourceData{metaData.ResourceData}, nil
-			}
+		resource.Identity = &schema.ResourceIdentity{
+			SchemaFunc: pluginsdk.GenerateCompositeIdentitySchema(resourceId, firstName, secondName),
+		}
 
-			return schema.ImportStatePassthroughContext(ctx, d, meta)
-		}, idType)
+		resource.Importer = pluginsdk.ImporterValidatingCompositeIdentityThen(resourceId, importThenFunc, firstName, secondName)
 	}
 
 	return &resource, nil

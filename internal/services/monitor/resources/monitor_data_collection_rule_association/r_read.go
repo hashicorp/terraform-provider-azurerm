@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-03-11/datacollectionruleassociations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
@@ -33,24 +34,32 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 
-			var description, dataCollectionEndpointId, dataCollectionRuleId string
-
-			if model := resp.Model; model != nil {
-				if prop := model.Properties; prop != nil {
-					dataCollectionEndpointId = pointer.From(prop.DataCollectionEndpointId)
-					dataCollectionRuleId = pointer.From(prop.DataCollectionRuleId)
-					description = pointer.From(prop.Description)
-				}
-			}
-
-			return metadata.Encode(&DataCollectionRuleAssociationModel{
-				Name:                     id.DataCollectionRuleAssociationName,
-				TargetResourceId:         id.ResourceUri,
-				DataCollectionEndpointId: dataCollectionEndpointId,
-				DataCollectionRuleId:     dataCollectionRuleId,
-				Description:              description,
-			})
+			return r.flatten(metadata, id, resp.Model)
 		},
 		Timeout: 5 * time.Minute,
 	}
+}
+
+func (r Resource) flatten(metadata sdk.ResourceMetaData, id *datacollectionruleassociations.ScopedDataCollectionRuleAssociationId, model *datacollectionruleassociations.DataCollectionRuleAssociationProxyOnlyResource) error {
+	var description, dataCollectionEndpointId, dataCollectionRuleId string
+
+	if model != nil {
+		if prop := model.Properties; prop != nil {
+			dataCollectionEndpointId = pointer.From(prop.DataCollectionEndpointId)
+			dataCollectionRuleId = pointer.From(prop.DataCollectionRuleId)
+			description = pointer.From(prop.Description)
+		}
+	}
+
+	if err := metadata.Encode(&DataCollectionRuleAssociationModel{
+		Name:                     id.DataCollectionRuleAssociationName,
+		TargetResourceId:         id.ResourceUri,
+		DataCollectionEndpointId: dataCollectionEndpointId,
+		DataCollectionRuleId:     dataCollectionRuleId,
+		Description:              description,
+	}); err != nil {
+		return err
+	}
+
+	return pluginsdk.SetResourceIdentityData(metadata.ResourceData, id)
 }

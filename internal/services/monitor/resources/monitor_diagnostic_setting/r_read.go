@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"fmt"
 	"log"
-	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -25,7 +24,7 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := ParseMonitorDiagnosticId(d.Id())
+	id, err := diagnosticsettings.ParseScopedDiagnosticSettingID(d.Id())
 	if err != nil {
 		return err
 	}
@@ -41,6 +40,10 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 		return fmt.Errorf("retrieving Monitor Diagnostics Setting %q for Resource %q: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 
+	return resourceMonitorDiagnosticSettingFlatten(d, id, resp.Model)
+}
+
+func resourceMonitorDiagnosticSettingFlatten(d *pluginsdk.ResourceData, id *diagnosticsettings.ScopedDiagnosticSettingId, model *diagnosticsettings.DiagnosticSettingsResource) error {
 	d.Set("name", id.DiagnosticSettingName)
 	resourceUri := id.ResourceUri
 	if v, err := commonids.ParseKustoClusterIDInsensitively(resourceUri); err == nil {
@@ -48,7 +51,7 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 	}
 	d.Set("target_resource_id", resourceUri)
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		if props := model.Properties; props != nil {
 			d.Set("eventhub_name", props.EventHubName)
 			eventhubAuthorizationRuleId := ""
@@ -87,22 +90,22 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 			}
 
 			logAnalyticsDestinationType := ""
-			if resp.Model.Properties.LogAnalyticsDestinationType != nil && *resp.Model.Properties.LogAnalyticsDestinationType != "" {
-				logAnalyticsDestinationType = *resp.Model.Properties.LogAnalyticsDestinationType
+			if props.LogAnalyticsDestinationType != nil && *props.LogAnalyticsDestinationType != "" {
+				logAnalyticsDestinationType = *props.LogAnalyticsDestinationType
 			}
 			d.Set("log_analytics_destination_type", logAnalyticsDestinationType)
 
-			if err = d.Set("enabled_log", flattenMonitorDiagnosticEnabledLogs(resp.Model.Properties.Logs)); err != nil {
+			if err := d.Set("enabled_log", flattenMonitorDiagnosticEnabledLogs(props.Logs)); err != nil {
 				return fmt.Errorf("setting `enabled_log`: %+v", err)
 			}
 
-			if err = d.Set("enabled_metric", flattenMonitorDiagnosticEnabledMetrics(resp.Model.Properties.Metrics)); err != nil {
+			if err := d.Set("enabled_metric", flattenMonitorDiagnosticEnabledMetrics(props.Metrics)); err != nil {
 				return fmt.Errorf("setting `enabled_metric`: %+v", err)
 			}
 		}
 	}
 
-	return nil
+	return pluginsdk.SetResourceIdentityData(d, id)
 }
 
 func flattenMonitorDiagnosticEnabledLogs(input *[]diagnosticsettings.DiagnosticsLogSettings) []any {
@@ -144,17 +147,6 @@ func flattenMonitorDiagnosticEnabledMetrics(input *[]diagnosticsettings.Diagnost
 		enabledLogs = append(enabledLogs, output)
 	}
 	return enabledLogs
-}
-
-func ParseMonitorDiagnosticId(monitorId string) (*diagnosticsettings.ScopedDiagnosticSettingId, error) {
-	v := strings.Split(monitorId, "|")
-	if len(v) != 2 {
-		return nil, fmt.Errorf("expected the Monitor Diagnostics ID to be in the format `{resourceId}|{name}` but got %d segments", len(v))
-	}
-
-	// TODO: this can become a Composite Resource ID once https://github.com/hashicorp/go-azure-helpers/pull/208 is released
-	identifier := diagnosticsettings.NewScopedDiagnosticSettingID(v[0], v[1])
-	return &identifier, nil
 }
 
 func resourceMonitorDiagnosticLogSettingHash(input any) int {

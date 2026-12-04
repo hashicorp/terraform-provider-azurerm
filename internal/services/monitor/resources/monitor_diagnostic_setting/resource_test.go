@@ -9,11 +9,11 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-05-01-preview/diagnosticsettings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_diagnostic_setting"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -332,7 +332,7 @@ func TestAccMonitorDiagnosticSetting_managementGroup(t *testing.T) {
 }
 
 func (r MonitorDiagnosticSettingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := monitor_diagnostic_setting.ParseMonitorDiagnosticId(state.ID)
+	id, err := diagnosticsettings.ParseScopedDiagnosticSettingID(state.ID)
 	if err != nil {
 		return nil, err
 	}

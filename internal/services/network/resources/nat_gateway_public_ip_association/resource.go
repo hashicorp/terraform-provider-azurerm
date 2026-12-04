@@ -3,13 +3,18 @@
 
 package nat_gateway_public_ip_association
 
+//go:generate go run ../../../../tools/generator-tests resourceidentity
+
 import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/natgateways"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
+
+const natGatewayPublicIPAssociationResourceName = "azurerm_nat_gateway_public_ip_association"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -18,10 +23,19 @@ func RegisterResource() *pluginsdk.Resource {
 		Read:        resourceNATGatewayPublicIpAssociationRead,
 		Delete:      resourceNATGatewayPublicIpAssociationDelete,
 
-		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := commonids.ParseCompositeResourceID(id, &natgateways.NatGatewayId{}, &commonids.PublicIPAddressId{})
-			return err
-		}),
+		Importer: pluginsdk.ImporterValidatingCompositeIdentity(
+			commonids.NewCompositeResourceID(&natgateways.NatGatewayId{}, &commonids.PublicIPAddressId{}),
+			"nat_gateway_id",
+			"public_ip_address_id",
+		),
+
+		Identity: &schema.ResourceIdentity{
+			SchemaFunc: pluginsdk.GenerateCompositeIdentitySchema(
+				commonids.NewCompositeResourceID(&natgateways.NatGatewayId{}, &commonids.PublicIPAddressId{}),
+				"nat_gateway_id",
+				"public_ip_address_id",
+			),
+		},
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
