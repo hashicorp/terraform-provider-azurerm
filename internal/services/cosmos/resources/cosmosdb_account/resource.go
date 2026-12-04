@@ -26,8 +26,20 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceCosmosDbAccountDelete,
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIf("key_vault_key_id", func(_ context.Context, d *schema.ResourceDiff, _ any) bool {
+				if d.Id() == "" || !d.HasChange("key_vault_key_id") {
+					return false
+				}
+
 				// Cosmos DB cannot disable customer-managed encryption on an existing account.
-				return d.HasChange("key_vault_key_id") && d.GetRawConfig().GetAttr("key_vault_key_id").IsNull()
+				if d.GetRawConfig().GetAttr("key_vault_key_id").IsNull() {
+					return true
+				}
+
+				oldKeyID, _ := d.GetChange("key_vault_key_id")
+				// Cosmos DB cannot add customer-managed encryption to an existing account with the EnableCassandra capability.
+				return oldKeyID == "" && d.Get("capabilities").(*pluginsdk.Set).Contains(map[string]any{
+					"name": string(databaseAccountCapabilitiesEnableCassandra),
+				})
 			}),
 
 			pluginsdk.ForceNewIfChange("backup.0.type", func(ctx context.Context, old, new, _ any) bool {
