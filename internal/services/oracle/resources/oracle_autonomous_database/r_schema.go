@@ -4,9 +4,15 @@
 package oracle_autonomous_database
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -43,11 +49,13 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"character_set": {
-			Description:  "The character set for the autonomous database.",
-			Type:         pluginsdk.TypeString,
-			Required:     true,
+			Description: "The character set for the autonomous database.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C AJD requires this to be omitted on creation and returns the service-selected value on read.
+			Computed:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			ValidateFunc: validate.AutonomousDatabaseCharacterSet,
 		},
 
 		"compute_count": {
@@ -150,11 +158,13 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"national_character_set": {
-			Description:  "The national character set for the autonomous database.",
-			Type:         pluginsdk.TypeString,
-			Required:     true,
+			Description: "The national character set for the autonomous database.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C AJD requires this to be omitted on creation and returns the service-selected value on read.
+			Computed:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			ValidateFunc: validate.AutonomousDatabaseNationalCharacterSet,
 		},
 
 		// Optional
@@ -221,6 +231,51 @@ func (Resource) Attributes() map[string]*pluginsdk.Schema {
 			Description: "The [OCID](https://docs.cloud.oracle.com/iaas/Content/General/Concepts/identifiers.htm) of the Autonomous Database.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
+		},
+	}
+}
+
+func (Resource) CustomizeDiff() sdk.ResourceFunc {
+	return sdk.ResourceFunc{
+		Timeout: 30 * time.Second,
+		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			if metadata.ResourceDiff == nil {
+				return nil
+			}
+
+			// Validate creation only: existing AJD databases have service-populated computed values.
+			if metadata.ResourceDiff.Id() != "" {
+				return nil
+			}
+
+			var model AutonomousDatabaseRegularResourceModel
+			if err := metadata.DecodeDiff(&model); err != nil {
+				return fmt.Errorf("decoding: %+v", err)
+			}
+
+			if model.DbWorkload == "" {
+				return nil
+			}
+
+			if model.DbWorkload == string(autonomousdatabases.WorkloadTypeAJD) {
+				if model.CharacterSet != "" {
+					return errors.New("`character_set` cannot be set when `db_workload` is `AJD`")
+				}
+
+				if model.NationalCharacterSet != "" {
+					return errors.New("`national_character_set` cannot be set when `db_workload` is `AJD`")
+				}
+			} else {
+				if model.CharacterSet == "" {
+					return errors.New("`character_set` must be set when `db_workload` is not `AJD`")
+				}
+
+				if model.NationalCharacterSet == "" {
+					return errors.New("`national_character_set` must be set when `db_workload` is not `AJD`")
+				}
+			}
+
+			return nil
 		},
 	}
 }
