@@ -5,6 +5,7 @@ package oracle_autonomous_database
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -48,11 +49,12 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"character_set": {
-			Description:  "The character set for the autonomous database.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
+			Description: "The character set for the autonomous database.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C AJD requires this to be omitted on creation and returns the service-selected value on read.
+			Computed:     true,
 			ForceNew:     true,
-			Default:      "AL32UTF8",
 			ValidateFunc: validate.AutonomousDatabaseCharacterSet,
 		},
 
@@ -156,11 +158,12 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"national_character_set": {
-			Description:  "The national character set for the autonomous database.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
+			Description: "The national character set for the autonomous database.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C AJD requires this to be omitted on creation and returns the service-selected value on read.
+			Computed:     true,
 			ForceNew:     true,
-			Default:      "AL16UTF16",
 			ValidateFunc: validate.AutonomousDatabaseNationalCharacterSet,
 		},
 
@@ -240,23 +243,38 @@ func (Resource) CustomizeDiff() sdk.ResourceFunc {
 				return nil
 			}
 
-			rawConfig := metadata.ResourceDiff.GetRawConfig()
-			if rawConfig.IsNull() || !rawConfig.IsKnown() {
+			// Validate creation only: existing AJD databases have service-populated computed values.
+			if metadata.ResourceDiff.Id() != "" {
 				return nil
 			}
 
-			workload := rawConfig.GetAttr("db_workload")
-			if workload.IsNull() || !workload.IsKnown() || workload.AsString() != string(autonomousdatabases.WorkloadTypeAJD) {
+			var model AutonomousDatabaseRegularResourceModel
+			if err := metadata.DecodeDiff(&model); err != nil {
+				return fmt.Errorf("decoding: %+v", err)
+			}
+
+			if model.DbWorkload == "" {
 				return nil
 			}
 
-			// Inspect configuration so omitted arguments are not mistaken for schema defaults.
-			for _, name := range []string{"character_set", "national_character_set"} {
-				value := rawConfig.GetAttr(name)
-				if value.IsKnown() && !value.IsNull() {
-					return fmt.Errorf("`%s` must be omitted when `db_workload` is `AJD`; OCI applies the default automatically", name)
+			if model.DbWorkload == string(autonomousdatabases.WorkloadTypeAJD) {
+				if model.CharacterSet != "" {
+					return errors.New("`character_set` cannot be set when `db_workload` is `AJD`")
+				}
+
+				if model.NationalCharacterSet != "" {
+					return errors.New("`national_character_set` cannot be set when `db_workload` is `AJD`")
+				}
+			} else {
+				if model.CharacterSet == "" {
+					return errors.New("`character_set` must be set when `db_workload` is not `AJD`")
+				}
+
+				if model.NationalCharacterSet == "" {
+					return errors.New("`national_character_set` must be set when `db_workload` is not `AJD`")
 				}
 			}
+
 			return nil
 		},
 	}
