@@ -84,6 +84,12 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 	d.Set("edge_zone", flattenEdgeZone(account.ExtendedLocation))
 	d.Set("location", location.Normalize(account.Location))
 
+	zonePlacementPolicy := ""
+	if placement := account.Placement; placement != nil && placement.ZonePlacementPolicy != nil {
+		zonePlacementPolicy = string(*placement.ZonePlacementPolicy)
+	}
+	d.Set("zone_placement_policy", zonePlacementPolicy)
+
 	if props := account.Properties; props != nil {
 		primaryEndpoints = props.PrimaryEndpoints
 		routingPreference = props.RoutingPreference
