@@ -16,6 +16,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
+var serviceBusSubscriptionResourceName = "azurerm_servicebus_subscription"
+
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Use this data source to access information about an existing ServiceBus Subscription.",
