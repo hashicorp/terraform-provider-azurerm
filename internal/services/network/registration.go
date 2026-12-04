@@ -179,6 +179,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		route.ListResource{},
 		route_table.ListResource{},
 		subnet.ListResource{},
+		subnet_route_table_association.ListResource{},
 		virtual_network.ListResource{},
 		virtual_network_peering.ListResource{},
 	}
