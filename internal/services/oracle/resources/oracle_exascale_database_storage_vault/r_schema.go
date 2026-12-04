@@ -5,6 +5,7 @@ package oracle_exascale_database_storage_vault
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/cloudexadatainfrastructures"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -55,6 +56,13 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			),
 		},
 
+		"exadata_infrastructure_id": {
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ForceNew:     true,
+			ValidateFunc: cloudexadatainfrastructures.ValidateCloudExadataInfrastructureID,
+		},
+
 		"high_capacity_database_storage": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
@@ -93,5 +101,13 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{}
+	return map[string]*pluginsdk.Schema{
+		"attached_shape_attributes": {
+			Type:     pluginsdk.TypeList,
+			Computed: true,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+			},
+		},
+	}
 }

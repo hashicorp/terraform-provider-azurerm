@@ -22,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_db_system_shapes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_exadata_infrastructure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_exascale_database_storage_vault"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_exascale_database_virtual_machine_cluster"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_gi_versions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_resource_anchor"
 )
@@ -39,6 +40,7 @@ func (r Registration) AssociatedGitHubLabel() string {
 
 func (r Registration) DataSources() []sdk.DataSource {
 	return []sdk.DataSource{
+		oracle_exascale_database_virtual_machine_cluster.DataSource{},
 		oracle_adbs_character_sets.DataSource{},
 		oracle_adbs_national_character_sets.DataSource{},
 		oracle_autonomous_database_backup.DataSource{},
@@ -61,6 +63,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
+		oracle_exascale_database_virtual_machine_cluster.Resource{},
 		oracle_autonomous_database_backup.Resource{},
 		oracle_autonomous_database_clone_from_backup.Resource{},
 		oracle_autonomous_database_clone_from_database.Resource{},

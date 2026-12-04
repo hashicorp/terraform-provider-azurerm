@@ -40,7 +40,6 @@ func (Resource) Read() sdk.ResourceFunc {
 				ResourceGroupName: id.ResourceGroupName,
 			}
 
-			// Azure
 			if model := resp.Model; model != nil {
 				state.Location = location.Normalize(model.Location)
 				state.Tags = pointer.From(model.Tags)
@@ -67,17 +66,18 @@ func (Resource) Read() sdk.ResourceFunc {
 					state.SshPublicKeys = tmp
 					state.SubnetId = props.SubnetId
 					state.VnetId = props.VnetId
-					// Optional
 					state.BackupSubnetCidr = pointer.From(props.BackupSubnetCidr)
 					state.ClusterName = pointer.From(props.ClusterName)
 					state.DataCollectionOptions = FlattenDataCollectionOptions(props.DataCollectionOptions)
 					state.DataStoragePercentage = pointer.From(props.DataStoragePercentage)
 					state.Domain = pointer.From(props.Domain)
+					state.ExascaleDatabaseStorageVaultId = pointer.From(props.ExascaleDbStorageVaultId)
 					state.Ocid = pointer.From(props.Ocid)
 					state.IsLocalBackupEnabled = pointer.From(props.IsLocalBackupEnabled)
 					state.IsSparseDiskgroupEnabled = pointer.From(props.IsSparseDiskgroupEnabled)
 					state.ScanListenerPortTcp = pointer.From(props.ScanListenerPortTcp)
 					state.ScanListenerPortTcpSsl = pointer.From(props.ScanListenerPortTcpSsl)
+					state.StorageManagementType = pointer.FromEnum(props.StorageManagementType)
 					state.SystemVersion = pointer.From(props.SystemVersion)
 					state.TimeZone = pointer.From(props.TimeZone)
 					state.ZoneId = pointer.From(props.ZoneId)

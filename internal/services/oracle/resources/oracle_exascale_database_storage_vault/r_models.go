@@ -15,8 +15,10 @@ type ExascaleDatabaseStorageVaultResourceModel struct {
 	Zones             zones.Schema      `tfschema:"zones"`
 
 	AdditionalFlashCachePercentage int64                                 `tfschema:"additional_flash_cache_percentage"`
+	AttachedShapeAttributes        []string                              `tfschema:"attached_shape_attributes"`
 	Description                    string                                `tfschema:"description"`
 	DisplayName                    string                                `tfschema:"display_name"`
+	ExadataInfrastructureId        string                                `tfschema:"exadata_infrastructure_id"`
 	HighCapacityDatabaseStorage    []ExascaleDatabaseStorageDetailsModel `tfschema:"high_capacity_database_storage"`
 
 	TimeZone string `tfschema:"time_zone"`

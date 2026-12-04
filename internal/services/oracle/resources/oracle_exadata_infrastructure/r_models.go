@@ -21,6 +21,7 @@ type ExadataInfraResourceModel struct {
 	CustomerContacts   []string                 `tfschema:"customer_contacts"`
 	DatabaseServerType string                   `tfschema:"database_server_type"`
 	MaintenanceWindow  []MaintenanceWindowModel `tfschema:"maintenance_window"`
+	ExascaleConfig     []ExascaleConfigDetails  `tfschema:"exascale_config"`
 	StorageServerType  string                   `tfschema:"storage_server_type"`
 	Zones              zones.Schema             `tfschema:"zones"`
 }

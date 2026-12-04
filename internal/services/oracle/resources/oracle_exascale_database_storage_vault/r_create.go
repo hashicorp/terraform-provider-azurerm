@@ -63,6 +63,10 @@ func (r Resource) Create() sdk.ResourceFunc {
 				param.Properties.Description = pointer.To(model.Description)
 			}
 
+			if model.ExadataInfrastructureId != "" {
+				param.Properties.ExadataInfrastructureId = pointer.To(model.ExadataInfrastructureId)
+			}
+
 			if err := client.CreateCallbackThenPoll(ctx, id, param, metadata.SetIDCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}

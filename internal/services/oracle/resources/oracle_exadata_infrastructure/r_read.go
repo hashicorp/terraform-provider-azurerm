@@ -56,6 +56,7 @@ func (Resource) Read() sdk.ResourceFunc {
 					state.MaintenanceWindow = FlattenMaintenanceWindow(props.MaintenanceWindow)
 					state.DatabaseServerType = pointer.From(props.DatabaseServerType)
 					state.StorageServerType = pointer.From(props.StorageServerType)
+					state.ExascaleConfig = FlattenExascaleConfig(props.ExascaleConfig)
 				}
 			}
 
