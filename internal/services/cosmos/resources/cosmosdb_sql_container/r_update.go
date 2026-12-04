@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/cosmosdb"
 	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -38,6 +38,7 @@ func resourceCosmosDbSQLContainerUpdate(d *pluginsdk.ResourceData, meta any) err
 			Resource: cosmosdb.SqlContainerResource{
 				Id:             id.ContainerName,
 				IndexingPolicy: indexingPolicy,
+				FullTextPolicy: expandCosmosSQLContainerFullTextPolicy(d.Get("full_text_policy").([]any)),
 			},
 			Options: &cosmosdb.CreateUpdateOptions{},
 		},
