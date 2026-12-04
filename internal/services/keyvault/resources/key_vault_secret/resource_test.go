@@ -330,8 +330,12 @@ func (KeyVaultSecretResource) Exists(ctx context.Context, clients sdk.ClientProv
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyvaultclient.From(clients).KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
-	if err != nil || keyVaultIdRaw == nil {
+	if err != nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+	}
+
+	if keyVaultIdRaw == nil {
+		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: `keyVaultIdRaw` was nil", id.KeyVaultBaseURL)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {
@@ -339,8 +343,12 @@ func (KeyVaultSecretResource) Exists(ctx context.Context, clients sdk.ClientProv
 	}
 
 	ok, err := keyvaultclient.From(clients).Exists(ctx, *keyVaultId)
-	if err != nil || !ok {
-		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	if err != nil {
+		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	}
+
+	if !ok {
+		return nil, fmt.Errorf("key vault %q for Certificate %q in Vault at url %q was not found", *keyVaultId, id.Name, id.KeyVaultBaseURL)
 	}
 
 	// we always want to get the latest version

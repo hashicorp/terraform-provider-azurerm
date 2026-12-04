@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package horizondb_test
+package horizondb_firewall_rule_test
 
 import (
 	"fmt"

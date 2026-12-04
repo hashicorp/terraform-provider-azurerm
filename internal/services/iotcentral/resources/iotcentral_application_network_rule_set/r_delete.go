@@ -23,8 +23,12 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			}
 
 			app, err := client.Get(ctx, *id)
-			if err != nil || app.Model == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving %s: %+v", *id, err)
+			}
+
+			if app.Model == nil {
+				return fmt.Errorf("retrieving %s: `model` was nil", *id)
 			}
 
 			if app.Model.Properties == nil {

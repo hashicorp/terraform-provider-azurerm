@@ -289,8 +289,12 @@ func (t IotHubEndpointServiceBusQueueResource) Exists(ctx context.Context, clien
 	}
 
 	iothub, err := iothubclient.From(clients).ResourceClient.Get(ctx, id.ResourceGroup, id.IotHubName)
-	if err != nil || iothub.Properties == nil || iothub.Properties.Routing == nil || iothub.Properties.Routing.Endpoints == nil {
+	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
+	}
+
+	if iothub.Properties == nil || iothub.Properties.Routing == nil || iothub.Properties.Routing.Endpoints == nil {
+		return nil, fmt.Errorf("reading %s: `properties`, `routing` or `endpoints` was nil", *id)
 	}
 
 	if endpoints := iothub.Properties.Routing.Endpoints.ServiceBusQueues; endpoints != nil {
