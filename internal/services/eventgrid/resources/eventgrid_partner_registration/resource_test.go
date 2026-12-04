@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventgrid_partner_registration_test
@@ -12,15 +12,27 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/partnerregistrations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type EventGridPartnerRegistrationTestResource struct{}
+type EventgridPartnerRegistrationResource struct{}
+
+func TestAccEventGridPartnerRegistration_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_eventgrid_partner_registration", "test")
+	r := EventgridPartnerRegistrationResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccEventGridPartnerRegistration_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventgrid_partner_registration", "test")
-	r := EventGridPartnerRegistrationTestResource{}
+	r := EventgridPartnerRegistrationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +47,7 @@ func TestAccEventGridPartnerRegistration_basic(t *testing.T) {
 
 func TestAccEventGridPartnerRegistration_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventgrid_partner_registration", "test")
-	r := EventGridPartnerRegistrationTestResource{}
+	r := EventgridPartnerRegistrationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +62,7 @@ func TestAccEventGridPartnerRegistration_requiresImport(t *testing.T) {
 
 func TestAccEventGridPartnerRegistration_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventgrid_partner_registration", "test")
-	r := EventGridPartnerRegistrationTestResource{}
+	r := EventgridPartnerRegistrationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -70,13 +82,13 @@ func TestAccEventGridPartnerRegistration_update(t *testing.T) {
 	})
 }
 
-func (EventGridPartnerRegistrationTestResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (EventgridPartnerRegistrationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := partnerregistrations.ParsePartnerRegistrationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.EventGrid.PartnerRegistrations.Get(ctx, *id)
+	resp, err := eventgridclient.From(client).PartnerRegistrations.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -84,7 +96,7 @@ func (EventGridPartnerRegistrationTestResource) Exists(ctx context.Context, clie
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r EventGridPartnerRegistrationTestResource) basic(data acceptance.TestData) string {
+func (r EventgridPartnerRegistrationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -103,7 +115,7 @@ resource "azurerm_eventgrid_partner_registration" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r EventGridPartnerRegistrationTestResource) update(data acceptance.TestData) string {
+func (r EventgridPartnerRegistrationResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -122,7 +134,7 @@ resource "azurerm_eventgrid_partner_registration" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r EventGridPartnerRegistrationTestResource) requiresImport(data acceptance.TestData) string {
+func (r EventgridPartnerRegistrationResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 

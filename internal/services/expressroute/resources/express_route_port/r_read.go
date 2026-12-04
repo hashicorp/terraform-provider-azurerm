@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package express_route_port
@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressrouteports"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmExpressRoutePortRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ExpressRoute.ExpressRoutePorts
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := expressrouteclient.From(meta).ExpressRoutePorts
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := expressrouteports.ParseExpressRoutePortID(d.Id())
@@ -48,7 +48,7 @@ func resourceArmExpressRoutePortRead(d *pluginsdk.ResourceData, meta any) error 
 			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", flattenedIdentity); err != nil {
-			return fmt.Errorf("setting `identity`: %v", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if props := model.Properties; props != nil {
@@ -58,13 +58,13 @@ func resourceArmExpressRoutePortRead(d *pluginsdk.ResourceData, meta any) error 
 			d.Set("billing_type", pointer.FromEnum(props.BillingType))
 			link1, link2, err := flattenExpressRoutePortLinks(props.Links)
 			if err != nil {
-				return fmt.Errorf("flattening links: %v", err)
+				return fmt.Errorf("flattening links: %+v", err)
 			}
 			if err := d.Set("link1", link1); err != nil {
-				return fmt.Errorf("setting `link1`: %v", err)
+				return fmt.Errorf("setting `link1`: %+v", err)
 			}
 			if err := d.Set("link2", link2); err != nil {
-				return fmt.Errorf("setting `link2`: %v", err)
+				return fmt.Errorf("setting `link2`: %+v", err)
 			}
 			d.Set("ethertype", props.EtherType)
 			d.Set("guid", props.ResourceGuid)

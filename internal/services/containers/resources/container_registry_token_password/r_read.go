@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package container_registry_token_password
@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/tokens"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/parse"
 )
 
@@ -24,7 +24,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Containers.ContainerRegistryClient
+			client := containersclient.From(metadata.Client).ContainerRegistryClient
 			id, err := parse.ContainerRegistryTokenPasswordID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -137,7 +137,7 @@ func (r Resource) readPassword(ctx context.Context, client *containerregistry_v2
 	return *passwords, false, nil
 }
 
-func (r Resource) generatePassword(ctx context.Context, clients client.Client, id tokens.TokenId, passwords []tokens.TokenPassword) ([]tokens.TokenPassword, error) {
+func (r Resource) generatePassword(ctx context.Context, clients containersclient.Client, id tokens.TokenId, passwords []tokens.TokenPassword) ([]tokens.TokenPassword, error) {
 	var genPasswords []tokens.TokenPassword
 
 	existingPasswords, _, err := r.readPassword(ctx, clients.ContainerRegistryClient, id)
@@ -199,16 +199,16 @@ PasswordGenLoop:
 
 		result, err := clients.ContainerRegistryClient.Registries.GenerateCredentials(ctx, registryId, param)
 		if err != nil {
-			return nil, fmt.Errorf("generating password credential %s: %v", string(*password.Name), err)
+			return nil, fmt.Errorf("generating password credential %s: %+v", string(*password.Name), err)
 		}
 
 		if err := result.Poller.PollUntilDone(ctx); err != nil {
-			return nil, fmt.Errorf("polling generation of password credential %s: %v", string(*password.Name), err)
+			return nil, fmt.Errorf("polling generation of password credential %s: %+v", string(*password.Name), err)
 		}
 
 		var res registries.GenerateCredentialsResult
 		if err := json.NewDecoder(result.HttpResponse.Body).Decode(&res); err != nil {
-			return nil, fmt.Errorf("decoding generated password credentials: %v", err)
+			return nil, fmt.Errorf("decoding generated password credentials: %+v", err)
 		}
 
 		value := ""

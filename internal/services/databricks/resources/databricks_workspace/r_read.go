@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package databricks_workspace
@@ -16,15 +16,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/workspaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabricksWorkspaceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataBricks.WorkspacesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := databricksclient.From(meta).WorkspacesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := workspaces.ParseWorkspaceID(d.Id())
@@ -194,7 +194,7 @@ func checkSubnetDelegations(ctx context.Context, client *subnets.SubnetsClient, 
 		subnetID := commonids.NewSubnetID(id.SubscriptionId, id.ResourceGroupName, id.VirtualNetworkName, publicSubnetName)
 		resp, err := client.Get(ctx, subnetID, subnets.DefaultGetOperationOptions())
 		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
-			return fmt.Errorf("failed to check public subnet delegation for %s: %s", publicSubnetName, err)
+			return fmt.Errorf("failed to check public subnet delegation for %s: %+v", publicSubnetName, err)
 		}
 		if resp.Model.Properties.Delegations == nil {
 			return fmt.Errorf("required public subnet delegation to %s on %s not found", requiredDelegationService, publicSubnetName)
@@ -224,7 +224,7 @@ func checkSubnetDelegations(ctx context.Context, client *subnets.SubnetsClient, 
 		subnetID := commonids.NewSubnetID(id.SubscriptionId, id.ResourceGroupName, id.VirtualNetworkName, privateSubnetName)
 		resp, err := client.Get(ctx, subnetID, subnets.DefaultGetOperationOptions())
 		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
-			return fmt.Errorf("failed to check private subnet delegation for %s: %s", privateSubnetName, err)
+			return fmt.Errorf("failed to check private subnet delegation for %s: %+v", privateSubnetName, err)
 		}
 
 		if delegations := resp.Model.Properties.Delegations; delegations == nil {

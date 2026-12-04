@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_managed_private_endpoint_test
@@ -12,15 +12,27 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/managedprivateendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ManagedPrivateEndpointResource struct{}
+type DataFactoryManagedPrivateEndpointResource struct{}
+
+func TestAccDataFactoryManagedPrivateEndpoint_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_managed_private_endpoint", "test")
+	r := DataFactoryManagedPrivateEndpointResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryManagedPrivateEndpoint_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_managed_private_endpoint", "test")
-	r := ManagedPrivateEndpointResource{}
+	r := DataFactoryManagedPrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +47,7 @@ func TestAccDataFactoryManagedPrivateEndpoint_basic(t *testing.T) {
 
 func TestAccDataFactoryManagedPrivateEndpoint_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_managed_private_endpoint", "test")
-	r := ManagedPrivateEndpointResource{}
+	r := DataFactoryManagedPrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +62,7 @@ func TestAccDataFactoryManagedPrivateEndpoint_requiresImport(t *testing.T) {
 
 func TestAccDataFactoryManagedPrivateEndpoint_privateServiceLink(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_managed_private_endpoint", "test")
-	r := ManagedPrivateEndpointResource{}
+	r := DataFactoryManagedPrivateEndpointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -63,14 +75,14 @@ func TestAccDataFactoryManagedPrivateEndpoint_privateServiceLink(t *testing.T) {
 	})
 }
 
-func (r ManagedPrivateEndpointResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DataFactoryManagedPrivateEndpointResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managedprivateendpoints.ParseManagedPrivateEndpointID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	virtualNetworkId := managedprivateendpoints.NewManagedVirtualNetworkID(id.SubscriptionId, id.ResourceGroupName, id.FactoryName, id.ManagedVirtualNetworkName)
-	iter, err := client.DataFactory.ManagedPrivateEndpoints.ListByFactoryComplete(ctx, virtualNetworkId)
+	iter, err := datafactoryclient.From(client).ManagedPrivateEndpoints.ListByFactoryComplete(ctx, virtualNetworkId)
 	if err != nil {
 		return nil, fmt.Errorf("listing %s: %+v", id, err)
 	}
@@ -84,7 +96,7 @@ func (r ManagedPrivateEndpointResource) Exists(ctx context.Context, client *clie
 	return pointer.To(false), nil
 }
 
-func (r ManagedPrivateEndpointResource) basic(data acceptance.TestData) string {
+func (r DataFactoryManagedPrivateEndpointResource) basic(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 	%s
@@ -106,7 +118,7 @@ resource "azurerm_data_factory_managed_private_endpoint" "test" {
 `, template, data.RandomString, data.RandomInteger)
 }
 
-func (r ManagedPrivateEndpointResource) requiresImport(data acceptance.TestData) string {
+func (r DataFactoryManagedPrivateEndpointResource) requiresImport(data acceptance.TestData) string {
 	config := r.basic(data)
 	return fmt.Sprintf(`
 	%s
@@ -120,7 +132,7 @@ resource "azurerm_data_factory_managed_private_endpoint" "import" {
 `, config)
 }
 
-func (r ManagedPrivateEndpointResource) privateServiceLink(data acceptance.TestData) string {
+func (r DataFactoryManagedPrivateEndpointResource) privateServiceLink(data acceptance.TestData) string {
 	template := r.template(data)
 	return fmt.Sprintf(`
 	%[1]s
@@ -186,7 +198,7 @@ resource "azurerm_data_factory_managed_private_endpoint" "test" {
 `, template, data.RandomInteger)
 }
 
-func (r ManagedPrivateEndpointResource) template(data acceptance.TestData) string {
+func (r DataFactoryManagedPrivateEndpointResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

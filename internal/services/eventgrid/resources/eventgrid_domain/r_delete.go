@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventgrid_domain
@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/domains"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventGridDomainDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).EventGrid.Domains
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := eventgridclient.From(meta).Domains
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := domains.ParseDomainID(d.Id())

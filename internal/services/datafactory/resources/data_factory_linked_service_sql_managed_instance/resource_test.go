@@ -12,15 +12,27 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LinkedServiceSQLManagedInstanceResource struct{}
+type DataFactoryLinkedServiceSqlManagedInstanceResource struct{}
+
+func TestAccDataFactoryLinkedServiceSQLManagedInstance_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +47,7 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_basic(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -53,7 +65,7 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_requiresImport(t *testing
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -68,7 +80,7 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_complete(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -104,7 +116,7 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_update(t *testing.T) {
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_servicePrincipal(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -133,7 +145,7 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_servicePrincipal(t *testi
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_keyVaultPassword(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -162,7 +174,7 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_keyVaultPassword(t *testi
 
 func TestAccDataFactoryLinkedServiceSQLManagedInstance_keyVaultConnectionString(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_sql_managed_instance", "test")
-	r := LinkedServiceSQLManagedInstanceResource{}
+	r := DataFactoryLinkedServiceSqlManagedInstanceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -189,13 +201,13 @@ func TestAccDataFactoryLinkedServiceSQLManagedInstance_keyVaultConnectionString(
 	})
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := linkedservices.ParseLinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.LinkedServiceClient.Get(ctx, id.ResourceGroupName, id.FactoryName, id.LinkedServiceName, "")
+	resp, err := datafactoryclient.From(clients).LinkedServiceClient.Get(ctx, id.ResourceGroupName, id.FactoryName, id.LinkedServiceName, "")
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -203,7 +215,7 @@ func (r LinkedServiceSQLManagedInstanceResource) Exists(ctx context.Context, cli
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) basic(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -216,7 +228,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) requiresImport(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -228,7 +240,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "import" {
 `, r.basic(data))
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) update(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -247,7 +259,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) servicePrincipal(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) servicePrincipal(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -262,7 +274,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomInteger, data.Locations.Primary)
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) keyVaultPassword(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) keyVaultPassword(data acceptance.TestData) string {
 	return fmt.Sprintf(`
  %s
 
@@ -294,7 +306,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomIntOfLength(10), data.RandomInteger, data.Locations.Primary, data.Client().TenantID)
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) keyVaultConnectionString(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) keyVaultConnectionString(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 
 
@@ -327,7 +339,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomIntOfLength(10), data.RandomInteger, data.Locations.Primary, data.Client().TenantID)
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) keyVaultRemoved(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) keyVaultRemoved(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 
 
@@ -358,7 +370,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomIntOfLength(10), data.RandomInteger, data.Locations.Primary, data.Client().TenantID)
 }
 
-func (r LinkedServiceSQLManagedInstanceResource) complete(data acceptance.TestData) string {
+func (r DataFactoryLinkedServiceSqlManagedInstanceResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -381,7 +393,7 @@ resource "azurerm_data_factory_linked_service_sql_managed_instance" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (LinkedServiceSQLManagedInstanceResource) template(data acceptance.TestData) string {
+func (DataFactoryLinkedServiceSqlManagedInstanceResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

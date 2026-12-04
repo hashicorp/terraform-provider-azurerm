@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package custompollers
@@ -41,7 +41,7 @@ func (p appServiceDeploymentServicePoller) Poll(ctx context.Context) (*pollers.P
 				PollInterval: 30 * time.Second,
 			}, nil
 		}
-		return nil, fmt.Errorf("client error: %s", err)
+		return nil, fmt.Errorf("client error: %+v", err)
 	}
 
 	if resp.StatusCode >= 500 {

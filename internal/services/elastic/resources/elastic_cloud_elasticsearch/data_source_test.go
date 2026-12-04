@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_cloud_elasticsearch_test
@@ -12,6 +12,17 @@ import (
 )
 
 type ElasticsearchDataSource struct{}
+
+func TestAccElasticsearchDataSource_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
+	r := ElasticsearchDataSource{}
+
+	data.DataSourceRegressionTest(t, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccElasticsearchDataSource_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_cloud_elasticsearch", "test")
@@ -37,7 +48,7 @@ func TestAccElasticsearchDataSource_basic(t *testing.T) {
 }
 
 func (ElasticsearchDataSource) basic(data acceptance.TestData) string {
-	template := ElasticsearchResource{}.basic(data)
+	template := ElasticCloudElasticsearchResource{}.basic(data)
 	return fmt.Sprintf(`
 %s
 

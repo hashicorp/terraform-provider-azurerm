@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package kubernetes_cluster_deployment_safeguard_test
@@ -12,11 +12,23 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type KubernetesClusterDeploymentSafeguardResource struct{}
+
+func TestAccKubernetesClusterDeploymentSafeguard_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_deployment_safeguard", "test")
+	r := KubernetesClusterDeploymentSafeguardResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccKubernetesClusterDeploymentSafeguard_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_deployment_safeguard", "test")
@@ -92,7 +104,7 @@ func TestAccKubernetesClusterDeploymentSafeguard_update(t *testing.T) {
 	})
 }
 
-func (r KubernetesClusterDeploymentSafeguardResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r KubernetesClusterDeploymentSafeguardResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	kubernetesClusterId, err := commonids.ParseKubernetesClusterID(state.ID)
 	if err != nil {
 		return nil, err
@@ -100,7 +112,7 @@ func (r KubernetesClusterDeploymentSafeguardResource) Exists(ctx context.Context
 
 	scopeId := commonids.NewScopeID(kubernetesClusterId.ID())
 
-	resp, err := clients.Containers.DeploymentSafeguardsClient.Get(ctx, scopeId)
+	resp, err := containersclient.From(clients).DeploymentSafeguardsClient.Get(ctx, scopeId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Deployment Safeguards for %s: %+v", kubernetesClusterId, err)
 	}

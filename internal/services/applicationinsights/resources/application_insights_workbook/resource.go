@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_workbook
@@ -18,6 +18,10 @@ var (
 
 func (r Resource) ResourceType() string {
 	return "azurerm_application_insights_workbook"
+}
+
+func (r Resource) Description() string {
+	return "Manages an Azure Workbook."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {

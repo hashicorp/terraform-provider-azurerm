@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package container_registry
@@ -15,15 +15,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/replications"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Containers.ContainerRegistryClient.Registries
-	replicationClient := meta.(*clients.Client).Containers.ContainerRegistryClient.Replications
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ContainerRegistryClient.Registries
+	replicationClient := containersclient.From(meta).ContainerRegistryClient.Replications
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := registries.ParseRegistryID(d.Id())
@@ -97,7 +97,7 @@ func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 			if *props.AdminUserEnabled {
 				credsResp, errList := client.ListCredentials(ctx, *id)
 				if errList != nil {
-					return fmt.Errorf("retrieving credentials for %s: %s", *id, errList)
+					return fmt.Errorf("retrieving credentials for %s: %+v", *id, errList)
 				}
 
 				if credsModel := credsResp.Model; credsModel != nil {
@@ -124,7 +124,7 @@ func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 	replicationsResp, err := replicationClient.List(ctx, *rId)
 	if err != nil {
-		return fmt.Errorf("retrieving replications for %s: %s", *id, err)
+		return fmt.Errorf("retrieving replications for %s: %+v", *id, err)
 	}
 
 	geoReplications := make([]any, 0)
@@ -153,8 +153,8 @@ func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func applyContainerRegistrySku(d *pluginsdk.ResourceData, meta any, sku string, id registries.RegistryId) error {
-	client := meta.(*clients.Client).Containers.ContainerRegistryClient.Registries
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ContainerRegistryClient.Registries
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	parameters := registries.RegistryUpdateParameters{

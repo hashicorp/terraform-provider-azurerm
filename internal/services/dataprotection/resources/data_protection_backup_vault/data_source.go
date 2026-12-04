@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_protection_backup_vault
@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -23,7 +24,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceDataProtectionBackupVaultRead,
+		Description: "Use this data source to access information about an existing Backup Vault.",
+		Read:        dataSourceDataProtectionBackupVaultRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,8 +33,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Backup Vault.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 				ValidateFunc: validation.StringMatch(
 					regexp.MustCompile("^[-a-zA-Z0-9]{2,50}$"),
 					"DataProtection BackupVault name must be 2 - 50 characters long, contain only letters, numbers and hyphens.).",
@@ -44,13 +47,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"datastore_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The type of the data store.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"redundancy": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The backup storage redundancy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
@@ -61,9 +66,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceDataProtectionBackupVaultRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataProtection.BackupVaultClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	client := dataprotectionclient.From(meta).BackupVaultClient
+	ctx, cancel := timeouts.ForRead(meta, d)
+	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 
 	name := d.Get("name").(string)

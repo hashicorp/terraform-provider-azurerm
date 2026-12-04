@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_share_dataset_blob_storage
@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/dataset"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/share"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -17,7 +17,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceDataShareDatasetBlobStorageRead,
+		Description: "Use this data source to access information about an existing Data Share Blob Storage Dataset.",
+		Read:        dataSourceDataShareDatasetBlobStorageRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -25,20 +26,23 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of this Data Share Blob Storage Dataset.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.DataSetName(),
 			},
 
 			"data_share_id": {
+				Description:  "The ID of the Data Share in which this Data Share Blob Storage Dataset should be created.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: share.ValidateShareID,
 			},
 
 			"container_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the Storage Account container to be shared with the receiver.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"storage_account": {
@@ -47,44 +51,50 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The name of the Storage Account to be shared with the receiver.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"resource_group_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Resource Group name of the Storage Account to be shared with the receiver.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"subscription_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The subscription ID of the Storage Account to be shared with the receiver.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"file_path": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The path of the file in the Storage Container to be shared with the receiver.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"folder_path": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The folder path of the file in the Storage Container to be shared with the receiver.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"display_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the Data Share Dataset.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceDataShareDatasetBlobStorageRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataShare.DataSetClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := datashareclient.From(meta).DataSetClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	shareId, err := share.ParseShareID(d.Get("data_share_id").(string))

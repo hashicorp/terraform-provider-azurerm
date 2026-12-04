@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package express_route_circuit_connection_test
@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuitconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,8 +26,19 @@ func TestAccExpressRouteCircuitConnection_sequential(t *testing.T) {
 			"requiresImport": testAccExpressRouteCircuitConnection_requiresImport,
 			"complete":       testAccExpressRouteCircuitConnection_complete,
 			"update":         testAccExpressRouteCircuitConnection_update,
+			"regression":     testAccExpressRouteCircuitConnection_regressionTest,
 		},
 	})
+}
+
+func testAccExpressRouteCircuitConnection_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_circuit_connection", "test")
+	r := ExpressRouteCircuitConnectionResource{}
+	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data, "846a1918-b7a2-4917-b43c-8c4cdaee006a"),
+		},
+	}, "")
 }
 
 func testAccExpressRouteCircuitConnection_basic(t *testing.T) {
@@ -106,13 +118,13 @@ func testAccExpressRouteCircuitConnection_update(t *testing.T) {
 	})
 }
 
-func (r ExpressRouteCircuitConnectionResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ExpressRouteCircuitConnectionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := expressroutecircuitconnections.ParsePeeringConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.ExpressRoute.ExpressRouteCircuitConnections.Get(ctx, *id)
+	resp, err := expressrouteclient.From(client).ExpressRouteCircuitConnections.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

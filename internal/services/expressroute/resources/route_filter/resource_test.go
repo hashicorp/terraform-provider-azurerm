@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package route_filter_test
@@ -12,11 +12,23 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routefilters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type RouteFilterResource struct{}
+
+func TestAccRouteFilter_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_route_filter", "test")
+	r := RouteFilterResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccRouteFilter_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_route_filter", "test")
@@ -92,6 +104,7 @@ func TestAccRouteFilter_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -100,6 +113,7 @@ func TestAccRouteFilter_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("staging"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -142,13 +156,13 @@ func TestAccRouteFilter_withRules(t *testing.T) {
 	})
 }
 
-func (t RouteFilterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t RouteFilterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := routefilters.ParseRouteFilterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ExpressRoute.RouteFilters.Get(ctx, *id, routefilters.DefaultGetOperationOptions())
+	resp, err := expressrouteclient.From(clients).RouteFilters.Get(ctx, *id, routefilters.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("reading Route Filter (%s): %+v", id, err)
 	}
@@ -156,13 +170,13 @@ func (t RouteFilterResource) Exists(ctx context.Context, clients *clients.Client
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (RouteFilterResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (RouteFilterResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := routefilters.ParseRouteFilterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err = client.ExpressRoute.RouteFilters.DeleteThenPoll(ctx, *id); err != nil {
+	if err = expressrouteclient.From(client).RouteFilters.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting Route Filter %q: %+v", id, err)
 	}
 

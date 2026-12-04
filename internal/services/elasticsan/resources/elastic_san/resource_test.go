@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_san_test
@@ -13,15 +13,27 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/elasticsans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ElasticSANTestResource struct{}
+type ElasticSanResource struct{}
+
+func TestAccElasticSAN_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
+	r := ElasticSanResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccElasticSAN_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -36,7 +48,7 @@ func TestAccElasticSAN_basic(t *testing.T) {
 
 func TestAccElasticSAN_zoneWithZRS(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -48,7 +60,7 @@ func TestAccElasticSAN_zoneWithZRS(t *testing.T) {
 
 func TestAccElasticSAN_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -63,7 +75,7 @@ func TestAccElasticSAN_requiresImport(t *testing.T) {
 
 func TestAccElasticSAN_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -83,7 +95,7 @@ func TestAccElasticSAN_complete(t *testing.T) {
 
 func TestAccElasticSAN_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -105,7 +117,7 @@ func TestAccElasticSAN_update(t *testing.T) {
 
 func TestAccElasticSAN_updateTags(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -134,7 +146,7 @@ func TestAccElasticSAN_updateTags(t *testing.T) {
 
 func TestAccElasticSAN_reduceBaseSize(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_elastic_san", "test")
-	r := ElasticSANTestResource{}
+	r := ElasticSanResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -151,13 +163,13 @@ func TestAccElasticSAN_reduceBaseSize(t *testing.T) {
 	})
 }
 
-func (r ElasticSANTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ElasticSanResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := elasticsans.ParseElasticSanID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ElasticSan.ElasticSans.Get(ctx, *id)
+	resp, err := elasticsanclient.From(clients).ElasticSans.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -165,7 +177,7 @@ func (r ElasticSANTestResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ElasticSANTestResource) basic(data acceptance.TestData) string {
+func (r ElasticSanResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -185,7 +197,7 @@ resource "azurerm_elastic_san" "test" {
 `, r.template(data))
 }
 
-func (r ElasticSANTestResource) basicWithTags(data acceptance.TestData) string {
+func (r ElasticSanResource) basicWithTags(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -208,7 +220,7 @@ resource "azurerm_elastic_san" "test" {
 `, r.template(data))
 }
 
-func (r ElasticSANTestResource) zoneWithZRS(data acceptance.TestData) string {
+func (r ElasticSanResource) zoneWithZRS(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -230,7 +242,7 @@ resource "azurerm_elastic_san" "test" {
 `, r.template(data))
 }
 
-func (r ElasticSANTestResource) requiresImport(data acceptance.TestData) string {
+func (r ElasticSanResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -247,7 +259,7 @@ resource "azurerm_elastic_san" "import" {
 `, r.basic(data))
 }
 
-func (r ElasticSANTestResource) update(data acceptance.TestData) string {
+func (r ElasticSanResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -272,7 +284,7 @@ resource "azurerm_elastic_san" "test" {
 `, r.template(data))
 }
 
-func (r ElasticSANTestResource) complete(data acceptance.TestData) string {
+func (r ElasticSanResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -299,7 +311,7 @@ resource "azurerm_elastic_san" "test" {
 `, r.template(data))
 }
 
-func (r ElasticSANTestResource) template(data acceptance.TestData) string {
+func (r ElasticSanResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 variable "primary_location" {
   default = %q

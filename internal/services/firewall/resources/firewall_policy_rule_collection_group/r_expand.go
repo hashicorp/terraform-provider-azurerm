@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package firewall_policy_rule_collection_group
@@ -134,7 +134,7 @@ func expandFirewallPolicyRuleNat(input []any) (*[]firewallpolicyrulecollectiongr
 
 		// Exactly one of `translated_address` and `translated_fqdn` should be set.
 		if condition["translated_address"].(string) != "" && condition["translated_fqdn"].(string) != "" {
-			return nil, fmt.Errorf("can't specify both `translated_address` and `translated_fqdn` in rule %s", condition["name"].(string))
+			return nil, fmt.Errorf("cannot specify both `translated_address` and `translated_fqdn` in rule %s", condition["name"].(string))
 		}
 		if condition["translated_address"].(string) == "" && condition["translated_fqdn"].(string) == "" {
 			return nil, fmt.Errorf("should specify either `translated_address` or `translated_fqdn` in rule %s", condition["name"].(string))
