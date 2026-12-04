@@ -58,7 +58,7 @@ func resourceVpnGatewayConnectionResourceRead(d *pluginsdk.ResourceData, meta an
 				return fmt.Errorf(`setting "routing": %+v`, err)
 			}
 
-			if err := d.Set("vpn_link", flattenVpnGatewayConnectionVpnSiteLinkConnections(props.VpnLinkConnections)); err != nil {
+			if err := d.Set("vpn_link", flattenVpnGatewayConnectionVpnSiteLinkConnections(props.VpnLinkConnections, d)); err != nil {
 				return fmt.Errorf(`setting "vpn_link": %+v`, err)
 			}
 

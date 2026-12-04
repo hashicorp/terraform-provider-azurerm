@@ -189,12 +189,24 @@ func vpnGatewayConnectionSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"shared_key": {
-						Description: "SharedKey for this VPN Link Connection.",
-						Type:        pluginsdk.TypeString,
-						Optional:    true,
-						// NOTE: O+C the API generates a key for the user if not supplied
-						Computed:     true,
+						Description:  "SharedKey for this VPN Link Connection.",
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Sensitive:    true,
 						ValidateFunc: validation.StringIsNotEmpty,
+					},
+
+					"shared_key_wo": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						WriteOnly:    true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+
+					"shared_key_wo_version": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						ValidateFunc: validation.IntAtLeast(1),
 					},
 
 					"bgp_enabled": {
