@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
@@ -59,6 +60,11 @@ func resourceStorageShareDirectoryRead(d *pluginsdk.ResourceData, meta any) erro
 
 	props, err := client.Get(ctx, id.ShareName, id.DirectoryPath)
 	if err != nil {
+		if response.WasNotFound(props.HttpResponse) {
+			log.Printf("[DEBUG] %s was not found - removing from state", id)
+			d.SetId("")
+			return nil
+		}
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
