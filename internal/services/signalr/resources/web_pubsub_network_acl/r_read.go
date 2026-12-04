@@ -8,6 +8,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/webpubsub/2024-03-01/webpubsub"
 	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
@@ -50,6 +51,10 @@ func resourceWebPubsubNetworkACLRead(d *pluginsdk.ResourceData, meta any) error 
 					return fmt.Errorf("setting `public_network`: %+v", err)
 				}
 
+				if err := d.Set("ip_rule", flattenWebpubsubIPRules(props.NetworkACLs.IPRules)); err != nil {
+					return fmt.Errorf("setting `ip_rule`: %+v", err)
+				}
+
 				if err := d.Set("private_endpoint", flattenWebpubsubPrivateEndpoint(props.NetworkACLs.PrivateEndpoints, props.PrivateEndpointConnections)); err != nil {
 					return fmt.Errorf("setting `private_endpoint`: %+v", err)
 				}
@@ -87,6 +92,36 @@ func flattenWebpubsubPublicNetwork(input *webpubsub.NetworkACL) []any {
 			"denied_request_types":  deny,
 		},
 	}
+}
+
+func expandWebpubsubIPRules(input []any) *[]webpubsub.IPRule {
+	results := make([]webpubsub.IPRule, 0, len(input))
+
+	for _, item := range input {
+		v := item.(map[string]any)
+		results = append(results, webpubsub.IPRule{
+			Action: pointer.ToEnum[webpubsub.ACLAction](v["action"].(string)),
+			Value:  pointer.To(v["ip_range"].(string)),
+		})
+	}
+
+	return &results
+}
+
+func flattenWebpubsubIPRules(input *[]webpubsub.IPRule) []any {
+	results := make([]any, 0)
+	if input == nil {
+		return results
+	}
+
+	for _, item := range *input {
+		results = append(results, map[string]any{
+			"action":   pointer.FromEnum(item.Action),
+			"ip_range": pointer.From(item.Value),
+		})
+	}
+
+	return results
 }
 
 func flattenWebpubsubPrivateEndpoint(input *[]webpubsub.PrivateEndpointACL, privateEndpointConnections *[]webpubsub.PrivateEndpointConnection) []any {
