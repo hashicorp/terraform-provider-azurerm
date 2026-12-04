@@ -18,26 +18,6 @@ type EphemeralResource interface {
 	ephemeral.EphemeralResourceWithConfigure
 }
 
-// EphemeralResourceWithClose extends the base interface for resources that have/need a Close() method
-type EphemeralResourceWithClose interface {
-	EphemeralResource
-
-	ephemeral.EphemeralResourceWithClose
-}
-
-// EphemeralResourceWithRenew extends the base interface for resources that have/need a Renew() method
-type EphemeralResourceWithRenew interface {
-	EphemeralResource
-
-	ephemeral.EphemeralResourceWithRenew
-}
-
-type EphemeralResourceWithConfigurationValidation interface {
-	EphemeralResource
-
-	ephemeral.EphemeralResourceWithConfigValidators
-}
-
 type EphemeralResourceMetadata struct {
 	Client ClientProvider
 
