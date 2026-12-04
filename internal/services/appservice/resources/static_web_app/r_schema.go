@@ -49,7 +49,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description: "Whether public network access should be enabled for the Static Web App.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			Default:     true,
 		},
 
 		"sku_tier": {
