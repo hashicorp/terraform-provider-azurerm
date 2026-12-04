@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package horizondb
+package horizondb_cluster
 
 import (
 	"context"
@@ -18,19 +18,19 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type HorizondbClusterListResource struct{}
+type ListResource struct{}
 
-var _ sdk.FrameworkListWrappedResource = HorizondbClusterListResource{}
+var _ sdk.FrameworkListWrappedResource = ListResource{}
 
-func (HorizondbClusterListResource) ResourceFunc() *pluginsdk.Resource {
-	return sdk.WrappedResource(HorizondbClusterResource{})
+func (ListResource) ResourceFunc() *pluginsdk.Resource {
+	return sdk.WrappedResource(Resource{})
 }
 
-func (HorizondbClusterListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
-	response.TypeName = HorizondbClusterResource{}.ResourceType()
+func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
+	response.TypeName = Resource{}.ResourceType()
 }
 
-func (HorizondbClusterListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
+func (ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
 	var config sdk.DefaultListModel
 	if diags := request.Config.Get(ctx, &config); diags.HasError() {
 		stream.Results = list.ListResultsStreamDiagnostics(diags)
@@ -81,7 +81,7 @@ func (HorizondbClusterListResource) List(ctx context.Context, request list.ListR
 			}
 
 			result.DisplayName = id.ClusterName
-			resourceMetadata := sdk.NewResourceMetaData(metadata.Client, HorizondbClusterResource{})
+			resourceMetadata := sdk.NewResourceMetaData(metadata.Client, Resource{})
 			resourceMetadata.ResourceData.SetId(id.ID())
 
 			var pool *pools.Pool
@@ -99,8 +99,8 @@ func (HorizondbClusterListResource) List(ctx context.Context, request list.ListR
 					return
 				}
 			}
-			if err := (HorizondbClusterResource{}).flatten(resourceMetadata, id, &item, pool, administratorLogin); err != nil {
-				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", HorizondbClusterResource{}.ResourceType()), err)
+			if err := (Resource{}).flatten(resourceMetadata, id, &item, pool, administratorLogin); err != nil {
+				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", Resource{}.ResourceType()), err)
 				return
 			}
 
