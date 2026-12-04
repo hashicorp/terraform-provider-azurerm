@@ -16,12 +16,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/azuresdkhacks"
 	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiConnectionCreate(d *schema.ResourceData, meta any) error {
-	client := connectionsclient.From(meta).ConnectionsClient
+	client := azuresdkhacks.NewConnectionsWorkaroundClient(connectionsclient.From(meta).ConnectionsClient)
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
@@ -45,19 +46,33 @@ func resourceApiConnectionCreate(d *schema.ResourceData, meta any) error {
 		return err
 	}
 	location := location.Normalize(managedAppId.LocationName)
-	model := connections.ApiConnectionDefinition{
+	model := azuresdkhacks.ApiConnectionDefinition{
 		Location: pointer.To(location),
-		Properties: &connections.ApiConnectionDefinitionProperties{
+		Properties: &azuresdkhacks.ApiConnectionDefinitionProperties{
 			Api: &connections.ApiReference{
 				Id: pointer.To(managedAppId.ID()),
 			},
-			DisplayName:     pointer.To(d.Get("display_name").(string)),
-			ParameterValues: pointer.To(d.Get("parameter_values").(map[string]any)),
 		},
 		Tags: tags.Expand(d.Get("tags").(map[string]any)),
 	}
 	if v := d.Get("display_name").(string); v != "" {
 		model.Properties.DisplayName = pointer.To(v)
+	}
+
+	if v := d.Get("kind").(string); v != "" {
+		model.Kind = pointer.To(v)
+	}
+
+	if v, ok := d.GetOk("parameter_values"); ok {
+		model.Properties.ParameterValues = pointer.To(v.(map[string]any))
+	}
+
+	if v := d.Get("parameter_value_type").(string); v != "" {
+		model.Properties.ParameterValueType = pointer.To(v)
+	}
+
+	if v, ok := d.GetOk("parameter_value_set"); ok {
+		model.Properties.ParameterValueSet = expandParameterValueSet(v.([]any))
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id, model); err != nil {
