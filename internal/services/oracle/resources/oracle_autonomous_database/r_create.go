@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -52,7 +53,6 @@ func (r Resource) Create() sdk.ResourceFunc {
 				ComputeCount:                      pointer.To(model.ComputeCount),
 				ComputeModel:                      pointer.ToEnum[autonomousdatabases.ComputeModel](model.ComputeModel),
 				DataBaseType:                      "Regular",
-				DataStorageSizeInTbs:              pointer.To(model.DataStorageSizeInTbs),
 				DbWorkload:                        pointer.ToEnum[autonomousdatabases.WorkloadType](model.DbWorkload),
 				DbVersion:                         pointer.To(model.DbVersion),
 				DisplayName:                       pointer.To(model.DisplayName),
@@ -63,6 +63,13 @@ func (r Resource) Create() sdk.ResourceFunc {
 				NcharacterSet:                     pointer.To(model.NationalCharacterSet),
 				AutonomousMaintenanceScheduleType: pointer.ToEnum[autonomousdatabases.AutonomousMaintenanceScheduleType](model.MaintenancePatchLevel),
 				WhitelistedIPs:                    pointer.To(model.AllowedIps),
+			}
+
+			// Only send the configured unit: the other value may have been computed from the previous state.
+			if !features.SixPointOh() && !pluginsdk.IsExplicitlyNullInConfig(metadata.ResourceData, "data_storage_size_in_tbs") {
+				properties.DataStorageSizeInTbs = pointer.To(model.DataStorageSizeInTbs)
+			} else {
+				properties.DataStorageSizeInGbs = pointer.To(model.DataStorageSizeInGb)
 			}
 
 			if len(model.CustomerContacts) > 0 {
