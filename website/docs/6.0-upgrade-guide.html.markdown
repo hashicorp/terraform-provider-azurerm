@@ -111,6 +111,10 @@ Please follow the format in the example below for listing breaking changes in re
 * The `auxiliary_mode` no longer accepts the `None` value.
 * The `auxiliary_sku` no longer accepts the `None` value.
 
+### `azurerm_oracle_autonomous_database`
+
+* The deprecated `data_storage_size_in_tbs` property has been removed in favour of the required `data_storage_size_in_gb` property. Replace the TB value with its value multiplied by `1024`; for example, replace `data_storage_size_in_tbs = 1` with `data_storage_size_in_gb = 1024`.
+
 ### `azurerm_postgresql_flexible_server`
 
 * The `administrator_password_wo_version` property must now be at least `1`.
@@ -123,10 +127,6 @@ Please follow the format in the example below for listing breaking changes in re
 
 * The `account_kind` property no longer accepts the `BlobStorage` and `Storage` values.
 * The deprecated `public_network_access_enabled` property has been removed.
-
-### `azurerm_oracle_autonomous_database`
-
-* The deprecated `data_storage_size_in_tbs` property has been removed in favour of the required `data_storage_size_in_gb` property. Replace the TB value with its value multiplied by `1024`; for example, replace `data_storage_size_in_tbs = 1` with `data_storage_size_in_gb = 1024`.
 
 ## Breaking Changes in Data Sources
 
