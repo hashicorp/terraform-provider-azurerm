@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2023-12-15-preview/namespaces"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/namespacetopics"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/topics"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -89,7 +90,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"topic_spaces_configuration": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			ForceNew: true,
+			// NOTE: O+C - `route_topic_id` property value is computed when `azurerm_eventgrid_namespace_topic` resource `routing_enabled` property is set as `true`
+			Computed:   true,
+			ForceNew:   true,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"alternative_authentication_name_source": {
@@ -119,15 +123,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"route_topic_id": {
-						Description:  "The Event Grid topic resource ID to route messages to.",
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						ValidateFunc: topics.ValidateTopicID,
+						Description: "The Event Grid topic resource ID to route messages to.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						ValidateFunc: validation.Any(
+							topics.ValidateTopicID,
+							namespacetopics.ValidateNamespaceTopicID,
+						),
 					},
 
 					"dynamic_routing_enrichment": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Type:       pluginsdk.TypeList,
+						Optional:   true,
+						ConfigMode: pluginsdk.SchemaConfigModeAttr,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"key": {
@@ -148,8 +156,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"static_routing_enrichment": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Type:       pluginsdk.TypeList,
+						Optional:   true,
+						ConfigMode: pluginsdk.SchemaConfigModeAttr,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"key": {
