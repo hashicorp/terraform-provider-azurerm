@@ -99,12 +99,12 @@ func expandAgentPoolUpgradeSettings(input []any) *agentpools.AgentPoolUpgradeSet
 	return setting
 }
 
-func expandAgentPoolLinuxOSConfig(input []any) (*agentpools.LinuxOSConfig, error) {
+func expandAgentPoolLinuxOSConfig(d *pluginsdk.ResourceData, prefix string, input []any) (*agentpools.LinuxOSConfig, error) {
 	if len(input) == 0 || input[0] == nil {
 		return nil, nil
 	}
 	raw := input[0].(map[string]any)
-	sysctlConfig, err := expandAgentPoolSysctlConfig(raw["sysctl_config"].([]any))
+	sysctlConfig, err := expandAgentPoolSysctlConfig(d, prefix+"sysctl_config.0.", raw["sysctl_config"].([]any))
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +124,7 @@ func expandAgentPoolLinuxOSConfig(input []any) (*agentpools.LinuxOSConfig, error
 	return result, nil
 }
 
-func expandAgentPoolSysctlConfig(input []any) (*agentpools.SysctlConfig, error) {
+func expandAgentPoolSysctlConfig(d *pluginsdk.ResourceData, prefix string, input []any) (*agentpools.SysctlConfig, error) {
 	if len(input) == 0 || input[0] == nil {
 		return nil, nil
 	}
@@ -215,12 +215,9 @@ func expandAgentPoolSysctlConfig(input []any) (*agentpools.SysctlConfig, error) 
 	if v := raw["vm_max_map_count"].(int); v != 0 {
 		result.VMMaxMapCount = pointer.To(int64(v))
 	}
-	if v := raw["vm_swappiness"].(int); v != 0 {
-		result.VMSwappiness = pointer.To(int64(v))
-	}
-	if v := raw["vm_vfs_cache_pressure"].(int); v != 0 {
-		result.VMVfsCachePressure = pointer.To(int64(v))
-	}
+	result.VMSwappiness = pluginsdk.ExpandOptionalIntWithZero(d, prefix+"vm_swappiness", raw["vm_swappiness"].(int))
+	result.VMVfsCachePressure = pluginsdk.ExpandOptionalIntWithZero(d, prefix+"vm_vfs_cache_pressure", raw["vm_vfs_cache_pressure"].(int))
+
 	return result, nil
 }
 
