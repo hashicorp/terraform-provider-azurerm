@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/resourceanchors"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -33,8 +35,9 @@ type ResourceAnchorDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of this Oracle Resource Anchor.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 		"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 	}
@@ -47,8 +50,9 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"tags":     commonschema.TagsDataSource(),
 
 		"linked_compartment_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Oracle Cloud Infrastructure compartment [OCID](https://docs.oracle.com/en-us/iaas/Content/General/Concepts/identifiers.htm) which was created or linked by customer with Resource Anchor.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -61,12 +65,16 @@ func (s DataSource) ResourceType() string {
 	return "azurerm_oracle_resource_anchor"
 }
 
+func (s DataSource) Description() string {
+	return "Use this data source to access information about an existing Oracle Resource Anchor."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Oracle.OracleClient.ResourceAnchors
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := oracleclient.From(metadata.Client).OracleClient.ResourceAnchors
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model ResourceAnchorDataSourceModel
 			if err := metadata.Decode(&model); err != nil {

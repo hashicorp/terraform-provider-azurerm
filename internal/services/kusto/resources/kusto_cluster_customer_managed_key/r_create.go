@@ -10,18 +10,20 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/clusters"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedhsm/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKustoClusterCustomerManagedKeyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	clusterClient := meta.(*clients.Client).Kusto.ClustersClient
-	keyVaultsClient := meta.(*clients.Client).KeyVault
+	clusterClient := kustoclient.From(meta).ClustersClient
+	keyVaultsClient := keyvaultclient.From(meta)
 	vaultsClient := keyVaultsClient.VaultsClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
 	clusterIDRaw := d.Get("cluster_id").(string)
@@ -37,14 +39,14 @@ func resourceKustoClusterCustomerManagedKeyCreateUpdate(d *pluginsdk.ResourceDat
 	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", *clusterID, err)
 	}
-	if cluster.Model.Properties == nil {
+	if cluster.Model == nil || cluster.Model.Properties == nil {
 		return fmt.Errorf("retrieving %s: `ClusterProperties` was nil", *clusterID)
 	}
 
 	// since we're mutating the kusto cluster here, we can use that as the ID
 	resourceID := clusterIDRaw
 
-	if d.IsNewResource() {
+	if d.IsNewResource() && !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		// whilst this looks superflurious given encryption is enabled by default, due to the way
 		// the Azure API works this technically can be nil
 		{

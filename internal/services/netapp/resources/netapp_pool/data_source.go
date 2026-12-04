@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/capacitypools"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceNetAppPoolRead,
+		Description: "Use this data source to access information about an existing NetApp Pool.",
+		Read:        dataSourceNetAppPoolRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,6 +30,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the NetApp Pool.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.PoolName,
@@ -38,45 +41,51 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"account_name": {
+				Description:  "The name of the NetApp account where the NetApp pool exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.AccountName,
 			},
 
 			"service_level": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The service level of the file system.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"size_in_tb": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "Provisioned size of the pool in TB.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"encryption_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The encryption type of the pool.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"cool_access_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the NetApp Pool can hold cool access enabled volumes.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"custom_throughput_mibps": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The custom throughput for the pool in MiB/s.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceNetAppPoolRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).NetApp.PoolClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := netappclient.From(meta).PoolClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	subscriptionId := account.From(meta).SubscriptionId
 	id := capacitypools.NewCapacityPoolID(subscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("name").(string))
 	resp, err := client.PoolsGet(ctx, id)
 	if err != nil {

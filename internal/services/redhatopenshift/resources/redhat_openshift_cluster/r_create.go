@@ -14,7 +14,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2025-07-25/openshiftclusters"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -22,8 +25,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 90 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.RedHatOpenShift.OpenShiftClustersClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := redhatopenshiftclient.From(metadata.Client).OpenShiftClustersClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var config RedHatOpenShiftClusterModel
 			if err := metadata.Decode(&config); err != nil {
@@ -32,11 +35,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := openshiftclusters.NewOpenShiftClusterID(subscriptionId, config.ResourceGroup, config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
-						return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+						return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 					}
 				}
 
@@ -95,7 +98,7 @@ func expandOpenshiftClusterProfile(input []ClusterProfile, subscriptionId string
 
 	// the api needs a ResourceGroupId value and the portal doesn't allow you to set it but the portal returns the
 	// resource id being `aro-{domain}` so we'll follow that here.
-	resourceGroupId := commonids.NewResourceGroupID(subscriptionId, fmt.Sprintf("aro-%s", input[0].Domain)).ID()
+	resourceGroupId := commonids.NewResourceGroupID(subscriptionId, "aro-"+input[0].Domain).ID()
 	if rg := input[0].ManagedResourceGroupName; rg != "" {
 		resourceGroupId = commonids.NewResourceGroupID(subscriptionId, rg).ID()
 	}
