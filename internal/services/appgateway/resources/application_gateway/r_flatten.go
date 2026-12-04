@@ -1155,9 +1155,9 @@ func flattenApplicationGatewayRewriteRuleSets(input *[]applicationgateways.Appli
 									responseConfig["header_value"] = *config.HeaderValue
 								}
 
-								matchers := make([]interface{}, 0)
+								matchers := make([]any, 0)
 								if m := config.HeaderValueMatcher; m != nil && pointer.From(m.Pattern) != "" {
-									matchers = append(matchers, map[string]interface{}{
+									matchers = append(matchers, map[string]any{
 										"pattern":     pointer.From(m.Pattern),
 										"ignore_case": pointer.From(m.IgnoreCase),
 										"negate":      pointer.From(m.Negate),

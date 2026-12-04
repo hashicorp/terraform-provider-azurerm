@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"strings"
 )
 
 func expandApplicationGatewayTrustedRootCertificates(certs []any) (*[]applicationgateways.ApplicationGatewayTrustedRootCertificate, error) {
@@ -788,18 +787,17 @@ func expandApplicationGatewayRewriteRuleSets(d *pluginsdk.ResourceData) (*[]appl
 					HeaderName:  pointer.To(c["header_name"].(string)),
 					HeaderValue: pointer.To(c["header_value"].(string)),
 				}
-				if matchers := c["header_value_matcher"].([]interface{}); len(matchers) > 0 {
-					m := matchers[0].(map[string]interface{})
-					negate := m["negate"].(bool)
-					if negate && strings.Contains(c["header_value"].(string), "{capt_header_value_matcher_") {
-						return nil, fmt.Errorf("`header_value` cannot reference `header_value_matcher` capture variables (`{capt_header_value_matcher_N}`) when `header_value_matcher.negate` is set to `true`")
-					}
+
+				if matchers := c["header_value_matcher"].([]any); len(matchers) > 0 && matchers[0] != nil {
+					m := matchers[0].(map[string]any)
+
 					config.HeaderValueMatcher = &applicationgateways.HeaderValueMatcher{
 						Pattern:    pointer.To(m["pattern"].(string)),
 						IgnoreCase: pointer.To(m["ignore_case"].(bool)),
-						Negate:     pointer.To(negate),
+						Negate:     pointer.To(m["negate"].(bool)),
 					}
 				}
+
 				responseConfigurations = append(responseConfigurations, config)
 			}
 

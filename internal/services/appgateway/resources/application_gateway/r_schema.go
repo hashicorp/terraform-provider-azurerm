@@ -1324,25 +1324,29 @@ func applicationGatewaySchema() map[string]*pluginsdk.Schema {
 												Required:    true,
 											},
 											"header_value_matcher": {
-												Type:     pluginsdk.TypeList,
-												Optional: true,
-												MaxItems: 1,
+												Description: "Rewrites only the header values that match the given pattern. Currently only supported by Azure for the `Set-Cookie` response header.",
+												Type:        pluginsdk.TypeList,
+												Optional:    true,
+												MaxItems:    1,
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"pattern": {
+															Description:  "The regular expression that evaluates the truthfulness of the header value match.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ValidateFunc: validation.StringIsNotEmpty,
 														},
 														"ignore_case": {
-															Type:     pluginsdk.TypeBool,
-															Optional: true,
-															Default:  false,
+															Description: "Perform a case in-sensitive comparison.",
+															Type:        pluginsdk.TypeBool,
+															Optional:    true,
+															Default:     false,
 														},
 														"negate": {
-															Type:     pluginsdk.TypeBool,
-															Optional: true,
-															Default:  false,
+															Description: "Negate the result of the pattern evaluation. The `{capt_header_value_matcher_N}` capture variables cannot be referenced in `header_value` when this is set to `true`.",
+															Type:        pluginsdk.TypeBool,
+															Optional:    true,
+															Default:     false,
 														},
 													},
 												},
