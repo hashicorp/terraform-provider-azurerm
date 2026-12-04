@@ -38,6 +38,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Description:  "A list of Management Group IDs.",
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
+						MinItems:     1,
 						AtLeastOneOf: []string{"scope.0.management_group_ids", "scope.0.subscription_ids"},
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
@@ -48,6 +49,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Description:  "A list of subscription IDs.",
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
+						MinItems:     1,
 						AtLeastOneOf: []string{"scope.0.management_group_ids", "scope.0.subscription_ids"},
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
