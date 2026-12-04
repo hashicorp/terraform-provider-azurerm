@@ -119,6 +119,10 @@ Please follow the format in the example below for listing breaking changes in re
 
 * The `administrator_password_wo_version` property must now be at least `1`.
 
+### `azurerm_public_ip_prefix`
+
+* Omitting `edge_zone` from the configuration of an existing Public IP Prefix deployed in an Edge Zone will now force a new resource to be created.
+
 ### `azurerm_storage_account`
 
 * The `account_kind` property no longer accepts the `BlobStorage` and `Storage` values.

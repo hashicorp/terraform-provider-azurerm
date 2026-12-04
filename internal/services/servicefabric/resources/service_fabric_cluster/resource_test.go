@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicefabric/2021-06-01/cluster"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	servicefabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabric/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -65,6 +66,7 @@ func TestAccServiceFabricCluster_basicNodeTypeUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicNodeTypeUpdate(data, 3, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -125,6 +127,7 @@ func TestAccServiceFabricCluster_manualClusterCodeVersion(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data.ResourceName, "cluster_code_version", codeVersion),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.manualClusterCodeVersion(data, codeVersion),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -263,6 +266,7 @@ func TestAccServiceFabricCluster_reverseProxyUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.reverseProxyCertificates(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -279,6 +283,7 @@ func TestAccServiceFabricCluster_reverseProxyUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.reverse_proxy_endpoint_port").HasValue("19081"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -296,6 +301,7 @@ func TestAccServiceFabricCluster_reverseProxyUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -478,6 +484,7 @@ func TestAccServiceFabricCluster_azureActiveDirectoryDelete(t *testing.T) {
 				check.That(data.ResourceName).Key("management_endpoint").HasValue("https://example:19080"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.azureActiveDirectoryDelete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -533,6 +540,7 @@ func TestAccServiceFabricCluster_diagnosticsConfigDelete(t *testing.T) {
 				check.That(data.ResourceName).Key("diagnostics_config.0.table_endpoint").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.diagnosticsConfigDelete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -575,6 +583,7 @@ func TestAccServiceFabricCluster_fabricSettingsRemove(t *testing.T) {
 				check.That(data.ResourceName).Key("fabric_settings.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -582,6 +591,7 @@ func TestAccServiceFabricCluster_fabricSettingsRemove(t *testing.T) {
 				check.That(data.ResourceName).Key("fabric_settings.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -641,6 +651,7 @@ func TestAccServiceFabricCluster_nodeTypesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.instance_count").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, 4),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -648,6 +659,7 @@ func TestAccServiceFabricCluster_nodeTypesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.instance_count").HasValue("4"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -771,12 +783,12 @@ func TestAccServiceFabricCluster_zonalUpgradeMode(t *testing.T) {
 	})
 }
 
-func (r ServiceFabricClusterResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ServiceFabricClusterResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := cluster.ParseClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.ServiceFabric.ClustersClient.Get(ctx, *id)
+	resp, err := servicefabricclient.From(client).ClustersClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

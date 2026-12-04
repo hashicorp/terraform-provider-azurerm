@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresqlhsc/2022-11-08/configurations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -24,7 +25,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			// TODO: add import check?
 
-			client := metadata.Client.Cosmos.ConfigurationsClient
+			client := cosmosclient.From(metadata.Client).ConfigurationsClient
 			clusterId, err := configurations.ParseServerGroupsv2ID(model.ClusterId)
 			if err != nil {
 				return err

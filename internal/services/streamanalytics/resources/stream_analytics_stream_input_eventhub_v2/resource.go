@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2020-03-01/inputs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/resources/stream_analytics_stream_input_eventhub_v2/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,6 +25,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_stream_input_eventhub_v2"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Stream Input EventHub V2."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return inputs.ValidateInputID
 }
@@ -35,7 +40,7 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return err
 		}
 
-		client := metadata.Client.StreamAnalytics.InputsClient
+		client := streamanalyticsclient.From(metadata.Client).InputsClient
 		resp, err := client.Get(ctx, *id)
 		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
 			return fmt.Errorf("retrieving %s: %+v", *id, err)
@@ -45,11 +50,11 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 
 		streamInput, ok := props.(inputs.StreamInputProperties)
 		if !ok {
-			return fmt.Errorf("specified resource is not a Stream Input: %+v", err)
+			return fmt.Errorf("%s is not a Stream Input", *id)
 		}
 
 		if _, ok := streamInput.Datasource.(inputs.EventHubV2StreamInputDataSource); !ok {
-			return fmt.Errorf("specified input is not of type EventHubV2: %+v", err)
+			return fmt.Errorf("%s is not of type EventHubV2", *id)
 		}
 
 		return nil

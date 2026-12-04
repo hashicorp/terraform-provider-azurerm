@@ -19,6 +19,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Route Map.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,6 +27,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_hub_id": {
+			Description:  "The resource ID of the Virtual Hub.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -38,6 +40,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The unique name for the rule.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -54,8 +57,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"as_path": {
-												Type:     pluginsdk.TypeList,
-												Optional: true,
+												Description: "A list of AS paths.",
+												Type:        pluginsdk.TypeList,
+												Optional:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: validation.StringIsNotEmpty,
@@ -63,8 +67,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"community": {
-												Type:     pluginsdk.TypeList,
-												Optional: true,
+												Description: "A list of BGP communities.",
+												Type:        pluginsdk.TypeList,
+												Optional:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: validation.StringIsNotEmpty,
@@ -72,8 +77,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"route_prefix": {
-												Type:     pluginsdk.TypeList,
-												Optional: true,
+												Description: "A list of route prefixes.",
+												Type:        pluginsdk.TypeList,
+												Optional:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: validation.StringIsNotEmpty,
@@ -84,6 +90,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"type": {
+									Description:  "The type of the action to be taken.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(virtualwans.PossibleValuesForRouteMapActionType(), false),
@@ -98,14 +105,16 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"match_condition": {
+									Description:  "The match condition to apply the rule of the Route Map.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(virtualwans.PossibleValuesForRouteMapMatchCondition(), false),
 								},
 
 								"as_path": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of AS paths which this criterion matches.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.StringIsNotEmpty,
@@ -113,8 +122,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"community": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of BGP communities which this criterion matches.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.StringIsNotEmpty,
@@ -122,8 +132,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"route_prefix": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "A list of route prefixes which this criterion matches.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.StringIsNotEmpty,
@@ -134,6 +145,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"next_step_if_matched": {
+						Description:  "The next step after the rule is evaluated.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      string(virtualwans.NextStepUnknown),

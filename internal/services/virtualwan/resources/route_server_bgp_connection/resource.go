@@ -15,9 +15,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceRouteServerBgpConnectionCreate,
-		Read:   resourceRouteServerBgpConnectionRead,
-		Delete: resourceRouteServerBgpConnectionDelete,
+		Description: "Manages a BGP Connection for a Route Server.",
+		Create:      resourceRouteServerBgpConnectionCreate,
+		Read:        resourceRouteServerBgpConnectionRead,
+		Delete:      resourceRouteServerBgpConnectionDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

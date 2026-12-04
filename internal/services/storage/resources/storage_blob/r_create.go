@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,15 +19,15 @@ import (
 )
 
 func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 	var err error
 
 	containerIdStr := d.Get("storage_container_id").(string)
@@ -39,7 +39,7 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 	containerName = containerId.ContainerName
 	account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Storage Account %q for Blob %q (Container %q): %v", accountName, name, containerName, err)
+		return fmt.Errorf("retrieving Storage Account %q for Blob %q (Container %q): %+v", accountName, name, containerName, err)
 	}
 
 	if account == nil {
@@ -48,7 +48,7 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %v", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	accountId := accounts.AccountId{
@@ -59,11 +59,11 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	id := blobs.NewBlobID(accountId, containerName, name)
 	input := blobs.GetPropertiesInput{}
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		props, err := blobsClient.GetProperties(ctx, containerName, name, input)
 		if err != nil {
 			if !response.WasNotFound(props.HttpResponse) {
-				return fmt.Errorf("checking for existing %s: %v", id, err)
+				return fmt.Errorf("checking for existing %s: %+v", id, err)
 			}
 		}
 		if !response.WasNotFound(props.HttpResponse) {
@@ -77,7 +77,7 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 		// Azure uses a Base64 encoded representation of the standard MD5 sum of the file
 		contentMD5, err = helpers.ConvertHexToBase64Encoding(d.Get("content_md5").(string))
 		if err != nil {
-			return fmt.Errorf("failed to base64 encode `content_md5` value: %s", err)
+			return fmt.Errorf("failed to base64 encode `content_md5` value: %+v", err)
 		}
 	}
 
@@ -104,7 +104,7 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err = blobInput.Create(ctx); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())
