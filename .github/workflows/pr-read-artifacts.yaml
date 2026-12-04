@@ -1,0 +1,92 @@
+---
+name: PR Read Artifacts
+
+# Trusted half of the PR change relay (see README.md), reused by every workflow that runs after "Pull Request Changed": reads the artifact
+# pr-changed.yaml saved and hands back which PR it was and what happened. The artifact is written by the PR's own code, so the PR it names
+# is only believed when that PR comes from the same fork and branch as the run that saved it.
+
+permissions: {}
+
+on:
+  # This file is reused, and called from other workflows
+  workflow_call:
+    outputs:
+      prnumber:
+        description: "The PR's number; empty when there is nothing to act on"
+        value: ${{ jobs.read.outputs.prnumber }}
+      action:
+        description: "What happened to the PR: opened, edited, reopened or synchronize"
+        value: ${{ jobs.read.outputs.action }}
+      before:
+        description: "The PR's head commit before a push; empty for anything but synchronize"
+        value: ${{ jobs.read.outputs.before }}
+      after:
+        description: "The PR's head commit after a push; empty for anything but synchronize"
+        value: ${{ jobs.read.outputs.after }}
+
+jobs:
+  read:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: read
+    outputs:
+      prnumber: ${{ steps.event.outputs.prnumber }}
+      action: ${{ steps.event.outputs.action }}
+      before: ${{ steps.event.outputs.before }}
+      after: ${{ steps.event.outputs.after }}
+    steps:
+      - name: Get Artifact
+        id: get_artifact
+        continue-on-error: true
+        uses: dawidd6/action-download-artifact@eab87c9830c39eff17e5a6eadb20bfb4bc880477 # v27
+        with:
+          github_token: ${{ github.token }}
+          run_id: ${{ github.event.workflow_run.id }}
+
+      - name: Read the event and check the PR
+        id: event
+        if: steps.get_artifact.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          pr_number="$(cat artifact/prnumber.txt)"
+          action="$(cat artifact/action.txt)"
+          before="$(cat artifact/before.txt)"
+          after="$(cat artifact/after.txt)"
+
+          if [[ ! "${pr_number}" =~ ^[0-9]+$ ]]; then
+            echo "::warning::the artifact does not name a PR, nothing to do"
+            exit 0
+          fi
+
+          case "${action}" in
+            opened | edited | reopened | synchronize) ;;
+            *)
+              echo "::warning::the artifact does not say what happened to the PR, nothing to do"
+              exit 0
+              ;;
+          esac
+
+          pr_head="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '"\(.head.repo.full_name):\(.head.ref)"')"
+          if [[ "${pr_head}" != "${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}" ]]; then
+            echo "::warning::PR #${pr_number} is from ${pr_head}, but this run was for ${RUN_HEAD_REPOSITORY}:${RUN_HEAD_BRANCH}, nothing to do"
+            exit 0
+          fi
+
+          commit='^[0-9a-f]{40}$'
+          [[ "${before}" =~ ${commit} ]] || before=""
+          [[ "${after}" =~ ${commit} ]] || after=""
+
+          {
+            echo "prnumber=${pr_number}"
+            echo "action=${action}"
+            echo "before=${before}"
+            echo "after=${after}"
+          } >> "${GITHUB_OUTPUT}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}

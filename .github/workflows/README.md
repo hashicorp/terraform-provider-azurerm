@@ -19,9 +19,9 @@ Workflow files are grouped by prefix:
 `build.yml` and `provider-release.yml` are HashiCorp Common Release Tooling (CRT)
 files referenced by external release pipelines — do not rename them.
 
-Prefixes describe what a workflow acts on, not how it is invoked. Four files are
+Prefixes describe what a workflow acts on, not how it is invoked. Five files are
 reusable building blocks with no triggers of their own (`workflow_call` only):
-`pr-save-artifacts.yaml`, `pr-comment-failure.yaml`,
+`pr-save-artifacts.yaml`, `pr-read-artifacts.yaml`, `pr-comment-failure.yaml`,
 `pr-comment-failure-outdated.yaml`, and `issue-remove-label.yaml`.
 
 ## The artifact relay pattern (why `pr-save-artifacts.yaml` exists)
@@ -55,6 +55,20 @@ Concretely:
   stale/close housekeeping chain).
 - The same pattern powers the review flow: `pr-reviewed.yaml` uploads the
   reviewer/state artifact, `pr-waiting-response-on-review.yaml` applies it.
+- It also powers the labels that follow a PR being opened, edited or pushed to:
+  `pr-changed.yaml` uploads the PR number and what happened, and
+  `pr-label-size.yaml`, `pr-label-type.yaml`,
+  `pr-waiting-response-remove-on-commit.yaml` and
+  `teamcity-remove-label-on-commit.yaml` read it through `pr-read-artifacts.yaml`
+  and each act on the events they care about.
+
+`pull_request_target` is not used: GitHub blocks it by default in public
+repositories. Two things follow from running on `pull_request` instead: a first-time
+contributor's PR gets no labels until a maintainer approves its workflow runs, and
+a PR with merge conflicts gets none until the conflicts are resolved.
+
+`milestone-link.yaml` needs no relay: it runs on the push to `main` a merge makes
+and looks up the PR from the commit.
 
 **When adding a new PR check**: if its failure should mark the PR
 `waiting-response`, the check must (a) call `pr-save-artifacts.yaml` on failure
@@ -63,14 +77,16 @@ and (b) have its display name added to the `workflow_run` list in
 
 **Security note**: artifact contents come from the untrusted side. Never trust
 them for anything more dangerous than labelling — a malicious PR could upload an
-arbitrary PR number.
+arbitrary PR number. `pr-read-artifacts.yaml` only accepts a PR that comes from
+the same fork and branch as the run that uploaded the artifact.
 
 ## Renaming caveats
 
 - `workflow_run` triggers reference workflow **display names** — renaming a
   workflow's `name:` silently breaks its consumers (`pr-waiting-response-on-ci-fail.yaml`,
-  `pr-waiting-response-on-review.yaml`, `pr-assign-reviewer.yaml`, `changelog-update.yaml`).
-- Reusable workflows (`pr-save-artifacts.yaml`, `pr-comment-failure*.yaml`,
+  `pr-waiting-response-on-review.yaml`, `pr-assign-reviewer.yaml`, `changelog-update.yaml`,
+  and the four consumers of `pr-changed.yaml` listed above).
+- Reusable workflows (`pr-save-artifacts.yaml`, `pr-read-artifacts.yaml`, `pr-comment-failure*.yaml`,
   `issue-remove-label.yaml`) are referenced by **file path** in `uses:` lines.
 - Several checks have a self-referencing `paths:` trigger that must be updated
   when the file is renamed.
