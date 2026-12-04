@@ -138,6 +138,12 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Computed:    true,
 			},
 
+			"data_access_authentication_mode": {
+				Description: "The additional authentication requirements when exporting or uploading to the disk.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+			},
+
 			"network_access_policy": {
 				Description: "Policy for accessing the disk via network.",
 				Type:        pluginsdk.TypeString,
@@ -228,6 +234,7 @@ func dataSourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("disk_access_id", pointer.From(props.DiskAccessId))
 
 			d.Set("network_access_policy", string(*props.NetworkAccessPolicy))
+			d.Set("data_access_authentication_mode", flattenDataAccessAuthMode(props.DataAccessAuthMode))
 			d.Set("disk_size_gb", props.DiskSizeGB)
 			d.Set("disk_iops_read_write", props.DiskIOPSReadWrite)
 			d.Set("disk_mbps_read_write", props.DiskMBpsReadWrite)
