@@ -76,8 +76,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 				}
 
 				sec, err := client.ListStaticSiteSecrets(ctx, *id)
-				if err != nil || sec.Model == nil {
+				if err != nil {
 					return fmt.Errorf("retrieving secrets for %s: %+v", *id, err)
+				}
+
+				if sec.Model == nil {
+					return fmt.Errorf("retrieving secrets for %s: `model` was nil", *id)
 				}
 
 				if secProps := sec.Model.Properties; secProps != nil {

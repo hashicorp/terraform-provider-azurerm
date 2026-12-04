@@ -40,6 +40,5 @@ func TestAccCdnFrontDoorSecretDataSource_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("cdn_frontdoor_profile_id").MatchesOtherKey(check.That("azurerm_cdn_frontdoor_profile.test").Key("id")),
 			),
 		},
-		data.ImportStep(),
 	})
 }
