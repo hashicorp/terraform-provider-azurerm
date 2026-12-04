@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/netappaccounts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -30,6 +31,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_netapp_account_encryption"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing NetApp Account Encryption Resource."
+}
+
 func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return netappaccounts.ValidateNetAppAccountID
 }
@@ -37,9 +42,9 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"netapp_account_id": {
+			Description:  "The ID of the NetApp Account where encryption will be set.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			Description:  "The ID of the NetApp Account where encryption will be set.",
 			ValidateFunc: validate.ValidateNetAppAccountID,
 		},
 	}
@@ -48,28 +53,33 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"user_assigned_identity_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the User Assigned Managed Identity.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"system_assigned_identity_principal_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the System Assigned Managed Identity.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"encryption_key": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Key Vault encryption key.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"federated_client_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Client ID of the multi-tenant Entra ID application used to access cross-tenant Key Vaults.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"cross_tenant_key_vault_resource_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The full resource ID of the cross-tenant Key Vault.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -78,7 +88,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetApp.AccountClient
+			client := netappclient.From(metadata.Client).AccountClient
 
 			var state models.NetAppAccountEncryptionDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -87,15 +97,15 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 			id, err := netappaccounts.ParseNetAppAccountID(state.NetAppAccountID)
 			if err != nil {
-				return fmt.Errorf("error parsing netapp account id %s: %+v", state.NetAppAccountID, err)
+				return err
 			}
 
 			resp, err := client.AccountsGet(ctx, pointer.From(id))
 			if err != nil {
 				if resp.HttpResponse.StatusCode == http.StatusNotFound {
-					return fmt.Errorf("not found %s: %v", id, err)
+					return fmt.Errorf("not found %s: %+v", id, err)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			model := resp.Model

@@ -5,6 +5,7 @@ package kubernetes_cluster
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -17,7 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -232,7 +233,7 @@ func expandKubernetesClusterNetworkProfile(input []any, d *pluginsdk.ResourceDat
 	networkPlugin := config["network_plugin"].(string)
 	networkMode := config["network_mode"].(string)
 	if networkPlugin != "azure" && networkMode != "" {
-		return nil, fmt.Errorf("`network_mode` cannot be set if `network_plugin` is not `azure`")
+		return nil, errors.New("`network_mode` cannot be set if `network_plugin` is not `azure`")
 	}
 	networkPolicy := config["network_policy"].(string)
 	loadBalancerProfileRaw := config["load_balancer_profile"].([]any)
@@ -397,7 +398,7 @@ func expandIPVersions(input []any) (*[]managedclusters.IPFamily, error) {
 	}
 
 	if len(ipv) == 1 && ipv[0] == managedclusters.IPFamilyIPvSix {
-		return nil, fmt.Errorf("`ip_versions` must be `IPv4` or `IPv4` and `IPv6`. `IPv6` alone is not supported")
+		return nil, errors.New("`ip_versions` must be `IPv4` or `IPv4` and `IPv6`. `IPv6` alone is not supported")
 	}
 
 	return &ipv, nil
@@ -476,7 +477,7 @@ func expandKubernetesClusterAutoScalerProfile(input []any) *managedclusters.Mana
 	ignoreDaemonsetsUtilization := config["ignore_daemonsets_utilization_enabled"].(bool)
 	maxGracefulTerminationSec := config["max_graceful_termination_sec"].(string)
 	maxNodeProvisionTime := config["max_node_provisioning_time"].(string)
-	maxUnreadyNodes := fmt.Sprint(config["max_unready_nodes"].(int))
+	maxUnreadyNodes := strconv.Itoa(config["max_unready_nodes"].(int))
 	maxUnreadyPercentage := fmt.Sprint(config["max_unready_percentage"].(float64))
 	newPodScaleUpDelay := config["new_pod_scale_up_delay"].(string)
 	scaleDownDelayAfterAdd := config["scale_down_delay_after_add"].(string)
@@ -514,7 +515,7 @@ func expandKubernetesClusterAutoScalerProfile(input []any) *managedclusters.Mana
 	}
 }
 
-func expandKubernetesClusterAzureKeyVaultKms(ctx context.Context, keyVaultsClient *client.Client, subscriptionId string, d *pluginsdk.ResourceData, input []any) (*managedclusters.AzureKeyVaultKms, error) {
+func expandKubernetesClusterAzureKeyVaultKms(ctx context.Context, keyVaultsClient *keyvaultclient.Client, subscriptionId string, d *pluginsdk.ResourceData, input []any) (*managedclusters.AzureKeyVaultKms, error) {
 	if len(input) == 0 && d.HasChanges("key_management_service") {
 		return &managedclusters.AzureKeyVaultKms{
 			Enabled: pointer.To(false),
@@ -544,7 +545,7 @@ func expandKubernetesClusterAzureKeyVaultKms(ctx context.Context, keyVaultsClien
 		if keyVaultID == "" {
 			kvID, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, commonids.NewSubscriptionID(subscriptionId), keyVaultKeyId.KeyVaultBaseURL)
 			if err != nil {
-				return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", keyVaultKeyId.KeyVaultBaseURL, err)
+				return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", keyVaultKeyId.KeyVaultBaseURL, err)
 			}
 
 			if kvID != nil {
@@ -827,7 +828,7 @@ func expandKubernetesClusterAzureMonitorProfile(input []any) *managedclusters.Ma
 
 func expandKubernetesClusterMetricsProfile(input bool, skuTier string) (*managedclusters.ManagedClusterMetricsProfile, error) {
 	if input && skuTier != "Standard" && skuTier != "Premium" {
-		return nil, fmt.Errorf("`sku_tier` must be either `Standard` or `Premium` when cost analysis is enabled")
+		return nil, errors.New("`sku_tier` must be either `Standard` or `Premium` when cost analysis is enabled")
 	}
 	return &managedclusters.ManagedClusterMetricsProfile{
 		CostAnalysis: &managedclusters.ManagedClusterCostAnalysis{
