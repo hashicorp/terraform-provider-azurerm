@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_account_sas"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_account_static_website"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_account_table_properties"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_actions_task_definition"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_blob"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_blob_inventory_policy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/resources/storage_container"
@@ -119,6 +120,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
+		storage_actions_task_definition.Resource{},
 		storage_account_queue_properties.Resource{},
 		storage_account_static_website.Resource{},
 		storage_account_table_properties.Resource{},
@@ -147,6 +149,7 @@ func (r Registration) EphemeralResources() []func() ephemeral.EphemeralResource 
 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
+		storage_actions_task_definition.ListResource{},
 		storage_account_customer_managed_key.ListResource{},
 		storage_account.ListResource{},
 		storage_account_network_rules.ListResource{},
