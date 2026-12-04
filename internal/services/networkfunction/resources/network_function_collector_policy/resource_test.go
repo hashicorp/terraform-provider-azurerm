@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/networkfunction/2022-11-01/collectorpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkfunctionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/networkfunction/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -97,13 +98,13 @@ func testAccNetworkFunctionCollectorPolicy_update(t *testing.T) {
 	})
 }
 
-func (r NetworkFunctionCollectorPolicyResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r NetworkFunctionCollectorPolicyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := collectorpolicies.ParseCollectorPolicyID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.NetworkFunction.CollectorPoliciesClient
+	client := networkfunctionclient.From(clients).CollectorPoliciesClient
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)

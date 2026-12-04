@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -173,7 +173,7 @@ func TestStorageDiscoveryWorkspaceScopeDiffRequiresReplacement(t *testing.T) {
 			}
 
 			oldConfig := terraform.NewResourceConfigRaw(storageDiscoveryWorkspaceConfig(testCase.oldScopes))
-			createDiff, err := resource.Diff(context.Background(), nil, oldConfig, &clients.Client{})
+			createDiff, err := resource.Diff(context.Background(), nil, oldConfig, sdktest.ClientProvider{})
 			if err != nil {
 				t.Fatalf("building initial diff: %v", err)
 			}
@@ -188,7 +188,7 @@ func TestStorageDiscoveryWorkspaceScopeDiffRequiresReplacement(t *testing.T) {
 				Attributes: attributes,
 			}
 			newConfig := terraform.NewResourceConfigRaw(storageDiscoveryWorkspaceConfig(testCase.newScopes))
-			diff, err := resource.Diff(context.Background(), state, newConfig, &clients.Client{})
+			diff, err := resource.Diff(context.Background(), state, newConfig, sdktest.ClientProvider{})
 			if err != nil {
 				t.Fatalf("building update diff: %v", err)
 			}
@@ -259,7 +259,7 @@ func TestStorageDiscoveryWorkspaceRootsDiff(t *testing.T) {
 				storageDiscoveryScopeConfig("TestScope", []any{"Microsoft.Storage/storageAccounts"}, []any{}, map[string]any{}),
 			})
 			config["workspace_roots"] = testCase.roots
-			_, err = resource.Diff(context.Background(), nil, terraform.NewResourceConfigRaw(config), &clients.Client{})
+			_, err = resource.Diff(context.Background(), nil, terraform.NewResourceConfigRaw(config), sdktest.ClientProvider{})
 			if testCase.wantError {
 				if err == nil || !strings.Contains(err.Error(), "cannot specify both subscription ID") {
 					t.Fatalf("expected a workspace root overlap error, got: %v", err)

@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicefabric/2021-06-01/cluster"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	servicefabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicefabric/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceServiceFabricClusterRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ServiceFabric.ClustersClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := servicefabricclient.From(meta).ClustersClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := cluster.ParseClusterID(d.Id())

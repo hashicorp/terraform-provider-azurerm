@@ -12,12 +12,14 @@ import (
 func springCloudBuildPackBindingSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Spring Cloud Build Pack Binding.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"spring_cloud_builder_id": {
+			Description:  "The ID of the Spring Cloud Builder.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,8 +27,9 @@ func springCloudBuildPackBindingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"binding_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The Build Pack Binding Type.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(appplatform.BindingTypeApplicationInsights),
 				string(appplatform.BindingTypeApacheSkyWalking),
@@ -44,8 +47,9 @@ func springCloudBuildPackBindingSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"properties": {
-						Type:     pluginsdk.TypeMap,
-						Optional: true,
+						Description: "A map of non-sensitive properties for launchProperties.",
+						Type:        pluginsdk.TypeMap,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -53,8 +57,9 @@ func springCloudBuildPackBindingSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"secrets": {
-						Type:     pluginsdk.TypeMap,
-						Optional: true,
+						Description: "A map of sensitive properties for launchProperties.",
+						Type:        pluginsdk.TypeMap,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
 
 type MssqlManagedDatabaseResource struct{}
@@ -130,6 +131,7 @@ func TestAccMsSqlManagedDatabase_withPartialRetentionPolicies(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withPartialRetentionPolicies(data, yearlyWithWeekOfYear),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -152,7 +154,7 @@ func TestAccMsSqlManagedDatabase_pointInTimeRestore(t *testing.T) {
 	r := MssqlManagedDatabaseResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.basic(data), // Sets up for pitr
 		},
 		{
@@ -171,7 +173,7 @@ func TestAccMsSqlManagedDatabase_recoverDatabase(t *testing.T) {
 	r := MssqlManagedDatabaseResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.basic(data),
 		},
 		{
@@ -184,13 +186,13 @@ func TestAccMsSqlManagedDatabase_recoverDatabase(t *testing.T) {
 	})
 }
 
-func (r MssqlManagedDatabaseResource) Exists(ctx context.Context, client *clients.Client, state *acceptance.InstanceState) (*bool, error) {
+func (r MssqlManagedDatabaseResource) Exists(ctx context.Context, client sdk.ClientProvider, state *acceptance.InstanceState) (*bool, error) {
 	id, err := commonids.ParseManagedInstanceDatabaseID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.MSSQLManagedInstance.ManagedDatabasesClient.Get(ctx, *id)
+	resp, err := mssqlmanagedinstanceclient.From(client).ManagedDatabasesClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

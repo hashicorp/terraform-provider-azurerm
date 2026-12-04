@@ -18,9 +18,10 @@ const appServiceCustomHostnameBindingResourceName = "azurerm_app_service_custom_
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceCustomHostnameBindingCreate,
-		Read:   resourceAppServiceCustomHostnameBindingRead,
-		Delete: resourceAppServiceCustomHostnameBindingDelete,
+		Description: "Manages a Hostname Binding within an App Service (or Function App).",
+		Create:      resourceAppServiceCustomHostnameBindingCreate,
+		Read:        resourceAppServiceCustomHostnameBindingRead,
+		Delete:      resourceAppServiceCustomHostnameBindingDelete,
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&webapps.HostNameBindingId{}),
 		},

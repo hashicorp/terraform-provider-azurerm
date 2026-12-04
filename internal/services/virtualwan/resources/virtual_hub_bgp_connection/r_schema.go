@@ -12,6 +12,7 @@ import (
 func virtualHubBgpConnectionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Virtual Hub BGP Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func virtualHubBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub within which this BGP connection should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,6 +28,7 @@ func virtualHubBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"peer_asn": {
+			Description:  "The peer autonomous system number for the Virtual Hub BGP Connection.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ForceNew:     true,
@@ -33,6 +36,7 @@ func virtualHubBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"peer_ip": {
+			Description:  "The peer IP address for the Virtual Hub BGP Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -40,6 +44,7 @@ func virtualHubBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_network_connection_id": {
+			Description:  "The ID of the Virtual Network connection.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,

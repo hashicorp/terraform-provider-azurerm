@@ -17,6 +17,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_job_storage_account"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Job Storage Account. Use this resource for managing the Job Storage Account using `Msi` authentication with a `SystemAssigned` identity."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return streamingjobs.ValidateStreamingJobID
 }

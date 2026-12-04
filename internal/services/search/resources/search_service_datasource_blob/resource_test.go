@@ -16,8 +16,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -151,13 +152,13 @@ func TestAccSearchServiceDatasourceBlob_writeOnlyConnectionStringUpdate(t *testi
 	})
 }
 
-func (r SearchServiceDatasourceBlobResource) Exists(ctx context.Context, c *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SearchServiceDatasourceBlobResource) Exists(ctx context.Context, c sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := datasources.ParseDatasourceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := c.Search.SearchDataPlaneClient.DataSources.Clone(id.BaseURI)
+	client := searchclient.From(c).SearchDataPlaneClient.DataSources.Clone(id.BaseURI)
 
 	resp, err := client.Get(ctx, *id, datasources.DefaultGetOperationOptions())
 	if err != nil {

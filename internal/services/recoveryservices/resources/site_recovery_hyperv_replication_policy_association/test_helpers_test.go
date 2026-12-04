@@ -17,8 +17,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2025-08-01/vaults"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/azuresdkhacks"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -85,9 +87,9 @@ resource "azurerm_resource_group" "hybrid" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }
 
-func (HyperVHostTestResource) generateHyperVHostRegistrationCert(callbackFunc func(xmlContent string) error) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		client := clients.RecoveryServices.VaultCertificatesClient
+func (HyperVHostTestResource) generateHyperVHostRegistrationCert(callbackFunc func(xmlContent string) error) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		client := recoveryservicesclient.From(clients).VaultCertificatesClient
 
 		FabricId, err := replicationfabrics.ParseReplicationFabricID(state.ID)
 		if err != nil {
@@ -123,12 +125,12 @@ func (HyperVHostTestResource) generateHyperVHostRegistrationCert(callbackFunc fu
 
 		vaultId := vaults.NewVaultID(id.SubscriptionId, id.ResourceGroupName, id.VaultName)
 
-		vault, err := fetchRecoveryServicesVaultDetails(ctx2, clients.RecoveryServices.VaultsClient, vaultId)
+		vault, err := fetchRecoveryServicesVaultDetails(ctx2, recoveryservicesclient.From(clients).VaultsClient, vaultId)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
 		}
 
-		fabric, err := fetchRecoveryServicesFabricDetails(ctx2, clients.RecoveryServices.FabricClient, *FabricId)
+		fabric, err := fetchRecoveryServicesFabricDetails(ctx2, recoveryservicesclient.From(clients).FabricClient, *FabricId)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
 		}
@@ -396,11 +398,11 @@ resource "azurerm_key_vault_certificate" "winrm" {
 `
 }
 
-func (HyperVHostTestResource) rebootVirtualMachine(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (HyperVHostTestResource) rebootVirtualMachine(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 
-	client := clients.Compute.VirtualMachinesClient
+	client := computeclient.From(clients).VirtualMachinesClient
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -531,7 +533,7 @@ resource "azurerm_virtual_machine_extension" "script" {
 	`, r.hyperVTemplate(data), HostName)
 }
 
-func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -540,7 +542,7 @@ func (HyperVHostTestResource) virtualMachineExists(ctx context.Context, client *
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
 
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx2, *id, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s does not exist", *id)

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	virtualwanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/virtualwan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -100,13 +101,13 @@ func TestAccVPNServerConfigurationPolicyGroup_multiplePolicyGroups(t *testing.T)
 	})
 }
 
-func (r VPNServerConfigurationPolicyGroupResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r VPNServerConfigurationPolicyGroupResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := virtualwans.ParseConfigurationPolicyGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.VirtualWan.VirtualWANs.ConfigurationPolicyGroupsGet(ctx, *id)
+	resp, err := virtualwanclient.From(client).VirtualWANs.ConfigurationPolicyGroupsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Vpn Server Configuration Policy Group (%s): %+v", id, err)
 	}

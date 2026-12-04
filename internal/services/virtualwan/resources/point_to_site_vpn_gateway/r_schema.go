@@ -13,6 +13,7 @@ import (
 func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Point-to-Site VPN Gateway.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,6 +25,7 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"virtual_hub_id": {
+			Description:  "The ID of the Virtual Hub where this Point-to-Site VPN Gateway should exist.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,6 +33,7 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 		},
 
 		"vpn_server_configuration_id": {
+			Description:  "The ID of the VPN Server Configuration which this Point-to-Site VPN Gateway should use.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -43,6 +46,7 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The name which should be used for this Connection Configuration.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -55,8 +59,9 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"address_prefixes": {
-									Type:     pluginsdk.TypeSet,
-									Required: true,
+									Description: "A list of CIDR Ranges which should be used as Address Prefixes.",
+									Type:        pluginsdk.TypeSet,
+									Required:    true,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.IsCIDRIPv4,
@@ -74,18 +79,21 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"associated_route_table_id": {
+									Description:  "The Virtual Hub Route Table resource ID associated with this Routing Configuration.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: virtualwans.ValidateHubRouteTableID,
 								},
 
 								"inbound_route_map_id": {
+									Description:  "The resource ID of the Route Map associated with this Routing Configuration for inbound learned routes.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: virtualwans.ValidateRouteMapID,
 								},
 
 								"outbound_route_map_id": {
+									Description:  "The resource ID of the Route Map associated with this Routing Configuration for outbound advertised routes.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: virtualwans.ValidateRouteMapID,
@@ -98,8 +106,9 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"ids": {
-												Type:     pluginsdk.TypeList,
-												Required: true,
+												Description: "The list of Virtual Hub Route Table resource ID which the routes will be propagated to.",
+												Type:        pluginsdk.TypeList,
+												Required:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: virtualwans.ValidateHubRouteTableID,
@@ -107,8 +116,9 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 											},
 
 											"labels": {
-												Type:     pluginsdk.TypeSet,
-												Optional: true,
+												Description: "The list of labels to logically group Virtual Hub Route Tables which the routes will be propagated to.",
+												Type:        pluginsdk.TypeSet,
+												Optional:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: validation.StringIsNotEmpty,
@@ -121,30 +131,34 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 						},
 					},
 					"internet_security_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether Internet Security should be enabled to secure internet traffic.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 				},
 			},
 		},
 
 		"scale_unit": {
+			Description:  "The [Scale Unit](https://learn.microsoft.com/azure/virtual-wan/virtual-wan-faq#what-is-a-virtual-wan-gateway-scale-unit) for this Point-to-Site VPN Gateway.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ValidateFunc: validation.IntAtLeast(0),
 		},
 
 		"routing_preference_internet_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
-			Default:  false,
+			Description: "Whether the Routing Preference for the Public IP Interface of the VPN Gateway is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
+			Default:     false,
 		},
 
 		"dns_servers": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
+			Description: "A list of IP Addresses of DNS Servers for the Point-to-Site VPN Gateway.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.IsIPv4Address,
