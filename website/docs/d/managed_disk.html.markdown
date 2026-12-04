@@ -31,6 +31,8 @@ output "id" {
 
 ## Attributes Reference
 
+* `data_access_authentication_mode` - The additional authentication requirements when exporting or uploading to the disk.
+
 * `disk_encryption_set_id` - The ID of the Disk Encryption Set used to encrypt this Managed Disk.
 
 * `disk_iops_read_write` - The number of IOPS allowed for this disk, where one operation can transfer between 4k and 256k bytes.
