@@ -133,6 +133,7 @@ func TestAccAppServiceCertificateOrder_update(t *testing.T) {
 				check.That(data.ResourceName).Key("product_type").HasValue("Standard"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, 2048), // keySize cannot be updated
 			Check: acceptance.ComposeTestCheckFunc(
@@ -142,6 +143,7 @@ func TestAccAppServiceCertificateOrder_update(t *testing.T) {
 				check.That(data.ResourceName).Key("auto_renew").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(

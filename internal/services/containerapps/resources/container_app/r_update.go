@@ -42,8 +42,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			model := existing.Model
 
-			if model.Properties == nil {
-				return fmt.Errorf("retrieving properties for %s for update: %+v", *id, err)
+			if model == nil || model.Properties == nil {
+				return fmt.Errorf("retrieving properties for %s for update: `properties` was nil", *id)
 			}
 
 			if model.Properties.Configuration == nil {

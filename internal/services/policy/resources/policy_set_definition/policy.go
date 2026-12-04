@@ -46,7 +46,7 @@ func getPolicySetDefinitionByDisplayName(ctx context.Context, client *policy.Set
 		}
 
 		if err := setDefinitions.NextWithContext(ctx); err != nil {
-			return policy.SetDefinition{}, fmt.Errorf("loading Policy Set Definition List: %s", err)
+			return policy.SetDefinition{}, fmt.Errorf("loading Policy Set Definition List: %+v", err)
 		}
 	}
 

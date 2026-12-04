@@ -46,7 +46,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 	storageAccountId := commonids.NewStorageAccountID(storageTableId.SubscriptionId, storageTableId.ResourceGroupName, storageTableId.StorageAccountName)
 	account, err = storageClient.GetAccount(ctx, storageAccountId)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Table %q: %v", accountName, tableName, err)
+		return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 
 	if account == nil {
@@ -57,7 +57,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 
 	client, err := storageClient.TableEntityDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Entity Client: %v", err)
+		return fmt.Errorf("building Entity Client: %+v", err)
 	}
 
 	input := entities.InsertOrMergeEntityInput{
@@ -67,7 +67,7 @@ func resourceStorageTableEntityUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if _, err = client.InsertOrMerge(ctx, tableName, input); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

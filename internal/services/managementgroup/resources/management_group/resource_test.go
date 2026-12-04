@@ -144,6 +144,7 @@ func TestAccManagementGroup_updateDisplayName(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withDisplayName(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -168,6 +169,7 @@ func TestAccManagementGroup_withSubscriptions(t *testing.T) {
 				check.That(data.ResourceName).Key("subscription_ids.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withSubscriptions(subscriptionID),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -175,6 +177,7 @@ func TestAccManagementGroup_withSubscriptions(t *testing.T) {
 				check.That(data.ResourceName).Key("subscription_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.removeSubscriptions(),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -182,6 +185,7 @@ func TestAccManagementGroup_withSubscriptions(t *testing.T) {
 				check.That(data.ResourceName).Key("subscription_ids.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withSubscriptions(subscriptionID),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -189,6 +193,7 @@ func TestAccManagementGroup_withSubscriptions(t *testing.T) {
 				check.That(data.ResourceName).Key("subscription_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

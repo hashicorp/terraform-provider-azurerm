@@ -143,7 +143,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 						return fmt.Errorf("reading parent Function App for Linux %s: %+v", *id, err)
 					}
 					if functionApp.Model == nil || functionApp.Model.Properties == nil || functionApp.Model.Properties.ServerFarmId == nil {
-						return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: %+v", *id, err)
+						return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: `properties.serverFarmId` was nil", *id)
 					}
 					parentAppFarmId, err := commonids.ParseAppServicePlanIDInsensitively(*functionApp.Model.Properties.ServerFarmId)
 					if err != nil {

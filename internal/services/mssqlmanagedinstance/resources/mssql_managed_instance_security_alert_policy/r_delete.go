@@ -33,11 +33,11 @@ func resourceMsSqlManagedInstanceSecurityAlertPolicyDelete(d *pluginsdk.Resource
 	}
 
 	if err = client.CreateOrUpdateThenPoll(ctx, managedInstanceId, disabledPolicy); err != nil {
-		return fmt.Errorf("updating managed instance security alert policy: %v", err)
+		return fmt.Errorf("updating managed instance security alert policy: %+v", err)
 	}
 
 	if _, err = client.Get(ctx, managedInstanceId); err != nil {
-		return fmt.Errorf("deleting managed instance security alert policy: %v", err)
+		return fmt.Errorf("deleting managed instance security alert policy: %+v", err)
 	}
 
 	return nil

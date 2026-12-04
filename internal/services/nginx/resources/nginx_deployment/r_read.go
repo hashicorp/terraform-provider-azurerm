@@ -158,7 +158,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 
 					flattenedIdentity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 					if err != nil {
-						return fmt.Errorf("flattening `identity`: %v", err)
+						return fmt.Errorf("flattening `identity`: %+v", err)
 					}
 					output.Identity = *flattenedIdentity
 				}

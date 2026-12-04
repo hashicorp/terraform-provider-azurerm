@@ -51,7 +51,7 @@ func resourceAutomationJobScheduleCreate(d *pluginsdk.ResourceData, meta any) er
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := GetJobScheduleFromTFID(ctx, client, tfID)
 		if err != nil {
-			return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+			return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 		}
 
 		if existing != nil {
