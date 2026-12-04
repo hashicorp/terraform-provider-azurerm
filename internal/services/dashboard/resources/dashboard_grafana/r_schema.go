@@ -113,9 +113,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"csrf_always_check": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable CSRF (Cross-Site Request Forgery) always check for the Grafana instance.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"deterministic_outbound_ip_enabled": {
@@ -179,34 +180,39 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"snapshot_external_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable external snapshot publish endpoint for the Grafana instance.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"tags": commonschema.Tags(),
 
 		"unified_alerting_screenshots_capture_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable unified alerting screenshots capture for the Grafana instance.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"users": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Description: "User settings for the Grafana instance.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*schema.Schema{
 					"editors_can_admin": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether Grafana Editors can administer the Grafana instance.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 					"viewers_can_edit": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether Grafana Viewers can edit but not save dashboards.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 				},
 			},
