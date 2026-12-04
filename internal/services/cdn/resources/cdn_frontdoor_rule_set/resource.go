@@ -9,16 +9,17 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2025-12-01/rulesets"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/rulesets"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceCdnFrontDoorRuleSetCreate,
-		Read:   resourceCdnFrontDoorRuleSetRead,
-		Delete: resourceCdnFrontDoorRuleSetDelete,
+		Description: "Manages a Front Door (standard/premium) Rule Set.",
+		Create:      resourceCdnFrontDoorRuleSetCreate,
+		Read:        resourceCdnFrontDoorRuleSetRead,
+		Delete:      resourceCdnFrontDoorRuleSetDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(4 * time.Hour),
@@ -30,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			_, err := rulesets.ParseRuleSetID(id)
 			return err
 		}, func(ctx context.Context, d *pluginsdk.ResourceData, meta any) ([]*pluginsdk.ResourceData, error) {
-			client := meta.(*clients.Client).Cdn.FrontDoorRuleSetsClient
+			client := cdnclient.From(meta).FrontDoorRuleSetsClient
 
 			id, _ := rulesets.ParseRuleSetID(d.Id())
 			resp, err := client.Get(ctx, *id)
