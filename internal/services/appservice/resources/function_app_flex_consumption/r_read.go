@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
@@ -136,6 +136,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if err != nil {
 					return fmt.Errorf("retrieving Site Config for %s: %+v", id, err)
 				}
+				if model.Properties.OutboundVnetRouting != nil {
+					state.VirtualNetworkApplicationTrafficEnabled = pointer.From(model.Properties.OutboundVnetRouting.ApplicationTraffic)
+				}
 				state.SiteConfig = []helpers.SiteConfigFunctionAppFlexConsumption{*siteConfig}
 
 				if functionAppConfig := props.FunctionAppConfig; functionAppConfig != nil {
@@ -163,6 +166,10 @@ func (r Resource) Read() sdk.ResourceFunc {
 						if faConfigScale.Triggers != nil && faConfigScale.Triggers.HTTP != nil {
 							state.HttpConcurrency = pointer.From(faConfigScale.Triggers.HTTP.PerInstanceConcurrency)
 						}
+					}
+
+					if faConfigSiteUpdate := functionAppConfig.SiteUpdateStrategy; faConfigSiteUpdate != nil {
+						state.SiteUpdateStrategy = pointer.FromEnum(faConfigSiteUpdate.Type)
 					}
 				}
 
