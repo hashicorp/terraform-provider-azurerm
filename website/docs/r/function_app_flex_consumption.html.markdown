@@ -177,6 +177,8 @@ A `backend_storage` block supports the following:
 
 ~> **Note:** To connect to the Storage Account using a User Assigned Identity instead, assign the identity in the `identity` block and set `AzureWebJobsStorage__credential` to `managedidentity` and `AzureWebJobsStorage__clientId` to the identity's Client ID in `app_settings`.
 
+~> **Note:** Azure Functions does not support `AzureWebJobsStorage__accountName` in sovereign clouds or with a custom DNS. See [Connecting to host storage with an identity](https://learn.microsoft.com/azure/azure-functions/manage-connections?pivots=functions-auth-identity&tabs=host#define-connections) for more information.
+
 * `key_vault_secret_id` - (Optional) The Key Vault Secret ID, optionally including version, that contains the Connection String to connect to the Storage Account. Conflicts with `access_key`.
 
 ~> **Note:** Exactly one of `name` or `key_vault_secret_id` must be specified.
@@ -195,7 +197,7 @@ A `deployment_storage` block supports the following:
 
 * `user_assigned_identity_id` - (Optional) The resource ID of the user-assigned managed identity used to access the deployment storage. Conflicts with `access_key`.
 
-~> **Note:** if `access_key` and `user_assigned_identity_id` is not specified, storage authentication type will be set to `SystemAssignedIdentity`.
+~> **Note:** If neither `access_key` nor `user_assigned_identity_id` is specified, the Function App's System Assigned Identity is used to access the deployment storage. Enable the System Assigned Identity using the `identity` block and grant it a role with blob data access on the Storage Account, such as `Storage Blob Data Owner`; these permissions are not created automatically.
 
 ---
 

@@ -105,6 +105,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if err != nil {
 				return fmt.Errorf("retrieving App Settings for %s: %+v", id, err)
 			}
+			if appSettingsResp.Model == nil {
+				return fmt.Errorf("retrieving App Settings for %s: `model` was nil", id)
+			}
+
+			if model.Properties.FunctionAppConfig == nil || model.Properties.FunctionAppConfig.Deployment == nil || model.Properties.FunctionAppConfig.Deployment.Storage == nil {
+				return fmt.Errorf("retrieving %s: `functionAppConfig.deployment.storage` was nil", id)
+			}
 
 			backendSaConStr, backendStorageUseMsi, deploymentSaConStrVal := FlattenStorageConnectionStrings(*appSettingsResp.Model)
 			_, deploymentStorageKey := helpers.ParseWebJobsStorageString(deploymentSaConStrVal)
@@ -133,7 +140,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					storageAuthType := webapps.AuthenticationType(state.StorageAuthType)
 					switch storageAuthType {
 					case webapps.AuthenticationTypeStorageAccountConnectionString:
-						deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(DeploymentStorageConnStr)
+						deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(helpers.DeploymentStorageConnStr)
 					case webapps.AuthenticationTypeUserAssignedIdentity:
 						if state.StorageUserAssignedIdentityID == "" {
 							return errors.New("the user assigned identity id must be specified when using the user assigned identity to access the storage account")
@@ -152,7 +159,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 						if deploymentStorageKey == "" {
 							return errors.New("the storage account access key must be specified when using the storage key based access")
 						}
-						deploymentSaConStrVal = fmt.Sprintf(StorageStringFmt, deploymentStorageName, deploymentStorageKey, *storageDomainSuffix)
+						deploymentSaConStrVal = fmt.Sprintf(helpers.StorageStringFmt, deploymentStorageName, deploymentStorageKey, *storageDomainSuffix)
 						backendStorageUseMsi = false
 						backendSaConStr = deploymentSaConStrVal
 					} else {
@@ -172,11 +179,11 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("deployment_storage") {
-				deploymentStorage, deploymentSaConStrVal = ExpandDeploymentStorage(state.DeploymentStorage, DeploymentStorageConnStr, storageDomainSuffix)
-				model.Properties.FunctionAppConfig.Deployment.Storage = deploymentStorage
-				if deploymentSaConStrVal != "" {
-					state.AppSettings[DeploymentStorageConnStr] = deploymentSaConStrVal
+				deploymentStorage, deploymentSaConStrVal, err = ExpandDeploymentStorage(state.DeploymentStorage, helpers.DeploymentStorageConnStr, storageDomainSuffix)
+				if err != nil {
+					return err
 				}
+				model.Properties.FunctionAppConfig.Deployment.Storage = deploymentStorage
 			}
 
 			if metadata.ResourceData.HasChange("key_vault_reference_identity_id") {

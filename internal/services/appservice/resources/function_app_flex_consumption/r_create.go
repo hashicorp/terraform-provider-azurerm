@@ -100,7 +100,10 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			backendStorage := functionAppFlexConsumption.BackendStorage
 			backendSaConStr, backendStorageUseMsi := ExpandBackendStorage(backendStorage, storageDomainSuffix)
-			deploymentStorage, deploymentSaConStr := ExpandDeploymentStorage(functionAppFlexConsumption.DeploymentStorage, DeploymentStorageConnStr, storageDomainSuffix)
+			deploymentStorage, deploymentSaConStr, err := ExpandDeploymentStorage(functionAppFlexConsumption.DeploymentStorage, helpers.DeploymentStorageConnStr, storageDomainSuffix)
+			if err != nil {
+				return err
+			}
 			if !features.SixPointOh() && deploymentStorage == nil {
 				deploymentStorage = &webapps.FunctionsDeploymentStorage{
 					Type:  pointer.ToEnum[webapps.FunctionsDeploymentStorageType](functionAppFlexConsumption.StorageContainerType),
@@ -119,11 +122,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 
 				if webapps.AuthenticationType(functionAppFlexConsumption.StorageAuthType) == webapps.AuthenticationTypeStorageAccountConnectionString {
-					deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(DeploymentStorageConnStr)
+					deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(helpers.DeploymentStorageConnStr)
 					if functionAppFlexConsumption.StorageAccessKey == "" {
 						return errors.New("the storage account access key must be specified when using the storage key based access")
 					}
-					deploymentSaConStr = fmt.Sprintf(StorageStringFmt, deploymentStorageName, functionAppFlexConsumption.StorageAccessKey, *storageDomainSuffix)
+					deploymentSaConStr = fmt.Sprintf(helpers.StorageStringFmt, deploymentStorageName, functionAppFlexConsumption.StorageAccessKey, *storageDomainSuffix)
 					backendSaConStr = deploymentSaConStr
 				} else {
 					if webapps.AuthenticationType(functionAppFlexConsumption.StorageAuthType) == webapps.AuthenticationTypeUserAssignedIdentity {
@@ -288,9 +291,9 @@ func ExpandBackendStorage(input []BackendStorage, storageDomainSuffix *string) (
 	return input[0].Name, true
 }
 
-func ExpandDeploymentStorage(input []DeploymentStorage, connectionStrName string, storageDomainSuffix *string) (*webapps.FunctionsDeploymentStorage, string) {
+func ExpandDeploymentStorage(input []DeploymentStorage, connectionStrName string, storageDomainSuffix *string) (*webapps.FunctionsDeploymentStorage, string, error) {
 	if len(input) == 0 {
-		return nil, ""
+		return nil, "", nil
 	}
 	result := webapps.FunctionsDeploymentStorage{
 		Type:  pointer.To(webapps.FunctionsDeploymentStorageTypeBlobContainer),
@@ -304,13 +307,19 @@ func ExpandDeploymentStorage(input []DeploymentStorage, connectionStrName string
 	if input[0].AccessKey != "" {
 		result.Authentication.Type = pointer.To(webapps.AuthenticationTypeStorageAccountConnectionString)
 		result.Authentication.StorageAccountConnectionStringName = pointer.To(connectionStrName)
-		endpoint, _ := url.Parse(input[0].ContainerEndPoint)
-		deploymentSaName, _, _ := strings.Cut(endpoint.Hostname(), ".")
-		saStr = fmt.Sprintf(StorageStringFmt, deploymentSaName, input[0].AccessKey, *storageDomainSuffix)
+		endpoint, err := url.Parse(input[0].ContainerEndPoint)
+		if err != nil {
+			return nil, "", fmt.Errorf("parsing `deployment_storage.0.container_endpoint` %q: %+v", input[0].ContainerEndPoint, err)
+		}
+		deploymentSaName, _, ok := strings.Cut(endpoint.Hostname(), ".")
+		if !ok {
+			return nil, "", fmt.Errorf("extracting storage account name from `deployment_storage.0.container_endpoint` %q", input[0].ContainerEndPoint)
+		}
+		saStr = fmt.Sprintf(helpers.StorageStringFmt, deploymentSaName, input[0].AccessKey, *storageDomainSuffix)
 	} else if input[0].UserAssignedIdentityId != "" {
 		result.Authentication.Type = pointer.To(webapps.AuthenticationTypeUserAssignedIdentity)
 		result.Authentication.UserAssignedIdentityResourceId = pointer.To(input[0].UserAssignedIdentityId)
 	}
 
-	return &result, saStr
+	return &result, saStr, nil
 }

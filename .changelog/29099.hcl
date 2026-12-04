@@ -1,5 +1,9 @@
-change "breaking" {
-  body = "`azurerm_function_app_flex_consumption` - add function app backend storage option"
+change "new-property" {
+  body = "`azurerm_function_app_flex_consumption` - add support for the `backend_storage` and `deployment_storage` blocks"
+}
+
+change "new-property" {
+  body = "`azurerm_function_app_flex_consumption` - add support for the `key_vault_reference_identity_id` property"
 }
 
 change "resource-fix" {

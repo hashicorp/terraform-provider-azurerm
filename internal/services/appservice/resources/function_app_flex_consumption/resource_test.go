@@ -39,9 +39,9 @@ func TestAccFunctionAppFlexConsumption_regressionTest(t *testing.T) {
 }
 
 // remove in 6.0 starts
-func TestAccFunctionAppFlexConsumption_FivePointOhBasic(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_basic(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -58,9 +58,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhBasic(t *testing.T) {
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhDeploymentStorageUpdate(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_deploymentStorageUpdate(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -93,9 +93,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhDeploymentStorageUpdate(t *tes
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhDeploymentStorageIdentityUpdate(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_deploymentStorageIdentityUpdate(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -128,9 +128,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhDeploymentStorageIdentityUpdat
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhDeploymentStorageUaiUpdate(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_deploymentStorageUaiUpdate(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -155,9 +155,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhDeploymentStorageUaiUpdate(t *
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchema(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_swapSchema(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -190,9 +190,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchema(t *testing.T) {
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchemaSystemIdentity(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_swapSchemaSystemIdentity(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -217,9 +217,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchemaSystemIdentity(t *te
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchemaUserAssigned(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_swapSchemaUserAssigned(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -244,9 +244,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchemaUserAssigned(t *test
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchemaStorageKvUpdate(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_swapSchemaStorageKvUpdate(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -271,9 +271,9 @@ func TestAccFunctionAppFlexConsumption_FivePointOhSwapSchemaStorageKvUpdate(t *t
 	})
 }
 
-func TestAccFunctionAppFlexConsumption_FivePointOhComplete(t *testing.T) {
+func TestAccFunctionAppFlexConsumption_legacyStorage_complete(t *testing.T) {
 	if features.SixPointOh() {
-		t.Skip("Skipping as this resource was removed in 6.0")
+		t.Skip("Skipping as relevant properties were removed in 6.0")
 	}
 	data := acceptance.BuildTestData(t, "azurerm_function_app_flex_consumption", "test")
 	r := FunctionAppFlexConsumptionResource{}
@@ -460,14 +460,14 @@ func TestAccFunctionAppFlexConsumption_backendStorageEmptyAccountKeyMigratedToMs
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			// azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
-			// validate the fix of https://github.com/hashicorp/terraform-provider-azurerm/issues/29149).
+			// Validates the fix for https://github.com/hashicorp/terraform-provider-azurerm/issues/29149
 			Config: r.backendStorageUseMsi(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.setBackendStorageEmptyAccountKey),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 		{
 			Config: r.backendStorageUseMsiWithTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1660,6 +1660,10 @@ resource "azurerm_function_app_flex_consumption" "test" {
   instance_memory_in_mb  = 2048
 
   site_config {}
+
+  identity {
+    type = "SystemAssigned"
+  }
 }
 `, r.template(data), data.RandomInteger)
 }
@@ -1693,6 +1697,10 @@ resource "azurerm_function_app_flex_consumption" "test" {
   instance_memory_in_mb  = 2048
 
   site_config {}
+
+  identity {
+    type = "SystemAssigned"
+  }
 
   tags = {
     environment = "AccTest"
@@ -1761,7 +1769,7 @@ resource "azurerm_key_vault" "test" {
 
 resource "azurerm_key_vault_secret" "test" {
   name         = "secret-%[2]s"
-  value        = "DefaultEndpointsProtocol=https;AccountName=${azurerm_storage_account.test.name};AccountKey=${azurerm_storage_account.test.primary_access_key};EndpointSuffix=core.windows.net"
+  value        = azurerm_storage_account.test.primary_connection_string
   key_vault_id = azurerm_key_vault.test.id
 }
 
@@ -1823,6 +1831,10 @@ resource "azurerm_function_app_flex_consumption" "test" {
   instance_memory_in_mb  = 2048
 
   site_config {}
+
+  identity {
+    type = "SystemAssigned"
+  }
 }
 `, r.template(data), data.RandomInteger)
 }
@@ -2540,6 +2552,22 @@ provider "azurerm" {
 
 %s
 
+resource "azurerm_log_analytics_workspace" "test" {
+  name                = "acctestlaw-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+}
+
+resource "azurerm_application_insights" "test" {
+  name                = "acctestappinsights-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  application_type    = "web"
+  workspace_id        = azurerm_log_analytics_workspace.test.id
+}
+
 resource "azurerm_user_assigned_identity" "test2" {
   name                = "acctest-uai2-%[2]d"
   resource_group_name = azurerm_resource_group.test.name
@@ -2569,7 +2597,10 @@ resource "azurerm_function_app_flex_consumption" "test" {
     instance_count = 20
   }
 
-  site_config {}
+  site_config {
+    application_insights_key               = azurerm_application_insights.test.instrumentation_key
+    application_insights_connection_string = azurerm_application_insights.test.connection_string
+  }
 }
 `, r.template(data), data.RandomInteger)
 }
@@ -2581,6 +2612,22 @@ provider "azurerm" {
 }
 
 %s
+
+resource "azurerm_log_analytics_workspace" "test" {
+  name                = "acctestlaw-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+}
+
+resource "azurerm_application_insights" "test" {
+  name                = "acctestappinsights-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  application_type    = "web"
+  workspace_id        = azurerm_log_analytics_workspace.test.id
+}
 
 resource "azurerm_user_assigned_identity" "test2" {
   name                = "acctest-uai2-%[2]d"
@@ -2612,7 +2659,10 @@ resource "azurerm_function_app_flex_consumption" "test" {
     instance_count = 20
   }
 
-  site_config {}
+  site_config {
+    application_insights_key               = azurerm_application_insights.test.instrumentation_key
+    application_insights_connection_string = azurerm_application_insights.test.connection_string
+  }
 }
 `, r.template(data), data.RandomInteger)
 }
@@ -2671,6 +2721,22 @@ provider "azurerm" {
 
 %s
 
+resource "azurerm_log_analytics_workspace" "test" {
+  name                = "acctestlaw-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+}
+
+resource "azurerm_application_insights" "test" {
+  name                = "acctestappinsights-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  application_type    = "web"
+  workspace_id        = azurerm_log_analytics_workspace.test.id
+}
+
 resource "azurerm_user_assigned_identity" "test2" {
   name                = "acctest-uai2-%[2]d"
   resource_group_name = azurerm_resource_group.test.name
@@ -2705,7 +2771,10 @@ resource "azurerm_function_app_flex_consumption" "test" {
     instance_count = 20
   }
 
-  site_config {}
+  site_config {
+    application_insights_key               = azurerm_application_insights.test.instrumentation_key
+    application_insights_connection_string = azurerm_application_insights.test.connection_string
+  }
 }
 `, r.template(data), data.RandomInteger)
 }

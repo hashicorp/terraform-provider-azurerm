@@ -44,6 +44,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return fmt.Errorf("retrieving App Settings for %s: %+v", id, err)
 			}
+			if appSettingsResp.Model == nil {
+				return fmt.Errorf("retrieving App Settings for %s: `model` was nil", id)
+			}
 			backendSaConStr, backendStorageUseMsi, deploymentSaConStr := FlattenStorageConnectionStrings(*appSettingsResp.Model)
 
 			connectionStrings, err := client.ListConnectionStrings(ctx, *id)
@@ -203,10 +206,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 }
 
 const (
-	StorageStringFmt         = "DefaultEndpointsProtocol=https;AccountName=%s;AccountKey=%s;EndpointSuffix=%s"
-	BackendStorageConnStr    = "AzureWebJobsStorage"
-	BackendStorageName       = "AzureWebJobsStorage__accountName"
-	DeploymentStorageConnStr = "DEPLOYMENT_STORAGE_CONNECTION_STRING"
+	BackendStorageConnStr = "AzureWebJobsStorage"
+	BackendStorageName    = "AzureWebJobsStorage__accountName"
 )
 
 type FunctionAppAlwaysReady struct {
@@ -239,7 +240,7 @@ func (m *FunctionAppFlexConsumptionModel) unpackFunctionAppFlexConsumptionSettin
 			i, _ := strconv.Atoi(v)
 			m.SiteConfig[0].HealthCheckEvictionTime = int64(i)
 
-		case DeploymentStorageConnStr:
+		case helpers.DeploymentStorageConnStr:
 			continue
 
 		default:
@@ -306,6 +307,10 @@ func FlattenDeploymentStorage(input *webapps.FunctionsDeploymentStorage, deploym
 }
 
 func FlattenBackendStorage(input string, useMsi bool) []BackendStorage {
+	if input == "" {
+		return []BackendStorage{}
+	}
+
 	bs := BackendStorage{
 		Name: input,
 	}
@@ -330,7 +335,7 @@ func FlattenStorageConnectionStrings(input webapps.StringDictionary) (backendSaC
 	}
 
 	properties := *input.Properties
-	deploymentSaConStr = properties[DeploymentStorageConnStr]
+	deploymentSaConStr = properties[helpers.DeploymentStorageConnStr]
 	backendSaConStr = properties[BackendStorageConnStr]
 
 	if backendStorageName, ok := properties[BackendStorageName]; ok {
