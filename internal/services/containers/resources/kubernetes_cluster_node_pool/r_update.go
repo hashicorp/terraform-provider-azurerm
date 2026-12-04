@@ -88,6 +88,11 @@ func resourceKubernetesClusterNodePoolUpdate(d *pluginsdk.ResourceData, meta any
 		props.LinuxOSConfig = linuxOSConfig
 	}
 
+	if d.HasChange("local_dns") {
+		localDNSProfileRaw := d.Get("local_dns").([]any)
+		props.LocalDNSProfile = expandAgentPoolLocalDNSProfile(localDNSProfileRaw)
+	}
+
 	if d.HasChange("max_count") || enableAutoScaling {
 		props.MaxCount = pointer.To(int64(d.Get("max_count").(int)))
 	}
