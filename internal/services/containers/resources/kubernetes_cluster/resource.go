@@ -181,6 +181,16 @@ func RegisterResource() *pluginsdk.Resource {
 							return fmt.Errorf("when `network_profile.0.advanced_networking` has `security_enabled` set to `true`, `network_profile.0.network_plugin` must be set to `%s`", managedclusters.NetworkPluginAzure)
 						}
 					}
+					advancedNetworkPolicies := d.Get("network_profile.0.advanced_networking.0.policy").(string)
+					if !securityEnabled && kubernetesClusterAdvancedNetworkingPolicySetInConfig(d) &&
+						(advancedNetworkPolicies == string(managedclusters.AdvancedNetworkPoliciesFQDN) || advancedNetworkPolicies == string(managedclusters.AdvancedNetworkPoliciesLSeven)) {
+						return fmt.Errorf("`network_profile.0.advanced_networking.0.policy` can only be set to `%s` or `%s` when `network_profile.0.advanced_networking.0.security_enabled` is set to `true`", managedclusters.AdvancedNetworkPoliciesFQDN, managedclusters.AdvancedNetworkPoliciesLSeven)
+					}
+					if securityEnabled && advancedNetworkPolicies == string(managedclusters.AdvancedNetworkPoliciesLSeven) {
+						if mode := d.Get("service_mesh_profile.0.mode").(string); mode == string(managedclusters.ServiceMeshModeIstio) {
+							return fmt.Errorf("`network_profile.0.advanced_networking.0.policy` cannot be set to `%s` when `service_mesh_profile.0.mode` is set to `%s`", managedclusters.AdvancedNetworkPoliciesLSeven, managedclusters.ServiceMeshModeIstio)
+						}
+					}
 				}
 				return nil
 			},
