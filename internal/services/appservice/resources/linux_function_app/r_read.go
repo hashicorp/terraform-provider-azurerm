@@ -15,9 +15,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -37,6 +39,76 @@ func (r Resource) Read() sdk.ResourceFunc {
 					return metadata.MarkAsGone(id)
 				}
 				return fmt.Errorf("reading Linux %s: %+v", id, err)
+			}
+			// Container Apps-hosted Function Apps expose configuration and app settings, but not
+			// the App Service publishing, deployment-slot and connection-string read path.
+			if functionApp.Model != nil && functionApp.Model.Properties != nil && pointer.From(functionApp.Model.Properties.ManagedEnvironmentId) != "" {
+				site := *functionApp.Model
+				if pointer.From(site.Properties.ServerFarmId) != "" {
+					return fmt.Errorf("determining hosting target for Linux %s: both Service Plan ID and Container App Environment ID were returned", id)
+				}
+				environmentId, err := managedenvironments.ParseManagedEnvironmentIDInsensitively(*site.Properties.ManagedEnvironmentId)
+				if err != nil {
+					return err
+				}
+
+				config, err := client.GetConfiguration(ctx, *id)
+				if err != nil {
+					return fmt.Errorf("reading Site Config for Linux %s: %+v", id, err)
+				}
+				if config.Model == nil {
+					return fmt.Errorf("reading Site Config for Linux %s: model was nil", id)
+				}
+				siteConfig, err := helpers.FlattenSiteConfigLinuxFunctionApp(config.Model.Properties)
+				if err != nil {
+					return err
+				}
+				helpers.SetFunctionAppContainerSiteConfigDefaults(siteConfig)
+
+				appSettingsResp, err := client.ListApplicationSettings(ctx, *id)
+				if err != nil {
+					return fmt.Errorf("reading App Settings for Linux %s: %+v", id, err)
+				}
+				if appSettingsResp.Model == nil {
+					return fmt.Errorf("reading App Settings for Linux %s: model was nil", id)
+				}
+
+				ident, err := identity.FlattenSystemAndUserAssignedMapToModel(site.Identity)
+				if err != nil {
+					return fmt.Errorf("flattening identity for Linux %s: %+v", id, err)
+				}
+
+				// Azure does not return `enabled`, `client_certificate_mode`, `public_network_access_enabled` or the
+				// basic authentication settings for Container Apps-hosted Function Apps, and the basic authentication
+				// endpoints return `400 Bad Request`. These attributes cannot be configured in this hosting mode, so
+				// they are set to their schema defaults here and in the data source.
+				state := LinuxFunctionAppModel{
+					Name:                             id.SiteName,
+					ResourceGroup:                    id.ResourceGroupName,
+					Location:                         location.Normalize(site.Location),
+					ContainerAppEnvironmentId:        environmentId.ID(),
+					Enabled:                          true,
+					Kind:                             pointer.From(site.Kind),
+					Tags:                             pointer.From(site.Tags),
+					Identity:                         pointer.From(ident),
+					DefaultHostname:                  pointer.From(site.Properties.DefaultHostName),
+					CustomDomainVerificationId:       pointer.From(site.Properties.CustomDomainVerificationId),
+					KeyVaultReferenceIdentityID:      pointer.From(site.Properties.KeyVaultReferenceIdentity),
+					Dapr:                             helpers.FlattenFunctionAppDapr(site.Properties.DaprConfig),
+					SiteConfig:                       []helpers.SiteConfigLinuxFunctionApp{*siteConfig},
+					ClientCertMode:                   string(webapps.ClientCertModeOptional),
+					PublicNetworkAccess:              true,
+					PublishingFTPBasicAuthEnabled:    true,
+					PublishingDeployBasicAuthEnabled: true,
+				}
+				state.unpackLinuxFunctionAppSettings(*appSettingsResp.Model, metadata)
+				if _, configured := metadata.ResourceData.GetOk("app_settings.WEBSITE_AUTH_ENCRYPTION_KEY"); !configured {
+					delete(state.AppSettings, "WEBSITE_AUTH_ENCRYPTION_KEY")
+				}
+				if err := metadata.Encode(&state); err != nil {
+					return fmt.Errorf("encoding Linux %s: %+v", id, err)
+				}
+				return pluginsdk.SetResourceIdentityData(metadata.ResourceData, id)
 			}
 
 			appSettingsResp, err := client.ListApplicationSettings(ctx, *id)
@@ -148,7 +220,14 @@ func (r Resource) Read() sdk.ResourceFunc {
 					state.VnetImagePullEnabled = pointer.From(props.VnetImagePullEnabled)
 					state.EndToEndTLSEncryptionEnabled = pointer.From(props.EndToEndEncryptionEnabled)
 
-					servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
+					// Container Apps-hosted Function Apps are handled entirely by the early
+					// Container Apps dispatch above, so `props.ManagedEnvironmentId` is
+					// guaranteed empty here.
+					serverFarmId := pointer.From(props.ServerFarmId)
+					if serverFarmId == "" {
+						return fmt.Errorf("determining Service Plan ID for Linux %s: Service Plan ID was empty", id)
+					}
+					servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(serverFarmId)
 					if err != nil {
 						return err
 					}
@@ -208,6 +287,16 @@ func (r Resource) Read() sdk.ResourceFunc {
 			return pluginsdk.SetResourceIdentityData(metadata.ResourceData, id)
 		},
 	}
+}
+
+func createOrUpdateLinuxFunctionApp(ctx context.Context, client *webapps.WebAppsClient, id commonids.AppServiceId, input webapps.Site, containerAppEnvironment bool, callback func() error) error {
+	if !containerAppEnvironment {
+		return client.CreateOrUpdateCallbackThenPoll(ctx, id, input, callback)
+	}
+
+	input.Properties = helpers.FunctionAppContainerSiteProperties(input.Properties)
+
+	return custompollers.CreateOrUpdateFunctionAppContainer(ctx, client, id, input, callback)
 }
 
 func (m *LinuxFunctionAppModel) unpackLinuxFunctionAppSettings(input webapps.StringDictionary, metadata sdk.ResourceMetaData) {
