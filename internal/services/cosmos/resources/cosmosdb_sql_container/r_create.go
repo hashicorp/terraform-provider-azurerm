@@ -49,6 +49,7 @@ func resourceCosmosDbSQLContainerCreate(d *pluginsdk.ResourceData, meta any) err
 			Resource: cosmosdb.SqlContainerResource{
 				Id:                       id.ContainerName,
 				IndexingPolicy:           indexingPolicy,
+				ComputedProperties:       expandCosmosSQLContainerComputedProperties(d.Get("computed_property").([]any)),
 				ConflictResolutionPolicy: common.ExpandCosmosDbConflicResolutionPolicy(d.Get("conflict_resolution_policy").([]any)),
 			},
 			Options: &cosmosdb.CreateUpdateOptions{},

@@ -36,8 +36,9 @@ func resourceCosmosDbSQLContainerUpdate(d *pluginsdk.ResourceData, meta any) err
 	db := cosmosdb.SqlContainerCreateUpdateParameters{
 		Properties: cosmosdb.SqlContainerCreateUpdateProperties{
 			Resource: cosmosdb.SqlContainerResource{
-				Id:             id.ContainerName,
-				IndexingPolicy: indexingPolicy,
+				Id:                 id.ContainerName,
+				IndexingPolicy:     indexingPolicy,
+				ComputedProperties: expandCosmosSQLContainerComputedProperties(d.Get("computed_property").([]any)),
 			},
 			Options: &cosmosdb.CreateUpdateOptions{},
 		},
