@@ -100,10 +100,13 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 			IsHnsEnabled:                 pointer.To(isHnsEnabled),
 			IsLocalUserEnabled:           pointer.To(d.Get("local_user_enabled").(bool)),
 			IsSftpEnabled:                pointer.To(d.Get("sftp_enabled").(bool)),
-			MinimumTlsVersion:            pointer.ToEnum[storageaccounts.MinimumTlsVersion](d.Get("min_tls_version").(string)),
-			NetworkAcls:                  helpers.ExpandAccountNetworkRules(d.Get("network_rules").([]any), tenantId),
-			PublicNetworkAccess:          pointer.To(publicNetworkAccess),
-			SasPolicy:                    expandAccountSASPolicy(d.Get("sas_policy").([]any)),
+			GeoPriorityReplicationStatus: &storageaccounts.GeoPriorityReplicationStatus{
+				IsBlobEnabled: pointer.To(d.Get("geo_priority_replication_enabled").(bool)),
+			},
+			MinimumTlsVersion:   pointer.ToEnum[storageaccounts.MinimumTlsVersion](d.Get("min_tls_version").(string)),
+			NetworkAcls:         helpers.ExpandAccountNetworkRules(d.Get("network_rules").([]any), tenantId),
+			PublicNetworkAccess: pointer.To(publicNetworkAccess),
+			SasPolicy:           expandAccountSASPolicy(d.Get("sas_policy").([]any)),
 		},
 		Sku: storageaccounts.Sku{
 			Name: storageaccounts.SkuName(fmt.Sprintf("%s%s_%s", string(accountTier), provisionedBillingModelVersion, replicationType)),

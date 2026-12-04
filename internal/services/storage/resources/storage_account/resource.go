@@ -151,6 +151,14 @@ func RegisterResource() *pluginsdk.Resource {
 					keys := sortedKeysFromSlice(storageKindsSupportHns)
 					return fmt.Errorf("`is_hns_enabled` can only be used for accounts with `account_kind` set to one of: %+v", strings.Join(keys, " / "))
 				}
+
+				if d.Get("geo_priority_replication_enabled").(bool) {
+					replicationType := strings.ToUpper(d.Get("account_replication_type").(string))
+					if replicationType != "GRS" && replicationType != "GZRS" {
+						return fmt.Errorf("`geo_priority_replication_enabled` can only be used when `account_replication_type` is `GRS` or `GZRS`")
+					}
+				}
+
 				return nil
 			}),
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {

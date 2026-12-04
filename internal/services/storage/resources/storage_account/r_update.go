@@ -85,6 +85,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		IsNfsV3Enabled:                        existing.Model.Properties.IsNfsV3Enabled,
 		IsSftpEnabled:                         existing.Model.Properties.IsSftpEnabled,
 		IsLocalUserEnabled:                    existing.Model.Properties.IsLocalUserEnabled,
+		GeoPriorityReplicationStatus:          existing.Model.Properties.GeoPriorityReplicationStatus,
 		IsHnsEnabled:                          existing.Model.Properties.IsHnsEnabled,
 		MinimumTlsVersion:                     existing.Model.Properties.MinimumTlsVersion,
 		NetworkAcls:                           existing.Model.Properties.NetworkAcls,
@@ -208,6 +209,11 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 	if d.HasChange("sftp_enabled") {
 		props.IsSftpEnabled = pointer.To(d.Get("sftp_enabled").(bool))
+	}
+	if d.HasChange("geo_priority_replication_enabled") {
+		props.GeoPriorityReplicationStatus = &storageaccounts.GeoPriorityReplicationStatus{
+			IsBlobEnabled: pointer.To(d.Get("geo_priority_replication_enabled").(bool)),
+		}
 	}
 	if d.HasChange("immutability_policy") {
 		props.ImmutableStorageWithVersioning = expandAccountImmutabilityPolicy(d.Get("immutability_policy").([]any))

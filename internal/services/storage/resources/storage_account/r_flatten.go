@@ -109,6 +109,12 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 		}
 		d.Set("secondary_location", pointer.From(props.SecondaryLocation))
 		d.Set("sftp_enabled", pointer.From(props.IsSftpEnabled))
+
+		geoPriorityReplicationEnabled := false
+		if props.GeoPriorityReplicationStatus != nil {
+			geoPriorityReplicationEnabled = pointer.From(props.GeoPriorityReplicationStatus.IsBlobEnabled)
+		}
+		d.Set("geo_priority_replication_enabled", geoPriorityReplicationEnabled)
 		d.Set("allow_nested_items_to_be_public", pointer.From(props.AllowBlobPublicAccess))
 		d.Set("default_to_oauth_authentication", pointer.From(props.DefaultToOAuthAuthentication))
 
