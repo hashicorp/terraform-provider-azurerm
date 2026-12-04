@@ -21,7 +21,7 @@ import (
 
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
-		Timeout: 30 * time.Minute,
+		Timeout: 60 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			var model ManagedLustreFileSystemModel
 			if err := metadata.Decode(&model); err != nil {
