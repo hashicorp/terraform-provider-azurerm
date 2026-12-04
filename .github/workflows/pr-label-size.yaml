@@ -2,36 +2,66 @@
 name: PR Label Size
 
 # Labels PRs by diff size (size/XS through size/XL) and by touched paths
-# (.github/labeler-pull-request-triage.yml).
+# (.github/labeler-pull-request-triage.yml). Privileged half of the PR change
+# relay (see README.md): pr-changed.yaml says which PR was opened or pushed to.
 
-permissions:
-  pull-requests: write
-  issues: write
+permissions: {}
 
-# pull_request_target is used to label only; the PR head is never checked out
-on: [pull_request_target]  # zizmor: ignore[dangerous-triggers]
+# workflow_run is needed for write access on fork PRs, which pull_request cannot provide
+on:  # zizmor: ignore[dangerous-triggers]
+  workflow_run:
+    workflows:
+      - "Pull Request Changed"
+    types:
+      - completed
 
 jobs:
+  event:
+    uses: $/.github/workflows/pr-read-artifacts.yaml
+    permissions:
+      actions: read
+      pull-requests: read
+
   triage:
+    needs: event
+    if: contains(fromJSON('["opened", "reopened", "synchronize"]'), needs.event.outputs.action)
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: write
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
           configuration-path: .github/labeler-pull-request-triage.yml
           repo-token: "${{ secrets.GITHUB_TOKEN }}"
-      - uses: CodelyTV/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1
+          pr-number: ${{ needs.event.outputs.prnumber }}
+
+      - name: Label by size
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          PR_NUMBER: ${{ needs.event.outputs.prnumber }}
         with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          xs_label: 'size/XS'
-          xs_max_size: '30'
-          s_label: 'size/S'
-          s_max_size: '60'
-          m_label: 'size/M'
-          m_max_size: '150'
-          l_label: 'size/L'
-          l_max_size: '300'
-          xl_label: 'size/XL'
-          message_if_xl: ''
-          files_to_ignore: |
-            "vendor/*"
-            "go.mod"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            // each label, and the number of changed lines a PR must stay under to get it
+            const sizes = [['size/XS', 30], ['size/S', 60], ['size/M', 150], ['size/L', 300], ['size/XL', Infinity]];
+            const isIgnored = (path) => path.startsWith('vendor/') || path === 'go.mod';
+            const prNumber = parseInt(process.env.PR_NUMBER, 10);
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner: context.repo.owner, repo: context.repo.repo, pull_number: prNumber, per_page: 100 });
+            const changed = files.filter(file => !isIgnored(file.filename)).reduce((total, file) => total + file.additions + file.deletions, 0);
+            const label = sizes.find(([, under]) => changed < under)[0];
+            core.info(`PR #${prNumber} changes ${changed} lines outside vendor and go.mod: ${label}`);
+
+            const labels = await github.paginate(github.rest.issues.listLabelsOnIssue, { owner: context.repo.owner, repo: context.repo.repo, issue_number: prNumber, per_page: 100 });
+            const current = labels.map(existing => existing.name);
+
+            if (!current.includes(label)) {
+              await github.rest.issues.addLabels({ owner: context.repo.owner, repo: context.repo.repo, issue_number: prNumber, labels: [label] });
+            }
+
+            for (const [stale] of sizes) {
+              if (stale !== label && current.includes(stale)) {
+                await github.rest.issues.removeLabel({ owner: context.repo.owner, repo: context.repo.repo, issue_number: prNumber, name: stale });
+              }
+            }

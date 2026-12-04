@@ -19,8 +19,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -285,7 +286,7 @@ func TestAccKubernetesClusterNodePool_manualScaleIgnoreChanges(t *testing.T) {
 	r := KubernetesClusterNodePoolResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.manualScaleIgnoreChangesConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -300,6 +301,7 @@ func TestAccKubernetesClusterNodePool_manualScaleIgnoreChanges(t *testing.T) {
 				check.That(data.ResourceName).Key("node_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -411,24 +413,30 @@ func TestAccKubernetesClusterNodePool_nodeTaints(t *testing.T) {
 		{
 			Config: r.nodeTaintsConfig(data, taints1),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_taints.#").HasValue("1"),
 				check.That(data.ResourceName).Key("node_taints.0").HasValue("key=value:NoSchedule"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeTaintsConfig(data, taints2),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_taints.#").HasValue("2"),
 				check.That(data.ResourceName).Key("node_taints.0").HasValue("key=value:NoSchedule"),
 				check.That(data.ResourceName).Key("node_taints.1").HasValue("key2=value2:NoSchedule"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeTaintsConfig(data, taints3),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_taints.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -443,23 +451,29 @@ func TestAccKubernetesClusterNodePool_nodeLabels(t *testing.T) {
 		{
 			Config: r.nodeLabelsConfig(data, labels1),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_labels.%").HasValue("1"),
 				check.That(data.ResourceName).Key("node_labels.key").HasValue("value"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels2),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_labels.%").HasValue("1"),
 				check.That(data.ResourceName).Key("node_labels.key2").HasValue("value2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels3),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_labels.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -891,6 +905,7 @@ func TestAccKubernetesClusterNodePool_hostEncryption(t *testing.T) {
 				check.That(data.ResourceName).Key("host_encryption_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -911,6 +926,9 @@ func TestAccKubernetesClusterNodePool_security(t *testing.T) {
 secure_boot_enabled = false
 vtpm_enabled        = false
 `),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
@@ -1255,16 +1273,16 @@ func TestAccKubernetesClusterNodePool_snapshotId(t *testing.T) {
 	r := KubernetesClusterNodePoolResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
 						defer cancel()
 					}
-					client := clients.Containers.SnapshotClient
+					client := containersclient.From(clients).SnapshotClient
 					poolId, err := agentpools.ParseAgentPoolID(state.ID)
 					if err != nil {
 						return err
@@ -1292,16 +1310,16 @@ func TestAccKubernetesClusterNodePool_snapshotId(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 30*time.Minute)
 						defer cancel()
 					}
-					client := clients.Containers.SnapshotClient
+					client := containersclient.From(clients).SnapshotClient
 					poolId, err := agentpools.ParseAgentPoolID(state.ID)
 					if err != nil {
 						return err
@@ -1347,13 +1365,13 @@ func TestAccKubernetesClusterNodePool_gpuDriver(t *testing.T) {
 	})
 }
 
-func (t KubernetesClusterNodePoolResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t KubernetesClusterNodePoolResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := agentpools.ParseAgentPoolID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Containers.AgentPoolsClient.Get(ctx, *id)
+	resp, err := containersclient.From(clients).AgentPoolsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Kubernetes Cluster Node Pool (%s): %+v", id.String(), err)
 	}
@@ -1362,7 +1380,7 @@ func (t KubernetesClusterNodePoolResource) Exists(ctx context.Context, clients *
 }
 
 func (KubernetesClusterNodePoolResource) scaleNodePool(nodeCount int) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		if _, ok := ctx.Deadline(); !ok {
 			var cancel context.CancelFunc
 			ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
@@ -1380,7 +1398,7 @@ func (KubernetesClusterNodePoolResource) scaleNodePool(nodeCount int) acceptance
 		clusterName := parsedK8sId.ManagedClusterName
 		resourceGroup := parsedK8sId.ResourceGroupName
 
-		nodePool, err := clients.Containers.AgentPoolsClient.Get(ctx, parsedAgentPoolId)
+		nodePool, err := containersclient.From(clients).AgentPoolsClient.Get(ctx, parsedAgentPoolId)
 		if err != nil {
 			return fmt.Errorf("Bad: Get on agentPoolsClient: %+v", err)
 		}
@@ -1395,7 +1413,7 @@ func (KubernetesClusterNodePoolResource) scaleNodePool(nodeCount int) acceptance
 
 		nodePool.Model.Properties.Count = pointer.To(int64(nodeCount))
 
-		if err = clients.Containers.AgentPoolsClient.CreateOrUpdateThenPoll(ctx, parsedAgentPoolId, *nodePool.Model, agentpools.DefaultCreateOrUpdateOperationOptions()); err != nil {
+		if err = containersclient.From(clients).AgentPoolsClient.CreateOrUpdateThenPoll(ctx, parsedAgentPoolId, *nodePool.Model, agentpools.DefaultCreateOrUpdateOperationOptions()); err != nil {
 			return fmt.Errorf("Bad: updating node pool %q: %+v", nodePoolName, err)
 		}
 
@@ -1415,6 +1433,7 @@ func TestAccKubernetesClusterNodePool_virtualNetworkOwnershipRaceCondition(t *te
 				check.That("azurerm_kubernetes_cluster_node_pool.test3").ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1445,14 +1464,14 @@ func TestAccKubernetesClusterNodePool_updateVmSizeAfterFailureWithTempAndOrigina
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That("azurerm_kubernetes_cluster_node_pool.test").ExistsInAzure(r),
 				// create the temporary node pool to simulate the case where both old node pool and temp node pool exist
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
 						defer cancel()
 					}
 
-					client := clients.Containers.AgentPoolsClient
+					client := containersclient.From(clients).AgentPoolsClient
 
 					originalNodePoolId, err := agentpools.ParseAgentPoolID(state.Attributes["id"])
 					if err != nil {
@@ -1481,6 +1500,7 @@ func TestAccKubernetesClusterNodePool_updateVmSizeAfterFailureWithTempAndOrigina
 				}, data.ResourceName),
 			),
 		},
+		data.ImportStep("temporary_name_for_rotation"),
 		{
 			Config: r.manualScaleVMSkuConfig(data, "Standard_F4s_v2"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1496,19 +1516,19 @@ func TestAccKubernetesClusterNodePool_updateVmSizeAfterFailureWithTempWithoutOri
 	r := KubernetesClusterNodePoolResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the node pool, so there is nothing to import
 			Config: r.manualScaleVMSkuConfig(data, "Standard_F2s_v2"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				// create the temporary node pool and delete the old node pool to simulate the case where resizing fails when trying to bring up the new node pool
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					if _, ok := ctx.Deadline(); !ok {
 						var cancel context.CancelFunc
 						ctx, cancel = context.WithTimeout(ctx, 1*time.Hour)
 						defer cancel()
 					}
 
-					client := clients.Containers.AgentPoolsClient
+					client := containersclient.From(clients).AgentPoolsClient
 
 					originalNodePoolId, err := agentpools.ParseAgentPoolID(state.Attributes["id"])
 					if err != nil {
@@ -3508,7 +3528,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
 }
 
 func (KubernetesClusterNodePoolResource) workloadRuntimeKataVmIsolation(data acceptance.TestData) string {
-	meta, _ := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

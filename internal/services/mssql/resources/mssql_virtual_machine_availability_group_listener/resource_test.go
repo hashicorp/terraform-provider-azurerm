@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sqlvirtualmachine/2023-10-01/availabilitygrouplisteners"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,10 +26,10 @@ func TestAccMsSqlVirtualMachineAvailabilityGroupListener_loadBalancerConfigurati
 	r := MsSqlVirtualMachineAvailabilityGroupListenerResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.configureDomain(data),
 		},
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			PreConfig: func() { time.Sleep(12 * time.Minute) },
 			Config:    r.setDomainUser(data),
 		},
@@ -47,10 +48,10 @@ func TestAccMsSqlVirtualMachineAvailabilityGroupListener_multiSubnetIpConfigurat
 	r := MsSqlVirtualMachineAvailabilityGroupListenerResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.configureDomain(data),
 		},
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			PreConfig: func() { time.Sleep(12 * time.Minute) },
 			Config:    r.setDomainUser(data),
 		},
@@ -64,13 +65,13 @@ func TestAccMsSqlVirtualMachineAvailabilityGroupListener_multiSubnetIpConfigurat
 	})
 }
 
-func (MsSqlVirtualMachineAvailabilityGroupListenerResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (MsSqlVirtualMachineAvailabilityGroupListenerResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := availabilitygrouplisteners.ParseAvailabilityGroupListenerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.MSSQL.VirtualMachinesAvailabilityGroupListenersClient.Get(ctx, *id, availabilitygrouplisteners.GetOperationOptions{Expand: pointer.To("*")})
+	resp, err := mssqlclient.From(client).VirtualMachinesAvailabilityGroupListenersClient.Get(ctx, *id, availabilitygrouplisteners.GetOperationOptions{Expand: pointer.To("*")})
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("%s does not exist", *id)
