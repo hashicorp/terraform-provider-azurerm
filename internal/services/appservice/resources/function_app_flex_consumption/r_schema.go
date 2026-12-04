@@ -287,8 +287,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			// Note: O+C because these are deprecated storage settings
 			Computed:     true,
 			ValidateFunc: validation.StringInSlice(webapps.PossibleValuesForFunctionsDeploymentStorageType(), false),
-			ExactlyOneOf: []string{"storage_container_type", "deployment_storage"},
 			RequiredWith: []string{"storage_container_endpoint", "storage_authentication_type"},
+			ExactlyOneOf: []string{"storage_container_type", "deployment_storage"},
 			Deprecated:   "`storage_container_type` has been deprecated in favour of the `deployment_storage` property and will be removed in v6.0 of the AzureRM Provider.",
 		}
 

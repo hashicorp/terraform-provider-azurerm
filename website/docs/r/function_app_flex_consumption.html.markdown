@@ -40,7 +40,7 @@ resource "azurerm_storage_account" "example-deployment" {
 
 resource "azurerm_storage_container" "example" {
   name                  = "example-flexcontainer"
-  storage_account_id    = azurerm_storage_account.example.id
+  storage_account_id    = azurerm_storage_account.example-deployment.id
   container_access_type = "private"
 }
 
@@ -64,8 +64,8 @@ resource "azurerm_function_app_flex_consumption" "example" {
   }
 
   deployment_storage {
-    container_endpoint        = "${azurerm_storage_account.example.primary_blob_endpoint}${azurerm_storage_container.example.name}"
-    user_assigned_identity_id = azurerm_user_assigned_identity.test.id
+    container_endpoint = "${azurerm_storage_account.example-deployment.primary_blob_endpoint}${azurerm_storage_container.example.name}"
+    access_key         = azurerm_storage_account.example-deployment.primary_access_key
   }
 
   runtime_name           = "node"
