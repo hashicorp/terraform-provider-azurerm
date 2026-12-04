@@ -787,6 +787,17 @@ func expandApplicationGatewayRewriteRuleSets(d *pluginsdk.ResourceData) (*[]appl
 					HeaderName:  pointer.To(c["header_name"].(string)),
 					HeaderValue: pointer.To(c["header_value"].(string)),
 				}
+
+				if matchers := c["header_value_matcher"].([]any); len(matchers) > 0 && matchers[0] != nil {
+					m := matchers[0].(map[string]any)
+
+					config.HeaderValueMatcher = &applicationgateways.HeaderValueMatcher{
+						Pattern:    pointer.To(m["pattern"].(string)),
+						IgnoreCase: pointer.To(m["ignore_case"].(bool)),
+						Negate:     pointer.To(m["negate"].(bool)),
+					}
+				}
+
 				responseConfigurations = append(responseConfigurations, config)
 			}
 
