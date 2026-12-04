@@ -115,7 +115,7 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 					}
 				}
 
-				retryableErrorCodes := []string{"RetryableError", "StorageAccountOperationInProgress"}
+				retryableErrorCodes := []string{"RetryableError", "StorageAccountOperationInProgress", "ConflictError", "InvalidPrivateLinkServiceId"}
 				if slices.Contains(retryableErrorCodes, lroError.Error.Code) {
 					log.Printf("[WARN] Retry polling %q on error code: %q", id, lroError.Error.Code)
 					return &pluginsdk.RetryError{
