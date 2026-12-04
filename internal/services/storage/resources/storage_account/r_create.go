@@ -104,6 +104,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 			NetworkAcls:                  helpers.ExpandAccountNetworkRules(d.Get("network_rules").([]any), tenantId),
 			PublicNetworkAccess:          pointer.To(publicNetworkAccess),
 			SasPolicy:                    expandAccountSASPolicy(d.Get("sas_policy").([]any)),
+			KeyPolicy:                    expandAccountKeyPolicy(d.Get("key_policy").([]any)),
 		},
 		Sku: storageaccounts.Sku{
 			Name: storageaccounts.SkuName(fmt.Sprintf("%s%s_%s", string(accountTier), provisionedBillingModelVersion, replicationType)),
