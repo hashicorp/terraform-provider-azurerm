@@ -93,6 +93,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			}, false),
 		},
 
+		"upgrade_preference": {
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			Default:      string(appserviceenvironments.UpgradePreferenceNone),
+			ValidateFunc: validation.StringInSlice(appserviceenvironments.PossibleValuesForUpgradePreference(), false),
+		},
+
 		"remote_debugging_enabled": {
 			Description: "Whether to enable remote debug.",
 			Type:        pluginsdk.TypeBool,
