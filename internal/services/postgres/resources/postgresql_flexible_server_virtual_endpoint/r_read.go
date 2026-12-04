@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 )
@@ -97,7 +98,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			// if a fail-over has occurred, the source/replica ids have swapped so we'll have to swap them back in Terraform to prevent a diff
-			if failOverHasOccurred {
+			// unless recreate_resource_after_failover is enabled, in which case we intentionally leave the IDs swapped so Terraform
+			// detects the change and recreates the resource (source_server_id has ForceNew: true)
+			if failOverHasOccurred && !features.From(metadata.Client).PostgresqlFlexibleServerVirtualEndpoint.RecreateResourceAfterFailover {
 				state.SourceServerId, state.ReplicaServerId = state.ReplicaServerId, state.SourceServerId
 			}
 
