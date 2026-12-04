@@ -8,7 +8,7 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2026-06-02/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -346,10 +346,19 @@ func expandVirtualMachineScaleSetFabricModel(input []helpers.VirtualMachineScale
 	}
 
 	fabricProfile := input[0]
+	vmSizes := make([]pools.VMSize, 0)
+	for _, agentSize := range fabricProfile.AgentSizes {
+		vmSizes = append(vmSizes, pools.VMSize{
+			Name: pointer.To(agentSize),
+		})
+	}
 	vmssFabricProfile := pools.VMSSFabricProfile{
-		Images:         expandImageModel(fabricProfile.Images),
-		OsProfile:      expandSecurityModel(fabricProfile.Security),
-		Sku:            pools.DevOpsAzureSku{Name: fabricProfile.SkuName},
+		Images:    expandImageModel(fabricProfile.Images),
+		OsProfile: expandSecurityModel(fabricProfile.Security),
+		Sku: pools.DevOpsAzureSku{
+			Name:    fabricProfile.SkuName,
+			VMSizes: pointer.To(vmSizes),
+		},
 		StorageProfile: expandStorageModel(fabricProfile.OsDiskStorageAccountType, fabricProfile.Storage),
 	}
 
@@ -551,27 +560,11 @@ func flattenDaySchedule(input map[string]int64) []helpers.DayScheduleModel {
 }
 
 func flattenAzureDevOpsOrganizationToModel(input pools.AzureDevOpsOrganizationProfile) []helpers.AzureDevOpsOrganizationModel {
-	organizationModel := helpers.AzureDevOpsOrganizationModel{
-		Organizations: flattenOrganizationsToModel(input.Organizations),
+	return []helpers.AzureDevOpsOrganizationModel{
+		{
+			Organizations: flattenOrganizationsToModel(input.Organizations),
+		},
 	}
-
-	if input.PermissionProfile != nil {
-		permission := helpers.AzureDevOpsPermissionModel{
-			Kind: string(input.PermissionProfile.Kind),
-		}
-
-		if input.PermissionProfile.Kind == pools.AzureDevOpsPermissionTypeSpecificAccounts {
-			adminAccounts := helpers.AzureDevOpsAdministratorAccountsModel{
-				Groups: pointer.From(input.PermissionProfile.Groups),
-				Users:  pointer.From(input.PermissionProfile.Users),
-			}
-			permission.AdministratorAccounts = []helpers.AzureDevOpsAdministratorAccountsModel{adminAccounts}
-		}
-
-		organizationModel.Permission = []helpers.AzureDevOpsPermissionModel{permission}
-	}
-
-	return []helpers.AzureDevOpsOrganizationModel{organizationModel}
 }
 
 func flattenOrganizationsToModel(input []pools.Organization) []helpers.OrganizationModel {
@@ -590,9 +583,19 @@ func flattenOrganizationsToModel(input []pools.Organization) []helpers.Organizat
 }
 
 func flattenVirtualMachineScaleSetFabricToModel(input pools.VMSSFabricProfile) []helpers.VirtualMachineScaleSetFabricModel {
+	agentSizes := make([]string, 0)
+	if input.Sku.VMSizes != nil {
+		for _, vmSize := range pointer.From(input.Sku.VMSizes) {
+			if vmSize.Name != nil {
+				agentSizes = append(agentSizes, pointer.From(vmSize.Name))
+			}
+		}
+	}
+
 	vmssFabricModel := helpers.VirtualMachineScaleSetFabricModel{
 		Images:                   flattenImagesToModel(input.Images),
 		SkuName:                  input.Sku.Name,
+		AgentSizes:               agentSizes,
 		OsDiskStorageAccountType: flattenOsDiskStorageAccountType(input.StorageProfile),
 		Security:                 flattenSecurityToModel(input.OsProfile),
 		Storage:                  flattenStorageToModel(input.StorageProfile),

@@ -9,11 +9,12 @@ import (
 	"regexp"
 	"time"
 
+	"errors"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2026-06-02/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/validate"
@@ -192,6 +193,18 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
+					},
+
+					// Naming according to portal
+					"agent_sizes": {
+						Type:     pluginsdk.TypeList,
+						Optional: true,
+						MinItems: 1,
+						MaxItems: 5,
+						Elem: &pluginsdk.Schema{
+							Type:         pluginsdk.TypeString,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
 					},
 
 					"os_disk_storage_account_type": {
@@ -406,6 +419,14 @@ func (Resource) CustomizeDiff() sdk.ResourceFunc {
 					if err := validateManualAgentCounts("stateless_agent", manualPredictions, maxConcurrency); err != nil {
 						return err
 					}
+				}
+			}
+
+			if len(model.VirtualMachineScaleSetFabric) > 0 {
+				if len(model.VirtualMachineScaleSetFabric[0].AgentSizes) > 0 && model.VirtualMachineScaleSetFabric[0].SkuName != "Mix" {
+					return errors.New("`virtual_machine_scale_set_fabric.0.sku_name` property must be set to `Mix` when `virtual_machine_scale_set_fabric.0.agent_sizes` property is set")
+				} else if len(model.VirtualMachineScaleSetFabric[0].AgentSizes) == 0 && model.VirtualMachineScaleSetFabric[0].SkuName == "Mix" {
+					return errors.New("`virtual_machine_scale_set_fabric.0.agent_sizes` property must be set when `virtual_machine_scale_set_fabric.0.sku_name` property is set to `Mix`")
 				}
 			}
 
