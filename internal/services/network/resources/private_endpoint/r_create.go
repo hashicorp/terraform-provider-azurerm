@@ -24,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
+	"strings"
 )
 
 func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
@@ -152,6 +153,23 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 	sdkclient.CloseIdleConnections()
 
 	return resourcePrivateEndpointRead(d, meta)
+}
+
+func validatePrivateEndpointSubResourceNames(privateServiceConnections []interface{}) error {
+	for _, psc := range privateServiceConnections {
+		privateServiceConnection := psc.(map[string]interface{})
+
+		subResourceNames := privateServiceConnection["subresource_names"].([]interface{})
+		if len(subResourceNames) < 2 {
+			continue
+		}
+
+		names := pointer.From(pluginsdk.ExpandStringSlice(subResourceNames))
+
+		return fmt.Errorf(`"private_service_connection":%q is invalid, at most one "subresource_names" entry is permitted, got %d (%s) - connecting to additional subresources requires additional "azurerm_private_endpoint" resources`, privateServiceConnection["name"].(string), len(names), strings.Join(names, ", "))
+	}
+
+	return nil
 }
 
 func expandPrivateLinkEndpointServiceConnection(input []any, parseManual bool) (*[]privateendpoints.PrivateLinkServiceConnection, []string) {
