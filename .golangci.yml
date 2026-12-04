@@ -171,6 +171,8 @@ linters:
             allow-extra-values: true
           AZS007:
             exclude-packages: "migration"
+          AZS015:
+            line-break: properties
           AZS020:
             allow:
               - 'azuread_.*' # the azuread provider's resources, which a description may point at
