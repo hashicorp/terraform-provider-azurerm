@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"fmt"
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -845,6 +846,106 @@ func TestAccProvider_aksWorkloadIdentityAuth(t *testing.T) {
 	}
 }
 
+func TestAccProvider_DefaultTags_None(t *testing.T) {
+	if os.Getenv("TF_ACC") == "" {
+		t.Skip("TF_ACC not set")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	logging.SetOutput(t)
+
+	provider := TestAzureProvider()
+	config := testAccProviderConfigDefaultTags_Tags(map[string]interface{}{})
+
+	if diags := provider.Configure(ctx, terraform.NewResourceConfigRaw(config)); diags != nil && diags.HasError() {
+		t.Fatalf("provider failed to configure: %v", diags)
+	}
+
+	if err := testAccCheckProviderDefaultTags(provider, map[string]string{}); err != nil {
+		t.Fatalf("DefaultTags validation failed: %v", err)
+	}
+}
+
+func TestAccProvider_DefaultTags_Empty(t *testing.T) {
+	if os.Getenv("TF_ACC") == "" {
+		t.Skip("TF_ACC not set")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	logging.SetOutput(t)
+
+	provider := TestAzureProvider()
+	config := testAccProviderConfigDefaultTagsEmptyBlock()
+
+	if diags := provider.Configure(ctx, terraform.NewResourceConfigRaw(config)); diags != nil && diags.HasError() {
+		t.Fatalf("provider failed to configure: %v", diags)
+	}
+
+	if err := testAccCheckProviderDefaultTags(provider, map[string]string{}); err != nil {
+		t.Fatalf("DefaultTags validation failed: %v", err)
+	}
+}
+
+func TestAccProvider_DefaultTags_SingleTag(t *testing.T) {
+	if os.Getenv("TF_ACC") == "" {
+		t.Skip("TF_ACC not set")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	logging.SetOutput(t)
+
+	provider := TestAzureProvider()
+	config := testAccProviderConfigDefaultTags_Tags(map[string]interface{}{
+		"managed_by": "terraform",
+	})
+
+	if diags := provider.Configure(ctx, terraform.NewResourceConfigRaw(config)); diags != nil && diags.HasError() {
+		t.Fatalf("provider failed to configure: %v", diags)
+	}
+
+	if err := testAccCheckProviderDefaultTags(provider, map[string]string{
+		"managed_by": "terraform",
+	}); err != nil {
+		t.Fatalf("DefaultTags validation failed: %v", err)
+	}
+}
+
+func TestAccProvider_DefaultTags_MultipleTags(t *testing.T) {
+	if os.Getenv("TF_ACC") == "" {
+		t.Skip("TF_ACC not set")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	logging.SetOutput(t)
+
+	provider := TestAzureProvider()
+	config := testAccProviderConfigDefaultTags_Tags(map[string]interface{}{
+		"managed_by":  "terraform",
+		"environment": "test",
+		"owner":       "platform",
+	})
+
+	if diags := provider.Configure(ctx, terraform.NewResourceConfigRaw(config)); diags != nil && diags.HasError() {
+		t.Fatalf("provider failed to configure: %v", diags)
+	}
+
+	if err := testAccCheckProviderDefaultTags(provider, map[string]string{
+		"managed_by":  "terraform",
+		"environment": "test",
+		"owner":       "platform",
+	}); err != nil {
+		t.Fatalf("DefaultTags validation failed: %v", err)
+	}
+}
+
 func testCheckProvider(provider *schema.Provider) (errs []error) {
 	client := provider.Meta().(*clients.Client)
 
@@ -873,4 +974,59 @@ func testCheckProvider(provider *schema.Provider) (errs []error) {
 	}
 
 	return
+}
+
+// testAccCheckProviderDefaultTags validates that the provider's default tags match expected values
+func testAccCheckProviderDefaultTags(provider *schema.Provider, expectedTags map[string]string) error {
+	client := provider.Meta().(*clients.Client)
+
+	// Check tag count
+	actualCount := 0
+	if client.DefaultTags != nil {
+		actualCount = len(client.DefaultTags)
+	}
+	expectedCount := len(expectedTags)
+
+	if actualCount != expectedCount {
+		return fmt.Errorf("expected %d default tags, got %d", expectedCount, actualCount)
+	}
+
+	// Check each expected tag
+	for key, expectedValue := range expectedTags {
+		if client.DefaultTags[key] == nil {
+			return fmt.Errorf("expected default tag %q not found", key)
+		}
+		actualValue := *client.DefaultTags[key]
+		if actualValue != expectedValue {
+			return fmt.Errorf("expected default tag %q to be %q, got %q", key, expectedValue, actualValue)
+		}
+	}
+
+	return nil
+}
+
+// testAccProviderConfigDefaultTags_Tags generates a provider configuration with the specified default tags
+func testAccProviderConfigDefaultTags_Tags(tags map[string]interface{}) map[string]interface{} {
+	config := map[string]interface{}{}
+
+	if len(tags) > 0 {
+		config["default_tags"] = []interface{}{
+			map[string]interface{}{
+				"tags": tags,
+			},
+		}
+	}
+
+	return config
+}
+
+// testAccProviderConfigDefaultTagsEmptyBlock generates a provider configuration with an empty default_tags block
+func testAccProviderConfigDefaultTagsEmptyBlock() map[string]interface{} {
+	return map[string]interface{}{
+		"default_tags": []interface{}{
+			map[string]interface{}{
+				"tags": map[string]interface{}{},
+			},
+		},
+	}
 }

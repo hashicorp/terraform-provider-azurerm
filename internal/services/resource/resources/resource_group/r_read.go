@@ -7,9 +7,12 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	providerTags "github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -37,6 +40,11 @@ func resourceResourceGroupRead(d *pluginsdk.ResourceData, meta any) error {
 
 	if err := resourceResourceGroupFlatten(d, id, resp.Model); err != nil {
 		return fmt.Errorf("encoding %s: %+v", id, err)
+	}
+
+	// Handle tag flattening and separation (tags_all with all tags, tags with only resource-specific)
+	if model := resp.Model; model != nil {
+		return providerTags.EnsureTagsAllReadSetFromStringMap(d, pointer.From(model.Tags), meta.(*clients.Client))
 	}
 
 	return nil

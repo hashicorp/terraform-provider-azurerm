@@ -8,6 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	providerTags "github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -23,6 +24,8 @@ func RegisterResource() *pluginsdk.Resource {
 		Update:      resourceResourceGroupUpdate,
 		Delete:      resourceResourceGroupDelete,
 		Importer:    pluginsdk.ImporterValidatingIdentity(&commonids.ResourceGroupId{}),
+
+		CustomizeDiff: pluginsdk.CustomizeDiffShim(providerTags.SetTagsDiff),
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),

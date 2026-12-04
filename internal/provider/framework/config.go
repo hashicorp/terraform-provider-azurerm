@@ -132,6 +132,11 @@ func (p *ProviderConfig) Load(ctx context.Context, data *ProviderModel, tfVersio
 		return
 	}
 
+	p.clientBuilder.DefaultTags = extractDefaultTags(ctx, data.DefaultTags, diags)
+	if diags.HasError() {
+		return
+	}
+
 	f := providerfeatures.UserFeatures{}
 
 	// features is required, but we'll play safe here
