@@ -36,6 +36,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"server_id": commonschema.ResourceIDReferenceRequiredForceNew(&servers.FlexibleServerId{}, "MySQL Flexible Server"),
 
 		"backup_solution_type": {
+			Description:  "The backup solution type for the PostgreSQL Flexible Server.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(backupinstanceresources.BackupSolutionTypeLogicalBackup),
@@ -45,8 +46,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 	if !features.SixPointOh() {
 		arguments["backup_solution_type"] = &pluginsdk.Schema{
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The backup solution type for the PostgreSQL Flexible Server.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			// Note: O+C because changing from PhysicalBackup to LogicalBackup forces replacement and existing instances may already have PhysicalBackup configured outside Terraform; defaults to LogicalBackup in 6.0.
 			Computed:     true,
 			ValidateFunc: validation.StringInSlice(backupinstanceresources.PossibleValuesForBackupSolutionType(), false),
