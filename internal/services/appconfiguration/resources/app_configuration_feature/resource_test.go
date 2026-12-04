@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package app_configuration_feature_test
@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appconfigurationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/kermit/sdk/appconfiguration/1.0/appconfiguration"
@@ -192,6 +193,7 @@ func TestAccAppConfigurationFeature_lockUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("locked").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.lockUpdate(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -199,6 +201,7 @@ func TestAccAppConfigurationFeature_lockUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("locked").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -227,6 +230,7 @@ func TestAccAppConfigurationFeature_enabledUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.enabledUpdate(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -234,6 +238,7 @@ func TestAccAppConfigurationFeature_enabledUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -286,13 +291,13 @@ func TestAccAppConfigurationFeature_basicAddCustomFilter(t *testing.T) {
 	})
 }
 
-func (t AppConfigurationFeatureResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t AppConfigurationFeatureResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	nestedItemId, err := parse.ParseNestedItemID(state.ID)
 	if err != nil {
 		return nil, fmt.Errorf("while parsing resource ID: %+v", err)
 	}
 
-	client, err := clients.AppConfiguration.DataPlaneClientWithEndpoint(nestedItemId.ConfigurationStoreEndpoint)
+	client, err := appconfigurationclient.From(clients).DataPlaneClientWithEndpoint(nestedItemId.ConfigurationStoreEndpoint)
 	if err != nil {
 		return nil, err
 	}

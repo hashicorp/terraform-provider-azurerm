@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_cloud_elasticsearch
@@ -9,13 +9,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/monitorsresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/rules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceElasticsearchUpdate(d *pluginsdk.ResourceData, meta any) error {
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := monitorsresource.ParseMonitorID(d.Id())
@@ -24,7 +24,7 @@ func resourceElasticsearchUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("logs") {
-		client := meta.(*clients.Client).Elastic.TagRuleClient
+		client := elasticclient.From(meta).TagRuleClient
 		tagRuleId := rules.NewTagRuleID(id.SubscriptionId, id.ResourceGroupName, id.MonitorName, "default")
 		tagRule := expandTagRule(d.Get("logs").([]any))
 		body := rules.MonitoringTagRules{
@@ -38,7 +38,7 @@ func resourceElasticsearchUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("tags") {
-		client := meta.(*clients.Client).Elastic.MonitorClient
+		client := elasticclient.From(meta).MonitorClient
 		body := monitorsresource.ElasticMonitorResourceUpdateParameters{
 			Tags: tags.Expand(d.Get("tags").(map[string]any)),
 		}

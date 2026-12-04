@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_integration_runtime_azure_ssis_test
@@ -13,15 +13,27 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/integrationruntimes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type IntegrationRuntimeManagedSsisResource struct{}
+type DataFactoryIntegrationRuntimeAzureSsisResource struct{}
+
+func TestAccDataFactoryIntegrationRuntimeManagedSsis_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data, "Basic"),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -39,7 +51,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_basic(t *testing.T) {
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -59,7 +71,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_complete(t *testing.T) {
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_SSISDBpricingtier_GP_S_Gen5_1(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -79,7 +91,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_SSISDBpricingtier_GP_S_Gen5
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_SSISDBpricingtier_S0(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -99,7 +111,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_SSISDBpricingtier_S0(t *tes
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_vnetIntegration(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -119,7 +131,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_vnetIntegration(t *testing.
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_keyVaultSecretReference(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -137,7 +149,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_keyVaultSecretReference(t *
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_aadAuth(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -152,7 +164,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_aadAuth(t *testing.T) {
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_userAssignedManagedCredentials(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -167,7 +179,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_userAssignedManagedCredenti
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_expressVnetInjection(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -182,7 +194,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_expressVnetInjection(t *tes
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_withElasticPool(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -197,7 +209,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_withElasticPool(t *testing.
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_computeScale(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -212,7 +224,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_computeScale(t *testing.T) 
 
 func TestAccDataFactoryIntegrationRuntimeManagedSsis_computeScaleUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_integration_runtime_azure_ssis", "test")
-	r := IntegrationRuntimeManagedSsisResource{}
+	r := DataFactoryIntegrationRuntimeAzureSsisResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -239,7 +251,7 @@ func TestAccDataFactoryIntegrationRuntimeManagedSsis_computeScaleUpdate(t *testi
 	})
 }
 
-func (IntegrationRuntimeManagedSsisResource) basic(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -265,7 +277,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (IntegrationRuntimeManagedSsisResource) complete(data acceptance.TestData, pricingTier string) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) complete(data acceptance.TestData, pricingTier string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -461,7 +473,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, pricingTier)
 }
 
-func (IntegrationRuntimeManagedSsisResource) vnetIntegration(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) vnetIntegration(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -507,7 +519,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }
 
-func (IntegrationRuntimeManagedSsisResource) keyVaultSecretReference(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) keyVaultSecretReference(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -747,7 +759,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }
 
-func (IntegrationRuntimeManagedSsisResource) aadAuth(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) aadAuth(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -800,7 +812,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (IntegrationRuntimeManagedSsisResource) expressVnetInjection(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) expressVnetInjection(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -843,7 +855,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (IntegrationRuntimeManagedSsisResource) withElasticPool(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) withElasticPool(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -905,7 +917,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }
 
-func (IntegrationRuntimeManagedSsisResource) userAssignedManagedCredentials(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) userAssignedManagedCredentials(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -972,7 +984,7 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
   `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (IntegrationRuntimeManagedSsisResource) computeScale(data acceptance.TestData) string {
+func (DataFactoryIntegrationRuntimeAzureSsisResource) computeScale(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -1009,13 +1021,13 @@ resource "azurerm_data_factory_integration_runtime_azure_ssis" "test" {
 `, data.Locations.Primary, data.RandomInteger)
 }
 
-func (t IntegrationRuntimeManagedSsisResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryIntegrationRuntimeAzureSsisResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := integrationruntimes.ParseIntegrationRuntimeID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.IntegrationRuntimesClient.Get(ctx, *id, integrationruntimes.DefaultGetOperationOptions())
+	resp, err := datafactoryclient.From(clients).IntegrationRuntimesClient.Get(ctx, *id, integrationruntimes.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

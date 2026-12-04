@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package express_route_port_test
@@ -13,13 +13,25 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressrouteports"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type ExpressRoutePortResource struct{}
 
 const ARMTestExpressRoutePortAdminState = "ARM_TEST_EXPRESS_ROUTE_PORT_ADMIN_STATE"
+
+func TestAccExpressRoutePort_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_port", "test")
+	r := ExpressRoutePortResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccExpressRoutePort_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_express_route_port", "test")
@@ -98,6 +110,7 @@ func TestAccExpressRoutePort_userAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.identity_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.userAssignedIdentityWithTags(data, "tag1"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -107,6 +120,7 @@ func TestAccExpressRoutePort_userAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("tag1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.userAssignedIdentityWithTags(data, "tag2"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -149,6 +163,7 @@ func TestAccExpressRoutePort_identityRemoval(t *testing.T) {
 				check.That(data.ResourceName).Key("link1.0.macsec_cipher").HasValue("GcmAesXpn256"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -160,8 +175,8 @@ func TestAccExpressRoutePort_identityRemoval(t *testing.T) {
 	})
 }
 
-func (r ExpressRoutePortResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.ExpressRoute.ExpressRoutePorts
+func (r ExpressRoutePortResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := expressrouteclient.From(clients).ExpressRoutePorts
 
 	id, err := expressrouteports.ParseExpressRoutePortID(state.ID)
 	if err != nil {

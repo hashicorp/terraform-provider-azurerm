@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_san
@@ -15,7 +15,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/elasticsans"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -44,6 +46,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_elastic_san"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing Elastic SAN."
+}
+
 func (r DataSource) ModelObject() any {
 	return &ElasticSANDataSourceModel{}
 }
@@ -51,6 +57,7 @@ func (r DataSource) ModelObject() any {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Elastic SAN.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.ElasticSanName,
@@ -67,56 +74,65 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"zones": commonschema.ZonesMultipleComputed(),
 
 		"base_size_in_tib": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "The base size of the Elastic SAN resource in TiB.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"extended_size_in_tib": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "The base size of the Elastic SAN resource in TiB.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"sku": {
-			Computed: true,
 			Type:     pluginsdk.TypeList,
+			Computed: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Computed: true,
-						Type:     pluginsdk.TypeString,
+						Description: "The SKU name.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"tier": {
-						Computed: true,
-						Type:     pluginsdk.TypeString,
+						Description: "The SKU tier.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"total_iops": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "Total Provisioned IOPS of the Elastic SAN resource.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"total_mbps": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "Total Provisioned MBps of the Elastic SAN resource.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"total_size_in_tib": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "Total size of the Elastic SAN resource in TB.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"total_volume_size_in_gib": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "Total size of the provisioned Volumes in GiB.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"volume_group_count": {
-			Computed: true,
-			Type:     pluginsdk.TypeInt,
+			Description: "Total number of volume groups in this Elastic SAN resource.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -127,8 +143,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ElasticSan.ElasticSans
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := elasticsanclient.From(metadata.Client).ElasticSans
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ElasticSANDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

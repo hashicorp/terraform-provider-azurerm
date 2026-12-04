@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_trigger_schedule_test
@@ -11,16 +11,28 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type TriggerScheduleResource struct{}
+type DataFactoryTriggerScheduleResource struct{}
+
+func TestAccDataFactoryTriggerSchedule_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_trigger_schedule", "test")
+	r := DataFactoryTriggerScheduleResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryTriggerSchedule_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_trigger_schedule", "test")
-	r := TriggerScheduleResource{}
+	r := DataFactoryTriggerScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +47,7 @@ func TestAccDataFactoryTriggerSchedule_basic(t *testing.T) {
 
 func TestAccDataFactoryTriggerSchedule_pipeline(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_trigger_schedule", "test")
-	r := TriggerScheduleResource{}
+	r := DataFactoryTriggerScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +62,7 @@ func TestAccDataFactoryTriggerSchedule_pipeline(t *testing.T) {
 
 func TestAccDataFactoryTriggerSchedule_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_trigger_schedule", "test")
-	r := TriggerScheduleResource{}
+	r := DataFactoryTriggerScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -72,7 +84,7 @@ func TestAccDataFactoryTriggerSchedule_complete(t *testing.T) {
 
 func TestAccDataFactoryTriggerSchedule_scheduleWeekly(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_trigger_schedule", "test")
-	r := TriggerScheduleResource{}
+	r := DataFactoryTriggerScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -87,7 +99,7 @@ func TestAccDataFactoryTriggerSchedule_scheduleWeekly(t *testing.T) {
 
 func TestAccDataFactoryTriggerSchedule_scheduleMonthly(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_trigger_schedule", "test")
-	r := TriggerScheduleResource{}
+	r := DataFactoryTriggerScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -100,13 +112,13 @@ func TestAccDataFactoryTriggerSchedule_scheduleMonthly(t *testing.T) {
 	})
 }
 
-func (t TriggerScheduleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryTriggerScheduleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.TriggerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.TriggersClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).TriggersClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", id, err)
 	}
@@ -114,7 +126,7 @@ func (t TriggerScheduleResource) Exists(ctx context.Context, clients *clients.Cl
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (TriggerScheduleResource) basic(data acceptance.TestData) string {
+func (DataFactoryTriggerScheduleResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -150,7 +162,7 @@ resource "azurerm_data_factory_trigger_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (TriggerScheduleResource) pipeline(data acceptance.TestData) string {
+func (DataFactoryTriggerScheduleResource) pipeline(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -204,7 +216,7 @@ resource "azurerm_data_factory_trigger_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (TriggerScheduleResource) update(data acceptance.TestData) string {
+func (DataFactoryTriggerScheduleResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -247,7 +259,7 @@ resource "azurerm_data_factory_trigger_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (TriggerScheduleResource) scheduleWeekly(data acceptance.TestData) string {
+func (DataFactoryTriggerScheduleResource) scheduleWeekly(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -291,7 +303,7 @@ resource "azurerm_data_factory_trigger_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (TriggerScheduleResource) scheduleMonthly(data acceptance.TestData) string {
+func (DataFactoryTriggerScheduleResource) scheduleMonthly(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package kubernetes_cluster
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -13,27 +14,30 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-05-01/maintenanceconfigurations"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-05-01/managedclusters"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error {
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	client := meta.(*clients.Client).Containers.KubernetesClustersClient
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	env := meta.(*clients.Client).Containers.Environment
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	subscriptionId := account.From(meta).SubscriptionId
+	client := containersclient.From(meta).KubernetesClustersClient
+	keyVaultsClient := keyvaultclient.From(meta)
+	env := containersclient.From(meta).Environment
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewKubernetesClusterID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -112,7 +116,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 
 	apiAccessProfile := expandKubernetesClusterAPIAccessProfile(d)
 	if !(*apiAccessProfile.EnablePrivateCluster) && dnsPrefix == "" {
-		return fmt.Errorf("`dns_prefix` should be set if it is not a private cluster")
+		return errors.New("`dns_prefix` should be set if it is not a private cluster")
 	}
 
 	nodeResourceGroup := d.Get("node_resource_group").(string)
@@ -149,7 +153,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 		workloadIdentity = v.(bool)
 
 		if workloadIdentity && !enableOidcIssuer {
-			return fmt.Errorf("`oidc_issuer_enabled` must be set to `true` to enable Azure AD Workload Identity")
+			return errors.New("`oidc_issuer_enabled` must be set to `true` to enable Azure AD Workload Identity")
 		}
 
 		securityProfile.WorkloadIdentity = &managedclusters.ManagedClusterSecurityProfileWorkloadIdentity{
@@ -178,7 +182,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 	// this check needs to be separate and gated since node_os_channel_upgrade is a preview feature
 	if nodeOsChannelUpgrade != "" && autoChannelUpgrade != "" {
 		if autoChannelUpgrade == string(managedclusters.UpgradeChannelNodeNegativeimage) && nodeOsChannelUpgrade != string(managedclusters.NodeOSUpgradeChannelNodeImage) {
-			return fmt.Errorf("`node_os_upgrade_channel` cannot be set to a value other than `NodeImage` if `automatic_upgrade_channel` is set to `node-image`")
+			return errors.New("`node_os_upgrade_channel` cannot be set to a value other than `NodeImage` if `automatic_upgrade_channel` is set to `node-image`")
 		}
 	}
 
@@ -242,7 +246,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 	servicePrincipalProfileRaw := d.Get("service_principal").([]any)
 
 	if len(managedClusterIdentityRaw) == 0 && len(servicePrincipalProfileRaw) == 0 {
-		return fmt.Errorf("either an `identity` or `service_principal` block must be specified for cluster authentication")
+		return errors.New("either an `identity` or `service_principal` block must be specified for cluster authentication")
 	}
 
 	if len(managedClusterIdentityRaw) > 0 {
@@ -271,14 +275,14 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 
 	if v, ok := d.GetOk("private_dns_zone_id"); ok {
 		if (parameters.Identity == nil && !servicePrincipalSet) || (v.(string) != "System" && v.(string) != "None" && (!servicePrincipalSet && parameters.Identity.Type != identity.TypeUserAssigned)) {
-			return fmt.Errorf("a user assigned identity or a service principal must be used when using a custom private dns zone")
+			return errors.New("a user assigned identity or a service principal must be used when using a custom private dns zone")
 		}
 		apiAccessProfile.PrivateDNSZone = pointer.To(v.(string))
 	}
 
 	if v, ok := d.GetOk("dns_prefix_private_cluster"); ok {
 		if !(*apiAccessProfile.EnablePrivateCluster) || apiAccessProfile.PrivateDNSZone == nil || *apiAccessProfile.PrivateDNSZone == "System" || *apiAccessProfile.PrivateDNSZone == "None" {
-			return fmt.Errorf("`dns_prefix_private_cluster` should only be set for private cluster with custom private dns zone")
+			return errors.New("`dns_prefix_private_cluster` should only be set for private cluster with custom private dns zone")
 		}
 		parameters.Properties.FqdnSubdomain = pointer.To(v.(string))
 	}
@@ -305,7 +309,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 	d.SetId(id.ID())
 
 	if maintenanceConfigRaw, ok := d.GetOk("maintenance_window"); ok {
-		client := meta.(*clients.Client).Containers.MaintenanceConfigurationsClient
+		client := containersclient.From(meta).MaintenanceConfigurationsClient
 		parameters := maintenanceconfigurations.MaintenanceConfiguration{
 			Properties: expandKubernetesClusterMaintenanceConfigurationDefault(maintenanceConfigRaw.([]any)),
 		}
@@ -316,7 +320,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if maintenanceConfigRaw, ok := d.GetOk("maintenance_window_auto_upgrade"); ok {
-		client := meta.(*clients.Client).Containers.MaintenanceConfigurationsClient
+		client := containersclient.From(meta).MaintenanceConfigurationsClient
 		parameters := maintenanceconfigurations.MaintenanceConfiguration{
 			Properties: expandKubernetesClusterMaintenanceConfigurationForCreate(maintenanceConfigRaw.([]any)),
 		}
@@ -327,7 +331,7 @@ func resourceKubernetesClusterCreate(d *pluginsdk.ResourceData, meta any) error 
 	}
 
 	if maintenanceConfigRaw, ok := d.GetOk("maintenance_window_node_os"); ok {
-		client := meta.(*clients.Client).Containers.MaintenanceConfigurationsClient
+		client := containersclient.From(meta).MaintenanceConfigurationsClient
 		parameters := maintenanceconfigurations.MaintenanceConfiguration{
 			Properties: expandKubernetesClusterMaintenanceConfigurationForCreate(maintenanceConfigRaw.([]any)),
 		}

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package express_route_circuit_test
@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuits"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -38,12 +39,16 @@ func TestAccExpressRouteCircuit_sequential(t *testing.T) {
 			"port":                         testAccExpressRouteCircuit_withExpressRoutePort,
 			"updatePort":                   testAccExpressRouteCircuit_updateExpressRoutePort,
 			"authorizationKey":             testAccExpressRouteCircuit_authorizationKey,
+			"regression":                   testAccExpressRouteCircuit_regressionTest,
+			"data_regression":              testAccDataSourceExpressRoute_regressionTest,
 		},
 		"PrivatePeering": {
 			"azurePrivatePeering":           testAccExpressRouteCircuitPeering_azurePrivatePeering,
 			"azurePrivatePeeringDataSource": testAccDataSourceExpressRouteCircuitPeering_privatePeering,
 			"azurePrivatePeeringWithUpdate": testAccExpressRouteCircuitPeering_azurePrivatePeeringWithCircuitUpdate,
 			"requiresImport":                testAccExpressRouteCircuitPeering_requiresImport,
+			"regression":                    testAccExpressRouteCircuitPeering_regressionTest,
+			"regressionDataSource":          testAccDataSourceExpressRouteCircuitPeering_regressionTest,
 		},
 		"MicrosoftPeering": {
 			"microsoftPeering":                    testAccExpressRouteCircuitPeering_microsoftPeering,
@@ -58,6 +63,7 @@ func TestAccExpressRouteCircuit_sequential(t *testing.T) {
 			"basic":          testAccExpressRouteCircuitAuthorization_basic,
 			"multiple":       testAccExpressRouteCircuitAuthorization_multiple,
 			"requiresImport": testAccExpressRouteCircuitAuthorization_requiresImport,
+			"regression":     testAccExpressRouteCircuitAuthorization_regressionTest,
 		},
 	}
 
@@ -70,6 +76,17 @@ func TestAccExpressRouteCircuit_sequential(t *testing.T) {
 			}
 		})
 	}
+}
+
+func testAccExpressRouteCircuit_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_circuit", "test")
+	r := ExpressRouteCircuitResource{}
+
+	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basicMeteredConfig(data),
+		},
+	}, "")
 }
 
 func testAccExpressRouteCircuit_authorizationKey(t *testing.T) {
@@ -339,13 +356,13 @@ func testAccExpressRouteCircuit_updateExpressRoutePort(t *testing.T) {
 	})
 }
 
-func (t ExpressRouteCircuitResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ExpressRouteCircuitResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := expressroutecircuits.ParseExpressRouteCircuitID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ExpressRoute.ExpressRouteCircuits.Get(ctx, *id)
+	resp, err := expressrouteclient.From(clients).ExpressRouteCircuits.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_web_test_test
@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2022-06-15/webtestsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -72,6 +73,7 @@ func TestAccApplicationInsightsWebTests_update(t *testing.T) {
 				check.That(data.ResourceName).Key("timeout").HasValue("30"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -81,6 +83,7 @@ func TestAccApplicationInsightsWebTests_update(t *testing.T) {
 				check.That(data.ResourceName).Key("timeout").HasValue("120"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -90,6 +93,7 @@ func TestAccApplicationInsightsWebTests_update(t *testing.T) {
 				check.That(data.ResourceName).Key("timeout").HasValue("30"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -108,13 +112,13 @@ func TestAccApplicationInsightsWebTests_requiresImport(t *testing.T) {
 	})
 }
 
-func (t ApplicationInsightsWebTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ApplicationInsightsWebTestResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := webtestsapis.ParseWebTestID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppInsights.WebTestsClient.WebTestsGet(ctx, *id)
+	resp, err := applicationinsightsclient.From(clients).WebTestsClient.WebTestsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

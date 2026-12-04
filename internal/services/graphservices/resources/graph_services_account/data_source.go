@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package graph_services_account
@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/graphservices/2023-04-13/graphservicesprods"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	graphservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/graphservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -38,9 +40,14 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_graph_services_account"
 }
 
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing Graph Services Account."
+}
+
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Graph Services Account.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -53,13 +60,15 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The application ID associated with the Graph Services Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"billing_plan_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The billing plan ID for the Graph Services Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -70,8 +79,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Graph.V20230413.Graphservicesprods
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := graphservicesclient.From(metadata.Client).V20230413.Graphservicesprods
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state AccountDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

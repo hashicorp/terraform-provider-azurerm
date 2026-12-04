@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package stack_hci_cluster
@@ -9,15 +9,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofilehciassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/clusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmStackHCIClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AzureStackHCI.Clusters
-	hciAssignmentClient := meta.(*clients.Client).Automanage.ConfigurationProfileHCIAssignmentsClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := azurestackhciclient.From(meta).Clusters
+	hciAssignmentClient := automanageclient.From(meta).ConfigurationProfileHCIAssignmentsClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := clusters.ParseClusterID(d.Id())

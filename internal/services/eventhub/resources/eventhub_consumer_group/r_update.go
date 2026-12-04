@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventhub_consumer_group
@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/consumergroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -26,7 +27,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.Eventhub.ConsumerGroupClient
+			client := eventhubclient.From(metadata.Client).ConsumerGroupClient
 
 			parameters := consumergroups.ConsumerGroup{
 				Name: pointer.To(id.ConsumerGroupName),

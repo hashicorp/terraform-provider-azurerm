@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
@@ -16,10 +16,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceApplicationInsightsCreate,
-		Read:   resourceApplicationInsightsRead,
-		Update: resourceApplicationInsightsUpdate,
-		Delete: resourceApplicationInsightsDelete,
+		Description: "Manages an Application Insights component.",
+		Create:      resourceApplicationInsightsCreate,
+		Read:        resourceApplicationInsightsRead,
+		Update:      resourceApplicationInsightsUpdate,
+		Delete:      resourceApplicationInsightsDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&componentsapis.ComponentId{}),
 		Identity: &schema.ResourceIdentity{

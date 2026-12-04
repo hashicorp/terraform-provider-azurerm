@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package migration
@@ -48,7 +48,7 @@ func (AnalyticsItemUpgradeV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 
 		if itemName == "" {
-			return rawState, fmt.Errorf("couldn't find the `analyticsitems` or `myanalyticsitems` segment in the old resource id %q", oldId)
+			return rawState, fmt.Errorf("could not find the `analyticsitems` or `myanalyticsitems` segment in the old resource id %q", oldId)
 		}
 
 		log.Printf("[DEBUG] Updating ID from %q to %q", oldId, newId)
