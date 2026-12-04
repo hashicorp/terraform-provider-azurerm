@@ -112,18 +112,30 @@ func TestAccCosmosDBAccount_keyVaultUri(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cosmosdb_account", "test")
 	r := CosmosDBAccountResource{}
 
-	data.ResourceTest(
-		t, r, []acceptance.TestStep{
-			{
-				Config: r.key_vault_uri(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
-				Check: acceptance.ComposeAggregateTestCheckFunc(
-					check.That(data.ResourceName).ExistsInAzure(r),
-					checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
-				),
-			},
-			data.ImportStep(),
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.keyVaultUriNotSet(data),
+			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
+			),
 		},
-	)
+		data.ImportStep(),
+		{
+			Config: r.keyVaultUriSet(data),
+			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.keyVaultUriChanged(data),
+			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
 }
 
 func TestAccCosmosDBAccount_ManagedHSMUri(t *testing.T) {
@@ -2765,6 +2777,136 @@ resource "azurerm_cosmosdb_account" "test" {
   }
 }
 `, data.RandomInteger, data.Locations.Primary, string(kind), string(consistency))
+}
+
+func (r CosmosDBAccountResource) keyVaultUriNotSet(data acceptance.TestData) string {
+	return r.keyVaultUriUpdateTemplate(data, "")
+}
+
+func (r CosmosDBAccountResource) keyVaultUriSet(data acceptance.TestData) string {
+	return r.keyVaultUriUpdateTemplate(data, "key_vault_key_id      = azurerm_key_vault_key.initial.versionless_id")
+}
+
+func (r CosmosDBAccountResource) keyVaultUriChanged(data acceptance.TestData) string {
+	return r.keyVaultUriUpdateTemplate(data, "key_vault_key_id      = azurerm_key_vault_key.changed.versionless_id")
+}
+
+// Both keys and the user-assigned identity exist in every step so that only `key_vault_key_id` changes between steps.
+// Enabling CMK on an existing account requires a managed identity as the account's default identity.
+func (CosmosDBAccountResource) keyVaultUriUpdateTemplate(data acceptance.TestData, keyVaultKeyIdLine string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {
+    key_vault {
+      purge_soft_delete_on_destroy       = false
+      purge_soft_deleted_keys_on_destroy = false
+    }
+  }
+}
+
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-cosmos-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_user_assigned_identity" "test" {
+  name                = "acctest-uai-%[1]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+}
+
+resource "azurerm_key_vault" "test" {
+  name                       = "acctestkv-%[3]s"
+  location                   = azurerm_resource_group.test.location
+  resource_group_name        = azurerm_resource_group.test.name
+  rbac_authorization_enabled = false
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+
+  purge_protection_enabled   = true
+  soft_delete_retention_days = 7
+
+  access_policy {
+    tenant_id = data.azurerm_client_config.current.tenant_id
+    object_id = data.azurerm_client_config.current.object_id
+
+    key_permissions = [
+      "Create",
+      "Delete",
+      "Get",
+      "GetRotationPolicy",
+      "List",
+      "Purge",
+      "Update",
+    ]
+  }
+
+  access_policy {
+    tenant_id = azurerm_user_assigned_identity.test.tenant_id
+    object_id = azurerm_user_assigned_identity.test.principal_id
+
+    key_permissions = [
+      "Get",
+      "UnwrapKey",
+      "WrapKey",
+    ]
+  }
+}
+
+resource "azurerm_key_vault_key" "initial" {
+  name         = "key-initial-%[3]s"
+  key_vault_id = azurerm_key_vault.test.id
+  key_type     = "RSA"
+  key_size     = 2048
+
+  key_opts = [
+    "unwrapKey",
+    "wrapKey",
+  ]
+}
+
+resource "azurerm_key_vault_key" "changed" {
+  name         = "key-changed-%[3]s"
+  key_vault_id = azurerm_key_vault.test.id
+  key_type     = "RSA"
+  key_size     = 2048
+
+  key_opts = [
+    "unwrapKey",
+    "wrapKey",
+  ]
+}
+
+resource "azurerm_cosmosdb_account" "test" {
+  name                  = "acctest-ca-%[1]d"
+  location              = azurerm_resource_group.test.location
+  resource_group_name   = azurerm_resource_group.test.name
+  offer_type            = "Standard"
+  kind                  = "MongoDB"
+  default_identity_type = "UserAssignedIdentity=${azurerm_user_assigned_identity.test.id}"
+  %[4]s
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test.id]
+  }
+
+  capabilities {
+    name = "EnableMongo"
+  }
+
+  consistency_policy {
+    consistency_level = "Strong"
+  }
+
+  geo_location {
+    location          = azurerm_resource_group.test.location
+    failover_priority = 0
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, data.RandomString, keyVaultKeyIdLine)
 }
 
 func (CosmosDBAccountResource) key_vault_uri(data acceptance.TestData, kind cosmosdb.DatabaseAccountKind, consistency cosmosdb.DefaultConsistencyLevel) string {
