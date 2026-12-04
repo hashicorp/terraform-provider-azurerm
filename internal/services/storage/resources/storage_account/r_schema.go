@@ -229,7 +229,7 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 					"user_assigned_identity_id": {
 						Description:  "The ID of a User Assigned Identity.",
 						Type:         pluginsdk.TypeString,
-						Required:     true,
+						Optional:     true,
 						ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 					},
 				},

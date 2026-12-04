@@ -121,6 +121,10 @@ func RegisterResource() *pluginsdk.Resource {
 					}
 				}
 
+				if err := validateCustomerManagedKeyUserAssignedIdentity(d); err != nil {
+					return err
+				}
+
 				if d.HasChange("immutability_policy.0.state") {
 					old, new := d.GetChange("immutability_policy.0.state")
 
