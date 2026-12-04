@@ -75,7 +75,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		AllowedCopyScope:                      existing.Model.Properties.AllowedCopyScope,
 		AllowSharedKeyAccess:                  existing.Model.Properties.AllowSharedKeyAccess,
 		AllowCrossTenantReplication:           existing.Model.Properties.AllowCrossTenantReplication,
-		AzureFilesIdentityBasedAuthentication: existing.Model.Properties.AzureFilesIdentityBasedAuthentication,
+		AzureFilesIdentityBasedAuthentication: normalizeAzureFilesAuthentication(existing.Model.Properties.AzureFilesIdentityBasedAuthentication),
 		CustomDomain:                          existing.Model.Properties.CustomDomain,
 		DefaultToOAuthAuthentication:          existing.Model.Properties.DefaultToOAuthAuthentication,
 		DnsEndpointType:                       existing.Model.Properties.DnsEndpointType,

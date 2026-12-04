@@ -353,6 +353,20 @@ func flattenAccountAzureFilesAuthentication(input *storageaccounts.AzureFilesIde
 	}
 }
 
+// `domainGuid` is returned as an empty string for accounts using `AADDS` authentication, which the API rejects when the properties are sent back during an update
+func normalizeAzureFilesAuthentication(input *storageaccounts.AzureFilesIdentityBasedAuthentication) *storageaccounts.AzureFilesIdentityBasedAuthentication {
+	if input == nil || input.ActiveDirectoryProperties == nil || pointer.From(input.ActiveDirectoryProperties.DomainGuid) != "" {
+		return input
+	}
+
+	output := *input
+	activeDirectoryProperties := *input.ActiveDirectoryProperties
+	activeDirectoryProperties.DomainGuid = nil
+	output.ActiveDirectoryProperties = &activeDirectoryProperties
+
+	return &output
+}
+
 func flattenAccountRoutingPreference(input *storageaccounts.RoutingPreference) []any {
 	output := make([]any, 0)
 
