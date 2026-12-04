@@ -75,7 +75,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"tags": {
-						Type:         pluginsdk.TypeList,
+						Type:         pluginsdk.TypeSet,
 						Optional:     true,
 						AtLeastOneOf: []string{"filter.0.locations", "filter.0.os_types", "filter.0.resource_groups", "filter.0.resource_types", "filter.0.tags"},
 						Elem: &pluginsdk.Resource{
