@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -1325,6 +1327,10 @@ type ApplicationStackDocker struct {
 }
 
 func LinuxFunctionAppStackSchema() *pluginsdk.Schema {
+	return linuxFunctionAppStackSchema(time.Now)
+}
+
+func linuxFunctionAppStackSchema(now func() time.Time) *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -1423,12 +1429,15 @@ func LinuxFunctionAppStackSchema() *pluginsdk.Schema {
 					Description: "The version of PowerShell Core to use.",
 					Type:        pluginsdk.TypeString,
 					Optional:    true,
-					ValidateFunc: validation.StringInSlice([]string{
-						"7",   // Deprecated / not available in the portal
-						"7.2", // preview LTS Support
-						"7.4", // current LTS Support
-						"7.6",
-					}, false),
+					ValidateFunc: validation.All(
+						validation.StringInSlice([]string{
+							"7",   // Deprecated / not available in the portal
+							"7.2", // Deprecated
+							"7.4", // Deprecated
+							"7.6",
+						}, false),
+						validate.PowerShellVersionEndOfLife(true, now),
+					),
 					ExactlyOneOf: []string{
 						"site_config.0.application_stack.0.dotnet_version",
 						"site_config.0.application_stack.0.python_version",
@@ -1613,6 +1622,10 @@ func LinuxFunctionAppStackSchemaComputed() *pluginsdk.Schema {
 }
 
 func WindowsFunctionAppStackSchema() *pluginsdk.Schema {
+	return windowsFunctionAppStackSchema(time.Now)
+}
+
+func windowsFunctionAppStackSchema(now func() time.Time) *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -1703,12 +1716,15 @@ func WindowsFunctionAppStackSchema() *pluginsdk.Schema {
 					Description: "The PowerShell Core version to use.",
 					Type:        pluginsdk.TypeString,
 					Optional:    true,
-					ValidateFunc: validation.StringInSlice([]string{
-						"7",   // Deprecated / not available in the portal
-						"7.2", // Deprecated
-						"7.4", // Deprecated
-						"7.6", // current LTS Support
-					}, false),
+					ValidateFunc: validation.All(
+						validation.StringInSlice([]string{
+							"7",   // Deprecated / not available in the portal
+							"7.2", // Deprecated
+							"7.4", // Deprecated
+							"7.6", // current LTS Support
+						}, false),
+						validate.PowerShellVersionEndOfLife(false, now),
+					),
 					ExactlyOneOf: []string{
 						"site_config.0.application_stack.0.dotnet_version",
 						"site_config.0.application_stack.0.java_version",

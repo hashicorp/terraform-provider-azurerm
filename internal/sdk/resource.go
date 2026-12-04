@@ -168,8 +168,8 @@ type ResourceWithCustomizeDiff interface {
 }
 
 // ResourceWithConfigValidation is an optional interface
-// Resources implementing this interface will have a write-only attribute that requires
-// this specific validation
+// Resources implementing this interface run validation against the raw resource configuration,
+// such as write-only attribute checks or checks which depend on more than one attribute
 type ResourceWithConfigValidation interface {
 	Resource
 

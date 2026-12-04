@@ -89,6 +89,19 @@ The following arguments are supported:
 
 ~> **Note:** To get the most up-to-date list of supported versions, use command `az functionapp list-runtimes` or visit [Supported languages in Azure Functions](https://learn.microsoft.com/azure/azure-functions/supported-languages)
 
+~> **Note:** For `runtime_name = "powershell"`, PowerShell 7.4 is deprecated; use `runtime_version = "7.6"`. The provider continues to accept retired versions and warns when a configured version has reached end of life, including when planning new apps.
+
+| PowerShell version | End-of-life date |
+| --- | --- |
+| 7.4 (deprecated) | November 10 2026 |
+| 7.6 (recommended) | November 14 2028 |
+
+The provider also warns from six months before a version's end of life.
+
+Per the [Azure Functions language support policy](https://learn.microsoft.com/azure/azure-functions/language-support-policy), apps using retired versions keep running and can still be created and deployed, but receive no security patches, bug fixes, new features or performance improvements. Microsoft requires an upgrade before providing support, and Azure may limit scaling, in some cases to a single instance. See the [language version upgrade guidance](https://aka.ms/FunctionsStackUpgrade).
+
+~> **Note:** Flex Consumption [does not support PowerShell managed dependencies (`requirements.psd1`)](https://learn.microsoft.com/azure/azure-functions/functions-reference-powershell#dependency-management-considerations). Bundle required modules with the app. Flex is not a drop-in replacement for Linux Consumption; review the [migration guidance](https://learn.microsoft.com/azure/azure-functions/migration/migrate-plan-consumption-to-flex).
+
 ---
 
 * `app_settings` - (Optional) A map of key-value pairs for [App Settings](https://docs.microsoft.com/azure/azure-functions/functions-app-settings) and custom values.

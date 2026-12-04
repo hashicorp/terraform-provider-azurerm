@@ -11,7 +11,10 @@ import (
 
 type Resource struct{}
 
-var _ sdk.ResourceWithUpdate = Resource{}
+var (
+	_ sdk.ResourceWithUpdate           = Resource{}
+	_ sdk.ResourceWithConfigValidation = Resource{}
+)
 
 func (r Resource) ResourceType() string {
 	return "azurerm_function_app_flex_consumption"

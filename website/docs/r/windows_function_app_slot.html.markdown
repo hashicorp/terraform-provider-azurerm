@@ -647,6 +647,19 @@ An `application_stack` block supports the following:
 
 * `powershell_core_version` - (Optional) The PowerShell Core version to use. Possible values are `7`, `7.2`, `7.4`, and `7.6`.
 
+~> **Note:** `7` selects PowerShell 7.0. PowerShell 7.0, 7.2 and 7.4 are deprecated; use `powershell_core_version = "7.6"`. The provider continues to accept retired versions and warns when a configured version has reached end of life, including when planning new slots.
+
+| PowerShell version | End-of-life date |
+| --- | --- |
+| 7.0 (`7`, deprecated) | December 03 2022 |
+| 7.2 (deprecated) | November 08 2024 |
+| 7.4 (deprecated) | November 10 2026 |
+| 7.6 (recommended) | November 14 2028 |
+
+The provider also warns from six months before a version's end of life.
+
+Per the [Azure Functions language support policy](https://learn.microsoft.com/azure/azure-functions/language-support-policy), apps using retired versions keep running and can still be created and deployed, but receive no security patches, bug fixes, new features or performance improvements. Microsoft requires an upgrade before providing support, and Azure may limit scaling, in some cases to a single instance. See the [language version upgrade guidance](https://aka.ms/FunctionsStackUpgrade).
+
 * `use_custom_runtime` - (Optional) Does the Function App use a custom Application Stack?
 
 ---
