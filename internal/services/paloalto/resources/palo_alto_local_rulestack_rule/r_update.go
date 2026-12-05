@@ -139,7 +139,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				ruleEntry.Properties.Tags = expandTagsForRule(model.Tags)
 			}
 
-			if _, err = client.LocalRulesCreateOrUpdate(ctx, *id, ruleEntry); err != nil {
+			if err = client.LocalRulesCreateOrUpdateThenPoll(ctx, *id, ruleEntry); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
