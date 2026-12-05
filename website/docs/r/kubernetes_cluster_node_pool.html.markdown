@@ -162,9 +162,7 @@ The following arguments are supported:
 
 ~> **Note:** A route table must be configured on this Subnet.
 
-* `windows_profile` - (Optional) A `windows_profile` block as defined below. Changing this forces a new resource to be created.
-
-~> **Note:** Omitting or removing this block retains the Windows profile returned by Azure. Set `outbound_nat_enabled` explicitly to change it.
+* `windows_profile` - (Optional) A `windows_profile` block as defined below. Omitting or removing this block retains the Windows profile returned by Azure; set `outbound_nat_enabled` explicitly to change it. Changing this forces a new resource to be created.
 
 * `workload_runtime` - (Optional) Used to specify the workload runtime. Allowed values are `KataVmIsolation`, `OCIContainer` and `WasmWasi`.
 
@@ -343,8 +341,6 @@ A `upgrade_settings` block supports the following:
 A `windows_profile` block supports the following:
 
 * `outbound_nat_enabled` - (Optional) Should the Windows nodes in this Node Pool have outbound NAT enabled? Defaults to `true`. Changing this forces a new resource to be created.
-
-~> **Note:** Setting this to `false` is not supported when the cluster uses Azure CNI Overlay networking.
 
 -> **Note:** If a percentage is provided, the number of surge nodes is calculated from the current node count on the cluster. Node surge can allow a cluster to have more nodes than `max_count` during an upgrade. Ensure that your cluster has enough [IP space](https://docs.microsoft.com/azure/aks/upgrade-cluster#customize-node-surge-upgrade) during an upgrade.
 
