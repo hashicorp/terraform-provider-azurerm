@@ -383,7 +383,7 @@ A `default_node_pool` block supports the following:
 
 * `dranet_mode` - (Optional) Whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. Defaults to `Unmanaged`. Omitting this property on an existing `Managed` Node Pool disables managed DRANET.
 
--> **Note:** See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
+-> **Note:** `dranet_mode` cannot be set to `Managed` when `network_plugin` is `none` in `network_profile` or `mode` is `Auto` in `node_provisioning_profile`. Managed DRANET requires Kubernetes `1.35` or later and an RDMA-capable VM size. See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
 
 * `auto_scaling_enabled` - (Optional) Should [the Kubernetes Auto Scaler](https://docs.microsoft.com/azure/aks/cluster-autoscaler) be enabled for this Node Pool?
 

@@ -96,6 +96,16 @@ func RegisterResource() *pluginsdk.Resource {
 
 				return nil
 			},
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
+				dranetMode := d.Get("dranet_mode").(string)
+				osType := d.Get("os_type").(string)
+
+				if dranetMode == string(agentpools.DRANETModeManaged) && osType == string(agentpools.OSTypeWindows) {
+					return errors.New("`dranet_mode` cannot be set to `Managed` when `os_type` is set to `Windows`")
+				}
+
+				return nil
+			},
 		),
 	}
 }

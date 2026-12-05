@@ -184,6 +184,21 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 				return nil
 			},
+			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+				if d.Get("default_node_pool.0.dranet_mode").(string) != string(managedclusters.DRANETModeManaged) {
+					return nil
+				}
+
+				if d.Get("network_profile.0.network_plugin").(string) == string(managedclusters.NetworkPluginNone) {
+					return errors.New("`default_node_pool.0.dranet_mode` cannot be set to `Managed` when `network_profile.0.network_plugin` is set to `none`")
+				}
+
+				if d.Get("node_provisioning_profile.0.mode").(string) == string(managedclusters.NodeProvisioningModeAuto) {
+					return errors.New("`default_node_pool.0.dranet_mode` cannot be set to `Managed` when `node_provisioning_profile.0.mode` is set to `Auto`")
+				}
+
+				return nil
+			},
 		),
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),

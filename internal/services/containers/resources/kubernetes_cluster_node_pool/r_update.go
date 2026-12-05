@@ -203,7 +203,10 @@ func resourceKubernetesClusterNodePoolUpdate(d *pluginsdk.ResourceData, meta any
 
 	if d.HasChange("node_network_profile") {
 		networkProfile := expandAgentPoolNetworkProfile(d.Get("node_network_profile").([]any))
-		if networkProfile != nil && props.NetworkProfile != nil {
+		if props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil {
+			if networkProfile == nil {
+				networkProfile = &agentpools.AgentPoolNetworkProfile{}
+			}
 			networkProfile.Dranet = props.NetworkProfile.Dranet
 		}
 		props.NetworkProfile = networkProfile

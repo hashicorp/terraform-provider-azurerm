@@ -446,7 +446,7 @@ func flattenAgentPoolWindowsProfile(input *agentpools.AgentPoolWindowsProfile) [
 }
 
 func flattenAgentPoolNetworkProfile(input *agentpools.AgentPoolNetworkProfile) []any {
-	if input == nil || input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
+	if input == nil || (len(pointer.From(input.NodePublicIPTags)) == 0 && len(pointer.From(input.AllowedHostPorts)) == 0 && len(pointer.From(input.ApplicationSecurityGroups)) == 0) {
 		return []any{}
 	}
 
