@@ -175,6 +175,12 @@ func resourceKubernetesClusterNodePoolFlatten(d *pluginsdk.ResourceData, id *age
 			return fmt.Errorf("setting `windows_profile`: %+v", err)
 		}
 
+		dranetMode := string(agentpools.DRANETModeUnmanaged)
+		if props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil && props.NetworkProfile.Dranet.Mode != nil {
+			dranetMode = pointer.FromEnum(props.NetworkProfile.Dranet.Mode)
+		}
+		d.Set("dranet_mode", dranetMode)
+
 		if err := d.Set("node_network_profile", flattenAgentPoolNetworkProfile(props.NetworkProfile)); err != nil {
 			return fmt.Errorf("setting `node_network_profile`: %+v", err)
 		}
@@ -440,7 +446,7 @@ func flattenAgentPoolWindowsProfile(input *agentpools.AgentPoolWindowsProfile) [
 }
 
 func flattenAgentPoolNetworkProfile(input *agentpools.AgentPoolNetworkProfile) []any {
-	if input == nil || input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
+	if input == nil || (len(pointer.From(input.NodePublicIPTags)) == 0 && len(pointer.From(input.AllowedHostPorts)) == 0 && len(pointer.From(input.ApplicationSecurityGroups)) == 0) {
 		return []any{}
 	}
 

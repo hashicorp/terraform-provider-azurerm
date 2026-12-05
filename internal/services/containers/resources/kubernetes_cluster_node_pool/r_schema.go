@@ -72,6 +72,8 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: capacityreservationgroups.ValidateCapacityReservationGroupID,
 		},
 
+		"dranet_mode": helpers.SchemaNodePoolDranetMode(),
+
 		"eviction_policy": {
 			Description:  "The Eviction Policy which should be used for Virtual Machines within the Virtual Machine Scale Set powering this Node Pool.",
 			Type:         pluginsdk.TypeString,

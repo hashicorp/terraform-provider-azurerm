@@ -202,7 +202,23 @@ func resourceKubernetesClusterNodePoolUpdate(d *pluginsdk.ResourceData, meta any
 	}
 
 	if d.HasChange("node_network_profile") {
-		props.NetworkProfile = expandAgentPoolNetworkProfile(d.Get("node_network_profile").([]any))
+		networkProfile := expandAgentPoolNetworkProfile(d.Get("node_network_profile").([]any))
+		if props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil {
+			if networkProfile == nil {
+				networkProfile = &agentpools.AgentPoolNetworkProfile{}
+			}
+			networkProfile.Dranet = props.NetworkProfile.Dranet
+		}
+		props.NetworkProfile = networkProfile
+	}
+
+	if d.HasChange("dranet_mode") {
+		if props.NetworkProfile == nil {
+			props.NetworkProfile = &agentpools.AgentPoolNetworkProfile{}
+		}
+		props.NetworkProfile.Dranet = &agentpools.DRANETProfile{
+			Mode: pointer.ToEnum[agentpools.DRANETMode](d.Get("dranet_mode").(string)),
+		}
 	}
 
 	if d.HasChange("security") {

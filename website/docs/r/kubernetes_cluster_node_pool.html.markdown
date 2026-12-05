@@ -74,6 +74,10 @@ The following arguments are supported:
 
 * `capacity_reservation_group_id` - (Optional) Specifies the ID of the Capacity Reservation Group where this Node Pool should exist. Changing this forces a new resource to be created.
 
+* `dranet_mode` - (Optional) Whether AKS manages DRANET for this Node Pool. Possible values are `Managed` and `Unmanaged`. Defaults to `Unmanaged`. Omitting this property on an existing `Managed` Node Pool disables managed DRANET.
+
+-> **Note:** `dranet_mode` cannot be set to `Managed` when `os_type` is `Windows`, or on clusters with `network_plugin` set to `none` or `node_provisioning_profile.mode` set to `Auto`. Managed DRANET requires Kubernetes `1.35` or later and an RDMA-capable VM size. See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
+
 * `auto_scaling_enabled` - (Optional) Whether to enable [auto-scaler](https://docs.microsoft.com/azure/aks/cluster-autoscaler).
 
 * `host_encryption_enabled` - (Optional) Should the nodes in this Node Pool have host encryption enabled? Changing this property requires specifying `temporary_name_for_rotation`.
