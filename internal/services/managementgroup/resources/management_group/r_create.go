@@ -117,7 +117,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 		RetryErrorStatusCodes: []int{http.StatusForbidden},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("failed waiting for read on Managementgroup %q", groupName)
+		return fmt.Errorf("waiting for read on Managementgroup %q", groupName)
 	}
 
 	resp, err := client.Get(ctx, id, managementgroups.GetOperationOptions{

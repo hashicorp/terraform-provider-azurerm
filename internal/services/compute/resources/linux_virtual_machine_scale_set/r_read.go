@@ -214,7 +214,7 @@ func resourceLinuxVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, meta any
 
 				extensionProfile, err := helpers.FlattenVirtualMachineScaleSetExtensions(profile.ExtensionProfile, d)
 				if err != nil {
-					return fmt.Errorf("failed flattening `extension`: %+v", err)
+					return fmt.Errorf("flattening `extension`: %+v", err)
 				}
 				d.Set("extension", extensionProfile)
 
