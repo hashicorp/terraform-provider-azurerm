@@ -31,6 +31,7 @@ func TestAccVirtualDesktopApplicationGroup_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -46,6 +47,7 @@ func TestAccVirtualDesktopApplicationGroup_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -61,6 +63,7 @@ func TestAccVirtualDesktopApplicationGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -68,6 +71,7 @@ func TestAccVirtualDesktopApplicationGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -75,6 +79,7 @@ func TestAccVirtualDesktopApplicationGroup_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

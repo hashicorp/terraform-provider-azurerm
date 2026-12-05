@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceMsSqlManagedInstanceSecurityAlertPolicyCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceMsSqlManagedInstanceSecurityAlertPolicyCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every instance already has a policy, this sets it
 	client := mssqlmanagedinstanceclient.From(meta).ManagedInstanceServerSecurityAlertPoliciesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
@@ -28,7 +28,7 @@ func resourceMsSqlManagedInstanceSecurityAlertPolicyCreate(d *pluginsdk.Resource
 
 	err := client.CreateOrUpdateThenPoll(ctx, managedInstanceId, *alertPolicy)
 	if err != nil {
-		return fmt.Errorf("updating managed instance security alert policy: %v", err)
+		return fmt.Errorf("updating managed instance security alert policy: %+v", err)
 	}
 
 	result, err := client.Get(ctx, managedInstanceId)

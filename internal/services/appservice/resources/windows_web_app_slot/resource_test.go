@@ -538,6 +538,7 @@ func TestAccWindowsWebAppSlot_withAutoHealRules(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 	})
 }
 
@@ -552,6 +553,7 @@ func TestAccWindowsWebAppSlot_withAutoHealSlowRequestWithPath(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 	})
 }
 

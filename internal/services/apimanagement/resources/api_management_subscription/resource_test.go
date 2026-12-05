@@ -82,6 +82,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_key").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "active", true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -89,6 +90,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("active"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "suspended", true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -96,6 +98,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("suspended"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "cancelled", true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -103,6 +106,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("cancelled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "active", false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -110,6 +114,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("allow_tracing").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

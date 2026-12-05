@@ -25,7 +25,7 @@ func resourceStorageQueueDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	if resp, err := queueClient.QueueDelete(ctx, *id); err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting %s: %v", id, err)
+			return fmt.Errorf("deleting %s: %+v", id, err)
 		}
 	}
 

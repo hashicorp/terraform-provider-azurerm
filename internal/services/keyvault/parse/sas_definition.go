@@ -24,7 +24,7 @@ func SasDefinitionID(id string) (*SasDefinitionId, error) {
 	// example: https://example-keyvault.vault.azure.net/storage/exampleStorageAcc01/sas/exampleSasDefinition01
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse Azure KeyVault Managed Storage Sas Definition Id: %s", err)
+		return nil, fmt.Errorf("cannot parse Azure KeyVault Managed Storage Sas Definition Id: %+v", err)
 	}
 
 	path := idURL.Path

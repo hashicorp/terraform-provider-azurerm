@@ -170,7 +170,7 @@ type ResourceWithCustomizeDiff interface {
 // ResourceWithConfigValidation is an optional interface
 // Resources implementing this interface will have a write-only attribute that requires
 // this specific validation
-type ResourceWithConfigValidation interface {
+type ResourceWithConfigValidation interface { //nolint:deadcode // kept for resources to implement
 	Resource
 
 	ValidateRawResourceConfig() []schema.ValidateRawResourceConfigFunc

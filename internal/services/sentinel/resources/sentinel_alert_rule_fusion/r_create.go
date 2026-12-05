@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSentinelAlertRuleFusionCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSentinelAlertRuleFusionCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - the workspace always has the one fusion rule, this sets it
 	client := sentinelclient.From(meta).AlertRulesClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()

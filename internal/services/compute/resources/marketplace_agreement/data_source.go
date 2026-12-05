@@ -83,7 +83,7 @@ func dataSourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) err
 			return fmt.Errorf("%s was not found", getId)
 		}
 
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

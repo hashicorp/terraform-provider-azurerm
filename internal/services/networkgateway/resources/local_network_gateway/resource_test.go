@@ -118,6 +118,7 @@ func TestAccLocalNetworkGateway_bgpSettingsDisable(t *testing.T) {
 				check.That(data.ResourceName).Key("bgp_settings.0.bgp_peering_address").HasValue("10.104.1.1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -127,6 +128,7 @@ func TestAccLocalNetworkGateway_bgpSettingsDisable(t *testing.T) {
 				check.That(data.ResourceName).Key("bgp_settings.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -144,6 +146,7 @@ func TestAccLocalNetworkGateway_bgpSettingsEnable(t *testing.T) {
 				check.That(data.ResourceName).Key("bgp_settings.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.bgpSettings(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -155,6 +158,7 @@ func TestAccLocalNetworkGateway_bgpSettingsEnable(t *testing.T) {
 				check.That(data.ResourceName).Key("bgp_settings.0.bgp_peering_address").HasValue("10.104.1.1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

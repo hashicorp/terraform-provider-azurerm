@@ -54,7 +54,7 @@ func resourceMonitorMetricAlertFlatten(d *pluginsdk.ResourceData, id *metricaler
 		monitorMetricAlertCriteria := flattenMonitorMetricAlertCriteria(props.Criteria)
 		// lintignore:R001
 		if err := d.Set(criteriaSchema, monitorMetricAlertCriteria); err != nil {
-			return fmt.Errorf("failed setting `%s`: %+v", criteriaSchema, err)
+			return fmt.Errorf("setting `%s`: %+v", criteriaSchema, err)
 		}
 
 		if err := d.Set("action", flattenMonitorMetricAlertAction(props.Actions)); err != nil {
