@@ -19,11 +19,13 @@ import (
 )
 
 func TestAccKubernetesFleetAutoUpgradeProfile_list(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_auto_upgrade_profile", "testlist")
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_auto_upgrade_profile", "test")
 	r := KubernetesFleetAutoUpgradeProfileResource{}
-	resourceName := fmt.Sprintf("acctestfaup-%d", data.RandomInteger)
+	listAddress := "azurerm_kubernetes_fleet_auto_upgrade_profile.list"
 	fleetName := fmt.Sprintf("acctestkfm-%d", data.RandomInteger)
 	resourceGroupName := fmt.Sprintf("acctest-rg-%d", data.RandomInteger)
+	stableProfileName := fmt.Sprintf("acctestfaup-%d-stable", data.RandomInteger)
+	rapidProfileName := fmt.Sprintf("acctestfaup-%d-rapid", data.RandomInteger)
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -31,17 +33,39 @@ func TestAccKubernetesFleetAutoUpgradeProfile_list(t *testing.T) {
 		},
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
-			{Config: r.listConfig(data)},
+			{
+				Config: r.listConfig(data),
+			},
 			{
 				Query:  true,
 				Config: r.listQuery(),
 				QueryResultChecks: []querycheck.QueryResultCheck{
-					querycheck.ExpectLength("azurerm_kubernetes_fleet_auto_upgrade_profile.list", 1),
-					querycheck.ExpectIdentity("azurerm_kubernetes_fleet_auto_upgrade_profile.list", map[string]knownvalue.Check{
-						"name":                knownvalue.StringExact(resourceName),
+					querycheck.ExpectLength(listAddress, 2),
+					querycheck.ExpectIdentity(listAddress, map[string]knownvalue.Check{
+						"name":                knownvalue.StringExact(stableProfileName),
 						"fleet_name":          knownvalue.StringExact(fleetName),
 						"resource_group_name": knownvalue.StringExact(resourceGroupName),
 						"subscription_id":     knownvalue.StringExact(data.Subscriptions.Primary),
+					}),
+					querycheck.ExpectResourceKnownValues(listAddress, queryfilter.ByDisplayName(knownvalue.StringExact(stableProfileName)), []querycheck.KnownValueCheck{
+						{Path: tfjsonpath.New("name"), KnownValue: knownvalue.StringExact(stableProfileName)},
+						{Path: tfjsonpath.New("channel"), KnownValue: knownvalue.StringExact("Stable")},
+						{Path: tfjsonpath.New("enabled"), KnownValue: knownvalue.Bool(false)},
+						{Path: tfjsonpath.New("node_image_selection_type"), KnownValue: knownvalue.StringExact("")},
+						{Path: tfjsonpath.New("update_strategy_id"), KnownValue: knownvalue.StringExact("")},
+					}),
+					querycheck.ExpectIdentity(listAddress, map[string]knownvalue.Check{
+						"name":                knownvalue.StringExact(rapidProfileName),
+						"fleet_name":          knownvalue.StringExact(fleetName),
+						"resource_group_name": knownvalue.StringExact(resourceGroupName),
+						"subscription_id":     knownvalue.StringExact(data.Subscriptions.Primary),
+					}),
+					querycheck.ExpectResourceKnownValues(listAddress, queryfilter.ByDisplayName(knownvalue.StringExact(rapidProfileName)), []querycheck.KnownValueCheck{
+						{Path: tfjsonpath.New("name"), KnownValue: knownvalue.StringExact(rapidProfileName)},
+						{Path: tfjsonpath.New("channel"), KnownValue: knownvalue.StringExact("Rapid")},
+						{Path: tfjsonpath.New("enabled"), KnownValue: knownvalue.Bool(false)},
+						{Path: tfjsonpath.New("node_image_selection_type"), KnownValue: knownvalue.StringExact("")},
+						{Path: tfjsonpath.New("update_strategy_id"), KnownValue: knownvalue.StringExact("")},
 					}),
 				},
 			},
@@ -49,74 +73,7 @@ func TestAccKubernetesFleetAutoUpgradeProfile_list(t *testing.T) {
 	})
 }
 
-func TestAccKubernetesFleetAutoUpgradeProfile_listMultiple(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_auto_upgrade_profile", "test")
-	r := KubernetesFleetAutoUpgradeProfileResource{}
-	listAddress := "azurerm_kubernetes_fleet_auto_upgrade_profile.list"
-	checks := []querycheck.QueryResultCheck{querycheck.ExpectLength(listAddress, 2)}
-	for name, channel := range map[string]string{"stable": "Stable", "rapid": "Rapid"} {
-		profileName := fmt.Sprintf("acctestfaup-%d-%s", data.RandomInteger, name)
-		checks = append(checks,
-			querycheck.ExpectIdentity(listAddress, map[string]knownvalue.Check{
-				"name":                knownvalue.StringExact(profileName),
-				"fleet_name":          knownvalue.StringExact(fmt.Sprintf("acctestkfm-%d", data.RandomInteger)),
-				"resource_group_name": knownvalue.StringExact(fmt.Sprintf("acctest-rg-%d", data.RandomInteger)),
-				"subscription_id":     knownvalue.StringExact(data.Subscriptions.Primary),
-			}),
-			querycheck.ExpectResourceKnownValues(listAddress, queryfilter.ByDisplayName(knownvalue.StringExact(profileName)), []querycheck.KnownValueCheck{
-				{Path: tfjsonpath.New("name"), KnownValue: knownvalue.StringExact(profileName)},
-				{Path: tfjsonpath.New("channel"), KnownValue: knownvalue.StringExact(channel)},
-				{Path: tfjsonpath.New("enabled"), KnownValue: knownvalue.Bool(false)},
-				{Path: tfjsonpath.New("node_image_selection_type"), KnownValue: knownvalue.StringExact("")},
-				{Path: tfjsonpath.New("update_strategy_id"), KnownValue: knownvalue.StringExact("")},
-			}),
-		)
-	}
-
-	resource.Test(t, resource.TestCase{
-		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
-			tfversion.SkipBelow(tfversion.Version1_14_0),
-		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
-		Steps: []resource.TestStep{
-			{Config: r.listMultipleConfig(data)},
-			{
-				Query:             true,
-				Config:            r.listQueryWithResource(),
-				QueryResultChecks: checks,
-			},
-		},
-	})
-}
-
 func (r KubernetesFleetAutoUpgradeProfileResource) listConfig(data acceptance.TestData) string {
-	return fmt.Sprintf(`
-%s
-
-provider "azurerm" {
-  features {}
-}
-
-resource "azurerm_kubernetes_fleet_auto_upgrade_profile" "test" {
-  name                        = "acctestfaup-%[2]d"
-  kubernetes_fleet_manager_id = azurerm_kubernetes_fleet_manager.test.id
-  channel                     = "Stable"
-}
-`, r.template(data), data.RandomInteger)
-}
-
-func (r KubernetesFleetAutoUpgradeProfileResource) listQuery() string {
-	return `
-list "azurerm_kubernetes_fleet_auto_upgrade_profile" "list" {
-  provider = azurerm
-  config {
-    kubernetes_fleet_manager_id = azurerm_kubernetes_fleet_manager.test.id
-  }
-}
-`
-}
-
-func (r KubernetesFleetAutoUpgradeProfileResource) listMultipleConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -140,7 +97,7 @@ resource "azurerm_kubernetes_fleet_auto_upgrade_profile" "rapid" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r KubernetesFleetAutoUpgradeProfileResource) listQueryWithResource() string {
+func (r KubernetesFleetAutoUpgradeProfileResource) listQuery() string {
 	return `
 list "azurerm_kubernetes_fleet_auto_upgrade_profile" "list" {
   provider         = azurerm

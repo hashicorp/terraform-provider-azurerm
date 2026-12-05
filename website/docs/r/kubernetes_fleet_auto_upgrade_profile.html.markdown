@@ -56,9 +56,9 @@ The following arguments are supported:
 
 * `enabled` - (Optional) Whether the auto upgrade profile is enabled. Defaults to `true`.
 
-* `node_image_selection_type` - (Optional) The node image selection type for the auto upgrade profile. When omitted, no node image selection preference is sent to Azure. Possible values are `Consistent` and `Latest`.
+* `node_image_selection_type` - (Optional) The node image selection type for the auto upgrade profile. When omitted, no node image selection preference is configured. Possible values are `Consistent` and `Latest`.
 
-* `update_strategy_id` - (Optional) The ID of the Fleet Update Strategy to use for this auto upgrade profile. Changing this forces a new resource to be created.
+* `update_strategy_id` - (Optional) The ID of the Fleet Update Strategy to use for this auto upgrade profile. When omitted, auto-upgrades apply to all member clusters in the Fleet. Changing this forces a new resource to be created.
 
 ## Attributes Reference
 

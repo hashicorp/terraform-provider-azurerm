@@ -57,7 +57,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *autoupgradeprofiles
 
 	props := model.Properties
 	state.Channel = string(props.Channel)
-	if props.UpdateStrategyId != nil {
+	if props.UpdateStrategyId != nil && *props.UpdateStrategyId != "" {
 		updateStrategyId, err := fleetupdatestrategies.ParseUpdateStrategyIDInsensitively(*props.UpdateStrategyId)
 		if err != nil {
 			return err

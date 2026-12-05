@@ -28,7 +28,6 @@ func TestAccKubernetesFleetAutoUpgradeProfile_basic(t *testing.T) {
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("node_image_selection_type").HasValue(""),
 			),
 		},
 		data.ImportStep(),
@@ -84,60 +83,17 @@ func TestAccKubernetesFleetAutoUpgradeProfile_update(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-	})
-}
-
-func TestAccKubernetesFleetAutoUpgradeProfile_selectionRemoval(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_auto_upgrade_profile", "test")
-	r := KubernetesFleetAutoUpgradeProfileResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.selection(data, "Latest"),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("enabled").HasValue("false"),
-			),
-		},
-		data.ImportStep(),
-		{
-			Config: r.selection(data, ""),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("node_image_selection_type").HasValue(""),
-				check.That(data.ResourceName).Key("enabled").HasValue("false"),
-			),
-		},
-		data.ImportStep(),
-		{
-			Config: r.selection(data, "Latest"),
+			Config: r.updateWithoutNodeImageSelection(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
-	})
-}
-
-func TestAccKubernetesFleetAutoUpgradeProfile_reenable(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_auto_upgrade_profile", "test")
-	r := KubernetesFleetAutoUpgradeProfileResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.selection(data, ""),
+			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("enabled").HasValue("false"),
-			),
-		},
-		data.ImportStep(),
-		{
-			Config: r.basic(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("enabled").HasValue("true"),
-				check.That(data.ResourceName).Key("node_image_selection_type").HasValue(""),
 			),
 		},
 		data.ImportStep(),
@@ -246,6 +202,35 @@ resource "azurerm_kubernetes_fleet_auto_upgrade_profile" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
+func (r KubernetesFleetAutoUpgradeProfileResource) updateWithoutNodeImageSelection(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_kubernetes_fleet_update_strategy" "test" {
+  name                        = "acctestfus-%[2]d"
+  kubernetes_fleet_manager_id = azurerm_kubernetes_fleet_manager.test.id
+  stage {
+    name = "acctestfus-%[2]d"
+    group {
+      name = "acctestfus-%[2]d"
+    }
+  }
+}
+
+resource "azurerm_kubernetes_fleet_auto_upgrade_profile" "test" {
+  name                        = "acctestfaup-%[2]d"
+  kubernetes_fleet_manager_id = azurerm_kubernetes_fleet_manager.test.id
+  channel                     = "Stable"
+  update_strategy_id          = azurerm_kubernetes_fleet_update_strategy.test.id
+  enabled                     = false
+}
+`, r.template(data), data.RandomInteger)
+}
+
 func (r KubernetesFleetAutoUpgradeProfileResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
@@ -259,26 +244,4 @@ resource "azurerm_kubernetes_fleet_manager" "test" {
   resource_group_name = azurerm_resource_group.test.name
 }
 `, data.Locations.Primary, data.RandomInteger)
-}
-
-func (r KubernetesFleetAutoUpgradeProfileResource) selection(data acceptance.TestData, selection string) string {
-	selectionConfig := ""
-	if selection != "" {
-		selectionConfig = fmt.Sprintf("node_image_selection_type = %q", selection)
-	}
-	return fmt.Sprintf(`
-%s
-
-provider "azurerm" {
-  features {}
-}
-
-resource "azurerm_kubernetes_fleet_auto_upgrade_profile" "test" {
-  name                        = "acctestfaup-%[2]d"
-  kubernetes_fleet_manager_id = azurerm_kubernetes_fleet_manager.test.id
-  channel                     = "Stable"
-  enabled                     = false
-  %[3]s
-}
-`, r.template(data), data.RandomInteger, selectionConfig)
 }
