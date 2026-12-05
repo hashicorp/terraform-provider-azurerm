@@ -337,7 +337,7 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 			Description: "Used to specify the workload runtime.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			// NOTE: O+C Retain the API value when omitted instead of imposing a fixed runtime.
+			// NOTE: O+C The API defines no fixed default, Kata/WASI pools retain their runtime when omitted, and adding a Default to an existing Optional field would be a breaking change.
 			Computed:     true,
 			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForWorkloadRuntime(), false),
 		},
