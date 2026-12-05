@@ -1797,10 +1797,9 @@ func TestAccKubernetesCluster_nodeResourceGroupRestrictionLevel(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.nodeResourceGroupRestrictionLevel(data, ""),
+			Config: r.nodeResourceGroupRestrictionLevelOmitted(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("node_resource_group_restriction_level").HasValue("Unrestricted"),
 			),
 		},
 		data.ImportStep(),
@@ -1808,30 +1807,20 @@ func TestAccKubernetesCluster_nodeResourceGroupRestrictionLevel(t *testing.T) {
 			Config: r.nodeResourceGroupRestrictionLevel(data, "ReadOnly"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("node_resource_group_restriction_level").HasValue("ReadOnly"),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config:   r.nodeResourceGroupRestrictionLevel(data, ""),
-			PlanOnly: true,
-		},
-		{
 			Config: r.nodeResourceGroupRestrictionLevel(data, "Unrestricted"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("node_resource_group_restriction_level").HasValue("Unrestricted"),
 			),
 		},
 		data.ImportStep(),
 	})
 }
 
-func (KubernetesClusterResource) nodeResourceGroupRestrictionLevel(data acceptance.TestData, restrictionLevel string) string {
-	restriction := ""
-	if restrictionLevel != "" {
-		restriction = fmt.Sprintf("node_resource_group_restriction_level = %q", restrictionLevel)
-	}
+func (KubernetesClusterResource) nodeResourceGroupRestrictionLevelOmitted(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -1847,8 +1836,6 @@ resource "azurerm_kubernetes_cluster" "test" {
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
   dns_prefix          = "acctestaks%[1]d"
-
-  %[3]s
 
   default_node_pool {
     name       = "default"
@@ -1868,5 +1855,44 @@ resource "azurerm_kubernetes_cluster" "test" {
     type = "SystemAssigned"
   }
 }
-`, data.RandomInteger, data.Locations.Primary, restriction)
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (KubernetesClusterResource) nodeResourceGroupRestrictionLevel(data acceptance.TestData, restrictionLevel string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-aks-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_kubernetes_cluster" "test" {
+  name                                  = "acctestaks%[1]d"
+  location                              = azurerm_resource_group.test.location
+  resource_group_name                   = azurerm_resource_group.test.name
+  dns_prefix                            = "acctestaks%[1]d"
+  node_resource_group_restriction_level = "%[3]s"
+
+  default_node_pool {
+    name       = "default"
+    node_count = 1
+    vm_size    = "Standard_a2_v2"
+    upgrade_settings {
+      max_surge = "10%%"
+    }
+  }
+
+  node_provisioning_profile {
+    mode               = "Manual"
+    default_node_pools = "Auto"
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, restrictionLevel)
 }

@@ -1311,10 +1311,10 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"node_resource_group_restriction_level": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			// NOTE: O+C avoids removing an existing ReadOnly deny assignment when importing or upgrading a cluster with this argument omitted.
-			Computed:     true,
+			Description:  "The restriction level applied to the Node Resource Group.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			Default:      string(managedclusters.RestrictionLevelUnrestricted),
 			ValidateFunc: validation.StringInSlice(managedclusters.PossibleValuesForRestrictionLevel(), false),
 		},
 

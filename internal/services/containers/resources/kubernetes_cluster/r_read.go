@@ -86,7 +86,7 @@ func resourceKubernetesClusterRead(d *pluginsdk.ResourceData, meta any) error {
 
 			restrictionLevel := string(managedclusters.RestrictionLevelUnrestricted)
 			if props.NodeResourceGroupProfile != nil && props.NodeResourceGroupProfile.RestrictionLevel != nil {
-				restrictionLevel = string(*props.NodeResourceGroupProfile.RestrictionLevel)
+				restrictionLevel = pointer.FromEnum(props.NodeResourceGroupProfile.RestrictionLevel)
 			}
 			d.Set("node_resource_group_restriction_level", restrictionLevel)
 
