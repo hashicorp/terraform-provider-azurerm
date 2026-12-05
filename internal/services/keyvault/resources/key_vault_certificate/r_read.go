@@ -311,7 +311,7 @@ func keyVaultCertificateCreationRefreshFunc(ctx context.Context, client *kv.Base
 	return func() (any, string, error) {
 		operation, err := client.GetCertificateOperation(ctx, keyVaultBaseUrl, name)
 		if err != nil {
-			return nil, "", fmt.Errorf("failed to read CertificateOperation in keyVaultCertificateCreationRefreshFunc for Certificate %q in Vault %q: %+v", name, keyVaultBaseUrl, err)
+			return nil, "", fmt.Errorf("reading CertificateOperation in keyVaultCertificateCreationRefreshFunc for Certificate %q in Vault %q: %+v", name, keyVaultBaseUrl, err)
 		}
 		if operation.Status == nil {
 			return nil, "", errors.New("missing status in certificate operation")

@@ -55,8 +55,12 @@ func resourceOrchestratedVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, m
 		var instances int
 		if model.Sku != nil {
 			skuName, err = flattenOrchestratedVirtualMachineScaleSetSku(model.Sku)
-			if err != nil || skuName == nil {
+			if err != nil {
 				return fmt.Errorf("setting `sku_name`: %w", err)
+			}
+
+			if skuName == nil {
+				return errors.New("setting `sku_name`: `skuName` was nil")
 			}
 
 			if resp.Model.Sku.Capacity != nil {
@@ -196,7 +200,7 @@ func resourceOrchestratedVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, m
 
 				extensionProfile, err := helpers.FlattenOrchestratedVirtualMachineScaleSetExtensions(profile.ExtensionProfile, d)
 				if err != nil {
-					return fmt.Errorf("failed flattening `extension`: %w", err)
+					return fmt.Errorf("flattening `extension`: %w", err)
 				}
 				d.Set("extension", extensionProfile)
 
