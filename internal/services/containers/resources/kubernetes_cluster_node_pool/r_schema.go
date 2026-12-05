@@ -23,8 +23,8 @@ func suppressOmittedKubernetesClusterNodePoolMessageOfTheDay(_, _, _ string, d *
 	if !raw.IsKnown() || raw.IsNull() {
 		return false
 	}
-	message, ok := raw.AsValueMap()["message_of_the_day"]
-	return !ok || message.IsNull()
+
+	return raw.GetAttr("message_of_the_day").IsNull()
 }
 
 func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
@@ -143,8 +143,9 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 			Computed:    true, // azignore:AZS007 - pre-existing violation
 		},
 
-		// lintignore:AZBP001 // Free-form text is base64-encoded; empty input is omitted.
+		// ValidateFunc is omitted so an explicit "" can clear an existing message while omitting the argument preserves it.
 		"message_of_the_day": {
+			Description:      "A plain-text string to write to `/etc/motd` on Linux nodes.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ForceNew:         true,

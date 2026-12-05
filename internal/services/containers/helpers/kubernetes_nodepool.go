@@ -36,12 +36,18 @@ func suppressOmittedKubernetesClusterMessageOfTheDay(_, _, _ string, d *pluginsd
 	if !raw.IsKnown() || raw.IsNull() {
 		return false
 	}
-	pool, ok := raw.AsValueMap()["default_node_pool"]
-	if !ok || !pool.IsKnown() || pool.IsNull() || pool.LengthInt() == 0 {
+
+	pool := raw.GetAttr("default_node_pool")
+	if !pool.IsKnown() || pool.IsNull() || pool.LengthInt() == 0 {
 		return false
 	}
-	message, ok := pool.AsValueSlice()[0].AsValueMap()["message_of_the_day"]
-	return !ok || message.IsNull()
+
+	elem := pool.AsValueSlice()[0]
+	if !elem.IsKnown() || elem.IsNull() {
+		return false
+	}
+
+	return elem.GetAttr("message_of_the_day").IsNull()
 }
 
 func SchemaDefaultNodePool() *pluginsdk.Schema {
@@ -147,8 +153,9 @@ func SchemaDefaultNodePool() *pluginsdk.Schema {
 						Computed:    true, // azignore:AZS007 - pre-existing violation
 					},
 
-					// lintignore:AZBP001 // Free-form text is base64-encoded; empty input is omitted.
+					// ValidateFunc is omitted so an explicit "" can clear an existing message while omitting the argument preserves it.
 					"message_of_the_day": {
+						Description:      "A plain-text string to write to `/etc/motd` on Linux nodes.",
 						Type:             pluginsdk.TypeString,
 						Optional:         true,
 						DiffSuppressFunc: suppressOmittedKubernetesClusterMessageOfTheDay,

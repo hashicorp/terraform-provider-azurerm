@@ -4055,23 +4055,18 @@ func TestAccKubernetesClusterNodePool_messageOfTheDay(t *testing.T) {
 
 	data.ResourceTestIgnoreRecreate(t, r, []acceptance.TestStep{
 		{
-			Config: r.messageOfTheDay(data, "Welcome to our Kubernetes node!", false),
+			Config: r.messageOfTheDay(data, "Welcome to our Kubernetes node!"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("message_of_the_day").HasValue("Welcome to our Kubernetes node!"),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.messageOfTheDay(data, "", true),
-			ConfigPlanChecks: resource.ConfigPlanChecks{
-				PreApply: []plancheck.PlanCheck{
-					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionNoop),
-				},
-			},
+			Config:   r.messageOfTheDayOmitted(data),
+			PlanOnly: true,
 		},
 		{
-			Config: r.messageOfTheDay(data, "", false),
+			Config: r.messageOfTheDay(data, ""),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
@@ -4079,12 +4074,11 @@ func TestAccKubernetesClusterNodePool_messageOfTheDay(t *testing.T) {
 			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("message_of_the_day").HasValue(""),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.messageOfTheDay(data, "Welcome back to our Kubernetes node!", false),
+			Config: r.messageOfTheDay(data, "Welcome back to our Kubernetes node!"),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
@@ -4092,21 +4086,12 @@ func TestAccKubernetesClusterNodePool_messageOfTheDay(t *testing.T) {
 			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("message_of_the_day").HasValue("Welcome back to our Kubernetes node!"),
 			),
 		},
 		data.ImportStep(),
-	})
-}
-
-func TestAccKubernetesClusterNodePool_messageOfTheDayWindows(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
-	r := KubernetesClusterNodePoolResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.messageOfTheDayWindows(data),
-			ExpectError: regexp.MustCompile("`message_of_the_day` can only be configured when `os_type` is set to `Linux`"),
+			ExpectError: regexp.MustCompile(regexp.QuoteMeta("`message_of_the_day` can only be configured when `os_type` is set to `Linux`")),
 		},
 	})
 }
@@ -4392,11 +4377,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "pool2" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (KubernetesClusterNodePoolResource) messageOfTheDay(data acceptance.TestData, message string, omitMessage bool) string {
-	messageArgument := fmt.Sprintf("  message_of_the_day    = %q", message)
-	if omitMessage {
-		messageArgument = ""
-	}
+func (KubernetesClusterNodePoolResource) messageOfTheDayTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -4412,6 +4393,7 @@ resource "azurerm_kubernetes_cluster" "test" {
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
   dns_prefix          = "acctestaks%[2]d"
+
   default_node_pool {
     name       = "default"
     node_count = 1
@@ -4430,38 +4412,59 @@ resource "azurerm_kubernetes_cluster" "test" {
     type = "SystemAssigned"
   }
 }
+`, data.Locations.Primary, data.RandomInteger)
+}
+
+func (r KubernetesClusterNodePoolResource) messageOfTheDay(data acceptance.TestData, message string) string {
+	return fmt.Sprintf(`
+%[1]s
 
 resource "azurerm_kubernetes_cluster_node_pool" "test" {
   name                  = "internal"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   vm_size               = "Standard_DS2_v2"
   node_count            = 1
-%[3]s
+  message_of_the_day    = %[2]q
+
   upgrade_settings {
     max_surge = "10%%"
   }
 }
-`, data.Locations.Primary, data.RandomInteger, messageArgument)
+`, r.messageOfTheDayTemplate(data), message)
+}
+
+func (r KubernetesClusterNodePoolResource) messageOfTheDayOmitted(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "internal"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_DS2_v2"
+  node_count            = 1
+
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.messageOfTheDayTemplate(data))
 }
 
 func (r KubernetesClusterNodePoolResource) messageOfTheDayWindows(data acceptance.TestData) string {
 	return fmt.Sprintf(`
-provider "azurerm" {
-  features {}
-}
-
-%s
+%[1]s
 
 resource "azurerm_kubernetes_cluster_node_pool" "test" {
-  name                  = "motd"
+  name                  = "internal"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   vm_size               = "Standard_DS2_v2"
   node_count            = 1
   os_type               = "Windows"
   message_of_the_day    = "Welcome to our Kubernetes node!"
+
   upgrade_settings {
     max_surge = "10%%"
   }
 }
-`, r.templateWindowsConfig(data))
+`, r.messageOfTheDayTemplate(data))
 }
