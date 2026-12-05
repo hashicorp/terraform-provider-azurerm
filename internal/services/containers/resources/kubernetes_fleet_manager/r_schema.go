@@ -36,17 +36,15 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					"agent_profile": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						// NOTE: O+C - populated by the API when the service creates default hub agent settings.
+						// NOTE: O+C SDKv2 blocks cannot declare a static Default, and Azure always populates default hub agent settings (including a service-managed vm_size) when omitted.
 						Computed: true,
 						ForceNew: true,
 						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"subnet_id": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
-									// NOTE: O+C - populated by the API on read/import when the service returns the configured subnet.
-									Computed:     true,
+									Type:         pluginsdk.TypeString,
+									Optional:     true,
 									ForceNew:     true,
 									ValidateFunc: commonids.ValidateSubnetID,
 									AtLeastOneOf: []string{"hub_profile.0.agent_profile.0.subnet_id", "hub_profile.0.agent_profile.0.virtual_machine_size"},
@@ -54,7 +52,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								"virtual_machine_size": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									// NOTE: O+C - populated by the API on read/import when the service returns the configured VM size.
+									// NOTE: O+C Azure assigns a service-managed default VM size that can vary by region/availability when omitted, so a static Default would cause drift or ForceNew replacement.
 									Computed:     true,
 									ForceNew:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
@@ -63,10 +61,11 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							},
 						},
 					},
+					// Kept as a nested block because Fleet API 2025-03-01 adds enableVnetIntegration and subnetId to apiServerAccessProfile.
 					"api_server_access_profile": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						// NOTE: O+C - populated by the API when the service returns the effective hub API server access settings.
+						// NOTE: O+C SDKv2 blocks cannot declare a static Default, and Azure always returns apiServerAccessProfile when omitted.
 						Computed: true,
 						ForceNew: true,
 						MaxItems: 1,
@@ -83,7 +82,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					"dns_prefix": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						// NOTE: O+C - preserves the DNS prefix returned by Azure during import.
+						// NOTE: O+C A static Default cannot be set because dns_prefix is user-chosen or empty (disallowed on private hubs) and must be preserved from Azure on import without forcing replacement.
 						Computed: true,
 						ForceNew: true,
 						ValidateFunc: validation.All(
@@ -118,52 +117,67 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			if metadata.ResourceDiff == nil {
+				return nil
+			}
+
 			rawConfig := metadata.ResourceDiff.GetRawConfig()
 			if !rawConfig.IsKnown() || rawConfig.IsNull() {
 				return nil
 			}
-			hub := rawConfig.AsValueMap()["hub_profile"]
-			if !hub.IsKnown() || hub.IsNull() || len(hub.AsValueSlice()) == 0 {
+
+			hubProfiles := rawConfig.GetAttr("hub_profile")
+			if !hubProfiles.IsKnown() || hubProfiles.IsNull() || hubProfiles.LengthInt() == 0 {
 				return nil
 			}
-			hubProfile := hub.AsValueSlice()[0]
+
+			hubProfile := hubProfiles.AsValueSlice()[0]
 			if !hubProfile.IsKnown() || hubProfile.IsNull() {
 				return nil
 			}
-			fields := hubProfile.AsValueMap()
-			access := fields["api_server_access_profile"]
-			if !access.IsKnown() || access.IsNull() || len(access.AsValueSlice()) == 0 {
+
+			accessProfiles := hubProfile.GetAttr("api_server_access_profile")
+			if !accessProfiles.IsKnown() || accessProfiles.IsNull() || accessProfiles.LengthInt() == 0 {
 				return nil
 			}
-			accessProfile := access.AsValueSlice()[0]
+
+			accessProfile := accessProfiles.AsValueSlice()[0]
 			if !accessProfile.IsKnown() || accessProfile.IsNull() {
 				return nil
 			}
-			private := accessProfile.AsValueMap()["private_cluster_enabled"]
-			if !private.IsKnown() || private.IsNull() || !private.True() {
+
+			privateClusterEnabled := accessProfile.GetAttr("private_cluster_enabled")
+			if !privateClusterEnabled.IsKnown() || privateClusterEnabled.IsNull() || !privateClusterEnabled.True() {
 				return nil
 			}
-			if dns := fields["dns_prefix"]; dns.IsKnown() && !dns.IsNull() && dns.AsString() != "" {
+
+			if dnsPrefix := hubProfile.GetAttr("dns_prefix"); dnsPrefix.IsKnown() && !dnsPrefix.IsNull() && dnsPrefix.AsString() != "" {
 				return errors.New("`hub_profile.dns_prefix` cannot be set when `api_server_access_profile.private_cluster_enabled` is true")
 			}
+
 			if metadata.ResourceDiff.Id() != "" && !metadata.ResourceDiff.HasChange("hub_profile") {
 				return nil
 			}
-			agent := fields["agent_profile"]
-			if !agent.IsKnown() {
+
+			agentProfiles := hubProfile.GetAttr("agent_profile")
+			if !agentProfiles.IsKnown() {
 				return nil
 			}
-			if agent.IsNull() || len(agent.AsValueSlice()) == 0 {
+
+			if agentProfiles.IsNull() || agentProfiles.LengthInt() == 0 {
 				return errors.New("`hub_profile.agent_profile.subnet_id` is required when creating a private Fleet hub")
 			}
-			agentProfile := agent.AsValueSlice()[0]
+
+			agentProfile := agentProfiles.AsValueSlice()[0]
 			if !agentProfile.IsKnown() || agentProfile.IsNull() {
 				return nil
 			}
-			subnet := agentProfile.AsValueMap()["subnet_id"]
-			if subnet.IsKnown() && (subnet.IsNull() || subnet.AsString() == "") {
+
+			subnetId := agentProfile.GetAttr("subnet_id")
+			if subnetId.IsKnown() && (subnetId.IsNull() || subnetId.AsString() == "") {
 				return errors.New("`hub_profile.agent_profile.subnet_id` is required when creating a private Fleet hub")
 			}
+
 			return nil
 		},
 	}

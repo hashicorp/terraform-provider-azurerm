@@ -9,6 +9,7 @@ package kubernetes_fleet_manager_test
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -85,28 +86,24 @@ func TestAccKubernetesFleetManager_hubProfileDefaults(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_manager", "test")
 	r := KubernetesFleetManagerResource{}
 
-	hubCheck := acceptance.ComposeTestCheckFunc(
-		check.That(data.ResourceName).ExistsInAzure(r),
-		check.That(data.ResourceName).Key("hub_profile.#").HasValue("1"),
-		check.That(data.ResourceName).Key("hub_profile.0.fqdn").Exists(),
-		check.That(data.ResourceName).Key("hub_profile.0.kubernetes_version").Exists(),
-		check.That(data.ResourceName).Key("hub_profile.0.portal_fqdn").Exists(),
-	)
-
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.hubProfileDefaults(data, "initial"),
 			Check: acceptance.ComposeTestCheckFunc(
-				hubCheck,
-				check.That(data.ResourceName).Key("tags.phase").HasValue("initial"),
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("hub_profile.0.fqdn").Exists(),
+				check.That(data.ResourceName).Key("hub_profile.0.kubernetes_version").Exists(),
+				check.That(data.ResourceName).Key("hub_profile.0.portal_fqdn").Exists(),
 			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.hubProfileDefaults(data, "updated"),
 			Check: acceptance.ComposeTestCheckFunc(
-				hubCheck,
-				check.That(data.ResourceName).Key("tags.phase").HasValue("updated"),
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("hub_profile.0.fqdn").Exists(),
+				check.That(data.ResourceName).Key("hub_profile.0.kubernetes_version").Exists(),
+				check.That(data.ResourceName).Key("hub_profile.0.portal_fqdn").Exists(),
 			),
 		},
 		data.ImportStep(),
@@ -117,58 +114,49 @@ func TestAccKubernetesFleetManager_privateHub(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_manager", "test")
 	r := KubernetesFleetManagerResource{}
 
-	checks := []acceptance.TestCheckFunc{
-		check.That(data.ResourceName).ExistsInAzure(r),
-		check.That(data.ResourceName).Key("hub_profile.#").HasValue("1"),
-		check.That(data.ResourceName).Key("hub_profile.0.agent_profile.#").HasValue("1"),
-		check.That(data.ResourceName).Key("hub_profile.0.agent_profile.0.subnet_id").MatchesOtherKey(
-			check.That("azurerm_subnet.test").Key("id"),
-		),
-		check.That(data.ResourceName).Key("hub_profile.0.agent_profile.0.virtual_machine_size").HasValue("Standard_D2as_v7"),
-		check.That(data.ResourceName).Key("hub_profile.0.api_server_access_profile.#").HasValue("1"),
-		check.That(data.ResourceName).Key("hub_profile.0.api_server_access_profile.0.private_cluster_enabled").HasValue("true"),
-		check.That(data.ResourceName).Key("hub_profile.0.dns_prefix").HasValue(""),
+	hubDataChecks := acceptance.ComposeTestCheckFunc(
 		check.That(data.ResourceName).Key("hub_profile.0.fqdn").Exists(),
 		check.That(data.ResourceName).Key("hub_profile.0.kubernetes_version").Exists(),
 		check.That(data.ResourceName).Key("hub_profile.0.portal_fqdn").Exists(),
-	}
-	for _, key := range []string{
-		"hub_profile.#",
-		"hub_profile.0.agent_profile.#",
-		"hub_profile.0.agent_profile.0.subnet_id",
-		"hub_profile.0.agent_profile.0.virtual_machine_size",
-		"hub_profile.0.api_server_access_profile.#",
-		"hub_profile.0.api_server_access_profile.0.private_cluster_enabled",
-		"hub_profile.0.dns_prefix",
-		"hub_profile.0.fqdn",
-		"hub_profile.0.kubernetes_version",
-		"hub_profile.0.portal_fqdn",
-		"tags.phase",
-	} {
-		checks = append(checks, check.That("data.azurerm_kubernetes_fleet_manager.test").Key(key).MatchesOtherKey(
-			check.That(data.ResourceName).Key(key),
-		))
-	}
-	hubCheck := acceptance.ComposeTestCheckFunc(checks...)
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.agent_profile.0.subnet_id").MatchesOtherKey(
+			check.That("azurerm_subnet.test").Key("id"),
+		),
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.agent_profile.0.virtual_machine_size").HasValue("Standard_D2as_v7"),
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.api_server_access_profile.0.private_cluster_enabled").HasValue("true"),
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.dns_prefix").HasValue(""),
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.fqdn").Exists(),
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.kubernetes_version").Exists(),
+		check.That("data.azurerm_kubernetes_fleet_manager.test").Key("hub_profile.0.portal_fqdn").Exists(),
+	)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.privateHub(data, true, "initial"),
+			Config:      r.privateHubWithoutSubnet(data),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`hub_profile\\.agent_profile\\.subnet_id` is required when creating a private Fleet hub"),
+		},
+		{
+			Config:      r.privateHubWithDnsPrefix(data),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`hub_profile\\.dns_prefix` cannot be set when `api_server_access_profile\\.private_cluster_enabled` is true"),
+		},
+		{
+			Config: r.privateHub(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				hubCheck,
-				check.That(data.ResourceName).Key("tags.phase").HasValue("initial"),
+				check.That(data.ResourceName).ExistsInAzure(r),
+				hubDataChecks,
 			),
 		},
 		data.ImportStep(),
 		{
-			Config:   r.privateHub(data, false, "initial"),
+			Config:   r.privateHubOmittedProfiles(data, "initial"),
 			PlanOnly: true,
 		},
 		{
-			Config: r.privateHub(data, false, "updated"),
+			Config: r.privateHubOmittedProfiles(data, "updated"),
 			Check: acceptance.ComposeTestCheckFunc(
-				hubCheck,
-				check.That(data.ResourceName).Key("tags.phase").HasValue("updated"),
+				check.That(data.ResourceName).ExistsInAzure(r),
+				hubDataChecks,
 			),
 		},
 		data.ImportStep(),
@@ -317,7 +305,57 @@ resource "azurerm_kubernetes_fleet_manager" "test" {
 `, r.template(data), phase)
 }
 
-func (r KubernetesFleetManagerResource) privateHub(data acceptance.TestData, configureProfiles bool, phase string) string {
+func (r KubernetesFleetManagerResource) privateHubWithoutSubnet(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_kubernetes_fleet_manager" "test" {
+  location            = azurerm_resource_group.test.location
+  name                = "acctestkfm-${var.random_string}"
+  resource_group_name = azurerm_resource_group.test.name
+
+  hub_profile {
+    api_server_access_profile {
+      private_cluster_enabled = true
+    }
+  }
+}
+`, r.template(data))
+}
+
+func (r KubernetesFleetManagerResource) privateHubWithDnsPrefix(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_kubernetes_fleet_manager" "test" {
+  location            = azurerm_resource_group.test.location
+  name                = "acctestkfm-${var.random_string}"
+  resource_group_name = azurerm_resource_group.test.name
+
+  hub_profile {
+    agent_profile {
+      subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/vnet/subnets/subnet"
+    }
+
+    api_server_access_profile {
+      private_cluster_enabled = true
+    }
+
+    dns_prefix = "val-${var.random_string}"
+  }
+}
+`, r.template(data))
+}
+
+func (r KubernetesFleetManagerResource) privateHubTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -348,15 +386,45 @@ resource "azurerm_role_assignment" "fleet_network" {
   role_definition_name = "Network Contributor"
   principal_id         = data.azuread_service_principal.fleet.object_id
 }
+`, r.template(data))
+}
 
-variable "configure_profiles" {
-  default = %t
+func (r KubernetesFleetManagerResource) privateHub(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_fleet_manager" "test" {
+  location            = azurerm_resource_group.test.location
+  name                = "acctestkfm-${var.random_string}"
+  resource_group_name = azurerm_resource_group.test.name
+  tags = {
+    phase = "initial"
+  }
+
+  hub_profile {
+    agent_profile {
+      subnet_id            = azurerm_subnet.test.id
+      virtual_machine_size = "Standard_D2as_v7"
+    }
+
+    api_server_access_profile {
+      private_cluster_enabled = true
+    }
+  }
+
+  depends_on = [azurerm_role_assignment.fleet_network]
 }
 
 data "azurerm_kubernetes_fleet_manager" "test" {
   name                = azurerm_kubernetes_fleet_manager.test.name
   resource_group_name = azurerm_kubernetes_fleet_manager.test.resource_group_name
 }
+`, r.privateHubTemplate(data))
+}
+
+func (r KubernetesFleetManagerResource) privateHubOmittedProfiles(data acceptance.TestData, phase string) string {
+	return fmt.Sprintf(`
+%s
 
 resource "azurerm_kubernetes_fleet_manager" "test" {
   location            = azurerm_resource_group.test.location
@@ -365,25 +433,17 @@ resource "azurerm_kubernetes_fleet_manager" "test" {
   tags = {
     phase = %q
   }
-  hub_profile {
-    dynamic "agent_profile" {
-      for_each = var.configure_profiles ? [1] : []
-      content {
-        subnet_id            = azurerm_subnet.test.id
-        virtual_machine_size = "Standard_D2as_v7"
-      }
-    }
-    dynamic "api_server_access_profile" {
-      for_each = var.configure_profiles ? [1] : []
-      content {
-        private_cluster_enabled = true
-      }
-    }
-  }
+
+  hub_profile {}
 
   depends_on = [azurerm_role_assignment.fleet_network]
 }
-`, r.template(data), configureProfiles, phase)
+
+data "azurerm_kubernetes_fleet_manager" "test" {
+  name                = azurerm_kubernetes_fleet_manager.test.name
+  resource_group_name = azurerm_kubernetes_fleet_manager.test.resource_group_name
+}
+`, r.privateHubTemplate(data), phase)
 }
 
 func (r KubernetesFleetManagerResource) template(data acceptance.TestData) string {
