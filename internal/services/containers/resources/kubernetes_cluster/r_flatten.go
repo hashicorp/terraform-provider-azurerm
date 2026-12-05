@@ -99,8 +99,13 @@ func bootstrapProfileContainerRegistryIDConfigured(rawConfig cty.Value, stateReg
 	if !rawConfig.IsKnown() || rawConfig.IsNull() {
 		return stateRegistryID != ""
 	}
-	rawBootstrapProfile, ok := rawConfig.AsValueMap()["bootstrap_profile"]
-	if !ok || rawBootstrapProfile.IsNull() {
+
+	if !rawConfig.Type().IsObjectType() || !rawConfig.Type().HasAttribute("bootstrap_profile") {
+		return false
+	}
+
+	rawBootstrapProfile := rawConfig.GetAttr("bootstrap_profile")
+	if rawBootstrapProfile.IsNull() {
 		return false
 	}
 	if !rawBootstrapProfile.IsKnown() {
@@ -109,14 +114,21 @@ func bootstrapProfileContainerRegistryIDConfigured(rawConfig cty.Value, stateReg
 	if rawBootstrapProfile.LengthInt() == 0 {
 		return false
 	}
+
 	rawProfile := rawBootstrapProfile.AsValueSlice()[0]
 	if !rawProfile.IsKnown() || rawProfile.IsNull() {
 		return stateRegistryID != ""
 	}
-	rawRegistryID := rawProfile.AsValueMap()["container_registry_id"]
+
+	if !rawProfile.Type().IsObjectType() || !rawProfile.Type().HasAttribute("container_registry_id") {
+		return false
+	}
+
+	rawRegistryID := rawProfile.GetAttr("container_registry_id")
 	if !rawRegistryID.IsKnown() {
 		return stateRegistryID != ""
 	}
+
 	return !rawRegistryID.IsNull()
 }
 

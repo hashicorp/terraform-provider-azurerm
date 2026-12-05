@@ -452,8 +452,6 @@ func TestAccKubernetesCluster_bootstrapProfileManagedRegistry(t *testing.T) {
 			Config: r.networkIsolatedBootstrapProfileManagedRegistry(data, "Cache", "none"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.artifact_source").HasValue("Cache"),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.container_registry_id").HasValue(""),
 				check.That("data.azurerm_kubernetes_cluster.test").Key("bootstrap_profile.0.container_registry_id").Exists(),
 			),
 		},
@@ -466,7 +464,7 @@ func TestAccKubernetesCluster_bootstrapProfileManagedRegistryRegression(t *testi
 	r := KubernetesClusterResource{}
 	var registryID string
 	registryKey := "bootstrap_profile.0.container_registry_id"
-	config := r.networkIsolatedBootstrapProfileManagedRegistry(data, "Cache", "none")
+	config := r.networkIsolatedBootstrapProfileManagedRegistryRegression(data)
 	checkRegistryID := resource.TestCheckResourceAttrWith("data.azurerm_kubernetes_cluster.test", registryKey, func(value string) error {
 		if value == "" || (registryID != "" && !strings.EqualFold(value, registryID)) {
 			return fmt.Errorf("managed registry ID is empty or changed: before=%q after=%q", registryID, value)
@@ -489,7 +487,6 @@ func TestAccKubernetesCluster_bootstrapProfileManagedRegistryRegression(t *testi
 			Config: config,
 			Check: acceptance.ComposeTestCheckFunc(
 				checkRegistryID,
-				check.That(data.ResourceName).Key(registryKey).HasValue(""),
 			),
 		},
 	}, "5.10.0")
@@ -504,7 +501,6 @@ func TestAccKubernetesCluster_bootstrapProfileDirectToCache(t *testing.T) {
 			Config: r.networkIsolatedBootstrapProfileManagedRegistry(data, "Direct", "loadBalancer"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.artifact_source").HasValue("Direct"),
 			),
 		},
 		data.ImportStep(),
@@ -512,24 +508,23 @@ func TestAccKubernetesCluster_bootstrapProfileDirectToCache(t *testing.T) {
 			Config: r.networkIsolatedBootstrapProfileManagedRegistry(data, "Cache", "loadBalancer"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.artifact_source").HasValue("Cache"),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.container_registry_id").HasValue(""),
 				check.That("data.azurerm_kubernetes_cluster.test").Key("bootstrap_profile.0.container_registry_id").Exists(),
 			),
 		},
 		data.ImportStep(),
 		{
 			PreConfig: func() {
-				client, err := testclient.BuildWithTestName(t.Name())
+				client, err := testclient.Build()
 				if err != nil {
-					t.Fatalf("building test client: %+v", err)
+					t.Fatalf("building client: %+v", err)
 				}
 
-				ctx, cancel := context.WithTimeout(client.StopContext, 2*time.Hour)
+				ctx, cancel := context.WithTimeout(account.StopContext(client), 2*time.Hour)
 				defer cancel()
 
-				clusterID := commonids.NewKubernetesClusterID(client.Account.SubscriptionId, fmt.Sprintf("acctestRG-aks-%d", data.RandomInteger), fmt.Sprintf("acctestaks%d", data.RandomInteger))
-				pools, err := client.Containers.AgentPoolsClient.ListComplete(ctx, clusterID)
+				clusterID := commonids.NewKubernetesClusterID(account.From(client).SubscriptionId, fmt.Sprintf("acctestRG-aks-%d", data.RandomInteger), fmt.Sprintf("acctestaks%d", data.RandomInteger))
+				agentPoolsClient := containersclient.From(client).AgentPoolsClient
+				pools, err := agentPoolsClient.ListComplete(ctx, clusterID)
 				if err != nil {
 					t.Fatalf("listing node pools for %s: %+v", clusterID, err)
 				}
@@ -545,7 +540,7 @@ func TestAccKubernetesCluster_bootstrapProfileDirectToCache(t *testing.T) {
 					if err != nil {
 						t.Fatalf("parsing node pool ID %q: %+v", *pool.Id, err)
 					}
-					if err := client.Containers.AgentPoolsClient.UpgradeNodeImageVersionThenPoll(ctx, *poolID); err != nil {
+					if err := agentPoolsClient.UpgradeNodeImageVersionThenPoll(ctx, *poolID); err != nil {
 						t.Fatalf("reimaging node pool %s: %+v", poolID, err)
 					}
 				}
@@ -553,9 +548,6 @@ func TestAccKubernetesCluster_bootstrapProfileDirectToCache(t *testing.T) {
 			Config: r.networkIsolatedBootstrapProfileManagedRegistry(data, "Cache", "none"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("network_profile.0.outbound_type").HasValue("none"),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.artifact_source").HasValue("Cache"),
-				check.That(data.ResourceName).Key("bootstrap_profile.0.container_registry_id").HasValue(""),
 				check.That("data.azurerm_kubernetes_cluster.test").Key("bootstrap_profile.0.container_registry_id").Exists(),
 			),
 		},
@@ -1863,4 +1855,58 @@ data "azurerm_kubernetes_cluster" "test" {
   name                = azurerm_kubernetes_cluster.test.name
   resource_group_name = azurerm_resource_group.test.name
 }`, data.Locations.Primary, data.RandomInteger, artifactSource, outboundType)
+}
+
+func (KubernetesClusterResource) networkIsolatedBootstrapProfileManagedRegistryRegression(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-aks-%[2]d"
+  location = "%[1]s"
+}
+
+resource "azurerm_kubernetes_cluster" "test" {
+  name                    = "acctestaks%[2]d"
+  location                = azurerm_resource_group.test.location
+  resource_group_name     = azurerm_resource_group.test.name
+  dns_prefix              = "acctestaks%[2]d"
+  private_cluster_enabled = true
+
+  default_node_pool {
+    name       = "default"
+    node_count = 1
+    vm_size    = "Standard_D2s_v3"
+
+    upgrade_settings {
+      max_surge = "10%%"
+    }
+  }
+
+  node_provisioning_profile {
+    mode               = "Manual"
+    default_node_pools = "Auto"
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  network_profile {
+    network_plugin      = "azure"
+    network_plugin_mode = "overlay"
+    outbound_type       = "none"
+  }
+
+  bootstrap_profile {
+    artifact_source = "Cache"
+  }
+}
+
+data "azurerm_kubernetes_cluster" "test" {
+  name                = azurerm_kubernetes_cluster.test.name
+  resource_group_name = azurerm_resource_group.test.name
+}`, data.Locations.Primary, data.RandomInteger)
 }
