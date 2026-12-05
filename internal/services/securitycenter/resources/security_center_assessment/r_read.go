@@ -43,7 +43,7 @@ func resourceSecurityCenterAssessmentRead(d *pluginsdk.ResourceData, meta any) e
 	if props := resp.AssessmentProperties; props != nil {
 		d.Set("additional_data", pluginsdk.FlattenMapStringPtrString(props.AdditionalData))
 		if err := d.Set("status", flattenSecurityCenterAssessmentStatus(props.Status)); err != nil {
-			return fmt.Errorf("setting `status`: %s", err)
+			return fmt.Errorf("setting `status`: %+v", err)
 		}
 	}
 

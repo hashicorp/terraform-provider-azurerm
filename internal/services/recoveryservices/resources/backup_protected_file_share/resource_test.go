@@ -33,7 +33,7 @@ func TestAccBackupProtectedFileShare_basic(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -53,7 +53,7 @@ func TestAccBackupProtectedFileShare_multiple(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.baseMultiple(data),
 		},
@@ -73,7 +73,7 @@ func TestAccBackupProtectedFileShare_requiresImport(t *testing.T) {
 			),
 		},
 		data.RequiresImportErrorStep(r.requiresImport),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -92,18 +92,22 @@ func TestAccBackupProtectedFileShare_updateBackupPolicyId(t *testing.T) {
 			// Create resources and link first backup policy id
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "backup_policy_id", fBackupPolicyResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			// Modify backup policy id to the second one
 			// Set Destroy false to prevent error from cleaning up dangling resource
 			Config: r.updatePolicy(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "backup_policy_id", sBackupPolicyResourceName, "id"),
 			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			// Remove protected items first before the associated policies are deleted
 			Config: r.base(data),
 		},

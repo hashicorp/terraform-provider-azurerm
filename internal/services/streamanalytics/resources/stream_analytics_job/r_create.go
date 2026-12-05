@@ -60,7 +60,7 @@ func resourceStreamAnalyticsJobCreate(d *pluginsdk.ResourceData, meta any) error
 
 	if jobType == string(streamingjobs.JobTypeEdge) {
 		if _, ok := d.GetOk("streaming_units"); ok {
-			return errors.New("the job type `Edge` doesn't support `streaming_units`")
+			return errors.New("the job type `Edge` does not support `streaming_units`")
 		}
 	} else {
 		if v, ok := d.GetOk("streaming_units"); ok {
@@ -115,7 +115,7 @@ func resourceStreamAnalyticsJobCreate(d *pluginsdk.ResourceData, meta any) error
 
 	if jobType == string(streamingjobs.JobTypeEdge) {
 		if _, ok := d.GetOk("stream_analytics_cluster_id"); ok {
-			return errors.New("the job type `Edge` doesn't support `stream_analytics_cluster_id`")
+			return errors.New("the job type `Edge` does not support `stream_analytics_cluster_id`")
 		}
 	} else {
 		if streamAnalyticsCluster := d.Get("stream_analytics_cluster_id"); streamAnalyticsCluster != "" {

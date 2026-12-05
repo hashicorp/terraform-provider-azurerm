@@ -67,7 +67,7 @@ func synapseKeysRefresh(ctx context.Context, meta any, resourceGroup string, wor
 
 		resp, err := client.Get(ctx, resourceGroup, workspaceName, keyName)
 		if err != nil {
-			return nil, "nil", fmt.Errorf("polling for the status of encryption key '%q' (Workspace %q): %v", keyName, workspaceName, err)
+			return nil, "nil", fmt.Errorf("polling for the status of encryption key '%q' (Workspace %q): %+v", keyName, workspaceName, err)
 		}
 
 		if resp.KeyProperties != nil && resp.IsActiveCMK != nil {

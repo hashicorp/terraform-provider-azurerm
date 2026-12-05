@@ -123,6 +123,7 @@ func TestAccAutomationRuntimeEnvironment_update_package(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

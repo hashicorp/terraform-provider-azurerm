@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceFlexibleServerConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceFlexibleServerConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every server setting already exists, this sets one
 	subscriptionId := account.From(meta).SubscriptionId
 	client := postgresclient.From(meta).FlexibleServersConfigurationsClient
 	ctx, cancel := timeouts.ForUpdate(meta, d)

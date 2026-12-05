@@ -162,6 +162,7 @@ func TestAccNotificationHubAuthorizationRule_updated(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.manage(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -175,6 +176,7 @@ func TestAccNotificationHubAuthorizationRule_updated(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -37,7 +37,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("administrator_login_password") {
 				if model.SourceResourceId == "" && model.AdministratorLoginPassword == "" {
-					return errors.New("`administrator_login_password` is required when `source_resource_id` isn't set")
+					return errors.New("`administrator_login_password` is required when `source_resource_id` is not set")
 				}
 
 				parameters.Properties.AdministratorLoginPassword = &model.AdministratorLoginPassword
@@ -57,7 +57,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("coordinator_storage_quota_in_mb") {
 				if model.SourceResourceId == "" && model.CoordinatorStorageQuotaInMb == 0 {
-					return errors.New("`coordinator_storage_quota_in_mb` is required when `source_resource_id` isn't set")
+					return errors.New("`coordinator_storage_quota_in_mb` is required when `source_resource_id` is not set")
 				}
 
 				parameters.Properties.CoordinatorStorageQuotaInMb = &model.CoordinatorStorageQuotaInMb
@@ -65,7 +65,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("coordinator_vcore_count") {
 				if model.SourceResourceId == "" && model.CoordinatorVCoreCount == 0 {
-					return errors.New("`coordinator_vcore_count` is required when `source_resource_id` isn't set")
+					return errors.New("`coordinator_vcore_count` is required when `source_resource_id` is not set")
 				}
 
 				parameters.Properties.CoordinatorVCores = &model.CoordinatorVCoreCount

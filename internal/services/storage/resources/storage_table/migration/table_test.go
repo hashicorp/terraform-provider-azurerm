@@ -10,7 +10,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
 )
 
 func TestTableStateV0ToV1(t *testing.T) {
@@ -29,8 +30,8 @@ func TestTableStateV0ToV1(t *testing.T) {
 			"storage_account_name": "account1",
 		}
 
-		meta := &clients.Client{
-			Account: &clients.ResourceManagerAccount{
+		meta := sdktest.ClientProvider{
+			Account: &account.ResourceManagerAccount{
 				Environment: *cloud,
 			},
 		}
@@ -69,8 +70,8 @@ func TestTableStateV1ToV2(t *testing.T) {
 	for _, cloud := range clouds {
 		t.Logf("[DEBUG] Testing with Cloud %q", cloud.Name)
 
-		meta := &clients.Client{
-			Account: &clients.ResourceManagerAccount{
+		meta := sdktest.ClientProvider{
+			Account: &account.ResourceManagerAccount{
 				Environment: *cloud,
 			},
 		}

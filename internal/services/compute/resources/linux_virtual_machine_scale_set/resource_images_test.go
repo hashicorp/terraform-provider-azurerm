@@ -61,7 +61,7 @@ func TestAccLinuxVirtualMachineScaleSet_imagesFromCapturedVirtualMachineImage(t 
 	r := LinuxVirtualMachineScaleSetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// provision a Virtual Machine and capture two images from its managed OS disk
 			Config: r.imagesFromVirtualMachinePrerequisitesWithImage(data),
 		},
@@ -161,7 +161,7 @@ func TestAccLinuxVirtualMachineScaleSet_imagesPlan(t *testing.T) {
 	sku := "jenkins-with-centos-77-cw"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(publisher, offer, sku)),

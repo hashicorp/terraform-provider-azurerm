@@ -25,7 +25,7 @@ func resourceApiManagementAuthorizationServerDelete(d *pluginsdk.ResourceData, m
 
 	if resp, err := client.Delete(ctx, *id, authorizationserver.DeleteOperationOptions{}); err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting %s: %s", *id, err)
+			return fmt.Errorf("deleting %s: %+v", *id, err)
 		}
 	}
 

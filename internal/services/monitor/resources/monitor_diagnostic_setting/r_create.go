@@ -34,7 +34,7 @@ func resourceMonitorDiagnosticSettingCreate(d *pluginsdk.ResourceData, meta any)
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing Monitor Diagnostic Setting %q for Resource %q: %s", id.DiagnosticSettingName, id.ResourceUri, err)
+				return fmt.Errorf("checking for presence of existing Monitor Diagnostic Setting %q for Resource %q: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 			}
 		}
 
@@ -120,7 +120,7 @@ func resourceMonitorDiagnosticSettingCreate(d *pluginsdk.ResourceData, meta any)
 		RetryErrorStatusCodes: []int{http.StatusNotFound},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for Monitor Diagnostic Setting %q for Resource %q to become ready: %s", id.DiagnosticSettingName, id.ResourceUri, err)
+		return fmt.Errorf("waiting for Monitor Diagnostic Setting %q for Resource %q to become ready: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 
 	d.SetId(resourceId)

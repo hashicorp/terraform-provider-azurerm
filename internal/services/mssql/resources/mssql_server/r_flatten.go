@@ -80,7 +80,7 @@ func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 
 	connection, err := connectionClient.Get(ctx, pointer.From(id))
 	if err != nil {
-		return fmt.Errorf("retrieving SQL Server Blob Connection Policy %s: %v ", id, err)
+		return fmt.Errorf("retrieving SQL Server Blob Connection Policy %s: %+v ", id, err)
 	}
 
 	if model := connection.Model; model != nil && model.Properties != nil {
@@ -89,7 +89,7 @@ func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 
 	restorableListPage, err := restorableDroppedDatabasesClient.ListByServerComplete(ctx, pointer.From(id))
 	if err != nil {
-		return fmt.Errorf("listing SQL Server Restorable Dropped Databases %s: %v", id, err)
+		return fmt.Errorf("listing SQL Server Restorable Dropped Databases %s: %+v", id, err)
 	}
 
 	if err := d.Set("restorable_dropped_database_ids", flattenSqlServerRestorableDatabases(restorableListPage)); err != nil {

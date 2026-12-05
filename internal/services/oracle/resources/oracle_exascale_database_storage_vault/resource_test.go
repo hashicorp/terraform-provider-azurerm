@@ -43,6 +43,7 @@ func TestAccDbStorageVaultResource_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("high_capacity_database_storage.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

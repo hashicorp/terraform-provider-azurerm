@@ -159,7 +159,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 			roleIDs, _ := GetPolicyRoleDefinitionIDs(policyRuleStr)
 			d.Set("role_definition_ids", roleIDs)
 		} else {
-			return fmt.Errorf("flattening Policy Definition Rule %q: %+v", name, err)
+			return fmt.Errorf("flattening Policy Definition Rule %q: it was empty", name)
 		}
 
 		if metadataStr := FlattenJSON(policyDefinition.Metadata); metadataStr != "" {
@@ -169,7 +169,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 		if parametersStr, err := FlattenParameterDefinitionsValueToStringTrack1(policyDefinition.Parameters); err == nil {
 			d.Set("parameters", parametersStr)
 		} else {
-			return fmt.Errorf("failed to flatten Policy Parameters %q: %+v", name, err)
+			return fmt.Errorf("flattening Policy Parameters %q: %+v", name, err)
 		}
 
 		return nil

@@ -33,7 +33,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 
@@ -49,7 +49,7 @@ func resourceAutomationConnectionCreate(d *pluginsdk.ResourceData, meta any) err
 	// check `type` exists and required fields are passed by users
 	connectionType, err := connectionTypeClient.Get(ctx, connectionTypeId)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 	if connectionType.Model != nil && connectionType.Model.Properties != nil && connectionType.Model.Properties.FieldDefinitions != nil {
 		var missingFields []string
