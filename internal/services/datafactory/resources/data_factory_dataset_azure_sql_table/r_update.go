@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
@@ -55,16 +56,18 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("linked_service_id") {
-				linkedServiceId, err := parse.LinkedServiceID(data.LinkedServiceId)
+				// TODO 6.0 - move to the case-sensitive parser when validation.AsGeneratedID is removed: this parses a config
+				// value which the paired validators accept with legacy casing, and configs cannot be migrated.
+				linkedServiceId, err := linkedservices.ParseLinkedServiceIDInsensitively(data.LinkedServiceId)
 				if err != nil {
 					return err
 				}
-				if linkedServiceId.SubscriptionId != id.SubscriptionId || linkedServiceId.ResourceGroup != id.ResourceGroup || linkedServiceId.FactoryName != id.FactoryName {
+				if linkedServiceId.SubscriptionId != id.SubscriptionId || linkedServiceId.ResourceGroupName != id.ResourceGroup || linkedServiceId.FactoryName != id.FactoryName {
 					return fmt.Errorf("checking the linked service %s: not within the same data factory as this dataset %s", data.LinkedServiceId, id.ID())
 				}
 				azureSqlTable.LinkedServiceName = &datafactory.LinkedServiceReference{
 					Type:          pointer.To("LinkedServiceReference"),
-					ReferenceName: pointer.To(linkedServiceId.Name),
+					ReferenceName: pointer.To(linkedServiceId.LinkedServiceName),
 				}
 			}
 

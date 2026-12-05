@@ -40,8 +40,12 @@ func RegisterResource() *pluginsdk.Resource {
 
 			client := containersclient.From(meta).KubernetesClustersClient
 			resp, err := client.Get(ctx, *resourceId)
-			if err != nil || resp.Model == nil {
+			if err != nil {
 				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving %s: %+v", *resourceId, err)
+			}
+
+			if resp.Model == nil {
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving %s: `model` was nil", *resourceId)
 			}
 
 			if resp.Model.Sku == nil || resp.Model.Sku.Name == nil {
