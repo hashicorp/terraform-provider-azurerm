@@ -40,10 +40,6 @@ func SetIDAndIdentityCallback(client any, id resourceids.ResourceId, d *pluginsd
 	return setIDCallback(client, id, d, true, pluginsdk.ResourceTypeForIdentityDefault)
 }
 
-func SetIDAndIdentityWithTypeCallback(client any, id resourceids.ResourceId, d *pluginsdk.ResourceData, identityType pluginsdk.ResourceTypeForIdentity) func() error {
-	return setIDCallback(client, id, d, true, identityType)
-}
-
 // Typed resources
 
 func (rmd ResourceMetaData) SetIDCallback(id resourceids.ResourceId) func() error {

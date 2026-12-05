@@ -121,7 +121,7 @@ func resourceCdnEndpointUpdate(d *pluginsdk.ResourceData, meta any) error {
 			deliveryRulesRaw := d.Get("delivery_rule").([]any)
 			deliveryPolicy, err := expandArmCdnEndpointDeliveryPolicy(globalDeliveryRulesRaw, deliveryRulesRaw)
 			if err != nil {
-				return fmt.Errorf("expanding `global_delivery_rule` or `delivery_rule`: %s", err)
+				return fmt.Errorf("expanding `global_delivery_rule` or `delivery_rule`: %+v", err)
 			}
 
 			if profile.Sku.Name != cdn.SkuNameStandardMicrosoft && len(*deliveryPolicy.Rules) > 0 {

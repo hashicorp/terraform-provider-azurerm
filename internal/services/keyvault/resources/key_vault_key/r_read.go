@@ -46,7 +46,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", id.KeyVaultBaseURL, err)
 	}
 	if keyVaultIdRaw == nil {
 		log.Printf("[DEBUG] Unable to determine the Resource ID for the Key Vault at URL %q - removing from state!", id.KeyVaultBaseURL)
@@ -60,7 +60,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if key vault %q for Key %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+		return fmt.Errorf("checking if key vault %q for Key %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Key %q Key Vault %q was not found in Key Vault at URI %q - removing from state", id.Name, *keyVaultId, id.KeyVaultBaseURL)
@@ -134,11 +134,11 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 			case keys.JsonWebKeyTypeRSA, keys.JsonWebKeyTypeRSANegativeHSM:
 				nBytes, err := base64.RawURLEncoding.DecodeString(*key.N)
 				if err != nil {
-					return fmt.Errorf("failed to decode N: %+v", err)
+					return fmt.Errorf("decoding N: %+v", err)
 				}
 				eBytes, err := base64.RawURLEncoding.DecodeString(*key.E)
 				if err != nil {
-					return fmt.Errorf("failed to decode E: %+v", err)
+					return fmt.Errorf("decoding E: %+v", err)
 				}
 				publicKey := &rsa.PublicKey{
 					N: big.NewInt(0).SetBytes(nBytes),
@@ -146,17 +146,17 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				err = readPublicKey(d, publicKey)
 				if err != nil {
-					return fmt.Errorf("failed to read public key: %+v", err)
+					return fmt.Errorf("reading public key: %+v", err)
 				}
 			case keys.JsonWebKeyTypeEC, keys.JsonWebKeyTypeECNegativeHSM:
 				// do ec keys
 				xBytes, err := base64.RawURLEncoding.DecodeString(*key.X)
 				if err != nil {
-					return fmt.Errorf("failed to decode X: %+v", err)
+					return fmt.Errorf("decoding X: %+v", err)
 				}
 				yBytes, err := base64.RawURLEncoding.DecodeString(*key.Y)
 				if err != nil {
-					return fmt.Errorf("failed to decode Y: %+v", err)
+					return fmt.Errorf("decoding Y: %+v", err)
 				}
 				// X/Y are deprecated since go 1.26 in favour of ecdsa.ParseUncompressedPublicKey, which needs the curve up front
 				publicKey := &ecdsa.PublicKey{
@@ -173,7 +173,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				if publicKey.Curve != nil {
 					if err = readPublicKey(d, publicKey); err != nil {
-						return fmt.Errorf("failed to read public key: %+v", err)
+						return fmt.Errorf("reading public key: %+v", err)
 					}
 				}
 			}
@@ -189,7 +189,7 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 		switch {
 		case response.WasForbidden(respPolicy.HttpResponse):
 			// If client is not authorized to access the policy:
-			return fmt.Errorf("current client lacks permissions to read Key Rotation Policy for Key %q (%q, Vault url: %q), please update this as described here: %s : %v", id.Name, *keyVaultId, id.KeyVaultBaseURL, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
+			return fmt.Errorf("current client lacks permissions to read Key Rotation Policy for Key %q (%q, Vault url: %q), please update this as described here: %s : %+v", id.Name, *keyVaultId, id.KeyVaultBaseURL, "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_key#example-usage", err)
 		case response.WasNotFound(respPolicy.HttpResponse):
 			if resp.Model != nil {
 				return tags.FlattenAndSet(d, tags.FromTypedObject(pointer.From(resp.Model.Tags)))
@@ -249,7 +249,7 @@ func (d deleteAndPurgeKey) NestedItemHasBeenPurged(ctx context.Context) (autores
 func readPublicKey(d *pluginsdk.ResourceData, pubKey any) error {
 	pubKeyBytes, err := x509.MarshalPKIXPublicKey(pubKey)
 	if err != nil {
-		return fmt.Errorf("failed to marshal public key error: %s", err)
+		return fmt.Errorf("marshalling public key: %+v", err)
 	}
 	pubKeyPemBlock := &pem.Block{
 		Type:  "PUBLIC KEY",

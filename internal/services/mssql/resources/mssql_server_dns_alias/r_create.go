@@ -40,14 +40,14 @@ func (m Resource) Create() sdk.ResourceFunc {
 				existing, err := client.Get(ctx, id)
 				if !response.WasNotFound(existing.HttpResponse) {
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %v", id, err)
+						return fmt.Errorf("retrieving %s: %+v", id, err)
 					}
 					return metadata.ResourceRequiresImport(m.ResourceType(), id)
 				}
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, metadata.SetIDCallback(&id)); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 			metadata.SetID(id)
 

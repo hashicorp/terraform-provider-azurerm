@@ -30,6 +30,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_multipleNetworkProfiles(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -44,6 +45,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_networkSecurityGroup(t *testing.T
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 

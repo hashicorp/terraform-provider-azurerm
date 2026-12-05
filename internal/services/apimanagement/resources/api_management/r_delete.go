@@ -40,7 +40,7 @@ func resourceApiManagementServiceDelete(d *pluginsdk.ResourceData, meta any) err
 
 	resp, err := client.Delete(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("deleting %s: %v", *id, err)
+		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
 	isLroStatus := resp.HttpResponse.StatusCode == http.StatusCreated || resp.HttpResponse.StatusCode == http.StatusAccepted
@@ -57,7 +57,7 @@ func resourceApiManagementServiceDelete(d *pluginsdk.ResourceData, meta any) err
 		}
 	} else {
 		if err := resp.Poller.PollUntilDone(ctx); err != nil {
-			return fmt.Errorf("deleting %s: %v", *id, err)
+			return fmt.Errorf("deleting %s: %+v", *id, err)
 		}
 	}
 

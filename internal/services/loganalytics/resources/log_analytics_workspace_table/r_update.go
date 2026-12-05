@@ -31,7 +31,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading Log Analytics Workspace Table %s: %v", id, err)
+				return fmt.Errorf("reading Log Analytics Workspace Table %s: %+v", id, err)
 			}
 
 			if model := existing.Model; model != nil {
@@ -64,7 +64,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					}
 
 					if err := client.UpdateThenPoll(ctx, *id, updateInput); err != nil {
-						return fmt.Errorf("failed to update table: %s: %+v", id.TableName, err)
+						return fmt.Errorf("updating table: %s: %+v", id.TableName, err)
 					}
 				}
 			}

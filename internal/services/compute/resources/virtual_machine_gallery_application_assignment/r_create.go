@@ -44,7 +44,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			virtualMachine := resp.Model
 			if virtualMachine == nil {
-				return fmt.Errorf("retrieving model of existing %q: %+v", *virtualMachineID, err)
+				return fmt.Errorf("retrieving %s: `model` was nil", *virtualMachineID)
 			}
 
 			if virtualMachine.Properties == nil {

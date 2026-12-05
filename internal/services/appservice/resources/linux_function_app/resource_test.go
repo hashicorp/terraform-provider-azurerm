@@ -659,6 +659,7 @@ func TestAccLinuxFunctionApp_consumptionCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("kind").HasValue("functionapp,linux"),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 	})
 }
 

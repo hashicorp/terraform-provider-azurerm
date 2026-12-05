@@ -124,7 +124,7 @@ func resourceAppConfigurationUpdate(d *pluginsdk.ResourceData, meta any) error {
 		oldValue := pointer.From(existing.Model.Properties.EnablePurgeProtection)
 
 		if oldValue && !newValue {
-			return fmt.Errorf("updating %s: once Purge Protection has been Enabled it's not possible to disable it", *id)
+			return fmt.Errorf("updating %s: once Purge Protection has been Enabled it is not possible to disable it", *id)
 		}
 		update.Properties.EnablePurgeProtection = pointer.To(d.Get("purge_protection_enabled").(bool))
 	}

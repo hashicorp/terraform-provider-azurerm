@@ -107,6 +107,7 @@ func TestAccVirtualNetworkPeering_update(t *testing.T) {
 				check.That(secondResourceName).Key("allow_forwarded_traffic").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.basicUpdate(data),
@@ -119,6 +120,7 @@ func TestAccVirtualNetworkPeering_update(t *testing.T) {
 				check.That(secondResourceName).Key("allow_forwarded_traffic").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

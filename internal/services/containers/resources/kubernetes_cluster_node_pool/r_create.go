@@ -85,7 +85,7 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 		}
 	}
 	if !defaultPoolIsVMSS {
-		return fmt.Errorf("multiple node pools are only supported when the Default Node Pool uses a VMScaleSet (but %s doesn't)", *clusterId)
+		return fmt.Errorf("multiple node pools are only supported when the Default Node Pool uses a VMScaleSet (but %s does not)", *clusterId)
 	}
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {

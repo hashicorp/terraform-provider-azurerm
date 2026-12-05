@@ -80,6 +80,7 @@ func TestAccStreamAnalyticsJob_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(

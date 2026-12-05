@@ -84,7 +84,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if plan.SshPasswordEnabled {
 				resp, err := client.LocalUsersRegeneratePassword(ctx, id)
 				if err != nil {
-					return fmt.Errorf("generating password for %s: %v", id.ID(), err)
+					return fmt.Errorf("generating password for %s: %+v", id.ID(), err)
 				}
 				if resp.Model == nil {
 					return fmt.Errorf("unexpected nil of the generate password response model for %s", id.ID())

@@ -35,7 +35,7 @@ func resourceVirtualNetworkGatewayConnectionCreate(d *pluginsdk.ResourceData, me
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 
@@ -59,7 +59,7 @@ func resourceVirtualNetworkGatewayConnectionCreate(d *pluginsdk.ResourceData, me
 		}
 
 		if resp.Model == nil {
-			return fmt.Errorf("retrieving %s: %+v", gwid, err)
+			return fmt.Errorf("retrieving %s: `model` was nil", gwid)
 		}
 
 		virtualNetworkGateway = *resp.Model

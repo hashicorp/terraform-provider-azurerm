@@ -61,6 +61,7 @@ func TestAccSynapsePrivateLinkHub_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withUpdateFields(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -69,6 +70,7 @@ func TestAccSynapsePrivateLinkHub_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.ENV").HasValue("Test2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

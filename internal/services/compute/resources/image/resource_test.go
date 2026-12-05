@@ -39,7 +39,7 @@ func TestAccImage_standaloneImage(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setupManagedDisks(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -62,7 +62,7 @@ func TestAccImage_standaloneImage_hyperVGeneration_V2(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setupManagedDisksGen2(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -85,7 +85,7 @@ func TestAccImage_requiresImport(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setupManagedDisks(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -108,7 +108,7 @@ func TestAccImage_customImageFromVMWithExplicitOsDisk(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setupManagedDisks(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -119,9 +119,11 @@ func TestAccImage_customImageFromVMWithExplicitOsDisk(t *testing.T) {
 		{
 			Config: r.customImageFromVMWithManagedDisksProvision(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That("azurerm_image.testdestination").ExistsInAzure(r),
 				data.CheckWithClientForResource(r.virtualMachineExists, "azurerm_linux_virtual_machine.testdestination"),
 			),
 		},
+		data.ImportStepFor("azurerm_image.testdestination"),
 	})
 }
 
@@ -130,7 +132,7 @@ func TestAccImage_customImageFromVMWithManagedDisks(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setupManagedDisks(data),
 			Destroy: false,
@@ -142,9 +144,11 @@ func TestAccImage_customImageFromVMWithManagedDisks(t *testing.T) {
 		{
 			Config: r.customImageFromManagedDiskVMProvision(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That("azurerm_image.testdestination").ExistsInAzure(r),
 				data.CheckWithClientForResource(r.virtualMachineExists, "azurerm_linux_virtual_machine.testdestination"),
 			),
 		},
+		data.ImportStepFor("azurerm_image.testdestination"),
 	})
 }
 
@@ -153,7 +157,7 @@ func TestAccImage_customImageFromVMSSWithExplicitOsDisk(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setupManagedDisks(data),
 			Destroy: false,
@@ -165,9 +169,11 @@ func TestAccImage_customImageFromVMSSWithExplicitOsDisk(t *testing.T) {
 		{
 			Config: r.customImageFromVMSSWithUnmanagedDisksProvision(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That("azurerm_image.testdestination").ExistsInAzure(r),
 				data.CheckWithClientForResource(r.virtualMachineScaleSetExists, "azurerm_linux_virtual_machine_scale_set.testdestination"),
 			),
 		},
+		data.ImportStepFor("azurerm_image.testdestination"),
 	})
 }
 
@@ -176,7 +182,7 @@ func TestAccImage_standaloneImageEncrypt(t *testing.T) {
 	r := ImageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setupManagedDisksWithKV(data),
 			Check: acceptance.ComposeTestCheckFunc(

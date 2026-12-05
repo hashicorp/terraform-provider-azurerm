@@ -18,7 +18,7 @@ import (
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/accounts"
 )
 
-func (a Resource) Create() sdk.ResourceFunc {
+func (a Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - a setting of the storage account, which always has one
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
@@ -69,7 +69,7 @@ func (a Resource) Create() sdk.ResourceFunc {
 
 			client, err := storageClient.AccountsDataPlaneClient(ctx, *accountDetails, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Accounts Data Plane Client: %s", err)
+				return fmt.Errorf("building Accounts Data Plane Client: %+v", err)
 			}
 
 			properties := accounts.StorageServiceProperties{

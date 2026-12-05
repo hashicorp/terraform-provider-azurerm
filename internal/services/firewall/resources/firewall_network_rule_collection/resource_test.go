@@ -116,6 +116,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRuleCollections(t *testing.T) 
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multiple(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -131,6 +132,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRuleCollections(t *testing.T) 
 				acceptance.TestCheckResourceAttr(secondRule, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -166,6 +168,7 @@ func TestAccFirewallNetworkRuleCollection_update(t *testing.T) {
 				acceptance.TestCheckResourceAttr(secondResourceName, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -181,6 +184,7 @@ func TestAccFirewallNetworkRuleCollection_update(t *testing.T) {
 				acceptance.TestCheckResourceAttr(secondResourceName, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -199,6 +203,7 @@ func TestAccFirewallNetworkRuleCollection_disappears(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		data.DisappearsStep(acceptance.DisappearsStepData{
 			Config:       r.basic,
 			TestResource: r,
@@ -221,6 +226,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRules(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -231,6 +237,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -241,6 +248,7 @@ func TestAccFirewallNetworkRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -259,6 +267,7 @@ func TestAccFirewallNetworkRuleCollection_updateFirewallTags(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateFirewallTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -269,6 +278,7 @@ func TestAccFirewallNetworkRuleCollection_updateFirewallTags(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

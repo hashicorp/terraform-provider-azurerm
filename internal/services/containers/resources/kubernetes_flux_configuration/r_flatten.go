@@ -215,7 +215,7 @@ func flattenRepositoryRefDefinitionModel(input *fluxconfiguration.RepositoryRefD
 		referenceType = FluxGitReferenceTag
 		referenceValue = *input.Tag
 	default:
-		return "", "", errors.New("failed to retrieve git reference")
+		return "", "", errors.New("retrieving git reference: none was set")
 	}
 
 	return referenceType, referenceValue, nil

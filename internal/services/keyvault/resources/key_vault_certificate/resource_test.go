@@ -81,9 +81,10 @@ func TestAccKeyVaultCertificate_disappearsWhenParentKeyVaultDeleted(t *testing.T
 	r := KeyVaultCertificateResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basicGenerate(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClientForResource(r.destroyParentKeyVault, "azurerm_key_vault.test"),
 			),
 			ExpectNonEmptyPlan: true,
@@ -162,7 +163,8 @@ func TestAccKeyVaultCertificate_softDeleteRecovery(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_data_base64").Exists(),
 			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.softDeleteCertificate(data, false),
 		},
 		{
@@ -174,6 +176,7 @@ func TestAccKeyVaultCertificate_softDeleteRecovery(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_data_base64").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -193,6 +196,7 @@ func TestAccKeyVaultCertificate_basicGenerateSans(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_policy.0.x509_certificate_properties.0.subject_alternative_names.0.upns.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -222,7 +226,11 @@ func TestAccKeyVaultCertificate_updateTags(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicGenerateTags(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -241,15 +249,19 @@ func TestAccKeyVaultCertificate_updateCertificate(t *testing.T) {
 		{
 			Config: r.basicGenerateCertificate(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("certificate_policy.0.key_properties.0.key_size").HasValue("2048"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateCertificate(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("certificate_policy.0.key_properties.0.key_size").HasValue("4096"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -316,6 +328,7 @@ func TestAccKeyVaultCertificate_basicExtendedKeyUsage(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_policy.0.x509_certificate_properties.0.extended_key_usage.2").HasValue("1.3.6.1.4.1.311.21.10"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -333,6 +346,7 @@ func TestAccKeyVaultCertificate_emptyExtendedKeyUsage(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_policy.0.x509_certificate_properties.0.extended_key_usage.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -374,6 +388,7 @@ func TestAccKeyVaultCertificate_purge(t *testing.T) {
 				check.That(data.ResourceName).Key("certificate_attribute.0.created").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:  r.basicGenerate(data),
 			Destroy: true,
@@ -438,16 +453,24 @@ func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients sdk.Cli
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := client.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
-	if err != nil || keyVaultIdRaw == nil {
+	if err != nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+	}
+
+	if keyVaultIdRaw == nil {
+		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: `keyVaultIdRaw` was nil", id.KeyVaultBaseURL)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {
 		return nil, err
 	}
 	ok, err := client.Exists(ctx, *keyVaultId)
-	if err != nil || !ok {
-		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	if err != nil {
+		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	}
+
+	if !ok {
+		return nil, fmt.Errorf("key vault %q for Certificate %q in Vault at url %q was not found", *keyVaultId, id.Name, id.KeyVaultBaseURL)
 	}
 
 	cert, err := client.ManagementClient.GetCertificate(ctx, id.KeyVaultBaseURL, id.Name, "")

@@ -70,12 +70,12 @@ func resourceDataFactoryDatasetJSONRead(d *pluginsdk.ResourceData, meta any) err
 	if properties := jsonTable.JSONDatasetTypeProperties; properties != nil {
 		if httpServerLocation, ok := properties.Location.AsHTTPServerLocation(); ok {
 			if err := d.Set("http_server_location", helpers.FlattenDataFactoryDatasetHTTPServerLocation(httpServerLocation)); err != nil {
-				return fmt.Errorf("setting `http_server_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `http_server_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		}
 		if azureBlobStorageLocation, ok := properties.Location.AsAzureBlobStorageLocation(); ok {
 			if err := d.Set("azure_blob_storage_location", helpers.FlattenDataFactoryDatasetAzureBlobStorageLocation(azureBlobStorageLocation)); err != nil {
-				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		}
 

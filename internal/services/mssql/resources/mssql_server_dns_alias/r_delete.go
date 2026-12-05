@@ -23,7 +23,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			}
 			client := mssqlclient.From(metadata.Client).ServerDNSAliasClient
 			if err = client.DeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %s: %v", id, err)
+				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 			return nil
 		},
