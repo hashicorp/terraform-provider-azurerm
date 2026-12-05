@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -292,7 +293,7 @@ func dataSourceDatabricksWorkspaceRead(d *pluginsdk.ResourceData, meta any) erro
 			return fmt.Errorf("setting `managed_disk_identity`: %+v", err)
 		}
 		d.Set("workspace_url", model.Properties.WorkspaceURL)
-		d.Set("location", model.Location)
+		d.Set("location", location.Normalize(model.Location))
 		if err := d.Set("enhanced_security_compliance", flattenWorkspaceEnhancedSecurity(model.Properties.EnhancedSecurityCompliance)); err != nil {
 			return fmt.Errorf("setting `enhanced_security_compliance`: %+v", err)
 		}
