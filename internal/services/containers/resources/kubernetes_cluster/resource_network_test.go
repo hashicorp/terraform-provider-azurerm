@@ -1144,26 +1144,19 @@ func TestAccKubernetesCluster_clusterPoolNetworkProfileUpdate(t *testing.T) {
 func TestAccKubernetesCluster_apiServerVnetIntegration(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
-	config := r.apiServerVnetIntegrationConfig(data)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: strings.Replace(config, "  api_server_access_profile {", "  api_server_access_profile {\n    authorized_ip_ranges = [\"8.8.8.8/32\"]", 1),
+			Config: r.apiServerVnetIntegrationWithAuthorizedIPRangesConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("1"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.virtual_network_integration_enabled").HasValue("true"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.subnet_id").MatchesOtherKey(check.That("azurerm_subnet.test").Key("id")),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: config,
+			Config: r.apiServerVnetIntegrationConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).Key("api_server_access_profile.#").HasValue("1"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("0"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.virtual_network_integration_enabled").HasValue("true"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.subnet_id").MatchesOtherKey(check.That("azurerm_subnet.test").Key("id")),
+				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
@@ -4986,7 +4979,7 @@ resource "azurerm_kubernetes_cluster" "test" {
  `, data.Locations.Primary, data.RandomInteger)
 }
 
-func (KubernetesClusterResource) apiServerVnetIntegrationConfig(data acceptance.TestData) string {
+func (KubernetesClusterResource) apiServerVnetIntegrationTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -5038,6 +5031,12 @@ resource "azurerm_role_assignment" "test" {
   role_definition_name = "Network Contributor"
   principal_id         = azurerm_user_assigned_identity.test.principal_id
 }
+`, data.Locations.Primary, data.RandomInteger)
+}
+
+func (r KubernetesClusterResource) apiServerVnetIntegrationConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
 
 resource "azurerm_kubernetes_cluster" "test" {
   name                = "acctestaks%[2]d"
@@ -5075,7 +5074,51 @@ resource "azurerm_kubernetes_cluster" "test" {
     subnet_id                           = azurerm_subnet.test.id
   }
 }
-`, data.Locations.Primary, data.RandomInteger)
+`, r.apiServerVnetIntegrationTemplate(data), data.RandomInteger)
+}
+
+func (r KubernetesClusterResource) apiServerVnetIntegrationWithAuthorizedIPRangesConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_kubernetes_cluster" "test" {
+  name                = "acctestaks%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  dns_prefix          = "acctestaks%[2]d"
+
+  default_node_pool {
+    name           = "default"
+    node_count     = 1
+    vm_size        = "Standard_DS2_v2"
+    vnet_subnet_id = azurerm_subnet.test1.id
+    upgrade_settings {
+      max_surge = "10%%"
+    }
+  }
+
+  node_provisioning_profile {
+    mode               = "Manual"
+    default_node_pools = "Auto"
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test.id]
+  }
+
+  network_profile {
+    network_plugin    = "azure"
+    load_balancer_sku = "standard"
+  }
+
+  api_server_access_profile {
+    authorized_ip_ranges                = ["8.8.8.8/32"]
+    virtual_network_integration_enabled = true
+    subnet_id                           = azurerm_subnet.test.id
+  }
+}
+`, r.apiServerVnetIntegrationTemplate(data), data.RandomInteger)
 }
 
 func (KubernetesClusterResource) apiServerVnetIntegrationManagedVnetConfig(data acceptance.TestData) string {

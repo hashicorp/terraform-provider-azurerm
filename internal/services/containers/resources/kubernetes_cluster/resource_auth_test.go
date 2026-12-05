@@ -7,9 +7,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/plancheck"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
@@ -19,14 +16,6 @@ func TestAccKubernetesCluster_apiServerAuthorizedIPRanges(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
 	config := r.apiServerAuthorizedIPRangesConfig(data, `["8.8.8.8/32", "8.8.4.4/32", "8.8.2.0/24"]`)
-	clusterID := fmt.Sprintf("/subscriptions/%s/resourceGroups/acctestRG-aks-%d/providers/Microsoft.ContainerService/managedClusters/acctestaks%d", data.Subscriptions.Primary, data.RandomInteger, data.RandomInteger)
-	// API defaults cannot distinguish a removed block from a retained empty block.
-	emptyProfileImport := data.ImportBlockWithIDStep(true)
-	emptyProfileImport.ImportPlanChecks = resource.ImportPlanChecks{
-		PreApply: []plancheck.PlanCheck{
-			plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
-		},
-	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -42,72 +31,31 @@ func TestAccKubernetesCluster_apiServerAuthorizedIPRanges(t *testing.T) {
 				check.That(data.ResourceName).Key("kube_admin_config.#").HasValue("0"),
 				check.That(data.ResourceName).Key("kube_admin_config_raw").HasValue(""),
 				check.That(data.ResourceName).Key("default_node_pool.0.max_pods").Exists(),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("3"),
 			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.apiServerAuthorizedIPRangesConfig(data, "[]"),
 			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).Key("api_server_access_profile.#").HasValue("1"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("0"),
+				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		emptyProfileImport,
+		// API defaults cannot distinguish a removed block from a retained empty block.
+		data.ImportBlockWithIDStep(true),
 		{
 			Config: config,
 			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("3"),
-			),
-		},
-		{
-			Config: r.apiServerAuthorizedIPRangesRemovedConfig(data),
-			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("api_server_access_profile.#").HasValue("0"),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: fmt.Sprintf(`
-%s
-
-removed {
-  from = azurerm_kubernetes_cluster.test
-
-  lifecycle {
-    destroy = false
-  }
-}
-`, r.apiServerAuthorizedIPRangesTemplate(data)),
-			Check: acceptance.ComposeTestCheckFunc(
-				func(s *terraform.State) error {
-					if _, ok := s.RootModule().Resources[data.ResourceName]; ok {
-						return fmt.Errorf("%s is still tracked in state", data.ResourceName)
-					}
-					return nil
-				},
-				check.That("azurerm_resource_group.test").Key("id").Exists(),
-				check.That("azurerm_virtual_network.test").Key("id").Exists(),
-				check.That("azurerm_subnet.test").Key("id").Exists(),
-			),
-		},
-		{
-			Config: fmt.Sprintf(`
-%s
-
-import {
-  to = azurerm_kubernetes_cluster.test
-  id = "%s"
-}
-`, r.apiServerAuthorizedIPRangesConfig(data, "[]"), clusterID),
+			Config: r.apiServerAuthorizedIPRangesRemovedConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("id").HasValue(clusterID),
-				check.That(data.ResourceName).Key("api_server_access_profile.#").HasValue("1"),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -132,7 +132,11 @@ func expandKubernetesClusterAPIAccessProfileUpdate(d *pluginsdk.ResourceData) *m
 		oldProfile := oldProfileRaw.([]any)
 		newProfile := newProfileRaw.([]any)
 		if len(oldProfile) > 0 && len(newProfile) == 0 {
-			profile.AuthorizedIPRanges = pointer.To([]string{})
+			if oldConfig, ok := oldProfile[0].(map[string]any); ok {
+				if oldRanges, ok := oldConfig["authorized_ip_ranges"].(*pluginsdk.Set); ok && oldRanges.Len() > 0 {
+					profile.AuthorizedIPRanges = pointer.To([]string{})
+				}
+			}
 		}
 	}
 	if d.HasChange("api_server_access_profile.0.authorized_ip_ranges") {
