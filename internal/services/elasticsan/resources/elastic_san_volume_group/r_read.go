@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_san_volume_group
@@ -15,13 +15,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elasticsan/2023-01-01/volumegroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	elasticsanclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elasticsan/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ElasticSan.VolumeGroups
+			client := elasticsanclient.From(metadata.Client).VolumeGroups
 			schema := ElasticSANVolumeGroupResourceModel{}
 
 			id, err := volumegroups.ParseVolumeGroupID(metadata.ResourceData.Id())
@@ -119,7 +120,7 @@ func FlattenVolumeGroupEncryption(input *volumegroups.EncryptionProperties) ([]E
 	if input.Identity != nil && input.Identity.UserAssignedIdentity != nil {
 		id, err := commonids.ParseUserAssignedIdentityIDInsensitively(*input.Identity.UserAssignedIdentity)
 		if err != nil {
-			return nil, fmt.Errorf("parsing Encryption User Assigned Identity ID: %+v", err)
+			return nil, err
 		}
 
 		userAssignedIdentityId = id.ID()

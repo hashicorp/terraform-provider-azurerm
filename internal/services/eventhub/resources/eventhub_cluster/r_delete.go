@@ -1,23 +1,24 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventhub_cluster
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/eventhubsclusters"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventHubClusterDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Eventhub.ClusterClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := eventhubclient.From(meta).ClusterClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 	id, err := eventhubsclusters.ParseClusterID(d.Id())
 	if err != nil {
@@ -29,7 +30,7 @@ func resourceEventHubClusterDelete(d *pluginsdk.ResourceData, meta any) error {
 		future, err := client.ClustersDelete(ctx, *id)
 		if err != nil {
 			if strings.Contains(err.Error(), "ClusterMoratoriumInEffect") || response.WasBadRequest(future.HttpResponse) || response.WasStatusCode(future.HttpResponse, http.StatusTooManyRequests) {
-				return pluginsdk.RetryableError(fmt.Errorf("expected eventhub cluster to be deleted but was in pending creation state, retrying"))
+				return pluginsdk.RetryableError(errors.New("expected eventhub cluster to be deleted but was in pending creation state, retrying"))
 			}
 			return pluginsdk.NonRetryableError(fmt.Errorf("deleting %s: %+v", *id, err))
 		}

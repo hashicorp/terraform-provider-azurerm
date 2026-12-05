@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package dedicated_host_group
@@ -11,24 +11,17 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 //go:generate go run ../../../../tools/generator-tests resourceidentity
 
 const azureDedicatedHostGroupResourceName = "azurerm_dedicated_host_group"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDedicatedHostGroupCreate,
-		Read:   resourceDedicatedHostGroupRead,
-		Update: resourceDedicatedHostGroupUpdate,
-		Delete: resourceDedicatedHostGroupDelete,
+		Description: "Manage a Dedicated Host Group.",
+		Create:      resourceDedicatedHostGroupCreate,
+		Read:        resourceDedicatedHostGroupRead,
+		Update:      resourceDedicatedHostGroupUpdate,
+		Delete:      resourceDedicatedHostGroupDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.DedicatedHostGroupId{}),
 

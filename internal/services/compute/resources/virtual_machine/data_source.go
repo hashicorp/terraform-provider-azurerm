@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package virtual_machine
@@ -14,24 +14,19 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceVirtualMachineRead,
+		Description: "Use this data source to access information about an existing Virtual Machine.",
+		Read:        dataSourceVirtualMachineRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -39,6 +34,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Virtual Machine.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.NoZeroValues,
@@ -51,46 +47,51 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 			"private_ip_address": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Primary Private IP Address assigned to this Virtual Machine.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"private_ip_addresses": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of Private IP Addresses assigned to this Virtual Machine.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 
 			"public_ip_address": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Primary Public IP Address assigned to this Virtual Machine.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"public_ip_addresses": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of the Public IP Addresses assigned to this Virtual Machine.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 
 			"power_state": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The power state of the Virtual Machine.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachinesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	networkInterfacesClient := meta.(*clients.Client).Network.NetworkInterfacesClient
-	publicIPAddressesClient := meta.(*clients.Client).Network.PublicIPAddresses
+	client := computeclient.From(meta).VirtualMachinesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	networkInterfacesClient := networkclient.From(meta).NetworkInterfacesClient
+	publicIPAddressesClient := networkclient.From(meta).PublicIPAddresses
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualmachines.NewVirtualMachineID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

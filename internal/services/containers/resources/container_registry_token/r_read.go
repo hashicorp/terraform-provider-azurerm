@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package container_registry_token
@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/tokens"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceContainerRegistryTokenRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Containers.ContainerRegistryClient.Tokens
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := containersclient.From(meta).ContainerRegistryClient.Tokens
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := tokens.ParseTokenID(d.Id())

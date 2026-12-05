@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package kubernetes_flux_configuration_test
@@ -16,11 +16,22 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2025-04-01/fluxconfiguration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type KubernetesFluxConfigurationResource struct{}
+
+func TestAccKubernetesFluxConfiguration_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_flux_configuration", "test")
+	r := KubernetesFluxConfigurationResource{}
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.privateGitRepositoryWithHttpKey(data),
+		},
+	}, "")
+}
 
 func TestAccKubernetesFluxConfiguration_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_flux_configuration", "test")
@@ -308,13 +319,13 @@ func TestAccKubernetesFluxConfiguration_gitRepositoryProviderUpdate(t *testing.T
 	})
 }
 
-func (r KubernetesFluxConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r KubernetesFluxConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := fluxconfiguration.ParseScopedFluxConfigurationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.Containers.KubernetesFluxConfigurationClient
+	client := containersclient.From(clients).KubernetesFluxConfigurationClient
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
@@ -524,7 +535,7 @@ resource "azurerm_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id             = azurerm_storage_container.test.id
+    container_id             = azurerm_storage_container.test.url
     account_key              = azurerm_storage_account.test.primary_access_key
     sync_interval_in_seconds = 800
     timeout_in_seconds       = 800
@@ -577,7 +588,7 @@ resource "azurerm_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     managed_identity {
       client_id = azurerm_kubernetes_cluster.test.kubelet_identity.0.client_id
     }
@@ -659,7 +670,7 @@ resource "azurerm_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     sas_token    = data.azurerm_storage_account_sas.test.sas
   }
 
@@ -727,7 +738,7 @@ resource "azurerm_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     service_principal {
       client_id     = azuread_service_principal.test.client_id
       tenant_id     = data.azurerm_client_config.test.tenant_id
@@ -797,7 +808,7 @@ resource "azurerm_kubernetes_flux_configuration" "test" {
   namespace  = "flux"
 
   blob_storage {
-    container_id = azurerm_storage_container.test.id
+    container_id = azurerm_storage_container.test.url
     service_principal {
       client_id                     = azuread_service_principal.test.client_id
       tenant_id                     = data.azurerm_client_config.test.tenant_id

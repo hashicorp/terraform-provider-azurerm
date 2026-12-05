@@ -1,17 +1,17 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package providerjson
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 func resourceFromRaw(input *schema.Resource) (*ResourceJSON, error) {
 	if input == nil {
-		return nil, fmt.Errorf("resource not found")
+		return nil, errors.New("resource not found")
 	}
 
 	result := &ResourceJSON{}
@@ -156,7 +156,7 @@ func decodeElem(input any) any {
 
 func ProviderFromRaw(input *ProviderJSON) (*ProviderSchemaJSON, error) {
 	if input == nil {
-		return nil, fmt.Errorf("provider was nil converting from raw")
+		return nil, errors.New("provider was nil converting from raw")
 	}
 
 	result := &ProviderSchemaJSON{}
@@ -189,15 +189,4 @@ func ProviderFromRaw(input *ProviderJSON) (*ProviderSchemaJSON, error) {
 	result.ResourcesMap = resourceSchemas
 	result.DataSourcesMap = dataSourceSchemas
 	return result, nil
-}
-
-func WrappedProvider(input *ProviderJSON, wrapper *ProviderWrapper) (*ProviderWrapper, error) {
-	schema, err := ProviderFromRaw(input)
-	if err != nil {
-		return nil, err
-	}
-
-	wrapper.ProviderSchema = schema
-
-	return wrapper, nil
 }

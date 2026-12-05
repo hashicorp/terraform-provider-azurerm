@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cognitive_account
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -11,15 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
-	accountsClient := meta.(*clients.Client).Cognitive.AccountsClient
-	deletedAccountsClient := meta.(*clients.Client).Cognitive.AccountsClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	accountsClient := cognitiveclient.From(meta).AccountsClient
+	deletedAccountsClient := cognitiveclient.From(meta).AccountsClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := cognitiveservicesaccounts.ParseAccountID(d.Id())
@@ -29,8 +32,12 @@ func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	// first we need to retrieve it, since we need the location to be able to purge it
 	account, err := accountsClient.AccountsGet(ctx, *id)
-	if err != nil || account.Model == nil || account.Model.Location == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving %s: %+v", *id, err)
+	}
+
+	if account.Model == nil || account.Model.Location == nil {
+		return fmt.Errorf("retrieving %s: `model` or `location` was nil", *id)
 	}
 
 	deletedAccountId := cognitiveservicesaccounts.NewDeletedAccountID(id.SubscriptionId, *account.Model.Location, id.ResourceGroupName, id.AccountName)
@@ -39,7 +46,7 @@ func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
-	if meta.(*clients.Client).Features.CognitiveAccount.PurgeSoftDeleteOnDestroy {
+	if features.From(meta).CognitiveAccount.PurgeSoftDeleteOnDestroy {
 		log.Printf("[DEBUG] Purging %s..", *id)
 		if err := deletedAccountsClient.DeletedAccountsPurgeThenPoll(ctx, deletedAccountId); err != nil {
 			return fmt.Errorf("purging %s: %+v", *id, err)
@@ -67,10 +74,10 @@ func resourceCognitiveAccountDelete(d *pluginsdk.ResourceData, meta any) error {
 	if subnetId != nil {
 		deadline, ok := ctx.Deadline()
 		if !ok {
-			return fmt.Errorf("internal-error: context had no deadline")
+			return errors.New("internal-error: context had no deadline")
 		}
 
-		subnetClient := meta.(*clients.Client).Network.Subnets
+		subnetClient := networkclient.From(meta).Subnets
 		log.Printf("[DEBUG] Waiting for Service Association Links to be removed from subnet %s", subnetId.ID())
 
 		stateConf := &pluginsdk.StateChangeConf{

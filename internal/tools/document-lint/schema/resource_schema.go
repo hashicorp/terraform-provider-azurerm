@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package schema
@@ -37,7 +37,7 @@ func ResourceForSDKType(res sdk.Resource) (*schema.Resource, error) {
 	r := sdk.NewResourceWrapper(res)
 	ins, err := r.Resource()
 	if err != nil {
-		return nil, fmt.Errorf("failed to get resource schema for %s: %v", res.ResourceType(), err)
+		return nil, fmt.Errorf("getting resource schema for %s: %+v", res.ResourceType(), err)
 	}
 	return ins, nil
 }

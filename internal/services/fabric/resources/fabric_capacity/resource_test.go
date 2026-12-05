@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package fabric_capacity_test
@@ -12,11 +12,22 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/fabric/2023-11-01/fabriccapacities"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	fabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fabric/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type FabricCapacityResource struct{}
+
+func TestAccFabricCapacity_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_fabric_capacity", "test")
+	r := FabricCapacityResource{}
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccFabricCapacity_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_fabric_capacity", "test")
@@ -95,13 +106,13 @@ func TestAccFabricCapacity_update(t *testing.T) {
 	})
 }
 
-func (r FabricCapacityResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r FabricCapacityResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := fabriccapacities.ParseCapacityID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Fabric.FabricCapacitiesClient.Get(ctx, *id)
+	resp, err := fabricclient.From(clients).FabricCapacitiesClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

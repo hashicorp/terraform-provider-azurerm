@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package express_route_port_authorization_test
@@ -12,11 +12,23 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressrouteportauthorizations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type ExpressRoutePortAuthorizationResource struct{}
+
+func TestAccExpressRoutePortAuthorization_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_port_authorization", "test")
+	r := ExpressRoutePortAuthorizationResource{}
+
+	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccExpressRoutePortAuthorization_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_express_route_port_authorization", "test")
@@ -67,16 +79,17 @@ func TestAccExpressRoutePortAuthorization_multiple(t *testing.T) {
 				acceptance.TestCheckResourceAttrSet(secondResourceName, "authorization_key"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
-func (r ExpressRoutePortAuthorizationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ExpressRoutePortAuthorizationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := expressrouteportauthorizations.ParseExpressRoutePortAuthorizationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ExpressRoute.ExpressRoutePortAuthorizations.Get(ctx, *id)
+	resp, err := expressrouteclient.From(clients).ExpressRoutePortAuthorizations.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

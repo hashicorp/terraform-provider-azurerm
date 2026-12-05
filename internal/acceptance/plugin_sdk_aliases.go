@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
@@ -6,7 +6,6 @@ package acceptance
 import (
 	"regexp"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -17,11 +16,7 @@ import (
 
 type InstanceState = terraform.InstanceState
 
-type State = terraform.State
-
 type TestStep = resource.TestStep
-
-type StateChangeConf = retry.StateChangeConf
 
 type TestCheckFunc = resource.TestCheckFunc
 
@@ -56,12 +51,6 @@ func TestCheckOutput(name, value string) pluginsdk.TestCheckFunc {
 	// TODO: move this comment up a level in the future
 	// Deprecated: use `check.That(name).Key(key).HasValue(value)` instead
 	return resource.TestCheckOutput(name, value)
-}
-
-// TestMatchOutput is a wrapper to enable builds to continue
-func TestMatchOutput(name string, r *regexp.Regexp) pluginsdk.TestCheckFunc {
-	// TODO: move this comment up a level in the future
-	return resource.TestMatchOutput(name, r)
 }
 
 // TestMatchResourceAttr is a TestCheckFunc which checks that the value

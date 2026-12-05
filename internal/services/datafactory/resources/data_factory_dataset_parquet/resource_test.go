@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_dataset_parquet_test
@@ -11,16 +11,28 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type DatasetParquetResource struct{}
+type DataFactoryDatasetParquetResource struct{}
+
+func TestAccDataFactoryDatasetParquet_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
+	r := DataFactoryDatasetParquetResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.http(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryDatasetParquet_http(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
-	r := DatasetParquetResource{}
+	r := DataFactoryDatasetParquetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +47,7 @@ func TestAccDataFactoryDatasetParquet_http(t *testing.T) {
 
 func TestAccDataFactoryDatasetParquet_http_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
-	r := DatasetParquetResource{}
+	r := DataFactoryDatasetParquetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -69,7 +81,7 @@ func TestAccDataFactoryDatasetParquet_http_update(t *testing.T) {
 
 func TestAccDataFactoryDatasetParquet_blob(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
-	r := DatasetParquetResource{}
+	r := DataFactoryDatasetParquetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -84,7 +96,7 @@ func TestAccDataFactoryDatasetParquet_blob(t *testing.T) {
 
 func TestAccDataFactoryDatasetParquet_blobDynamicContainer(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
-	r := DatasetParquetResource{}
+	r := DataFactoryDatasetParquetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -113,7 +125,7 @@ func TestAccDataFactoryDatasetParquet_blobDynamicContainer(t *testing.T) {
 
 func TestAccDataFactoryDatasetParquet_blobFS(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
-	r := DatasetParquetResource{}
+	r := DataFactoryDatasetParquetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -128,7 +140,7 @@ func TestAccDataFactoryDatasetParquet_blobFS(t *testing.T) {
 
 func TestAccDataFactoryDatasetParquet_blobFSDynamicPath(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_dataset_parquet", "test")
-	r := DatasetParquetResource{}
+	r := DataFactoryDatasetParquetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -155,13 +167,13 @@ func TestAccDataFactoryDatasetParquet_blobFSDynamicPath(t *testing.T) {
 	})
 }
 
-func (t DatasetParquetResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryDatasetParquetResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DataSetID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.DatasetClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).DatasetClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -169,7 +181,7 @@ func (t DatasetParquetResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (DatasetParquetResource) http(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) http(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -206,7 +218,7 @@ resource "azurerm_data_factory_dataset_parquet" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetParquetResource) http_update1(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) http_update1(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -267,7 +279,7 @@ resource "azurerm_data_factory_dataset_parquet" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetParquetResource) http_update2(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) http_update2(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -336,7 +348,7 @@ resource "azurerm_data_factory_dataset_parquet" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetParquetResource) blob(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) blob(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -387,7 +399,7 @@ resource "azurerm_data_factory_dataset_parquet" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetParquetResource) blobDynamicContainer(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) blobDynamicContainer(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -440,7 +452,7 @@ resource "azurerm_data_factory_dataset_parquet" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetParquetResource) blobFS(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) blobFS(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -492,7 +504,7 @@ resource "azurerm_data_factory_dataset_parquet" "test" {
 	`, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomInteger, data.RandomInteger, data.RandomInteger)
 }
 
-func (DatasetParquetResource) blobFSDynamicPath(data acceptance.TestData) string {
+func (DataFactoryDatasetParquetResource) blobFSDynamicPath(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

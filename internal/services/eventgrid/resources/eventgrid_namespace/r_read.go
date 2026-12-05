@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventgrid_namespace
@@ -14,13 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2023-12-15-preview/namespaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.EventGrid.NamespacesClient
+			client := eventgridclient.From(metadata.Client).NamespacesClient
 
 			id, err := namespaces.ParseNamespaceID(metadata.ResourceData.Id())
 			if err != nil {
@@ -57,7 +58,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if props := model.Properties; props != nil {
 					topicSpacesConfig, err := flattenTopicSpacesConfiguration(props.TopicSpacesConfiguration)
 					if err != nil {
-						return fmt.Errorf("flattening `topic_spaces_configuration`: %v", err)
+						return fmt.Errorf("flattening `topic_spaces_configuration`: %+v", err)
 					}
 					state.TopicSpacesConfiguration = topicSpacesConfig
 					state.InboundIpRules = flattenInboundIPRules(props.InboundIPRules)

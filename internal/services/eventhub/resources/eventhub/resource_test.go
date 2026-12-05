@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventhub_test
@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/eventhubs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -177,6 +178,17 @@ func TestEventHub_archiveNameFormatValidation(t *testing.T) {
 	}
 }
 
+func TestAccEventHub_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_eventhub", "test")
+	r := EventhubResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data, 2),
+		},
+	}, "")
+}
+
 func TestAccEventHub_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_eventhub", "test")
 	r := EventhubResource{}
@@ -238,6 +250,7 @@ func TestAccEventHub_partitionCountUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("partition_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.partitionCount(data, 10),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -245,6 +258,7 @@ func TestAccEventHub_partitionCountUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("partition_count").HasValue("10"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -328,12 +342,14 @@ func TestAccEventHub_retentionDescriptionUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.retentionDescriptionUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -475,6 +491,7 @@ func TestAccEventHub_captureDescriptionDisabled(t *testing.T) {
 				check.That(data.ResourceName).Key("capture_description.0.enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.captureDescription(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -482,6 +499,7 @@ func TestAccEventHub_captureDescriptionDisabled(t *testing.T) {
 				check.That(data.ResourceName).Key("capture_description.0.enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -497,6 +515,7 @@ func TestAccEventHub_messageRetentionUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("message_retention").HasValue("7"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.messageRetentionUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -504,6 +523,7 @@ func TestAccEventHub_messageRetentionUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("message_retention").HasValue("5"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -529,13 +549,13 @@ func TestAccEventHub_eventhubStatus(t *testing.T) {
 	})
 }
 
-func (EventhubResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (EventhubResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := eventhubs.ParseEventhubID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Eventhub.EventHubsClient.Get(ctx, *id)
+	resp, err := eventhubclient.From(clients).EventHubsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", *id, err)
 	}

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package databox_edge_device
@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databoxedge/2022-03-01/devices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	databoxedgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databoxedge/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -20,11 +21,11 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DataboxEdge.DeviceClient
+			client := databoxedgeclient.From(metadata.Client).DeviceClient
 
 			id, err := devices.ParseDataBoxEdgeDeviceID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parse: %+v", err)
+				return err
 			}
 
 			resp, err := client.Get(ctx, *id)

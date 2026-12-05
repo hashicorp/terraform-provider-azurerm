@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_data_flow_test
@@ -12,15 +12,27 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/dataflows"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type DataFlowResource struct{}
+type DataFactoryDataFlowResource struct{}
+
+func TestAccDataFactoryDataFlow_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory_data_flow", "test")
+	r := DataFactoryDataFlowResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactoryDataFlow_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_data_flow", "test")
-	r := DataFlowResource{}
+	r := DataFactoryDataFlowResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +47,7 @@ func TestAccDataFactoryDataFlow_basic(t *testing.T) {
 
 func TestAccDataFactoryDataFlow_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_data_flow", "test")
-	r := DataFlowResource{}
+	r := DataFactoryDataFlowResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +62,7 @@ func TestAccDataFactoryDataFlow_requiresImport(t *testing.T) {
 
 func TestAccDataFactoryDataFlow_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_data_flow", "test")
-	r := DataFlowResource{}
+	r := DataFactoryDataFlowResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +77,7 @@ func TestAccDataFactoryDataFlow_complete(t *testing.T) {
 
 func TestAccDataFactoryDataFlow_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_data_flow", "test")
-	r := DataFlowResource{}
+	r := DataFactoryDataFlowResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -92,13 +104,13 @@ func TestAccDataFactoryDataFlow_update(t *testing.T) {
 	})
 }
 
-func (r DataFlowResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DataFactoryDataFlowResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := dataflows.ParseDataflowID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.DataFlowClient.Get(ctx, *id, dataflows.DefaultGetOperationOptions())
+	resp, err := datafactoryclient.From(clients).DataFlowClient.Get(ctx, *id, dataflows.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -106,7 +118,7 @@ func (r DataFlowResource) Exists(ctx context.Context, clients *clients.Client, s
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r DataFlowResource) basic(data acceptance.TestData) string {
+func (r DataFactoryDataFlowResource) basic(data acceptance.TestData) string {
 	//nolint:dupword
 	return fmt.Sprintf(`
 %s
@@ -133,22 +145,22 @@ resource "azurerm_data_factory_data_flow" "test" {
 
   script = <<EOT
 source(
-  allowSchemaDrift: true, 
-  validateSchema: false, 
-  limit: 100, 
-  ignoreNoFilesFound: false, 
-  documentForm: 'documentPerLine') ~> source1 
+  allowSchemaDrift: true,
+  validateSchema: false,
+  limit: 100,
+  ignoreNoFilesFound: false,
+  documentForm: 'documentPerLine') ~> source1
 source1 sink(
-  allowSchemaDrift: true, 
-  validateSchema: false, 
-  skipDuplicateMapInputs: true, 
+  allowSchemaDrift: true,
+  validateSchema: false,
+  skipDuplicateMapInputs: true,
   skipDuplicateMapOutputs: true) ~> sink1
 EOT
 }
 `, r.template(data), data.RandomInteger)
 }
 
-func (r DataFlowResource) requiresImport(data acceptance.TestData) string {
+func (r DataFactoryDataFlowResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -173,7 +185,7 @@ resource "azurerm_data_factory_data_flow" "import" {
 `, r.basic(data))
 }
 
-func (r DataFlowResource) complete(data acceptance.TestData) string {
+func (r DataFactoryDataFlowResource) complete(data acceptance.TestData) string {
 	//nolint:dupword
 	return fmt.Sprintf(`
 %s
@@ -332,7 +344,7 @@ EOT
 `, r.template(data), data.RandomInteger)
 }
 
-func (DataFlowResource) template(data acceptance.TestData) string {
+func (DataFactoryDataFlowResource) template(data acceptance.TestData) string {
 	//nolint:dupword
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -411,15 +423,15 @@ resource "azurerm_data_factory_flowlet_data_flow" "test1" {
 
   script = <<EOT
 source(
-  allowSchemaDrift: true, 
-  validateSchema: false, 
-  limit: 100, 
-  ignoreNoFilesFound: false, 
-  documentForm: 'documentPerLine') ~> source1 
+  allowSchemaDrift: true,
+  validateSchema: false,
+  limit: 100,
+  ignoreNoFilesFound: false,
+  documentForm: 'documentPerLine') ~> source1
 source1 sink(
-  allowSchemaDrift: true, 
-  validateSchema: false, 
-  skipDuplicateMapInputs: true, 
+  allowSchemaDrift: true,
+  validateSchema: false,
+  skipDuplicateMapInputs: true,
   skipDuplicateMapOutputs: true) ~> sink1
 EOT
 }
@@ -438,15 +450,15 @@ resource "azurerm_data_factory_flowlet_data_flow" "test2" {
 
   script = <<EOT
 source(
-  allowSchemaDrift: true, 
-  validateSchema: false, 
-  limit: 100, 
-  ignoreNoFilesFound: false, 
-  documentForm: 'documentPerLine') ~> source1 
+  allowSchemaDrift: true,
+  validateSchema: false,
+  limit: 100,
+  ignoreNoFilesFound: false,
+  documentForm: 'documentPerLine') ~> source1
 source1 sink(
-  allowSchemaDrift: true, 
-  validateSchema: false, 
-  skipDuplicateMapInputs: true, 
+  allowSchemaDrift: true,
+  validateSchema: false,
+  skipDuplicateMapInputs: true,
   skipDuplicateMapOutputs: true) ~> sink1
 EOT
 }

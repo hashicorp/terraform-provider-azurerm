@@ -13,19 +13,20 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/expressroutecircuitauthorizations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	expressrouteclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/expressroute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type ExpressRouteCircuitAuthorizationResource struct{}
 
-func (t ExpressRouteCircuitAuthorizationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ExpressRouteCircuitAuthorizationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := expressroutecircuitauthorizations.ParseAuthorizationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ExpressRoute.ExpressRouteCircuitAuthorizations.Get(ctx, *id)
+	resp, err := expressrouteclient.From(clients).ExpressRouteCircuitAuthorizations.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -159,13 +160,13 @@ data "azurerm_express_route_circuit_peering" "data" {
 
 type ExpressRouteCircuitPeeringResource struct{}
 
-func (t ExpressRouteCircuitPeeringResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ExpressRouteCircuitPeeringResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseExpressRouteCircuitPeeringID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ExpressRoute.ExpressRouteCircuitPeerings.Get(ctx, *id)
+	resp, err := expressrouteclient.From(clients).ExpressRouteCircuitPeerings.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -619,6 +620,17 @@ resource "azurerm_express_route_circuit_peering" "import" {
 `, r.privatePeering(data))
 }
 
+func testAccDataSourceExpressRouteCircuitPeering_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_circuit_peering", "test")
+	d := ExpressRouteCircuitPeeringDataSource{}
+
+	data.DataSourceSequentialRegressionTest(t, []acceptance.TestStep{
+		{
+			Config: d.privatePeering(data),
+		},
+	}, "")
+}
+
 func testAccDataSourceExpressRouteCircuitPeering_microsoftPeering(t *testing.T) {
 	dataSource := acceptance.BuildTestData(t, "data.azurerm_express_route_circuit_peering", "data")
 	d := ExpressRouteCircuitPeeringDataSource{}
@@ -644,6 +656,17 @@ func testAccDataSourceExpressRouteCircuitPeering_privatePeering(t *testing.T) {
 		},
 		data.ImportStep("shared_key"), // is not returned by the API
 	})
+}
+
+func testAccExpressRouteCircuitAuthorization_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_circuit_authorization", "test")
+	r := ExpressRouteCircuitAuthorizationResource{}
+
+	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basicConfig(data),
+		},
+	}, "")
 }
 
 func testAccExpressRouteCircuitAuthorization_basic(t *testing.T) {
@@ -696,6 +719,17 @@ func testAccExpressRouteCircuitAuthorization_requiresImport(t *testing.T) {
 			ExpectError: acceptance.RequiresImportError("azurerm_express_route_circuit_authorization"),
 		},
 	})
+}
+
+func testAccExpressRouteCircuitPeering_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_express_route_circuit_peering", "test")
+	r := ExpressRouteCircuitPeeringResource{}
+
+	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.privatePeering(data),
+		},
+	}, "")
 }
 
 func testAccExpressRouteCircuitPeering_azurePrivatePeering(t *testing.T) {

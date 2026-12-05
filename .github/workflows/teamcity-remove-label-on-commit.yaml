@@ -3,26 +3,91 @@ name: TeamCity Remove Label on Commit
 
 # On new commits to a PR, replaces teamcity-passed/failed/new-failure labels with
 # teamcity-outdated so stale acceptance-test results are not trusted.
+# Pushes that only touch files the test binary is not built from are skipped.
+# Privileged half of the PR change relay (see README.md): pr-changed.yaml says
+# which PR was pushed to and which commits the push covered.
 
-# pull_request_target is used to label only; the PR head is never checked out
+# workflow_run is needed for write access on fork PRs, which pull_request cannot provide
 on:  # zizmor: ignore[dangerous-triggers]
-  pull_request_target:
-    types: [synchronize]
+  workflow_run:
+    workflows:
+      - "Pull Request Changed"
+    types:
+      - completed
 
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
+permissions: {}
 
 jobs:
+  event:
+    uses: $/.github/workflows/pr-read-artifacts.yaml
+    permissions:
+      actions: read
+      pull-requests: read
+
   apply-outdated-label:
+    needs: event
+    if: needs.event.outputs.action == 'synchronize'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
     env:
+      PR_NUMBER: ${{ needs.event.outputs.prnumber }}
+      PUSH_BEFORE: ${{ needs.event.outputs.before }}
+      PUSH_AFTER: ${{ needs.event.outputs.after }}
       TEAMCITY_LABELS: teamcity-passed,teamcity-failed,teamcity-new-failure
       OUTDATED_LABEL: teamcity-outdated
       PASSED_LABEL: teamcity-passed
+      AFFECTING_PATH_PREFIXES: internal/,helpers/,vendor/,go.mod,go.sum,.go-version,main.go
     steps:
+      - name: Check whether the push can affect test results
+        id: push
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const affectingPathPrefixes = process.env.AFFECTING_PATH_PREFIXES.split(',').filter(Boolean);
+            const isAffectingPath = (path) => affectingPathPrefixes.some(prefix => path.startsWith(prefix));
+
+            // returns why the push must be treated as a code change, or null if it cannot affect tests
+            const codeChangeReason = async () => {
+              const before = process.env.PUSH_BEFORE;
+              const after = process.env.PUSH_AFTER;
+              if (!before || !after || /^0+$/.test(before)) {
+                return 'no before/after range for the push';
+              }
+
+              let files;
+              try {
+                const { data: compare } = await github.rest.repos.compareCommitsWithBasehead({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  basehead: `${before}...${after}`
+                });
+                files = compare.files || [];
+              } catch (error) {
+                return `could not compare ${before.slice(0, 7)}...${after.slice(0, 7)}: ${error.message}`;
+              }
+
+              if (files.length === 0) {
+                return 'compare returned no changed files';
+              }
+              if (files.length >= 300) {
+                return `compare returned ${files.length} files and may be truncated`; // the compare API returns at most 300
+              }
+
+              const affectingPath = files.flatMap(file => [file.filename, file.previous_filename]).find(path => path && isAffectingPath(path));
+              return affectingPath ? `push changes ${affectingPath}` : null;
+            };
+
+            const reason = await codeChangeReason();
+            core.info(reason ? `Treating push as a code change: ${reason}` : 'Push only changes files that cannot affect test results');
+            core.setOutput('affects_tests', String(reason !== null));
+
       - name: Check for TeamCity labels and apply outdated label
+        if: (steps.push.outputs.affects_tests || 'true') == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -30,11 +95,12 @@ jobs:
             const teamcityLabels = process.env.TEAMCITY_LABELS.split(',');
             const outdatedLabel = process.env.OUTDATED_LABEL;
             const passedLabel = process.env.PASSED_LABEL;
+            const prNumber = parseInt(process.env.PR_NUMBER, 10);
 
             const { data: labels } = await github.rest.issues.listLabelsOnIssue({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number
+              issue_number: prNumber
             });
 
             const labelNames = labels.map(label => label.name);
@@ -47,13 +113,13 @@ jobs:
               core.info(`Found TeamCity labels: ${foundLabels.join(', ')}`);
 
               if (!hasOutdatedLabel) {
-                core.info(`Applying "${outdatedLabel}" label to PR #${context.payload.pull_request.number}`);
+                core.info(`Applying "${outdatedLabel}" label to PR #${prNumber}`);
 
                 try {
                   await github.rest.issues.addLabels({
                     owner: context.repo.owner,
                     repo: context.repo.repo,
-                    issue_number: context.payload.pull_request.number,
+                    issue_number: prNumber,
                     labels: [outdatedLabel]
                   });
 
@@ -63,25 +129,25 @@ jobs:
                   throw error;
                 }
               } else {
-                core.info(`Label "${outdatedLabel}" already exists on PR #${context.payload.pull_request.number}`);
+                core.info(`Label "${outdatedLabel}" already exists on PR #${prNumber}`);
               }
 
               // Remove passed label if it exists
               if (hasPassedLabel) {
-                core.info(`Removing "${passedLabel}" label from PR #${context.payload.pull_request.number}`);
+                core.info(`Removing "${passedLabel}" label from PR #${prNumber}`);
 
                 try {
                   await github.rest.issues.removeLabel({
                     owner: context.repo.owner,
                     repo: context.repo.repo,
-                    issue_number: context.payload.pull_request.number,
+                    issue_number: prNumber,
                     name: passedLabel
                   });
 
                   core.info(`Successfully removed "${passedLabel}" label`);
                 } catch (error) {
                   if (error.status === 404) {
-                    core.warning(`Label "${passedLabel}" was not found on PR #${context.payload.pull_request.number}`);
+                    core.warning(`Label "${passedLabel}" was not found on PR #${prNumber}`);
                   } else {
                     core.error(`Failed to remove "${passedLabel}" label: ${error.message}`);
                     throw error;
@@ -89,5 +155,5 @@ jobs:
                 }
               }
             } else {
-              core.info(`No TeamCity labels found on PR #${context.payload.pull_request.number}`);
+              core.info(`No TeamCity labels found on PR #${prNumber}`);
             }

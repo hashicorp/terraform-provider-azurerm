@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package datadog_monitor_sso_configuration_test
@@ -10,20 +10,21 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/datadog/2021-03-01/singlesignon"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datadog/2025-06-11/datadogsinglesignonresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datadogclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datadog/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SSODatadogMonitorResource struct {
+type DatadogMonitorSsoConfigurationResource struct {
 	datadogApiKey         string
 	datadogApplicationKey string
 	enterpriseAppId       string
 }
 
-func (r *SSODatadogMonitorResource) populateValuesFromEnvironment(t *testing.T) {
+func (r *DatadogMonitorSsoConfigurationResource) populateValuesFromEnvironment(t *testing.T) {
 	if os.Getenv("ARM_TEST_DATADOG_API_KEY") == "" {
 		t.Skip("Skipping as ARM_TEST_DATADOG_API_KEY is not specified")
 	}
@@ -39,9 +40,20 @@ func (r *SSODatadogMonitorResource) populateValuesFromEnvironment(t *testing.T) 
 	r.enterpriseAppId = os.Getenv("ARM_TEST_ENTERPRISE_APP_ID")
 }
 
+func TestAccDatadogMonitorSSO_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_datadog_monitor_sso_configuration", "test")
+	r := DatadogMonitorSsoConfigurationResource{}
+	r.populateValuesFromEnvironment(t)
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
+
 func TestAccDatadogMonitorSSO_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_datadog_monitor_sso_configuration", "test")
-	r := SSODatadogMonitorResource{}
+	r := DatadogMonitorSsoConfigurationResource{}
 	r.populateValuesFromEnvironment(t)
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -56,7 +68,7 @@ func TestAccDatadogMonitorSSO_basic(t *testing.T) {
 
 func TestAccDatadogMonitorSSO_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_datadog_monitor_sso_configuration", "test")
-	r := SSODatadogMonitorResource{}
+	r := DatadogMonitorSsoConfigurationResource{}
 	r.populateValuesFromEnvironment(t)
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -71,7 +83,7 @@ func TestAccDatadogMonitorSSO_requiresImport(t *testing.T) {
 
 func TestAccDatadogMonitorSSO_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_datadog_monitor_sso_configuration", "test")
-	r := SSODatadogMonitorResource{}
+	r := DatadogMonitorSsoConfigurationResource{}
 	r.populateValuesFromEnvironment(t)
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -98,13 +110,13 @@ func TestAccDatadogMonitorSSO_update(t *testing.T) {
 	})
 }
 
-func (r SSODatadogMonitorResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := singlesignon.ParseSingleSignOnConfigurationID(state.ID)
+func (r DatadogMonitorSsoConfigurationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	id, err := datadogsinglesignonresources.ParseSingleSignOnConfigurationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Datadog.SingleSignOn.ConfigurationsGet(ctx, *id)
+	resp, err := datadogclient.From(client).DatadogSingleSignOnResources.SingleSignOnConfigurationsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -112,7 +124,7 @@ func (r SSODatadogMonitorResource) Exists(ctx context.Context, client *clients.C
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r SSODatadogMonitorResource) template(data acceptance.TestData) string {
+func (r DatadogMonitorSsoConfigurationResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctest-datadogrg-%[1]d"
@@ -139,7 +151,7 @@ resource "azurerm_datadog_monitor" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, r.datadogApiKey, r.datadogApplicationKey)
 }
 
-func (r SSODatadogMonitorResource) basic(data acceptance.TestData) string {
+func (r DatadogMonitorSsoConfigurationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -155,7 +167,7 @@ resource "azurerm_datadog_monitor_sso_configuration" "test" {
 `, r.template(data), r.enterpriseAppId)
 }
 
-func (r SSODatadogMonitorResource) requiresImport(data acceptance.TestData) string {
+func (r DatadogMonitorSsoConfigurationResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -167,7 +179,7 @@ resource "azurerm_datadog_monitor_sso_configuration" "import" {
 `, r.basic(data))
 }
 
-func (r SSODatadogMonitorResource) update(data acceptance.TestData) string {
+func (r DatadogMonitorSsoConfigurationResource) update(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

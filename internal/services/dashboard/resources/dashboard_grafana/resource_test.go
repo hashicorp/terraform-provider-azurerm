@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package dashboard_grafana_test
@@ -13,11 +13,22 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dashboard/2025-08-01/managedgrafanas"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dashboardclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dashboard/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type DashboardGrafanaResource struct{}
+
+func TestAccDashboardGrafana_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_dashboard_grafana", "test")
+	r := DashboardGrafanaResource{}
+	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccDashboardGrafana_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dashboard_grafana", "test")
@@ -118,13 +129,13 @@ func TestAccDashboardGrafana_preflightPlan(t *testing.T) {
 	})
 }
 
-func (r DashboardGrafanaResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DashboardGrafanaResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := managedgrafanas.ParseGrafanaID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.Dashboard.GrafanaResourceClient
+	client := dashboardclient.From(clients).GrafanaResourceClient
 	resp, err := client.GrafanaGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {

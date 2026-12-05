@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package container_registry_token_password
@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/tokens"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/parse"
 )
 
@@ -32,13 +33,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			passwords, err := r.expandContainerRegistryTokenPassword(plan)
 			if err != nil {
-				return fmt.Errorf("expanding `password`: %v", err)
+				return fmt.Errorf("expanding `password`: %+v", err)
 			}
 
 			locks.ByID(tokenId.ID())
 			defer locks.UnlockByID(tokenId.ID())
 
-			genPasswords, err := r.generatePassword(ctx, *metadata.Client.Containers, tokenId, *passwords)
+			genPasswords, err := r.generatePassword(ctx, *containersclient.From(metadata.Client), tokenId, *passwords)
 			if err != nil {
 				return err
 			}

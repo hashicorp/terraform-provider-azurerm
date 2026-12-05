@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_protection_backup_instance_protect
@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 )
 
 const (
@@ -44,9 +45,9 @@ func (v *Action) Schema(_ context.Context, _ action.SchemaRequest, response *act
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"backup_instance_id": schema.StringAttribute{
-				Required:            true,
 				Description:         "The ID of the backup instance on which to perform the action.",
 				MarkdownDescription: "The ID of the backup instance on which to perform the action.",
+				Required:            true,
 				Validators: []validator.String{
 					typehelpers.WrappedStringValidator{
 						Func: backupinstanceresources.ValidateBackupInstanceID,
@@ -55,9 +56,9 @@ func (v *Action) Schema(_ context.Context, _ action.SchemaRequest, response *act
 			},
 
 			"protect_action": schema.StringAttribute{
+				Description:         "The protect state action to take on this backup instance.",
+				MarkdownDescription: "The protect state action to take on this backup instance.",
 				Required:            true,
-				Description:         "The protect state action to take on this backup instance. Possible values include `stop_protection`,`resume_protection`, `suspend_backups`, and `resume_backups`.",
-				MarkdownDescription: "The protect state action to take on this backup instance. Possible values include `stop_protection`,`resume_protection`, `suspend_backups`, and `resume_backups`.",
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						StopProtection,
@@ -76,7 +77,7 @@ func (v *Action) Metadata(_ context.Context, _ action.MetadataRequest, response 
 }
 
 func (v *Action) Invoke(ctx context.Context, request action.InvokeRequest, response *action.InvokeResponse) {
-	client := v.Client.DataProtection.BackupInstanceClient
+	client := dataprotectionclient.From(v.Client).BackupInstanceClient
 
 	ctx, cancel := context.WithTimeout(ctx, time.Minute*30)
 	defer cancel()

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -168,15 +167,6 @@ type ResourceWithCustomizeDiff interface {
 	CustomizeDiff() ResourceFunc
 }
 
-// ResourceWithConfigValidation is an optional interface
-// Resources implementing this interface will have a write-only attribute that requires
-// this specific validation
-type ResourceWithConfigValidation interface {
-	Resource
-
-	ValidateRawResourceConfig() []schema.ValidateRawResourceConfigFunc
-}
-
 // ResourceRunFunc is the function which can be run
 // ctx provides a Context instance with the user-provided timeout
 // metadata is a reference to an object containing the Client, ResourceData and a Logger
@@ -195,8 +185,9 @@ type ResourceFunc struct {
 }
 
 type ResourceMetaData struct {
-	// Client is a reference to the Azure Providers Client - providing a typed reference to this object
-	Client *clients.Client
+	// Client is the provider's client, handed to a service's `client.From` to get that service's clients. It is an interface, not
+	// *clients.Client, so that internal/sdk does not have to import every service's client.
+	Client ClientProvider
 
 	// Logger provides a logger for debug purposes
 	Logger Logger
@@ -228,7 +219,7 @@ func (rmd ResourceMetaData) ResourceRequiresImport(resourceName string, idFormat
 }
 
 // NewResourceMetaData returns the metadata for a Typed Resource as if it came from a plugin sdk v2 resource
-func NewResourceMetaData(clients *clients.Client, resource Resource) ResourceMetaData {
+func NewResourceMetaData(clients ClientProvider, resource Resource) ResourceMetaData {
 	return ResourceMetaData{
 		Client:                   clients,
 		ResourceData:             WrappedResource(resource).Data(&terraform.InstanceState{}),

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_standard_web_test
@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2022-06-15/webtestsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -18,7 +19,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 		Timeout: 30 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppInsights.StandardWebTestsClient
+			client := applicationinsightsclient.From(metadata.Client).StandardWebTestsClient
 			id, err := webtestsapis.ParseWebTestID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -33,8 +34,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.WebTestsGet(ctx, *id)
-			if err != nil || existing.Model == nil {
+			if err != nil {
 				return fmt.Errorf("reading %s: %+v", *id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("reading %s: `model` was nil", *id)
 			}
 
 			props := pointer.From(existing.Model.Properties)
@@ -76,7 +81,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				model.Tags = make(map[string]string)
 			}
 			t := model.Tags
-			t[fmt.Sprintf("hidden-link:%s", appInsightsId.ID())] = "Resource"
+			t["hidden-link:"+appInsightsId.ID()] = "Resource"
 			existing.Model.Tags = pointer.To(t)
 
 			if _, err := client.WebTestsCreateOrUpdate(ctx, *id, *existing.Model); err != nil {

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_customer_managed_key
@@ -14,13 +14,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DataFactory.Factories
+			client := datafactoryclient.From(metadata.Client).Factories
 
 			id, err := factories.ParseFactoryID(metadata.ResourceData.Id())
 			if err != nil {
@@ -56,7 +57,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if encIdentity := encryption.Identity; encIdentity != nil && pointer.From(encIdentity.UserAssignedIdentity) != "" {
 				parsed, err := commonids.ParseUserAssignedIdentityIDInsensitively(pointer.From(encIdentity.UserAssignedIdentity))
 				if err != nil {
-					return fmt.Errorf("parsing %q: %+v", *encIdentity.UserAssignedIdentity, err)
+					return err
 				}
 				customerManagedKeyIdentityId = parsed.ID()
 			}

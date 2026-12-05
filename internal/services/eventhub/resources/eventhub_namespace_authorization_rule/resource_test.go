@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventhub_namespace_authorization_rule_test
@@ -13,11 +13,23 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/authorizationrulesnamespaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	eventhubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type EventHubNamespaceAuthorizationRuleResource struct{}
+
+func TestAccEventHubNamespaceAuthorizationRule_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_eventhub_namespace_authorization_rule", "test")
+	r := EventHubNamespaceAuthorizationRuleResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.base(data, true, true, true),
+		},
+	}, "")
+}
 
 func TestAccEventHubNamespaceAuthorizationRule_listen(t *testing.T) {
 	testAccEventHubNamespaceAuthorizationRule(t, true, false, false)
@@ -91,6 +103,7 @@ func TestAccEventHubNamespaceAuthorizationRule_rightsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("manage").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.base(data, true, true, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -115,7 +128,7 @@ func TestAccEventHubNamespaceAuthorizationRule_withAliasConnectionString(t *test
 	r := EventHubNamespaceAuthorizationRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the alias is only read back in the next step
 			// `primary_connection_string_alias` and `secondary_connection_string_alias` are still `nil` in `azurerm_eventhub_namespace_authorization_rule` after created `azurerm_eventhub_namespace` successfully since `azurerm_eventhub_namespace_disaster_recovery_config` hasn't been created.
 			// So these two properties should be checked in the second run.
 			// And `depends_on` cannot be applied to `azurerm_eventhub_namespace_authorization_rule`.
@@ -172,13 +185,13 @@ func TestAccEventHubNamespaceAuthorizationRule_multi(t *testing.T) {
 	})
 }
 
-func (EventHubNamespaceAuthorizationRuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (EventHubNamespaceAuthorizationRuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := authorizationrulesnamespaces.ParseAuthorizationRuleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Eventhub.NamespaceAuthorizationRulesClient.NamespacesGetAuthorizationRule(ctx, *id)
+	resp, err := eventhubclient.From(clients).NamespaceAuthorizationRulesClient.NamespacesGetAuthorizationRule(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %v", id.String(), err)
 	}

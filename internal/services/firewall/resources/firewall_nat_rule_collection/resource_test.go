@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package firewall_nat_rule_collection_test
@@ -14,12 +14,24 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/azurefirewalls"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall/parse"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type FirewallNatRuleCollectionResource struct{}
+
+func TestAccFirewallNatRuleCollection_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_firewall_nat_rule_collection", "test")
+	r := FirewallNatRuleCollectionResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccFirewallNatRuleCollection_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_firewall_nat_rule_collection", "test")
@@ -137,7 +149,7 @@ func TestAccFirewallNatRuleCollection_disappears(t *testing.T) {
 	r := FirewallNatRuleCollectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -226,7 +238,7 @@ func TestAccFirewallNatRuleCollection_noSource(t *testing.T) {
 	})
 }
 
-func (FirewallNatRuleCollectionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (FirewallNatRuleCollectionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.FirewallNatRuleCollectionID(state.ID)
 	if err != nil {
 		return nil, err
@@ -234,7 +246,7 @@ func (FirewallNatRuleCollectionResource) Exists(ctx context.Context, clients *cl
 
 	firewallId := azurefirewalls.NewAzureFirewallID(id.SubscriptionId, id.ResourceGroup, id.AzureFirewallName)
 
-	resp, err := clients.Network.AzureFirewalls.Get(ctx, firewallId)
+	resp, err := networkclient.From(clients).AzureFirewalls.Get(ctx, firewallId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Firewall Nat Rule Collection %q (Firewall %q / Resource Group %q): %v", id.NatRuleCollectionName, id.AzureFirewallName, id.ResourceGroup, err)
 	}
@@ -255,7 +267,7 @@ func (FirewallNatRuleCollectionResource) Exists(ctx context.Context, clients *cl
 	return pointer.To(false), nil
 }
 
-func (t FirewallNatRuleCollectionResource) doesNotExist(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (t FirewallNatRuleCollectionResource) doesNotExist(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := parse.FirewallNatRuleCollectionID(state.ID)
 	if err != nil {
 		return err
@@ -273,8 +285,8 @@ func (t FirewallNatRuleCollectionResource) doesNotExist(ctx context.Context, cli
 	return nil
 }
 
-func (t FirewallNatRuleCollectionResource) disappears(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	client := clients.Network.AzureFirewalls
+func (t FirewallNatRuleCollectionResource) disappears(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	client := networkclient.From(clients).AzureFirewalls
 	ctx, cancel := context.WithDeadline(ctx, time.Now().Add(15*time.Minute))
 	defer cancel()
 	id, err := parse.FirewallNatRuleCollectionID(state.ID)

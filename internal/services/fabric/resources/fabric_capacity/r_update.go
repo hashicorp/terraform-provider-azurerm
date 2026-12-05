@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package fabric_capacity
@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/fabric/2023-11-01/fabriccapacities"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	fabricclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fabric/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Fabric.FabricCapacitiesClient
+			client := fabricclient.From(metadata.Client).FabricCapacitiesClient
 
 			id, err := fabriccapacities.ParseCapacityID(metadata.ResourceData.Id())
 			if err != nil {

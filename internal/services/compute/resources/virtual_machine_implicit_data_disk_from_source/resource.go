@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package virtual_machine_implicit_data_disk_from_source
@@ -10,18 +10,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 var (
 	_ sdk.ResourceWithUpdate         = Resource{}
@@ -39,9 +32,13 @@ func (r Resource) ResourceType() string {
 	return "azurerm_virtual_machine_implicit_data_disk_from_source"
 }
 
+func (r Resource) Description() string {
+	return "Manages an implicit Data Disk of a Virtual Machine."
+}
+
 func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 	return func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-		client := metadata.Client.Compute.VirtualMachinesClient
+		client := computeclient.From(metadata.Client).VirtualMachinesClient
 
 		id, err := parse.DataDiskID(metadata.ResourceData.Id())
 		if err != nil {

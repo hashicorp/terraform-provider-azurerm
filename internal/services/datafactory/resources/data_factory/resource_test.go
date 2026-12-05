@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_test
@@ -14,11 +14,23 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type DataFactoryResource struct{}
+
+func TestAccDataFactory_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_factory", "test")
+	r := DataFactoryResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccDataFactory_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory", "test")
@@ -80,6 +92,7 @@ func TestAccDataFactory_tagsUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("production"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.tagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -138,8 +151,10 @@ func TestAccDataFactory_github(t *testing.T) {
 				check.That(data.ResourceName).Key("github_configuration.0.repository_name").HasValue("terraform-provider-azurerm"),
 				check.That(data.ResourceName).Key("github_configuration.0.branch_name").HasValue("main"),
 				check.That(data.ResourceName).Key("github_configuration.0.root_folder").HasValue("/"),
+				check.That(data.ResourceName).Key("github_configuration.0.last_commit_id").HasValue("0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.githubUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -149,6 +164,7 @@ func TestAccDataFactory_github(t *testing.T) {
 				check.That(data.ResourceName).Key("github_configuration.0.repository_name").HasValue("terraform-provider-azuread"),
 				check.That(data.ResourceName).Key("github_configuration.0.branch_name").HasValue("stable-website"),
 				check.That(data.ResourceName).Key("github_configuration.0.root_folder").HasValue("/azuread"),
+				check.That(data.ResourceName).Key("github_configuration.0.last_commit_id").HasValue("1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b"),
 			),
 		},
 		data.ImportStep(),
@@ -364,6 +380,7 @@ func TestAccDataFactory_globalParameterUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -404,13 +421,13 @@ func TestAccDataFactory_managedVirtualNetworkUpdated(t *testing.T) {
 	})
 }
 
-func (r DataFactoryResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DataFactoryResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := factories.ParseFactoryID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.Factories.Get(ctx, *id, factories.DefaultGetOperationOptions())
+	resp, err := datafactoryclient.From(clients).Factories.Get(ctx, *id, factories.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -418,13 +435,13 @@ func (r DataFactoryResource) Exists(ctx context.Context, clients *clients.Client
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (DataFactoryResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DataFactoryResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := factories.ParseFactoryID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.DataFactory.Factories.Delete(ctx, *id)
+	resp, err := datafactoryclient.From(client).Factories.Delete(ctx, *id)
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("deleting %s: %+v", *id, err)
@@ -589,6 +606,7 @@ resource "azurerm_data_factory" "test" {
     branch_name        = "main"
     root_folder        = "/"
     account_name       = "acctestGH-%d"
+    last_commit_id     = "0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e"
     publishing_enabled = false
   }
 }
@@ -617,6 +635,7 @@ resource "azurerm_data_factory" "test" {
     branch_name        = "stable-website"
     root_folder        = "/azuread"
     account_name       = "acctestGitHub-%d"
+    last_commit_id     = "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b"
     publishing_enabled = true
   }
 }

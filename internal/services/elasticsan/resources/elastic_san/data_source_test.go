@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package elastic_san_test
@@ -12,6 +12,17 @@ import (
 )
 
 type ElasticSANDataSource struct{}
+
+func TestAccElasticSANDataSource_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "data.azurerm_elastic_san", "test")
+	d := ElasticSANDataSource{}
+
+	data.DataSourceSequentialRegressionTest(t, []acceptance.TestStep{
+		{
+			Config: d.basic(data),
+		},
+	}, "")
+}
 
 func TestAccElasticSANDataSource_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_elastic_san", "test")
@@ -47,5 +58,5 @@ data "azurerm_elastic_san" "test" {
   name                = azurerm_elastic_san.test.name
   resource_group_name = azurerm_elastic_san.test.resource_group_name
 }
-`, ElasticSANTestResource{}.complete(data))
+`, ElasticSanResource{}.complete(data))
 }

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package eventgrid_system_topic
@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/systemtopics"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	eventgridclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventgrid/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceEventGridSystemTopicRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).EventGrid.SystemTopics
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := eventgridclient.From(meta).SystemTopics
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := systemtopics.ParseSystemTopicID(d.Id())

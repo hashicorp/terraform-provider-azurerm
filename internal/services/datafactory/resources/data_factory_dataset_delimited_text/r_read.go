@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data_factory_dataset_delimited_text
@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -18,8 +18,8 @@ import (
 )
 
 func resourceDataFactoryDatasetDelimitedTextRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataFactory.DatasetClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := datafactoryclient.From(meta).DatasetClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.DataSetID(d.Id())
@@ -71,15 +71,15 @@ func resourceDataFactoryDatasetDelimitedTextRead(d *pluginsdk.ResourceData, meta
 		switch location := properties.Location.(type) {
 		case datafactory.HTTPServerLocation:
 			if err := d.Set("http_server_location", helpers.FlattenDataFactoryDatasetHTTPServerLocation(&location)); err != nil {
-				return fmt.Errorf("setting `http_server_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `http_server_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		case datafactory.AzureBlobStorageLocation:
 			if err := d.Set("azure_blob_storage_location", helpers.FlattenDataFactoryDatasetAzureBlobStorageLocation(&location)); err != nil {
-				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		case datafactory.AzureBlobFSLocation:
 			if err := d.Set("azure_blob_fs_location", helpers.FlattenDataFactoryDatasetAzureBlobFSLocation(&location)); err != nil {
-				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		}
 
