@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2021-11-01/authorizationrulesnamespaces"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2021-11-01/eventhubs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-05-01-preview/diagnosticsettings"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
@@ -54,11 +55,11 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 			eventhubAuthorizationRuleId := ""
 			if props.EventHubAuthorizationRuleId != nil && *props.EventHubAuthorizationRuleId != "" {
 				authRuleId := pointer.From(props.EventHubAuthorizationRuleId)
-				parsedId, err := authorizationrulesnamespaces.ParseAuthorizationRuleIDInsensitively(authRuleId)
+				normalisedId, err := flattenEventhubAuthorizationRuleId(authRuleId)
 				if err != nil {
 					return err
 				}
-				eventhubAuthorizationRuleId = parsedId.ID()
+				eventhubAuthorizationRuleId = normalisedId
 			}
 			d.Set("eventhub_authorization_rule_id", eventhubAuthorizationRuleId)
 
@@ -103,6 +104,21 @@ func resourceMonitorDiagnosticSettingRead(d *pluginsdk.ResourceData, meta any) e
 	}
 
 	return nil
+}
+
+// flattenEventhubAuthorizationRuleId normalises the ID of an Event Hub authorization rule, which can be either
+// a Namespace level rule or an Event Hub level rule (e.g. the rule on a single Event Hub within a Namespace).
+func flattenEventhubAuthorizationRuleId(input string) (string, error) {
+	if namespaceId, err := authorizationrulesnamespaces.ParseAuthorizationRuleIDInsensitively(input); err == nil {
+		return namespaceId.ID(), nil
+	}
+
+	eventhubId, err := eventhubs.ParseEventhubAuthorizationRuleIDInsensitively(input)
+	if err != nil {
+		return "", err
+	}
+
+	return eventhubId.ID(), nil
 }
 
 func flattenMonitorDiagnosticEnabledLogs(input *[]diagnosticsettings.DiagnosticsLogSettings) []any {
