@@ -33,7 +33,7 @@ func resourceAppServiceCertificateUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	existing.Model.Tags = tags.Expand(d.Get("tags").(map[string]any))
 
-	if _, err := client.CreateOrUpdate(ctx, id, *existing.Model); err != nil {
+	if err := client.CreateOrUpdateThenPoll(ctx, id, *existing.Model); err != nil {
 		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
