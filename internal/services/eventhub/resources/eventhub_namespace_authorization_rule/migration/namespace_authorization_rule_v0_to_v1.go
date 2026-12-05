@@ -33,28 +33,6 @@ func (NamespaceAuthorizationRuleV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFun
 	}
 }
 
-var _ pluginsdk.StateUpgrade = NamespaceAuthorizationRuleV1ToV2{}
-
-type NamespaceAuthorizationRuleV1ToV2 struct{}
-
-func (NamespaceAuthorizationRuleV1ToV2) Schema() map[string]*pluginsdk.Schema {
-	return authorizationRuleSchemaForV0AndV1()
-}
-
-func (NamespaceAuthorizationRuleV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
-	return func(ctx context.Context, rawState map[string]any, meta any) (map[string]any, error) {
-		oldId := rawState["id"].(string)
-
-		newId := strings.Replace(rawState["id"].(string), "/AuthorizationRules/", "/authorizationRules/", 1)
-
-		log.Printf("[DEBUG] Updating ID from %q to %q", oldId, newId)
-
-		rawState["id"] = newId
-
-		return rawState, nil
-	}
-}
-
 func authorizationRuleSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
