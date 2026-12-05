@@ -19,25 +19,21 @@ func (s KustoAttachedClusterPrincipalAssignmentV0ToV1) Schema() map[string]*plug
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cluster_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"tenant_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"tenant_name": {
@@ -48,7 +44,6 @@ func (s KustoAttachedClusterPrincipalAssignmentV0ToV1) Schema() map[string]*plug
 		"principal_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"principal_name": {
@@ -59,13 +54,11 @@ func (s KustoAttachedClusterPrincipalAssignmentV0ToV1) Schema() map[string]*plug
 		"principal_type": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"role": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

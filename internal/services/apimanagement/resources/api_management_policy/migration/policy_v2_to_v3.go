@@ -22,7 +22,6 @@ func (ApiManagementPolicyV2ToV3) Schema() map[string]*pluginsdk.Schema {
 		"api_management_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"xml_content": {

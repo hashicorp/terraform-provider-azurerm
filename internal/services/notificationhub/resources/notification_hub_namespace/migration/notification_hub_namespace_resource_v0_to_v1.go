@@ -20,19 +20,16 @@ func (NotificationHubNamespaceResourceV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"sku_name": {
@@ -43,7 +40,6 @@ func (NotificationHubNamespaceResourceV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"namespace_type": {

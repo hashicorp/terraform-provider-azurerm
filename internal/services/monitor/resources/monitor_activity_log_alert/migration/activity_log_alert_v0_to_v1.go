@@ -54,7 +54,6 @@ func activityLogAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"scopes": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -63,7 +62,6 @@ func activityLogAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"criteria": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"category": {

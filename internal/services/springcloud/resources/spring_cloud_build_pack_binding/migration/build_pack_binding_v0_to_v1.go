@@ -20,13 +20,11 @@ func (BuildPackBindingV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_builder_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"binding_type": {
@@ -37,7 +35,6 @@ func (BuildPackBindingV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"launch": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"properties": {

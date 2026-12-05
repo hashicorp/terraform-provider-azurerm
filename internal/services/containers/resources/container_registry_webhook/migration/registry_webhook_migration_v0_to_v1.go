@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourcegroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/webhooks"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,20 +19,16 @@ func (s RegistryWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
-			Type:         schema.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: resourcegroups.ValidateName,
+			Type:     schema.TypeString,
+			Required: true,
 		},
 
 		"registry_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"service_uri": {
@@ -52,7 +47,6 @@ func (s RegistryWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"status": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  webhooks.WebhookStatusEnabled,
 		},
 
 		"scope": {
@@ -63,7 +57,6 @@ func (s RegistryWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"actions": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -72,7 +65,6 @@ func (s RegistryWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"tags": {

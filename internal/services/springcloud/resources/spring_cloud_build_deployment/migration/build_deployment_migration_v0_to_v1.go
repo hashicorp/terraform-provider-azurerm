@@ -18,13 +18,11 @@ func (s SpringCloudBuildDeploymentV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"build_result_id": {
@@ -49,14 +47,12 @@ func (s SpringCloudBuildDeploymentV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"instance_count": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  1,
 		},
 
 		"quota": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {

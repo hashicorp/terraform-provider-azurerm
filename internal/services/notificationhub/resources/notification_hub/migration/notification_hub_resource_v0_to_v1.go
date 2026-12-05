@@ -20,31 +20,26 @@ func (NotificationHubResourceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"namespace_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"apns_credential": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					// NOTE: APNS supports two modes, certificate auth (v1) and token auth (v2)
@@ -68,9 +63,8 @@ func (NotificationHubResourceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Required: true,
 					},
 					"token": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 				},
 			},
@@ -79,13 +73,11 @@ func (NotificationHubResourceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"gcm_credential": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"api_key": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 				},
 			},

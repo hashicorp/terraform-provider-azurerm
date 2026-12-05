@@ -19,20 +19,17 @@ func (s IoTHubServiceBusQueueV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		// lintignore: S013
 		"iothub_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"authentication_type": {
@@ -41,30 +38,23 @@ func (s IoTHubServiceBusQueueV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"identity_id": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"connection_string"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"endpoint_uri": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			RequiredWith: []string{"entity_path"},
-			ExactlyOneOf: []string{"endpoint_uri", "connection_string"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"entity_path": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			RequiredWith: []string{"endpoint_uri"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"connection_string": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			Sensitive:     true,
-			ConflictsWith: []string{"identity_id"},
-			ExactlyOneOf:  []string{"endpoint_uri", "connection_string"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 	}
 }

@@ -55,15 +55,13 @@ func (MachineLearningDataStoreFileShareV0ToV1) Schema() map[string]*pluginsdk.Sc
 		},
 
 		"account_key": {
-			Type:      pluginsdk.TypeString,
-			Optional:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"shared_access_signature": {
-			Type:      pluginsdk.TypeString,
-			Optional:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"is_default": {

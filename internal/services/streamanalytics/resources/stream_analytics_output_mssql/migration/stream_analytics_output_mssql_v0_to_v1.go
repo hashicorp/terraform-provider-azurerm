@@ -18,49 +18,41 @@ func (s StreamAnalyticsOutputMsSqlV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_job_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"server": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"database": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"table": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"user": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"password": {
-			Type:      pluginsdk.TypeString,
-			Required:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"max_batch_count": {

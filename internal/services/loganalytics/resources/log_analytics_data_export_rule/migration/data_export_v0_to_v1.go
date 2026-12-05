@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/dataexport"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 )
 
 var _ pluginsdk.StateUpgrade = DataExportV0ToV1{}
@@ -30,22 +29,18 @@ func (DataExportV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 func (DataExportV0ToV1) Schema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:             pluginsdk.TypeString,
-			Required:         true,
-			ForceNew:         true,
-			DiffSuppressFunc: suppress.CaseDifference,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"workspace_resource_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"destination_resource_id": {
@@ -56,13 +51,11 @@ func (DataExportV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"table_names": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

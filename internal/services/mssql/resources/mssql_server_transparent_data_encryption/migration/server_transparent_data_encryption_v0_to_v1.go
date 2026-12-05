@@ -21,7 +21,6 @@ func (d MsSqlTransparentDataEncryptionV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"server_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"key_vault_key_id": {

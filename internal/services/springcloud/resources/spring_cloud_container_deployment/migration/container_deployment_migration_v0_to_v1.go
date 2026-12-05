@@ -18,13 +18,11 @@ func (s SpringCloudContainerDeploymentV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"image": {
@@ -70,7 +68,6 @@ func (s SpringCloudContainerDeploymentV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"instance_count": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  1,
 		},
 
 		"language_framework": {
@@ -82,7 +79,6 @@ func (s SpringCloudContainerDeploymentV0ToV1) Schema() map[string]*pluginsdk.Sch
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {

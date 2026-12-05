@@ -6,13 +6,10 @@ package migration
 import (
 	"bytes"
 	"context"
-	"crypto/sha1"
-	"encoding/hex"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,25 +22,21 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"zones": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -53,7 +46,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -78,7 +70,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"sku": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -119,37 +110,31 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"automatic_os_upgrade": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"rolling_upgrade_policy": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"max_batch_instance_percent": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  20,
 					},
 
 					"max_unhealthy_instance_percent": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  20,
 					},
 
 					"max_unhealthy_upgraded_instance_percent": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  20,
 					},
 
 					"pause_time_between_batches": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "PT0S",
 					},
 				},
 			},
@@ -158,38 +143,31 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"overprovision": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"single_placement_group": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
-			Default:  true,
 		},
 
 		"priority": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"eviction_policy": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"os_profile": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"computer_name_prefix": {
 						Type:     pluginsdk.TypeString,
 						Required: true,
-						ForceNew: true,
 					},
 
 					"admin_username": {
@@ -198,15 +176,13 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"admin_password": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"custom_data": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						StateFunc: userDataStateFunc,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 				},
 			},
@@ -246,7 +222,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"os_profile_windows_config": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			MaxItems: 1,
 			Set:      resourceArmVirtualMachineScaleSetOsProfileWindowsConfigHash,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
@@ -292,9 +267,8 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 									Required: true,
 								},
 								"content": {
-									Type:      pluginsdk.TypeString,
-									Required:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Required: true,
 								},
 							},
 						},
@@ -308,15 +282,12 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Set:      resourceArmVirtualMachineScaleSetOsProfileLinuxConfigHash,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"disable_password_authentication": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						ForceNew: true,
-						Default:  false,
 					},
 					"ssh_keys": {
 						Type:     pluginsdk.TypeList,
@@ -362,7 +333,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"ip_forwarding": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"network_security_group_id": {
@@ -373,7 +343,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"dns_settings": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"dns_servers": {
@@ -412,7 +381,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"application_security_group_ids": {
 									Type:     pluginsdk.TypeSet,
 									Optional: true,
-									MaxItems: 20,
 									Set:      pluginsdk.HashString,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
@@ -442,7 +410,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"public_ip_address_configuration": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"name": {
@@ -472,13 +439,11 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"boot_diagnostics": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"storage_uri": {
@@ -493,7 +458,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"storage_profile_os_disk": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MaxItems: 1,
 			Set:      resourceArmVirtualMachineScaleSetStorageProfileOsDiskHash,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
@@ -580,7 +544,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Set:      resourceArmVirtualMachineScaleSetStorageProfileImageReferenceHash,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
@@ -616,7 +579,6 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"plan": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -674,9 +636,8 @@ func (LegacyVMSSV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"protected_settings": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 				},
 			},
@@ -715,17 +676,6 @@ func (LegacyVMSSV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 		}
 
 		return rawState, nil
-	}
-}
-
-func userDataStateFunc(v any) string {
-	switch s := v.(type) {
-	case string:
-		s = base64.EncodeIfNot(s)
-		hash := sha1.Sum([]byte(s))
-		return hex.EncodeToString(hash[:])
-	default:
-		return ""
 	}
 }
 

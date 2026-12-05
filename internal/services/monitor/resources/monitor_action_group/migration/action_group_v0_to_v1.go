@@ -170,7 +170,6 @@ func actionGroupSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"aad_auth": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"object_id": {

@@ -8,7 +8,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 )
 
 // Default:  string(sql.CreateModeDefault),
@@ -22,13 +21,11 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"server_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"auto_pause_delay_in_minutes": {
@@ -41,14 +38,12 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
 		},
 
 		"collation": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
 		},
 
 		"elastic_pool_id": {
@@ -60,14 +55,12 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:       pluginsdk.TypeList,
 			Optional:   true,
 			Computed:   true,
-			MaxItems:   1,
 			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"storage_account_access_key": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"storage_endpoint": {
@@ -88,7 +81,6 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"log_monitoring_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 				},
 			},
@@ -105,7 +97,6 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					// WeeklyRetention - The weekly retention policy for an LTR backup in an ISO 8601 format.
@@ -140,7 +131,6 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"retention_days": {
@@ -164,10 +154,9 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"restore_point_in_time": {
-			Type:             pluginsdk.TypeString,
-			Optional:         true,
-			Computed:         true,
-			DiffSuppressFunc: suppress.RFC3339Time,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
+			Computed: true,
 		},
 
 		"recover_database_id": {
@@ -199,24 +188,20 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"sku_name": {
-			Type:             pluginsdk.TypeString,
-			Optional:         true,
-			Computed:         true,
-			DiffSuppressFunc: suppress.CaseDifference,
+			Type:     pluginsdk.TypeString,
+			Optional: true,
+			Computed: true,
 		},
 
 		"creation_source_database_id": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
 		},
 
 		"storage_account_type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
-			Default:  "GRS",
 		},
 
 		"zone_redundant": {
@@ -229,7 +214,6 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"disabled_alerts": {
@@ -242,10 +226,8 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"email_account_admins": {
-						Type:             pluginsdk.TypeString,
-						Optional:         true,
-						Default:          "Disabled",
-						DiffSuppressFunc: suppress.CaseDifference,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"email_addresses": {
@@ -263,16 +245,13 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"state": {
-						Type:             pluginsdk.TypeString,
-						Optional:         true,
-						Default:          "Disabled",
-						DiffSuppressFunc: suppress.CaseDifference,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"storage_account_access_key": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"storage_endpoint": {
@@ -281,10 +260,8 @@ func (d DatabaseV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"use_server_default": {
-						Type:             pluginsdk.TypeString,
-						Optional:         true,
-						Default:          "Disabled",
-						DiffSuppressFunc: suppress.CaseDifference,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 				},
 			},

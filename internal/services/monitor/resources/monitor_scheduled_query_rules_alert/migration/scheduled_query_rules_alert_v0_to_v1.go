@@ -59,7 +59,6 @@ func scheduledQueryRulesAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"authorized_resource_ids": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -67,7 +66,6 @@ func scheduledQueryRulesAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"action": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"action_group": {
@@ -132,13 +130,11 @@ func scheduledQueryRulesAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"trigger": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"metric_trigger": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"metric_column": {

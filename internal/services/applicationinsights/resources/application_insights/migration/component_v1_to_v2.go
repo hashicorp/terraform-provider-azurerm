@@ -106,15 +106,13 @@ func componentSchemaForV1AndV2() map[string]*pluginsdk.Schema {
 		},
 
 		"instrumentation_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"local_authentication_disabled": {

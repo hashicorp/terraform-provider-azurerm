@@ -9,7 +9,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 var _ pluginsdk.StateUpgrade = ShareV0ToV1{}
@@ -42,23 +41,18 @@ func shareSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"storage_account_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"quota": {
-			Type:         pluginsdk.TypeInt,
-			Optional:     true,
-			Default:      5120,
-			ValidateFunc: validation.IntBetween(1, 5120),
+			Type:     pluginsdk.TypeInt,
+			Optional: true,
 		},
 		"url": {
 			Type:     pluginsdk.TypeString,

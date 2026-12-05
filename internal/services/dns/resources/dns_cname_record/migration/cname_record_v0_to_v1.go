@@ -21,25 +21,21 @@ func (CNAMERecordV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"zone_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"record": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"target_resource_id"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"ttl": {
@@ -53,9 +49,8 @@ func (CNAMERecordV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"target_resource_id": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"record"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"tags": {

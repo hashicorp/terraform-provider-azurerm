@@ -41,13 +41,11 @@ func (BotChannelMsTeamsV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"deployment_environment": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "CommercialDeployment",
 		},
 
 		"calling_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 	}
 }

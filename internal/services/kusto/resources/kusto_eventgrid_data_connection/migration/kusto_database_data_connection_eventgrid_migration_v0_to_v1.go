@@ -19,49 +19,41 @@ func (s KustoDatabaseDataConnectionEventGridV0ToV1) Schema() map[string]*plugins
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cluster_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"database_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"storage_account_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"eventhub_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"eventhub_consumer_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"blob_storage_event_type": {
@@ -72,7 +64,6 @@ func (s KustoDatabaseDataConnectionEventGridV0ToV1) Schema() map[string]*plugins
 		"skip_first_record": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"table_name": {
@@ -93,7 +84,6 @@ func (s KustoDatabaseDataConnectionEventGridV0ToV1) Schema() map[string]*plugins
 		"database_routing_type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"eventgrid_resource_id": {

@@ -29,7 +29,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"account_tier": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"allow_nested_items_to_be_public": {
 			Type:     pluginsdk.TypeBool,
@@ -201,7 +200,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"edge_zone": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 		"enable_https_traffic_only": {
 			Type:     pluginsdk.TypeBool,
@@ -233,7 +231,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"immutability_policy": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 				"allow_protected_append_writes": {
 					Type:     pluginsdk.TypeBool,
@@ -252,12 +249,10 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"infrastructure_encryption_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
 		},
 		"is_hns_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
 		},
 		"large_file_share_enabled": {
 			Type:     pluginsdk.TypeBool,
@@ -267,7 +262,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"min_tls_version": {
 			Type:     pluginsdk.TypeString,
@@ -276,7 +270,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"network_rules": {
 			Type:     pluginsdk.TypeList,
@@ -328,7 +321,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"nfsv3_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			ForceNew: true,
 		},
 		"primary_access_key": {
 			Type:     pluginsdk.TypeString,
@@ -401,7 +393,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"queue_encryption_key_type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 		"queue_properties": {
 			Type:     pluginsdk.TypeList,
@@ -516,7 +507,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"routing": {
 			Type:     pluginsdk.TypeList,
@@ -715,7 +705,6 @@ func (AccountV3ToV4) Schema() map[string]*pluginsdk.Schema {
 		"table_encryption_key_type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 		"tags": {
 			Type:     pluginsdk.TypeMap,

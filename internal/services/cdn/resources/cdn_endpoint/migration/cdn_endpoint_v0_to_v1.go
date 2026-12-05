@@ -20,25 +20,21 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"profile_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"origin_host_header": {
@@ -49,45 +45,36 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"is_http_allowed": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"is_https_allowed": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"origin": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Type:     pluginsdk.TypeString,
 						Required: true,
-						ForceNew: true,
 					},
 
 					"host_name": {
 						Type:     pluginsdk.TypeString,
 						Required: true,
-						ForceNew: true,
 					},
 
 					"http_port": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						ForceNew: true,
-						Default:  80,
 					},
 
 					"https_port": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						ForceNew: true,
-						Default:  443,
 					},
 				},
 			},
@@ -102,7 +89,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"querystring_caching_behaviour": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "IgnoreQueryString",
 		},
 
 		"content_types_to_compress": {
@@ -164,13 +150,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"global_delivery_rule": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cache_expiration_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"behavior": {
@@ -189,7 +173,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"cache_key_query_string_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"behavior": {
@@ -254,7 +237,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"url_redirect_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"redirect_type": {
@@ -265,7 +247,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"protocol": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "MatchRequest",
 								},
 
 								"hostname": {
@@ -294,7 +275,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"url_rewrite_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"source_pattern": {
@@ -310,7 +290,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"preserve_unmatched_path": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  true,
 								},
 							},
 						},
@@ -352,13 +331,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -383,19 +360,16 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"operator": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "Equal",
 								},
 
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -407,25 +381,21 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"device_condition": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"operator": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "Equal",
 								},
 
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -452,13 +422,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -488,13 +456,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -524,13 +490,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -552,13 +516,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -593,13 +555,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -619,25 +579,21 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"request_method_condition": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"operator": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "Equal",
 								},
 
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -649,25 +605,21 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"request_scheme_condition": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"operator": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "Equal",
 								},
 
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -689,13 +641,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -725,13 +675,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -761,13 +709,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -797,13 +743,11 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"match_values": {
 									Type:     pluginsdk.TypeSet,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -823,7 +767,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"cache_expiration_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"behavior": {
@@ -842,7 +785,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"cache_key_query_string_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"behavior": {
@@ -907,7 +849,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"url_redirect_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"redirect_type": {
@@ -918,7 +859,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"protocol": {
 									Type:     pluginsdk.TypeString,
 									Optional: true,
-									Default:  "MatchRequest",
 								},
 
 								"hostname": {
@@ -947,7 +887,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"url_rewrite_action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"source_pattern": {
@@ -963,7 +902,6 @@ func (CdnEndpointV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"preserve_unmatched_path": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  true,
 								},
 							},
 						},

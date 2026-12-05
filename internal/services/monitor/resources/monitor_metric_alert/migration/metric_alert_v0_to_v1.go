@@ -54,7 +54,6 @@ func metricAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"scopes": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -76,7 +75,6 @@ func metricAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"criteria": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"metric_namespace": {
@@ -107,7 +105,6 @@ func metricAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 								"values": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -135,9 +132,7 @@ func metricAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"dynamic_criteria": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			MinItems: 1,
 			// Currently, it allows to define only one dynamic criteria in one metric alert.
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"metric_namespace": {
@@ -168,7 +163,6 @@ func metricAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 								"values": {
 									Type:     pluginsdk.TypeList,
 									Required: true,
-									MinItems: 1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -210,8 +204,6 @@ func metricAlertSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"application_insights_web_test_location_availability_criteria": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MinItems: 1,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"web_test_id": {

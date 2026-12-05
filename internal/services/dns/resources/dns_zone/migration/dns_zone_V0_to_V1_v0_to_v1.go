@@ -22,13 +22,11 @@ func (DnsZoneV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"number_of_record_sets": {
@@ -52,8 +50,6 @@ func (DnsZoneV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"email": {
@@ -69,37 +65,31 @@ func (DnsZoneV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"expire_time": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  2419200,
 					},
 
 					"minimum_ttl": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  300,
 					},
 
 					"refresh_time": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  3600,
 					},
 
 					"retry_time": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  300,
 					},
 
 					"serial_number": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  1,
 					},
 
 					"ttl": {
 						Type:     pluginsdk.TypeInt,
 						Optional: true,
-						Default:  3600,
 					},
 
 					"tags": {

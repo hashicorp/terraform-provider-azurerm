@@ -19,13 +19,11 @@ func (WebPubsubHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"web_pubsub_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"event_handler": {
@@ -54,8 +52,6 @@ func (WebPubsubHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"auth": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MinItems: 1,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"managed_identity_id": {
@@ -72,7 +68,6 @@ func (WebPubsubHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"anonymous_connections_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 	}
 }

@@ -91,7 +91,6 @@ func (BotServiceAzureBotV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"local_authentication_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"luis_app_ids": {
@@ -110,19 +109,16 @@ func (BotServiceAzureBotV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"public_network_access_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"streaming_endpoint_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"icon_url": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "https://docs.botframework.com/static/devportal/client/images/bot-framework-default.png",
 		},
 
 		"tags": {

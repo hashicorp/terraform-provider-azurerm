@@ -21,7 +21,6 @@ func (s AutomationJobScheduleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"automation_account_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"job_schedule_id": {
 			Type:     pluginsdk.TypeString,
@@ -31,13 +30,11 @@ func (s AutomationJobScheduleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"parameters": {
 			Type:     pluginsdk.TypeMap,
 			Optional: true,
-			ForceNew: true,
 			Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
 		},
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"resource_id": {
 			Type:     pluginsdk.TypeString,
@@ -46,17 +43,14 @@ func (s AutomationJobScheduleV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"run_on": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 		"runbook_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"schedule_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

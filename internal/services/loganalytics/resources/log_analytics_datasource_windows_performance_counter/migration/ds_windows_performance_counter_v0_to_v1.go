@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/datasources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 )
 
 var _ pluginsdk.StateUpgrade = WindowsPerformanceCounterV0ToV1{}
@@ -32,7 +31,6 @@ func (WindowsPerformanceCounterV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
@@ -41,10 +39,8 @@ func (WindowsPerformanceCounterV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"workspace_name": {
-			Type:             pluginsdk.TypeString,
-			Required:         true,
-			ForceNew:         true,
-			DiffSuppressFunc: suppress.CaseDifference,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"counter_name": {

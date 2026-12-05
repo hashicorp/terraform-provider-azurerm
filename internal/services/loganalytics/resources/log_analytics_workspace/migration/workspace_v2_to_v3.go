@@ -50,13 +50,11 @@ func (WorkspaceV2ToV3) Schema() map[string]*pluginsdk.Schema {
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"primary_shared_key": {
@@ -73,7 +71,6 @@ func (WorkspaceV2ToV3) Schema() map[string]*pluginsdk.Schema {
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"retention_in_days": {

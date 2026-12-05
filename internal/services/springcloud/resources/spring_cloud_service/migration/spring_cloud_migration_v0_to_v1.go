@@ -19,26 +19,21 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"sku_name": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
-			Default:  "S0",
 		},
 
 		"build_agent_pool_size": {
@@ -54,27 +49,21 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"network": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			ForceNew: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"app_subnet_id": {
 						Type:     pluginsdk.TypeString,
 						Required: true,
-						ForceNew: true,
 					},
 
 					"service_runtime_subnet_id": {
 						Type:     pluginsdk.TypeString,
 						Required: true,
-						ForceNew: true,
 					},
 
 					"cidr_ranges": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						ForceNew: true,
-						MinItems: 3,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -84,7 +73,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
 						Computed: true,
-						ForceNew: true,
 					},
 
 					"read_timeout_seconds": {
@@ -96,7 +84,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
 						Computed: true,
-						ForceNew: true,
 					},
 				},
 			},
@@ -105,7 +92,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"config_server_git_setting": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"uri": {
@@ -129,7 +115,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"http_basic_auth": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"username": {
@@ -138,9 +123,8 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"password": {
-									Type:      pluginsdk.TypeString,
-									Required:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Required: true,
 								},
 							},
 						},
@@ -149,19 +133,16 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"ssh_auth": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"private_key": {
-									Type:      pluginsdk.TypeString,
-									Required:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Required: true,
 								},
 
 								"host_key": {
-									Type:      pluginsdk.TypeString,
-									Optional:  true,
-									Sensitive: true,
+									Type:     pluginsdk.TypeString,
+									Optional: true,
 								},
 
 								"host_key_algorithm": {
@@ -172,7 +153,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"strict_host_key_checking_enabled": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  true,
 								},
 							},
 						},
@@ -217,7 +197,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"http_basic_auth": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"username": {
@@ -226,9 +205,8 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 											},
 
 											"password": {
-												Type:      pluginsdk.TypeString,
-												Required:  true,
-												Sensitive: true,
+												Type:     pluginsdk.TypeString,
+												Required: true,
 											},
 										},
 									},
@@ -237,19 +215,16 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"ssh_auth": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 1,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"private_key": {
-												Type:      pluginsdk.TypeString,
-												Required:  true,
-												Sensitive: true,
+												Type:     pluginsdk.TypeString,
+												Required: true,
 											},
 
 											"host_key": {
-												Type:      pluginsdk.TypeString,
-												Optional:  true,
-												Sensitive: true,
+												Type:     pluginsdk.TypeString,
+												Optional: true,
 											},
 
 											"host_key_algorithm": {
@@ -260,7 +235,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 											"strict_host_key_checking_enabled": {
 												Type:     pluginsdk.TypeBool,
 												Optional: true,
-												Default:  true,
 											},
 										},
 									},
@@ -275,7 +249,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"trace": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"connection_string": {
@@ -286,7 +259,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"sample_rate": {
 						Type:     pluginsdk.TypeFloat,
 						Optional: true,
-						Default:  10,
 					},
 				},
 			},
@@ -347,7 +319,6 @@ func (s SpringCloudV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"zone_redundant": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"tags": {

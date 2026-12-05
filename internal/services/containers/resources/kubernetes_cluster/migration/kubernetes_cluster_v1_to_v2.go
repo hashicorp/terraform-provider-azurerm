@@ -443,7 +443,6 @@ func (k KubernetesClusterV1ToV2) Schema() map[string]*pluginsdk.Schema {
 					"ultra_ssd_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 
 					"vnet_subnet_id": {

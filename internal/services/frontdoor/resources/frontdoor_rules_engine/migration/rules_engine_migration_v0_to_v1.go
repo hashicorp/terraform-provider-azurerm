@@ -19,12 +19,10 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"frontdoor_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"location": {
 			Type:     schema.TypeString,
@@ -34,19 +32,16 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"rule": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -62,7 +57,6 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"match_condition": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 100,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"variable": {
@@ -83,7 +77,6 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"transform": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 6,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -92,13 +85,11 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"negate_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"value": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 25,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -110,13 +101,11 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"action": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"request_header": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 100,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"header_action_type": {
@@ -140,7 +129,6 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 								"response_header": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 100,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"header_action_type": {

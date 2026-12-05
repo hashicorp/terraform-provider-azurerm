@@ -45,7 +45,6 @@ func (BotChannelWebChatV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"user_upload_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"endpoint_parameters_enabled": {
@@ -56,7 +55,6 @@ func (BotChannelWebChatV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"storage_enabled": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 				},
 			},

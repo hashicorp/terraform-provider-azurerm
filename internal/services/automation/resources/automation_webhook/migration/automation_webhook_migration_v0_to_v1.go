@@ -19,31 +19,26 @@ func (s AutomationWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"automation_account_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"expiry_time": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"runbook_name": {
@@ -65,8 +60,6 @@ func (s AutomationWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:       pluginsdk.TypeString,
 			Optional:   true,
 			Computed:   true,
-			ForceNew:   true,
-			Sensitive:  true,
 			ConfigMode: schema.SchemaConfigModeAttr,
 		},
 	}

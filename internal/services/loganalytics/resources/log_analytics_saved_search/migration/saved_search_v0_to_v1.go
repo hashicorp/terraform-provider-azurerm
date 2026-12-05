@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/savedsearches"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 )
 
 var _ pluginsdk.StateUpgrade = SavedSearchV0ToV1{}
@@ -20,48 +19,38 @@ type SavedSearchV0ToV1 struct{}
 func (SavedSearchV0ToV1) Schema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"log_analytics_workspace_id": {
-			Type:             pluginsdk.TypeString,
-			Required:         true,
-			ForceNew:         true,
-			ValidateFunc:     savedsearches.ValidateWorkspaceID,
-			DiffSuppressFunc: suppress.CaseDifference,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"name": {
-			Type:             pluginsdk.TypeString,
-			Required:         true,
-			ForceNew:         true,
-			DiffSuppressFunc: suppress.CaseDifference,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"category": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"display_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"query": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"function_alias": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"function_parameters": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -70,7 +59,6 @@ func (SavedSearchV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"tags": {
 			Type:     pluginsdk.TypeMap,
 			Optional: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},

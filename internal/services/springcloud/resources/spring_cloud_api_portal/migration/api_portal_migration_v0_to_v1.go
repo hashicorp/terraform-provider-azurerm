@@ -18,13 +18,11 @@ func (s SpringCloudApiPortalV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_service_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"gateway_ids": {
@@ -43,7 +41,6 @@ func (s SpringCloudApiPortalV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"instance_count": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  1,
 		},
 
 		"public_network_access_enabled": {
@@ -54,7 +51,6 @@ func (s SpringCloudApiPortalV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"sso": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_id": {

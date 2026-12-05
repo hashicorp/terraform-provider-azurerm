@@ -19,19 +19,16 @@ func (s StreamAnalyticsJobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"stream_analytics_cluster_id": {
@@ -69,7 +66,6 @@ func (s StreamAnalyticsJobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"output_error_policy": {
@@ -103,9 +99,8 @@ func (s StreamAnalyticsJobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"account_key": {
-						Type:      pluginsdk.TypeString,
-						Required:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 				},
 			},
@@ -119,7 +114,6 @@ func (s StreamAnalyticsJobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"type": {

@@ -18,25 +18,21 @@ func (s SpringCloudAppCosmosDbAssociationV0ToV1) Schema() map[string]*pluginsdk.
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_app_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cosmosdb_account_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"api_type": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cosmosdb_access_key": {
@@ -45,35 +41,28 @@ func (s SpringCloudAppCosmosDbAssociationV0ToV1) Schema() map[string]*pluginsdk.
 		},
 
 		"cosmosdb_cassandra_keyspace_name": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"cosmosdb_gremlin_database_name", "cosmosdb_gremlin_graph_name", "cosmosdb_mongo_database_name", "cosmosdb_sql_database_name"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"cosmosdb_gremlin_database_name": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			RequiredWith:  []string{"cosmosdb_gremlin_graph_name"},
-			ConflictsWith: []string{"cosmosdb_cassandra_keyspace_name", "cosmosdb_mongo_database_name", "cosmosdb_sql_database_name"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"cosmosdb_gremlin_graph_name": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			RequiredWith:  []string{"cosmosdb_gremlin_database_name"},
-			ConflictsWith: []string{"cosmosdb_cassandra_keyspace_name", "cosmosdb_mongo_database_name", "cosmosdb_sql_database_name"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"cosmosdb_mongo_database_name": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"cosmosdb_cassandra_keyspace_name", "cosmosdb_gremlin_database_name", "cosmosdb_gremlin_graph_name", "cosmosdb_sql_database_name"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"cosmosdb_sql_database_name": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ConflictsWith: []string{"cosmosdb_cassandra_keyspace_name", "cosmosdb_gremlin_database_name", "cosmosdb_gremlin_graph_name", "cosmosdb_mongo_database_name"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 	}
 }

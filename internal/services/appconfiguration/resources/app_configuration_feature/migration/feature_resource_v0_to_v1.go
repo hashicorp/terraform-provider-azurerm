@@ -76,7 +76,6 @@ func (FeatureResourceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"configuration_store_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"description": {
 			Type:     pluginsdk.TypeString,
@@ -94,7 +93,6 @@ func (FeatureResourceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"label": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 		"locked": {
 			Type:     pluginsdk.TypeBool,
@@ -103,7 +101,6 @@ func (FeatureResourceV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"percentage_filter_value": {
 			Type:     pluginsdk.TypeInt,

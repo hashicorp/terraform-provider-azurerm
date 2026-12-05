@@ -18,19 +18,16 @@ func (s KustoDatabaseScriptV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"database_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"continue_on_errors_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"force_an_update_when_value_changed": {
@@ -40,26 +37,18 @@ func (s KustoDatabaseScriptV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"url": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			RequiredWith: []string{"sas_token"},
-			ExactlyOneOf: []string{"url", "script_content"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"sas_token": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			Sensitive:    true,
-			RequiredWith: []string{"url"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 
 		"script_content": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			Sensitive:    true,
-			ExactlyOneOf: []string{"url", "script_content"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 	}
 }

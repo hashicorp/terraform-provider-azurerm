@@ -19,31 +19,26 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"workspace_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"kind": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"access_policy_object_ids": {
@@ -57,7 +52,6 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"authentication": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"authority": {
@@ -81,7 +75,6 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &schema.Resource{
 				Schema: map[string]*schema.Schema{
 					"type": {
@@ -135,13 +128,11 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"cors": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"allowed_origins": {
 						Type:     pluginsdk.TypeSet,
 						Required: true,
-						MaxItems: 64,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -150,7 +141,6 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"allowed_headers": {
 						Type:     pluginsdk.TypeSet,
 						Required: true,
-						MaxItems: 64,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -159,7 +149,6 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"allowed_methods": {
 						Type:     pluginsdk.TypeSet,
 						Required: true,
-						MaxItems: 64,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -173,7 +162,6 @@ func (s HealthCareFhirV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"credentials_allowed": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 				},
 			},

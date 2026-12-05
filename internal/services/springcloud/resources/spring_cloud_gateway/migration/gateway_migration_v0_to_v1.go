@@ -18,19 +18,16 @@ func (s SpringCloudGatewayV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_service_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"api_metadata": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"description": {
@@ -64,7 +61,6 @@ func (s SpringCloudGatewayV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"cors": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"credentials_allowed": {
@@ -120,7 +116,6 @@ func (s SpringCloudGatewayV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"instance_count": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			Default:  1,
 		},
 
 		"public_network_access_enabled": {
@@ -132,19 +127,16 @@ func (s SpringCloudGatewayV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "1",
 					},
 
 					"memory": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "2Gi",
 					},
 				},
 			},
@@ -153,7 +145,6 @@ func (s SpringCloudGatewayV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"sso": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_id": {

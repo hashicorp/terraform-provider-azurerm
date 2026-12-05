@@ -20,13 +20,11 @@ func (WorkspaceApplicationGroupAssociationV0ToV1) Schema() map[string]*pluginsdk
 		"workspace_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"application_group_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

@@ -34,26 +34,21 @@ func accountSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"account_kind": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
-			Default:  "Storage",
 		},
 
 		"account_type": {
@@ -65,7 +60,6 @@ func accountSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"account_tier": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"account_replication_type": {
@@ -83,7 +77,6 @@ func accountSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"custom_domain": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -94,7 +87,6 @@ func accountSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"use_subdomain": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  false,
 					},
 				},
 			},

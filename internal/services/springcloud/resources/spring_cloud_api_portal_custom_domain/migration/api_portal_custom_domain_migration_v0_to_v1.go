@@ -18,13 +18,11 @@ func (s SpringCloudApiPortalCustomDomainV0ToV1) Schema() map[string]*pluginsdk.S
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_api_portal_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"thumbprint": {

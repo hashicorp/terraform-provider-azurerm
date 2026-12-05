@@ -21,7 +21,6 @@ func (n NetworkAclV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"signalr_service_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"default_action": {
@@ -32,22 +31,19 @@ func (n NetworkAclV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"public_network": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"allowed_request_types": {
-						Type:          pluginsdk.TypeSet,
-						Optional:      true,
-						ConflictsWith: []string{"public_network.0.denied_request_types"},
+						Type:     pluginsdk.TypeSet,
+						Optional: true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 
 					"denied_request_types": {
-						Type:          pluginsdk.TypeSet,
-						Optional:      true,
-						ConflictsWith: []string{"public_network.0.allowed_request_types"},
+						Type:     pluginsdk.TypeSet,
+						Optional: true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},

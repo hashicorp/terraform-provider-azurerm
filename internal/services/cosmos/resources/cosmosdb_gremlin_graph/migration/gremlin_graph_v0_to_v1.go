@@ -20,25 +20,21 @@ func (GremlinGraphV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"account_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"database_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"throughput": {
@@ -50,19 +46,16 @@ func (GremlinGraphV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"partition_key_path": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"index_policy": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"automatic": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 
 					"indexing_mode": {
@@ -94,7 +87,6 @@ func (GremlinGraphV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"conflict_resolution_policy": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"mode": {
@@ -118,13 +110,11 @@ func (GremlinGraphV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"unique_key": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"paths": {
 						Type:     pluginsdk.TypeSet,
 						Required: true,
-						ForceNew: true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},

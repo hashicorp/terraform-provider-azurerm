@@ -30,7 +30,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"cname": {
@@ -77,7 +76,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"routing_rule": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
@@ -95,7 +93,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"accepted_protocols": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 2,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -103,7 +100,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"patterns_to_match": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 25,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -111,7 +107,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"frontend_endpoints": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 100,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -119,7 +114,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"redirect_configuration": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"custom_fragment": {
@@ -152,7 +146,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 					"forwarding_configuration": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"backend_pool_name": {
@@ -189,7 +182,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"backend_pool_load_balancing": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 5000,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
@@ -219,7 +211,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"backend_pool_health_probe": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 5000,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
@@ -257,19 +248,16 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"backend_pool": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 50,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"backend": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
-						MaxItems: 100,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"enabled": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  true,
 								},
 								"address": {
 									Type:     pluginsdk.TypeString,
@@ -321,7 +309,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 		"frontend_endpoint": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
@@ -358,7 +345,6 @@ func frontDoorSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
 						Computed: true,
-						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"certificate_source": {

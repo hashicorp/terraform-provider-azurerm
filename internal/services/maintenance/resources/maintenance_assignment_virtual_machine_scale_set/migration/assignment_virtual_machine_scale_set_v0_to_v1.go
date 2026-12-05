@@ -22,19 +22,16 @@ func (AssignmentVirtualMachineScaleSetV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"maintenance_configuration_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"virtual_machine_scale_set_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 	}
 }

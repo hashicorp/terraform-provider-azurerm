@@ -20,51 +20,38 @@ func (BlobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"storage_account_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"storage_container_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"type": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 		"size": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			ForceNew: true,
-			Default:  0,
 		},
 		"content_type": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			Default:       "application/octet-stream",
-			ConflictsWith: []string{"source_uri"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 		"source": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ForceNew:      true,
-			ConflictsWith: []string{"source_uri"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 		"source_uri": {
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ForceNew:      true,
-			ConflictsWith: []string{"source"},
+			Type:     pluginsdk.TypeString,
+			Optional: true,
 		},
 		"url": {
 			Type:     pluginsdk.TypeString,
@@ -73,14 +60,10 @@ func (BlobV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"parallelism": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			ForceNew: true,
-			Default:  8,
 		},
 		"attempts": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
-			ForceNew: true,
-			Default:  1,
 		},
 	}
 }

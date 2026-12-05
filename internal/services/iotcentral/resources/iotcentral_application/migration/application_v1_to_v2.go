@@ -43,12 +43,10 @@ func (ApplicationV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"public_network_access_enabled": {
 			Type:     pluginsdk.TypeBool,
@@ -57,7 +55,6 @@ func (ApplicationV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 		"sku": {
 			Type:     pluginsdk.TypeString,
@@ -76,7 +73,6 @@ func (ApplicationV1ToV2) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
 		},
 	}
 }

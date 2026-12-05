@@ -6,12 +6,10 @@ package migration
 import (
 	"context"
 	"log"
-	"strings"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redis/2024-03-01/redis"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 )
 
 var _ pluginsdk.StateUpgrade = RedisCacheV0ToV1{}
@@ -23,25 +21,21 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"resource_group_name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"zones": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			ForceNew: true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -53,9 +47,8 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"family": {
-			Type:             pluginsdk.TypeString,
-			Required:         true,
-			DiffSuppressFunc: suppress.CaseDifference,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"sku_name": {
@@ -66,7 +59,6 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"minimum_tls_version": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default:  "1.2",
 		},
 
 		"shard_count": {
@@ -77,27 +69,23 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"enable_non_ssl_port": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  false,
 		},
 
 		"subnet_id": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			ForceNew: true,
 		},
 
 		"private_static_ip_address": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			ForceNew: true,
 		},
 
 		"redis_configuration": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"maxclients": {
@@ -120,7 +108,6 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					"maxmemory_policy": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "volatile-lru",
 					},
 
 					"maxfragmentationmemory_reserved": {
@@ -145,9 +132,8 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"rdb_storage_connection_string": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"notify_keyspace_events": {
@@ -161,20 +147,17 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"aof_storage_connection_string_0": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 
 					"aof_storage_connection_string_1": {
-						Type:      pluginsdk.TypeString,
-						Optional:  true,
-						Sensitive: true,
+						Type:     pluginsdk.TypeString,
+						Optional: true,
 					},
 					"enable_authentication": {
 						Type:     pluginsdk.TypeBool,
 						Optional: true,
-						Default:  true,
 					},
 				},
 			},
@@ -186,15 +169,13 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"day_of_week": {
-						Type:             pluginsdk.TypeString,
-						Required:         true,
-						DiffSuppressFunc: suppress.CaseDifference,
+						Type:     pluginsdk.TypeString,
+						Required: true,
 					},
 
 					"maintenance_window": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
-						Default:  "PT5H",
 					},
 
 					"start_hour_utc": {
@@ -221,33 +202,28 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"primary_access_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"secondary_access_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"primary_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"secondary_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Type:     pluginsdk.TypeString,
+			Computed: true,
 		},
 
 		"public_network_access_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
-			Default:  true,
 		},
 
 		"replicas_per_master": {
@@ -259,7 +235,6 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"identity": {
 			Type:     schema.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -303,14 +278,6 @@ func (RedisCacheV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Computed: true,
-			DiffSuppressFunc: func(_, old, new string, _ *pluginsdk.ResourceData) bool {
-				n := strings.Split(old, ".")
-				if len(n) >= 1 {
-					newMajor := n[0]
-					return new == newMajor
-				}
-				return false
-			},
 		},
 
 		"tags": {

@@ -18,19 +18,16 @@ func (s SpringCloudBuildServiceBuilderV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"spring_cloud_service_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"build_pack_group": {
 			Type:     pluginsdk.TypeSet,
 			Required: true,
-			MinItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -41,7 +38,6 @@ func (s SpringCloudBuildServiceBuilderV0ToV1) Schema() map[string]*pluginsdk.Sch
 					"build_pack_ids": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MinItems: 1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -53,7 +49,6 @@ func (s SpringCloudBuildServiceBuilderV0ToV1) Schema() map[string]*pluginsdk.Sch
 		"stack": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
-			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {

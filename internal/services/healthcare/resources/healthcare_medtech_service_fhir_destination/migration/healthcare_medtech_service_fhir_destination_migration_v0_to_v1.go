@@ -19,19 +19,16 @@ func (s HealthCareMedTechServiceFhirDestinationV0ToV1) Schema() map[string]*plug
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"medtech_service_id": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
 			Type:     schema.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"destination_fhir_service_id": {

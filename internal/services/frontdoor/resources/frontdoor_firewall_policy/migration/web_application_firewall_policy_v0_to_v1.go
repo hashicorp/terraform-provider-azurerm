@@ -20,7 +20,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"name": {
 			Type:     pluginsdk.TypeString,
 			Required: true,
-			ForceNew: true,
 		},
 
 		"location": {
@@ -61,7 +60,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"custom_rule": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -102,7 +100,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 					"match_condition": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 100,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"match_variable": {
@@ -131,13 +128,11 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 								"negation_condition": {
 									Type:     pluginsdk.TypeBool,
 									Optional: true,
-									Default:  false,
 								},
 
 								"transforms": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 5,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -152,7 +147,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 		"managed_rule": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 100,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
@@ -168,7 +162,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 					"exclusion": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 100,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"match_variable": {
@@ -190,7 +183,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 					"override": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
-						MaxItems: 100,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"rule_group_name": {
@@ -201,7 +193,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 								"exclusion": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 100,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"match_variable": {
@@ -223,7 +214,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 								"rule": {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
-									MaxItems: 1000,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"rule_id": {
@@ -239,7 +229,6 @@ func (WebApplicationFirewallPolicyV0ToV1) Schema() map[string]*pluginsdk.Schema 
 											"exclusion": {
 												Type:     pluginsdk.TypeList,
 												Optional: true,
-												MaxItems: 100,
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"match_variable": {
