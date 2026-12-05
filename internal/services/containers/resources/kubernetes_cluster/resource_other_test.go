@@ -782,15 +782,6 @@ func TestAccKubernetesCluster_osSkuAzureContainerLinux(t *testing.T) {
 			Config:      r.osSkuAzureContainerLinux(data, meta.CurrentKubernetesVersion, false, false, false),
 			ExpectError: regexp.MustCompile(regexp.QuoteMeta("`default_node_pool.0.security.0.secure_boot_enabled` must be set to `true` when `default_node_pool.0.os_sku` is `AzureContainerLinux`")),
 		},
-	})
-}
-
-func TestAccKubernetesCluster_osSkuAzureContainerLinuxSecurityDisabled(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
-	r := KubernetesClusterResource{}
-	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.osSkuAzureContainerLinux(data, meta.CurrentKubernetesVersion, true, false, true),
 			ExpectError: regexp.MustCompile(regexp.QuoteMeta("`default_node_pool.0.security.0.vtpm_enabled` must be set to `true` when `default_node_pool.0.os_sku` is `AzureContainerLinux`")),

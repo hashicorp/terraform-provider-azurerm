@@ -427,7 +427,7 @@ A `default_node_pool` block supports the following:
 
 * `os_sku` - (Optional) Specifies the OS SKU used by the agent pool. Possible values are `AzureContainerLinux`, `AzureLinux`, `AzureLinux3`, `Ubuntu`, `Ubuntu2204`, `Ubuntu2404`, `Windows2019`, `Windows2022` and `Windows2025`. If not specified, the default is `Ubuntu` when os_type=Linux or `Windows2019` if os_type=Windows (`Windows2022` Kubernetes ≥1.33). Changing between `AzureLinux` and `Ubuntu` does not replace the resource; otherwise `temporary_name_for_rotation` must be specified when attempting a change.
 
-~> **Note:** Changes to or from `AzureContainerLinux` require `temporary_name_for_rotation`. This OS SKU requires Kubernetes version 1.34 or later, a supported Generation 2 VM size, and `node_os_upgrade_channel` set to `NodeImage` or `None`. A `security` block with both `secure_boot_enabled` and `vtpm_enabled` set to `true` is required for this OS SKU. Artifact streaming, Pod Sandboxing, and confidential VMs are not supported. See the [Azure Container Linux limitations](https://learn.microsoft.com/azure/aks/create-node-pools#limitations).
+~> **Note:** Changes to or from `AzureContainerLinux` require `temporary_name_for_rotation`. This OS SKU requires Kubernetes version 1.34 or later, a supported Generation 2 VM size, and `node_os_upgrade_channel` set to `NodeImage` or `None`. A `security` block with both `secure_boot_enabled` and `vtpm_enabled` set to `true` is required for this OS SKU. Pod Sandboxing is not supported. See the [Azure Container Linux limitations](https://learn.microsoft.com/azure/aks/create-node-pools#limitations).
 
 -> **Note:** `Windows2019` is deprecated and not supported for Kubernetes version ≥1.33.
 
