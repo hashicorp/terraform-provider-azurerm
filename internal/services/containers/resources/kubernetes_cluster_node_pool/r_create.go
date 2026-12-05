@@ -4,6 +4,7 @@
 package kubernetes_cluster_node_pool
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 
@@ -236,6 +237,11 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 
 	if capacityReservationGroupId := d.Get("capacity_reservation_group_id").(string); capacityReservationGroupId != "" {
 		profile.CapacityReservationGroupID = pointer.To(capacityReservationGroupId)
+	}
+
+	if messageOfTheDay := d.Get("message_of_the_day").(string); messageOfTheDay != "" {
+		encoded := base64.StdEncoding.EncodeToString([]byte(messageOfTheDay))
+		profile.MessageOfTheDay = pointer.To(encoded)
 	}
 
 	maxCount := d.Get("max_count").(int)
