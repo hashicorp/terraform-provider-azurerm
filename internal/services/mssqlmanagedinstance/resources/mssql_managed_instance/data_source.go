@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -218,7 +219,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 
 			model := MsSqlManagedInstanceDataSourceModel{
 				Name:              id.ManagedInstanceName,
-				Location:          resp.Model.Location,
+				Location:          location.Normalize(resp.Model.Location),
 				ResourceGroupName: id.ResourceGroupName,
 				Identity:          d.flattenIdentity(resp.Model.Identity),
 				Tags:              pointer.From(resp.Model.Tags),
