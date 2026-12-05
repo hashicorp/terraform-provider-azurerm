@@ -6,6 +6,7 @@ package acceptance
 import (
 	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -16,7 +17,11 @@ import (
 
 type InstanceState = terraform.InstanceState
 
+type State = terraform.State //nolint:deadcode // kept for tests to use
+
 type TestStep = resource.TestStep
+
+type StateChangeConf = retry.StateChangeConf //nolint:deadcode // kept for tests to use
 
 type TestCheckFunc = resource.TestCheckFunc
 
