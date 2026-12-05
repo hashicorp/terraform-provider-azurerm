@@ -231,7 +231,7 @@ resource "azurerm_kubernetes_fleet_manager" "import" {
   name                = azurerm_kubernetes_fleet_manager.test.name
   resource_group_name = azurerm_kubernetes_fleet_manager.test.resource_group_name
 }
-	`, r.basic(data))
+`, r.basic(data))
 }
 
 func (r KubernetesFleetManagerResource) updated(data acceptance.TestData) string {
