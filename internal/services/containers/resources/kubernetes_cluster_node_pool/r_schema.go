@@ -243,11 +243,12 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"pod_ip_allocation_mode": {
+			Description:  "The IP allocation mode for pods in the agent pool. Must be used with `pod_subnet_id`.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			RequiredWith: []string{"pod_subnet_id"},
 			ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForPodIPAllocationMode(), false),
+			RequiredWith: []string{"pod_subnet_id"},
 		},
 
 		"pod_subnet_id": {

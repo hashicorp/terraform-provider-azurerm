@@ -314,7 +314,7 @@ func TestAccKubernetesCluster_podSubnetUpgrade(t *testing.T) {
 		{
 			Config: r.podSubnet(data),
 		},
-	}, "5.10.0")
+	}, "")
 }
 
 func TestAccKubernetesCluster_upgrade(t *testing.T) {

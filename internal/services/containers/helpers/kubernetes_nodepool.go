@@ -227,11 +227,12 @@ func SchemaDefaultNodePool() *pluginsdk.Schema {
 						DiffSuppressFunc: SuppressKubernetesVersionDiff,
 					},
 					"pod_ip_allocation_mode": {
+						Description:  "The IP allocation mode for pods in the agent pool. Must be used with `pod_subnet_id`.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
-						RequiredWith: []string{"default_node_pool.0.pod_subnet_id"},
 						ValidateFunc: validation.StringInSlice(managedclusters.PossibleValuesForPodIPAllocationMode(), false),
+						RequiredWith: []string{"default_node_pool.0.pod_subnet_id"},
 					},
 					"pod_subnet_id": {
 						Description:  "The ID of the Subnet where the pods in the default Node Pool should exist.",

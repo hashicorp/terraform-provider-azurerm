@@ -530,7 +530,7 @@ func TestAccKubernetesClusterNodePool_podSubnetUpgrade(t *testing.T) {
 		{
 			Config: r.podSubnet(data),
 		},
-	}, "5.10.0")
+	}, "")
 }
 
 func TestAccKubernetesClusterNodePool_osDiskSizeGB(t *testing.T) {
