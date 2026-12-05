@@ -1310,6 +1310,14 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 			ForceNew:    true,
 		},
 
+		"node_resource_group_restriction_level": {
+			Description:  "The restriction level applied to the Node Resource Group.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			Default:      string(managedclusters.RestrictionLevelUnrestricted),
+			ValidateFunc: validation.StringInSlice(managedclusters.PossibleValuesForRestrictionLevel(), false),
+		},
+
 		"current_kubernetes_version": {
 			Description: "The current version running on the Azure Kubernetes Managed Cluster.",
 			Type:        pluginsdk.TypeString,
