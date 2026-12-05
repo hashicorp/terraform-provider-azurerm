@@ -51,7 +51,7 @@ func resourceStorageShareUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err = sharesClient.Update(ctx, *id, update); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceStorageShareRead(d, meta)

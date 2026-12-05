@@ -107,6 +107,7 @@ func TestAccFirewallApplicationRuleCollection_updatedName(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.name").HasValue("rule1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updatedName(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -118,6 +119,7 @@ func TestAccFirewallApplicationRuleCollection_updatedName(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.name").HasValue("rule2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -138,6 +140,7 @@ func TestAccFirewallApplicationRuleCollection_multipleRuleCollections(t *testing
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multiple(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -153,6 +156,7 @@ func TestAccFirewallApplicationRuleCollection_multipleRuleCollections(t *testing
 				acceptance.TestCheckResourceAttr(secondRule, "rule.#", "1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -163,6 +167,7 @@ func TestAccFirewallApplicationRuleCollection_multipleRuleCollections(t *testing
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -187,6 +192,7 @@ func TestAccFirewallApplicationRuleCollection_update(t *testing.T) {
 				check.That(secondResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -202,6 +208,7 @@ func TestAccFirewallApplicationRuleCollection_update(t *testing.T) {
 				check.That(secondResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -210,7 +217,7 @@ func TestAccFirewallApplicationRuleCollection_disappears(t *testing.T) {
 	r := FirewallApplicationRuleCollectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -240,6 +247,7 @@ func TestAccFirewallApplicationRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRules(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -250,6 +258,7 @@ func TestAccFirewallApplicationRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -260,6 +269,7 @@ func TestAccFirewallApplicationRuleCollection_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -307,6 +317,7 @@ func TestAccFirewallApplicationRuleCollection_updateProtocols(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.protocol.1.type").HasValue("Https"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleProtocolsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -322,6 +333,7 @@ func TestAccFirewallApplicationRuleCollection_updateProtocols(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.protocol.1.type").HasValue("Http"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleProtocols(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -337,6 +349,7 @@ func TestAccFirewallApplicationRuleCollection_updateProtocols(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.protocol.1.type").HasValue("Https"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -356,6 +369,7 @@ func TestAccFirewallApplicationRuleCollection_updateFirewallTags(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.name").HasValue("rule1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateFirewallTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -367,6 +381,7 @@ func TestAccFirewallApplicationRuleCollection_updateFirewallTags(t *testing.T) {
 				check.That(data.ResourceName).Key("rule.0.name").HasValue("rule1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

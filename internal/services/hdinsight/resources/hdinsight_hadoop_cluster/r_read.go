@@ -57,7 +57,7 @@ func resourceHDInsightHadoopClusterRead(d *pluginsdk.ResourceData, meta any) err
 
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration for Hadoop %s: %+v", id, err)
+		return fmt.Errorf("retrieving Gateway Configuration for Hadoop %s: `gateway` was not found", id)
 	}
 
 	applicationsClient := hdinsightclient.From(meta).Applications
@@ -127,7 +127,7 @@ func resourceHDInsightHadoopClusterRead(d *pluginsdk.ResourceData, meta any) err
 			}
 
 			if err := d.Set("compute_isolation", helpers.FlattenHDInsightComputeIsolationProperties(props.ComputeIsolationProperties)); err != nil {
-				return fmt.Errorf("failed setting `compute_isolation`: %+v", err)
+				return fmt.Errorf("setting `compute_isolation`: %+v", err)
 			}
 
 			if err := d.Set("roles", flattenedRoles); err != nil {

@@ -34,7 +34,7 @@ func resourceMsSqlServerMicrosoftSupportAuditingPolicyRead(d *pluginsdk.Resource
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("reading %s: %s", *id, err)
+		return fmt.Errorf("reading %s: %+v", *id, err)
 	}
 
 	d.Set("server_id", serverId.ID())

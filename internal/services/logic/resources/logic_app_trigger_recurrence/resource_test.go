@@ -157,6 +157,7 @@ func TestAccLogicAppTriggerRecurrence_update(t *testing.T) {
 				check.That(data.ResourceName).Key("interval").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, "Month", 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -165,6 +166,7 @@ func TestAccLogicAppTriggerRecurrence_update(t *testing.T) {
 				check.That(data.ResourceName).Key("interval").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

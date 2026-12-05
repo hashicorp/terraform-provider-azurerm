@@ -35,7 +35,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(server.HttpResponse) {
 					return meta.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			keys, err := client.ListKeys(ctx, *id)
@@ -51,7 +51,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 				output.Location = location.Normalize(model.Location)
 
 				if err = output.flattenIdentity(model.Identity); err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				if server.Model.Tags != nil {
 					output.Tags = *server.Model.Tags
@@ -59,7 +59,7 @@ func (s Resource) Read() sdk.ResourceFunc {
 				if prop := model.Properties; prop != nil {
 					output.CustomerManagedKey, err = flattenFluidRelayServerCustomerManagedKey(prop.Encryption)
 					if err != nil {
-						return fmt.Errorf("flattening `customer_managed_key`: %v", err)
+						return fmt.Errorf("flattening `customer_managed_key`: %+v", err)
 					}
 
 					if prop.FrsTenantId != nil {

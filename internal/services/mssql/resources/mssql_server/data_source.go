@@ -104,7 +104,7 @@ func dataSourceMsSqlServerRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("%s was not found", id)
 		}
 
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())
@@ -130,7 +130,7 @@ func dataSourceMsSqlServerRead(d *pluginsdk.ResourceData, meta any) error {
 
 		restorableListPage, err := restorableDroppedDatabasesClient.ListByServerComplete(ctx, id)
 		if err != nil {
-			return fmt.Errorf("listing %s Restorable Dropped Databases: %v", id, err)
+			return fmt.Errorf("listing %s Restorable Dropped Databases: %+v", id, err)
 		}
 
 		if err := d.Set("restorable_dropped_database_ids", flattenSqlServerRestorableDatabases(restorableListPage)); err != nil {

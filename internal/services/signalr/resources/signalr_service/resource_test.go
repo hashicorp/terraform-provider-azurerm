@@ -245,6 +245,7 @@ func TestAccSignalRService_skuUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.standardWithCapacity(data, 1),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -259,6 +260,7 @@ func TestAccSignalRService_skuUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -273,6 +275,7 @@ func TestAccSignalRService_skuUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -295,6 +298,7 @@ func TestAccSignalRService_capacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.standardWithCapacity(data, 5),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -309,6 +313,7 @@ func TestAccSignalRService_capacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.standardWithCapacity(data, 1),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -323,6 +328,7 @@ func TestAccSignalRService_capacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -345,6 +351,7 @@ func TestAccSignalRService_skuAndCapacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.standardWithCapacity(data, 2),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -359,6 +366,7 @@ func TestAccSignalRService_skuAndCapacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -373,6 +381,7 @@ func TestAccSignalRService_skuAndCapacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -441,6 +450,7 @@ func TestAccSignalRService_featureFlags(t *testing.T) {
 				check.That(data.ResourceName).Key("service_mode").HasValue("Classic"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

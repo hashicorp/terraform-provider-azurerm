@@ -48,8 +48,12 @@ func resolveStorageAccountIDForStateUpgrade(ctx context.Context, meta any, rawSt
 
 	log.Printf("[DEBUG] searching for a storage account by name (`%s`) in subscription (`%s`)", storageAccountName, subscriptionID)
 	account, err := client.FindAccount(findCtx, subscriptionID, storageAccountName)
-	if err != nil || account == nil {
+	if err != nil {
 		return nil, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): %w", storageAccountName, subscriptionID, err)
+	}
+
+	if account == nil {
+		return nil, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): `account` was nil", storageAccountName, subscriptionID)
 	}
 
 	return &account.StorageAccountId, nil

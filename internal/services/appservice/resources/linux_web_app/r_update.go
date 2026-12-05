@@ -37,13 +37,17 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.Get(ctx, *id)
-			if err != nil || existing.Model == nil {
-				return fmt.Errorf("reading Linux %s: %v", id, err)
+			if err != nil {
+				return fmt.Errorf("reading Linux %s: %+v", id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("reading Linux %s: `model` was nil", id)
 			}
 
 			model := existing.Model
 			if model.Properties == nil {
-				return fmt.Errorf("reading properties for Linux %s: %+v", id, err)
+				return fmt.Errorf("reading properties for Linux %s: `properties` was nil", id)
 			}
 
 			servicePlanChange := metadata.ResourceData.HasChange("service_plan_id")

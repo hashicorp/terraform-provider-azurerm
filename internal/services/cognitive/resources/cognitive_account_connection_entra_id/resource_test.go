@@ -101,6 +101,7 @@ func TestAccCognitiveAccountConnectionEntraID_aiServicesCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -115,6 +116,7 @@ func TestAccCognitiveAccountConnectionEntraID_azureOpenAICategory(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -129,6 +131,7 @@ func TestAccCognitiveAccountConnectionEntraID_storageAccountCategory(t *testing.
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -143,6 +146,7 @@ func TestAccCognitiveAccountConnectionEntraID_cognitiveSearchCategory(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -157,6 +161,7 @@ func TestAccCognitiveAccountConnectionEntraID_cosmosDbCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -171,6 +176,7 @@ func TestAccCognitiveAccountConnectionEntraID_databricksCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -185,6 +191,7 @@ func TestAccCognitiveAccountConnectionEntraID_apiManagementCategory(t *testing.T
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -199,6 +206,7 @@ func TestAccCognitiveAccountConnectionEntraID_appConfigCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -213,6 +221,7 @@ func TestAccCognitiveAccountConnectionEntraID_cognitiveServiceCategory(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -227,6 +236,7 @@ func TestAccCognitiveAccountConnectionEntraID_managedOnlineEndpointCategory(t *t
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -241,6 +251,7 @@ func TestAccCognitiveAccountConnectionEntraID_microsoftFabricCategory(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -255,6 +266,7 @@ func TestAccCognitiveAccountConnectionEntraID_sharepointCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

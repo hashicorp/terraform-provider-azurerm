@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/instancefailovergroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
@@ -37,12 +38,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(result.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			model := MsSqlManagedInstanceFailoverGroupModel{
 				Name:     id.InstanceFailoverGroupName,
-				Location: id.LocationName,
+				Location: location.Normalize(id.LocationName),
 			}
 
 			if result.Model != nil {
@@ -71,7 +72,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					for _, partnerRegion := range props.PartnerRegions {
 						model.PartnerRegion = append(model.PartnerRegion, MsSqlManagedInstancePartnerRegionModel{
-							Location: pointer.From(partnerRegion.Location),
+							Location: location.NormalizeNilable(partnerRegion.Location),
 							Role:     pointer.FromEnum(partnerRegion.ReplicationRole),
 						})
 					}

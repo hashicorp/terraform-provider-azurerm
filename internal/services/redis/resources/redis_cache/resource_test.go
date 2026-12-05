@@ -172,12 +172,14 @@ func TestAccRedisCache_premiumShardedScaling(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.premiumShardedScaled(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -207,6 +209,7 @@ func TestAccRedisCache_BackupDisabled(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("redis_configuration.0.aof_storage_connection_string_0", "redis_configuration.0.aof_storage_connection_string_1"),
 	})
 }
 
@@ -236,6 +239,7 @@ func TestAccRedisCache_BackupEnabledDisabled(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("redis_configuration.0.rdb_storage_connection_string"),
 		{
 			Config: r.backupDisabled(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -247,6 +251,7 @@ func TestAccRedisCache_BackupEnabledDisabled(t *testing.T) {
 			// https://github.com/Azure/azure-rest-api-specs/issues/3037
 			ExpectNonEmptyPlan: true,
 		},
+		data.ImportStep("redis_configuration.0.aof_storage_connection_string_0", "redis_configuration.0.aof_storage_connection_string_1"),
 	})
 }
 
@@ -277,12 +282,14 @@ func TestAccRedisCache_AOFBackupEnabledDisabled(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("redis_configuration.0.aof_storage_connection_string_0", "redis_configuration.0.aof_storage_connection_string_1"),
 		{
 			Config: r.aofBackupDisabled(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("redis_configuration.0.rdb_storage_connection_string"),
 	})
 }
 
@@ -298,12 +305,14 @@ func TestAccRedisCache_IgnoreAOFBackupWhenSKUNotPremium(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.ignoreAOFBackupEnableWhenSKUNotPremium(data, "allkeys-lru"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -333,12 +342,14 @@ func TestAccRedisCache_PatchScheduleUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.premium(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -429,6 +440,7 @@ func TestAccRedisCache_SubscribeAllEvents(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -444,6 +456,7 @@ func TestAccRedisCache_WithoutAuth(t *testing.T) {
 				check.That(data.ResourceName).Key("redis_configuration.0.authentication_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -458,6 +471,7 @@ func TestAccRedisCache_ReplicasPerMaster(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -472,6 +486,7 @@ func TestAccRedisCache_ReplicasPerPrimary(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -486,6 +501,7 @@ func TestAccRedisCache_RedisVersion(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -500,6 +516,7 @@ func TestAccRedisCache_TenantSettings(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

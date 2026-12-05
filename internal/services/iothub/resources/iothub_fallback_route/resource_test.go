@@ -66,8 +66,12 @@ func (t IotHubFallbackRouteResource) Exists(ctx context.Context, clients sdk.Cli
 	}
 
 	resp, err := iothubclient.From(clients).ResourceClient.Get(ctx, id.ResourceGroup, id.IotHubName)
-	if err != nil || resp.Properties == nil || resp.Properties.Routing == nil || resp.Properties.Routing.FallbackRoute == nil {
+	if err != nil {
 		return nil, fmt.Errorf("reading IotHuB Route (%s): %+v", id, err)
+	}
+
+	if resp.Properties == nil || resp.Properties.Routing == nil || resp.Properties.Routing.FallbackRoute == nil {
+		return nil, fmt.Errorf("reading IotHuB Route (%s): `properties`, `routing` or `fallbackRoute` was nil", id)
 	}
 
 	return pointer.To(resp.Properties.Routing.FallbackRoute.Name != nil), nil

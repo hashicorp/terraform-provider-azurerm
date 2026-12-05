@@ -31,6 +31,7 @@ func TestAccServiceBusSubscriptionRule_basicSqlFilter(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -60,6 +61,7 @@ func TestAccServiceBusSubscriptionRule_basicCorrelationFilter(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -74,6 +76,7 @@ func TestAccServiceBusSubscriptionRule_sqlFilterWithAction(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -88,6 +91,7 @@ func TestAccServiceBusSubscriptionRule_correlationFilterWithAction(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -103,6 +107,7 @@ func TestAccServiceBusSubscriptionRule_sqlFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("sql_filter").HasValue("2=2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicSqlFilterUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -110,6 +115,7 @@ func TestAccServiceBusSubscriptionRule_sqlFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("sql_filter").HasValue("3=3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -126,6 +132,7 @@ func TestAccServiceBusSubscriptionRule_correlationFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("correlation_filter.0.reply_to").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.correlationFilterUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -134,6 +141,7 @@ func TestAccServiceBusSubscriptionRule_correlationFilterUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("correlation_filter.0.reply_to").HasValue("test_reply_to_added"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -148,12 +156,14 @@ func TestAccServiceBusSubscriptionRule_updateSqlFilterToCorrelationFilter(t *tes
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicCorrelationFilter(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

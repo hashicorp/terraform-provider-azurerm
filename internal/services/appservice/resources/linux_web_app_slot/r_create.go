@@ -46,8 +46,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			var servicePlanId *commonids.AppServicePlanId
-			if webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-				return fmt.Errorf("could not determine Service Plan ID for %s: %+v", id, err)
+			if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
+				return fmt.Errorf("could not determine Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 			}
 
 			servicePlanId, err = commonids.ParseAppServicePlanIDInsensitively(*webApp.Model.Properties.ServerFarmId)
