@@ -760,6 +760,7 @@ func TestAccCosmosDBAccount_capabilities_EnableCassandra(t *testing.T) {
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 				checkAccCosmosDBAccount_cassandra(data),
 			),
