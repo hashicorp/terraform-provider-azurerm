@@ -702,9 +702,6 @@ func SchemaNodePoolSysctlConfig() *pluginsdk.Schema {
 	}
 }
 
-// SchemaNodePoolDranetMode exposes networkProfile.dranet.mode at the node pool level
-// rather than inside node_network_profile to align with the Azure CLI (--enable-managed-dranet)
-// and avoid materializing node_network_profile or requiring Optional+Computed for existing configs.
 func SchemaNodePoolDranetMode() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Description:  "Whether AKS manages DRANET for this Node Pool.",
@@ -2023,7 +2020,7 @@ func flattenManagedClusterAgentPoolSecurityProfile(input *managedclusters.AgentP
 }
 
 func FlattenClusterPoolNetworkProfile(input *managedclusters.AgentPoolNetworkProfile) []any {
-	if input == nil || (len(pointer.From(input.NodePublicIPTags)) == 0 && len(pointer.From(input.AllowedHostPorts)) == 0 && len(pointer.From(input.ApplicationSecurityGroups)) == 0) {
+	if input == nil || input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
 		return []any{}
 	}
 	return []any{
