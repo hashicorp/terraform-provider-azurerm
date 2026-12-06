@@ -72,7 +72,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Properties: props,
 			}
 
-			if _, err = client.CertificateObjectLocalRulestackCreateOrUpdate(ctx, id, cert); err != nil {
+			if err = client.CertificateObjectLocalRulestackCreateOrUpdateThenPoll(ctx, id, cert); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 

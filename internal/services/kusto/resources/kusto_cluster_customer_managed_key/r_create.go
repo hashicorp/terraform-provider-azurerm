@@ -102,7 +102,7 @@ func resourceKustoClusterCustomerManagedKeyCreateUpdate(d *pluginsdk.ResourceDat
 			keyVersion = ""
 			keyVaultURI = keyId.BaseUri()
 		} else {
-			return fmt.Errorf("failed to parse '%s' as HSM key ID", managedHSMKeyId)
+			return fmt.Errorf("parsing '%s' as HSM key ID", managedHSMKeyId)
 		}
 	}
 

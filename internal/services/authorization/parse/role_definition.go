@@ -52,7 +52,7 @@ func RoleDefinitionId(input string) (*RoleDefinitionID, error) {
 	idParts := strings.Split(parts[0], "roleDefinitions/")
 
 	if !strings.HasPrefix(parts[1], "/subscriptions/") && !strings.HasPrefix(parts[1], "/providers/Microsoft.Management/managementGroups/") {
-		return nil, fmt.Errorf("failed to parse scope from Role Definition ID %q", input)
+		return nil, fmt.Errorf("parsing scope from Role Definition ID %q", input)
 	}
 
 	roleDefinitionID := RoleDefinitionID{
