@@ -53,6 +53,7 @@ func TestAccSecurityCenterSubscriptionPricing_update(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
+			// azignore:AZT012 - Exists counts the Free tier as gone, as delete only sets the tier back to Free.
 			Config: r.tier("Free", "AppServices"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).Key("tier").HasValue("Free"),
