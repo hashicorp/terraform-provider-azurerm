@@ -22,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_db_system_shapes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_exadata_infrastructure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_exascale_database_storage_vault"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_gi_minor_versions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_gi_versions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_resource_anchor"
 )
@@ -55,8 +56,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 		oracle_exadata_infrastructure.DataSource{},
 		oracle_exascale_database_storage_vault.DataSource{},
 		oracle_gi_versions.DataSource{},
-		GridInfrastructureMinorVersionsDataSource{},
-		GridInfrastructureVersionsDataSource{},
+		oracle_gi_minor_versions.DataSource{},
 		oracle_resource_anchor.DataSource{},
 	}
 }

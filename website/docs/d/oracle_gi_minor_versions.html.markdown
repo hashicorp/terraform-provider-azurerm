@@ -1,33 +1,27 @@
 ---
 subcategory: "Oracle"
 layout: "azurerm"
-page_title: "Azure Resource Manager: Data Source: azurerm_oracle_grid_infrastructure_minor_versions"
+page_title: "Azure Resource Manager: Data Source: azurerm_oracle_gi_minor_versions"
 description: |-
   Gets the list of Oracle Grid Infrastructure minor versions.
 ---
 
-# Data Source: azurerm_oracle_grid_infrastructure_minor_versions
+# Data Source: azurerm_oracle_gi_minor_versions
 
-Use this data source to access the Oracle Grid Infrastructure minor versions available for a Grid Infrastructure version.
+Use this data source to find the Oracle Grid Infrastructure minor versions and their image OCIDs for a given Grid Infrastructure version.
 
 ## Example Usage
 
 ```hcl
-data "azurerm_oracle_grid_infrastructure_versions" "example" {
-  location = "uksouth"
-  shape    = "ExaDbXS"
-  zone     = "1"
-}
-
-data "azurerm_oracle_grid_infrastructure_minor_versions" "example" {
+data "azurerm_oracle_gi_minor_versions" "example" {
   location                    = "uksouth"
-  grid_infrastructure_version = data.azurerm_oracle_grid_infrastructure_versions.example.versions[0].name
+  grid_infrastructure_version = "26.0.0.0"
   shape_family                = "EXADB_XS"
   zone                        = "1"
 }
 
-output "versions" {
-  value = data.azurerm_oracle_grid_infrastructure_minor_versions.example.versions
+output "grid_image_ocids" {
+  value = data.azurerm_oracle_gi_minor_versions.example.versions[*].grid_image_ocid
 }
 ```
 
@@ -35,15 +29,17 @@ output "versions" {
 
 The following arguments are supported:
 
-* `grid_infrastructure_version` - (Required) The name of the Oracle Grid Infrastructure version to query for minor versions.
-
 * `location` - (Required) The Azure Region to query for Oracle Grid Infrastructure minor versions.
+
+* `grid_infrastructure_version` - (Required) The Oracle Grid Infrastructure version to query, such as `26.0.0.0`.
+
+* `shape_family` - (Required) The Oracle shape family to query. Possible values are `EXADATA` and `EXADB_XS`.
 
 ---
 
-* `shape_family` - (Optional) The shape family used to filter the available Oracle Grid Infrastructure minor versions. Possible values are `EXADATA` and `EXADB_XS`.
+* `zone` - (Optional) The Azure availability zone to query.
 
-* `zone` - (Optional) The Azure availability zone used to filter the available Oracle Grid Infrastructure minor versions.
+-> **Note:** Specify `zone` when the region supports availability zones.
 
 ## Attributes Reference
 

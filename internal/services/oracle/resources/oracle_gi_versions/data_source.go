@@ -69,10 +69,6 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_oracle_gi_versions"
 }
 
-func (d DataSource) DeprecatedInFavourOfDataSource() string {
-	return "azurerm_oracle_grid_infrastructure_versions"
-}
-
 func (d DataSource) Description() string {
 	return "This data source provides the list of GI Versions in Oracle Cloud Infrastructure Database service."
 }
