@@ -30,7 +30,7 @@ func ImportStreamAnalyticsReferenceInput(expectType string) pluginsdk.ImporterFu
 			if props := model.Properties; props != nil {
 				reference, ok := props.(inputs.ReferenceInputProperties)
 				if !ok {
-					return nil, errors.New("failed to convert to Reference Input")
+					return nil, errors.New("converting to Reference Input: it is another kind of input")
 				}
 
 				var actualType string
