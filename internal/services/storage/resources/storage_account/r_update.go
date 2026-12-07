@@ -99,6 +99,11 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		props.LargeFileSharesState = existing.Model.Properties.LargeFileSharesState
 	}
 
+	// In case allowCrossTenantReplication is unset in the response, we explicitly set it as false, which aligns with the flatten logic and its default value.
+	if props.AllowCrossTenantReplication == nil {
+		props.AllowCrossTenantReplication = pointer.To(false)
+	}
+
 	expandedIdentity := existing.Model.Identity
 	if d.HasChange("identity") {
 		expandedIdentity, err = identity.ExpandLegacySystemAndUserAssignedMap(d.Get("identity").([]any))
