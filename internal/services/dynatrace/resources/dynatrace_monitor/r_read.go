@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dynatrace/2023-04-27/monitors"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	dynatraceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dynatrace/client"
@@ -49,7 +50,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				state := MonitorsResourceModel{
 					Name:                          id.MonitorName,
 					ResourceGroup:                 id.ResourceGroupName,
-					Location:                      model.Location,
+					Location:                      location.Normalize(model.Location),
 					MonitoringStatus:              monitoringStatus,
 					MarketplaceSubscriptionStatus: string(*props.MarketplaceSubscriptionStatus),
 					Identity:                      identityProps,

@@ -57,7 +57,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				fqdnList.Properties.Description = pointer.To(model.Description)
 			}
 
-			if _, err = client.FqdnListLocalRulestackCreateOrUpdate(ctx, *id, fqdnList); err != nil {
+			if err = client.FqdnListLocalRulestackCreateOrUpdateThenPoll(ctx, *id, fqdnList); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 

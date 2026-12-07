@@ -28,7 +28,7 @@ func resourceBlueprintAssignmentDelete(d *pluginsdk.ResourceData, meta any) erro
 	// We use none here to align the previous behaviour of the blueprint resource
 	// TODO: we could add a features flag for the blueprint to empower terraform when deleting the blueprint to delete all the generated resources as well
 	if _, err := client.Delete(ctx, *id, assignment.DeleteOperationOptions{}); err != nil {
-		return fmt.Errorf("failed to delete Blueprint Assignment %q from scope %q: %+v", id.BlueprintAssignmentName, id.ResourceScope, err)
+		return fmt.Errorf("deleting Blueprint Assignment %q from scope %q: %+v", id.BlueprintAssignmentName, id.ResourceScope, err)
 	}
 
 	poller := custompollers.NewEventualConsistencyPoller(1, func(pollerCtx context.Context) (*http.Response, error) {

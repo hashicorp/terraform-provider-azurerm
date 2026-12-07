@@ -64,7 +64,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if err := waitSynapseWorkspaceProvisioningState(ctx, client, id); err != nil {
-			return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+			return fmt.Errorf("waiting for %s to update: %+v", id, err)
 		}
 
 		future, err := client.Update(ctx, id.ResourceGroupName, id.WorkspaceName, workspacePatchInfo)
@@ -77,7 +77,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if err := waitSynapseWorkspaceCMKState(ctx, client, id); err != nil {
-			return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+			return fmt.Errorf("waiting for %s to update: %+v", id, err)
 		}
 	}
 
@@ -99,7 +99,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("sql_identity_control_enabled") {
 		sqlControlSettings := expandIdentityControlSQLSettings(d.Get("sql_identity_control_enabled").(bool))
 		if err := waitSynapseWorkspaceProvisioningState(ctx, client, id); err != nil {
-			return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+			return fmt.Errorf("waiting for %s to update: %+v", id, err)
 		}
 		future, err := identitySQLControlClient.CreateOrUpdate(ctx, id.ResourceGroupName, id.WorkspaceName, *sqlControlSettings)
 		if err != nil {
@@ -111,7 +111,7 @@ func resourceSynapseWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := waitSynapseWorkspaceProvisioningState(ctx, client, id); err != nil {
-		return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+		return fmt.Errorf("waiting for %s to update: %+v", id, err)
 	}
 
 	return resourceSynapseWorkspaceRead(d, meta)
