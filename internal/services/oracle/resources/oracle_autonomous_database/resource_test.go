@@ -97,7 +97,10 @@ func TestAccAdbsRegularResource_requiredCharacterSets(t *testing.T) {
 			ExpectError: regexp.MustCompile("`national_character_set` must be set when `db_workload` is not `AJD`"),
 		},
 		{
-			Config:             r.dbWorkload(data, "OLTP", `character_set          = "AL32UTF8" national_character_set = "AL16UTF16"`),
+			Config: r.dbWorkload(data, "OLTP", `
+  character_set          = "AL32UTF8"
+  national_character_set = "AL16UTF16"
+`),
 			PlanOnly:           true,
 			ExpectNonEmptyPlan: true,
 		},
