@@ -77,7 +77,7 @@ The following arguments are supported:
 
 * `connection_string_wo` - (Required, Write-Only) The connection string used to access the Data Lake Storage Gen2 Storage Account.
 
--> **Note:** The connection string can use a Storage Account resource ID for managed identity authentication, an account key, or a supported shared access signature.
+-> **Note:** The connection string can use a Storage Account resource ID for managed identity authentication, an account key, or an account-level shared access signature (`BlobEndpoint=...;SharedAccessSignature=...;`). Container-level shared access signatures (`ContainerSharedAccessUri=...`) are not supported for Data Lake Storage Gen2 data sources.
 
 * `connection_string_wo_version` - (Required) An integer value used to trigger an update for `connection_string_wo`.
 

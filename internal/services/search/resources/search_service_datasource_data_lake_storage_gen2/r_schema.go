@@ -42,7 +42,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			WriteOnly:    true,
-			ValidateFunc: searchValidate.SearchDatasourceStorageConnectionString,
+			ValidateFunc: searchValidate.SearchDatasourceDataLakeStorageGen2ConnectionString,
 		},
 
 		"connection_string_wo_version": {
