@@ -4,6 +4,7 @@
 package api_management_backend
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -77,9 +78,7 @@ func flattenApiManagementBackendCredentials(input *backend.BackendCredentialsCon
 
 func flattenApiManagementBackendCredentialsObject(input *map[string][]string, existing map[string]any) map[string]any {
 	results := make(map[string]any)
-	for k, v := range existing {
-		results[k] = v
-	}
+	maps.Copy(results, existing)
 	if input == nil {
 		return results
 	}
