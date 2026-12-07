@@ -35,8 +35,8 @@ func lbSchema() map[string]*pluginsdk.Schema {
 			Description: "The SKU of the Azure Load Balancer.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			Default:     string(loadbalancers.LoadBalancerSkuNameStandard),
 			ForceNew:    true,
+			Default:     string(loadbalancers.LoadBalancerSkuNameStandard),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(loadbalancers.LoadBalancerSkuNameGateway),
 				string(loadbalancers.LoadBalancerSkuNameStandard),
