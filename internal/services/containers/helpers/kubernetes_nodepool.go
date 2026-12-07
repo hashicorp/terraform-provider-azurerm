@@ -83,8 +83,6 @@ func SchemaDefaultNodePool() *pluginsdk.Schema {
 						ValidateFunc: capacityreservationgroups.ValidateCapacityReservationGroupID,
 					},
 
-					"dranet_mode": SchemaNodePoolDranetMode(),
-
 					"kubelet_config": SchemaNodePoolKubeletConfig(),
 
 					"linux_os_config": SchemaNodePoolLinuxOSConfig(),
@@ -702,16 +700,6 @@ func SchemaNodePoolSysctlConfig() *pluginsdk.Schema {
 	}
 }
 
-func SchemaNodePoolDranetMode() *pluginsdk.Schema {
-	return &pluginsdk.Schema{
-		Description:  "Whether AKS manages DRANET for this Node Pool.",
-		Type:         pluginsdk.TypeString,
-		Optional:     true,
-		Default:      string(agentpools.DRANETModeUnmanaged),
-		ValidateFunc: validation.StringInSlice(agentpools.PossibleValuesForDRANETMode(), false),
-	}
-}
-
 func SchemaNodePoolNetworkProfile() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
@@ -756,6 +744,13 @@ func SchemaNodePoolNetworkProfile() *pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: applicationsecuritygroups.ValidateApplicationSecurityGroupID,
 					},
+				},
+
+				"dranet_managed_enabled": {
+					Description: "Whether AKS manages DRANET for this Node Pool.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     false,
 				},
 
 				"node_public_ip_tags": {
@@ -1158,13 +1153,14 @@ func ExpandDefaultNodePool(d *pluginsdk.ResourceData) (*[]managedclusters.Manage
 		profile.NetworkProfile = ExpandClusterPoolNetworkProfile(networkProfile)
 	}
 
-	dranetMode := managedclusters.DRANETMode(raw["dranet_mode"].(string))
-	if dranetMode == managedclusters.DRANETModeManaged || (!d.IsNewResource() && d.HasChange("default_node_pool.0.dranet_mode")) {
+	// DRANET has to be explicitly set to `Unmanaged` to disable it
+	oldDranetManagedEnabled, newDranetManagedEnabled := d.GetChange("default_node_pool.0.node_network_profile.0.dranet_managed_enabled")
+	if oldDranetManagedEnabled.(bool) && !newDranetManagedEnabled.(bool) {
 		if profile.NetworkProfile == nil {
 			profile.NetworkProfile = &managedclusters.AgentPoolNetworkProfile{}
 		}
 		profile.NetworkProfile.Dranet = &managedclusters.DRANETProfile{
-			Mode: pointer.To(dranetMode),
+			Mode: pointer.To(managedclusters.DRANETModeUnmanaged),
 		}
 	}
 
@@ -1486,17 +1482,14 @@ func FlattenDefaultNodePool(input *[]managedclusters.ManagedClusterAgentPoolProf
 		return nil, err
 	}
 
-	dranetMode := string(managedclusters.DRANETModeUnmanaged)
-	if agentPool.NetworkProfile != nil && agentPool.NetworkProfile.Dranet != nil && agentPool.NetworkProfile.Dranet.Mode != nil {
-		dranetMode = pointer.FromEnum(agentPool.NetworkProfile.Dranet.Mode)
-	}
-
-	networkProfile := FlattenClusterPoolNetworkProfile(agentPool.NetworkProfile)
+	networkProfile := FlattenClusterPoolNetworkProfile(
+		agentPool.NetworkProfile,
+		len(d.Get("default_node_pool.0.node_network_profile").([]any)) > 0,
+	)
 	securityProfile := flattenManagedClusterAgentPoolSecurityProfile(agentPool.SecurityProfile)
 
 	out := map[string]any{
 		"auto_scaling_enabled":          enableAutoScaling,
-		"dranet_mode":                   dranetMode,
 		"fips_enabled":                  enableFIPS,
 		"gpu_instance":                  gpuInstanceProfile,
 		"gpu_driver":                    gpuDriver,
@@ -1941,11 +1934,20 @@ func ExpandClusterPoolNetworkProfile(input []any) *managedclusters.AgentPoolNetw
 		return nil
 	}
 	v := input[0].(map[string]any)
-	return &managedclusters.AgentPoolNetworkProfile{
+
+	networkProfile := &managedclusters.AgentPoolNetworkProfile{
 		AllowedHostPorts:          ExpandClusterPoolNetworkProfileAllowedHostPorts(v["allowed_host_ports"].([]any)),
 		ApplicationSecurityGroups: pluginsdk.ExpandStringSlice(v["application_security_group_ids"].([]any)),
 		NodePublicIPTags:          ExpandClusterPoolNetworkProfileNodePublicIPTags(v["node_public_ip_tags"].(map[string]any)),
 	}
+
+	if v["dranet_managed_enabled"].(bool) {
+		networkProfile.Dranet = &managedclusters.DRANETProfile{
+			Mode: pointer.To(managedclusters.DRANETModeManaged),
+		}
+	}
+
+	return networkProfile
 }
 
 func ExpandClusterPoolNetworkProfileAllowedHostPorts(input []any) *[]managedclusters.PortRange {
@@ -2019,14 +2021,22 @@ func flattenManagedClusterAgentPoolSecurityProfile(input *managedclusters.AgentP
 	}
 }
 
-func FlattenClusterPoolNetworkProfile(input *managedclusters.AgentPoolNetworkProfile) []any {
-	if input == nil || input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
+func FlattenClusterPoolNetworkProfile(input *managedclusters.AgentPoolNetworkProfile, hasExistingBlock bool) []any {
+	if input == nil {
+		input = &managedclusters.AgentPoolNetworkProfile{}
+	}
+
+	dranetManagedEnabled := input.Dranet != nil && pointer.From(input.Dranet.Mode) == managedclusters.DRANETModeManaged
+
+	if !hasExistingBlock && !dranetManagedEnabled && input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
 		return []any{}
 	}
+
 	return []any{
 		map[string]any{
 			"allowed_host_ports":             FlattenClusterPoolNetworkProfileAllowedHostPorts(input.AllowedHostPorts),
 			"application_security_group_ids": pluginsdk.FlattenSlice(input.ApplicationSecurityGroups),
+			"dranet_managed_enabled":         dranetManagedEnabled,
 			"node_public_ip_tags":            FlattenClusterPoolNetworkProfileNodePublicIPTags(input.NodePublicIPTags),
 		},
 	}

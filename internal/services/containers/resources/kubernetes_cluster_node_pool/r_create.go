@@ -285,15 +285,6 @@ func resourceKubernetesClusterNodePoolCreate(d *pluginsdk.ResourceData, meta any
 		profile.NetworkProfile = expandAgentPoolNetworkProfile(networkProfile)
 	}
 
-	if dranetMode := agentpools.DRANETMode(d.Get("dranet_mode").(string)); dranetMode == agentpools.DRANETModeManaged {
-		if profile.NetworkProfile == nil {
-			profile.NetworkProfile = &agentpools.AgentPoolNetworkProfile{}
-		}
-		profile.NetworkProfile.Dranet = &agentpools.DRANETProfile{
-			Mode: pointer.To(dranetMode),
-		}
-	}
-
 	if securityProfile := d.Get("security").([]any); len(securityProfile) > 0 {
 		profile.SecurityProfile = expandAgentPoolSecurityProfile(securityProfile)
 	}

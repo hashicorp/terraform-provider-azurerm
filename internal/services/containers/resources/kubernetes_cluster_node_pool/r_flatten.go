@@ -175,13 +175,7 @@ func resourceKubernetesClusterNodePoolFlatten(d *pluginsdk.ResourceData, id *age
 			return fmt.Errorf("setting `windows_profile`: %+v", err)
 		}
 
-		dranetMode := string(agentpools.DRANETModeUnmanaged)
-		if props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil && props.NetworkProfile.Dranet.Mode != nil {
-			dranetMode = pointer.FromEnum(props.NetworkProfile.Dranet.Mode)
-		}
-		d.Set("dranet_mode", dranetMode)
-
-		if err := d.Set("node_network_profile", flattenAgentPoolNetworkProfile(props.NetworkProfile)); err != nil {
+		if err := d.Set("node_network_profile", flattenAgentPoolNetworkProfile(props.NetworkProfile, len(d.Get("node_network_profile").([]any)) > 0)); err != nil {
 			return fmt.Errorf("setting `node_network_profile`: %+v", err)
 		}
 
@@ -445,8 +439,14 @@ func flattenAgentPoolWindowsProfile(input *agentpools.AgentPoolWindowsProfile) [
 	}
 }
 
-func flattenAgentPoolNetworkProfile(input *agentpools.AgentPoolNetworkProfile) []any {
-	if input == nil || input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
+func flattenAgentPoolNetworkProfile(input *agentpools.AgentPoolNetworkProfile, hasExistingBlock bool) []any {
+	if input == nil {
+		input = &agentpools.AgentPoolNetworkProfile{}
+	}
+
+	dranetManagedEnabled := input.Dranet != nil && pointer.From(input.Dranet.Mode) == agentpools.DRANETModeManaged
+
+	if !hasExistingBlock && !dranetManagedEnabled && input.NodePublicIPTags == nil && input.AllowedHostPorts == nil && input.ApplicationSecurityGroups == nil {
 		return []any{}
 	}
 
@@ -454,6 +454,7 @@ func flattenAgentPoolNetworkProfile(input *agentpools.AgentPoolNetworkProfile) [
 		map[string]any{
 			"allowed_host_ports":             flattenAgentPoolNetworkProfileAllowedHostPorts(input.AllowedHostPorts),
 			"application_security_group_ids": pluginsdk.FlattenSlice(input.ApplicationSecurityGroups),
+			"dranet_managed_enabled":         dranetManagedEnabled,
 			"node_public_ip_tags":            flattenAgentPoolNetworkProfileNodePublicIPTags(input.NodePublicIPTags),
 		},
 	}
