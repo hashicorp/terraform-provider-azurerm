@@ -87,11 +87,11 @@ func dataSourceIpGroupsRead(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 
 	if err = d.Set("names", names); err != nil {
-		return fmt.Errorf("error setting names: %+v", err)
+		return fmt.Errorf("setting names: %+v", err)
 	}
 
 	if err = d.Set("ids", ids); err != nil {
-		return fmt.Errorf("error setting ids: %+v", err)
+		return fmt.Errorf("setting ids: %+v", err)
 	}
 
 	return nil
