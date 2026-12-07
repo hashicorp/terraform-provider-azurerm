@@ -16,14 +16,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 var (
 	_ sdk.ResourceWithUpdate         = Resource{}
 	_ sdk.ResourceWithCustomImporter = Resource{}
