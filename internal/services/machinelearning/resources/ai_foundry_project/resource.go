@@ -33,8 +33,12 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 
 		client := machinelearningclient.From(metadata.Client).Workspaces
 		resp, err := client.Get(ctx, *id)
-		if err != nil || resp.Model == nil || resp.Model.Kind == nil {
+		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", *id, err)
+		}
+
+		if resp.Model == nil || resp.Model.Kind == nil {
+			return fmt.Errorf("retrieving %s: `model` or `kind` was nil", *id)
 		}
 
 		if !strings.EqualFold(*resp.Model.Kind, "Project") {
