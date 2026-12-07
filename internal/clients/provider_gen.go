@@ -141,6 +141,7 @@ import (
 	servicenetworkingclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicenetworking/client"
 	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
+	sreagentsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sreagents/client"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	storagecacheclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/client"
 	storagemoverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storagemover/client"
@@ -270,6 +271,7 @@ var (
 	_ redisclient.Provider                             = (*Client)(nil)
 	_ relayclient.Provider                             = (*Client)(nil)
 	_ resourceclient.Provider                          = (*Client)(nil)
+	_ sreagentsclient.Provider                         = (*Client)(nil)
 	_ searchclient.Provider                            = (*Client)(nil)
 	_ securitycenterclient.Provider                    = (*Client)(nil)
 	_ sentinelclient.Provider                          = (*Client)(nil)
@@ -748,6 +750,10 @@ func (client *Client) RelayClient() *relayclient.Client {
 
 func (client *Client) ResourceClient() *resourceclient.Client {
 	return client.Resource
+}
+
+func (client *Client) SREAgentsClient() *sreagentsclient.Client {
+	return client.SREAgents
 }
 
 func (client *Client) SearchClient() *searchclient.Client {

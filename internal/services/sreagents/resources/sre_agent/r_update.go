@@ -12,13 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2026-07-01/agents"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	sreagentsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sreagents/client"
 )
 
 func (Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.SREAgents.AgentsClient
+			client := sreagentsclient.From(metadata.Client).AgentsClient
 
 			id, err := agents.ParseAgentID(metadata.ResourceData.Id())
 			if err != nil {
