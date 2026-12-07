@@ -782,7 +782,9 @@ A `nat_gateway_profile` block supports the following:
 
 * `sku` - (Optional) The SKU of the managed NAT Gateway. Possible values are `Standard` and `StandardV2`. Defaults to `StandardV2` where available in the region, otherwise `Standard`.
 
-~> **Note:** Changing `sku` from `StandardV2` to `Standard` forces a new Kubernetes Cluster to be created.
+~> **Note:** `sku` can only be specified when `outbound_type` is set to `managedNATGateway`.
+
+~> **Note:** Changing `sku` from `Standard` to `StandardV2` is supported in place. Changing `sku` from `StandardV2` to `Standard` forces a new resource to be created.
 
 ---
 

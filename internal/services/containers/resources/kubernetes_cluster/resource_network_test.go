@@ -581,6 +581,25 @@ func TestAccKubernetesCluster_natGatewayProfile(t *testing.T) {
 	})
 }
 
+func TestAccKubernetesCluster_natGatewayProfileSku(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
+	r := KubernetesClusterResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.natGatewayProfileSkuConfig(data, "loadBalancer"),
+			ExpectError: regexp.MustCompile("`network_profile.0.nat_gateway_profile.0.sku` may only be set when `network_profile.0.outbound_type` is `managedNATGateway`"),
+		},
+		{
+			Config: r.natGatewayProfileSkuConfig(data, "managedNATGateway"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccKubernetesCluster_managedNatGateway(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
@@ -2528,11 +2547,61 @@ resource "azurerm_kubernetes_cluster" "test" {
     nat_gateway_profile {
       managed_outbound_ip_count = %d
       idle_timeout_in_minutes   = %d
-      sku                       = "StandardV2"
     }
   }
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, ipCount, idleTimeOut)
+}
+
+func (KubernetesClusterResource) natGatewayProfileSkuConfig(data acceptance.TestData, outboundType string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-aks-%d"
+  location = "%s"
+}
+
+resource "azurerm_kubernetes_cluster" "test" {
+  name                = "acctestaks%d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  dns_prefix          = "acctestaks%d"
+
+  default_node_pool {
+    name       = "default"
+    node_count = 2
+    vm_size    = "standard_D2s_v5"
+    max_pods   = 60
+    upgrade_settings {
+      max_surge = "10%%"
+    }
+  }
+
+  node_provisioning_profile {
+    mode               = "Manual"
+    default_node_pools = "Auto"
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  network_profile {
+    network_plugin    = "kubenet"
+    load_balancer_sku = "standard"
+    pod_cidr          = "10.244.0.0/16"
+    service_cidr      = "10.0.0.0/16"
+    dns_service_ip    = "10.0.0.10"
+    outbound_type     = %q
+    nat_gateway_profile {
+      sku = "StandardV2"
+    }
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, outboundType)
 }
 
 func (KubernetesClusterResource) userAssignedNatGatewayConfig(data acceptance.TestData) string {
