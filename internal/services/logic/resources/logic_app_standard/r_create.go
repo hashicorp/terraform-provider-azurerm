@@ -448,6 +448,9 @@ func mergeAppSettings(existing []webapps.NameValuePair, old, new map[string]any,
 			}
 			eMap[contentShareAppSettingName] = contentShare
 			eMap[contentFileConnStringAppSettingName] = storageConnection
+		} else {
+			delete(eMap, contentShareAppSettingName)
+			delete(eMap, contentFileConnStringAppSettingName)
 		}
 	}
 
