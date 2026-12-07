@@ -1,0 +1,45 @@
+{
+  "name": "restrict-branch-pushes",
+  "target": "branch",
+  "source_type": "Repository",
+  "source": "hashicorp/terraform-provider-azurerm",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "~ALL"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "creation"
+    },
+    {
+      "type": "update"
+    }
+  ],
+  "bypass_actors": [
+    {
+      "actor_id": 3087073,
+      "actor_type": "Team",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 15368,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 29110,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 312369,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    }
+  ]
+}
