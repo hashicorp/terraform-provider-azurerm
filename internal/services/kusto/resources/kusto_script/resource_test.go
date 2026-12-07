@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/scripts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	kustoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/kusto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -133,13 +134,13 @@ func TestAccKustoScript_clusterLevel(t *testing.T) {
 	})
 }
 
-func (r KustoScriptResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r KustoScriptResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := scripts.ParseScriptID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Kusto.ScriptsClient.Get(ctx, *id)
+	resp, err := kustoclient.From(client).ScriptsClient.Get(ctx, *id)
 	exists := true
 
 	if err != nil {

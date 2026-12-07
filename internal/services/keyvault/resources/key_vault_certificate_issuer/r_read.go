@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,10 +19,10 @@ import (
 )
 
 func resourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).KeyVault.ManagementClient
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := keyvaultclient.From(meta).ManagementClient
+	keyVaultsClient := keyvaultclient.From(meta)
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := parse.IssuerID(d.Id())
@@ -31,7 +32,7 @@ func resourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseUrl)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseUrl, err)
+		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", id.KeyVaultBaseUrl, err)
 	}
 	if keyVaultIdRaw == nil {
 		log.Printf("[DEBUG] Unable to determine the Resource ID for the Key Vault at URL %q - removing from state!", id.KeyVaultBaseUrl)
@@ -46,7 +47,7 @@ func resourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) 
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if %s for Certificate %q exists: %v", *keyVaultId, id.Name, err)
+		return fmt.Errorf("checking if %s for Certificate %q exists: %+v", *keyVaultId, id.Name, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Certificate %q was not found %s - removing from state", id.Name, *keyVaultId)
@@ -62,7 +63,7 @@ func resourceKeyVaultCertificateIssuerRead(d *pluginsdk.ResourceData, meta any) 
 			return nil
 		}
 
-		return fmt.Errorf("failed to make Read request on Azure KeyVault Certificate Issuer %s: %+v", id.Name, err)
+		return fmt.Errorf("reading Azure KeyVault Certificate Issuer %s: %+v", id.Name, err)
 	}
 
 	d.Set("name", id.Name)

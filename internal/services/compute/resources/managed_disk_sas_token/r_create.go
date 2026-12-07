@@ -8,14 +8,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.DisksClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - grants access to the disk, and the create errors when access is already granted
+	client := computeclient.From(meta).DisksClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	durationInSeconds := int64(d.Get("duration_in_seconds").(int))
@@ -33,7 +34,7 @@ func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	resp, err := client.Get(ctx, *diskId)
 	if err != nil {
-		return fmt.Errorf("error retrieving Disk %s: %+v", *diskId, err)
+		return fmt.Errorf("retrieving Disk %s: %+v", *diskId, err)
 	}
 
 	if resp.Model == nil {
@@ -46,16 +47,16 @@ func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	// checking whether disk export SAS URL is active already before creating. If yes, we raise an error
 	if *props.DiskState == disks.DiskStateActiveSAS {
-		return fmt.Errorf("active SAS Token for Disk Export already exists, cannot create another one %s: %+v", *diskId, err)
+		return fmt.Errorf("active SAS Token for Disk Export already exists, cannot create another one %s", *diskId)
 	}
 
-	future, err := client.GrantAccess(ctx, *diskId, grantAccessData)
+	future, err := client.GrantAccess(ctx, *diskId, grantAccessData) // azignore:AZR017 - the SAS URL is in the wait's last response, which the ThenPoll form drops
 	if err != nil {
 		return fmt.Errorf("granting access to %s: %+v", *diskId, err)
 	}
 
 	// Normally we would use `CallbackThenPoll` but we need the last response for the SAS access URL
-	if !meta.(*clients.Client).Features.PersistIDOnCreateBeforePollingForCompletion {
+	if !features.From(meta).PersistIDOnCreateBeforePollingForCompletion {
 		d.SetId(diskId.ID())
 	}
 

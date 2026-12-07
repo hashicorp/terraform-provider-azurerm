@@ -12,13 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/instancefailovergroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MSSQLManagedInstance.ManagedInstanceFailoverGroupsClient
+			client := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstanceFailoverGroupsClient
 
 			id, err := instancefailovergroups.ParseInstanceFailoverGroupID(metadata.ResourceData.Id())
 			if err != nil {
@@ -42,10 +43,14 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return err
 			}
 
-			instancesClient := metadata.Client.MSSQLManagedInstance.ManagedInstancesClientForSubscription(partnerId.SubscriptionId)
+			instancesClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesClientForSubscription(partnerId.SubscriptionId)
 			partner, err := instancesClient.Get(ctx, partnerId.ResourceGroupName, partnerId.ManagedInstanceName, "")
-			if err != nil || partner.Location == nil || *partner.Location == "" {
+			if err != nil {
 				return fmt.Errorf("checking for existence and region of Partner of %q: %+v", id, err)
+			}
+
+			if partner.Location == nil || *partner.Location == "" {
+				return fmt.Errorf("checking for existence and region of Partner of %q: `location` was nil or empty", id)
 			}
 
 			readOnlyFailoverPolicy := instancefailovergroups.ReadOnlyEndpointFailoverPolicyDisabled

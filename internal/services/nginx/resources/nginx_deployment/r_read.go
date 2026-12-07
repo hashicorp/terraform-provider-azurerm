@@ -11,8 +11,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	nginxclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/nginx/client"
 )
 
 func (m Resource) Read() sdk.ResourceFunc {
@@ -24,7 +26,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := meta.Client.Nginx.NginxDeployment
+			client := nginxclient.From(meta.Client).NginxDeployment
 			result, err := client.DeploymentsGet(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(result.HttpResponse) {
@@ -39,7 +41,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 			}
 
 			if model := result.Model; model != nil {
-				output.Location = pointer.From(model.Location)
+				output.Location = location.NormalizeNilable(model.Location)
 				output.Tags = pointer.From(model.Tags)
 				if model.Sku != nil {
 					output.Sku = model.Sku.Name
@@ -157,7 +159,7 @@ func (m Resource) Read() sdk.ResourceFunc {
 
 					flattenedIdentity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 					if err != nil {
-						return fmt.Errorf("flattening `identity`: %v", err)
+						return fmt.Errorf("flattening `identity`: %+v", err)
 					}
 					output.Identity = *flattenedIdentity
 				}

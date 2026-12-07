@@ -12,20 +12,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSnapshotCreateUpdate,
-		Read:   resourceSnapshotRead,
-		Update: resourceSnapshotCreateUpdate,
-		Delete: resourceSnapshotDelete,
+		Description: "Manages a Disk Snapshot.",
+		Create:      resourceSnapshotCreateUpdate,
+		Read:        resourceSnapshotRead,
+		Update:      resourceSnapshotCreateUpdate,
+		Delete:      resourceSnapshotDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := snapshots.ParseSnapshotID(id)

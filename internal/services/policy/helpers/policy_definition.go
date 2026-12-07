@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azure/azure-sdk-for-go/services/preview/resources/mgmt/2021-06-01-preview/policy" //nolint:staticcheck
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -32,6 +32,7 @@ func FlattenJSON(stringMap any) string {
 func PolicyDefinitionDataSourceSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
+			Description:  "The display name of the Policy Definition.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -40,6 +41,7 @@ func PolicyDefinitionDataSourceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"name": {
+			Description:  "The name of the Policy Definition.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -48,59 +50,68 @@ func PolicyDefinitionDataSourceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"management_group_name": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "Only retrieve Policy Definitions from this Management Group.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Type of Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Description of the Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"policy_type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Type of the Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"policy_rule": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Rule as defined (in JSON) in the Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"parameters": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Any Parameters defined in the Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"metadata": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Any Metadata defined in the Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"role_definition_ids": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of Role Definition ID extracted from `policy_rule` required for remediation.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"mode": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Mode of the Policy.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
 
 func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, meta any) error {
 	return func(d *pluginsdk.ResourceData, meta any) error {
-		client := meta.(*clients.Client).Policy.DefinitionsClient
-		ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+		client := policyclient.From(meta).DefinitionsClient
+		ctx, cancel := timeouts.ForRead(meta, d)
 		defer cancel()
 
 		displayName := d.Get("display_name").(string)
@@ -148,7 +159,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 			roleIDs, _ := GetPolicyRoleDefinitionIDs(policyRuleStr)
 			d.Set("role_definition_ids", roleIDs)
 		} else {
-			return fmt.Errorf("flattening Policy Definition Rule %q: %+v", name, err)
+			return fmt.Errorf("flattening Policy Definition Rule %q: it was empty", name)
 		}
 
 		if metadataStr := FlattenJSON(policyDefinition.Metadata); metadataStr != "" {
@@ -158,7 +169,7 @@ func PolicyDefinitionReadFunc(builtInOnly bool) func(d *pluginsdk.ResourceData, 
 		if parametersStr, err := FlattenParameterDefinitionsValueToStringTrack1(policyDefinition.Parameters); err == nil {
 			d.Set("parameters", parametersStr)
 		} else {
-			return fmt.Errorf("failed to flatten Policy Parameters %q: %+v", name, err)
+			return fmt.Errorf("flattening Policy Parameters %q: %+v", name, err)
 		}
 
 		return nil

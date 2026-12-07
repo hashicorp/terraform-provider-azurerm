@@ -12,24 +12,17 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 //go:generate go run ../../../../tools/generator-tests resourceidentity -test-name authSSH
 
 const azureLinuxVirtualMachineResourceName = "azurerm_linux_virtual_machine"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceLinuxVirtualMachineCreate,
-		Read:   resourceLinuxVirtualMachineRead,
-		Update: resourceLinuxVirtualMachineUpdate,
-		Delete: resourceLinuxVirtualMachineDelete,
+		Description: "Manages a Linux Virtual Machine.",
+		Create:      resourceLinuxVirtualMachineCreate,
+		Read:        resourceLinuxVirtualMachineRead,
+		Update:      resourceLinuxVirtualMachineUpdate,
+		Delete:      resourceLinuxVirtualMachineDelete,
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualmachines.VirtualMachineId{}),
 		},
