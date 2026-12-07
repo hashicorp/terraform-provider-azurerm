@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/framework/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
-	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -34,8 +33,6 @@ var _ resource.ResourceWithModifyPlan = &FrameworkResourceWrapper{}
 var _ resource.ResourceWithIdentity = &FrameworkResourceWrapper{}
 
 var _ list.ListResource = &FrameworkResourceWrapper{}
-
-type EmbeddedFrameworkResourceModel any
 
 func (r *FrameworkResourceWrapper) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
 	response.TypeName = r.ResourceType()
@@ -301,31 +298,4 @@ func (r *FrameworkResourceWrapper) ListResourceConfigSchema(ctx context.Context,
 	}
 
 	response.Diagnostics.AddError("resource does not support list", fmt.Sprintf("the resource type %s does not support list/search", r.ResourceType()))
-}
-
-// AssertResourceModelType is a helper function to assist in checking the Resource or Data Source model type and
-// provides the compiler with the struct type to be able to access the struct fields correctly.
-// model is the initialised struct, and response is the operation response for which the model is being checked to
-// allow error diagnostics to be written back to the SDK and passed to Terraform.
-func AssertResourceModelType[T any](model any, response any) *T {
-	result, ok := model.(*T)
-	if !ok {
-		switch v := response.(type) {
-		case *resource.CreateResponse:
-			v.Diagnostics.AddError("resource had wrong model type", fmt.Sprintf("got %T", model))
-		case *resource.ReadResponse:
-			v.Diagnostics.AddError("resource had wrong model type", fmt.Sprintf("got %T", model))
-		case *resource.UpdateResponse:
-			v.Diagnostics.AddError("resource had wrong model type, ", fmt.Sprintf("got %T", model))
-		case *resource.DeleteResponse:
-			v.Diagnostics.AddError("resource had wrong model type", fmt.Sprintf("got %T", model))
-
-		case *datasource.ReadResponse:
-			v.Diagnostics.AddError("data source had wrong model type", fmt.Sprintf("got %T", model))
-		}
-
-		return nil
-	}
-
-	return result
 }
