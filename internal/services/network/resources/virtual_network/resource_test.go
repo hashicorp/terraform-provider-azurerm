@@ -482,6 +482,13 @@ func TestAccVirtualNetwork_serviceEndpointBlock(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
+			Config: r.serviceEndpointBlockUpdatedOrder(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
 			// remove them
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -652,11 +659,17 @@ resource "azurerm_virtual_network" "test" {
   subnet {
     name             = "subnet1"
     address_prefixes = ["10.0.1.0/24"]
+    service_endpoint {
+      service = "Microsoft.ContainerRegistry"
+    }
   }
 
   subnet {
     name             = "subnet2"
     address_prefixes = ["10.10.1.0/24"]
+    service_endpoint {
+      service = "Microsoft.Storage"
+    }
   }
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
@@ -1368,6 +1381,39 @@ resource "azurerm_virtual_network" "test" {
 
     service_endpoint {
       service = "Microsoft.Storage"
+    }
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
+}
+
+func (VirtualNetworkResource) serviceEndpointBlockUpdatedOrder(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+}
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctestvirtnet%d"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  subnet {
+    name             = "subnet1"
+    address_prefixes = ["10.0.1.0/24"]
+
+    service_endpoint {
+      service = "Microsoft.Storage"
+    }
+
+    service_endpoint {
+      service = "Microsoft.Sql"
     }
   }
 }
