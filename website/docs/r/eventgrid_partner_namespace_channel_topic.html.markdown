@@ -10,6 +10,8 @@ description: |-
 
 Manages an Event Grid Partner Namespace Channel for a Partner Topic. Creating the channel also creates its associated Partner Topic in the subscriber's subscription and resource group.
 
+!> **Note:** Creating the Channel automatically creates its associated Partner Topic in the subscriber's subscription and resource group. Deleting either the Channel or the associated Partner Topic automatically deletes the other resource.
+
 ~> **Note:** The Partner Namespace must use the `ChannelNameHeader` partner topic routing mode. The subscriber must authorize the Partner Registration through an Event Grid Partner Configuration before the channel is created. The subscriber is responsible for activating the associated Partner Topic. See [onboarding an Event Grid partner](https://learn.microsoft.com/azure/event-grid/onboard-partner) for details.
 
 ~> **Note:** By default, the Channel and its associated Partner Topic expire seven days after creation if the Partner Topic is not activated.
