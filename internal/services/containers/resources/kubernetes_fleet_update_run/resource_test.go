@@ -110,7 +110,7 @@ func TestAccKubernetesFleetUpdateRun_controlPlaneOnly(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_fleet_update_run", "test")
 	r := KubernetesFleetUpdateRunResource{}
 
-	meta, err := helpers.ObtainAKSMetadata(data.Locations.Primary)
+	meta, err := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
 	if err != nil {
 		t.Fatalf("obtaining AKS metadata: %+v", err)
 	}
