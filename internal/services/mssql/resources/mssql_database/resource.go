@@ -48,6 +48,11 @@ func RegisterResource() *pluginsdk.Resource {
 		Schema: resourceMsSqlDatabaseSchema(),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
+			pluginsdk.ForceNewIfChange("secondary_type", func(ctx context.Context, old, new, _ any) bool {
+				// Azure only supports in-place conversion between Geo and Standby replicas.
+				geo, standby := string(databases.SecondaryTypeGeo), string(databases.SecondaryTypeStandby)
+				return old != new && !(old == geo && new == standby || old == standby && new == geo)
+			}),
 			pluginsdk.ForceNewIfChange("sku_name", func(ctx context.Context, old, new, _ any) bool {
 				// hyperscale can not be changed to another sku
 				return strings.HasPrefix(old.(string), "HS") && !strings.HasPrefix(new.(string), "HS")

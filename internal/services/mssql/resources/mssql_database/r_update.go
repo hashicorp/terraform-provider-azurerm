@@ -4,6 +4,7 @@
 package mssql_database
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -87,6 +88,17 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	locks.ByID(id.ID())
 	defer locks.UnlockByID(id.ID())
+
+	if d.HasChange("secondary_type") {
+		primaryId, err := commonids.ParseSqlDatabaseID(d.Get("creation_source_database_id").(string))
+		if err != nil {
+			return err
+		}
+
+		if err := updateSecondaryType(ctx, replicationLinksClient, *primaryId, id, databases.SecondaryType(d.Get("secondary_type").(string))); err != nil {
+			return err
+		}
+	}
 
 	payload := databases.DatabaseUpdate{}
 	props := databases.DatabaseUpdateProperties{}
@@ -317,53 +329,57 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	payload.Properties = pointer.To(props)
-	if err = client.UpdateThenPoll(ctx, id, payload); err != nil {
-		return fmt.Errorf("updating %s: %+v", id, err)
-	}
-
-	// Wait for the ProvisioningState to become "Succeeded"
-	log.Printf("[DEBUG] Waiting for %s to become ready", id)
-	pendingStatuses := make([]string, 0)
-	for _, s := range databases.PossibleValuesForDatabaseStatus() {
-		if s != string(databases.DatabaseStatusOnline) {
-			pendingStatuses = append(pendingStatuses, s)
+	// `secondary_type` is not managed by the same API point.
+	updateDatabaseSettings := d.HasChangesExcept("secondary_type")
+	if updateDatabaseSettings {
+		payload.Properties = pointer.To(props)
+		if err = client.UpdateThenPoll(ctx, id, payload); err != nil {
+			return fmt.Errorf("updating %s: %+v", id, err)
 		}
-	}
 
-	deadline, ok := ctx.Deadline()
-	if !ok {
-		return errors.New("internal-error: context had no deadline")
-	}
-
-	// NOTE: Internal x-ref, this is another case of hashicorp/go-azure-sdk#307 so this can be removed once that's fixed
-	stateConf := &pluginsdk.StateChangeConf{
-		Pending: pendingStatuses,
-		Target:  []string{string(databases.DatabaseStatusOnline)},
-		Refresh: func() (any, string, error) {
-			log.Printf("[DEBUG] Checking to see if %s is online...", id)
-
-			resp, err := client.Get(ctx, id, databases.DefaultGetOperationOptions())
-			if err != nil {
-				return nil, "", fmt.Errorf("polling for the status of %s: %+v", id, err)
+		// Wait for the ProvisioningState to become "Succeeded"
+		log.Printf("[DEBUG] Waiting for %s to become ready", id)
+		pendingStatuses := make([]string, 0)
+		for _, s := range databases.PossibleValuesForDatabaseStatus() {
+			if s != string(databases.DatabaseStatusOnline) {
+				pendingStatuses = append(pendingStatuses, s)
 			}
+		}
 
-			if model := resp.Model; model != nil {
-				if props := model.Properties; props != nil {
-					return resp, pointer.FromEnum(props.Status), nil
+		deadline, ok := ctx.Deadline()
+		if !ok {
+			return errors.New("internal-error: context had no deadline")
+		}
+
+		// NOTE: Internal x-ref, this is another case of hashicorp/go-azure-sdk#307 so this can be removed once that's fixed
+		stateConf := &pluginsdk.StateChangeConf{
+			Pending: pendingStatuses,
+			Target:  []string{string(databases.DatabaseStatusOnline)},
+			Refresh: func() (any, string, error) {
+				log.Printf("[DEBUG] Checking to see if %s is online...", id)
+
+				resp, err := client.Get(ctx, id, databases.DefaultGetOperationOptions())
+				if err != nil {
+					return nil, "", fmt.Errorf("polling for the status of %s: %+v", id, err)
 				}
-			}
 
-			return resp.Model, "", nil
-		},
+				if model := resp.Model; model != nil {
+					if props := model.Properties; props != nil {
+						return resp, pointer.FromEnum(props.Status), nil
+					}
+				}
 
-		ContinuousTargetOccurence: 2,
-		MinTimeout:                1 * time.Minute,
-		Timeout:                   time.Until(deadline),
-	}
+				return resp.Model, "", nil
+			},
 
-	if _, err = stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to become ready: %+v", id, err)
+			ContinuousTargetOccurence: 2,
+			MinTimeout:                1 * time.Minute,
+			Timeout:                   time.Until(deadline),
+		}
+
+		if _, err = stateConf.WaitForStateContext(ctx); err != nil {
+			return fmt.Errorf("waiting for %s to become ready: %+v", id, err)
+		}
 	}
 
 	// Cannot set transparent data encryption for secondary databases
@@ -434,20 +450,22 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	if err = pluginsdk.Retry(d.Timeout(pluginsdk.TimeoutCreate), func() *pluginsdk.RetryError {
-		result, err := securityAlertPoliciesClient.CreateOrUpdate(ctx, id, expandMsSqlDatabaseSecurityAlertPolicy(d))
+	if updateDatabaseSettings {
+		if err = pluginsdk.Retry(d.Timeout(pluginsdk.TimeoutCreate), func() *pluginsdk.RetryError {
+			result, err := securityAlertPoliciesClient.CreateOrUpdate(ctx, id, expandMsSqlDatabaseSecurityAlertPolicy(d))
 
-		if response.WasNotFound(result.HttpResponse) {
-			return pluginsdk.RetryableError(fmt.Errorf("database %s is still creating", id.String()))
+			if response.WasNotFound(result.HttpResponse) {
+				return pluginsdk.RetryableError(fmt.Errorf("database %s is still creating", id.String()))
+			}
+
+			if err != nil {
+				return pluginsdk.NonRetryableError(fmt.Errorf("setting database threat detection policy for %s: %+v", id, err))
+			}
+
+			return nil
+		}); err != nil {
+			return err
 		}
-
-		if err != nil {
-			return pluginsdk.NonRetryableError(fmt.Errorf("setting database threat detection policy for %s: %+v", id, err))
-		}
-
-		return nil
-	}); err != nil {
-		return err
 	}
 
 	if d.HasChange("long_term_retention_policy") {
@@ -505,4 +523,45 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	return resourceMsSqlDatabaseRead(d, meta)
+}
+
+func updateSecondaryType(ctx context.Context, client *replicationlinks.ReplicationLinksClient, primaryId, secondaryId commonids.SqlDatabaseId, secondaryType databases.SecondaryType) error {
+	var linkType replicationlinks.ReplicationLinkType
+	switch secondaryType {
+	case databases.SecondaryTypeGeo:
+		linkType = replicationlinks.ReplicationLinkTypeGEO
+	case databases.SecondaryTypeStandby:
+		linkType = replicationlinks.ReplicationLinkTypeSTANDBY
+	default:
+		return fmt.Errorf("cannot update %s to secondary type %q in place", secondaryId, secondaryType)
+	}
+
+	links, err := client.ListByDatabaseComplete(ctx, primaryId)
+	if err != nil {
+		return fmt.Errorf("listing replication links for %s: %+v", primaryId, err)
+	}
+
+	for _, link := range links.Items {
+		props := link.Properties
+		if props == nil || pointer.From(props.Role) != replicationlinks.ReplicationRolePrimary || !strings.EqualFold(pointer.From(props.PartnerDatabaseId), secondaryId.ID()) {
+			continue
+		}
+
+		linkId, err := replicationlinks.ParseReplicationLinkIDInsensitively(pointer.From(link.Id))
+		if err != nil {
+			return err
+		}
+
+		update := replicationlinks.ReplicationLinkUpdate{
+			Properties: &replicationlinks.ReplicationLinkUpdateProperties{
+				LinkType: pointer.To(linkType),
+			},
+		}
+		if err := client.UpdateThenPoll(ctx, *linkId, update); err != nil {
+			return fmt.Errorf("updating %s to %s: %+v", linkId, linkType, err)
+		}
+		return nil
+	}
+
+	return fmt.Errorf("no replication link found from %s to %s", primaryId, secondaryId)
 }
