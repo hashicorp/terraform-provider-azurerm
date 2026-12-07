@@ -7,7 +7,7 @@ Workflow files are grouped by prefix:
 | Prefix | Purpose |
 | --- | --- |
 | `pr-*` | Pull request automation (triage, labels, housekeeping) |
-| `pr-check-*` | Standalone PR checks that cannot live inside `pr-checks-combined.yaml` (special runners, OIDC auth, or their own path filters) |
+| `pr-check-*` | Standalone PR checks that cannot live inside `pr-checks-combined.yaml` (special runners or their own path filters) |
 | `pr-waiting-response-*` | The `waiting-response` label machinery (see below) |
 | `issue-*` | Issue automation |
 | `milestone-*` | Milestone automation |
@@ -15,6 +15,7 @@ Workflow files are grouped by prefix:
 | `auto-pr-*` | Bots that open PRs for automated regeneration branches |
 | `teamcity-*` | TeamCity (acceptance test infrastructure) configuration and triggers |
 | `main-checks.yaml` | Tree-state CI checks re-run on every push to `main`/`release/**` (catches semantic merge conflicts); failures surface as commit checks, no PR machinery |
+| `main-provider-tests.yaml` | Provider-level acceptance tests (`./internal/provider`) using Azure OIDC, run on pushes to `main` and on demand, in the `provider-tests` environment (restricted to `main`; Azure trusts that environment, not the repository as a whole). Holds no static Azure credentials and must not gain a `pull_request` trigger: it can obtain an Azure token, so it only ever runs merged code. A failure opens an issue |
 
 `build.yml` and `provider-release.yml` are HashiCorp Common Release Tooling (CRT)
 files referenced by external release pipelines — do not rename them.

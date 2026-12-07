@@ -1,0 +1,162 @@
+---
+name: Provider Tests
+
+# Runs the provider-level acceptance tests (./internal/provider) against a real subscription,
+# on pushes to main and on demand, from main only. Not a PR check: the job can obtain an Azure
+# token, so it must never run code that has not been merged.
+#
+# No static Azure credentials are used. Authentication is GitHub OIDC only. The job runs in the
+# `provider-tests` environment, which must be restricted to the main branch in the repository
+# settings, and the federated credential on the Azure side is pinned to that environment
+# (repo:hashicorp/terraform-provider-azurerm:environment:provider-tests). A run from any other
+# ref is refused the environment by GitHub, so it gets neither the IDs nor a token Azure will
+# accept, whatever this file says. The `if:` on the job is defence in depth, not the control.
+#
+# The environment must exist, with its branch restriction, before Azure trusts it: GitHub
+# creates a missing environment on first use with no restrictions at all.
+#
+# The client certificate and client secret login tests skip here, as nothing sets their
+# environment variables.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - '.github/workflows/main-provider-tests.yaml'
+      - 'internal/**.go'
+      - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/auth/**'
+      - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/environments/**'
+
+permissions: {}
+
+concurrency:
+  group: 'main-provider-tests-${{ github.ref }}'
+  cancel-in-progress: true
+
+jobs:
+  provider-tests:
+    if: github.repository == 'hashicorp/terraform-provider-azurerm' && github.ref == 'refs/heads/main'
+    environment: provider-tests
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: custom-linux-large
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+        with:
+          go-version-file: ./.go-version
+
+      # the tests skip, rather than fail, when their environment variables are missing, so
+      # fail here instead of letting a misconfigured run pass having tested nothing
+      - name: Check required configuration
+        env:
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+        run: |
+          missing=0
+          for name in ARM_CLIENT_ID ARM_TENANT_ID ARM_SUBSCRIPTION_ID ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::${name} is not set"
+              missing=1
+            fi
+          done
+          exit "${missing}"
+
+      - name: Azure CLI login (using OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+          allow-no-subscriptions: true
+
+      - name: Set OIDC Token
+        run: |
+          echo "ARM_OIDC_TOKEN=$(curl -H "Accept: application/json; api-version=2.0" -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" -H "Content-Type: application/json" -G --data-urlencode "audience=api://AzureADTokenExchange" "${ACTIONS_ID_TOKEN_REQUEST_URL}" | jq -r '.value')" >>"${GITHUB_ENV}"
+
+      - name: Set OIDC Token File Path
+        run: echo "${ARM_OIDC_TOKEN}" >"${RUNNER_TEMP}/oidc-token.jwt" && echo "ARM_OIDC_TOKEN_FILE_PATH=${RUNNER_TEMP}/oidc-token.jwt" >>"${GITHUB_ENV}"
+
+      - name: Run provider tests
+        run: |
+          set -o pipefail
+          make testacc TEST=./internal/provider TESTARGS="-run '^TestAcc'" | tee "${RUNNER_TEMP}/provider-tests.log"
+        env:
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      # `go test` exits 0 when a test skips, so check that each test this job exists to run
+      # reported a pass
+      - name: Check the expected tests ran
+        run: |
+          failed=0
+          for name in $EXPECTED_TESTS; do
+            if ! grep -Eq "^--- PASS: ${name} " "${RUNNER_TEMP}/provider-tests.log"; then
+              echo "::error::${name} did not pass (skipped or not run)"
+              failed=1
+            fi
+          done
+          exit "${failed}"
+        env:
+          EXPECTED_TESTS: >-
+            TestAccProvider_resourceProviders_core
+            TestAccProvider_resourceProviders_coreWithAdditional
+            TestAccProvider_resourceProviders_explicit
+            TestAccProvider_enhancedValidation
+            TestAccProvider_cliAuth
+            TestAccProvider_genericOidcAuth
+            TestAccProvider_githubOidcAuth
+
+      - name: Clean Up OIDC Token File Path
+        run: rm -f "${RUNNER_TEMP}/oidc-token.jwt"
+        if: always()
+
+  # nobody watches runs on main, so a failure is raised as an issue (one open issue at a
+  # time: later failures comment on it). Separate job so it holds no Azure access.
+  notify-on-failure:
+    needs: [provider-tests]
+    if: failure() && github.repository == 'hashicorp/terraform-provider-azurerm'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create or update failure issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const issueTitle = '🚨 Provider Tests failing on main';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+
+            // only an issue this workflow's token opened counts, so nobody can redirect the alerts
+            // by opening an issue with the same title
+            const { data: found } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "Provider Tests failing on main"`,
+              per_page: 100,
+            });
+            const existing = found.items.find(issue => issue.title === issueTitle && issue.user.login === 'github-actions[bot]');
+
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: `Failed again. [View Workflow Run](${runUrl})`,
+              });
+              return;
+            }
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: issueTitle,
+              body: `The provider-level acceptance tests (\`./internal/provider\`) have failed on the main branch. \n\n[View Workflow Run](${runUrl})\n\nCC: @hashicorp/azurerm-provider-maintainers`,
+            });

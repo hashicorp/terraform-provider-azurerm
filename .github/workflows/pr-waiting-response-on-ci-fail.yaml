@@ -13,7 +13,6 @@ on:  # zizmor: ignore[dangerous-triggers]
   workflow_run:
     workflows:
       - 'Combined PR Checks'
-      - 'Provider Tests'
       - 'Check for new usages of deprecated functionality'
       - 'Enforce List Resource for New Resources'
       - 'Breaking Schema Changes'

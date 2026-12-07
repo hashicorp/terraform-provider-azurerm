@@ -44,7 +44,6 @@ MONITORED_CHECKS=(
   "check"                      # Enforce List Resource for New Resources
   "detect"                     # Breaking Schema Changes
   "preview-api-version-linter" # Preview ARM API Version Linter
-  "provider-tests"             # Provider Tests
   "test"                       # Check for new usages of deprecated functionality
 )
 
@@ -263,9 +262,6 @@ get_check_guidance() {
       ;;
     check|"Enforce List Resource for New Resources")
       echo "New resources must include a list implementation (\`*_resource_list.go\`). See the [list resource guide](contributing/topics/guide-list-resource.md), or explain in the PR why listing is not possible so a maintainer can apply the \`allow-without-list\` label."
-      ;;
-    provider-tests|"Provider Tests")
-      echo "The provider-level acceptance tests failed. Run \`make testacc TEST=./internal/provider TESTARGS=\"-run '^TestAcc'\"\` locally to reproduce."
       ;;
     *)
       echo "Check the CI logs for details on this failure."
