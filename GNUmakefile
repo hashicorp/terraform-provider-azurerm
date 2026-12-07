@@ -215,6 +215,9 @@ tool-checksums: ## Rewrite the hashes that tool downloads are checked against, a
 	@echo "==> Rewriting .tools/checksums.txt, .tools/checksums-python.txt and .tools/npm/package-lock.json..."
 	@bash scripts/tool-checksums.sh koalaman/shellcheck $(SHELLCHECK_VERSION) 'shellcheck-$(SHELLCHECK_VERSION)\.(darwin|linux)\.(aarch64|x86_64)\.tar\.xz' lycheeverse/lychee lychee-$(LYCHEE_VERSION) 'lychee-(aarch64|x86_64)-(apple-darwin|unknown-linux-gnu)\.tar\.gz' crate-ci/typos $(TYPOS_VERSION) 'typos-$(TYPOS_VERSION)-(aarch64|x86_64)-(apple-darwin|unknown-linux-musl)\.tar\.gz' zizmorcore/zizmor $(ZIZMOR_VERSION) 'zizmor-(aarch64|x86_64)-(apple-darwin|unknown-linux-gnu)\.tar\.gz'
 
+tool-checksums-show: ## Show the hashes that tool downloads are checked against, changing nothing
+	@bash scripts/tool-checksums.sh show
+
 copyright: $(LICENSE_EYE) ## Check copyright headers with license-eye (config in .licenserc.yaml)
 	@echo "==> Checking copyright headers with license-eye..."
 	@$(LICENSE_EYE) header check
@@ -373,4 +376,4 @@ resource-counts: ## Print the number of resources and data sources in the provid
 
 pr-check: generate build test lint website-lint ## Run the same set of checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check

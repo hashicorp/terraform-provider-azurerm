@@ -9,10 +9,32 @@
 #
 # Usage: ./scripts/tool-checksums.sh <owner/repo> <tag> <pattern matching the files to list> ...
 #   e.g. koalaman/shellcheck v0.11.0 'shellcheck-v0.11.0\.(darwin|linux)\.(aarch64|x86_64)\.tar\.xz'
+#
+# It ends by printing the hashes now on record. ./scripts/tool-checksums.sh show prints them and changes nothing.
 set -euo pipefail
 
 sums=.tools/checksums.txt
 python=.tools/checksums-python.txt
+npm=.tools/npm/package-lock.json
+
+# every release file's hash in full; python and npm packages are summed up, as between them they list a few hundred files
+function show {
+  echo "==> release files ($sums)"
+  cat "$sums"
+
+  echo
+  echo "==> python packages ($python)"
+  awk '/^[A-Za-z0-9_.-]+==/ { if (name != "") print name ": " count " files, each with a hash"; name = $1; count = 0 } /--hash=sha256:/ { count++ } END { if (name != "") print name ": " count " files, each with a hash" }' "$python"
+
+  echo
+  echo "==> npm packages ($npm)"
+  python3 -c 'import json, sys; packages = {k: v for k, v in json.load(open(sys.argv[1]))["packages"].items() if "integrity" in v}; top = packages["node_modules/markdownlint-cli2"]; print(top["integrity"] + "  markdownlint-cli2@" + top["version"]); print("and the " + str(len(packages) - 1) + " packages it needs, each with a hash")' "$npm"
+}
+
+if [ "${1:-}" = "show" ]; then
+  show
+  exit 0
+fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -45,3 +67,5 @@ npm install --silent --no-audit --no-fund --package-lock-only --ignore-scripts -
 
 mv "$tmp/sums" "$sums"
 mv "$tmp/python" "$python"
+
+show
