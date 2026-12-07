@@ -9,19 +9,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Source struct {
-	MediaLink                string `tfschema:"media_link"`
-	DefaultConfigurationLink string `tfschema:"default_configuration_link"`
-}
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 var (
 	_ sdk.Resource           = Resource{}
 	_ sdk.ResourceWithUpdate = Resource{}
