@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/resourceproviders"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/staticsites"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/sdkhacks"
 )
@@ -22,7 +23,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.StaticSitesClient
+			client := appserviceclient.From(metadata.Client).StaticSitesClient
 
 			config := StaticWebAppResourceModel{}
 
@@ -36,8 +37,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.GetStaticSite(ctx, *id)
-			if err != nil || existing.Model == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving %s for update: %+v", *id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("retrieving %s for update: `model` was nil", *id)
 			}
 
 			model := *existing.Model

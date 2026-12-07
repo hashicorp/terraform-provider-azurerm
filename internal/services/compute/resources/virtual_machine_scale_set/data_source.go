@@ -20,20 +20,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesetvms"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2023-09-01/networkinterfaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2023-09-01/vmsspublicipaddresses"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -144,14 +138,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVirtualMachineScaleSetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachineScaleSetsClient
-	instancesClient := meta.(*clients.Client).Compute.VirtualMachineScaleSetVMsClient
-	virtualMachinesClient := meta.(*clients.Client).Compute.VirtualMachinesClient
-	networkInterfacesClient := meta.(*clients.Client).Network.NetworkInterfacesClient
-	publicIPAddressesClient := meta.(*clients.Client).Network.PublicIPAddresses
-	vmssPublicIpAddressesClient := meta.(*clients.Client).Network.VMSSPublicIPAddressesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).VirtualMachineScaleSetsClient
+	instancesClient := computeclient.From(meta).VirtualMachineScaleSetVMsClient
+	virtualMachinesClient := computeclient.From(meta).VirtualMachinesClient
+	networkInterfacesClient := networkclient.From(meta).NetworkInterfacesClient
+	publicIPAddressesClient := networkclient.From(meta).PublicIPAddresses
+	vmssPublicIpAddressesClient := networkclient.From(meta).VMSSPublicIPAddressesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualmachinescalesets.NewVirtualMachineScaleSetID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

@@ -5,6 +5,7 @@ package windows_web_app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -21,8 +23,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
-			servicePlanClient := metadata.Client.AppService.ServicePlanClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 			id, err := commonids.ParseWebAppID(metadata.ResourceData.Id())
 			if err != nil {
@@ -35,8 +37,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.Get(ctx, *id)
-			if err != nil || existing.Model == nil {
-				return fmt.Errorf("reading Windows %s: %v", *id, err)
+			if err != nil {
+				return fmt.Errorf("reading Windows %s: %+v", *id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("reading Windows %s: `model` was nil", *id)
 			}
 
 			model := *existing.Model
@@ -135,7 +141,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if servicePlan.Model != nil && servicePlan.Model.Sku != nil && servicePlan.Model.Sku.Name != nil {
 				if helpers.IsFreeOrSharedServicePlan(*servicePlan.Model.Sku.Name) {
 					if sc.AlwaysOn {
-						return fmt.Errorf("always_on feature has to be turned off before switching to a free/shared Sku")
+						return errors.New("always_on feature has to be turned off before switching to a free/shared Sku")
 					}
 				}
 			}

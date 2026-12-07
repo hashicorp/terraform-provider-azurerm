@@ -4,6 +4,7 @@
 package version
 
 import (
+	"errors"
 	"fmt"
 	"net/mail"
 	"os"
@@ -28,7 +29,7 @@ type versionException struct {
 func ParseHistoricalExceptions(path string) ([]Version, error) {
 	yaml, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
+		return nil, fmt.Errorf("reading file: %w", err)
 	}
 	return parseExceptions(yaml, true)
 }
@@ -36,7 +37,7 @@ func ParseHistoricalExceptions(path string) ([]Version, error) {
 func ParseExceptions(path string) ([]Version, error) {
 	yaml, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
+		return nil, fmt.Errorf("reading file: %w", err)
 	}
 	return parseExceptions(yaml, false)
 }
@@ -44,7 +45,7 @@ func ParseExceptions(path string) ([]Version, error) {
 func parseExceptions(yamlBytes []byte, isHistorical bool) ([]Version, error) {
 	exceptions := []versionException{}
 	if err := yaml.Unmarshal(yamlBytes, &exceptions); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal yaml: %w", err)
+		return nil, fmt.Errorf("unmarshalling yaml: %w", err)
 	}
 
 	if !sort.SliceIsSorted(exceptions, func(i int, j int) bool {
@@ -56,7 +57,7 @@ func parseExceptions(yamlBytes []byte, isHistorical bool) ([]Version, error) {
 		}
 		return exceptions[i].Version < exceptions[j].Version
 	}) {
-		return nil, fmt.Errorf("entries has to be sorted alphabetically by module, service and version")
+		return nil, errors.New("entries has to be sorted alphabetically by module, service and version")
 	}
 
 	validModules := make(map[string]bool, len(sdk.SdkTypes))

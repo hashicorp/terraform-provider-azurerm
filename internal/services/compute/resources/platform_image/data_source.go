@@ -4,13 +4,15 @@
 package platform_image
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachineimages"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -57,16 +59,20 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePlatformImageRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.VirtualMachineImagesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).VirtualMachineImagesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := virtualmachineimages.NewSkuID(subscriptionId, location.Normalize(d.Get("location").(string)), d.Get("publisher").(string), d.Get("offer").(string), d.Get("sku").(string))
 
 	result, err := client.List(ctx, id, virtualmachineimages.DefaultListOperationOptions())
-	if err != nil || result.Model == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving: %+v", err)
+	}
+
+	if result.Model == nil {
+		return errors.New("retrieving: `model` was nil")
 	}
 
 	var image *virtualmachineimages.VirtualMachineImageResource
@@ -79,7 +85,7 @@ func dataSourcePlatformImageRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 		}
 		if image == nil {
-			return fmt.Errorf("could not find image for %s: %+v", id, err)
+			return fmt.Errorf("could not find image for %s", id)
 		}
 	} else {
 		// get the latest image (the last value is the latest, apparently)

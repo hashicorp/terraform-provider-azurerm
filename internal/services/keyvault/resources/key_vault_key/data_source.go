@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -136,9 +136,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
-	keyVaultsClient := meta.(*clients.Client).KeyVault
-	client := meta.(*clients.Client).KeyVault.ManagementClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	keyVaultsClient := keyvaultclient.From(meta)
+	client := keyvaultclient.From(meta).ManagementClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
@@ -190,11 +190,11 @@ func dataSourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 			case kv.JSONWebKeyTypeRSA, kv.JSONWebKeyTypeRSAHSM:
 				nBytes, err := base64.RawURLEncoding.DecodeString(*key.N)
 				if err != nil {
-					return fmt.Errorf("failed to decode N: %+v", err)
+					return fmt.Errorf("decoding N: %+v", err)
 				}
 				eBytes, err := base64.RawURLEncoding.DecodeString(*key.E)
 				if err != nil {
-					return fmt.Errorf("failed to decode E: %+v", err)
+					return fmt.Errorf("decoding E: %+v", err)
 				}
 				publicKey := &rsa.PublicKey{
 					N: big.NewInt(0).SetBytes(nBytes),
@@ -202,17 +202,17 @@ func dataSourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				err = readPublicKey(d, publicKey)
 				if err != nil {
-					return fmt.Errorf("failed to read public key: %+v", err)
+					return fmt.Errorf("reading public key: %+v", err)
 				}
 			case kv.JSONWebKeyTypeEC, kv.JSONWebKeyTypeECHSM:
 				// do ec keys
 				xBytes, err := base64.RawURLEncoding.DecodeString(*key.X)
 				if err != nil {
-					return fmt.Errorf("failed to decode X: %+v", err)
+					return fmt.Errorf("decoding X: %+v", err)
 				}
 				yBytes, err := base64.RawURLEncoding.DecodeString(*key.Y)
 				if err != nil {
-					return fmt.Errorf("failed to decode Y: %+v", err)
+					return fmt.Errorf("decoding Y: %+v", err)
 				}
 				// X/Y are deprecated since go 1.26 in favour of ecdsa.ParseUncompressedPublicKey, which needs the curve up front
 				publicKey := &ecdsa.PublicKey{
@@ -229,7 +229,7 @@ func dataSourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				}
 				if publicKey.Curve != nil {
 					if err = readPublicKey(d, publicKey); err != nil {
-						return fmt.Errorf("failed to read public key: %+v", err)
+						return fmt.Errorf("reading public key: %+v", err)
 					}
 				}
 			}

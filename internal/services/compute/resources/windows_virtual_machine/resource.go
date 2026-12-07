@@ -12,14 +12,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 const azureWindowsVirtualMachineResourceName = "azurerm_windows_virtual_machine"
 
 //go:generate go run ../../../../tools/generator-tests resourceidentity -test-name authPassword

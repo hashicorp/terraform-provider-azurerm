@@ -17,7 +17,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -232,10 +233,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppService.WebAppsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	client := appserviceclient.From(meta).WebAppsClient
+	subscriptionId := account.From(meta).SubscriptionId
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewAppServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -260,7 +261,7 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", identityFlattened); err != nil {
-			return fmt.Errorf("setting `identity`: %s", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {
@@ -347,8 +348,12 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	ftpBasicAuth, err := client.GetFtpAllowed(ctx, id)
-	if err != nil || ftpBasicAuth.Model == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving FTP publish basic authentication policy for %s: %+v", id, err)
+	}
+
+	if ftpBasicAuth.Model == nil {
+		return fmt.Errorf("retrieving FTP publish basic authentication policy for %s: `model` was nil", id)
 	}
 
 	if props := ftpBasicAuth.Model.Properties; props != nil {
@@ -356,8 +361,12 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	scmBasicAuth, err := client.GetScmAllowed(ctx, id)
-	if err != nil || scmBasicAuth.Model == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving SCM publish basic authentication policy for %s: %+v", id, err)
+	}
+
+	if scmBasicAuth.Model == nil {
+		return fmt.Errorf("retrieving SCM publish basic authentication policy for %s: `model` was nil", id)
 	}
 
 	if props := scmBasicAuth.Model.Properties; props != nil {

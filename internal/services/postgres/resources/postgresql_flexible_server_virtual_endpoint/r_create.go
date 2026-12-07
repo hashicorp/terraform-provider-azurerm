@@ -9,11 +9,14 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -26,7 +29,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.Postgres.VirtualEndpointClient
+			client := postgresclient.From(metadata.Client).VirtualEndpointClient
 
 			sourceServerId, err := servers.ParseFlexibleServerID(virtualEndpoint.SourceServerId)
 			if err != nil {
@@ -50,6 +53,17 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			id := commonids.NewCompositeResourceID(&sourceEndpointId, &replicaEndpointId)
+
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+				existing, err := client.Get(ctx, sourceEndpointId)
+				if err != nil && !response.WasNotFound(existing.HttpResponse) {
+					return fmt.Errorf("checking for presence of existing %s: %+v", sourceEndpointId, err)
+				}
+
+				if !response.WasNotFound(existing.HttpResponse) {
+					return metadata.ResourceRequiresImport(r.ResourceType(), id)
+				}
+			}
 
 			payload := virtualendpoints.VirtualEndpoint{
 				Name: &virtualEndpoint.Name,

@@ -5,6 +5,7 @@ package linux_function_app_slot
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -17,7 +18,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/resourceproviders"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -25,9 +29,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			storageDomainSuffix, ok := metadata.Client.Account.Environment.Storage.DomainSuffix()
+			storageDomainSuffix, ok := account.From(metadata.Client).Environment.Storage.DomainSuffix()
 			if !ok {
-				return fmt.Errorf("could not determine Storage domain suffix for environment %q", metadata.Client.Account.Environment.Name)
+				return fmt.Errorf("could not determine Storage domain suffix for environment %q", account.From(metadata.Client).Environment.Name)
 			}
 
 			var functionAppSlot LinuxFunctionAppSlotModel
@@ -36,16 +40,16 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
-			resourceProvidersClient := metadata.Client.AppService.ResourceProvidersClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
+			resourceProvidersClient := appserviceclient.From(metadata.Client).ResourceProvidersClient
 			functionAppId, err := commonids.ParseFunctionAppID(functionAppSlot.FunctionAppID)
 			if err != nil {
 				return err
 			}
 
-			aseClient := metadata.Client.AppService.AppServiceEnvironmentClient
-			servicePlanClient := metadata.Client.AppService.ServicePlanClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			aseClient := appserviceclient.From(metadata.Client).AppServiceEnvironmentClient
+			servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			id := webapps.NewSlotID(subscriptionId, functionAppId.ResourceGroupName, functionAppId.SiteName, functionAppSlot.Name)
 
@@ -69,7 +73,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				// https://github.com/hashicorp/terraform-provider-azurerm/issues/21024
 				// we'll error here if the `service_plan_id` equals the parent `service_plan_id`
 				if strings.EqualFold(newServicePlanId.ID(), servicePlanId.ID()) {
-					return fmt.Errorf("`service_plan_id` should only be specified when it differs from the `service_plan_id` of the associated Web App")
+					return errors.New("`service_plan_id` should only be specified when it differs from the `service_plan_id` of the associated Web App")
 				}
 
 				servicePlanId = newServicePlanId
@@ -114,7 +118,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					availabilityRequest.IsFqdn = pointer.To(true)
 
 					if !functionAppSlot.VnetImagePullEnabled {
-						return fmt.Errorf("`vnet_image_pull_enabled` cannot be disabled for app running in an app service environment")
+						return errors.New("`vnet_image_pull_enabled` cannot be disabled for app running in an app service environment")
 					}
 				}
 			}
@@ -123,7 +127,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			elasticOrConsumptionPlan := helpers.PlanIsElastic(planSKU) || helpers.PlanIsConsumption(planSKU)
 			sendContentSettings := elasticOrConsumptionPlan && !functionAppSlot.ForceDisableContentShare
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetSlot(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("checking for presence of existing Linux %s: %+v", id, err)
@@ -137,8 +141,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 			subscriptionID := commonids.NewSubscriptionID(subscriptionId)
 
 			checkName, err := resourceProvidersClient.CheckNameAvailability(ctx, subscriptionID, availabilityRequest)
-			if err != nil || checkName.Model == nil {
+			if err != nil {
 				return fmt.Errorf("checking name availability for Linux %s: %+v", id, err)
+			}
+
+			if checkName.Model == nil {
+				return fmt.Errorf("checking name availability for Linux %s: `model` was nil", id)
 			}
 			if checkName.Model.NameAvailable != nil && !*checkName.Model.NameAvailable {
 				return fmt.Errorf("the Site Name %q failed the availability check: %+v", id.SiteName, *checkName.Model.Message)

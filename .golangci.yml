@@ -40,6 +40,7 @@ linters:
     - noctx                     # finds http requests and exec commands made without a context.Context
     - nolintlint                # checks nolint comments are well formed, name a linter and still suppress something - see settings below
     - nosprintfhostport         # checks for misuse of Sprintf to construct host:port in a URL
+    - perfsprint                # swaps fmt calls for the plain errors/strconv/string call that does the same job, autofixable - see settings below
     - predeclared               # find code that shadows one of Go's predeclared identifiers
     - reassign                  # checks that package variables are not reassigned
     - staticcheck               # checks rules from staticcheck (not the same thing as the staticcheck binary)
@@ -91,6 +92,8 @@ linters:
         - newexpr # flags pointer.To(x) -> new(x), azurerm standardises on pointer.To (see AZG002 below)
     nolintlint:
       require-specific: true # a nolint that names no linter switches off every linter for the code below it
+    perfsprint:
+      err-error: true # fmt.Sprintf("%s", err) -> err.Error(), off by default as the two differ when err is nil
     predeclared:
       ignore: # widely used as ordinary variable/parameter names across the provider (old/new in diffs, min/max in validation)
         - new
@@ -120,6 +123,13 @@ linters:
             - AZR010 # callers nil-checking before flatten* functions that already handle nil - 244 findings, new in v0.8.0, to fix later
             - AZS018 # descriptions with a note in them - the fix drops what the note says, to decide later
             - AZS010 # resources, properties and blocks with no description - most have none until the docs are generated from the schema
+            - AZS022 # TODO 6.0 - enable and fix the schema: strings that only take Enabled/Disabled, On/Off or true/false should be booleans
+            - AZS023 # TODO 6.0 - enable and fix the schema: property names should not start with is_
+            - AZS024 # TODO 6.0 - enable and fix the schema: strings with no validation should get at least a not-empty check
+            - AZS025 # TODO 6.0 - enable and fix the schema: numbers with no validation should get at least a lower bound
+            - AZS035 # TODO 6.0 - enable and fix the schema: properties named for a secret should be sensitive, which breaks outputs that use them
+            - AZM001 # state migration schemas keep fields old state does not need - fixed in its own pr
+            - AZM004 # state migrations should each have their own file named for their versions - fixed in its own pr
           AZG002:
             use: pointer.To # rather than the go1.26 new(<expr>) builtin
           AZG006:
@@ -129,6 +139,31 @@ linters:
           AZG010:
             ignore:
               - '^v\d{4}_\d{2}_\d{2}' # versioned SDK packages (v2021_03_01) keep their descriptive alias
+            allow-pattern:
+              - '^[a-z0-9]+client$' # a service's client package is always imported as <service>client, so every file reads the same
+          AZG014:
+            rule:
+              # only the packages that build or hand out the provider's client may reach internal/clients, as it links every service's client
+              - package: [github.com/hashicorp/terraform-provider-azurerm/internal/clients]
+                allow:
+                  - github.com/hashicorp/terraform-provider-azurerm
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/tools/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
+                tests: false # every acceptance test reaches internal/clients through the test framework
+          AZG015:
+            rule:
+              # resources get a service's clients from its From helper, not from the provider's client type
+              - type: [github.com/hashicorp/terraform-provider-azurerm/internal/clients.Client]
+                allow:
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/clients/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
+                instead: use the client's From(meta)
+          AZP008:
+            quoted-error: none # disabled as the check cannot tell a value (%q) from a name (backticks) - todo improve linter and turn back on
           AZS004:
             # exact-match only: report hand-written lists that exactly match the enum (a pure
             # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone

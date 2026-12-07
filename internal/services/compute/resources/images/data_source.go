@@ -4,8 +4,10 @@
 package images
 
 import (
+	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -14,18 +16,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-01/images"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -148,9 +143,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceImagesRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.ImagesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).ImagesClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	filterTags := tags.Expand(d.Get("tags_filter").(map[string]any))
@@ -166,7 +161,7 @@ func dataSourceImagesRead(d *pluginsdk.ResourceData, meta any) error {
 		virtualMachineImages = filterToImagesMatchingTags(virtualMachineImages, *filterTags)
 	}
 	if len(virtualMachineImages) == 0 {
-		return fmt.Errorf("no images were found that match the specified tags")
+		return errors.New("no images were found that match the specified tags")
 	}
 	if err := d.Set("images", flattenImages(virtualMachineImages)); err != nil {
 		return fmt.Errorf("setting `images`: %+v", err)
@@ -180,22 +175,26 @@ func dataSourceImagesRead(d *pluginsdk.ResourceData, meta any) error {
 }
 
 func resourceIdForImagesDataSource(resourceGroupId commonids.ResourceGroupId, filterTags map[string]string) string {
-	tagsId := ""
 	tagKeys := make([]string, 0)
 	for key := range filterTags {
 		tagKeys = append(tagKeys, key)
 	}
 	sort.Strings(tagKeys)
+
+	var tagsIdBuilder strings.Builder
 	for _, key := range tagKeys {
 		value := ""
 		if v, ok := filterTags[key]; ok {
 			value = v
 		}
-		tagsId += fmt.Sprintf("[%s:%s]", key, value)
+		fmt.Fprintf(&tagsIdBuilder, "[%s:%s]", key, value)
 	}
+
+	tagsId := tagsIdBuilder.String()
 	if tagsId == "" {
 		tagsId = "[]"
 	}
+
 	return fmt.Sprintf("resourceGroups/%s/tags/%s/images", resourceGroupId.ResourceGroupName, tagsId)
 }
 

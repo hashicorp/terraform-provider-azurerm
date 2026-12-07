@@ -13,16 +13,18 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-09-01/providers"
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/resourceproviders/custompollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Resource.ResourceProvidersClient
-			account := metadata.Client.Account
+			client := resourceclient.From(metadata.Client).ResourceProvidersClient
+			account := clientsaccount.From(metadata.Client)
 
 			var obj ResourceProviderRegistrationModel
 			if err := metadata.Decode(&obj); err != nil {
@@ -78,7 +80,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			pollerType := custompollers.NewResourceProviderRegistrationPollerDefault(client, *id, Registered)
 			poller := pollers.NewPoller(pollerType, 10*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 			if err := poller.PollUntilDone(ctx); err != nil {
-				return fmt.Errorf("waiting for %s to be registered: %s", id, err)
+				return fmt.Errorf("waiting for %s to be registered: %+v", id, err)
 			}
 			log.Printf("[DEBUG] Registered Resource Provider %q.", id)
 
