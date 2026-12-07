@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - the workspace creates its key, this turns it on
 	client := synapseclient.From(meta).KeysClient
 
 	ctx, cancel := timeouts.ForCreate(meta, d)
@@ -75,7 +75,7 @@ func resourceSynapseWorkspaceKeysCreateUpdate(d *pluginsdk.ResourceData, meta an
 		updateWait := synapseKeysWaitForStateChange(ctx, meta, d.Timeout(pluginsdk.TimeoutUpdate), workspaceId.ResourceGroupName, workspaceId.WorkspaceName, actualKeyName, strconv.FormatBool(*keyresult.IsActiveCMK), strconv.FormatBool(isActiveCMK))
 
 		if _, err := updateWait.WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for Synapse Keys to finish updating '%q' (Workspace Group %q): %v", actualKeyName, workspaceId.WorkspaceName, err)
+			return fmt.Errorf("waiting for Synapse Keys to finish updating '%q' (Workspace Group %q): %+v", actualKeyName, workspaceId.WorkspaceName, err)
 		}
 	}
 

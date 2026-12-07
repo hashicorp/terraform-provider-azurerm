@@ -50,7 +50,7 @@ func TestAccVirtualMachineRestorePoint_excludedDisks(t *testing.T) {
 	r := VirtualMachineRestorePointResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.addedDisks(data),
 		},
 		{

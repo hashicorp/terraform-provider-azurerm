@@ -37,7 +37,7 @@ func TestAccSharedImageVersion_basic(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -53,6 +53,7 @@ func TestAccSharedImageVersion_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("target_region.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.imageVersionUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -70,7 +71,7 @@ func TestAccSharedImageVersion_storageAccountTypeLrs(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_shared_image_version", "test")
 	r := SharedImageVersionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setup(data),
 			Destroy: false,
@@ -96,7 +97,7 @@ func TestAccSharedImageVersion_storageAccountTypeZrs(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setup(data),
 			Destroy: false,
@@ -122,7 +123,7 @@ func TestAccSharedImageVersion_uefiSettings(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setupGen2(data),
 			Destroy: false,
@@ -180,7 +181,7 @@ func TestAccSharedImageVersion_diskEncryptionSetID(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -206,7 +207,7 @@ func TestAccSharedImageVersion_endOfLifeDate(t *testing.T) {
 	endOfLifeDateUpdated := time.Now().Add(time.Hour * 20).Format(time.RFC3339)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -236,7 +237,7 @@ func TestAccSharedImageVersion_replicationMode(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -259,7 +260,7 @@ func TestAccSharedImageVersion_replicatedRegionDeletion(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -282,7 +283,7 @@ func TestAccSharedImageVersion_requiresImport(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setup(data),
 			Destroy: false,

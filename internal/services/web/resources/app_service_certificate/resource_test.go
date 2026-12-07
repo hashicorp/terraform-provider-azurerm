@@ -27,6 +27,7 @@ func TestAccAppServiceCertificate_Pfx(t *testing.T) {
 		{
 			Config: r.pfx(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("password").HasValue("terraform"),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("7B985BF42467791F23E52B364A3E8DEBAB9C606E"),
 			),
@@ -43,6 +44,7 @@ func TestAccAppServiceCertificate_PfxNoPassword(t *testing.T) {
 		{
 			Config: r.pfxNoPassword(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("7B985BF42467791F23E52B364A3E8DEBAB9C606E"),
 			),
 		},
@@ -58,6 +60,7 @@ func TestAccAppServiceCertificate_KeyVault(t *testing.T) {
 		{
 			Config: r.keyVault(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("7B985BF42467791F23E52B364A3E8DEBAB9C606E"),
 			),
 		},
@@ -73,6 +76,7 @@ func TestAccAppServiceCertificate_KeyVaultId(t *testing.T) {
 		{
 			Config: r.keyVaultId(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("7B985BF42467791F23E52B364A3E8DEBAB9C606E"),
 			),
 		},
@@ -88,6 +92,7 @@ func TestAccAppServiceCertificate_KeyVaultIdVersionless(t *testing.T) {
 		{
 			Config: r.keyVaultIdVersionless(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("7B985BF42467791F23E52B364A3E8DEBAB9C606E"),
 			),
 		},

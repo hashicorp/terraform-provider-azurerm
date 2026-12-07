@@ -113,7 +113,7 @@ func resourceServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 	}
 
 	if _, err := client.CreateOrUpdate(ctx, id, parameters); err != nil {
-		return fmt.Errorf("creating/updating %s: %v", id, err)
+		return fmt.Errorf("creating/updating %s: %+v", id, err)
 	}
 
 	if d.IsNewResource() {

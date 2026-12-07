@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/nginx/2024-11-01-preview/nginxdeployment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -295,7 +296,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 			}
 
 			if model := result.Model; model != nil {
-				output.Location = pointer.From(model.Location)
+				output.Location = location.NormalizeNilable(model.Location)
 				if tags := model.Tags; tags != nil {
 					output.Tags = pointer.From(model.Tags)
 				}
@@ -304,7 +305,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 				}
 				flattenedIdentity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 				if err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				output.Identity = *flattenedIdentity
 				if props := model.Properties; props != nil {

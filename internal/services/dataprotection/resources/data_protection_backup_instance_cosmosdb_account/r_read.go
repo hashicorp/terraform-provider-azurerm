@@ -66,7 +66,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *backupinstanceresou
 		DataProtectionBackupVaultId: backupvaultresources.NewBackupVaultID(id.SubscriptionId, id.ResourceGroupName, id.BackupVaultName).ID(),
 	}
 
-	state.Location = model.Location
+	state.Location = location.Normalize(model.Location)
 
 	accountId, err := cosmosdb.ParseDatabaseAccountIDInsensitively(model.CosmosdbAccountId)
 	if err != nil {

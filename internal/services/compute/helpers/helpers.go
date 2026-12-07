@@ -155,7 +155,7 @@ func ResourceManagedDiskUpdateWithVmShutDown(ctx context.Context, clients sdk.Cl
 					dataDisks = append(dataDisks, dataDisk)
 				} else {
 					if dataDisk.Caching != nil && *dataDisk.Caching != virtualmachines.CachingTypesNone {
-						return errors.New("`disk_size_gb` can't be increased above 4095GB when `caching` is set to anything other than `None`")
+						return errors.New("`disk_size_gb` cannot be increased above 4095GB when `caching` is set to anything other than `None`")
 					}
 					expandedDisk = dataDisk
 				}
@@ -202,7 +202,7 @@ func ResourceManagedDiskUpdateWithVmShutDown(ctx context.Context, clients sdk.Cl
 	}
 
 	// Reattach DataDisk
-	if shouldDetach && vm.Model.Properties.StorageProfile != nil {
+	if shouldDetach && vm.Model != nil && vm.Model.Properties != nil && vm.Model.Properties.StorageProfile != nil && vm.Model.Properties.StorageProfile.DataDisks != nil {
 		disks := *vm.Model.Properties.StorageProfile.DataDisks
 
 		expandedDisk.DiskSizeGB = diskUpdate.Properties.DiskSizeGB

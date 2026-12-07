@@ -45,7 +45,7 @@ func resourceStorageTableEntityDelete(d *pluginsdk.ResourceData, meta any) error
 	storageAccountId := commonids.NewStorageAccountID(storageTableId.SubscriptionId, storageTableId.ResourceGroupName, storageTableId.StorageAccountName)
 	account, err = storageClient.GetAccount(ctx, storageAccountId)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Table %q: %v", accountName, tableName, err)
+		return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 
 	if account == nil {
@@ -63,7 +63,7 @@ func resourceStorageTableEntityDelete(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if _, err = client.Delete(ctx, tableName, input); err != nil {
-		return fmt.Errorf("deleting %s: %v", id, err)
+		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
 	return nil

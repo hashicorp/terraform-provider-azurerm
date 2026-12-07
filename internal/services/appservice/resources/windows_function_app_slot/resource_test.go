@@ -392,6 +392,7 @@ func TestAccWindowsFunctionAppSlot_consumptionCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("kind").HasValue("functionapp"),
 			),
 		},
+		data.ImportStep("site_credential.0.password"),
 	})
 }
 

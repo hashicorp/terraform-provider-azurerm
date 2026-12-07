@@ -4,6 +4,7 @@
 package platform_image
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -66,8 +67,12 @@ func dataSourcePlatformImageRead(d *pluginsdk.ResourceData, meta any) error {
 	id := virtualmachineimages.NewSkuID(subscriptionId, location.Normalize(d.Get("location").(string)), d.Get("publisher").(string), d.Get("offer").(string), d.Get("sku").(string))
 
 	result, err := client.List(ctx, id, virtualmachineimages.DefaultListOperationOptions())
-	if err != nil || result.Model == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving: %+v", err)
+	}
+
+	if result.Model == nil {
+		return errors.New("retrieving: `model` was nil")
 	}
 
 	var image *virtualmachineimages.VirtualMachineImageResource
@@ -80,7 +85,7 @@ func dataSourcePlatformImageRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 		}
 		if image == nil {
-			return fmt.Errorf("could not find image for %s: %+v", id, err)
+			return fmt.Errorf("could not find image for %s", id)
 		}
 	} else {
 		// get the latest image (the last value is the latest, apparently)

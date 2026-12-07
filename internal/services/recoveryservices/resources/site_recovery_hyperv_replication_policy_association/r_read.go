@@ -44,7 +44,7 @@ func (h Resource) Read() sdk.ResourceFunc {
 				FabricId: fabricId.ID(),
 			}
 
-			if resp.Model.Properties == nil {
+			if resp.Model == nil || resp.Model.Properties == nil {
 				return fmt.Errorf("retrieving %s: `Properties` was nil", id)
 			}
 

@@ -373,6 +373,7 @@ func TestAccKubernetesCluster_advancedNetworkingCalicoPolicyUpdate(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -659,6 +660,7 @@ func TestAccKubernetesCluster_privateClusterOnWithPrivateDNSZoneAndServicePrinci
 				check.That(data.ResourceName).Key("private_cluster_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("service_principal.0.client_secret"),
 	})
 }
 
@@ -673,6 +675,7 @@ func TestAccKubernetesCluster_privateClusterOnWithPrivateDNSZoneSubDomain(t *tes
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -852,6 +855,7 @@ func TestAccKubernetesCluster_standardLoadBalancerProfileWithPortAndTimeout(t *t
 			),
 			PreventPostDestroyRefresh: true,
 		},
+		data.ImportStep("service_principal.0.client_secret"),
 	})
 }
 

@@ -97,7 +97,7 @@ func (sbu BlobUpload) copy(ctx context.Context) error {
 		input.EncryptionScope = pointer.To(sbu.EncryptionScope)
 	}
 	if err := sbu.Client.CopyAndWait(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-		return fmt.Errorf("copy/waiting: %s", err)
+		return fmt.Errorf("copy/waiting: %+v", err)
 	}
 
 	return nil
@@ -112,7 +112,7 @@ func (sbu BlobUpload) createEmptyAppendBlob(ctx context.Context) error {
 		input.EncryptionScope = pointer.To(sbu.EncryptionScope)
 	}
 	if _, err := sbu.Client.PutAppendBlob(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-		return fmt.Errorf("PutAppendBlob: %s", err)
+		return fmt.Errorf("PutAppendBlob: %+v", err)
 	}
 
 	return nil
@@ -131,7 +131,7 @@ func (sbu BlobUpload) createEmptyBlockBlob(ctx context.Context) error {
 		input.EncryptionScope = pointer.To(sbu.EncryptionScope)
 	}
 	if _, err := sbu.Client.PutBlockBlob(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-		return fmt.Errorf("PutBlockBlob: %s", err)
+		return fmt.Errorf("PutBlockBlob: %+v", err)
 	}
 
 	return nil
@@ -140,12 +140,12 @@ func (sbu BlobUpload) createEmptyBlockBlob(ctx context.Context) error {
 func (sbu BlobUpload) uploadBlockBlobFromContent(ctx context.Context) error {
 	tmpFile, err := os.CreateTemp(os.TempDir(), "upload-")
 	if err != nil {
-		return fmt.Errorf("creating temporary file: %s", err)
+		return fmt.Errorf("creating temporary file: %+v", err)
 	}
 	defer os.Remove(tmpFile.Name())
 
 	if _, err = tmpFile.WriteString(sbu.SourceContent); err != nil {
-		return fmt.Errorf("writing Source Content to Temp File: %s", err)
+		return fmt.Errorf("writing Source Content to Temp File: %+v", err)
 	}
 	defer tmpFile.Close()
 
@@ -156,7 +156,7 @@ func (sbu BlobUpload) uploadBlockBlobFromContent(ctx context.Context) error {
 func (sbu BlobUpload) uploadBlockBlob(ctx context.Context) error {
 	file, err := os.Open(sbu.Source)
 	if err != nil {
-		return fmt.Errorf("opening: %s", err)
+		return fmt.Errorf("opening: %+v", err)
 	}
 	defer file.Close()
 
@@ -171,7 +171,7 @@ func (sbu BlobUpload) uploadBlockBlob(ctx context.Context) error {
 		input.EncryptionScope = pointer.To(sbu.EncryptionScope)
 	}
 	if err := sbu.Client.PutBlockBlobFromFile(ctx, sbu.ContainerName, sbu.BlobName, file, input); err != nil {
-		return fmt.Errorf("PutBlockBlobFromFile: %s", err)
+		return fmt.Errorf("PutBlockBlobFromFile: %+v", err)
 	}
 
 	return nil
@@ -191,7 +191,7 @@ func (sbu BlobUpload) createEmptyPageBlob(ctx context.Context) error {
 		input.EncryptionScope = pointer.To(sbu.EncryptionScope)
 	}
 	if _, err := sbu.Client.PutPageBlob(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-		return fmt.Errorf("PutPageBlob: %s", err)
+		return fmt.Errorf("PutPageBlob: %+v", err)
 	}
 
 	return nil
@@ -200,12 +200,12 @@ func (sbu BlobUpload) createEmptyPageBlob(ctx context.Context) error {
 func (sbu BlobUpload) uploadPageBlobFromContent(ctx context.Context) error {
 	tmpFile, err := os.CreateTemp(os.TempDir(), "upload-")
 	if err != nil {
-		return fmt.Errorf("creating temporary file: %s", err)
+		return fmt.Errorf("creating temporary file: %+v", err)
 	}
 	defer os.Remove(tmpFile.Name())
 
 	if _, err = tmpFile.WriteString(sbu.SourceContent); err != nil {
-		return fmt.Errorf("writing Source Content to Temp File: %s", err)
+		return fmt.Errorf("writing Source Content to Temp File: %+v", err)
 	}
 	defer tmpFile.Close()
 
@@ -221,7 +221,7 @@ func (sbu BlobUpload) uploadPageBlob(ctx context.Context) error {
 	// determine the details about the file
 	file, err := os.Open(sbu.Source)
 	if err != nil {
-		return fmt.Errorf("opening source file for upload %q: %s", sbu.Source, err)
+		return fmt.Errorf("opening source file for upload %q: %+v", sbu.Source, err)
 	}
 	defer file.Close()
 
@@ -229,7 +229,7 @@ func (sbu BlobUpload) uploadPageBlob(ctx context.Context) error {
 
 	info, err := file.Stat()
 	if err != nil {
-		return fmt.Errorf("could not stat file %q: %s", file.Name(), err)
+		return fmt.Errorf("could not stat file %q: %+v", file.Name(), err)
 	}
 
 	fileSize := info.Size()
@@ -244,11 +244,11 @@ func (sbu BlobUpload) uploadPageBlob(ctx context.Context) error {
 		input.EncryptionScope = pointer.To(sbu.EncryptionScope)
 	}
 	if _, err := sbu.Client.PutPageBlob(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-		return fmt.Errorf("PutPageBlob: %s", err)
+		return fmt.Errorf("PutPageBlob: %+v", err)
 	}
 
 	if err := sbu.pageUploadFromSource(ctx, file, fileSize); err != nil {
-		return fmt.Errorf("creating storage blob on Azure: %s", err)
+		return fmt.Errorf("creating storage blob on Azure: %+v", err)
 	}
 
 	return nil
@@ -267,7 +267,7 @@ func (sbu BlobUpload) pageUploadFromSource(ctx context.Context, file io.ReaderAt
 	// first we chunk the file and assign them to 'pages'
 	pageList, err := sbu.storageBlobPageSplit(file, fileSize)
 	if err != nil {
-		return fmt.Errorf("splitting source file %q into pages: %s", sbu.Source, err)
+		return fmt.Errorf("splitting source file %q into pages: %+v", sbu.Source, err)
 	}
 
 	// finally we upload the contents of said file
@@ -295,7 +295,7 @@ func (sbu BlobUpload) pageUploadFromSource(ctx context.Context, file io.ReaderAt
 	wg.Wait()
 
 	if len(errs) > 0 {
-		return fmt.Errorf("while uploading source file %q: %s", sbu.Source, <-errs)
+		return fmt.Errorf("while uploading source file %q: %+v", sbu.Source, <-errs)
 	}
 
 	return nil
@@ -327,7 +327,7 @@ func (sbu BlobUpload) storageBlobPageSplit(file io.ReaderAt, fileSize int64) ([]
 	for i := int64(0); i < blobSize; i += minPageSize {
 		pageBuf := make([]byte, minPageSize)
 		if _, err := file.ReadAt(pageBuf, i); err != nil && err != io.EOF {
-			return nil, fmt.Errorf("could not read chunk at %d: %s", i, err)
+			return nil, fmt.Errorf("could not read chunk at %d: %+v", i, err)
 		}
 
 		if bytes.Equal(pageBuf, emptyPage) {
@@ -374,7 +374,7 @@ func (sbu BlobUpload) blobPageUploadWorker(ctx context.Context, uploadCtx blobPa
 
 		chunk := make([]byte, size)
 		if _, err := page.section.Read(chunk); err != nil && err != io.EOF {
-			uploadCtx.errors <- fmt.Errorf("reading source file %q at offset %d: %s", sbu.Source, page.offset, err)
+			uploadCtx.errors <- fmt.Errorf("reading source file %q at offset %d: %+v", sbu.Source, page.offset, err)
 			uploadCtx.wg.Done()
 			continue
 		}
@@ -386,7 +386,7 @@ func (sbu BlobUpload) blobPageUploadWorker(ctx context.Context, uploadCtx blobPa
 		}
 
 		if _, err := sbu.Client.PutPageUpdate(ctx, sbu.ContainerName, sbu.BlobName, input); err != nil {
-			uploadCtx.errors <- fmt.Errorf("writing page at offset %d for file %q: %s", page.offset, sbu.Source, err)
+			uploadCtx.errors <- fmt.Errorf("writing page at offset %d for file %q: %+v", page.offset, sbu.Source, err)
 			uploadCtx.wg.Done()
 			continue
 		}

@@ -97,6 +97,7 @@ func TestAccServiceBusTopicAuthorizationRule_rightsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("manage").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.base(data, true, true, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -123,7 +124,7 @@ func TestAccServiceBusTopicAuthorizationRule_withAliasConnectionString(t *testin
 	r := ServiceBusTopicAuthorizationRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the alias is only read back in the next step
 			Config: r.withAliasConnectionString(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),

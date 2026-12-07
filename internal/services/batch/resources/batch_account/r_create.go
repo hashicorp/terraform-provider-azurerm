@@ -36,7 +36,7 @@ func resourceBatchAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 
@@ -47,7 +47,7 @@ func resourceBatchAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	identity, err := identity.ExpandSystemOrUserAssignedMap(d.Get("identity").([]any))
 	if err != nil {
-		return fmt.Errorf(`expanding "identity": %v`, err)
+		return fmt.Errorf(`expanding "identity": %+v`, err)
 	}
 
 	encryptionRaw := d.Get("encryption").([]any)

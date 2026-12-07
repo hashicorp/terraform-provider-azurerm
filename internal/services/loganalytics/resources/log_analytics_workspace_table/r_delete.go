@@ -41,7 +41,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			}
 
 			if err := client.CreateOrUpdateThenPoll(ctx, *id, updateInput); err != nil {
-				return fmt.Errorf("failed to update table %s in workspace %s in resource group %s: %s", id.TableName, id.WorkspaceName, id.ResourceGroupName, err)
+				return fmt.Errorf("updating table %s in workspace %s in resource group %s: %+v", id.TableName, id.WorkspaceName, id.ResourceGroupName, err)
 			}
 
 			return nil
