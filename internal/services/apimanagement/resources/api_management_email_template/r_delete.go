@@ -28,7 +28,7 @@ func resourceApiManagementEmailTemplateDelete(d *pluginsdk.ResourceData, meta an
 
 	if resp, err := client.EmailTemplateDelete(ctx, newId, emailtemplates.EmailTemplateDeleteOperationOptions{}); err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting %s: %s", newId, err)
+			return fmt.Errorf("deleting %s: %+v", newId, err)
 		}
 	}
 

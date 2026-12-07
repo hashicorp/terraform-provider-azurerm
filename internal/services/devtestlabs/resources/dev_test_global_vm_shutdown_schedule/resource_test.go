@@ -104,6 +104,7 @@ func TestAccDevTestGlobalVMShutdownSchedule_autoShutdownUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Environment").HasValue("Production"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

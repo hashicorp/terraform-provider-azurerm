@@ -25,7 +25,7 @@ func TestAccWindowsVirtualMachine_imageFromImage(t *testing.T) {
 	r := WindowsVirtualMachineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// create the original VM
 			Config: r.imageFromExistingMachinePrep(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -51,7 +51,7 @@ func TestAccWindowsVirtualMachine_imageFromPlan(t *testing.T) {
 	sku := "plsk-win-hst-azr-m"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(publisher, offer, sku)),
@@ -72,7 +72,7 @@ func TestAccWindowsVirtualMachine_imageFromCommunitySharedImageGallery(t *testin
 	r := WindowsVirtualMachineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.imageFromExistingMachinePrep(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(r.generalizeVirtualMachine, "azurerm_windows_virtual_machine.source"),
@@ -93,7 +93,7 @@ func TestAccWindowsVirtualMachine_imageFromSharedImageGallery(t *testing.T) {
 	r := WindowsVirtualMachineResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// create the original VM
 			Config: r.imageFromExistingMachinePrep(data),
 			Check: acceptance.ComposeTestCheckFunc(

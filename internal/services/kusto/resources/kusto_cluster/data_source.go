@@ -89,7 +89,7 @@ func dataSourceKustoClusterRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", identityMap); err != nil {
-			return fmt.Errorf("setting `identity`: %s", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if clusterProperties := model.Properties; clusterProperties != nil {
@@ -97,7 +97,7 @@ func dataSourceKustoClusterRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("data_ingestion_uri", clusterProperties.DataIngestionUri)
 		}
 		if err := tags.FlattenAndSet(d, resp.Model.Tags); err != nil {
-			return fmt.Errorf("setting `tags`: %s", err)
+			return fmt.Errorf("setting `tags`: %+v", err)
 		}
 	}
 

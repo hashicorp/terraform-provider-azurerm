@@ -399,6 +399,7 @@ func TestAccContainerAppResource_removeDaprAppPort(t *testing.T) {
 		{
 			Config: r.completeUpdate_withNoDaprAppPort(data, "rev2"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("dapr.0.app_port").HasValue("0"),
 			),
 		},

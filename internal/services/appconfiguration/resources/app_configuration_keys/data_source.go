@@ -159,7 +159,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			configurationStoreEndpoint, err := appconfigurationclient.From(metadata.Client).EndpointForConfigurationStore(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %s", model.Key, *configurationStoreId, err)
+				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %+v", model.Key, *configurationStoreId, err)
 			}
 
 			// @favoretti: API returns pagination nextLink (Link header) without complete URI, only path:

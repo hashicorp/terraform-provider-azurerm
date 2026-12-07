@@ -1,7 +1,8 @@
 name: Remove specified label from issue
 
 # Reusable (workflow_call): removes the given label from the triggering issue/PR
-# if present. Building block for the waiting-response machinery (see README.md in
+# if present, or from the one named by issue-number when the triggering event has
+# none (workflow_run). Building block for the waiting-response machinery (see README.md in
 # this directory).
 
 permissions:
@@ -15,6 +16,9 @@ on:
       label-name:
         required: true
         type: string
+      issue-number:
+        required: false
+        type: string
 
 
 jobs:
@@ -24,13 +28,15 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           REMOVE_LABEL: ${{ inputs.label-name }}
+          ISSUE_NUMBER: ${{ inputs.issue-number }}
         with:
           script: |
             const { REMOVE_LABEL } = process.env
+            const issueNumber = parseInt(process.env.ISSUE_NUMBER, 10) || context.issue.number
             console.log(`Attempting to remove label "${REMOVE_LABEL}"`)
 
             const { data } = await github.rest.issues.listLabelsOnIssue({
-              issue_number: context.issue.number,
+              issue_number: issueNumber,
               owner: context.repo.owner,
               repo: context.repo.repo,
             })
@@ -51,7 +57,7 @@ jobs:
             }
             console.log(`Label "${REMOVE_LABEL}" found! Now deleting it from the issue...`)
             await github.rest.issues.removeLabel({
-              issue_number: context.issue.number,
+              issue_number: issueNumber,
               owner: context.repo.owner,
               repo: context.repo.repo,
               name: REMOVE_LABEL

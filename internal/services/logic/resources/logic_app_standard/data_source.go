@@ -261,7 +261,7 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err := d.Set("identity", identityFlattened); err != nil {
-			return fmt.Errorf("setting `identity`: %s", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {
@@ -348,8 +348,12 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	ftpBasicAuth, err := client.GetFtpAllowed(ctx, id)
-	if err != nil || ftpBasicAuth.Model == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving FTP publish basic authentication policy for %s: %+v", id, err)
+	}
+
+	if ftpBasicAuth.Model == nil {
+		return fmt.Errorf("retrieving FTP publish basic authentication policy for %s: `model` was nil", id)
 	}
 
 	if props := ftpBasicAuth.Model.Properties; props != nil {
@@ -357,8 +361,12 @@ func dataSourceLogicAppStandardRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	scmBasicAuth, err := client.GetScmAllowed(ctx, id)
-	if err != nil || scmBasicAuth.Model == nil {
+	if err != nil {
 		return fmt.Errorf("retrieving SCM publish basic authentication policy for %s: %+v", id, err)
+	}
+
+	if scmBasicAuth.Model == nil {
+		return fmt.Errorf("retrieving SCM publish basic authentication policy for %s: `model` was nil", id)
 	}
 
 	if props := scmBasicAuth.Model.Properties; props != nil {

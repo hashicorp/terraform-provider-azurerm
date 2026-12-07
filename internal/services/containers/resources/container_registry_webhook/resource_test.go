@@ -58,6 +58,7 @@ func TestAccContainerRegistryWebhook_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.label").HasValue("test"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -67,6 +68,7 @@ func TestAccContainerRegistryWebhook_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.ENV").HasValue("prod"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -77,10 +79,16 @@ func TestAccContainerRegistryWebhook_actions(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.actions(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.actionsUpdate(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -98,6 +106,7 @@ func TestAccContainerRegistryWebhook_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("enabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.statusUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -105,6 +114,7 @@ func TestAccContainerRegistryWebhook_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("disabled"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -120,6 +130,7 @@ func TestAccContainerRegistryWebhook_serviceUri(t *testing.T) {
 				check.That(data.ResourceName).Key("service_uri").HasValue("https://mywebhookreceiver.example/mytag"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.serviceUriUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -127,6 +138,7 @@ func TestAccContainerRegistryWebhook_serviceUri(t *testing.T) {
 				check.That(data.ResourceName).Key("service_uri").HasValue("https://my.webhookreceiver.example/mytag/2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -142,6 +154,7 @@ func TestAccContainerRegistryWebhook_scope(t *testing.T) {
 				check.That(data.ResourceName).Key("scope").HasValue("mytag:*"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.scopeUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -149,6 +162,7 @@ func TestAccContainerRegistryWebhook_scope(t *testing.T) {
 				check.That(data.ResourceName).Key("scope").HasValue("mytag:4"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -165,6 +179,7 @@ func TestAccContainerRegistryWebhook_customHeaders(t *testing.T) {
 				check.That(data.ResourceName).Key("custom_headers.Content-Type").HasValue("application/json"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.customHeadersUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -174,6 +189,7 @@ func TestAccContainerRegistryWebhook_customHeaders(t *testing.T) {
 				check.That(data.ResourceName).Key("custom_headers.Accept-Charset").HasValue("utf-8"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

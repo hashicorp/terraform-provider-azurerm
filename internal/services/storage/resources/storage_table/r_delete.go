@@ -32,7 +32,7 @@ func resourceStorageTableDelete(d *pluginsdk.ResourceData, meta any) error {
 	} else {
 		account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(rmId.SubscriptionId, rmId.ResourceGroup, rmId.StorageAccountName))
 		if err != nil {
-			return fmt.Errorf("retrieving Storage Account %q for Table %q: %v", rmId.StorageAccountName, rmId.TableName, err)
+			return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", rmId.StorageAccountName, rmId.TableName, err)
 		}
 	}
 	if account == nil {
@@ -41,14 +41,14 @@ func resourceStorageTableDelete(d *pluginsdk.ResourceData, meta any) error {
 
 	client, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Tables Client: %v", err)
+		return fmt.Errorf("building Tables Client: %+v", err)
 	}
 
 	if err = client.Delete(ctx, rmId.TableName); err != nil {
 		if strings.Contains(err.Error(), "unexpected status 40") {
 			return nil
 		}
-		return fmt.Errorf("deleting table %q: %v", rmId.TableName, err)
+		return fmt.Errorf("deleting table %q: %+v", rmId.TableName, err)
 	}
 
 	return nil

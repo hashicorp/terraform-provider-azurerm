@@ -80,12 +80,14 @@ func TestAccDnsCNameRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateRecords(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -101,6 +103,7 @@ func TestAccDnsCNameRecord_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -126,6 +129,7 @@ func TestAccDnsCNameRecord_withAlias(t *testing.T) {
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "target_resource_id", targetResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withAliasUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -149,6 +153,7 @@ func TestAccDnsCNameRecord_RecordToAlias(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.AliasToRecord(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -174,6 +179,7 @@ func TestAccDnsCNameRecord_AliasToRecord(t *testing.T) {
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "target_resource_id", targetResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.AliasToRecordUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(

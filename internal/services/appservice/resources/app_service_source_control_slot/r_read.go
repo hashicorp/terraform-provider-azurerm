@@ -28,16 +28,20 @@ func (r Resource) Read() sdk.ResourceFunc {
 			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			appSourceControl, err := client.GetSourceControlSlot(ctx, *id)
-			if err != nil || appSourceControl.Model == nil || appSourceControl.Model.Properties == nil {
+			if err != nil {
 				if response.WasNotFound(appSourceControl.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("reading Source Control for %s: %v", id, err)
+				return fmt.Errorf("reading Source Control for %s: %+v", id, err)
+			}
+
+			if appSourceControl.Model == nil || appSourceControl.Model.Properties == nil {
+				return fmt.Errorf("reading Source Control for %s: `model` or `properties` was nil", id)
 			}
 
 			siteConfig, err := client.GetConfigurationSlot(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading App for Source Control %s: %v", id, err)
+				return fmt.Errorf("reading App for Source Control %s: %+v", id, err)
 			}
 
 			if pointer.From(siteConfig.Model.Properties.ScmType) == webapps.ScmTypeNone {

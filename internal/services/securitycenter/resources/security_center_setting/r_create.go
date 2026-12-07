@@ -28,7 +28,7 @@ func resourceSecurityCenterSettingUpdate(d *pluginsdk.ResourceData, meta any) er
 		if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 			existing, err := client.Get(ctx, id)
 			if err != nil {
-				return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 
 			if existing.Model != nil {
@@ -74,6 +74,6 @@ func expandSecurityCenterSetting(name settings.SettingName, enabled bool) (setti
 			},
 		}, nil
 	default:
-		return nil, fmt.Errorf("failed to deduce the kind from its name %q", name)
+		return nil, fmt.Errorf("deducing the kind from the name %q: unknown name", name)
 	}
 }

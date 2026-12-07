@@ -716,8 +716,7 @@ func startTaskDSSchema() map[string]*pluginsdk.Schema {
 		"common_environment_properties": {
 			Description: "A map of strings (key, value) that represents the environment variables to set in the start task.",
 			Type:        pluginsdk.TypeMap,
-			Optional:    true,
-			// Computed: true,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -992,7 +991,7 @@ func dataSourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("metadata", FlattenBatchMetaData(props.Metadata))
 
 			if err := d.Set("network_configuration", flattenBatchPoolNetworkConfiguration(props.NetworkConfiguration)); err != nil {
-				return fmt.Errorf("setting `network_configuration`: %v", err)
+				return fmt.Errorf("setting `network_configuration`: %+v", err)
 			}
 		}
 	}

@@ -130,7 +130,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 				identity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 				if err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				state.Identity = pointer.From(identity)
 

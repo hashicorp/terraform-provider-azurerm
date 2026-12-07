@@ -79,6 +79,7 @@ func TestAccExpressRoutePortAuthorization_multiple(t *testing.T) {
 				acceptance.TestCheckResourceAttrSet(secondResourceName, "authorization_key"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

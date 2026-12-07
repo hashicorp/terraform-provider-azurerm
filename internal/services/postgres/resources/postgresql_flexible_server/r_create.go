@@ -108,7 +108,7 @@ func resourcePostgresqlFlexibleServerCreate(d *pluginsdk.ResourceData, meta any)
 
 	sku, err := expandFlexibleServerSku(d.Get("sku_name").(string))
 	if err != nil {
-		return fmt.Errorf("expanding `sku_name` for %s: %v", id, err)
+		return fmt.Errorf("expanding `sku_name` for %s: %+v", id, err)
 	}
 
 	storage := expandArmServerStorage(d)

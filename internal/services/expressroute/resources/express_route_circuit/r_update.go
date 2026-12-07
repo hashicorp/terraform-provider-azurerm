@@ -37,7 +37,7 @@ func resourceExpressRouteCircuitUpdate(d *pluginsdk.ResourceData, meta any) erro
 
 	existing, err := client.Get(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s : %s", id, err)
+		return fmt.Errorf("retrieving %s : %+v", id, err)
 	}
 
 	if err := client.CreateOrUpdateThenPoll(ctx, *id, *existing.Model); err != nil {

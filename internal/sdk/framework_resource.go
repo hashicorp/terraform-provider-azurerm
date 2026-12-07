@@ -204,7 +204,7 @@ func SetResponseErrorDiagnostic(resp any, summary string, detail any) {
 
 // SetResponseWarningDiagnostic is a helper function to write an Error Diagnostic to the appropriate Framework response
 // type detail can be specified as an error, from which error.Error() will be used or as a string
-func SetResponseWarningDiagnostic(resp any, summary string, detail any) {
+func SetResponseWarningDiagnostic(resp any, summary string, detail any) { //nolint:deadcode // kept for resources to use
 	var errorMsg string
 	switch e := detail.(type) {
 	case error:

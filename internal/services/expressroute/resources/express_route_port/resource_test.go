@@ -110,6 +110,7 @@ func TestAccExpressRoutePort_userAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.identity_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.userAssignedIdentityWithTags(data, "tag1"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -119,6 +120,7 @@ func TestAccExpressRoutePort_userAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("tag1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.userAssignedIdentityWithTags(data, "tag2"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -161,6 +163,7 @@ func TestAccExpressRoutePort_identityRemoval(t *testing.T) {
 				check.That(data.ResourceName).Key("link1.0.macsec_cipher").HasValue("GcmAesXpn256"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(

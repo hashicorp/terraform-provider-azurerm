@@ -65,7 +65,7 @@ func resourceHDInsightHadoopClusterCreate(d *pluginsdk.ResourceData, meta any) e
 	storageAccountsGen2Raw := d.Get("storage_account_gen2").([]any)
 	storageAccounts, expandedIdentity, err := helpers.ExpandHDInsightsStorageAccounts(storageAccountsRaw, storageAccountsGen2Raw)
 	if err != nil {
-		return fmt.Errorf("expanding `storage_account`: %s", err)
+		return fmt.Errorf("expanding `storage_account`: %+v", err)
 	}
 
 	rolesRaw := d.Get("roles").([]any)
