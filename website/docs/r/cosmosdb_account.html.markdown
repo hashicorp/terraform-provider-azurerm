@@ -162,7 +162,9 @@ The following arguments are supported:
 
 * `key_vault_key_id` - (Optional) A versionless Key Vault Key ID for CMK encryption.
 
-~> **Note:** Removing `key_vault_key_id` forces a new Cosmos DB account to be created because customer-managed encryption cannot be disabled on an existing account. Setting `key_vault_key_id` for an existing Cosmos DB account forces replacement when `capabilities` includes `EnableCassandra` because in-place update is not supported in this scenarios.
+~> **Note:** Removing `key_vault_key_id` forces a new Cosmos DB account to be created because customer-managed encryption cannot be disabled on an existing account.
+
+~> **Note:** For existing accounts with the `EnableCassandra` capability, setting `key_vault_key_id` for the first time forces a new resource to be created.
 
 ~> **Note:** In order to use a `Custom Key` from a Key Vault or Managed HSM Vault for encryption, you must grant Azure Cosmos DB Service access to your key vault. For instructions on how to configure your Key Vault correctly please refer to the [product documentation](https://docs.microsoft.com/azure/cosmos-db/how-to-setup-cmk#add-an-access-policy-to-your-azure-key-vault-instance)
 

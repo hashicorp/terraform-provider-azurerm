@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -16,6 +17,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
 	"github.com/hashicorp/go-uuid"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -135,6 +138,16 @@ func TestAccCosmosDBAccount_keyVaultUri(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
+		{
+			Config:             r.keyVaultUriNotSet(data),
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPreRefresh: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
+				},
+			},
+		},
 	})
 }
 
@@ -850,6 +863,10 @@ func TestAccCosmosDBAccount_capabilities_AllowSelfServeUpgradeToMongo36(t *testi
 func testAccCosmosDBAccount_capabilitiesWith(t *testing.T, kind cosmosdb.DatabaseAccountKind, capabilities []string) {
 	data := acceptance.BuildTestData(t, "azurerm_cosmosdb_account", "test")
 	r := CosmosDBAccountResource{}
+	action := plancheck.ResourceActionUpdate
+	if slices.Contains(capabilities, "EnableCassandra") {
+		action = plancheck.ResourceActionReplace
+	}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -859,6 +876,16 @@ func testAccCosmosDBAccount_capabilitiesWith(t *testing.T, kind cosmosdb.Databas
 			),
 		},
 		data.ImportStep(),
+		{
+			Config:             r.capabilitiesWithAddedKey(data, kind, capabilities),
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPreRefresh: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, action),
+				},
+			},
+		},
 	})
 }
 
@@ -2463,6 +2490,46 @@ resource "azurerm_cosmosdb_account" "test" {
   consistency_policy {
     consistency_level = "Strong"
   }
+
+  %[4]s
+
+  geo_location {
+    location          = azurerm_resource_group.test.location
+    failover_priority = 0
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, string(kind), capeTf)
+}
+
+func (CosmosDBAccountResource) capabilitiesWithAddedKey(data acceptance.TestData, kind cosmosdb.DatabaseAccountKind, capabilities []string) string {
+	var capeTfBuilder strings.Builder
+	for _, c := range capabilities {
+		fmt.Fprintf(&capeTfBuilder, "capabilities {name = \"%s\"}\n", c)
+	}
+	capeTf := capeTfBuilder.String()
+
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-cosmos-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_cosmosdb_account" "test" {
+  name                = "acctest-ca-%[1]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  offer_type          = "Standard"
+  kind                = "%[3]s"
+
+  consistency_policy {
+    consistency_level = "Strong"
+  }
+
+  key_vault_key_id = "https://myvault.vault.azure.net/keys/mykey"
 
   %[4]s
 
