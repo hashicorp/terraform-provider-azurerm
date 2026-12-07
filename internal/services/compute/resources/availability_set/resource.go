@@ -11,23 +11,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 //go:generate go run ../../../../tools/generator-tests resourceidentity
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceAvailabilitySetCreateUpdate,
-		Read:     resourceAvailabilitySetRead,
-		Update:   resourceAvailabilitySetCreateUpdate,
-		Delete:   resourceAvailabilitySetDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.AvailabilitySetId{}),
+		Description: "Manages an Availability Set for Virtual Machines.",
+		Create:      resourceAvailabilitySetCreateUpdate,
+		Read:        resourceAvailabilitySetRead,
+		Update:      resourceAvailabilitySetCreateUpdate,
+		Delete:      resourceAvailabilitySetDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&commonids.AvailabilitySetId{}),
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.AvailabilitySetId{}),

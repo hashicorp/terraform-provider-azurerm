@@ -11,23 +11,16 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 //go:generate go run ../../../../tools/generator-tests resourceidentity
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceSharedImageGalleryCreate,
-		Read:     resourceSharedImageGalleryRead,
-		Update:   resourceSharedImageGalleryUpdate,
-		Delete:   resourceSharedImageGalleryDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.SharedImageGalleryId{}),
+		Description: "Manages a Shared Image Gallery.",
+		Create:      resourceSharedImageGalleryCreate,
+		Read:        resourceSharedImageGalleryRead,
+		Update:      resourceSharedImageGalleryUpdate,
+		Delete:      resourceSharedImageGalleryDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&commonids.SharedImageGalleryId{}),
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.SharedImageGalleryId{}),

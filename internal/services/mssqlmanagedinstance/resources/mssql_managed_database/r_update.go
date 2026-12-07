@@ -15,16 +15,17 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstancelongtermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.MSSQLManagedInstance.ManagedDatabasesClient
-			instancesClient := metadata.Client.MSSQLManagedInstance.ManagedInstancesClient
-			longTermRetentionClient := metadata.Client.MSSQLManagedInstance.ManagedInstancesLongTermRetentionPoliciesClient
-			shortTermRetentionClient := metadata.Client.MSSQLManagedInstance.ManagedInstancesShortTermRetentionPoliciesClient
+			client := mssqlmanagedinstanceclient.From(metadata.Client).ManagedDatabasesClient
+			instancesClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesClient
+			longTermRetentionClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesLongTermRetentionPoliciesClient
+			shortTermRetentionClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesShortTermRetentionPoliciesClient
 
 			var model MsSqlManagedDatabaseModel
 			if err := metadata.Decode(&model); err != nil {
@@ -43,8 +44,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if d.HasChange("tags") {
 				managedInstance, err := instancesClient.Get(ctx, *managedInstanceId, managedinstances.GetOperationOptions{})
-				if err != nil || managedInstance.Model == nil || managedInstance.Model.Location == "" {
+				if err != nil {
 					return fmt.Errorf("checking for existence and region of Managed Instance for %s: %+v", id, err)
+				}
+
+				if managedInstance.Model == nil || managedInstance.Model.Location == "" {
+					return fmt.Errorf("checking for existence and region of Managed Instance for %s: `model` was nil or `location` was empty", id)
 				}
 
 				parameters := manageddatabases.ManagedDatabase{

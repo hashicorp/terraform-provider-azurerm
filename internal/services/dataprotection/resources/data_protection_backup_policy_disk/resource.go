@@ -13,19 +13,12 @@ import (
 
 //go:generate go run ../../../../tools/generator-tests resourceidentity -resource-name data_protection_backup_policy_disk -service-package-name dataprotection -properties "name" -compare-values "subscription_id:vault_id,resource_group_name:vault_id,backup_vault_name:vault_id"
 
-type Criteria struct {
-	AbsoluteCriteria     string   `tfschema:"absolute_criteria"`
-	DaysOfWeek           []string `tfschema:"days_of_week"`
-	MonthsOfYear         []string `tfschema:"months_of_year"`
-	ScheduledBackupTimes []string `tfschema:"scheduled_backup_times"`
-	WeeksOfMonth         []string `tfschema:"weeks_of_month"`
-}
-
 func RegisterResource() *schema.Resource {
 	return &schema.Resource{
-		Create: resourceDataProtectionBackupPolicyDiskCreate,
-		Read:   resourceDataProtectionBackupPolicyDiskRead,
-		Delete: resourceDataProtectionBackupPolicyDiskDelete,
+		Description: "Manages a Backup Policy Disk.",
+		Create:      resourceDataProtectionBackupPolicyDiskCreate,
+		Read:        resourceDataProtectionBackupPolicyDiskRead,
+		Delete:      resourceDataProtectionBackupPolicyDiskDelete,
 
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(30 * time.Minute),

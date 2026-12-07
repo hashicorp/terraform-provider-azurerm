@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -174,7 +175,7 @@ func TestAccMsSqlServerExtendedAuditingPolicy_auditActionsAndGroups(t *testing.T
 	})
 }
 
-func (MsSqlServerExtendedAuditingPolicyResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (MsSqlServerExtendedAuditingPolicyResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ServerExtendedAuditingPolicyID(state.ID)
 	if err != nil {
 		return nil, err
@@ -182,7 +183,7 @@ func (MsSqlServerExtendedAuditingPolicyResource) Exists(ctx context.Context, cli
 
 	serverid := commonids.NewSqlServerID(id.SubscriptionId, id.ResourceGroup, id.ServerName)
 
-	resp, err := client.MSSQL.BlobAuditingPoliciesClient.ExtendedServerBlobAuditingPoliciesGet(ctx, serverid)
+	resp, err := mssqlclient.From(client).BlobAuditingPoliciesClient.ExtendedServerBlobAuditingPoliciesGet(ctx, serverid)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("%s does not exist", *id)

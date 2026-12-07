@@ -12,20 +12,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDiskEncryptionSetCreate,
-		Read:   resourceDiskEncryptionSetRead,
-		Update: resourceDiskEncryptionSetUpdate,
-		Delete: resourceDiskEncryptionSetDelete,
+		Description: "Manages a Disk Encryption Set.",
+		Create:      resourceDiskEncryptionSetCreate,
+		Read:        resourceDiskEncryptionSetRead,
+		Update:      resourceDiskEncryptionSetUpdate,
+		Delete:      resourceDiskEncryptionSetDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(60 * time.Minute),
