@@ -74,8 +74,12 @@ func (StorageTableEntityV0ToV1) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 
 		log.Printf("[DEBUG] searching for a storage account by name (`%s`) in subscription (`%s`)", legacyStorageTableID.AccountId.AccountName, subscriptionID)
 		account, err := client.FindAccount(findCtx, subscriptionID, legacyStorageTableID.AccountId.AccountName)
-		if err != nil || account == nil {
+		if err != nil {
 			return rawState, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): %w", legacyStorageTableID.AccountId.AccountName, subscriptionID, err)
+		}
+
+		if account == nil {
+			return rawState, fmt.Errorf("locating a storage account by name (`%s`) in subscription (`%s`): `account` was nil", legacyStorageTableID.AccountId.AccountName, subscriptionID)
 		}
 
 		rawState["storage_table_id"] = tables.NewTableID(account.StorageAccountId.SubscriptionId, account.StorageAccountId.ResourceGroupName, account.StorageAccountId.StorageAccountName, legacyStorageTableID.TableName).ID()

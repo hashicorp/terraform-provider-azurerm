@@ -130,7 +130,7 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 			}
 
 			if err := identity.Set(name, value); err != nil {
-				return fmt.Errorf("error setting id: %+v", err)
+				return fmt.Errorf("setting id: %+v", err)
 			}
 
 			identityBuilder.WriteString(value + "/")

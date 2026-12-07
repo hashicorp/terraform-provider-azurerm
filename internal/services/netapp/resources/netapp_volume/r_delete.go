@@ -68,7 +68,7 @@ func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
 				// Breaking replication
 				// Can't use VolumesBreakReplicationThenPoll because from time to time the LRO SDK fails,
 				// please see Pandora's issue: https://github.com/hashicorp/pandora/issues/4571
-				if _, err = client.BreakReplication(ctx, *replicaVolumeId, volumes.BreakReplicationRequest{
+				if _, err = client.BreakReplication(ctx, *replicaVolumeId, volumes.BreakReplicationRequest{ // azignore:AZR017 - the SDK's wait fails at times (pandora#4571), WaitForReplMirrorState waits instead
 					ForceBreakReplication: pointer.To(true),
 				}); err != nil {
 					return fmt.Errorf("breaking replication for %s: %+v", *replicaVolumeId, err)
@@ -82,7 +82,7 @@ func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			// Deleting replication and waiting for it to fully complete the operation
-			if _, err = client.DeleteReplication(ctx, *replicaVolumeId); err != nil {
+			if _, err = client.DeleteReplication(ctx, *replicaVolumeId); err != nil { // azignore:AZR017 - the SDK's wait fails at times (pandora#4571), WaitForReplicationDeletion waits instead
 				return fmt.Errorf("deleting replicate %s: %+v", *replicaVolumeId, err)
 			}
 

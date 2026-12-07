@@ -16,7 +16,7 @@ import (
 	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 )
 
-func (l Resource) Create() sdk.ResourceFunc {
+func (l Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - a setting of the rulestack, with nothing of its own
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
