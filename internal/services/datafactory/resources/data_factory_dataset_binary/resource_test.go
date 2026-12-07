@@ -158,6 +158,7 @@ func TestAccDataFactoryDatasetBinary_compression(t *testing.T) {
 				check.That(data.ResourceName).Key("compression.0.level").HasValue("@dataset().level"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
