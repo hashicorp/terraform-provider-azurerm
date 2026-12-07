@@ -2,19 +2,31 @@
 
 The rules GitHub enforces on this repository's branches, kept here so a change to them can be reviewed. A file here does nothing by itself: an admin applies it under **Settings > Rules > Rulesets > New ruleset > Import a ruleset**, and edits the live ruleset to match whenever the file changes.
 
+A branch pushed to this repository can carry its own workflows, and those run with the repository's secrets. Without these rules write access alone is enough for that, and write access is held by more accounts than the team, service accounts from elsewhere in the organisation among them. Everyone not listed below works from a fork, where a pull request gets no secrets.
+
+JSON cannot hold comments, so each `actor_id` in the files is explained here, in the same order as the file.
+
 ## restrict-branch-pushes
 
-Only the team and the automation it relies on can create a branch here or push to one. Everyone else works from a fork, where a pull request gets no secrets.
+Only the team and the apps it relies on can create a branch here or push to one. It covers every branch but the three kinds the service account uses, which the next ruleset covers.
 
-A branch pushed to this repository can carry its own workflows, and those run with the repository's secrets. Without this rule write access alone is enough for that, and write access is held by more accounts than the team, service accounts from elsewhere in the organisation among them.
+| `actor_type` | `actor_id` | Who | Why |
+|---|---|---|---|
+| `Team` | 3087073 | the `terraform-azure` team | the maintainers |
+| `Integration` | 15368 | the GitHub Actions app | publishes the contributor docs to `gh-pages` |
+| `Integration` | 29110 | the Dependabot app | opens dependency update PRs |
 
-Who can still push:
+## restrict-automation-branch-pushes
 
-| Who | ID | Why |
-|---|---|---|
-| `terraform-azure` team | 3087073 | the maintainers |
-| GitHub Actions | 15368 | publishes the contributor docs to `gh-pages` |
-| Dependabot | 29110 | opens dependency update PRs |
-| `hashicorp-tsccr` | 312369 | opens PRs pinning actions |
+The team's service account can push the branches its PRs come from, and no others: `automated-changelog`, `auto-deps-pr/updating-go-azure-sdk-to-*` and `auto-pandora-pr/*`.
 
-A ruleset can list teams and apps but not single accounts. The service accounts that open the `CHANGELOG.md` and `auto-deps-pr/` PRs and push changelog entries to PR branches need to be in a listed team before this is switched on, or those stop working.
+| `actor_type` | `actor_id` | Who | Why |
+|---|---|---|---|
+| `Team` | 3087073 | the `terraform-azure` team | the maintainers |
+| `User` | 105039713 | `hc-github-team-tf-azure` | the service account behind the `CHANGELOG.md`, go-azure-sdk and Pandora PRs |
+
+## Changing them
+
+To look an ID up: `gh api orgs/hashicorp/teams/terraform-azure --jq .id` for a team, `gh api apps/dependabot --jq .id` for an app, `gh api users/hc-github-team-tf-azure --jq .id` for an account.
+
+Any other account that pushes here from a workflow needs listing the same way before these are switched on, or it stops working.

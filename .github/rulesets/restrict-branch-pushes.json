@@ -9,7 +9,11 @@
       "include": [
         "~ALL"
       ],
-      "exclude": []
+      "exclude": [
+        "refs/heads/automated-changelog",
+        "refs/heads/auto-deps-pr/updating-go-azure-sdk-to-*",
+        "refs/heads/auto-pandora-pr/*"
+      ]
     }
   },
   "rules": [
@@ -33,11 +37,6 @@
     },
     {
       "actor_id": 29110,
-      "actor_type": "Integration",
-      "bypass_mode": "always"
-    },
-    {
-      "actor_id": 312369,
       "actor_type": "Integration",
       "bypass_mode": "always"
     }
