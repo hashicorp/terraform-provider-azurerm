@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package data
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -41,16 +42,16 @@ func newTerraformNodeData(fs afero.Fs, providerDir string, service Service, name
 
 	result := TerraformNodeData{
 		Name:         name,
-		ShortName:    strings.TrimPrefix(name, fmt.Sprintf("%s_", providerName)),
+		ShortName:    strings.TrimPrefix(name, providerName+"_"),
 		ProviderName: providerName,
 		Service:      service,
 		Type:         resourceType,
 	}
-	result.Path = expectedResourceCodePath(resourceFilePathPattern, result.ShortName, service, resourceType)
+	result.Path = expectedResourceCodePath(fs, resourceFilePathPattern, result.ShortName, service, resourceType)
 
 	// skip if generated resource
-	if util.FileExists(fs, expectedResourceCodePath(resourceFileGenPathPattern, result.ShortName, service, resourceType)) {
-		return nil, fmt.Errorf("skipping generated resource") // TODO debug msg, no error?
+	if util.FileExists(fs, expectedResourceCodePath(fs, resourceFileGenPathPattern, result.ShortName, service, resourceType)) {
+		return nil, errors.New("skipping generated resource") // TODO debug msg, no error?
 	}
 
 	result.Document = markdown.NewDocument(expectedDocumentationPath(providerDir, result.ShortName, result.Type))
@@ -228,7 +229,7 @@ func (rd *TerraformNodeData) populateDocumentData(fs afero.Fs) {
 
 	if rd.Document.Exists {
 		if err := rd.Document.Parse(fs); err != nil {
-			rd.Errors = append(rd.Errors, fmt.Errorf("failed to parse documentation: %+v", err)) // Output error instead?
+			rd.Errors = append(rd.Errors, fmt.Errorf("parsing documentation: %+v", err)) // Output error instead?
 		}
 	}
 }

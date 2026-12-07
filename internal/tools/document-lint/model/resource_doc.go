@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package model
@@ -98,13 +98,6 @@ type Field struct {
 
 	enumsInOrder []string // keep enums in order
 	GuessEnums   []string // guess all code block as possible values
-}
-
-func NewField(line string) *Field {
-	return &Field{
-		Content: line,
-		// Required: false,
-	}
 }
 
 func (f *Field) SetGuessEnums(values []string) {
@@ -223,13 +216,6 @@ func (p Properties) FindAllSubBlock(name string) (res []*Field) {
 type PossibleValue struct {
 	Values []string
 	Field  *Field
-}
-
-func NewPossibleValue(values []string, f *Field) PossibleValue {
-	return PossibleValue{
-		Values: values,
-		Field:  f,
-	}
 }
 
 type ResourceDoc struct {

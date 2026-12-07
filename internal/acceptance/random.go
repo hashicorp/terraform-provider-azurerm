@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
@@ -32,8 +32,4 @@ func RandTimeInt() int {
 // RandString generates a random alphanumeric string of the length specified
 func RandString(strlen int) string {
 	return acctest.RandString(strlen)
-}
-
-func RandStringFromCharSet(strlen int, charSet string) string {
-	return acctest.RandStringFromCharSet(strlen, charSet)
 }

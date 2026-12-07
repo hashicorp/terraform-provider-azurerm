@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package rule
@@ -61,7 +61,7 @@ func (r S001) Run(d *data.TerraformNodeData, fix bool) []error {
 
 	expected, err := template.Render(d, section.Template())
 	if err != nil {
-		logWithFields.Error(fmt.Errorf("failed to render template: %+v", err))
+		logWithFields.Error(fmt.Errorf("rendering template: %+v", err))
 		return errs
 	}
 

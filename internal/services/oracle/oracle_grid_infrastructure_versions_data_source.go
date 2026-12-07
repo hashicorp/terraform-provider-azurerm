@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/giversions"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -86,6 +88,10 @@ func (d GridInfrastructureVersionsDataSource) ResourceType() string {
 	return "azurerm_oracle_grid_infrastructure_versions"
 }
 
+func (d GridInfrastructureVersionsDataSource) Description() string {
+	return "Gets the list of Oracle Grid Infrastructure versions."
+}
+
 func (d GridInfrastructureVersionsDataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return giversions.ValidateGiVersionID
 }
@@ -94,8 +100,8 @@ func (d GridInfrastructureVersionsDataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Oracle.OracleClient.GiVersions
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := oracleclient.From(metadata.Client).OracleClient.GiVersions
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			state := GridInfrastructureVersionsModel{
 				GridInfrastructureVersions: make([]GridInfrastructureVersionModel, 0),
