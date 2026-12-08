@@ -17,7 +17,7 @@ Only the team and Dependabot can create a branch here, push to one or delete one
 
 GitHub does not let the GitHub Actions app be listed, so a workflow's own token cannot push a branch here. The contributor docs are published to GitHub Pages as an upload for that reason, not from a branch.
 
-## restrict-service-account-to-own-branches
+## restrict-service-account-branch-names
 
 The team's service account can create, push and delete the branches its PRs come from, and no others: `automated-changelog`, `auto-deps-pr/updating-go-azure-sdk-to-*` and `auto-pandora-pr/*`.
 
