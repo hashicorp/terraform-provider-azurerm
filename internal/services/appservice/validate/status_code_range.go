@@ -41,5 +41,5 @@ func StatusCodeRange(i any, k string) (warnings []string, errors []error) {
 		}
 	}
 
-	return
+	return warnings, errors
 }

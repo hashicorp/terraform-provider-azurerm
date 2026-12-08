@@ -68,7 +68,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 		results = resp.Items
 	}
 
-	stream.Results = func(push func(list.ListResult) bool) {
+	stream.Results = func(push func(list.ListResult) bool) { //nolint:contextcheck // starts a new context on purpose: the results are read after List has returned
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute*5)
 		defer cancel()
 		for _, account := range results {

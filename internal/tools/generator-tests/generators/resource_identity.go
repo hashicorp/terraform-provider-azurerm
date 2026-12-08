@@ -144,7 +144,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 
 	if err := argSet.Parse(args); err != nil {
 		errs = append(errs, err)
-		return
+		return errs
 	}
 
 	d.ParentResource = strings.TrimPrefix(d.ParentResource, "azurerm_")
@@ -211,7 +211,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 				d.PropertyNameMap[v[0]] = v[1]
 			default:
 				errs = append(errs, fmt.Errorf("invalid property name: %s", property))
-				return
+				return errs
 			}
 		}
 	}
@@ -224,7 +224,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			vParts := strings.Split(v, ":")
 			if len(vParts) != 2 {
 				errs = append(errs, fmt.Errorf("invalid property format in compare-values: '%s'", v))
-				return
+				return errs
 			}
 
 			name := vParts[0]
@@ -355,11 +355,11 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			}
 		} else if len(d.PropertyNameMap) == 0 && d.ParentID == "" && d.CompareValues == "" {
 			errs = append(errs, fmt.Errorf("neither -properties, -id, -parent-id, -compare-values nor $GOFILE AST inference succeeded: %w", err))
-			return
+			return errs
 		}
 	} else if len(d.PropertyNameMap) == 0 && d.ParentID == "" && d.CompareValues == "" {
 		errs = append(errs, errors.New("neither -properties, -id, -parent-id, -compare-values nor $GOFILE were provided to determine identity properties"))
-		return
+		return errs
 	}
 
 	if len(d.BasicTestParams) > 0 {
@@ -378,7 +378,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			vParts := strings.Split(v, ":")
 			if len(vParts) != 2 {
 				errs = append(errs, fmt.Errorf("invalid property format in known-values: '%s'", v))
-				return
+				return errs
 			}
 
 			name := vParts[0]
@@ -390,7 +390,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 		}
 	}
 
-	return
+	return errs
 }
 
 func isRefactoredSubpackage(dir string) bool {
