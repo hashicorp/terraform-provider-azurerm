@@ -319,11 +319,12 @@ func TestAccVirtualNetwork_edgeZone(t *testing.T) {
 
 func TestAccVirtualNetwork_ipAddressPool_sequential(t *testing.T) {
 	testCases := map[string]func(t *testing.T){
-		"ipAddressPool":             testAccVirtualNetwork_ipAddressPool,
-		"ipAddressPoolIPv6":         testAccVirtualNetwork_ipAddressPoolIPv6,
-		"ipAddressPoolMultiple":     testAccVirtualNetwork_ipAddressPoolMultiple,
-		"ipAddressPoolUpdateBasic":  testAccVirtualNetwork_ipAddressPoolUpdateBasic,
-		"ipAddressPoolUpdateNumber": testAccVirtualNetwork_ipAddressPoolUpdateNumber,
+		"advertisedGatewayIPAddressPool": testAccVirtualNetwork_advertisedGatewayIPAddressPool,
+		"ipAddressPool":                  testAccVirtualNetwork_ipAddressPool,
+		"ipAddressPoolIPv6":              testAccVirtualNetwork_ipAddressPoolIPv6,
+		"ipAddressPoolMultiple":          testAccVirtualNetwork_ipAddressPoolMultiple,
+		"ipAddressPoolUpdateBasic":       testAccVirtualNetwork_ipAddressPoolUpdateBasic,
+		"ipAddressPoolUpdateNumber":      testAccVirtualNetwork_ipAddressPoolUpdateNumber,
 	}
 
 	for name, tc := range testCases {
@@ -331,6 +332,36 @@ func TestAccVirtualNetwork_ipAddressPool_sequential(t *testing.T) {
 			tc(t)
 		})
 	}
+}
+
+func testAccVirtualNetwork_advertisedGatewayIPAddressPool(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_virtual_network", "test")
+	r := VirtualNetworkResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.advertisedGatewayIPAddressPool(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.advertisedGatewayIPAddressPoolMultiple(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.advertisedGatewayIPAddressPoolRemoved(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("advertised_gateway_ip_address_pool.#").HasValue("0"),
+			),
+		},
+		data.ImportStep(),
+	})
 }
 
 func testAccVirtualNetwork_ipAddressPool(t *testing.T) {
@@ -681,6 +712,100 @@ resource "azurerm_virtual_network" "test" {
   resource_group_name         = azurerm_resource_group.test.name
 }
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, prefixes)
+}
+
+func (VirtualNetworkResource) advertisedGatewayIPAddressPoolTemplate(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%[1]d"
+  location = "%[2]s"
+}
+
+data "azurerm_subscription" "current" {}
+
+resource "azurerm_network_manager" "test" {
+  name                = "acctest-nm-agw-%[1]d"
+  resource_group_name = azurerm_resource_group.test.name
+  location            = azurerm_resource_group.test.location
+  scope {
+    subscription_ids = [data.azurerm_subscription.current.id]
+  }
+}
+
+resource "azurerm_network_manager_ipam_pool" "ipv4" {
+  name               = "acctest-ipampool-v4-%[1]d"
+  network_manager_id = azurerm_network_manager.test.id
+  location           = azurerm_resource_group.test.location
+  display_name       = "ipampoolv4"
+  address_prefixes   = ["172.16.0.0/12"]
+}
+
+resource "azurerm_network_manager_ipam_pool" "ipv6" {
+  name               = "acctest-ipampool-v6-%[1]d"
+  network_manager_id = azurerm_network_manager.test.id
+  location           = azurerm_resource_group.test.location
+  display_name       = "ipampoolv6"
+  address_prefixes   = ["2001::/16"]
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (r VirtualNetworkResource) advertisedGatewayIPAddressPool(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctestvirtnet%d"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  advertised_gateway_ip_address_pool {
+    id                     = azurerm_network_manager_ipam_pool.ipv4.id
+    number_of_ip_addresses = "256"
+  }
+}
+`, r.advertisedGatewayIPAddressPoolTemplate(data), data.RandomInteger)
+}
+
+func (r VirtualNetworkResource) advertisedGatewayIPAddressPoolMultiple(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctestvirtnet%d"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  advertised_gateway_ip_address_pool {
+    id                     = azurerm_network_manager_ipam_pool.ipv4.id
+    number_of_ip_addresses = "256"
+  }
+
+  advertised_gateway_ip_address_pool {
+    id                     = azurerm_network_manager_ipam_pool.ipv6.id
+    number_of_ip_addresses = "200"
+  }
+}
+`, r.advertisedGatewayIPAddressPoolTemplate(data), data.RandomInteger)
+}
+
+func (r VirtualNetworkResource) advertisedGatewayIPAddressPoolRemoved(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctestvirtnet%d"
+  address_space       = ["10.0.0.0/16"]
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+}
+`, r.advertisedGatewayIPAddressPoolTemplate(data), data.RandomInteger)
 }
 
 func (r VirtualNetworkResource) requiresImport(data acceptance.TestData) string {
