@@ -17,6 +17,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Machine Learning DataStore.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -24,6 +25,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"workspace_id": {
+			Description:  "The ID of the Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,6 +33,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_fileshare_id": {
+			Description:  "The ID of the Storage Account File Share.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -38,20 +41,23 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
+			Description: "Text used to describe the asset.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
 		},
 
 		"service_data_identity": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(datastore.ServiceDataAccessAuthIdentityNone),
+			Description: "Which identity to use when retrieving data from the specified source.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(datastore.ServiceDataAccessAuthIdentityNone),
 			ValidateFunc: validation.StringInSlice(datastore.PossibleValuesForServiceDataAccessAuthIdentity(),
 				false),
 		},
 
 		"account_key": {
+			Description:  "The access key of the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -60,6 +66,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"shared_access_signature": {
+			Description:  "The Shared Access Signature of the Storage Account.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -74,8 +81,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"is_default": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Indicate whether this Machine Learning DataStore is the default for the Workspace.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 	}
 }

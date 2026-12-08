@@ -17,8 +17,9 @@ import (
 func (r Resource) Attributes() map[string]*schema.Schema {
 	return map[string]*pluginsdk.Schema{
 		"is_default": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether this Machine Learning DataStore is the default for the Workspace.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 	}
 }
@@ -26,6 +27,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Machine Learning DataStore.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,6 +35,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"workspace_id": {
+			Description:  "The ID of the Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -40,6 +43,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_container_id": {
+			Description:  "The ID of the Storage Account Container.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -47,6 +51,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"tenant_id": {
+			Description:  "The ID of the Tenant which the Service Principal belongs to.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,
@@ -54,6 +59,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"client_id": {
+			Description:  "The object ID of the Service Principal.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,
@@ -61,6 +67,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"client_secret": {
+			Description:  "The secret of the Service Principal.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -69,20 +76,23 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
+			Description: "Text used to describe the asset.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
 		},
 
 		"service_data_identity": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(datastore.ServiceDataAccessAuthIdentityNone),
+			Description: "Which identity to use when retrieving data from the specified source.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(datastore.ServiceDataAccessAuthIdentityNone),
 			ValidateFunc: validation.StringInSlice(datastore.PossibleValuesForServiceDataAccessAuthIdentity(),
 				false),
 		},
 
 		"authority_url": {
+			Description:  "A URL used for authentication.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
