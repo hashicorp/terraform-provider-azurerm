@@ -8,7 +8,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2022-08-08/automationaccount"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -28,7 +27,7 @@ func monitorActionGroupSchema() map[string]*pluginsdk.Schema {
 
 		"location": {
 			Description: "The Azure Region where the Action Group should exist.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			ForceNew:    true,
 			Default:     "global",
