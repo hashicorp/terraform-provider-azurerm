@@ -214,7 +214,7 @@ resource "azurerm_fabric_capacity" "test" {
 
   tags = {
     environment = "test1"
-    environment = "test2"
+    purpose     = "test2"
   }
 }
 `, template, data.RandomInteger, data.Locations.Primary)
