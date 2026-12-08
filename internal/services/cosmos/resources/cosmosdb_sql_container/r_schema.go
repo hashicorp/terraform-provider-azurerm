@@ -5,7 +5,7 @@ package cosmosdb_sql_container
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2025-10-15/cosmosdb"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -117,5 +117,7 @@ func cosmosdbSqlContainerSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 		"indexing_policy": common.CosmosDbIndexingPolicySchema(),
+
+		"full_text_policy": common.CosmosDbFullTextPolicySchema(),
 	}
 }
