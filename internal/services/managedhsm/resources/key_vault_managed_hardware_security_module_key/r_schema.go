@@ -47,8 +47,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
-			ExactlyOneOf: []string{"curve"},
 			ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
+			ExactlyOneOf: []string{"curve"},
 		},
 
 		"curve": {
