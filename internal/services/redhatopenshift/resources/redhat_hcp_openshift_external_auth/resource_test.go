@@ -73,13 +73,13 @@ func TestAccRedhatHcpOpenshiftExternalAuth_basic(t *testing.T) {
 
 	data.ResourceTest(t, resource, []acceptance.TestStep{
 		{
-			Config: resource.basic(data),
+			Config: resource.basicWithoutPrefixPolicy(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(resource),
-				check.That(data.ResourceName).Key("hcp_openshift_cluster_id").MatchesOtherKey(check.That("azurerm_redhat_hcp_openshift_cluster.test").Key("id")),
+				check.That(data.ResourceName).Key("redhat_hcp_openshift_cluster_id").MatchesOtherKey(check.That("azurerm_redhat_hcp_openshift_cluster.test").Key("id")),
 				check.That(data.ResourceName).Key("issuer.0.audiences.0").MatchesOtherKey(check.That("data.azurerm_client_config.current").Key("client_id")),
 				check.That(data.ResourceName).Key("claim.0.mappings.0.username.0.claim").HasValue("sub"),
-				check.That(data.ResourceName).Key("claim.0.mappings.0.username.0.prefix_policy").HasValue("NoPrefix"),
+				check.That(data.ResourceName).Key("claim.0.mappings.0.username.0.prefix_policy").HasValue(""),
 			),
 		},
 		data.ImportStep(),
@@ -154,6 +154,15 @@ func TestAccRedhatHcpOpenshiftExternalAuth_update(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
+			Config: resource.basicWithoutPrefixPolicy(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(resource),
+				check.That(data.ResourceName).Key("claim.0.mappings.0.username.0.prefix_policy").HasValue(""),
+				check.That(data.ResourceName).Key("claim.0.mappings.0.username.0.prefix").HasValue(""),
+			),
+		},
+		data.ImportStep(),
+		{
 			Config: resource.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(resource),
@@ -181,6 +190,10 @@ func (resource RedhatHcpOpenshiftExternalAuthResource) basic(data acceptance.Tes
 	return resource.basicWithValidationRules(data, "")
 }
 
+func (resource RedhatHcpOpenshiftExternalAuthResource) basicWithoutPrefixPolicy(data acceptance.TestData) string {
+	return strings.Replace(resource.basic(data), "        prefix_policy = \"NoPrefix\"\n", "", 1)
+}
+
 func (resource RedhatHcpOpenshiftExternalAuthResource) basicWithPrefix(data acceptance.TestData, prefix string) string {
 	return strings.Replace(resource.basic(data), `prefix_policy = "NoPrefix"`, fmt.Sprintf(`prefix_policy = "Prefix"
         prefix        = %q`, prefix), 1)
@@ -191,8 +204,8 @@ func (RedhatHcpOpenshiftExternalAuthResource) basicWithValidationRules(data acce
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_external_auth" "test" {
-  name                     = "acctestea%[2]s"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  name                            = "acctestea%[2]s"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
 
   issuer {
     url       = "https://login.microsoftonline.com/${data.azurerm_client_config.current.tenant_id}/v2.0"
@@ -217,8 +230,8 @@ func (RedhatHcpOpenshiftExternalAuthResource) complete(data acceptance.TestData,
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_external_auth" "test" {
-  name                     = "acctestea%[2]s"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  name                            = "acctestea%[2]s"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
 
   issuer {
     url       = "https://login.microsoftonline.com/${data.azurerm_client_config.current.tenant_id}/v2.0"
@@ -270,8 +283,8 @@ func (resource RedhatHcpOpenshiftExternalAuthResource) requiresImport(data accep
 %s
 
 resource "azurerm_redhat_hcp_openshift_external_auth" "import" {
-  name                     = azurerm_redhat_hcp_openshift_external_auth.test.name
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_external_auth.test.hcp_openshift_cluster_id
+  name                            = azurerm_redhat_hcp_openshift_external_auth.test.name
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_external_auth.test.redhat_hcp_openshift_cluster_id
 
   issuer {
     url       = azurerm_redhat_hcp_openshift_external_auth.test.issuer[0].url

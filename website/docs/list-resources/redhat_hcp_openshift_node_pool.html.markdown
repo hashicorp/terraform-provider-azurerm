@@ -18,7 +18,7 @@ Lists Azure Red Hat OpenShift with Hosted Control Planes Node Pool resources.
 list "azurerm_redhat_hcp_openshift_node_pool" "example" {
   provider = azurerm
   config {
-    hcp_openshift_cluster_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.RedHatOpenShift/hcpOpenShiftClusters/example-cluster"
+    redhat_hcp_openshift_cluster_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.RedHatOpenShift/hcpOpenShiftClusters/example-cluster"
   }
 }
 ```
@@ -27,4 +27,4 @@ list "azurerm_redhat_hcp_openshift_node_pool" "example" {
 
 This list resource supports the following arguments:
 
-* `hcp_openshift_cluster_id` - (Required) The ID of the Azure Red Hat OpenShift with Hosted Control Planes Cluster whose Node Pools should be listed.
+* `redhat_hcp_openshift_cluster_id` - (Required) The ID of the Azure Red Hat OpenShift with Hosted Control Planes Cluster whose Node Pools should be listed.

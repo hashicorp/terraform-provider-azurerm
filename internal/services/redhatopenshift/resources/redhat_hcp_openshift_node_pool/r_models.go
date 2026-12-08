@@ -8,25 +8,25 @@ func (r Resource) ModelObject() any {
 }
 
 type RedHatHcpOpenShiftNodePoolModel struct {
-	Name                    string                            `tfschema:"name"`
-	ClusterId               string                            `tfschema:"hcp_openshift_cluster_id"`
-	Platform                []HcpOpenShiftNodePoolPlatform    `tfschema:"platform"`
-	AutoRepair              bool                              `tfschema:"auto_repair"`
-	Replicas                int64                             `tfschema:"replicas"`
-	NodeDrainTimeoutMinutes int64                             `tfschema:"node_drain_timeout_minutes"`
-	AutoScaling             []HcpOpenShiftNodePoolAutoscaling `tfschema:"auto_scaling"`
-	Version                 []HcpOpenShiftNodePoolVersion     `tfschema:"version"`
-	Labels                  map[string]string                 `tfschema:"labels"`
-	Taints                  []HcpOpenShiftNodePoolTaint       `tfschema:"taints"`
-	Tags                    map[string]string                 `tfschema:"tags"`
+	Name                      string                            `tfschema:"name"`
+	ClusterId                 string                            `tfschema:"redhat_hcp_openshift_cluster_id"`
+	Platform                  []HcpOpenShiftNodePoolPlatform    `tfschema:"platform"`
+	AutoRepairEnabled         bool                              `tfschema:"auto_repair_enabled"`
+	Replicas                  int64                             `tfschema:"replicas"`
+	NodeDrainTimeoutInMinutes int64                             `tfschema:"node_drain_timeout_in_minutes"`
+	AutoScaling               []HcpOpenShiftNodePoolAutoscaling `tfschema:"auto_scaling"`
+	Version                   []HcpOpenShiftNodePoolVersion     `tfschema:"version"`
+	Labels                    map[string]string                 `tfschema:"labels"`
+	Taints                    []HcpOpenShiftNodePoolTaint       `tfschema:"taints"`
+	Tags                      map[string]string                 `tfschema:"tags"`
 }
 
 type HcpOpenShiftNodePoolPlatform struct {
-	VMSize                 string                       `tfschema:"vm_size"`
-	EnableEncryptionAtHost bool                         `tfschema:"enable_encryption_at_host"`
-	OsDisk                 []HcpOpenShiftNodePoolOsDisk `tfschema:"os_disk"`
-	SubnetId               string                       `tfschema:"subnet_id"`
-	AvailabilityZone       string                       `tfschema:"availability_zone"`
+	VMSize                  string                       `tfschema:"vm_size"`
+	EncryptionAtHostEnabled bool                         `tfschema:"encryption_at_host_enabled"`
+	OsDisk                  []HcpOpenShiftNodePoolOsDisk `tfschema:"os_disk"`
+	SubnetId                string                       `tfschema:"subnet_id"`
+	AvailabilityZone        string                       `tfschema:"availability_zone"`
 }
 
 type HcpOpenShiftNodePoolAutoscaling struct {
@@ -40,7 +40,7 @@ type HcpOpenShiftNodePoolVersion struct {
 }
 
 type HcpOpenShiftNodePoolOsDisk struct {
-	SizeGb                 int64  `tfschema:"size_gb"`
+	SizeInGb               int64  `tfschema:"size_in_gb"`
 	DiskStorageAccountType string `tfschema:"disk_storage_account_type"`
 	DiskType               string `tfschema:"disk_type"`
 	EncryptionSetId        string `tfschema:"encryption_set_id"`

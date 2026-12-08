@@ -75,8 +75,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("image_digest_mirrors") {
 				parameters.Properties.ImageDigestMirrors = expandHcpOpenShiftClusterImageDigestMirrors(state.ImageDigestMirrors)
 			}
-			if metadata.ResourceData.HasChange("node_drain_timeout_minutes") {
-				parameters.Properties.NodeDrainTimeoutMinutes = pointer.To(state.NodeDrainTimeoutMinutes)
+			if metadata.ResourceData.HasChange("node_drain_timeout_in_minutes") {
+				parameters.Properties.NodeDrainTimeoutMinutes = pointer.To(state.NodeDrainTimeoutInMinutes)
 			}
 			if metadata.ResourceData.HasChanges("platform.0.operators_authentication", "platform.0.container_registry") {
 				parameters.Properties.Platform = expandHcpOpenShiftClusterPlatform(state.Platform)

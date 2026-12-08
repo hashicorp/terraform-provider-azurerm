@@ -42,12 +42,17 @@ func flattenHcpOpenShiftExternalAuth(id externalauths.ExternalAuthId, input exte
 		},
 	}
 	username := properties.Claim.Mappings.Username
+	prefixPolicy := ""
+	if v := pointer.FromEnum(username.PrefixPolicy); v != string(externalauths.UsernameClaimPrefixPolicyNone) {
+		prefixPolicy = v
+	}
+
 	mappings := HcpOpenShiftExternalAuthMappings{
 		Username: []HcpOpenShiftExternalAuthUsername{
 			{
 				Claim:        username.Claim,
 				Prefix:       pointer.From(username.Prefix),
-				PrefixPolicy: pointer.FromEnum(username.PrefixPolicy),
+				PrefixPolicy: prefixPolicy,
 			},
 		},
 	}

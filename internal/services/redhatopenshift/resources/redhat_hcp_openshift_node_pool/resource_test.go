@@ -31,7 +31,7 @@ func TestAccRedhatHcpOpenshiftNodePool_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("replicas").HasValue("1"),
 				check.That(data.ResourceName).Key("platform.0.vm_size").HasValue("Standard_D4s_v3"),
 				check.That(data.ResourceName).Key("platform.0.subnet_id").MatchesOtherKey(check.That("azurerm_subnet.worker_subnet").Key("id")),
-				check.That(data.ResourceName).Key("hcp_openshift_cluster_id").MatchesOtherKey(check.That("azurerm_redhat_hcp_openshift_cluster.test").Key("id")),
+				check.That(data.ResourceName).Key("redhat_hcp_openshift_cluster_id").MatchesOtherKey(check.That("azurerm_redhat_hcp_openshift_cluster.test").Key("id")),
 			),
 		},
 		data.ImportStep(),
@@ -52,11 +52,11 @@ func TestAccRedhatHcpOpenshiftNodePool_platform(t *testing.T) {
 				check.That(data.ResourceName).Key("platform.0.vm_size").HasValue("Standard_D4s_v5"),
 				check.That(data.ResourceName).Key("platform.0.subnet_id").MatchesOtherKey(check.That("azurerm_subnet.worker_subnet").Key("id")),
 				check.That(data.ResourceName).Key("platform.0.availability_zone").HasValue("1"),
-				check.That(data.ResourceName).Key("platform.0.enable_encryption_at_host").HasValue("true"),
+				check.That(data.ResourceName).Key("platform.0.encryption_at_host_enabled").HasValue("true"),
 				check.That(data.ResourceName).Key("platform.0.os_disk.0.disk_storage_account_type").HasValue("Premium_LRS"),
 				check.That(data.ResourceName).Key("platform.0.os_disk.0.disk_type").HasValue("Managed"),
 				check.That(data.ResourceName).Key("platform.0.os_disk.0.encryption_set_id").MatchesOtherKey(check.That("azurerm_disk_encryption_set.test").Key("id")),
-				check.That(data.ResourceName).Key("platform.0.os_disk.0.size_gb").HasValue("128"),
+				check.That(data.ResourceName).Key("platform.0.os_disk.0.size_in_gb").HasValue("128"),
 			),
 		},
 		data.ImportStep(),
@@ -95,7 +95,7 @@ func TestAccRedhatHcpOpenshiftNodePool_update(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("replicas").HasValue("2"),
-				check.That(data.ResourceName).Key("node_drain_timeout_minutes").HasValue("30"),
+				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("30"),
 				check.That(data.ResourceName).Key("labels.workload").HasValue("acceptance"),
 				check.That(data.ResourceName).Key("tags.environment").HasValue("acceptance"),
 			),
@@ -168,11 +168,13 @@ func (r RedhatHcpOpenshiftNodePoolResource) basic(data acceptance.TestData) stri
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
-  name                     = "acctestnp%[2]s"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
-  replicas                 = 1
+  name                            = "acctestnp%[2]s"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  replicas                        = 1
 
   platform {
+    os_disk {}
+
     vm_size   = "Standard_D4s_v3"
     subnet_id = azurerm_subnet.worker_subnet.id
   }
@@ -270,21 +272,21 @@ func (r RedhatHcpOpenshiftNodePoolResource) platform(data acceptance.TestData) s
 %s
 
 resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
-  name                     = "platform"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
-  replicas                 = 1
+  name                            = "platform"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  replicas                        = 1
 
   platform {
-    vm_size                   = "Standard_D4s_v5"
-    subnet_id                 = azurerm_subnet.worker_subnet.id
-    availability_zone         = "1"
-    enable_encryption_at_host = true
+    vm_size                    = "Standard_D4s_v5"
+    subnet_id                  = azurerm_subnet.worker_subnet.id
+    availability_zone          = "1"
+    encryption_at_host_enabled = true
 
     os_disk {
       disk_storage_account_type = "Premium_LRS"
       disk_type                 = "Managed"
       encryption_set_id         = azurerm_disk_encryption_set.test.id
-      size_gb                   = 128
+      size_in_gb                = 128
     }
   }
 
@@ -326,12 +328,14 @@ func (r RedhatHcpOpenshiftNodePoolResource) update(data acceptance.TestData) str
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
-  name                       = "acctestnp%[2]s"
-  hcp_openshift_cluster_id   = azurerm_redhat_hcp_openshift_cluster.test.id
-  node_drain_timeout_minutes = 30
-  replicas                   = 2
+  name                            = "acctestnp%[2]s"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  node_drain_timeout_in_minutes   = 30
+  replicas                        = 2
 
   platform {
+    os_disk {}
+
     vm_size   = "Standard_D4s_v3"
     subnet_id = azurerm_subnet.worker_subnet.id
   }
@@ -356,10 +360,12 @@ func (r RedhatHcpOpenshiftNodePoolResource) autoscaling(data acceptance.TestData
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
-  name                     = "acctestnp%[2]s"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  name                            = "acctestnp%[2]s"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
 
   platform {
+    os_disk {}
+
     vm_size   = "Standard_D4s_v3"
     subnet_id = azurerm_subnet.worker_subnet.id
   }
@@ -381,11 +387,13 @@ func (r RedhatHcpOpenshiftNodePoolResource) requiresImport(data acceptance.TestD
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
-  name                     = "acctestnp%[2]s"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
-  replicas                 = 2
+  name                            = "acctestnp%[2]s"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.test.id
+  replicas                        = 2
 
   platform {
+    os_disk {}
+
     vm_size   = "Standard_D4s_v3"
     subnet_id = azurerm_subnet.worker_subnet.id
   }
@@ -396,11 +404,13 @@ resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
 }
 
 resource "azurerm_redhat_hcp_openshift_node_pool" "import" {
-  name                     = azurerm_redhat_hcp_openshift_node_pool.test.name
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_node_pool.test.hcp_openshift_cluster_id
-  replicas                 = 1
+  name                            = azurerm_redhat_hcp_openshift_node_pool.test.name
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_node_pool.test.redhat_hcp_openshift_cluster_id
+  replicas                        = 1
 
   platform {
+    os_disk {}
+
     vm_size = azurerm_redhat_hcp_openshift_node_pool.test.platform[0].vm_size
   }
 

@@ -36,13 +36,15 @@ func (Resource) flatten(metadata sdk.ResourceMetaData, id hcpopenshiftclusters.H
 			state.Api = flattenHcpOpenShiftClusterApi(props.Api)
 			state.Autoscaling = flattenHcpOpenShiftClusterAutoscaling(props.Autoscaling)
 			state.ClusterImageRegistry = flattenHcpOpenShiftClusterImageRegistry(props.ClusterImageRegistry)
-			state.CryptoRestrictions = pointer.FromEnum(props.CryptoRestrictions)
+			if v := pointer.FromEnum(props.CryptoRestrictions); v != string(hcpopenshiftclusters.CryptoRestrictionsNone) {
+				state.CryptoRestrictions = v
+			}
 			state.Dns = flattenHcpOpenShiftClusterDns(props.Dns)
 			state.Etcd = flattenHcpOpenShiftClusterEtcd(props.Etcd)
 			state.ImageDigestMirrors = flattenHcpOpenShiftClusterImageDigestMirrors(props.ImageDigestMirrors)
 			state.Ingress = flattenHcpOpenShiftClusterIngress(props.Ingress)
 			state.Network = flattenHcpOpenShiftClusterNetwork(props.Network)
-			state.NodeDrainTimeoutMinutes = pointer.From(props.NodeDrainTimeoutMinutes)
+			state.NodeDrainTimeoutInMinutes = pointer.From(props.NodeDrainTimeoutMinutes)
 			platform, err := flattenHcpOpenShiftClusterPlatform(&props.Platform)
 			if err != nil {
 				return fmt.Errorf("flattening `platform`: %+v", err)

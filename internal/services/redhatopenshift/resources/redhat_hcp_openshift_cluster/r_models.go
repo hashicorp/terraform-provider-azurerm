@@ -10,24 +10,24 @@ func (r Resource) ModelObject() any {
 }
 
 type RedHatHcpOpenShiftClusterModel struct {
-	Name                    string                                     `tfschema:"name"`
-	ResourceGroup           string                                     `tfschema:"resource_group_name"`
-	Location                string                                     `tfschema:"location"`
-	Tags                    map[string]string                          `tfschema:"tags"`
-	Identity                []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
-	Version                 []HcpOpenShiftClusterVersionProfile        `tfschema:"version"`
-	Dns                     []HcpOpenShiftClusterDnsProfile            `tfschema:"dns"`
-	Network                 []HcpOpenShiftClusterNetworkProfile        `tfschema:"network"`
-	ConsoleUrl              string                                     `tfschema:"console_url"`
-	Api                     []HcpOpenShiftClusterApiProfile            `tfschema:"api"`
-	Ingress                 []HcpOpenShiftClusterIngressProfile        `tfschema:"ingress"`
-	Platform                []HcpOpenShiftClusterPlatformProfile       `tfschema:"platform"`
-	Autoscaling             []HcpOpenShiftClusterAutoscalingProfile    `tfschema:"autoscaling"`
-	Etcd                    []HcpOpenShiftClusterEtcdProfile           `tfschema:"etcd"`
-	ImageDigestMirrors      []HcpOpenShiftClusterImageDigestMirror     `tfschema:"image_digest_mirrors"`
-	NodeDrainTimeoutMinutes int64                                      `tfschema:"node_drain_timeout_minutes"`
-	ClusterImageRegistry    []HcpOpenShiftClusterImageRegistryProfile  `tfschema:"cluster_image_registry"`
-	CryptoRestrictions      string                                     `tfschema:"crypto_restrictions"`
+	Name                      string                                     `tfschema:"name"`
+	ResourceGroup             string                                     `tfschema:"resource_group_name"`
+	Location                  string                                     `tfschema:"location"`
+	Tags                      map[string]string                          `tfschema:"tags"`
+	Identity                  []identity.ModelSystemAssignedUserAssigned `tfschema:"identity"`
+	Version                   []HcpOpenShiftClusterVersionProfile        `tfschema:"version"`
+	Dns                       []HcpOpenShiftClusterDnsProfile            `tfschema:"dns"`
+	Network                   []HcpOpenShiftClusterNetworkProfile        `tfschema:"network"`
+	ConsoleUrl                string                                     `tfschema:"console_url"`
+	Api                       []HcpOpenShiftClusterApiProfile            `tfschema:"api"`
+	Ingress                   []HcpOpenShiftClusterIngressProfile        `tfschema:"ingress"`
+	Platform                  []HcpOpenShiftClusterPlatformProfile       `tfschema:"platform"`
+	Autoscaling               []HcpOpenShiftClusterAutoscalingProfile    `tfschema:"autoscaling"`
+	Etcd                      []HcpOpenShiftClusterEtcdProfile           `tfschema:"etcd"`
+	ImageDigestMirrors        []HcpOpenShiftClusterImageDigestMirror     `tfschema:"image_digest_mirrors"`
+	NodeDrainTimeoutInMinutes int64                                      `tfschema:"node_drain_timeout_in_minutes"`
+	ClusterImageRegistry      []HcpOpenShiftClusterImageRegistryProfile  `tfschema:"cluster_image_registry"`
+	CryptoRestrictions        string                                     `tfschema:"crypto_restrictions"`
 }
 
 type HcpOpenShiftClusterVersionProfile struct {

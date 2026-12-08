@@ -28,7 +28,8 @@ func expandHcpOpenShiftExternalAuth(input RedHatHcpOpenShiftExternalAuthModel) (
 		Claim: externalauths.ExternalAuthClaimProfile{
 			Mappings: externalauths.TokenClaimMappingsProfile{
 				Username: externalauths.UsernameClaimProfile{
-					Claim: username.Claim,
+					Claim:        username.Claim,
+					PrefixPolicy: pointer.To(externalauths.UsernameClaimPrefixPolicyNone),
 				},
 			},
 		},

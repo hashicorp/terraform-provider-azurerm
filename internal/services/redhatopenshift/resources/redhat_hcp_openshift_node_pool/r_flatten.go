@@ -33,13 +33,13 @@ func flattenHcpOpenShiftNodePool(id nodepools.NodePoolId, input nodepools.NodePo
 	}
 	if props := input.Properties; props != nil {
 		platform := HcpOpenShiftNodePoolPlatform{
-			VMSize:                 props.Platform.VMSize,
-			AvailabilityZone:       pointer.From(props.Platform.AvailabilityZone),
-			EnableEncryptionAtHost: pointer.From(props.Platform.EnableEncryptionAtHost),
+			VMSize:                  props.Platform.VMSize,
+			AvailabilityZone:        pointer.From(props.Platform.AvailabilityZone),
+			EncryptionAtHostEnabled: pointer.From(props.Platform.EnableEncryptionAtHost),
 		}
-		state.AutoRepair = pointer.From(props.AutoRepair)
+		state.AutoRepairEnabled = pointer.From(props.AutoRepair)
 		state.Replicas = pointer.From(props.Replicas)
-		state.NodeDrainTimeoutMinutes = pointer.From(props.NodeDrainTimeoutMinutes)
+		state.NodeDrainTimeoutInMinutes = pointer.From(props.NodeDrainTimeoutMinutes)
 		if subnet := pointer.From(props.Platform.SubnetId); subnet != "" {
 			parsed, err := commonids.ParseSubnetIDInsensitively(subnet)
 			if err != nil {
@@ -74,7 +74,7 @@ func flattenHcpOpenShiftNodePool(id nodepools.NodePoolId, input nodepools.NodePo
 			}
 			platform.OsDisk = []HcpOpenShiftNodePoolOsDisk{
 				{
-					SizeGb:                 pointer.From(disk.SizeGiB),
+					SizeInGb:               pointer.From(disk.SizeGiB),
 					DiskStorageAccountType: pointer.FromEnum(disk.DiskStorageAccountType),
 					DiskType:               pointer.FromEnum(disk.DiskType),
 					EncryptionSetId:        encryptionSetId,

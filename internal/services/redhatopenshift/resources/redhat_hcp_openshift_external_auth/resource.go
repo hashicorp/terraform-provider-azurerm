@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-//go:generate go run ../../../../tools/generator-tests resourceidentity -properties "name" -compare-values "subscription_id:hcp_openshift_cluster_id,resource_group_name:hcp_openshift_cluster_id,hcp_open_shift_cluster_name:hcp_openshift_cluster_id"
+//go:generate go run ../../../../tools/generator-tests resourceidentity -properties "name" -compare-values "subscription_id:redhat_hcp_openshift_cluster_id,resource_group_name:redhat_hcp_openshift_cluster_id,hcp_open_shift_cluster_name:redhat_hcp_openshift_cluster_id"
 
 package redhat_hcp_openshift_external_auth
 

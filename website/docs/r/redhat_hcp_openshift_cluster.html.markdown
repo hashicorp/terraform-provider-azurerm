@@ -312,6 +312,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "example" {
   location            = azurerm_resource_group.example.location
   resource_group_name = azurerm_resource_group.example.name
 
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
+
   version {
     id = "4.22"
   }
@@ -380,17 +388,25 @@ output "console_url" {
 
 The following arguments are supported:
 
-* `etcd` - (Required) A `etcd` block as defined below.
+* `name` - (Required) The name which should be used for this Azure Red Hat OpenShift with Hosted Control Planes Cluster. Must be between 1 and 54 characters, begin with a letter, end with a letter or number, and contain only letters, numbers and hyphens. Changing this forces a new resource to be created.
 
-* `identity` - (Required) A `identity` block as defined below.
+* `resource_group_name` - (Required) The name of the Resource Group where the Azure Red Hat OpenShift with Hosted Control Planes Cluster should exist. Changing this forces a new resource to be created.
 
 * `location` - (Required) The Azure Region where the Azure Red Hat OpenShift with Hosted Control Planes Cluster should exist. Changing this forces a new resource to be created.
 
-* `name` - (Required) The name which should be used for this Azure Red Hat OpenShift with Hosted Control Planes Cluster. Must be between 1 and 54 characters, begin with a letter, end with a letter or number, and contain only letters, numbers and hyphens. Changing this forces a new resource to be created.
+* `autoscaling` - (Required) An `autoscaling` block as defined below.
+
+* `cluster_image_registry` - (Required) A `cluster_image_registry` block as defined below. Changing this forces a new resource to be created.
+
+* `etcd` - (Required) An `etcd` block as defined below.
+
+* `identity` - (Required) An `identity` block as defined below.
+
+* `ingress` - (Required) An `ingress` block as defined below. Changing this forces a new resource to be created.
+
+* `network` - (Required) A `network` block as defined below. Changing this forces a new resource to be created.
 
 * `platform` - (Required) A `platform` block as defined below.
-
-* `resource_group_name` - (Required) The name of the Resource Group where the Azure Red Hat OpenShift with Hosted Control Planes Cluster should exist. Changing this forces a new resource to be created.
 
 * `version` - (Required) A `version` block as defined below.
 
@@ -398,21 +414,13 @@ The following arguments are supported:
 
 * `api` - (Optional) A `api` block as defined below.
 
-* `autoscaling` - (Optional) A `autoscaling` block as defined below.
-
-* `cluster_image_registry` - (Optional) A `cluster_image_registry` block as defined below. Changing this forces a new resource to be created.
-
-* `crypto_restrictions` - (Optional) Cryptographic restrictions for kernel and userspace libraries. Possible values are `None` and `FIPS`. `FIPS` uses only FIPS-validated algorithms and implementations. Defaults to `None`. Changing this forces a new resource to be created.
+* `crypto_restrictions` - (Optional) Cryptographic restrictions for kernel and userspace libraries. The only possible value is `FIPS`, which uses only FIPS-validated algorithms and implementations. Omit this property to apply no cryptographic restrictions. Changing this forces a new resource to be created.
 
 * `dns` - (Optional) A `dns` block as defined below. Changing this forces a new resource to be created.
 
 * `image_digest_mirrors` - (Optional) One or more `image_digest_mirrors` blocks as defined below.
 
-* `ingress` - (Optional) A `ingress` block as defined below. Changing this forces a new resource to be created.
-
-* `network` - (Optional) A `network` block as defined below. Changing this forces a new resource to be created.
-
-* `node_drain_timeout_minutes` - (Optional) The grace period for how long Pod Disruption Budget-protected workloads will be respected during any node draining operation. After this grace period, any workloads protected by Pod Disruption Budgets that have not been successfully drained from a node will be forcibly evicted. This is especially relevant to cluster upgrades. Valid values are in minutes and from `0` to `10080` minutes (1 week). `0` means that the NodePool can be drained without any time limitation. This value is used as a default for all NodePools. It can be overridden by specifying `node_drain_timeout_minutes` for a given NodePool. Defaults to `0`.
+* `node_drain_timeout_in_minutes` - (Optional) The grace period for how long Pod Disruption Budget-protected workloads will be respected during any node draining operation. After this grace period, any workloads protected by Pod Disruption Budgets that have not been successfully drained from a node will be forcibly evicted. This is especially relevant to cluster upgrades. Valid values are in minutes and from `0` to `10080` minutes (1 week). `0` means that the NodePool can be drained without any time limitation. This value is used as a default for all NodePools. It can be overridden by specifying `node_drain_timeout_in_minutes` for a given NodePool. Defaults to `0`.
 
 * `tags` - (Optional) A mapping of tags which should be assigned to the Azure Red Hat OpenShift with Hosted Control Planes Cluster.
 
@@ -438,7 +446,7 @@ A `autoscaling` block supports the following:
 
 * `max_node_provision_time_seconds` - (Optional) The maximum time to wait for node provisioning before considering the provisioning to be unsuccessful. Defaults to `900` seconds, or 15 minutes.
 
-* `max_nodes_total` - (Optional) The maximum allowable number of nodes. The autoscaler will not grow the cluster beyond this number. If omitted, the autoscaler will not have a maximum limit.
+* `max_nodes_total` - (Optional) The maximum allowable number of nodes. The autoscaler will not grow the cluster beyond this number. Defaults to `0`, which means no maximum limit.
 
 * `max_pod_grace_period_seconds` - (Optional) The maximum amount of time in seconds to wait for graceful pod termination before scaling down a NodePool. Defaults to `600`.
 

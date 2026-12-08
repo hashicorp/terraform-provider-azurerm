@@ -14,8 +14,8 @@ Manages an external authentication provider for an Azure Red Hat OpenShift with 
 
 ```hcl
 resource "azurerm_redhat_hcp_openshift_external_auth" "example" {
-  name                     = "example"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.example.id
+  name                            = "example"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.example.id
 
   issuer {
     url       = "https://issuer.example.com"
@@ -64,7 +64,7 @@ resource "azurerm_redhat_hcp_openshift_external_auth" "example" {
 The following arguments are supported:
 
 * `name` - (Required) The name of the external authentication provider. Changing this forces a new resource to be created.
-* `hcp_openshift_cluster_id` - (Required) The ID of the parent ARO HCP cluster. Changing this forces a new resource to be created.
+* `redhat_hcp_openshift_cluster_id` - (Required) The ID of the parent ARO HCP cluster. Changing this forces a new resource to be created.
 * `issuer` - (Required) An `issuer` block as defined below.
 * `claim` - (Required) A `claim` block as defined below.
 * `client` - (Optional) One or more `client` blocks as defined below.
@@ -97,7 +97,7 @@ A `username` block supports the following:
 
 * `claim` - (Required) The token claim used as the username.
 * `prefix` - (Optional) The prefix applied to usernames. A non-empty value is required when `prefix_policy` is `Prefix`.
-* `prefix_policy` - (Optional) The username prefix policy. Possible values are `NoPrefix`, `None`, and `Prefix`.
+* `prefix_policy` - (Optional) The username prefix policy. Possible values are `NoPrefix` and `Prefix`. Omit this property to use the default prefix behavior.
 
 ---
 

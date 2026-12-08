@@ -78,7 +78,55 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"location": commonschema.Location(),
 
-		"identity": commonschema.SystemAssignedUserAssignedIdentityRequired(),
+		"autoscaling": {
+			Type:     pluginsdk.TypeList,
+			Required: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"max_nodes_total": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						Default:      0,
+						ValidateFunc: validation.IntAtLeast(0),
+					},
+					"max_pod_grace_period_seconds": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						Default:      600,
+						ValidateFunc: validation.IntAtLeast(0),
+					},
+					"max_node_provision_time_seconds": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						Default:      900,
+						ValidateFunc: validation.IntAtLeast(0),
+					},
+					"pod_priority_threshold": {
+						Type:     pluginsdk.TypeInt,
+						Optional: true,
+						Default:  -10,
+					},
+				},
+			},
+		},
+
+		"cluster_image_registry": {
+			Type:     pluginsdk.TypeList,
+			Required: true,
+			ForceNew: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"state": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      string(hcpopenshiftclusters.ClusterImageRegistryStateEnabled),
+						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForClusterImageRegistryState(), false),
+					},
+				},
+			},
+		},
 
 		"etcd": {
 			Type:     pluginsdk.TypeList,
@@ -164,6 +212,66 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 							},
 						},
+					},
+				},
+			},
+		},
+
+		"identity": commonschema.SystemAssignedUserAssignedIdentityRequired(),
+
+		"ingress": {
+			Type:     pluginsdk.TypeList,
+			Required: true,
+			ForceNew: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"type": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      hcpopenshiftclusters.IngressTypePublic,
+						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForIngressType(), false),
+					},
+				},
+			},
+		},
+
+		"network": {
+			Type:     pluginsdk.TypeList,
+			Required: true,
+			ForceNew: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"network_type": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      hcpopenshiftclusters.NetworkTypeOVNKubernetes,
+						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForNetworkType(), false),
+					},
+					"pod_cidr": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      "10.128.0.0/14",
+						ValidateFunc: validation.IsCIDRIPv4,
+					},
+					"service_cidr": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      "172.30.0.0/16",
+						ValidateFunc: validation.IsCIDRIPv4,
+					},
+					"machine_cidr": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      "10.0.0.0/16",
+						ValidateFunc: validation.IsCIDRIPv4,
+					},
+					"host_prefix": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						Default:      23,
+						ValidateFunc: validation.IntBetween(0, 32),
 					},
 				},
 			},
@@ -331,66 +439,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"autoscaling": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			// NOTE: O+C - If this block is omitted, Azure returns all of the autoscaling settings with their respective default values.
-			Computed: true,
-			MaxItems: 1,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"max_nodes_total": {
-						Type:         pluginsdk.TypeInt,
-						Optional:     true,
-						Default:      0,
-						ValidateFunc: validation.IntAtLeast(0),
-					},
-					"max_pod_grace_period_seconds": {
-						Type:         pluginsdk.TypeInt,
-						Optional:     true,
-						Default:      600,
-						ValidateFunc: validation.IntAtLeast(0),
-					},
-					"max_node_provision_time_seconds": {
-						Type:         pluginsdk.TypeInt,
-						Optional:     true,
-						Default:      900,
-						ValidateFunc: validation.IntAtLeast(0),
-					},
-					"pod_priority_threshold": {
-						Type:     pluginsdk.TypeInt,
-						Optional: true,
-						Default:  -10,
-					},
-				},
-			},
-		},
-
-		"cluster_image_registry": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			// NOTE: O+C - If this block is omitted, Azure returns the cluster image registry state with the default value.
-			Computed: true,
-			ForceNew: true,
-			MaxItems: 1,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"state": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      string(hcpopenshiftclusters.ClusterImageRegistryStateEnabled),
-						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForClusterImageRegistryState(), false),
-					},
-				},
-			},
-		},
-
 		"crypto_restrictions": {
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			Default:      string(hcpopenshiftclusters.CryptoRestrictionsNone),
-			ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForCryptoRestrictions(), false),
+			Type:     pluginsdk.TypeString,
+			Optional: true,
+			ForceNew: true,
+			ValidateFunc: validation.StringInSlice([]string{
+				string(hcpopenshiftclusters.CryptoRestrictionsFIPS),
+			}, false),
 		},
 
 		"dns": {
@@ -448,69 +503,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"ingress": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			// NOTE: O+C - If this block is omitted, Azure returns the ingress type with its default value.
-			Computed: true,
-			ForceNew: true,
-			MaxItems: 1,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"type": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      hcpopenshiftclusters.IngressTypePublic,
-						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForIngressType(), false),
-					},
-				},
-			},
-		},
-
-		"network": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			// NOTE: O+C - If this block is omitted, Azure returns all of the network settings with their respective default values.
-			Computed: true,
-			ForceNew: true,
-			MaxItems: 1,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"network_type": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      hcpopenshiftclusters.NetworkTypeOVNKubernetes,
-						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForNetworkType(), false),
-					},
-					"pod_cidr": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "10.128.0.0/14",
-						ValidateFunc: validation.IsCIDRIPv4,
-					},
-					"service_cidr": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "172.30.0.0/16",
-						ValidateFunc: validation.IsCIDRIPv4,
-					},
-					"machine_cidr": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "10.0.0.0/16",
-						ValidateFunc: validation.IsCIDRIPv4,
-					},
-					"host_prefix": {
-						Type:         pluginsdk.TypeInt,
-						Optional:     true,
-						Default:      23,
-						ValidateFunc: validation.IntBetween(0, 32),
-					},
-				},
-			},
-		},
-
-		"node_drain_timeout_minutes": {
+		"node_drain_timeout_in_minutes": {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      0,

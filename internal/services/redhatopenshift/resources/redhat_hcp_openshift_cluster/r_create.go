@@ -44,19 +44,24 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
+			cryptoRestrictions := string(hcpopenshiftclusters.CryptoRestrictionsNone)
+			if config.CryptoRestrictions != "" {
+				cryptoRestrictions = config.CryptoRestrictions
+			}
+
 			parameters := hcpopenshiftclusters.HcpOpenShiftCluster{
 				Location: location.Normalize(config.Location),
 				Properties: &hcpopenshiftclusters.HcpOpenShiftClusterProperties{
 					Api:                     expandHcpOpenShiftClusterApi(config.Api),
 					Autoscaling:             expandHcpOpenShiftClusterAutoscaling(config.Autoscaling),
 					ClusterImageRegistry:    expandHcpOpenShiftClusterImageRegistry(config.ClusterImageRegistry),
-					CryptoRestrictions:      pointer.ToEnum[hcpopenshiftclusters.CryptoRestrictions](config.CryptoRestrictions),
+					CryptoRestrictions:      pointer.ToEnum[hcpopenshiftclusters.CryptoRestrictions](cryptoRestrictions),
 					Dns:                     expandHcpOpenShiftClusterDns(config.Dns),
 					Etcd:                    expandHcpOpenShiftClusterEtcd(config.Etcd),
 					ImageDigestMirrors:      expandHcpOpenShiftClusterImageDigestMirrors(config.ImageDigestMirrors),
 					Ingress:                 expandHcpOpenShiftClusterIngress(config.Ingress),
 					Network:                 expandHcpOpenShiftClusterNetwork(config.Network),
-					NodeDrainTimeoutMinutes: pointer.To(config.NodeDrainTimeoutMinutes),
+					NodeDrainTimeoutMinutes: pointer.To(config.NodeDrainTimeoutInMinutes),
 					Platform:                expandHcpOpenShiftClusterPlatform(config.Platform),
 					Version:                 expandHcpOpenShiftClusterVersion(config.Version),
 				},

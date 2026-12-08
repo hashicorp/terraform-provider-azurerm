@@ -55,7 +55,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
-		"hcp_openshift_cluster_id": {
+		"redhat_hcp_openshift_cluster_id": {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -90,10 +90,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Optional: true,
 								},
 								"prefix_policy": {
-									Type:         pluginsdk.TypeString,
-									Optional:     true,
-									Default:      externalauths.UsernameClaimPrefixPolicyNone,
-									ValidateFunc: validation.StringInSlice(externalauths.PossibleValuesForUsernameClaimPrefixPolicy(), false),
+									Type:     pluginsdk.TypeString,
+									Optional: true,
+									ValidateFunc: validation.StringInSlice([]string{
+										string(externalauths.UsernameClaimPrefixPolicyNoPrefix),
+										string(externalauths.UsernameClaimPrefixPolicyPrefix),
+									}, false),
 								},
 							}},
 						},

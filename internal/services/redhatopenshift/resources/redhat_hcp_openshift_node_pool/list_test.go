@@ -45,7 +45,7 @@ func TestAccRedhatHcpOpenshiftNodePool_list_basic(t *testing.T) {
 					}),
 					querycheck.ExpectResourceKnownValues(listResourceAddress, queryfilter.ByDisplayName(knownvalue.StringExact("acctestnp"+data.RandomString)), []querycheck.KnownValueCheck{
 						{
-							Path:       tfjsonpath.New("hcp_openshift_cluster_id"),
+							Path:       tfjsonpath.New("redhat_hcp_openshift_cluster_id"),
 							KnownValue: knownvalue.StringExact(fmt.Sprintf("/subscriptions/%s/resourceGroups/acctestRG-aro-hcp-%d/providers/Microsoft.RedHatOpenShift/hcpOpenShiftClusters/acctestarohcp%d", data.Subscriptions.Primary, data.RandomInteger, data.RandomInteger)),
 						},
 						{
@@ -72,7 +72,7 @@ list "azurerm_redhat_hcp_openshift_node_pool" "list" {
   provider         = azurerm
   include_resource = true
   config {
-    hcp_openshift_cluster_id = "/subscriptions/%[1]s/resourceGroups/acctestRG-aro-hcp-%[2]d/providers/Microsoft.RedHatOpenShift/hcpOpenShiftClusters/acctestarohcp%[2]d"
+    redhat_hcp_openshift_cluster_id = "/subscriptions/%[1]s/resourceGroups/acctestRG-aro-hcp-%[2]d/providers/Microsoft.RedHatOpenShift/hcpOpenShiftClusters/acctestarohcp%[2]d"
   }
 }
 `, data.Subscriptions.Primary, data.RandomInteger)

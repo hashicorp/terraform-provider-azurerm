@@ -23,7 +23,7 @@ import (
 type ListResource struct{}
 
 type ListModel struct {
-	ClusterId types.String `tfsdk:"hcp_openshift_cluster_id"`
+	ClusterId types.String `tfsdk:"redhat_hcp_openshift_cluster_id"`
 }
 
 var _ sdk.FrameworkListWrappedResourceWithConfig = new(ListResource)
@@ -39,7 +39,7 @@ func (ListResource) ResourceFunc() *pluginsdk.Resource {
 func (ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
 	response.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"hcp_openshift_cluster_id": schema.StringAttribute{
+			"redhat_hcp_openshift_cluster_id": schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
 					typehelpers.WrappedStringValidator{

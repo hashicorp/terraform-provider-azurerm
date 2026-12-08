@@ -53,7 +53,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			),
 		},
 
-		"hcp_openshift_cluster_id": {
+		"redhat_hcp_openshift_cluster_id": {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -66,29 +66,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
-					"vm_size": {
-						Type:         pluginsdk.TypeString,
-						Required:     true,
-						ForceNew:     true,
-						ValidateFunc: validation.StringIsNotEmpty,
-					},
-					"availability_zone": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						ForceNew:     true,
-						ValidateFunc: validation.StringIsNotEmpty,
-					},
-					"enable_encryption_at_host": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						ForceNew: true,
-						Default:  false,
-					},
 					"os_disk": {
 						Type:     pluginsdk.TypeList,
-						Optional: true,
-						// NOTE: O+C - If this block is omitted, Azure still returns the default values for the fields that have them.
-						Computed: true,
+						Required: true,
 						ForceNew: true,
 						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
@@ -110,7 +90,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Optional:     true,
 									ValidateFunc: commonids.ValidateDiskEncryptionSetID,
 								},
-								"size_gb": {
+								"size_in_gb": {
 									Type:         pluginsdk.TypeInt,
 									Optional:     true,
 									Default:      64,
@@ -118,6 +98,24 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 							},
 						},
+					},
+					"vm_size": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+					"availability_zone": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+					"encryption_at_host_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						ForceNew: true,
+						Default:  false,
 					},
 					"subnet_id": {
 						Type:     pluginsdk.TypeString,
@@ -160,7 +158,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"auto_repair": {
+		"auto_repair_enabled": {
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
 			ForceNew: true,
@@ -196,7 +194,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"node_drain_timeout_minutes": {
+		"node_drain_timeout_in_minutes": {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      0,

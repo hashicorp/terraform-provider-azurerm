@@ -9,7 +9,7 @@ func (r Resource) ModelObject() any {
 
 type RedHatHcpOpenShiftExternalAuthModel struct {
 	Name      string                           `tfschema:"name"`
-	ClusterId string                           `tfschema:"hcp_openshift_cluster_id"`
+	ClusterId string                           `tfschema:"redhat_hcp_openshift_cluster_id"`
 	Issuer    []HcpOpenShiftExternalAuthIssuer `tfschema:"issuer"`
 	Claim     []HcpOpenShiftExternalAuthClaim  `tfschema:"claim"`
 	Clients   []HcpOpenShiftExternalAuthClient `tfschema:"client"`

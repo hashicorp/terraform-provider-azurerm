@@ -20,16 +20,18 @@ The following example adds a node pool to the ARO HCP cluster `azurerm_redhat_hc
 
 ```hcl
 resource "azurerm_redhat_hcp_openshift_node_pool" "example" {
-  name                     = "workers"
-  hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.example.id
-  replicas                 = 2
+  name                            = "workers"
+  redhat_hcp_openshift_cluster_id = azurerm_redhat_hcp_openshift_cluster.example.id
+  replicas                        = 2
 
   platform {
+    os_disk {}
+
     vm_size = "Standard_D4s_v3"
   }
 
   version {
-    id = azurerm_redhat_hcp_openshift_cluster.example.version[0].id
+    id = "4.22.25"
   }
 }
 ```
@@ -39,12 +41,12 @@ resource "azurerm_redhat_hcp_openshift_node_pool" "example" {
 The following arguments are supported:
 
 * `name` - (Required) The name of the node pool. Must be between 1 and 15 characters in length. Changing this forces a new resource to be created.
-* `hcp_openshift_cluster_id` - (Required) The ID of the parent ARO HCP cluster. Changing this forces a new resource to be created.
+* `redhat_hcp_openshift_cluster_id` - (Required) The ID of the parent ARO HCP cluster. Changing this forces a new resource to be created.
 * `platform` - (Required) A `platform` block as defined below.
-* `auto_repair` - (Optional) Whether automatic node repair is enabled. Defaults to `true`. Changing this forces a new resource to be created.
+* `auto_repair_enabled` - (Optional) Whether automatic node repair is enabled. Defaults to `true`. Changing this forces a new resource to be created.
 * `auto_scaling` - (Optional) An `auto_scaling` block as defined below. Conflicts with `replicas`.
 * `labels` - (Optional) A mapping of Kubernetes labels assigned to nodes.
-* `node_drain_timeout_minutes` - (Optional) The node drain timeout in minutes, between `0` and `10080`. Defaults to `0`.
+* `node_drain_timeout_in_minutes` - (Optional) The node drain timeout in minutes, between `0` and `10080`. Defaults to `0`.
 * `replicas` - (Optional) The number of nodes. Conflicts with `auto_scaling`. When omitted, the value is determined by the service.
 * `taints` - (Optional) One or more `taints` blocks as defined below.
 * `version` - (Optional) A `version` block as defined below. When omitted, the value is determined by the service.
@@ -61,19 +63,19 @@ An `auto_scaling` block supports the following:
 
 An `os_disk` block supports the following:
 
-* `disk_storage_account_type` - (Optional) The storage account type. Possible values are `Premium_LRS`, `Standard_LRS`, and `StandardSSD_LRS`.
-* `disk_type` - (Optional) The disk type. Possible values are `Managed` and `Ephemeral`.
+* `disk_storage_account_type` - (Optional) The storage account type. Possible values are `Premium_LRS`, `Standard_LRS`, and `StandardSSD_LRS`. Defaults to `Premium_LRS`.
+* `disk_type` - (Optional) The disk type. Possible values are `Managed` and `Ephemeral`. Defaults to `Managed`.
 * `encryption_set_id` - (Optional) The disk encryption set ID.
-* `size_gb` - (Optional) The OS disk size in GiB, at least `1`.
+* `size_in_gb` - (Optional) The OS disk size in GiB, at least `1`. Defaults to `64`.
 
 ---
 
 A `platform` block supports the following:
 
+* `os_disk` - (Required) An `os_disk` block as defined above. Changing this forces a new resource to be created.
 * `vm_size` - (Required) The size of the virtual machines. Changing this forces a new resource to be created.
 * `availability_zone` - (Optional) The availability zone for the nodes. Changing this forces a new resource to be created.
-* `enable_encryption_at_host` - (Optional) Whether host encryption is enabled. Changing this forces a new resource to be created.
-* `os_disk` - (Optional) An `os_disk` block as defined above. Changing this forces a new resource to be created.
+* `encryption_at_host_enabled` - (Optional) Whether host encryption is enabled. Changing this forces a new resource to be created.
 * `subnet_id` - (Optional) The subnet ID for the nodes. Changing this forces a new resource to be created.
 
 ---

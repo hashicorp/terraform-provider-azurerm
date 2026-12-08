@@ -29,9 +29,9 @@ func TestAccRedhatHcpOpenshiftExternalAuth_resourceIdentity(t *testing.T) {
 			ConfigStateChecks: []statecheck.StateCheck{
 				customstatecheck.ExpectAllIdentityFieldsAreChecked("azurerm_redhat_hcp_openshift_external_auth.test", checkedFields),
 				statecheck.ExpectIdentityValueMatchesStateAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("name"), tfjsonpath.New("name")),
-				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("hcp_open_shift_cluster_name"), tfjsonpath.New("hcp_openshift_cluster_id")),
-				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("resource_group_name"), tfjsonpath.New("hcp_openshift_cluster_id")),
-				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("subscription_id"), tfjsonpath.New("hcp_openshift_cluster_id")),
+				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("hcp_open_shift_cluster_name"), tfjsonpath.New("redhat_hcp_openshift_cluster_id")),
+				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("resource_group_name"), tfjsonpath.New("redhat_hcp_openshift_cluster_id")),
+				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_redhat_hcp_openshift_external_auth.test", tfjsonpath.New("subscription_id"), tfjsonpath.New("redhat_hcp_openshift_cluster_id")),
 			},
 		},
 		data.ImportBlockWithResourceIdentityStep(false),

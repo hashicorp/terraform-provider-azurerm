@@ -18,11 +18,11 @@ func expandHcpOpenShiftNodePool(input RedHatHcpOpenShiftNodePoolModel, parentLoc
 	}
 	platform := input.Platform[0]
 	props := &nodepools.NodePoolProperties{
-		AutoRepair:              pointer.To(input.AutoRepair),
-		NodeDrainTimeoutMinutes: pointer.To(input.NodeDrainTimeoutMinutes),
+		AutoRepair:              pointer.To(input.AutoRepairEnabled),
+		NodeDrainTimeoutMinutes: pointer.To(input.NodeDrainTimeoutInMinutes),
 		Platform: nodepools.NodePoolPlatformProfile{
 			VMSize:                 platform.VMSize,
-			EnableEncryptionAtHost: pointer.To(platform.EnableEncryptionAtHost),
+			EnableEncryptionAtHost: pointer.To(platform.EncryptionAtHostEnabled),
 		},
 	}
 	if platform.SubnetId != "" {
@@ -48,8 +48,8 @@ func expandHcpOpenShiftNodePool(input RedHatHcpOpenShiftNodePoolModel, parentLoc
 	if len(platform.OsDisk) > 0 {
 		disk := platform.OsDisk[0]
 		props.Platform.OsDisk = &nodepools.OsDiskProfile{}
-		if disk.SizeGb > 0 {
-			props.Platform.OsDisk.SizeGiB = pointer.To(disk.SizeGb)
+		if disk.SizeInGb > 0 {
+			props.Platform.OsDisk.SizeGiB = pointer.To(disk.SizeInGb)
 		}
 		if disk.DiskStorageAccountType != "" {
 			props.Platform.OsDisk.DiskStorageAccountType = pointer.ToEnum[nodepools.DiskStorageAccountType](disk.DiskStorageAccountType)

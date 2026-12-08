@@ -327,6 +327,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
 
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
+
   version {
     id = "4.22"
   }

@@ -29,6 +29,7 @@ func TestAccRedhatHcpOpenshiftCluster_basic(t *testing.T) {
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("crypto_restrictions").HasValue(""),
 			),
 		},
 		data.ImportStep(),
@@ -160,7 +161,7 @@ func TestAccRedhatHcpOpenshiftCluster_autoscaling(t *testing.T) {
 				check.That(data.ResourceName).Key("autoscaling.0.max_pod_grace_period_seconds").HasValue("300"),
 				check.That(data.ResourceName).Key("autoscaling.0.max_node_provision_time_seconds").HasValue("1200"),
 				check.That(data.ResourceName).Key("autoscaling.0.pod_priority_threshold").HasValue("-5"),
-				check.That(data.ResourceName).Key("node_drain_timeout_minutes").HasValue("30"),
+				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("30"),
 				check.That(data.ResourceName).Key("version.0.channel_group").HasValue("fast"),
 			),
 		},
@@ -221,7 +222,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
-				check.That(data.ResourceName).Key("node_drain_timeout_minutes").HasValue("0"),
+				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("0"),
 			),
 		},
 		data.ImportStep(),
@@ -230,7 +231,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry_updated").Key("id")),
-				check.That(data.ResourceName).Key("node_drain_timeout_minutes").HasValue("30"),
+				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("30"),
 			),
 		},
 		data.ImportStep(),
@@ -239,7 +240,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry_updated").Key("id")),
-				check.That(data.ResourceName).Key("node_drain_timeout_minutes").HasValue("30"),
+				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("30"),
 				check.That(data.ResourceName).Key("tags.environment").HasValue("updated"),
 			),
 		},
@@ -249,7 +250,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
-				check.That(data.ResourceName).Key("node_drain_timeout_minutes").HasValue("0"),
+				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("0"),
 			),
 		},
 		data.ImportStep(),
@@ -282,6 +283,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   name                = "acctestarohcp%[2]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   version {
     id = "4.22"
@@ -350,6 +359,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "import" {
   location            = azurerm_redhat_hcp_openshift_cluster.test.location
   resource_group_name = azurerm_redhat_hcp_openshift_cluster.test.resource_group_name
 
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
+
   version {
     id = azurerm_redhat_hcp_openshift_cluster.test.version.0.id
   }
@@ -402,6 +419,12 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   name                = "acctestarohcp%[2]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  network {}
 
   api {
     visibility = "Private"
@@ -478,6 +501,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   resource_group_name = azurerm_resource_group.test.name
   crypto_restrictions = "FIPS"
 
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
+
   version {
     id = "4.22"
   }
@@ -543,6 +574,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   name                = "acctestarohcp%[2]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   version {
     id = "4.22"
@@ -610,6 +649,12 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   name                = "acctestarohcp%[2]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
+
+  autoscaling {}
+
+  ingress {}
+
+  network {}
 
   cluster_image_registry {
     state = "Disabled"
@@ -680,6 +725,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   name                = "acctestarohcp%[2]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   dns {
     base_domain_prefix = "hcp-%[3]s"
@@ -773,6 +826,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
 
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
+
   version {
     id = "4.22"
   }
@@ -841,10 +902,16 @@ func (r RedhatHcpOpenshiftClusterResource) autoscaling(data acceptance.TestData)
 %[1]s
 
 resource "azurerm_redhat_hcp_openshift_cluster" "test" {
-  name                       = "acctestarohcp%[2]d"
-  location                   = azurerm_resource_group.test.location
-  resource_group_name        = azurerm_resource_group.test.name
-  node_drain_timeout_minutes = 30
+  name                          = "acctestarohcp%[2]d"
+  location                      = azurerm_resource_group.test.location
+  resource_group_name           = azurerm_resource_group.test.name
+  node_drain_timeout_in_minutes = 30
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   autoscaling {
     max_nodes_total                 = 100
@@ -960,10 +1027,18 @@ resource "azurerm_role_assignment" "container_registry_updated_managed_identity_
 }
 
 resource "azurerm_redhat_hcp_openshift_cluster" "test" {
-  name                       = "acctestarohcp%[2]d"
-  location                   = azurerm_resource_group.test.location
-  resource_group_name        = azurerm_resource_group.test.name
-  node_drain_timeout_minutes = 30
+  name                          = "acctestarohcp%[2]d"
+  location                      = azurerm_resource_group.test.location
+  resource_group_name           = azurerm_resource_group.test.name
+  node_drain_timeout_in_minutes = 30
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   version {
     id = "4.22"
@@ -1079,10 +1154,18 @@ resource "azurerm_role_assignment" "container_registry_updated_managed_identity_
 }
 
 resource "azurerm_redhat_hcp_openshift_cluster" "test" {
-  name                       = "acctestarohcp%[2]d"
-  location                   = azurerm_resource_group.test.location
-  resource_group_name        = azurerm_resource_group.test.name
-  node_drain_timeout_minutes = 30
+  name                          = "acctestarohcp%[2]d"
+  location                      = azurerm_resource_group.test.location
+  resource_group_name           = azurerm_resource_group.test.name
+  node_drain_timeout_in_minutes = 30
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   version {
     id = "4.22"
@@ -1162,6 +1245,12 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
 
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
   api {
     authorized_cidrs = ["192.0.2.0/24", "198.51.100.0/24"]
   }
@@ -1239,6 +1328,14 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   name                = "acctestarohcp%[2]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
+
+  autoscaling {}
+
+  cluster_image_registry {}
+
+  ingress {}
+
+  network {}
 
   image_digest_mirrors {
     source = "quay.io/example/app"
