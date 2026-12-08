@@ -73,3 +73,6 @@ tf.zip
 
 # lychee link-checker cache (make linkcheck-external)
 .lycheecache
+
+# Claude
+claude.md

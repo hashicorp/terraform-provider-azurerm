@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	tagsHelpers "github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
@@ -278,6 +279,49 @@ resource "azurerm_resource_group" "test" {
 `, data.RandomInteger, data.Locations.Primary)
 }
 
+func TestAccResourceGroup_defaultTags_providerOnly(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsProviderOnly(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderOnlyConfig)
+}
+
+func TestAccResourceGroup_defaultTags_resourceOnly(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsResourceOnly(t, "azurerm_resource_group", testResource, testResource.defaultTagsResourceOnlyConfig)
+}
+
+func TestAccResourceGroup_defaultTags_providerAndResource_nonOverlappingTags(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsProviderAndResourceNonOverlapping(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderAndResourceNonOverlappingConfig)
+}
+
+func TestAccResourceGroup_defaultTags_providerAndResource_overlappingTag(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsProviderAndResourceOverlapping(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderAndResourceOverlappingConfig)
+}
+
+func TestAccResourceGroup_defaultTags_updateProviderTags(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsUpdateProviderTags(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderOnlyConfig, testResource.defaultTagsProviderUpdatedConfig)
+}
+
+func TestAccResourceGroup_defaultTags_updateResourceTags(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsUpdateResourceTags(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderAndResourceNonOverlappingConfig, testResource.defaultTagsResourceUpdateConfig)
+}
+
+func TestAccResourceGroup_defaultTags_updateToProviderOnly(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsUpdateToProviderOnly(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderAndResourceNonOverlappingConfig, testResource.defaultTagsProviderOnlyConfig)
+}
+func TestAccResourceGroup_defaultTags_updateToResourceOnly(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsUpdateToResourceOnly(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderOnlyConfig, testResource.defaultTagsProviderAndResourceNonOverlappingConfig)
+}
+func TestAccResourceGroup_defaultTags_providerAndResource_duplicateTag(t *testing.T) {
+	testResource := ResourceGroupResource{}
+	tagsHelpers.TestDefaultTagsProviderAndResourceDuplicateTag(t, "azurerm_resource_group", testResource, testResource.defaultTagsProviderAndResourceOverlappingConfig)
+}
+
 func (r ResourceGroupResource) withManagedByConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
@@ -289,6 +333,131 @@ resource "azurerm_resource_group" "test" {
   location = "%s"
 
   managed_by = "test"
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (t ResourceGroupResource) defaultTagsProviderOnlyConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+
+  default_tags = {
+    managed_by  = "terraform"
+    environment = "test"
+  }
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (t ResourceGroupResource) defaultTagsResourceOnlyConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+
+  tags = {
+    cost_center = "Finance"
+    team        = "Backend"
+  }
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (t ResourceGroupResource) defaultTagsProviderAndResourceNonOverlappingConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+
+  default_tags = {
+    managed_by  = "terraform"
+    environment = "test"
+  }
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+
+  tags = {
+    cost_center = "Finance"
+    team        = "Backend"
+  }
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (t ResourceGroupResource) defaultTagsProviderAndResourceOverlappingConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+
+  default_tags = {
+    managed_by  = "terraform"
+    environment = "test"
+  }
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+
+  tags = {
+    environment = "production"
+    team        = "Backend"
+  }
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (t ResourceGroupResource) defaultTagsProviderUpdatedConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+
+  default_tags = {
+    managed_by  = "terraform-updated"
+    environment = "test"
+    owner       = "platform"
+  }
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+}
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (t ResourceGroupResource) defaultTagsResourceUpdateConfig(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+
+  default_tags = {
+    managed_by  = "terraform"
+    environment = "test"
+  }
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+
+  tags = {
+    cost_center = "Finance"
+    team        = "Backend"
+    project     = "Project-X"
+  }
 }
 `, data.RandomInteger, data.Locations.Primary)
 }

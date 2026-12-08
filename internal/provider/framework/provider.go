@@ -203,6 +203,12 @@ func (p *azureRmFrameworkProvider) Schema(_ context.Context, _ provider.SchemaRe
 				Optional:    true,
 			},
 
+			"default_tags": schema.MapAttribute{
+				ElementType: types.StringType,
+				Optional:    true,
+				Description: "A map of tags to apply to all resources by default.",
+			},
+
 			"resource_provider_registrations": schema.StringAttribute{
 				Description: "The set of Resource Providers which should be automatically registered for the subscription.",
 				Optional:    true,

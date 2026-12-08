@@ -9,7 +9,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	providerTags "github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -27,7 +29,7 @@ func resourceResourceGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 	patch := resourcegroups.ResourceGroupPatchable{}
 
 	if d.HasChange("tags") {
-		patch.Tags = tags.Expand(d.Get("tags").(map[string]any))
+		patch.Tags = tags.Expand(providerTags.EnsureTagsAllSet(d, meta.(*clients.Client)))
 	}
 
 	if _, err := client.Update(ctx, *id, patch); err != nil {

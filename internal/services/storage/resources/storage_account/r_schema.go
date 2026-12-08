@@ -1185,5 +1185,7 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 				Type: pluginsdk.TypeString,
 			},
 		},
+
+		"tags_all": commonschema.TagsAll(),
 	}
 }

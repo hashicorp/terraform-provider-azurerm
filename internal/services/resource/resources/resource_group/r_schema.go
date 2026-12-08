@@ -17,6 +17,8 @@ func resourceGroupSchema() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 
+		"tags_all": commonschema.TagsAll(),
+
 		"managed_by": {
 			Description:  "The ID of the resource or application that manages this Resource Group.",
 			Type:         pluginsdk.TypeString,
