@@ -126,7 +126,8 @@ build: quick-checks generate ## Run the quick checks, generate code, and compile
 
 # Generated files are deleted first, so one that has lost its go:generate line shows up as a deleted file in gencheck.
 generate: $(GOFUMPT) $(GOIMPORTS) $(TERRAFMT) ## Regenerate auto-generated code
-	find ./internal/services ./internal/preflight ./internal/clients \( -name '*resource_identity_gen_test.go' -o -name 'provider_gen.go' \) -delete
+	find ./internal/services -name '*resource_identity_gen_test.go' -delete
+	find ./internal/services ./internal/preflight ./internal/clients -name 'provider_gen.go' -delete
 	grep -rl --include='*.go' "NOTE: this file is generated via 'go:generate'" ./internal/services | xargs rm
 	go generate ./internal/clients/
 	go generate ./internal/services/...
@@ -148,9 +149,11 @@ GOPATHS=main.go helpers internal version
 
 # The fixers here (plus goimports below) should match the checks in scripts/checks/fmt-check.sh
 fmt: $(GOFUMPT) $(GOLANGCI_LINT) ## Fix Go formatting (gofmt, gofumpt, whitespace)
-	@echo "==> Fixing source code with gofmt, gofumpt and the whitespace linter..."
+	@echo "==> Fixing source code with gofmt..."
 	@gofmt -s -w $(GOPATHS)
+	@echo "==> Fixing source code with gofumpt..."
 	@$(GOFUMPT) -w $(GOPATHS)
+	@echo "==> Fixing source code with whitespace linter..."
 	@$(GOLANGCI_LINT) run ./... --no-config --enable-only=whitespace --fix
 
 # goimports runs via `golangci-lint fmt` as the standalone binary is single-threaded and far slower
@@ -237,7 +240,7 @@ shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck
 
 checkmake: $(CHECKMAKE) ## Check this makefile with checkmake (config in .checkmake.ini)
 	@echo "==> Checking the makefile with checkmake..."
-	@$(CHECKMAKE) --config .checkmake.ini GNUmakefile || (echo; echo "The makefile has problems. A recipe over five lines belongs in a script under scripts/, and a target that makes no file goes in .PHONY."; exit 1)
+	@$(CHECKMAKE) --config .checkmake.ini GNUmakefile || (echo; echo "The makefile has problems. A target that makes no file goes in .PHONY, and no target may be defined twice."; exit 1)
 
 shfmt: $(SHFMT) ## Check shell scripts are formatted with shfmt
 	@echo "==> Checking shell script formatting with shfmt..."
@@ -256,7 +259,25 @@ typos-fix: $(TYPOS) ## Fix spelling errors found by typos
 	@$(TYPOS) --write-changes
 
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
-	@./scripts/checks/depscheck.sh
+	@echo "==> Checking dependencies.."
+	@./scripts/checks/track2-check.sh
+	@echo "==> Checking source code with go mod tidy..."
+	@go mod tidy
+	@git diff --exit-code -- go.mod go.sum || \
+		(echo; echo "Unexpected difference in go.mod/go.sum files. Run 'go mod tidy' command or revert any go.mod/go.sum changes and commit."; echo "Do not modify files in the vendor/ directory directly."; exit 1)
+	@echo "==> Checking source code with go mod vendor..."
+	@go mod vendor
+	@git diff --compact-summary --exit-code -- vendor || \
+		(echo; echo "Unexpected difference in vendor/ directory. Run 'go mod vendor' command or revert any go.mod/go.sum/vendor changes and commit."; echo "Do not modify files in the vendor/ directory directly."; exit 1)
+	@echo "==> Checking .tools/go.mod with go mod tidy..."
+	@cd .tools && go mod tidy
+	@git diff --exit-code -- .tools/go.mod .tools/go.sum || \
+		(echo; echo "Unexpected difference in .tools/go.mod/go.sum. Run 'cd .tools && go mod tidy' and commit."; exit 1)
+	@echo "==> Checking .tools/.custom-gcl.yml golangci-lint version matches .tools/go.mod..."
+	@modv=$$(cd .tools && go list -m -f '{{.Version}}' github.com/golangci/golangci-lint/v2); \
+		gclv=$$(sed -n 's/^version: *//p' .tools/.custom-gcl.yml); \
+		[ "$$modv" = "$$gclv" ] || \
+		(echo; echo "golangci-lint version mismatch: .tools/go.mod has $$modv but .tools/.custom-gcl.yml has $$gclv - update .custom-gcl.yml to match."; exit 1)
 
 ##@ Testing
 test: ## Run the unit tests
@@ -315,7 +336,19 @@ linkcheck-external: $(LYCHEE) ## Check external doc links with lychee (network a
 	@cd .github && $(CURDIR)/$(LYCHEE) --no-progress --scheme https --scheme http $(LYCHEE_REMAPS) $(LYCHEE_INPUTS)
 
 website-lint: $(TFPROVIDERDOCS) $(TERRAFMT) ## Check website documentation for issues
-	@./scripts/checks/website-lint.sh
+	@echo "==> Checking documentation for .html.markdown extension present"
+	@if ! find website/docs -type f -not -name "*.html.markdown" -print -exec false {} +; then \
+		echo "ERROR: file extension should be .html.markdown"; \
+		echo "All documentation files must use the .html.markdown extension."; \
+		exit 1; \
+	fi
+	@echo "==> Checking for locale-specific Microsoft Learn links..."
+	@! grep -rnE '(learn|docs)\.microsoft\.com/[a-z]{2}-[a-z]{2}/' website/ || \
+		(echo; echo "Remove the locale segment (e.g. /en-us/) from Microsoft Learn links so readers are served their own language."; exit 1)
+	@echo "==> Checking documentation for errors..."
+	@$(TFPROVIDERDOCS) check -provider-name=azurerm -require-resource-subcategory \
+		-allowed-resource-subcategories-file website/allowed-subcategories || \
+		(echo; echo "Documentation validation failed. Check that your docs follow the provider documentation format."; echo "See: contributing/topics/guide-new-resource.md for documentation requirements."; exit 1)
 	@sh -c "'$(CURDIR)/scripts/checks/terrafmt-website.sh'"
 
 document-validate: ## Check website documentation against resource schemas
