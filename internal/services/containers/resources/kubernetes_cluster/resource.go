@@ -86,18 +86,6 @@ func RegisterResource() *pluginsdk.Resource {
 			pluginsdk.ForceNewIfChange("api_server_access_profile.0.subnet_id", func(ctx context.Context, old, new, meta any) bool {
 				return old != "" && new == ""
 			}),
-			pluginsdk.ForceNewIf("default_node_pool.0.name", func(ctx context.Context, d *schema.ResourceDiff, meta any) bool {
-				old, new := d.GetChange("default_node_pool.0.name")
-				defaultName := d.Get("default_node_pool.0.name")
-				tempName := d.Get("default_node_pool.0.temporary_name_for_rotation")
-
-				// if the default node pool name has been set to temporary_name_for_rotation it means resizing failed
-				// we should not try to recreate the cluster, another apply will attempt the resize again
-				if old != "" && old == tempName {
-					return new != defaultName
-				}
-				return true
-			}),
 			pluginsdk.ForceNewIfChange("network_profile.0.network_data_plane", func(ctx context.Context, old, new, meta any) bool {
 				oldStr := old.(string)
 				newStr := new.(string)
