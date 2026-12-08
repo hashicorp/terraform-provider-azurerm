@@ -219,12 +219,11 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 			Default:     true,
 		},
 
-		"data_access_authentication_mode": {
-			Description:  "The additional authentication requirements when exporting or uploading to the disk.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			Default:      disks.DataAccessAuthModeNone,
-			ValidateFunc: validation.StringInSlice(disks.PossibleValuesForDataAccessAuthMode(), false),
+		"data_access_authentication_enabled": {
+			Description: "Whether Microsoft Entra ID authentication is required when exporting or uploading to the disk.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"tier": {

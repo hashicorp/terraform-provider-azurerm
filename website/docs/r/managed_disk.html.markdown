@@ -86,9 +86,9 @@ The following arguments are supported:
 
 ---
 
-* `data_access_authentication_mode` - (Optional) Specifies the additional authentication requirements when exporting or uploading to the disk. Possible values are `AzureActiveDirectory` and `None`. Defaults to `None`.
+* `data_access_authentication_enabled` - (Optional) Specifies whether Microsoft Entra ID authentication is required when exporting or uploading to this Managed Disk. Defaults to `false`.
 
-~> **Note:** When `data_access_authentication_mode` is set to `AzureActiveDirectory`, the disk's export and upload URLs can only be used by a Microsoft Entra ID identity with the required permissions, such as the `Data Operator for Managed Disks` role. Azure Backup and Azure Site Recovery don't currently support disks secured this way. For more information, see [Secure downloads and uploads of Azure managed disks](https://learn.microsoft.com/azure/virtual-machines/disks-secure-upload-download).
+~> **Note:** When `data_access_authentication_enabled` is set to `true`, the disk's export and upload URLs can only be used by a Microsoft Entra ID identity with the required permissions, such as the `Data Operator for Managed Disks` role. Azure Backup and Azure Site Recovery don't currently support disks secured this way. For more information, see [Secure downloads and uploads of Azure managed disks](https://learn.microsoft.com/azure/virtual-machines/disks-secure-upload-download).
 
 * `disk_encryption_set_id` - (Optional) The ID of a Disk Encryption Set which should be used to encrypt this Managed Disk. Conflicts with `secure_vm_disk_encryption_set_id`.
 

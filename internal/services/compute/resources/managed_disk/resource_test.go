@@ -645,23 +645,23 @@ func TestAccManagedDisk_publicNetworkAccessUpdated(t *testing.T) {
 	})
 }
 
-func TestAccManagedDisk_dataAccessAuthenticationMode(t *testing.T) {
+func TestAccManagedDisk_dataAccessAuthenticationEnabled(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_managed_disk", "test")
 	r := ManagedDiskResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.dataAccessAuthenticationMode(data, "AzureActiveDirectory"),
+			Config: r.dataAccessAuthenticationEnabled(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+				check.That(data.ResourceName).Key("data_access_authentication_enabled").HasValue("true"),
 			),
 		},
 		data.ImportStep(),
 	})
 }
 
-func TestAccManagedDisk_dataAccessAuthenticationModeUpdate(t *testing.T) {
+func TestAccManagedDisk_dataAccessAuthenticationEnabledUpdate(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_managed_disk", "test")
 	r := ManagedDiskResource{}
 
@@ -670,15 +670,15 @@ func TestAccManagedDisk_dataAccessAuthenticationModeUpdate(t *testing.T) {
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("None"),
+				check.That(data.ResourceName).Key("data_access_authentication_enabled").HasValue("false"),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.dataAccessAuthenticationMode(data, "AzureActiveDirectory"),
+			Config: r.dataAccessAuthenticationEnabled(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("AzureActiveDirectory"),
+				check.That(data.ResourceName).Key("data_access_authentication_enabled").HasValue("true"),
 			),
 		},
 		data.ImportStep(),
@@ -686,7 +686,7 @@ func TestAccManagedDisk_dataAccessAuthenticationModeUpdate(t *testing.T) {
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("data_access_authentication_mode").HasValue("None"),
+				check.That(data.ResourceName).Key("data_access_authentication_enabled").HasValue("false"),
 			),
 		},
 		data.ImportStep(),
@@ -2438,7 +2438,7 @@ resource "azurerm_managed_disk" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (ManagedDiskResource) dataAccessAuthenticationMode(data acceptance.TestData, mode string) string {
+func (ManagedDiskResource) dataAccessAuthenticationEnabled(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -2450,20 +2450,20 @@ resource "azurerm_resource_group" "test" {
 }
 
 resource "azurerm_managed_disk" "test" {
-  name                            = "acctestd-%d"
-  location                        = azurerm_resource_group.test.location
-  resource_group_name             = azurerm_resource_group.test.name
-  storage_account_type            = "Standard_LRS"
-  create_option                   = "Empty"
-  disk_size_gb                    = "1"
-  data_access_authentication_mode = "%s"
+  name                               = "acctestd-%d"
+  location                           = azurerm_resource_group.test.location
+  resource_group_name                = azurerm_resource_group.test.name
+  storage_account_type               = "Standard_LRS"
+  create_option                      = "Empty"
+  disk_size_gb                       = "1"
+  data_access_authentication_enabled = true
 
   tags = {
     environment = "acctest"
     cost-center = "ops"
   }
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, mode)
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
 func (ManagedDiskResource) create_withMaxShares(data acceptance.TestData) string {

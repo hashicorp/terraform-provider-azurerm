@@ -31,7 +31,7 @@ output "id" {
 
 ## Attributes Reference
 
-* `data_access_authentication_mode` - The additional authentication requirements when exporting or uploading to the disk.
+* `data_access_authentication_enabled` - Whether Microsoft Entra ID authentication is required when exporting or uploading to this Managed Disk.
 
 * `disk_encryption_set_id` - The ID of the Disk Encryption Set used to encrypt this Managed Disk.
 

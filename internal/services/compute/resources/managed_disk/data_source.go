@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
@@ -138,9 +139,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Computed:    true,
 			},
 
-			"data_access_authentication_mode": {
-				Description: "The additional authentication requirements when exporting or uploading to the disk.",
-				Type:        pluginsdk.TypeString,
+			"data_access_authentication_enabled": {
+				Description: "Whether Microsoft Entra ID authentication is required when exporting or uploading to the disk.",
+				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
 
@@ -234,7 +235,7 @@ func dataSourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("disk_access_id", pointer.From(props.DiskAccessId))
 
 			d.Set("network_access_policy", string(*props.NetworkAccessPolicy))
-			d.Set("data_access_authentication_mode", flattenDataAccessAuthMode(props.DataAccessAuthMode))
+			d.Set("data_access_authentication_enabled", pointer.From(props.DataAccessAuthMode) == disks.DataAccessAuthModeAzureActiveDirectory)
 			d.Set("disk_size_gb", props.DiskSizeGB)
 			d.Set("disk_iops_read_write", props.DiskIOPSReadWrite)
 			d.Set("disk_mbps_read_write", props.DiskMBpsReadWrite)
