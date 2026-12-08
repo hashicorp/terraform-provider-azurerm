@@ -6,7 +6,7 @@ A branch pushed to this repository can carry its own workflows, and those run wi
 
 JSON cannot hold comments, so each `actor_id` in the file is explained here, in the same order as the file.
 
-## restrict-new-branches-to-team
+## restrict-new-branches-to-team+service-accounts
 
 Only the team and Dependabot can create a branch here, push to one or delete one. It covers every branch.
 
