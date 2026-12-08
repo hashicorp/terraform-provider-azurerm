@@ -8,8 +8,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetmanagednamespaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 )
+
+func optionalString(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
+}
 
 func expandNamespace(model Model) *fleetmanagednamespaces.ManagedNamespaceProperties {
 	props := &fleetmanagednamespaces.ManagedNamespaceProperties{}
@@ -32,10 +38,10 @@ func expandNamespace(model Model) *fleetmanagednamespaces.ManagedNamespaceProper
 	if len(model.ResourceQuota) != 0 {
 		q := model.ResourceQuota[0]
 		props.DefaultResourceQuota = &fleetmanagednamespaces.ResourceQuota{
-			CpuLimit:      kubernetesfleet.OptionalString(q.CpuLimit),
-			CpuRequest:    kubernetesfleet.OptionalString(q.CpuRequest),
-			MemoryLimit:   kubernetesfleet.OptionalString(q.MemoryLimit),
-			MemoryRequest: kubernetesfleet.OptionalString(q.MemoryRequest),
+			CpuLimit:      optionalString(q.CpuLimit),
+			CpuRequest:    optionalString(q.CpuRequest),
+			MemoryLimit:   optionalString(q.MemoryLimit),
+			MemoryRequest: optionalString(q.MemoryRequest),
 		}
 	}
 	return props
@@ -65,7 +71,7 @@ func expandPlacement(p Placement) (*fleetmanagednamespaces.PropagationPolicy, er
 	if len(p.Toleration) > 0 {
 		tolerations := make([]fleetmanagednamespaces.PlacementV1Toleration, 0, len(p.Toleration))
 		for _, t := range p.Toleration {
-			out := fleetmanagednamespaces.PlacementV1Toleration{Key: kubernetesfleet.OptionalString(t.Key), Value: kubernetesfleet.OptionalString(t.Value)}
+			out := fleetmanagednamespaces.PlacementV1Toleration{Key: optionalString(t.Key), Value: optionalString(t.Value)}
 			if t.Effect != "" {
 				out.Effect = pointer.To(fleetmanagednamespaces.TaintEffect(t.Effect))
 			}

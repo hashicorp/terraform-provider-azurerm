@@ -18,7 +18,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -29,6 +28,13 @@ type Resource struct{}
 
 var _ sdk.ResourceWithUpdate = Resource{}
 var _ sdk.ResourceWithIdentity = Resource{}
+
+func optionalString(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
+}
 
 type Model struct {
 	Name                     string `tfschema:"name"`
@@ -122,8 +128,8 @@ func (model Model) properties() *autoupgradeprofiles.AutoUpgradeProfilePropertie
 		NodeImageSelection: &autoupgradeprofiles.AutoUpgradeNodeImageSelection{
 			Type: autoupgradeprofiles.AutoUpgradeNodeImageSelectionType(model.NodeImageSelection),
 		},
-		TargetKubernetesVersion: kubernetesfleet.OptionalString(model.TargetKubernetesVersion),
-		UpdateStrategyId:        kubernetesfleet.OptionalString(model.UpdateStrategyId),
+		TargetKubernetesVersion: optionalString(model.TargetKubernetesVersion),
+		UpdateStrategyId:        optionalString(model.UpdateStrategyId),
 	}
 }
 

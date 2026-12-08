@@ -15,7 +15,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -75,7 +74,7 @@ func expandKubernetesFleetUpdateStrategyStage(input []KubernetesFleetUpdateStrat
 			Groups:                  expandKubernetesFleetUpdateStrategyGroup(stage.Group),
 			BeforeGates:             expandGates(stage.BeforeGate),
 			AfterGates:              expandGates(stage.AfterGate),
-			MaxConcurrency:          kubernetesfleet.OptionalString(stage.MaxConcurrency),
+			MaxConcurrency:          optionalString(stage.MaxConcurrency),
 		})
 	}
 	return output
@@ -88,14 +87,14 @@ func expandKubernetesFleetUpdateStrategyGroup(input []KubernetesFleetUpdateStrat
 			Name:           group.Name,
 			BeforeGates:    expandGates(group.BeforeGate),
 			AfterGates:     expandGates(group.AfterGate),
-			MaxConcurrency: kubernetesfleet.OptionalString(group.MaxConcurrency),
+			MaxConcurrency: optionalString(group.MaxConcurrency),
 		})
 	}
 
 	return &output
 }
 
-func expandGates(input []kubernetesfleet.Gate) *[]fleetupdatestrategies.GateConfiguration {
+func expandGates(input []Gate) *[]fleetupdatestrategies.GateConfiguration {
 	if len(input) == 0 {
 		return nil
 	}
@@ -103,7 +102,7 @@ func expandGates(input []kubernetesfleet.Gate) *[]fleetupdatestrategies.GateConf
 	for _, gate := range input {
 		out = append(out, fleetupdatestrategies.GateConfiguration{
 			Type:        fleetupdatestrategies.GateType(gate.Type),
-			DisplayName: kubernetesfleet.OptionalString(gate.DisplayName),
+			DisplayName: optionalString(gate.DisplayName),
 		})
 	}
 	return &out

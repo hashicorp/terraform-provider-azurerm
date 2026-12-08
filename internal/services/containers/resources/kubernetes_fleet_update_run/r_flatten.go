@@ -6,7 +6,7 @@ package kubernetes_fleet_update_run
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
+	kubernetesfleetupdatestrategy "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 )
 
 func flattenKubernetesFleetUpdateRunManagedClusterUpdate(input updateruns.ManagedClusterUpdate) []KubernetesFleetUpdateRunResourceManagedClusterUpdateSchema {
@@ -47,7 +47,7 @@ func flattenKubernetesFleetUpdateRunStage(input []updateruns.UpdateStage) []Kube
 			Group:                   flattenKubernetesFleetUpdateRunGroup(stage.Groups),
 			BeforeGate:              flattenGates(stage.BeforeGates),
 			AfterGate:               flattenGates(stage.AfterGates),
-			MaxConcurrency:          kubernetesfleet.Concurrency(stage.MaxConcurrency, "50"),
+			MaxConcurrency:          kubernetesfleetupdatestrategy.Concurrency(stage.MaxConcurrency, "50"),
 		})
 	}
 	return output
@@ -64,18 +64,18 @@ func flattenKubernetesFleetUpdateRunGroup(input *[]updateruns.UpdateGroup) []Kub
 			Name:           group.Name,
 			BeforeGate:     flattenGates(group.BeforeGates),
 			AfterGate:      flattenGates(group.AfterGates),
-			MaxConcurrency: kubernetesfleet.Concurrency(group.MaxConcurrency, "1"),
+			MaxConcurrency: kubernetesfleetupdatestrategy.Concurrency(group.MaxConcurrency, "1"),
 		})
 	}
 
 	return output
 }
 
-func flattenGates(input *[]updateruns.GateConfiguration) []kubernetesfleet.Gate {
-	out := make([]kubernetesfleet.Gate, 0)
+func flattenGates(input *[]updateruns.GateConfiguration) []kubernetesfleetupdatestrategy.Gate {
+	out := make([]kubernetesfleetupdatestrategy.Gate, 0)
 	if input != nil {
 		for _, gate := range *input {
-			out = append(out, kubernetesfleet.Gate{
+			out = append(out, kubernetesfleetupdatestrategy.Gate{
 				Type:        string(gate.Type),
 				DisplayName: pointer.From(gate.DisplayName),
 			})

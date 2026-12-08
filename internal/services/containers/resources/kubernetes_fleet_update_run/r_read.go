@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
+	kubernetesfleetupdatestrategy "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
@@ -79,17 +79,17 @@ type KubernetesFleetUpdateRunResourceManagedClusterUpdateUpgradeSchema struct {
 }
 
 type KubernetesFleetUpdateRunResourceUpdateGroupSchema struct {
-	Name           string                 `tfschema:"name"`
-	BeforeGate     []kubernetesfleet.Gate `tfschema:"before_gate"`
-	AfterGate      []kubernetesfleet.Gate `tfschema:"after_gate"`
-	MaxConcurrency string                 `tfschema:"max_concurrency"`
+	Name           string                               `tfschema:"name"`
+	BeforeGate     []kubernetesfleetupdatestrategy.Gate `tfschema:"before_gate"`
+	AfterGate      []kubernetesfleetupdatestrategy.Gate `tfschema:"after_gate"`
+	MaxConcurrency string                               `tfschema:"max_concurrency"`
 }
 
 type KubernetesFleetUpdateRunResourceUpdateStageSchema struct {
 	AfterStageWaitInSeconds int64                                               `tfschema:"after_stage_wait_in_seconds"`
 	Group                   []KubernetesFleetUpdateRunResourceUpdateGroupSchema `tfschema:"group"`
 	Name                    string                                              `tfschema:"name"`
-	BeforeGate              []kubernetesfleet.Gate                              `tfschema:"before_gate"`
-	AfterGate               []kubernetesfleet.Gate                              `tfschema:"after_gate"`
+	BeforeGate              []kubernetesfleetupdatestrategy.Gate                `tfschema:"before_gate"`
+	AfterGate               []kubernetesfleetupdatestrategy.Gate                `tfschema:"after_gate"`
 	MaxConcurrency          string                                              `tfschema:"max_concurrency"`
 }

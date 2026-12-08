@@ -6,7 +6,6 @@ package kubernetes_fleet_update_strategy
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetupdatestrategies"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -34,9 +33,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
-					"before_gate":     kubernetesfleet.GateSchema(),
-					"after_gate":      kubernetesfleet.GateSchema(),
-					"max_concurrency": kubernetesfleet.ConcurrencySchema("50"),
+					"before_gate":     GateSchema(),
+					"after_gate":      GateSchema(),
+					"max_concurrency": ConcurrencySchema("50"),
 
 					"group": {
 						Type:     pluginsdk.TypeList,
@@ -50,9 +49,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
-								"before_gate":     kubernetesfleet.GateSchema(),
-								"after_gate":      kubernetesfleet.GateSchema(),
-								"max_concurrency": kubernetesfleet.ConcurrencySchema("1"),
+								"before_gate":     GateSchema(),
+								"after_gate":      GateSchema(),
+								"max_concurrency": ConcurrencySchema("1"),
 							},
 						},
 					},

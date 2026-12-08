@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package kubernetesfleet
+package kubernetes_fleet_update_strategy
 
 import (
 	"regexp"
@@ -13,20 +13,6 @@ import (
 type Gate struct {
 	DisplayName string `tfschema:"display_name"`
 	Type        string `tfschema:"type"`
-}
-
-func OptionalString(value string) *string {
-	if value == "" {
-		return nil
-	}
-	return &value
-}
-
-func Concurrency(value *string, defaultValue string) string {
-	if value == nil {
-		return defaultValue
-	}
-	return *value
 }
 
 func GateSchema() *pluginsdk.Schema {
@@ -51,6 +37,13 @@ func GateSchema() *pluginsdk.Schema {
 	}
 }
 
+func Concurrency(value *string, defaultValue string) string {
+	if value == nil {
+		return defaultValue
+	}
+	return *value
+}
+
 func ConcurrencySchema(defaultValue string) *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Description:  "The maximum number or percentage of clusters that can be upgraded concurrently.",
@@ -59,4 +52,11 @@ func ConcurrencySchema(defaultValue string) *pluginsdk.Schema {
 		Default:      defaultValue,
 		ValidateFunc: validation.StringMatch(regexp.MustCompile(`^([1-9][0-9]*|([1-9]|[1-9][0-9]|100)%)$`), "must be a positive number or a percentage from 1% to 100%"),
 	}
+}
+
+func optionalString(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
 }
