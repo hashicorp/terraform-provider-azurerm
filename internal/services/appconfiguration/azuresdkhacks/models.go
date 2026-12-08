@@ -40,7 +40,7 @@ type KeyValue struct {
 
 // MarshalJSON is the custom marshaler for KeyValue.
 func (kv KeyValue) MarshalJSON() ([]byte, error) {
-	objectMap := make(map[string]interface{})
+	objectMap := make(map[string]any)
 	if kv.Key != nil {
 		objectMap["key"] = kv.Key
 	}
