@@ -10,7 +10,7 @@ description: |-
 
 Manages an Elastic Job Private Endpoint.
 
-~> **Note:** After an Elastic Job Private Endpoint is created, the resulting private endpoint connection starts in a `Pending` state and must be approved on the target SQL Server before the Elastic Job Agent can communicate over it. Due to an Azure SQL service limitation, only one unapproved Elastic Job Private Endpoint can be pending per Elastic Job Agent at a time; creating another private endpoint on the same agent before the previous one is approved returns `409 ElasticJobAgentIsBusy`.
+~> **Note:** After creation, the private endpoint connection must be approved on the target SQL Server before the Elastic Job Agent can use it. Only one unapproved private endpoint can be pending per Elastic Job Agent at a time.
 
 ## Example Usage
 
