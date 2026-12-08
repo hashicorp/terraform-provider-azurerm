@@ -6,7 +6,7 @@ package kubernetes_fleet_update_run
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
-	kubernetesfleetupdatestrategy "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 )
 
 func flattenKubernetesFleetUpdateRunManagedClusterUpdate(input updateruns.ManagedClusterUpdate) []KubernetesFleetUpdateRunResourceManagedClusterUpdateSchema {
@@ -47,7 +47,7 @@ func flattenKubernetesFleetUpdateRunStage(input []updateruns.UpdateStage) []Kube
 			Group:                   flattenKubernetesFleetUpdateRunGroup(stage.Groups),
 			BeforeGate:              flattenGates(stage.BeforeGates),
 			AfterGate:               flattenGates(stage.AfterGates),
-			MaxConcurrency:          kubernetesfleetupdatestrategy.Concurrency(stage.MaxConcurrency, "50"),
+			MaxConcurrency:          kubernetes_fleet_update_strategy.Concurrency(stage.MaxConcurrency, "50"),
 		})
 	}
 	return output
@@ -64,18 +64,18 @@ func flattenKubernetesFleetUpdateRunGroup(input *[]updateruns.UpdateGroup) []Kub
 			Name:           group.Name,
 			BeforeGate:     flattenGates(group.BeforeGates),
 			AfterGate:      flattenGates(group.AfterGates),
-			MaxConcurrency: kubernetesfleetupdatestrategy.Concurrency(group.MaxConcurrency, "1"),
+			MaxConcurrency: kubernetes_fleet_update_strategy.Concurrency(group.MaxConcurrency, "1"),
 		})
 	}
 
 	return output
 }
 
-func flattenGates(input *[]updateruns.GateConfiguration) []kubernetesfleetupdatestrategy.Gate {
-	out := make([]kubernetesfleetupdatestrategy.Gate, 0)
+func flattenGates(input *[]updateruns.GateConfiguration) []kubernetes_fleet_update_strategy.Gate {
+	out := make([]kubernetes_fleet_update_strategy.Gate, 0)
 	if input != nil {
 		for _, gate := range *input {
-			out = append(out, kubernetesfleetupdatestrategy.Gate{
+			out = append(out, kubernetes_fleet_update_strategy.Gate{
 				Type:        string(gate.Type),
 				DisplayName: pointer.From(gate.DisplayName),
 			})

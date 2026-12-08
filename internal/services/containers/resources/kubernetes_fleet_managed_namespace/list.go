@@ -21,10 +21,12 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ListResource struct{}
-type listModel struct {
-	FleetId types.String `tfsdk:"kubernetes_fleet_manager_id"`
-}
+type (
+	ListResource struct{}
+	listModel    struct {
+		FleetId types.String `tfsdk:"kubernetes_fleet_manager_id"`
+	}
+)
 
 var _ sdk.FrameworkListWrappedResourceWithConfig = ListResource{}
 
@@ -32,6 +34,7 @@ func (ListResource) ResourceFunc() *pluginsdk.Resource { return sdk.WrappedResou
 func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
 	response.TypeName = Resource{}.ResourceType()
 }
+
 func (ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
 	response.Schema = schema.Schema{Attributes: map[string]schema.Attribute{
 		"kubernetes_fleet_manager_id": schema.StringAttribute{

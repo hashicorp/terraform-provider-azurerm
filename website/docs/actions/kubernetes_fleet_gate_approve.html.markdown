@@ -8,7 +8,7 @@ description: |-
 
 # azurerm_kubernetes_fleet_gate_approve
 
-Approves an existing pending approval gate, allowing the update run to proceed. Gates are created by the Fleet service when an update run executes; obtain the gate ID from Azure.
+Approves an existing pending approval gate, allowing the update run to proceed. Gates are created by the Fleet service when an update run executes; use the `azurerm_kubernetes_fleet_gates` data source to discover their IDs and states.
 
 The action requires Azure to return an ETag and uses it to protect against concurrent changes.
 

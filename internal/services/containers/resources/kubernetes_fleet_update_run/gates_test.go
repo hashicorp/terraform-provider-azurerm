@@ -18,6 +18,7 @@ func TestAccKubernetesFleetUpdateRun_gates(t *testing.T) {
 		{
 			Config: r.withGates(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("stage.0.after_gate.0.display_name").HasValue("stage approval"),
 				check.That(data.ResourceName).Key("stage.0.group.0.before_gate.0.type").HasValue("Approval"),
 				check.That(data.ResourceName).Key("stage.0.max_concurrency").HasValue("50%"),
@@ -27,6 +28,7 @@ func TestAccKubernetesFleetUpdateRun_gates(t *testing.T) {
 		{
 			Config: r.withGates(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("stage.0.after_gate.#").HasValue("0"),
 				check.That(data.ResourceName).Key("stage.0.group.0.before_gate.#").HasValue("0"),
 			),

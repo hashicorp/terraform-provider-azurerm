@@ -5,6 +5,7 @@ package kubernetes_fleet_auto_upgrade_profile
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -26,8 +27,10 @@ import (
 
 type Resource struct{}
 
-var _ sdk.ResourceWithUpdate = Resource{}
-var _ sdk.ResourceWithIdentity = Resource{}
+var (
+	_ sdk.ResourceWithUpdate   = Resource{}
+	_ sdk.ResourceWithIdentity = Resource{}
+)
 
 func optionalString(value string) *string {
 	if value == "" {
@@ -112,10 +115,10 @@ func (Resource) Attributes() map[string]*pluginsdk.Schema { return map[string]*p
 
 func (model Model) validate() error {
 	if model.Channel == string(autoupgradeprofiles.UpgradeChannelTargetKubernetesVersion) && model.TargetKubernetesVersion == "" {
-		return fmt.Errorf("target_kubernetes_version is required when channel is TargetKubernetesVersion")
+		return errors.New("target_kubernetes_version is required when channel is TargetKubernetesVersion")
 	}
 	if model.Channel != string(autoupgradeprofiles.UpgradeChannelTargetKubernetesVersion) && model.TargetKubernetesVersion != "" {
-		return fmt.Errorf("target_kubernetes_version is only supported when channel is TargetKubernetesVersion")
+		return errors.New("target_kubernetes_version is only supported when channel is TargetKubernetesVersion")
 	}
 	return nil
 }

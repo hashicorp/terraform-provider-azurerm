@@ -19,10 +19,12 @@ import (
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 )
 
-type Action struct{ sdk.ActionMetadata }
-type Model struct {
-	GateId types.String `tfsdk:"gate_id"`
-}
+type (
+	Action struct{ sdk.ActionMetadata }
+	Model  struct {
+		GateId types.String `tfsdk:"gate_id"`
+	}
+)
 
 var _ sdk.Action = &Action{}
 

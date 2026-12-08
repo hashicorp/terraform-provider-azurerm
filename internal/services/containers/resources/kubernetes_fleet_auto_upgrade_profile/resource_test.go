@@ -34,6 +34,7 @@ func TestAccKubernetesFleetAutoUpgradeProfile_update(t *testing.T) {
 		{
 			Config: r.config(data, "Rapid", true, "Consistent"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("channel").HasValue("Rapid"),
 				check.That(data.ResourceName).Key("disabled").HasValue("true"),
 				check.That(data.ResourceName).Key("node_image_selection").HasValue("Consistent"),
@@ -43,9 +44,11 @@ func TestAccKubernetesFleetAutoUpgradeProfile_update(t *testing.T) {
 		{
 			Config: r.config(data, "Stable", false, "Latest"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("disabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

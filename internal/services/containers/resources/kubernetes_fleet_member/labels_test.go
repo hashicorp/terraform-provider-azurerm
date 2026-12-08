@@ -19,6 +19,7 @@ func TestAccKubernetesFleetMember_labels(t *testing.T) {
 		{
 			Config: r.withLabels(data, `labels = { environment = "test" }`),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("labels.environment").HasValue("test"),
 			),
 		},
@@ -26,13 +27,16 @@ func TestAccKubernetesFleetMember_labels(t *testing.T) {
 		{
 			Config: r.withLabels(data, `labels = { environment = "production", region = "west" }`),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("labels.environment").HasValue("production"),
 				check.That(data.ResourceName).Key("labels.region").HasValue("west"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withLabels(data, ""),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("labels.%").HasValue("0"),
 			),
 		},

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
-	kubernetesfleetupdatestrategy "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -141,7 +141,7 @@ func expandKubernetesFleetUpdateRunGroup(input []KubernetesFleetUpdateRunResourc
 	return &output
 }
 
-func expandGates(input []kubernetesfleetupdatestrategy.Gate) *[]updateruns.GateConfiguration {
+func expandGates(input []kubernetes_fleet_update_strategy.Gate) *[]updateruns.GateConfiguration {
 	if len(input) == 0 {
 		return nil
 	}

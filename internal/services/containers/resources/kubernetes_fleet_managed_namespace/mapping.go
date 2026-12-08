@@ -4,7 +4,7 @@
 package kubernetes_fleet_managed_namespace
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetmanagednamespaces"
@@ -29,10 +29,10 @@ func expandNamespace(model Model) *fleetmanagednamespaces.ManagedNamespaceProper
 		p := model.NetworkPolicy[0]
 		props.DefaultNetworkPolicy = &fleetmanagednamespaces.NetworkPolicy{}
 		if p.Ingress != "" {
-			props.DefaultNetworkPolicy.Ingress = pointer.To(fleetmanagednamespaces.PolicyRule(p.Ingress))
+			props.DefaultNetworkPolicy.Ingress = pointer.ToEnum[fleetmanagednamespaces.PolicyRule](p.Ingress)
 		}
 		if p.Egress != "" {
-			props.DefaultNetworkPolicy.Egress = pointer.To(fleetmanagednamespaces.PolicyRule(p.Egress))
+			props.DefaultNetworkPolicy.Egress = pointer.ToEnum[fleetmanagednamespaces.PolicyRule](p.Egress)
 		}
 	}
 	if len(model.ResourceQuota) != 0 {
@@ -49,17 +49,17 @@ func expandNamespace(model Model) *fleetmanagednamespaces.ManagedNamespaceProper
 
 func expandPlacement(p Placement) (*fleetmanagednamespaces.PropagationPolicy, error) {
 	if len(p.ClusterNames) > 0 && len(p.Selector) > 0 {
-		return nil, fmt.Errorf("placement_cluster_names and placement_selector cannot both be specified")
+		return nil, errors.New("placement_cluster_names and placement_selector cannot both be specified")
 	}
 	if len(p.ClusterNames) > 0 && p.Type != string(fleetmanagednamespaces.PlacementTypePickFixed) {
-		return nil, fmt.Errorf("placement_cluster_names requires placement_type to be PickFixed")
+		return nil, errors.New("placement_cluster_names requires placement_type to be PickFixed")
 	}
 	if len(p.Selector) > 0 && p.Type != string(fleetmanagednamespaces.PlacementTypePickAll) {
-		return nil, fmt.Errorf("placement_selector requires placement_type to be PickAll")
+		return nil, errors.New("placement_selector requires placement_type to be PickAll")
 	}
 	policy := &fleetmanagednamespaces.PlacementV1PlacementPolicy{}
 	if p.Type != "" {
-		policy.PlacementType = pointer.To(fleetmanagednamespaces.PlacementType(p.Type))
+		policy.PlacementType = pointer.ToEnum[fleetmanagednamespaces.PlacementType](p.Type)
 	}
 	if p.Type == string(fleetmanagednamespaces.PlacementTypePickFixed) {
 		clusterNames := p.ClusterNames
@@ -73,10 +73,10 @@ func expandPlacement(p Placement) (*fleetmanagednamespaces.PropagationPolicy, er
 		for _, t := range p.Toleration {
 			out := fleetmanagednamespaces.PlacementV1Toleration{Key: optionalString(t.Key), Value: optionalString(t.Value)}
 			if t.Effect != "" {
-				out.Effect = pointer.To(fleetmanagednamespaces.TaintEffect(t.Effect))
+				out.Effect = pointer.ToEnum[fleetmanagednamespaces.TaintEffect](t.Effect)
 			}
 			if t.Operator != "" {
-				out.Operator = pointer.To(fleetmanagednamespaces.TolerationOperator(t.Operator))
+				out.Operator = pointer.ToEnum[fleetmanagednamespaces.TolerationOperator](t.Operator)
 			}
 			tolerations = append(tolerations, out)
 		}
@@ -111,7 +111,7 @@ func expandPlacement(p Placement) (*fleetmanagednamespaces.PropagationPolicy, er
 				term.PropertySelector = &fleetmanagednamespaces.PlacementV1PropertySelector{MatchExpressions: expressions}
 			}
 			if term.LabelSelector == nil && term.PropertySelector == nil {
-				return nil, fmt.Errorf("each placement selector must contain a label or property selector")
+				return nil, errors.New("each placement selector must contain a label or property selector")
 			}
 			terms = append(terms, term)
 		}

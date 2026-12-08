@@ -46,6 +46,7 @@ func TestAccKubernetesFleetManagedNamespace_update(t *testing.T) {
     cpu_limit = "2"
   }`),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("labels.environment").HasValue("production"),
 				check.That(data.ResourceName).Key("placement_selector.0.match_labels.environment").HasValue("production"),
 				check.That(data.ResourceName).Key("default_resource_quota.0.cpu_limit").HasValue("2"),
@@ -55,11 +56,13 @@ func TestAccKubernetesFleetManagedNamespace_update(t *testing.T) {
 		{
 			Config: r.config(data, fleetID, location, "test", ""),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("placement_type").HasValue("PickAll"),
 				check.That(data.ResourceName).Key("placement_selector.#").HasValue("0"),
 				check.That(data.ResourceName).Key("default_resource_quota.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
-	kubernetesfleetupdatestrategy "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -97,9 +97,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
-					"before_gate":     kubernetesfleetupdatestrategy.GateSchema(),
-					"after_gate":      kubernetesfleetupdatestrategy.GateSchema(),
-					"max_concurrency": kubernetesfleetupdatestrategy.ConcurrencySchema("50"),
+					"before_gate":     kubernetes_fleet_update_strategy.GateSchema(),
+					"after_gate":      kubernetes_fleet_update_strategy.GateSchema(),
+					"max_concurrency": kubernetes_fleet_update_strategy.ConcurrencySchema("50"),
 
 					"group": {
 						Type:     pluginsdk.TypeList,
@@ -113,9 +113,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
-								"before_gate":     kubernetesfleetupdatestrategy.GateSchema(),
-								"after_gate":      kubernetesfleetupdatestrategy.GateSchema(),
-								"max_concurrency": kubernetesfleetupdatestrategy.ConcurrencySchema("1"),
+								"before_gate":     kubernetes_fleet_update_strategy.GateSchema(),
+								"after_gate":      kubernetes_fleet_update_strategy.GateSchema(),
+								"max_concurrency": kubernetes_fleet_update_strategy.ConcurrencySchema("1"),
 							},
 						},
 					},

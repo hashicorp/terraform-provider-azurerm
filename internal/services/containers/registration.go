@@ -26,6 +26,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_cluster_extension"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_cluster_node_pool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_auto_upgrade_profile"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_gates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_managed_namespace"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_manager"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_run"
@@ -91,6 +92,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 	dataSources := []sdk.DataSource{
 		container_registry_cache_rule.DataSource{},
 		kubernetes_automatic_cluster.DataSource{},
+		kubernetes_fleet_gates.DataSource{},
 		kubernetes_fleet_manager.DataSource{},
 		kubernetes_node_pool_snapshot.DataSource{},
 	}

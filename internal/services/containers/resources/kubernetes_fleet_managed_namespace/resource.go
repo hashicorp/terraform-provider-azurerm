@@ -24,8 +24,10 @@ import (
 
 type Resource struct{}
 
-var _ sdk.ResourceWithUpdate = Resource{}
-var _ sdk.ResourceWithIdentity = Resource{}
+var (
+	_ sdk.ResourceWithUpdate   = Resource{}
+	_ sdk.ResourceWithIdentity = Resource{}
+)
 
 func (Resource) ResourceType() string { return "azurerm_kubernetes_fleet_managed_namespace" }
 func (Resource) Description() string  { return "Manages a Kubernetes Fleet Managed Namespace." }
@@ -33,6 +35,7 @@ func (Resource) ModelObject() any     { return &Model{} }
 func (Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return fleetmanagednamespaces.ValidateManagedNamespaceID
 }
+
 func (Resource) Identity() resourceids.ResourceId {
 	return &fleetmanagednamespaces.ManagedNamespaceId{}
 }
