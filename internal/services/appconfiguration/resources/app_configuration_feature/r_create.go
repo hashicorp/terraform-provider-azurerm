@@ -84,8 +84,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				kv, err := client.GetKeyValue(ctx, featureKey, model.Label, "", "", "", []appconfiguration.KeyValueFields{})
 				if err != nil {
-					var v autorest.DetailedError
-					if errors.As(err, &v) {
+					if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 						if !response.WasNotFound(v.Response) {
 							return fmt.Errorf("got http status code %d while checking for key's %q existence: %+v", v.Response.StatusCode, featureKey, v.Error())
 						}

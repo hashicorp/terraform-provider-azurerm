@@ -45,15 +45,15 @@ func resourceSynapseSQLPoolWorkloadGroupCreateUpdate(d *pluginsdk.ResourceData, 
 	parameters := synapse.WorkloadGroup{
 		WorkloadGroupProperties: &synapse.WorkloadGroupProperties{
 			Importance:                   pointer.To(d.Get("importance").(string)),
-			MaxResourcePercent:           pointer.To(int32(d.Get("max_resource_percent").(int))),
+			MaxResourcePercent:           pointer.To(int32(d.Get("max_resource_percent").(int))), //nolint:gosec // the schema limits this to 1-100
 			MaxResourcePercentPerRequest: pointer.To(d.Get("max_resource_percent_per_request").(float64)),
-			MinResourcePercent:           pointer.To(int32(d.Get("min_resource_percent").(int))),
+			MinResourcePercent:           pointer.To(int32(d.Get("min_resource_percent").(int))), //nolint:gosec // the schema limits this to 0-100
 			MinResourcePercentPerRequest: pointer.To(d.Get("min_resource_percent_per_request").(float64)),
 		},
 	}
 
 	if timeout, ok := d.GetOk("query_execution_timeout_in_seconds"); ok {
-		parameters.QueryExecutionTimeout = pointer.To(int32(timeout.(int)))
+		parameters.QueryExecutionTimeout = pointer.To(int32(timeout.(int))) //nolint:gosec // the schema limits this to what fits in 32 bits
 	}
 
 	future, err := client.CreateOrUpdate(ctx, id.ResourceGroup, id.WorkspaceName, id.SqlPoolName, id.WorkloadGroupName, parameters)

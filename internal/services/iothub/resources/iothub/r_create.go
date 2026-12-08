@@ -136,7 +136,7 @@ func resourceIotHubCreate(d *pluginsdk.ResourceData, meta any) error {
 			eh.RetentionTimeInDays = pointer.To(int64(retention.(int)))
 		}
 		if partitionOk {
-			eh.PartitionCount = pointer.To(int32(partition.(int)))
+			eh.PartitionCount = pointer.To(int32(partition.(int))) //nolint:gosec // the schema limits this to 2-128
 		}
 
 		props.Properties.EventHubEndpoints = map[string]*devices.EventHubProperties{

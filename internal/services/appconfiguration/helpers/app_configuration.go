@@ -68,8 +68,7 @@ func AppConfigurationGetKeyRefreshFunc(ctx context.Context, client *appconfigura
 	return func() (any, string, error) {
 		res, err := client.GetKeyValue(ctx, key, label, "", "", "", []appconfiguration.KeyValueFields{})
 		if err != nil {
-			var v autorest.DetailedError
-			if errors.As(err, &v) {
+			if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 				if response.WasForbidden(v.Response) {
 					return "Forbidden", "Forbidden", nil
 				}

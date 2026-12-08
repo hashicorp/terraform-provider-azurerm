@@ -71,8 +71,7 @@ func (k Resource) Read() sdk.ResourceFunc {
 
 			kv, err := client.GetKeyValue(ctx, nestedItemId.Key, nestedItemId.Label, "", "", "", []appconfiguration.KeyValueFields{})
 			if err != nil {
-				var v autorest.DetailedError
-				if errors.As(err, &v) {
+				if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 					if response.WasNotFound(v.Response) {
 						return metadata.MarkAsGone(nestedItemId)
 					}

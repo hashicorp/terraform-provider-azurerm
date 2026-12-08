@@ -115,7 +115,7 @@ func flattenApiManagementAdditionalLocations(input *[]apimanagementservice.Addit
 		}
 
 		results = append(results, map[string]any{
-			"capacity":                      int32(prop.Sku.Capacity),
+			"capacity":                      int(prop.Sku.Capacity),
 			"gateway_regional_url":          pointer.From(prop.GatewayRegionalURL),
 			"location":                      location.NormalizeNilable(pointer.To(prop.Location)),
 			"private_ip_addresses":          pointer.From(prop.PrivateIPAddresses),

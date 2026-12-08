@@ -57,8 +57,8 @@ func resourceSynapseIntegrationRuntimeAzureCreateUpdate(d *pluginsdk.ResourceDat
 					Location: pointer.To(location.Normalize(d.Get("location").(string))),
 					DataFlowProperties: &synapse.IntegrationRuntimeDataFlowProperties{
 						ComputeType: synapse.DataFlowComputeType(d.Get("compute_type").(string)),
-						CoreCount:   pointer.To(int32(d.Get("core_count").(int))),
-						TimeToLive:  pointer.To(int32(d.Get("time_to_live_min").(int))),
+						CoreCount:   pointer.To(int32(d.Get("core_count").(int))),       //nolint:gosec // the schema only allows a fixed list of sizes
+						TimeToLive:  pointer.To(int32(d.Get("time_to_live_min").(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 					},
 				},
 			},

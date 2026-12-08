@@ -19,14 +19,12 @@ func HandleAzureSdkForGoBug2824(id string) string {
 }
 
 func WasBadRequestWithNotExist(resp *http.Response, err error) bool {
-	var e autorest.DetailedError
-	ok := errors.As(err, &e)
+	e, ok := errors.AsType[autorest.DetailedError](err)
 	if !ok {
 		return false
 	}
 
-	var r *azure.RequestError
-	ok = errors.As(e.Original, &r)
+	r, ok := errors.AsType[*azure.RequestError](e.Original)
 	if !ok {
 		return false
 	}

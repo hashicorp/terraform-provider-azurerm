@@ -116,7 +116,7 @@ func ExpandMapStringPtrString(input map[string]any) map[string]*string {
 // ExpandInt32Slice converts a slice of interface{} to a pointer to a slice of int32s.
 // Nil elements are converted to 0.
 func ExpandInt32Slice(input []any) *[]int32 {
-	return ExpandSlice(input, func(i int) int32 { return int32(i) }, true)
+	return ExpandSlice(input, func(i int) int32 { return int32(i) }, true) //nolint:gosec // callers pass values their schema already limits to 32 bits
 }
 
 // ExpandInt64Slice converts a slice of interface{} to a pointer to a slice of int64s.

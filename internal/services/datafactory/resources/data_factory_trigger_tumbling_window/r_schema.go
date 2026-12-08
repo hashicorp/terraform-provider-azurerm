@@ -4,6 +4,8 @@
 package data_factory_trigger_tumbling_window
 
 import (
+	"math"
+
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -43,7 +45,7 @@ func dataFactoryTriggerTumblingWindowSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.IntAtLeast(1),
+			ValidateFunc: validation.IntBetween(1, math.MaxInt32),
 		},
 
 		"pipeline": {
@@ -146,7 +148,7 @@ func dataFactoryTriggerTumblingWindowSchema() map[string]*pluginsdk.Schema {
 						Description:  "The maximum retry attempts if the pipeline run failed.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
-						ValidateFunc: validation.IntAtLeast(1),
+						ValidateFunc: validation.IntBetween(1, math.MaxInt32),
 					},
 
 					"interval": {
@@ -154,7 +156,7 @@ func dataFactoryTriggerTumblingWindowSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      30,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 				},
 			},

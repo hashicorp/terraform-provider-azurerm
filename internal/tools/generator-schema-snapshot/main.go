@@ -24,7 +24,7 @@ func main() {
 	rt := os.Args[1]
 	res, ok := provider.AzureProvider().ResourcesMap[rt]
 	if !ok {
-		log.Fatalf("unknown resource type %q", rt)
+		log.Fatalf("unknown resource type %q", rt) //nolint:gosec // internal tool, the value is its own argument
 	}
 
 	f := jen.NewFile("main")

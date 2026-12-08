@@ -77,8 +77,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				kv, err := client.GetKeyValue(ctx, model.Key, model.Label, "", "", "", []appconfiguration.KeyValueFields{})
 				if err != nil {
-					var v autorest.DetailedError
-					if errors.As(err, &v) {
+					if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 						if !response.WasNotFound(v.Response) {
 							return fmt.Errorf("checking for presence of existing %s: %+v", nestedItemId, err)
 						}

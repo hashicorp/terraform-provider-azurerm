@@ -1145,7 +1145,7 @@ func expandPoolEndpointConfiguration(list []any) (*pool.PoolEndpointConfiguratio
 
 		name := inboundNatPool["name"].(string)
 		protocol := pool.InboundEndpointProtocol(inboundNatPool["protocol"].(string))
-		backendPort := int32(inboundNatPool["backend_port"].(int))
+		backendPort := int32(inboundNatPool["backend_port"].(int)) //nolint:gosec // the schema only allows a port number
 		frontendPortRange := inboundNatPool["frontend_port_range"].(string)
 		parts := strings.Split(frontendPortRange, "-")
 		frontendPortRangeStart, err := strconv.Atoi(parts[0])
@@ -1183,7 +1183,7 @@ func expandPoolNetworkSecurityGroupRule(list []any) []pool.NetworkSecurityGroupR
 	for _, groupRule := range list {
 		groupRuleMap := groupRule.(map[string]any)
 
-		priority := int32(groupRuleMap["priority"].(int))
+		priority := int32(groupRuleMap["priority"].(int)) //nolint:gosec // the schema limits this to what fits in 32 bits
 		sourceAddressPrefix := groupRuleMap["source_address_prefix"].(string)
 		access := pool.NetworkSecurityGroupRuleAccess(groupRuleMap["access"].(string))
 

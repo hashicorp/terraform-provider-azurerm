@@ -4,6 +4,7 @@
 package synapse_integration_runtime_azure
 
 import (
+	"math"
 	"regexp"
 
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
@@ -73,10 +74,11 @@ func synapseIntegrationRuntimeAzureSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"time_to_live_min": {
-			Description: "Time to live (in minutes) setting of the cluster which will execute data flow job.",
-			Type:        pluginsdk.TypeInt,
-			Optional:    true,
-			Default:     0,
+			Description:  "Time to live (in minutes) setting of the cluster which will execute data flow job.",
+			Type:         pluginsdk.TypeInt,
+			Optional:     true,
+			Default:      0,
+			ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 		},
 	}
 }

@@ -93,8 +93,7 @@ func resourceApiManagementSubscriptionCreateUpdate(d *pluginsdk.ResourceData, me
 		if _, err := client.CreateOrUpdate(ctx, id, params, subscription.CreateOrUpdateOperationOptions{AppType: pointer.To(subscription.AppTypeDeveloperPortal), Notify: pointer.To(false)}); err != nil {
 			// APIM admins set limit on number of subscriptions to a product.  In order to be able to correctly enforce that limit service cannot let simultaneous creations
 			// to go through and first one wins/subsequent one gets 412 and that client/user can retry. This ensures that we have proper limits enforces as desired by APIM admin.
-			var v autorest.DetailedError
-			if errors.As(err, &v) && v.StatusCode == http.StatusPreconditionFailed {
+			if v, ok := errors.AsType[autorest.DetailedError](err); ok && v.StatusCode == http.StatusPreconditionFailed {
 				return pluginsdk.RetryableError(err)
 			}
 			return pluginsdk.NonRetryableError(err)

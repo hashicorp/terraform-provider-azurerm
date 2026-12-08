@@ -31,7 +31,7 @@ linters:
     - fatcontext                # detects nested contexts accidentally rebuilt in loops and function literals
     - gocheckcompilerdirectives # checks //go: compiler directive comments are valid
     - gocritic                  # linter for Go source code that specializes in simplifying code
-    - gosec                     # only its weak cryptography rules: old hashes and ciphers, bad TLS settings, short keys - see settings below
+    - gosec                     # security checks: weak cryptography, injection, unsafe file handling - see settings below
     - govet                     # reports suspicious constructs, roughly the same as 'go vet'
     - iface                     # finds interfaces that are identical, unused, or only returned where the concrete type would do
     - ineffassign               # detects when assignments to existing variables are not used
@@ -91,22 +91,14 @@ linters:
     errorlint:
       errorf: false # would ask for %w in every fmt.Errorf, which changes what callers can match on - not something to do wholesale
     gosec:
-      includes: # https://github.com/securego/gosec/blob/master/RULES.md
-        - G401 # use of MD5 or SHA1
-        - G402 # bad TLS connection settings
-        - G403 # RSA keys shorter than 2048 bits
-        - G404 # insecure random number source (math/rand)
-        - G405 # use of DES or RC4
-        - G406 # use of MD4 or RIPEMD160
-        - G407 # hardcoded IV/nonce for encryption
-        - G408 # ssh.PublicKeyCallback misuse that can bypass authentication
-        - G501 # import of crypto/md5
-        - G502 # import of crypto/des
-        - G503 # import of crypto/rc4
-        - G504 # import of net/http/cgi
-        - G505 # import of crypto/sha1
-        - G506 # import of golang.org/x/crypto/md4
-        - G507 # import of golang.org/x/crypto/ripemd160
+      excludes: # every other rule is on - https://github.com/securego/gosec/blob/master/RULES.md
+        - G101 # hardcoded credentials: what it finds are throwaway test passwords
+        - G104 # unchecked errors: errcheck does this
+        - G204 # running a command built from variables: the internal tools run gofmt, goimports and git
+        - G301 # directory permissions: the internal generators write source files anyone may read
+        - G302 # file permissions on open or chmod: as above
+        - G304 # file path from a variable: the provider and its tools read the files they are pointed at
+        - G306 # file permissions on write: as above
     govet:
       enable:
         - nilness # reports impossible/redundant nil comparisons and nil pointer dereferences

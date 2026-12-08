@@ -68,7 +68,7 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 
 	if getEnvBoolIfValueAbsent(d.UseAKSWorkloadIdentity, "ARM_USE_AKS_WORKLOAD_IDENTITY") && os.Getenv("AZURE_FEDERATED_TOKEN_FILE") != "" {
 		path := os.Getenv("AZURE_FEDERATED_TOKEN_FILE")
-		fileTokenRaw, err := os.ReadFile(path)
+		fileTokenRaw, err := os.ReadFile(path) //nolint:gosec // the path comes from the user's own environment
 		if err != nil {
 			return nil, fmt.Errorf("reading OIDC Token from file %q provided by AKS Workload Identity: %+v", path, err)
 		}

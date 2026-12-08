@@ -179,8 +179,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			iter, err := client.GetKeyValuesComplete(ctx, model.Key, model.Label, "", "", []appconfiguration.KeyValueFields{})
 			if err != nil {
-				var v autorest.DetailedError
-				if errors.As(err, &v) {
+				if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 					if response.WasNotFound(v.Response) {
 						return fmt.Errorf("key %s was not found", model.Key)
 					}

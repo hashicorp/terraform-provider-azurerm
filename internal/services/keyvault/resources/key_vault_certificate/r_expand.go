@@ -116,7 +116,7 @@ func expandKeyVaultCertificatePolicy(d *pluginsdk.ResourceData) (*keyvault.Certi
 		}
 
 		policy.X509CertificateProperties = &keyvault.X509CertificateProperties{
-			ValidityInMonths:        pointer.To(int32(cert["validity_in_months"].(int))),
+			ValidityInMonths:        pointer.To(int32(cert["validity_in_months"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 			Subject:                 pointer.To(cert["subject"].(string)),
 			KeyUsage:                &keyUsage,
 			Ekus:                    extendedKeyUsage,
@@ -153,12 +153,12 @@ func expandKeyVaultCertificatePolicyLifetimeAction(actions any) *[]keyvault.Life
 
 				d := trigger["days_before_expiry"].(int)
 				if d > 0 {
-					lifetimeAction.Trigger.DaysBeforeExpiry = pointer.To(int32(d))
+					lifetimeAction.Trigger.DaysBeforeExpiry = pointer.To(int32(d)) //nolint:gosec // the schema limits this to what fits in 32 bits
 				}
 
 				p := trigger["lifetime_percentage"].(int)
 				if p > 0 {
-					lifetimeAction.Trigger.LifetimePercentage = pointer.To(int32(p))
+					lifetimeAction.Trigger.LifetimePercentage = pointer.To(int32(p)) //nolint:gosec // the schema limits this to what fits in 32 bits
 				}
 			}
 		}

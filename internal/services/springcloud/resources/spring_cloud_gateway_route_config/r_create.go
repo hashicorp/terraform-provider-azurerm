@@ -94,7 +94,7 @@ func expandGatewayRouteConfigGatewayAPIRouteArray(input []any) *[]appplatform.Ga
 			TokenRelay:  pointer.To(v["token_relay"].(bool)),
 			Predicates:  pluginsdk.ExpandStringSlice(v["predicates"].(*pluginsdk.Set).List()),
 			Filters:     pluginsdk.ExpandStringSlice(v["filters"].(*pluginsdk.Set).List()),
-			Order:       pointer.To(int32(v["order"].(int))),
+			Order:       pointer.To(int32(v["order"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 			Tags:        pluginsdk.ExpandStringSlice(v["classification_tags"].(*pluginsdk.Set).List()),
 		})
 	}

@@ -500,7 +500,7 @@ func (d *resourceIdentityData) exec() error {
 	if d.RewriteTag {
 		goFile := os.Getenv("GOFILE")
 		if goFile != "" {
-			content, err := os.ReadFile(goFile)
+			content, err := os.ReadFile(goFile) //nolint:gosec // internal tool, works on the file it was pointed at
 			if err != nil {
 				return fmt.Errorf("reading %s for self-healing: %w", goFile, err)
 			}
@@ -539,12 +539,12 @@ func (d *resourceIdentityData) exec() error {
 			reTrailing := regexp.MustCompile(`(go run \S*generator-tests resourceidentity.*?)[ \t]+\n`)
 			newContent = reTrailing.ReplaceAllString(newContent, "$1\n")
 
-			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil {
+			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil { //nolint:gosec // internal tool, works on the file it was pointed at
 				return fmt.Errorf("writing %s for self-healing: %w", goFile, err)
 			}
 
 			// Run gofumpt
-			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile)
+			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile) //nolint:gosec // internal tool, formats the file it was pointed at
 			if err := cmd.Run(); err != nil {
 				return fmt.Errorf("running gofumpt on %s: %w", goFile, err)
 			}

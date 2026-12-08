@@ -54,8 +54,8 @@ func resourceIotHubEndpointStorageContainerCreateUpdate(d *pluginsdk.ResourceDat
 	authenticationType := devices.AuthenticationType(d.Get("authentication_type").(string))
 	containerName := d.Get("container_name").(string)
 	fileNameFormat := d.Get("file_name_format").(string)
-	batchFrequencyInSeconds := int32(d.Get("batch_frequency_in_seconds").(int))
-	maxChunkSizeInBytes := int32(d.Get("max_chunk_size_in_bytes").(int))
+	batchFrequencyInSeconds := int32(d.Get("batch_frequency_in_seconds").(int)) //nolint:gosec // the schema limits this to 60-720
+	maxChunkSizeInBytes := int32(d.Get("max_chunk_size_in_bytes").(int))        //nolint:gosec // the schema limits this to 10485760-524288000
 	encoding := d.Get("encoding").(string)
 
 	storageContainerEndpoint := devices.RoutingStorageContainerProperties{

@@ -35,7 +35,7 @@ func resourceEventHubNamespaceUpdate(d *pluginsdk.ResourceData, meta any) error 
 
 	location := location.Normalize(d.Get("location").(string))
 	sku := d.Get("sku").(string)
-	capacity := int32(d.Get("capacity").(int))
+	capacity := int32(d.Get("capacity").(int)) //nolint:gosec // the schema limits this to what fits in 32 bits
 	t := d.Get("tags").(map[string]any)
 	autoInflateEnabled := d.Get("auto_inflate_enabled").(bool)
 

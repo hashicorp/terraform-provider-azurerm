@@ -140,9 +140,14 @@ func resourceKeyVaultKeyRead(d *pluginsdk.ResourceData, meta any) error {
 				if err != nil {
 					return fmt.Errorf("decoding E: %+v", err)
 				}
+				e := big.NewInt(0).SetBytes(eBytes)
+				if !e.IsInt64() {
+					return fmt.Errorf("decoding E: the exponent %s is too large", e.String())
+				}
+
 				publicKey := &rsa.PublicKey{
 					N: big.NewInt(0).SetBytes(nBytes),
-					E: int(big.NewInt(0).SetBytes(eBytes).Uint64()),
+					E: int(e.Int64()),
 				}
 				err = readPublicKey(d, publicKey)
 				if err != nil {

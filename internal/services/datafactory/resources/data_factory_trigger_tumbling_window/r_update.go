@@ -63,8 +63,8 @@ func resourceDataFactoryTriggerTumblingWindowCreateUpdate(d *pluginsdk.ResourceD
 	props := &datafactory.TumblingWindowTrigger{
 		TumblingWindowTriggerTypeProperties: &datafactory.TumblingWindowTriggerTypeProperties{
 			Frequency:      datafactory.TumblingWindowFrequency(d.Get("frequency").(string)),
-			Interval:       pointer.To(int32(d.Get("interval").(int))),
-			MaxConcurrency: pointer.To(int32(d.Get("max_concurrency").(int))),
+			Interval:       pointer.To(int32(d.Get("interval").(int))),        //nolint:gosec // the schema limits this to what fits in 32 bits
+			MaxConcurrency: pointer.To(int32(d.Get("max_concurrency").(int))), //nolint:gosec // the schema limits this to 1-50
 			RetryPolicy:    expandDataFactoryTriggerTumblingWindowRetryPolicy(d.Get("retry").([]any)),
 			DependsOn:      expandDataFactoryTriggerDependency(d.Get("trigger_dependency").(*pluginsdk.Set).List()),
 			StartTime:      &date.Time{Time: startTime},

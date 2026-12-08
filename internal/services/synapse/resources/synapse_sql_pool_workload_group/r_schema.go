@@ -4,6 +4,8 @@
 package synapse_sql_pool_workload_group
 
 import (
+	"math"
+
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -67,7 +69,7 @@ func synapseSqlPoolWorkloadGroupSchema() map[string]*pluginsdk.Schema {
 			Description:  "The workload group query execution timeout.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
-			ValidateFunc: validation.IntAtLeast(0),
+			ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 		},
 	}
 }
