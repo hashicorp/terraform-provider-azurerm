@@ -7,10 +7,10 @@ set -o errexit -o nounset
 if docker -v; then
 
   # generate a unique string for CI deployment
-  KEY=$(env LC_CTYPE=C tr -cd 'a-z' </dev/urandom | head -c 12)
+  KEY=$(env LC_ALL=C tr -cd 'a-z' </dev/urandom | head -c 12)
   export KEY
-  UPPER=$(env LC_CTYPE=C tr -cd 'A-Z' </dev/urandom | head -c 2)
-  DIGITS=$(env LC_CTYPE=C tr -cd '0-9' </dev/urandom | head -c 2)
+  UPPER=$(env LC_ALL=C tr -cd 'A-Z' </dev/urandom | head -c 2)
+  DIGITS=$(env LC_ALL=C tr -cd '0-9' </dev/urandom | head -c 2)
   PASSWORD=$KEY$UPPER$DIGITS
   export PASSWORD
   export EXISTING_RESOURCE_GROUP=permanent
