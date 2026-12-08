@@ -21,6 +21,7 @@ GOIMPORTS=$(TOOLS_BIN)/goimports
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 GOTESTSUM=$(TOOLS_BIN)/gotestsum
 LICENSE_EYE=$(TOOLS_BIN)/license-eye
+SHFMT=$(TOOLS_BIN)/shfmt
 TCTEST=$(TOOLS_BIN)/tctest
 TERRAFMT=$(TOOLS_BIN)/terrafmt
 TFPROVIDERDOCS=$(TOOLS_BIN)/tfproviderdocs
@@ -117,7 +118,7 @@ golangci-fix: ## renamed to lint-fix
 	@$(MAKE) lint-fix
 
 ##@ Build & Generate
-tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
+tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(SHFMT) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
 	go install -ldflags="-w"
@@ -227,10 +228,22 @@ copyright-fix: $(LICENSE_EYE) ## Add missing copyright headers with license-eye
 	@echo "==> Adding missing copyright headers with license-eye..."
 	@$(LICENSE_EYE) header fix
 
+# the scripts shellcheck and shfmt both look at, and the layout shfmt holds them to: two spaces, case branches indented
+SHELL_SCRIPTS=scripts/*.sh scripts/checks/*.sh scripts/automation/*.sh
+SHFMT_FLAGS=-i 2 -ci
+
 shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck
 	@echo "==> Checking shell scripts with shellcheck..."
-	@$(SHELLCHECK) scripts/*.sh scripts/checks/*.sh scripts/automation/*.sh || \
+	@$(SHELLCHECK) $(SHELL_SCRIPTS) || \
 		(echo; echo "ShellCheck found issues in shell scripts."; echo "Review the errors above and fix them. See https://www.shellcheck.net/ for detailed explanations of each rule."; exit 1)
+
+shfmt: $(SHFMT) ## Check shell scripts are formatted with shfmt
+	@echo "==> Checking shell script formatting with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -d $(SHELL_SCRIPTS) || (echo; echo "Shell scripts are not formatted. Run 'make shfmt-fix' to format them."; exit 1)
+
+shfmt-fix: $(SHFMT) ## Format shell scripts with shfmt
+	@echo "==> Formatting shell scripts with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -w $(SHELL_SCRIPTS)
 
 typos: $(TYPOS) ## Check spelling in code, docs and examples with typos (config in .typos.toml)
 	@echo "==> Checking spelling with typos..."
@@ -377,4 +390,4 @@ resource-counts: ## Print the number of resources and data sources in the provid
 
 pr-check: generate build test lint website-lint ## Run the same set of checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck shfmt shfmt-fix zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check

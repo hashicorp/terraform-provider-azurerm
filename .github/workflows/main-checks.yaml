@@ -180,8 +180,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+        with:
+          go-version-file: ./.go-version
+          cache: false
       - name: Run ShellCheck
         run: make shellcheck
+      # make builds the shfmt version pinned in .tools/go.mod
+      - name: Run shfmt
+        if: success() || failure()
+        run: make shfmt
 
   typos:
     runs-on: ubuntu-latest

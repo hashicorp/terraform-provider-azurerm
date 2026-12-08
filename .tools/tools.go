@@ -20,4 +20,5 @@ import (
 	_ "golang.org/x/tools/cmd/goimports"
 	_ "gotest.tools/gotestsum"
 	_ "mvdan.cc/gofumpt"
+	_ "mvdan.cc/sh/v3/cmd/shfmt"
 )

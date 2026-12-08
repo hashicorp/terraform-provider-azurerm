@@ -38,7 +38,7 @@ git clone git@github.com:hashicorp/terraform-provider-azurerm
 cd terraform-provider-azurerm
 ```
 
-The tooling the provider uses is pinned (Go tools such as golangci-lint, terrafmt and gofumpt in `.tools/go.mod`; shellcheck, yamllint and markdownlint-cli2 in the `GNUmakefile`) and installed into `.tools/bin` by make as needed, so nothing has to be installed by hand; `make tools` installs all of it up front. The non-Go tools need `python3` and `npm` on the machine; terraform itself is expected to already be on your PATH.
+The tooling the provider uses is pinned (Go tools such as golangci-lint, terrafmt, gofumpt and shfmt in `.tools/go.mod`; shellcheck, yamllint and markdownlint-cli2 in the `GNUmakefile`) and installed into `.tools/bin` by make as needed, so nothing has to be installed by hand; `make tools` installs all of it up front. The non-Go tools need `python3` and `npm` on the machine; terraform itself is expected to already be on your PATH.
 
 At this point you can compile the provider by running `make build`, which puts the binary in `$HOME/go/bin` (or `$GOPATH/bin`).
 
