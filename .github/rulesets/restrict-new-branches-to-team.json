@@ -1,5 +1,5 @@
 {
-  "name": "restrict-branch-pushes",
+  "name": "restrict-new-branches-to-team",
   "target": "branch",
   "source_type": "Repository",
   "source": "hashicorp/terraform-provider-azurerm",

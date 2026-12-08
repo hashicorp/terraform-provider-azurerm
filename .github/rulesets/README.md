@@ -6,7 +6,7 @@ A branch pushed to this repository can carry its own workflows, and those run wi
 
 JSON cannot hold comments, so each `actor_id` in the files is explained here, in the same order as the file.
 
-## restrict-branch-pushes
+## restrict-new-branches-to-team
 
 Only the team and Dependabot can create a branch here, push to one or delete one. It covers every branch but the three kinds the service account uses, which the next ruleset covers.
 
@@ -17,7 +17,7 @@ Only the team and Dependabot can create a branch here, push to one or delete one
 
 GitHub does not let the GitHub Actions app be listed, so a workflow's own token cannot push a branch here. The contributor docs are published to GitHub Pages as an upload for that reason, not from a branch.
 
-## restrict-automation-branch-pushes
+## restrict-service-account-to-own-branches
 
 The team's service account can create, push and delete the branches its PRs come from, and no others: `automated-changelog`, `auto-deps-pr/updating-go-azure-sdk-to-*` and `auto-pandora-pr/*`.
 
