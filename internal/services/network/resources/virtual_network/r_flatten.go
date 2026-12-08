@@ -31,15 +31,14 @@ func resourceVirtualNetworkFlatten(d *pluginsdk.ResourceData, id commonids.Virtu
 			d.Set("private_endpoint_vnet_policies", pointer.FromEnum(props.PrivateEndpointVNetPolicies))
 
 			advertisedGatewayPrefixes := make([]string, 0)
-			advertisedGatewayIPAddressPool := make([]any, 0)
 			if props.SummarizedGatewayPrefixes != nil {
 				advertisedGatewayPrefixes = pointer.From(props.SummarizedGatewayPrefixes.AddressPrefixes)
-				advertisedGatewayIPAddressPool = flattenVirtualNetworkAdvertisedGatewayIPAddressPool(props.SummarizedGatewayPrefixes.IPamPoolPrefixAllocations)
 			}
 			if err := d.Set("advertised_gateway_prefixes", advertisedGatewayPrefixes); err != nil {
 				return fmt.Errorf("setting `advertised_gateway_prefixes`: %+v", err)
 			}
-			if err := d.Set("advertised_gateway_ip_address_pool", advertisedGatewayIPAddressPool); err != nil {
+
+			if err := d.Set("advertised_gateway_ip_address_pool", flattenVirtualNetworkAdvertisedGatewayIPAddressPool(props.SummarizedGatewayPrefixes)); err != nil {
 				return fmt.Errorf("setting `advertised_gateway_ip_address_pool`: %+v", err)
 			}
 
@@ -110,13 +109,13 @@ func flattenVirtualNetworkIPAddressPool(input *[]virtualnetworks.IPamPoolPrefixA
 	return outputs
 }
 
-func flattenVirtualNetworkAdvertisedGatewayIPAddressPool(input *[]virtualnetworks.IPamPoolPrefixAllocation) []any {
-	if input == nil {
-		return []any{}
+func flattenVirtualNetworkAdvertisedGatewayIPAddressPool(input *virtualnetworks.AddressSpace) []any {
+	outputs := make([]any, 0)
+	if input == nil || input.IPamPoolPrefixAllocations == nil {
+		return outputs
 	}
 
-	outputs := make([]any, 0)
-	for _, v := range *input {
+	for _, v := range *input.IPamPoolPrefixAllocations {
 		output := map[string]any{
 			"number_of_ip_addresses": pointer.From(v.NumberOfIPAddresses),
 		}
