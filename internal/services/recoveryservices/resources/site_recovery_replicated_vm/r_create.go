@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -209,7 +208,7 @@ func expandSiteRecoveryReplicatedVMIPConfig(nicInput map[string]any) []replicati
 				ipConfigName = pointer.To(name)
 			}
 			var recoveryLoadBalancerBackendPoolIds *[]string
-			if ids, ok := ipConfig["recovery_load_balancer_backend_address_pool_ids"].(*schema.Set); ok && ids.Len() > 0 {
+			if ids, ok := ipConfig["recovery_load_balancer_backend_address_pool_ids"].(*pluginsdk.Set); ok && ids.Len() > 0 {
 				recoveryLoadBalancerBackendPoolIds = pluginsdk.ExpandStringSlice(ids.List())
 			}
 			output = append(output, replicationprotecteditems.IPConfigInputDetails{
