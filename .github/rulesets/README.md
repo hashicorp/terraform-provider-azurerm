@@ -8,7 +8,7 @@ JSON cannot hold comments, so each `actor_id` in the file is explained here, in 
 
 ## restrict-new-branches-to-team+dependabot
 
-Only the team and Dependabot can create a branch here, push to one or delete one. It covers every branch.
+Only the team and Dependabot can create a branch here, push to one or delete one. It covers every branch but `main`, where the organisation's own rule already requires a pull request approved by a code owner. Including `main` would make every merge a rule bypass.
 
 | `actor_type` | `actor_id` | Who | Why |
 |---|---|---|---|

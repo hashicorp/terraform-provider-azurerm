@@ -9,7 +9,9 @@
       "include": [
         "~ALL"
       ],
-      "exclude": []
+      "exclude": [
+        "~DEFAULT_BRANCH"
+      ]
     }
   },
   "rules": [
