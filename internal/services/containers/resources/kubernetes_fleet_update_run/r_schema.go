@@ -6,7 +6,8 @@ package kubernetes_fleet_update_run
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/updateruns"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -96,6 +97,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
+					"before_gate":     kubernetesfleet.GateSchema(),
+					"after_gate":      kubernetesfleet.GateSchema(),
+					"max_concurrency": kubernetesfleet.ConcurrencySchema("50"),
+
 					"group": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
@@ -108,6 +113,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
+								"before_gate":     kubernetesfleet.GateSchema(),
+								"after_gate":      kubernetesfleet.GateSchema(),
+								"max_concurrency": kubernetesfleet.ConcurrencySchema("1"),
 							},
 						},
 					},

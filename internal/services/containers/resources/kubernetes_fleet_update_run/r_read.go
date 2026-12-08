@@ -11,9 +11,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/updateruns"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
@@ -78,11 +79,17 @@ type KubernetesFleetUpdateRunResourceManagedClusterUpdateUpgradeSchema struct {
 }
 
 type KubernetesFleetUpdateRunResourceUpdateGroupSchema struct {
-	Name string `tfschema:"name"`
+	Name           string                 `tfschema:"name"`
+	BeforeGate     []kubernetesfleet.Gate `tfschema:"before_gate"`
+	AfterGate      []kubernetesfleet.Gate `tfschema:"after_gate"`
+	MaxConcurrency string                 `tfschema:"max_concurrency"`
 }
 
 type KubernetesFleetUpdateRunResourceUpdateStageSchema struct {
 	AfterStageWaitInSeconds int64                                               `tfschema:"after_stage_wait_in_seconds"`
 	Group                   []KubernetesFleetUpdateRunResourceUpdateGroupSchema `tfschema:"group"`
 	Name                    string                                              `tfschema:"name"`
+	BeforeGate              []kubernetesfleet.Gate                              `tfschema:"before_gate"`
+	AfterGate               []kubernetesfleet.Gate                              `tfschema:"after_gate"`
+	MaxConcurrency          string                                              `tfschema:"max_concurrency"`
 }

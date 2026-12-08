@@ -116,11 +116,26 @@ A `stage` block supports the following:
 
 * `after_stage_wait_in_seconds` - (Optional) Specifies the time in seconds to wait at the end of this stage before starting the next one.
 
+* `before_gate` and `after_gate` - (Optional) Approval gates as defined below.
+
+* `max_concurrency` - (Optional) A positive cluster count or percentage from `1%` to `100%`. Defaults to `50`.
+
 ---
 
 A `group` block supports the following:
 
 * `name` - (Required) The name which should be used for this group.
+
+* `before_gate` and `after_gate` - (Optional) Approval gates as defined below.
+
+* `max_concurrency` - (Optional) A positive cluster count or percentage from `1%` to `100%`. Defaults to `1`.
+
+A `before_gate` or `after_gate` block supports:
+
+* `type` - (Required) The gate type. The supported value is `Approval`.
+* `display_name` - (Optional) The display name of the gate.
+
+Approval gates pause update runs until explicitly approved.
 
 ## Attributes Reference
 
@@ -149,4 +164,4 @@ terraform import azurerm_kubernetes_fleet_update_run.example /subscriptions/1234
 <!-- This section is generated, changes will be overwritten -->
 This resource uses the following Azure API Providers:
 
-* `Microsoft.ContainerService` - 2025-03-01
+* `Microsoft.ContainerService` - 2026-06-01

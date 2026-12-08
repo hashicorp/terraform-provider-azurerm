@@ -5,7 +5,8 @@ package kubernetes_fleet_update_run
 
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/updateruns"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 )
 
 func flattenKubernetesFleetUpdateRunManagedClusterUpdate(input updateruns.ManagedClusterUpdate) []KubernetesFleetUpdateRunResourceManagedClusterUpdateSchema {
@@ -44,6 +45,9 @@ func flattenKubernetesFleetUpdateRunStage(input []updateruns.UpdateStage) []Kube
 			Name:                    stage.Name,
 			AfterStageWaitInSeconds: pointer.From(stage.AfterStageWaitInSeconds),
 			Group:                   flattenKubernetesFleetUpdateRunGroup(stage.Groups),
+			BeforeGate:              flattenGates(stage.BeforeGates),
+			AfterGate:               flattenGates(stage.AfterGates),
+			MaxConcurrency:          kubernetesfleet.Concurrency(stage.MaxConcurrency, "50"),
 		})
 	}
 	return output
@@ -57,9 +61,25 @@ func flattenKubernetesFleetUpdateRunGroup(input *[]updateruns.UpdateGroup) []Kub
 
 	for _, group := range *input {
 		output = append(output, KubernetesFleetUpdateRunResourceUpdateGroupSchema{
-			Name: group.Name,
+			Name:           group.Name,
+			BeforeGate:     flattenGates(group.BeforeGates),
+			AfterGate:      flattenGates(group.AfterGates),
+			MaxConcurrency: kubernetesfleet.Concurrency(group.MaxConcurrency, "1"),
 		})
 	}
 
 	return output
+}
+
+func flattenGates(input *[]updateruns.GateConfiguration) []kubernetesfleet.Gate {
+	out := make([]kubernetesfleet.Gate, 0)
+	if input != nil {
+		for _, gate := range *input {
+			out = append(out, kubernetesfleet.Gate{
+				Type:        string(gate.Type),
+				DisplayName: pointer.From(gate.DisplayName),
+			})
+		}
+	}
+	return out
 }

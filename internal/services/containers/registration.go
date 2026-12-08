@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/actions/kubernetes_fleet_gate_approve"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/container_connected_registry"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/container_group"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/container_registry"
@@ -24,6 +25,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_cluster_deployment_safeguard"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_cluster_extension"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_cluster_node_pool"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_auto_upgrade_profile"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_managed_namespace"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_manager"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_run"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
@@ -106,7 +109,9 @@ func (r Registration) Resources() []sdk.Resource {
 		kubernetes_automatic_cluster.Resource{},
 		kubernetes_cluster_deployment_safeguard.Resource{},
 		kubernetes_cluster_extension.Resource{},
+		kubernetes_fleet_auto_upgrade_profile.Resource{},
 		kubernetes_fleet_manager.Resource{},
+		kubernetes_fleet_managed_namespace.Resource{},
 		kubernetes_fleet_update_run.Resource{},
 		kubernetes_fleet_update_strategy.Resource{},
 		kubernetes_flux_configuration.Resource{},
@@ -116,7 +121,9 @@ func (r Registration) Resources() []sdk.Resource {
 }
 
 func (r Registration) Actions() []func() action.Action {
-	return []func() action.Action{}
+	return []func() action.Action{
+		kubernetes_fleet_gate_approve.RegisterAction,
+	}
 }
 
 func (r Registration) FrameworkResources() []sdk.FrameworkWrappedResource {
@@ -135,5 +142,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		kubernetes_automatic_cluster.ListResource{},
 		kubernetes_cluster_node_pool.ListResource{},
+		kubernetes_fleet_auto_upgrade_profile.ListResource{},
+		kubernetes_fleet_managed_namespace.ListResource{},
 	}
 }

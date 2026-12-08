@@ -11,10 +11,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/fleetupdatestrategies"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetupdatestrategies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/kubernetesfleet"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -72,6 +73,9 @@ func expandKubernetesFleetUpdateStrategyStage(input []KubernetesFleetUpdateStrat
 			Name:                    stage.Name,
 			AfterStageWaitInSeconds: pointer.To(stage.AfterStageWaitInSeconds),
 			Groups:                  expandKubernetesFleetUpdateStrategyGroup(stage.Group),
+			BeforeGates:             expandGates(stage.BeforeGate),
+			AfterGates:              expandGates(stage.AfterGate),
+			MaxConcurrency:          kubernetesfleet.OptionalString(stage.MaxConcurrency),
 		})
 	}
 	return output
@@ -81,8 +85,26 @@ func expandKubernetesFleetUpdateStrategyGroup(input []KubernetesFleetUpdateStrat
 	output := make([]fleetupdatestrategies.UpdateGroup, 0)
 	for _, group := range input {
 		output = append(output, fleetupdatestrategies.UpdateGroup{
-			Name: group.Name,
+			Name:           group.Name,
+			BeforeGates:    expandGates(group.BeforeGate),
+			AfterGates:     expandGates(group.AfterGate),
+			MaxConcurrency: kubernetesfleet.OptionalString(group.MaxConcurrency),
 		})
 	}
+
 	return &output
+}
+
+func expandGates(input []kubernetesfleet.Gate) *[]fleetupdatestrategies.GateConfiguration {
+	if len(input) == 0 {
+		return nil
+	}
+	out := make([]fleetupdatestrategies.GateConfiguration, 0, len(input))
+	for _, gate := range input {
+		out = append(out, fleetupdatestrategies.GateConfiguration{
+			Type:        fleetupdatestrategies.GateType(gate.Type),
+			DisplayName: kubernetesfleet.OptionalString(gate.DisplayName),
+		})
+	}
+	return &out
 }
