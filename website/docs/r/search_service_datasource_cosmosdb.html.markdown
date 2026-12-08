@@ -1,12 +1,12 @@
 ---
 subcategory: "Search"
 layout: "azurerm"
-page_title: "Azure Resource Manager: azurerm_search_service_datasource_cosmos_db"
+page_title: "Azure Resource Manager: azurerm_search_service_datasource_cosmosdb"
 description: |-
   Manages a Search Service Cosmos DB Data Source.
 ---
 
-# azurerm_search_service_datasource_cosmos_db
+# azurerm_search_service_datasource_cosmosdb
 
 Manages a Search Service Cosmos DB Data Source for Azure Cosmos DB for NoSQL.
 
@@ -57,7 +57,7 @@ resource "azurerm_cosmosdb_sql_container" "example" {
   partition_key_paths = ["/id"]
 }
 
-resource "azurerm_search_service_datasource_cosmos_db" "example" {
+resource "azurerm_search_service_datasource_cosmosdb" "example" {
   name                         = "example-search-service-datasource-cosmos-db"
   search_service_endpoint      = azurerm_search_service.example.endpoint
   container_name               = azurerm_cosmosdb_sql_container.example.name
@@ -134,7 +134,7 @@ The `timeouts` block allows you to specify [timeouts](https://developer.hashicor
 A Search Service Cosmos DB Data Source can be imported using the `resource id`, e.g.
 
 ```shell
-terraform import azurerm_search_service_datasource_cosmos_db.example https://searchservice1.search.windows.net/datasources/datasource1
+terraform import azurerm_search_service_datasource_cosmosdb.example https://searchservice1.search.windows.net/datasources/datasource1
 ```
 
 ## API Providers

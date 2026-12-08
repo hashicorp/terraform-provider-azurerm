@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_cosmos_db_test
+package search_service_datasource_cosmosdb_test
 
 import (
 	"context"
@@ -25,7 +25,7 @@ import (
 type SearchServiceDatasourceCosmosDBResource struct{}
 
 func TestAccSearchServiceDatasourceCosmosDB_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -40,7 +40,7 @@ func TestAccSearchServiceDatasourceCosmosDB_basic(t *testing.T) {
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_requiresImport(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -55,7 +55,7 @@ func TestAccSearchServiceDatasourceCosmosDB_requiresImport(t *testing.T) {
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_complete(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -70,7 +70,7 @@ func TestAccSearchServiceDatasourceCosmosDB_complete(t *testing.T) {
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_update(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -99,7 +99,7 @@ func TestAccSearchServiceDatasourceCosmosDB_update(t *testing.T) {
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_managedIdentity(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -114,7 +114,7 @@ func TestAccSearchServiceDatasourceCosmosDB_managedIdentity(t *testing.T) {
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_encryptionKey(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -129,7 +129,7 @@ func TestAccSearchServiceDatasourceCosmosDB_encryptionKey(t *testing.T) {
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_encryptionKeyWithAppCredentials(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -144,7 +144,7 @@ func TestAccSearchServiceDatasourceCosmosDB_encryptionKeyWithAppCredentials(t *t
 }
 
 func TestAccSearchServiceDatasourceCosmosDB_writeOnlyConnectionStringUpdate(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmos_db", "test")
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -254,7 +254,7 @@ provider "azurerm" {
 
 %s
 
-resource "azurerm_search_service_datasource_cosmos_db" "test" {
+resource "azurerm_search_service_datasource_cosmosdb" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name
@@ -270,7 +270,7 @@ func (r SearchServiceDatasourceCosmosDBResource) requiresImport(data acceptance.
 	return fmt.Sprintf(`
 %s
 
-resource "azurerm_search_service_datasource_cosmos_db" "import" {
+resource "azurerm_search_service_datasource_cosmosdb" "import" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name
@@ -296,7 +296,7 @@ resource "azurerm_cosmosdb_sql_container" "test2" {
   partition_key_paths = ["/id"]
 }
 
-resource "azurerm_search_service_datasource_cosmos_db" "test" {
+resource "azurerm_search_service_datasource_cosmosdb" "test" {
   name                         = "acctestds%[2]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test2.name
@@ -334,7 +334,7 @@ resource "azurerm_cosmosdb_sql_role_assignment" "search_cosmos_data_reader" {
   scope               = azurerm_cosmosdb_account.test.id
 }
 
-resource "azurerm_search_service_datasource_cosmos_db" "test" {
+resource "azurerm_search_service_datasource_cosmosdb" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name
@@ -405,7 +405,7 @@ provider "azurerm" {
 
 %s
 
-resource "azurerm_search_service_datasource_cosmos_db" "test" {
+resource "azurerm_search_service_datasource_cosmosdb" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name
@@ -449,7 +449,7 @@ resource "azurerm_role_assignment" "app_keyvault" {
   principal_id         = azuread_service_principal.test.object_id
 }
 
-resource "azurerm_search_service_datasource_cosmos_db" "test" {
+resource "azurerm_search_service_datasource_cosmosdb" "test" {
   name                         = "acctestds%[2]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name
@@ -510,7 +510,7 @@ ephemeral "azurerm_key_vault_secret" "wo_test" {
   key_vault_id = azurerm_key_vault.wo_test.id
 }
 
-resource "azurerm_search_service_datasource_cosmos_db" "test" {
+resource "azurerm_search_service_datasource_cosmosdb" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name

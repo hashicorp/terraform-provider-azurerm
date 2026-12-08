@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_cosmos_db
+package search_service_datasource_cosmosdb
 
 import (
 	"github.com/hashicorp/go-azure-sdk/data-plane/search/2025-09-01/datasources"
@@ -14,7 +14,7 @@ type Resource struct{}
 var _ sdk.ResourceWithUpdate = Resource{}
 
 func (r Resource) ResourceType() string {
-	return "azurerm_search_service_datasource_cosmos_db"
+	return "azurerm_search_service_datasource_cosmosdb"
 }
 
 func (r Resource) Description() string {
