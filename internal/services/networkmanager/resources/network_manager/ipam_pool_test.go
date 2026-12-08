@@ -182,8 +182,11 @@ resource "azurerm_network_manager_ipam_pool" "test" {
   network_manager_id = azurerm_network_manager.test.id
   location           = azurerm_resource_group.test.location
   display_name       = "ipampool2"
-  address_prefixes   = ["10.0.0.0/27"]
-  description        = "This is another test IPAM pool"
+  address_prefixes = [
+    "10.0.0.0/26",
+    "10.0.1.0/27",
+  ]
+  description = "This is another test IPAM pool"
 
   tags = {
     foo = "bar"
