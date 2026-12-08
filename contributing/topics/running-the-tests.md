@@ -34,3 +34,22 @@ The following Environment Variables must be set in your shell prior to running a
 * `ARM_TEST_LOCATION_ALT2`
 
 `ARM_ENVIRONMENT` and `ARM_METADATA_HOST` are optional and only needed for clouds other than public.
+
+## Checking Test Configs Without Azure
+
+The Terraform in each acceptance test step can be checked with no Azure login and at no cost:
+
+```sh
+make testcfg-validate TESTCFG_PKGS=./internal/services/<service>/...
+make testcfg-lint TESTCFG_PKGS=./internal/services/<service>/...
+```
+
+* `testcfg-validate` runs `terraform validate` against your build of the provider. It finds a property the schema does not have, a required one left out and a bad reference. It needs Terraform 1.11 or later.
+* `testcfg-lint` runs `tflint` with the rules in `.tflint.hcl`.
+
+Both write each step's config to `.tools/testcfg/<package>/<test>/step-<n>/main.tf`, which is where a finding points. Leave `TESTCFG_PKGS` out to check every test, as CI does.
+
+Two things are not covered:
+
+* A test that calls `resource.Test` or `resource.ParallelTest` itself, as list tests do.
+* A step with `ExpectError`, which is linted but not validated, as its config may be invalid on purpose.

@@ -759,3 +759,118 @@ jobs:
       pull-requests: write
     with:
       check_name: "Validate Examples"
+
+  # ------------------------------------------
+
+  testcfg-validate:
+    needs: [paths-filter, depscheck, quick-checks, shellcheck, website-lint, document-validate]
+    if: |
+      always() &&
+      needs.paths-filter.outputs.go == 'true' &&
+      (needs.depscheck.result == 'success' || needs.depscheck.result == 'skipped') &&
+      (needs.quick-checks.result == 'success' || needs.quick-checks.result == 'skipped') &&
+      (needs.shellcheck.result == 'success' || needs.shellcheck.result == 'skipped') &&
+      (needs.website-lint.result == 'success' || needs.website-lint.result == 'skipped')
+    runs-on: custom-linux-xl
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+        with:
+          cache-dependency-path: go.mod
+          go-version-file: ./.go-version
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false # the wrapper adds to what terraform prints, which breaks reading its results
+      - run: make testcfg-validate
+      - name: Guidance on failure
+        if: failure()
+        run: |
+          echo "::error::Validate Test Configs failed."
+          echo ""
+          echo "Run 'make testcfg-validate' locally. It writes out the Terraform of every acceptance test step"
+          echo "and checks it with 'terraform validate' against your build of the provider, with no Azure login."
+          echo "A failure is a property the schema does not have, a required one left out, or a bad reference."
+
+  testcfg-validate-save-artifacts:
+    needs: testcfg-validate
+    if: always() && needs.testcfg-validate.result == 'failure'
+    uses: $/.github/workflows/pr-save-artifacts.yaml
+
+  testcfg-validate-on-fail:
+    needs: testcfg-validate
+    if: always() && needs.testcfg-validate.result == 'failure'
+    uses: $/.github/workflows/pr-comment-failure.yaml
+    permissions:
+      issues: write
+      pull-requests: write
+    with:
+      check_name: "Validate Test Configs"
+
+  testcfg-validate-on-success:
+    needs: testcfg-validate
+    if: always() && needs.testcfg-validate.result == 'success'
+    uses: $/.github/workflows/pr-comment-failure-outdated.yaml
+    permissions:
+      issues: write
+      pull-requests: write
+    with:
+      check_name: "Validate Test Configs"
+
+  # ------------------------------------------
+
+  testcfg-lint:
+    needs: [paths-filter, depscheck, quick-checks, shellcheck, website-lint, document-validate]
+    if: |
+      always() &&
+      needs.paths-filter.outputs.go == 'true' &&
+      (needs.depscheck.result == 'success' || needs.depscheck.result == 'skipped') &&
+      (needs.quick-checks.result == 'success' || needs.quick-checks.result == 'skipped') &&
+      (needs.shellcheck.result == 'success' || needs.shellcheck.result == 'skipped') &&
+      (needs.website-lint.result == 'success' || needs.website-lint.result == 'skipped')
+    runs-on: custom-linux-xl
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+        with:
+          cache-dependency-path: go.mod
+          go-version-file: ./.go-version
+      - run: make testcfg-lint
+      - name: Guidance on failure
+        if: failure()
+        run: |
+          echo "::error::Lint Test Configs failed."
+          echo ""
+          echo "Run 'make testcfg-lint' locally. It writes out the Terraform of every acceptance test step"
+          echo "and checks it with tflint, using the rules in .tflint.hcl."
+
+  testcfg-lint-save-artifacts:
+    needs: testcfg-lint
+    if: always() && needs.testcfg-lint.result == 'failure'
+    uses: $/.github/workflows/pr-save-artifacts.yaml
+
+  testcfg-lint-on-fail:
+    needs: testcfg-lint
+    if: always() && needs.testcfg-lint.result == 'failure'
+    uses: $/.github/workflows/pr-comment-failure.yaml
+    permissions:
+      issues: write
+      pull-requests: write
+    with:
+      check_name: "Lint Test Configs"
+
+  testcfg-lint-on-success:
+    needs: testcfg-lint
+    if: always() && needs.testcfg-lint.result == 'success'
+    uses: $/.github/workflows/pr-comment-failure-outdated.yaml
+    permissions:
+      issues: write
+      pull-requests: write
+    with:
+      check_name: "Lint Test Configs"

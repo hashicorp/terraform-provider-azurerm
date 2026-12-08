@@ -37,6 +37,8 @@ MONITORED_CHECKS=(
   "golangci-lint"              # GoLangCI Linting
   "quick-checks"               # Quick Checks (gofmt/gofumpt/terrafmt)
   "shellcheck"                 # ShellCheck Scripts
+  "testcfg-lint"               # Lint Test Configs
+  "testcfg-validate"           # Validate Test Configs
   "typos"                      # Spelling
   "unit-tests"                 # Unit Tests
   "validate-examples"          # Validate Examples
@@ -243,6 +245,12 @@ get_check_guidance() {
       ;;
     shellcheck|"ShellCheck Scripts")
       echo "Run \`make shellcheck\` to check shell scripts for issues."
+      ;;
+    testcfg-validate|"Validate Test Configs")
+      echo "Run \`make testcfg-validate\` to check the Terraform in your acceptance tests is valid for your build of the provider."
+      ;;
+    testcfg-lint|"Lint Test Configs")
+      echo "Run \`make testcfg-lint\` to check the Terraform in your acceptance tests with tflint."
       ;;
     validate-examples|"Validate Examples")
       echo "Run \`make validate-examples\` to check that your example configurations are valid."

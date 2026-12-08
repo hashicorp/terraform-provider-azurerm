@@ -71,5 +71,8 @@ tf.zip
 .tools/npm/
 .tools/venv/
 
+# acceptance test configs written out by make testcfg
+.tools/testcfg/
+
 # lychee link-checker cache (make linkcheck-external)
 .lycheecache

@@ -17,6 +17,7 @@ import (
 	_ "github.com/katbyte/tctest"
 	_ "github.com/katbyte/terrafmt"
 	_ "github.com/sreallymatt/changeloggy"
+	_ "github.com/terraform-linters/tflint"
 	_ "golang.org/x/tools/cmd/goimports"
 	_ "gotest.tools/gotestsum"
 	_ "mvdan.cc/gofumpt"

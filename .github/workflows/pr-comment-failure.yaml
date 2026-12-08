@@ -57,6 +57,8 @@ jobs:
               'ShellCheck Scripts': 'Run `make shellcheck` locally to check shell scripts for issues and fix any warnings or errors.',
               'Typos': 'Run `make typos` locally to find spelling errors in code, docs and examples, and `make typos-fix` to fix them. Add false positives (Azure names, API enum values) to `.typos.toml`.',
               'Validate Examples': 'Run `make validate-examples` locally to check that your example Terraform configurations under `examples/` are valid.',
+              'Validate Test Configs': 'Run `make testcfg-validate` locally to check the Terraform in your acceptance tests is valid for your build of the provider. It needs no Azure login.',
+              'Lint Test Configs': 'Run `make testcfg-lint` locally to check the Terraform in your acceptance tests with tflint. The rules are in `.tflint.hcl`.',
               'Provider Tests': 'Run `make testacc TEST=./internal/provider TESTARGS="-run \'^TestAcc\'"` locally to reproduce and fix the failing provider tests.',
               'Check for new usages of deprecated functionality': 'Your changes introduce new usages of deprecated functions or patterns. Please use the recommended replacements instead.',
               'Preview ARM API Version Linter': 'Your changes reference Azure ARM API versions that are in preview. Please update the API version references to use GA (stable) versions.',
