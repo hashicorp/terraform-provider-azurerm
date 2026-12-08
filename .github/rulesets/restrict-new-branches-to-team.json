@@ -9,11 +9,7 @@
       "include": [
         "~ALL"
       ],
-      "exclude": [
-        "refs/heads/automated-changelog",
-        "refs/heads/auto-deps-pr/updating-go-azure-sdk-to-*",
-        "refs/heads/auto-pandora-pr/*"
-      ]
+      "exclude": []
     }
   },
   "rules": [
