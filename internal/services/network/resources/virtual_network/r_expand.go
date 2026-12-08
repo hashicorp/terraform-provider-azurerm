@@ -81,13 +81,20 @@ func expandVirtualNetworkSubnets(ctx context.Context, client virtualnetworks.Vir
 			subnetObj.Properties = &virtualnetworks.SubnetPropertiesFormat{}
 		}
 
-		addressPrefixes := make([]string, 0)
-		for _, prefix := range subnet["address_prefixes"].([]any) {
-			addressPrefixes = append(addressPrefixes, prefix.(string))
-		}
+		if addressPrefixesRaw, ok := subnet["address_prefixes"].([]any); ok && len(addressPrefixesRaw) > 0 {
+			addressPrefixes := make([]string, 0)
+			for _, prefix := range addressPrefixesRaw {
+				addressPrefixes = append(addressPrefixes, prefix.(string))
+			}
 
-		subnetObj.Properties.AddressPrefixes = pointer.To(addressPrefixes)
-		subnetObj.Properties.AddressPrefix = nil
+			subnetObj.Properties.AddressPrefixes = pointer.To(addressPrefixes)
+			subnetObj.Properties.AddressPrefix = nil
+			subnetObj.Properties.IPamPoolPrefixAllocations = nil
+		} else if ipPoolRaw, ok := subnet["ip_address_pool"].([]any); ok && len(ipPoolRaw) > 0 {
+			subnetObj.Properties.IPamPoolPrefixAllocations = expandVirtualNetworkSubnetIPAddressPool(ipPoolRaw)
+			subnetObj.Properties.AddressPrefix = nil
+			subnetObj.Properties.AddressPrefixes = nil
+		}
 
 		privateEndpointNetworkPolicies := virtualnetworks.VirtualNetworkPrivateEndpointNetworkPolicies(subnet["private_endpoint_network_policies"].(string))
 		privateLinkServiceNetworkPolicies := virtualnetworks.VirtualNetworkPrivateLinkServiceNetworkPoliciesDisabled
@@ -154,12 +161,20 @@ func expandVirtualNetworkProperties(ctx context.Context, client virtualnetworks.
 				subnetObj.Properties = &virtualnetworks.SubnetPropertiesFormat{}
 			}
 
-			addressPrefixes := make([]string, 0)
-			for _, prefix := range subnet["address_prefixes"].([]any) {
-				addressPrefixes = append(addressPrefixes, prefix.(string))
-			}
+			if addressPrefixesRaw, ok := subnet["address_prefixes"].([]any); ok && len(addressPrefixesRaw) > 0 {
+				addressPrefixes := make([]string, 0)
+				for _, prefix := range addressPrefixesRaw {
+					addressPrefixes = append(addressPrefixes, prefix.(string))
+				}
 
-			subnetObj.Properties.AddressPrefixes = pointer.To(addressPrefixes)
+				subnetObj.Properties.AddressPrefixes = pointer.To(addressPrefixes)
+				subnetObj.Properties.AddressPrefix = nil
+				subnetObj.Properties.IPamPoolPrefixAllocations = nil
+			} else if ipPoolRaw, ok := subnet["ip_address_pool"].([]any); ok && len(ipPoolRaw) > 0 {
+				subnetObj.Properties.IPamPoolPrefixAllocations = expandVirtualNetworkSubnetIPAddressPool(ipPoolRaw)
+				subnetObj.Properties.AddressPrefix = nil
+				subnetObj.Properties.AddressPrefixes = nil
+			}
 
 			privateEndpointNetworkPolicies := virtualnetworks.VirtualNetworkPrivateEndpointNetworkPolicies(subnet["private_endpoint_network_policies"].(string))
 			privateLinkServiceNetworkPolicies := virtualnetworks.VirtualNetworkPrivateLinkServiceNetworkPoliciesDisabled
