@@ -26,5 +26,11 @@ func generateRandomPassword(n int) string {
 			b[i] = NumberBytes[rand.Intn(len(NumberBytes))]
 		}
 	}
+
+	// the first three are one of each kind, so the password always passes the complexity rule whatever the rest turn out to be
+	b[0] = LetterBytes[rand.Intn(len(LetterBytes))]
+	b[1] = SpecialBytes[rand.Intn(len(SpecialBytes))]
+	b[2] = NumberBytes[rand.Intn(len(NumberBytes))]
+
 	return string(b)
 }
