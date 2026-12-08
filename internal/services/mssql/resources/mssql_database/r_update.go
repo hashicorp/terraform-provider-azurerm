@@ -89,13 +89,15 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 	locks.ByID(id.ID())
 	defer locks.UnlockByID(id.ID())
 
-	if d.HasChange("secondary_type") {
-		primaryId, err := commonids.ParseSqlDatabaseID(d.Get("creation_source_database_id").(string))
-		if err != nil {
-			return err
-		}
+	// Standby has extra restrictions (e.g. no serverless, DTU or elastic pool), so restrictions are lifted before and
+	// applied after the database settings (e.g. `sku_name`) are updated: converting to Geo updates the link first,
+	// converting to Standby updates it last.
+	// See: https://learn.microsoft.com/azure/azure-sql/database/standby-replica-how-to-configure#limitations
+	secondaryType := databases.SecondaryType(d.Get("secondary_type").(string))
+	isConvertingToStandby := secondaryType == databases.SecondaryTypeStandby
 
-		if err := updateSecondaryType(ctx, replicationLinksClient, *primaryId, id, databases.SecondaryType(d.Get("secondary_type").(string))); err != nil {
+	if d.HasChange("secondary_type") && !isConvertingToStandby {
+		if err := updateSecondaryType(ctx, replicationLinksClient, id, secondaryType); err != nil {
 			return err
 		}
 	}
@@ -329,7 +331,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	// `secondary_type` is not managed by the same API point.
+	// `secondary_type` is updated via the Replication Links API, so skip the database update when it's the only change.
 	updateDatabaseSettings := d.HasChangesExcept("secondary_type")
 	if updateDatabaseSettings {
 		payload.Properties = pointer.To(props)
@@ -379,6 +381,12 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 		if _, err = stateConf.WaitForStateContext(ctx); err != nil {
 			return fmt.Errorf("waiting for %s to become ready: %+v", id, err)
+		}
+	}
+
+	if d.HasChange("secondary_type") && isConvertingToStandby {
+		if err := updateSecondaryType(ctx, replicationLinksClient, id, secondaryType); err != nil {
+			return err
 		}
 	}
 
@@ -525,7 +533,7 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 	return resourceMsSqlDatabaseRead(d, meta)
 }
 
-func updateSecondaryType(ctx context.Context, client *replicationlinks.ReplicationLinksClient, primaryId, secondaryId commonids.SqlDatabaseId, secondaryType databases.SecondaryType) error {
+func updateSecondaryType(ctx context.Context, client *replicationlinks.ReplicationLinksClient, secondaryId commonids.SqlDatabaseId, secondaryType databases.SecondaryType) error {
 	var linkType replicationlinks.ReplicationLinkType
 	switch secondaryType {
 	case databases.SecondaryTypeGeo:
@@ -536,14 +544,47 @@ func updateSecondaryType(ctx context.Context, client *replicationlinks.Replicati
 		return fmt.Errorf("cannot update %s to secondary type %q in place", secondaryId, secondaryType)
 	}
 
-	links, err := client.ListByDatabaseComplete(ctx, primaryId)
+	// The primary is discovered from the replica's own links rather than `creation_source_database_id`, since the
+	// latter is only a creation-time input and no longer points to the primary after a failover.
+	secondaryLinks, err := client.ListByDatabaseComplete(ctx, secondaryId)
+	if err != nil {
+		return fmt.Errorf("listing replication links for %s: %+v", secondaryId, err)
+	}
+
+	var primaryId *commonids.SqlDatabaseId
+	for _, link := range secondaryLinks.Items {
+		props := link.Properties
+		if props == nil || pointer.From(props.PartnerRole) != replicationlinks.ReplicationRolePrimary {
+			continue
+		}
+
+		primaryId, err = commonids.ParseSqlDatabaseIDInsensitively(pointer.From(props.PartnerDatabaseId))
+		if err != nil {
+			return err
+		}
+
+		break
+	}
+
+	if primaryId == nil {
+		return fmt.Errorf("no replication link to a primary database found for %s", secondaryId)
+	}
+
+	// Update the link from the primary's side, as documented for the Replication Links Update API.
+	primaryLinks, err := client.ListByDatabaseComplete(ctx, *primaryId)
 	if err != nil {
 		return fmt.Errorf("listing replication links for %s: %+v", primaryId, err)
 	}
 
-	for _, link := range links.Items {
+	for _, link := range primaryLinks.Items {
 		props := link.Properties
-		if props == nil || pointer.From(props.Role) != replicationlinks.ReplicationRolePrimary || !strings.EqualFold(pointer.From(props.PartnerDatabaseId), secondaryId.ID()) {
+		if props == nil {
+			continue
+		}
+
+		isPrimaryRole := pointer.From(props.Role) == replicationlinks.ReplicationRolePrimary
+		isLinkToSecondary := strings.EqualFold(pointer.From(props.PartnerDatabaseId), secondaryId.ID())
+		if !isPrimaryRole || !isLinkToSecondary {
 			continue
 		}
 
@@ -557,9 +598,11 @@ func updateSecondaryType(ctx context.Context, client *replicationlinks.Replicati
 				LinkType: pointer.To(linkType),
 			},
 		}
+
 		if err := client.UpdateThenPoll(ctx, *linkId, update); err != nil {
 			return fmt.Errorf("updating %s to %s: %+v", linkId, linkType, err)
 		}
+
 		return nil
 	}
 
