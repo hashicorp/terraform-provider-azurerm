@@ -117,22 +117,18 @@ RESULTS_DELAY_S=5
 SEEN_COUNT=0
 PREV_SEEN_COUNT=-1
 for attempt in $(seq 1 "$RESULTS_ATTEMPTS"); do
-  RAW_TEST_RESULTS_JSON=$(curl -sS -f -L \
+  if ! RAW_TEST_RESULTS_JSON=$(curl -sS -f -L \
     -H "Authorization: Bearer $TEAMCITY_TOKEN" \
     -H "Accept: application/json" \
-    "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=build:(id:$BUILD_ID),count:100000&fields=testOccurrence(name,status,ignored,duration,newFailure,test(id),firstFailed(build(id,number,branchName)))")
-
-  if [ $? -ne 0 ] || [ -z "$RAW_TEST_RESULTS_JSON" ]; then
+    "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=build:(id:$BUILD_ID),count:100000&fields=testOccurrence(name,status,ignored,duration,newFailure,test(id),firstFailed(build(id,number,branchName)))") || [ -z "$RAW_TEST_RESULTS_JSON" ]; then
     TEAMCITY_ERROR="Failed to fetch test results from TeamCity for build $BUILD_ID."
     TEST_RESULTS=""
     break
   fi
 
-  TEST_RESULTS=$(echo "$RAW_TEST_RESULTS_JSON" | jq -r '(.testOccurrence // [])[]
+  if ! TEST_RESULTS=$(echo "$RAW_TEST_RESULTS_JSON" | jq -r '(.testOccurrence // [])[]
       | select(.status == "SUCCESS" or .status == "FAILURE" or .ignored == true)
-      | "\(.name | sub("^[^:]+: "; ""))|\(if .status == "SUCCESS" then "PASS" elif .status == "FAILURE" then "FAIL" else "SKIP" end)|\((.duration // 0) / 1000)|"')
-
-  if [ $? -ne 0 ]; then
+      | "\(.name | sub("^[^:]+: "; ""))|\(if .status == "SUCCESS" then "PASS" elif .status == "FAILURE" then "FAIL" else "SKIP" end)|\((.duration // 0) / 1000)|"'); then
     TEAMCITY_ERROR="Failed to parse TeamCity test results for build $BUILD_ID."
     TEST_RESULTS=""
     break
@@ -153,11 +149,10 @@ done
 # failed before or without reporting tests, or failed tests that were still not indexed.
 BUILD_STATUS=""
 BUILD_STATUS_TEXT=""
-BUILD_INFO_JSON=$(curl -sS -f -L \
+if BUILD_INFO_JSON=$(curl -sS -f -L \
   -H "Authorization: Bearer $TEAMCITY_TOKEN" \
   -H "Accept: application/json" \
-  "$TEAMCITY_SERVER_URL/app/rest/builds/id:$BUILD_ID?fields=status,statusText")
-if [ $? -eq 0 ] && [ -n "$BUILD_INFO_JSON" ]; then
+  "$TEAMCITY_SERVER_URL/app/rest/builds/id:$BUILD_ID?fields=status,statusText") && [ -n "$BUILD_INFO_JSON" ]; then
   BUILD_STATUS=$(echo "$BUILD_INFO_JSON" | jq -r '.status // ""' 2>/dev/null)
   BUILD_STATUS_TEXT=$(echo "$BUILD_INFO_JSON" | jq -r '.statusText // ""' 2>/dev/null)
 else
@@ -179,7 +174,6 @@ fi
 # Fetch main branch test results early to identify new failures for comment marking
 NEW_FAILURES=""
 MAIN_TEST_RESULTS=""
-MAIN_TEST_ID_MAP=""
 if [ -z "$TEAMCITY_ERROR" ] && [ "$FAIL_COUNT" -gt 0 ]; then
   echo "Fetching main branch test results for comparison..."
 
@@ -201,16 +195,10 @@ if [ -z "$TEAMCITY_ERROR" ] && [ "$FAIL_COUNT" -gt 0 ]; then
       "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=build:(id:$MAIN_BUILD_ID),count:100000&fields=testOccurrence(name,status,test(id))")
 
     # Build name→status pairs (for new-failure detection)
-    MAIN_TEST_RESULTS=$(echo "$MAIN_RAW_JSON" \
-      | jq -r '(.testOccurrence // [])[]
+    MAIN_TEST_RESULTS=$(echo "$MAIN_RAW_JSON" |
+      jq -r '(.testOccurrence // [])[]
           | select(.status == "SUCCESS" or .status == "FAILURE")
           | "\(.name | sub("^[^:]+: "; ""))|\(if .status == "SUCCESS" then "PASS" else "FAIL" end)"' 2>/dev/null || echo "")
-
-    # Build name→test-entity-id pairs (for history queries)
-    MAIN_TEST_ID_MAP=$(echo "$MAIN_RAW_JSON" \
-      | jq -r '(.testOccurrence // [])[]
-          | select(.test.id != null)
-          | "\(.name)|\(.test.id)"' 2>/dev/null || echo "")
 
     if [ -n "$MAIN_TEST_RESULTS" ]; then
       # Extract failed test names from current PR
@@ -241,22 +229,22 @@ HAS_NEW_FAILURES="false"
 if [ -z "$TEAMCITY_ERROR" ]; then
   echo "Fetching per-test main branch history..."
 
-  ALL_TEST_NAMES=$(echo "$RAW_TEST_RESULTS_JSON" \
-    | jq -r '(.testOccurrence // [])[] | select(.status == "SUCCESS" or .status == "FAILURE" or .ignored == true) | .name' \
-    2>/dev/null || echo "")
+  ALL_TEST_NAMES=$(echo "$RAW_TEST_RESULTS_JSON" |
+    jq -r '(.testOccurrence // [])[] | select(.status == "SUCCESS" or .status == "FAILURE" or .ignored == true) | .name' \
+      2>/dev/null || echo "")
 
   while IFS= read -r test_occurrence_name; do
     [ -z "$test_occurrence_name" ] && continue
 
-    TEST_ID=$(echo "$RAW_TEST_RESULTS_JSON" \
-      | TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
+    TEST_ID=$(echo "$RAW_TEST_RESULTS_JSON" |
+      TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
           (.testOccurrence // [])[]
           | select(.name == env.TEST_OCCURRENCE_NAME)
           | .test.id // empty
         ' 2>/dev/null | head -1)
 
-    NEW_FAILURE=$(echo "$RAW_TEST_RESULTS_JSON" \
-      | TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
+    NEW_FAILURE=$(echo "$RAW_TEST_RESULTS_JSON" |
+      TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
           (.testOccurrence // [])[]
           | select(.name == env.TEST_OCCURRENCE_NAME)
           | .newFailure // false
@@ -280,7 +268,7 @@ if [ -z "$TEAMCITY_ERROR" ]; then
       -H "Accept: application/json" \
       "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=test:(id:${TEST_ID}),branch:refs/heads/main,count:1000&fields=testOccurrence(status,build(startDate))")
 
-    CUTOFF_S=$(( CURRENT_TIME_S - 100 * 86400 ))
+    CUTOFF_S=$((CURRENT_TIME_S - 100 * 86400))
 
     PCT="%"
     TC_DATE_FMT="${PCT}Y${PCT}m${PCT}dT${PCT}H${PCT}M${PCT}SZ"
@@ -315,7 +303,7 @@ if [ -z "$TEAMCITY_ERROR" ]; then
     # Parse the three pipe-delimited fields from HISTORY_STATS
     HIST_RATE=$(echo "$MAIN_STATS" | cut -d'|' -f1)
     FIRST_AGO=$(echo "$MAIN_STATS" | cut -d'|' -f2)
-    LAST_AGO=$(echo "$MAIN_STATS"  | cut -d'|' -f3)
+    LAST_AGO=$(echo "$MAIN_STATS" | cut -d'|' -f3)
 
     HIST_RATE_LINK="[$HIST_RATE]($TEAMCITY_SERVER_URL/test/${TEST_ID}?currentProjectId=TF_AzureRM)"
 
@@ -323,7 +311,7 @@ if [ -z "$TEAMCITY_ERROR" ]; then
     LAST_DISPLAY="${LAST_AGO:-N/A}"
 
     TEST_HISTORY+="${test_name}|${HIST_RATE_LINK}|${FIRST_DISPLAY}|${LAST_DISPLAY}|${IS_NEW}"$'\n'
-  done <<< "$ALL_TEST_NAMES"
+  done <<<"$ALL_TEST_NAMES"
 fi
 
 NO_RESULTS_NOTE=""
@@ -424,8 +412,8 @@ fi
 # Fetch PR author if there are failures
 AUTHOR_MESSAGE=""
 if [ -z "$TEAMCITY_ERROR" ] && { [ "$FAIL_COUNT" -gt 0 ] || [ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]; }; then
-  PR_AUTHOR=$(github_api_request "/pulls/${PR_NUMBER}" \
-  | jq -r '.user.login')
+  PR_AUTHOR=$(github_api_request "/pulls/${PR_NUMBER}" |
+    jq -r '.user.login')
 
   if [ -z "$PR_AUTHOR" ] || [ "$PR_AUTHOR" = "null" ]; then
     echo "Warning: Could not fetch PR author"
@@ -467,7 +455,7 @@ COMMENTS_JSON=$(github_api_request "/issues/${PR_NUMBER}/comments")
 # cannot tell sibling builds of the current run from stale ones, so minimize nothing.
 COMMENT_IDS=""
 if [ -n "$TRACKING_ID" ] && [ "$TRACKING_ID" != "0" ]; then
-COMMENT_IDS=$(echo "$COMMENTS_JSON" | jq -r --arg tracking_id "$TRACKING_ID" '
+  COMMENT_IDS=$(echo "$COMMENTS_JSON" | jq -r --arg tracking_id "$TRACKING_ID" '
   .[] |
   select(.body | type == "string" and (contains("<!-- teamcity-test-results -->") or startswith("/test"))) |
   select(.body | contains("tracking-id:" + $tracking_id) | not) |
@@ -489,14 +477,14 @@ if [ -n "$COMMENT_IDS" ]; then
         -d "{\"query\": \"mutation { minimizeComment(input: {subjectId: \\\"$COMMENT_NODE_ID\\\", classifier: OUTDATED}) { minimizedComment { isMinimized } } }\"}")
 
       # Check if minimization was successful
-      if echo "$RESPONSE" | jq -e '.data.minimizeComment.minimizedComment.isMinimized' > /dev/null 2>&1; then
+      if echo "$RESPONSE" | jq -e '.data.minimizeComment.minimizedComment.isMinimized' >/dev/null 2>&1; then
         echo "Successfully minimized comment: $COMMENT_NODE_ID"
       else
         echo "Warning: Failed to minimize comment: $COMMENT_NODE_ID"
         echo "Response: $RESPONSE"
       fi
     fi
-  done <<< "$COMMENT_IDS"
+  done <<<"$COMMENT_IDS"
 else
   echo "No previous comments found to minimize"
 fi
@@ -514,7 +502,7 @@ curl -s -X POST \
   -H "Accept: application/vnd.github+json" \
   -H "Content-Type: application/json" \
   "https://api.github.com/repos/$GITHUB_REPO/issues/${PR_NUMBER}/comments" \
-  -d "{\"body\": $(jq -Rs . <<< "$COMMENT")}"
+  -d "{\"body\": $(jq -Rs . <<<"$COMMENT")}"
 
 if [ "$APPLY_TESTING_LABELS_ENABLED" = "true" ]; then
   echo "Applying labels..."

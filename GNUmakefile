@@ -229,13 +229,15 @@ copyright-fix: $(LICENSE_EYE) ## Add missing copyright headers with license-eye
 	@echo "==> Adding missing copyright headers with license-eye..."
 	@$(LICENSE_EYE) header fix
 
-# the scripts shellcheck and shfmt both look at, and the layout shfmt holds them to: two spaces, case branches indented
-SHELL_SCRIPTS=scripts/*.sh scripts/checks/*.sh scripts/automation/*.sh
+# shellcheck and shfmt both look at every shell script in these folders, found afresh on each run (vendor is not ours to fix). shellcheck's
+# extra rules are in .shellcheckrc, and shfmt holds the layout to two spaces with case branches indented
+SHELL_SCRIPT_DIRS=.teamcity examples internal scripts
+SHELL_SCRIPTS_FIND=find $(SHELL_SCRIPT_DIRS) -name '*.sh' -not -path '*/.terraform/*'
 SHFMT_FLAGS=-i 2 -ci
 
 shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck
 	@echo "==> Checking shell scripts with shellcheck..."
-	@$(SHELLCHECK) $(SHELL_SCRIPTS) || \
+	@$(SHELLCHECK) $$($(SHELL_SCRIPTS_FIND)) || \
 		(echo; echo "ShellCheck found issues in shell scripts."; echo "Review the errors above and fix them. See https://www.shellcheck.net/ for detailed explanations of each rule."; exit 1)
 
 checkmake: $(CHECKMAKE) ## Check this makefile with checkmake (config in .checkmake.ini)
@@ -244,11 +246,11 @@ checkmake: $(CHECKMAKE) ## Check this makefile with checkmake (config in .checkm
 
 shfmt: $(SHFMT) ## Check shell scripts are formatted with shfmt
 	@echo "==> Checking shell script formatting with shfmt..."
-	@$(SHFMT) $(SHFMT_FLAGS) -d $(SHELL_SCRIPTS) || (echo; echo "Shell scripts are not formatted. Run 'make shfmt-fix' to format them."; exit 1)
+	@$(SHFMT) $(SHFMT_FLAGS) -d $$($(SHELL_SCRIPTS_FIND)) || (echo; echo "Shell scripts are not formatted. Run 'make shfmt-fix' to format them."; exit 1)
 
 shfmt-fix: $(SHFMT) ## Format shell scripts with shfmt
 	@echo "==> Formatting shell scripts with shfmt..."
-	@$(SHFMT) $(SHFMT_FLAGS) -w $(SHELL_SCRIPTS)
+	@$(SHFMT) $(SHFMT_FLAGS) -w $$($(SHELL_SCRIPTS_FIND))
 
 typos: $(TYPOS) ## Check spelling in code, docs and examples with typos (config in .typos.toml)
 	@echo "==> Checking spelling with typos..."

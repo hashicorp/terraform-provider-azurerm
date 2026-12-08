@@ -28,7 +28,10 @@ fi
 echo "==> Checking for resource IDs nothing uses..."
 
 for f in $(git diff --name-only --diff-filter=D "$before" -- 'internal/services/*/parse/*.go'); do
-  case "$f" in *_test.go) continue ;; esac
+  case "$f" in
+    *_test.go) continue ;;
+    *) ;;
+  esac
 
   if git show "$before:$f" | grep -q "NOTE: this file is generated via 'go:generate'"; then
     id=$(git show "$before:$f" | sed -n 's/^type \(.*\)Id struct.*/\1/p')
@@ -60,4 +63,4 @@ if ! git --no-pager diff --exit-code "$before" -- ./; then
   failed=1
 fi
 
-exit $failed
+exit "$failed"

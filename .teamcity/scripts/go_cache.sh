@@ -26,8 +26,8 @@ if [ -d "$GO_CACHE" ]; then
 fi
 echo "$(go env GOVERSION), build cache at $GO_CACHE (${size:-size unknown})."
 
-if [ -f "$LAST_USED_FILE" ] && read -r last_used_at last_used_by < "$LAST_USED_FILE" && [[ "$last_used_at" =~ ^[0-9]+$ ]]; then
-  minutes=$(( ($(date +%s) - last_used_at) / 60 ))
+if [ -f "$LAST_USED_FILE" ] && read -r last_used_at last_used_by <"$LAST_USED_FILE" && [[ "$last_used_at" =~ ^[0-9]+$ ]]; then
+  minutes=$((($(date +%s) - last_used_at) / 60))
   if [ "$minutes" -lt 120 ]; then
     echo "Last used on this agent $minutes minutes ago, by $last_used_by."
   else
@@ -37,14 +37,14 @@ else
   echo "Not used on this agent before."
 fi
 mkdir -p "$(dirname "$LAST_USED_FILE")"
-echo "$(date +%s) ${TEAMCITY_BUILDCONF_NAME:-an unnamed build} #${BUILD_NUMBER:-?}" > "$LAST_USED_FILE"
+echo "$(date +%s) ${TEAMCITY_BUILDCONF_NAME:-an unnamed build} #${BUILD_NUMBER:-?}" >"$LAST_USED_FILE"
 
 # asks Go which of the packages the tests are built from it already has compiled, which compiles
 # nothing itself. "unsafe" is never compiled, and the test binaries ("foo.test" and the "[foo.test]"
 # variants of packages) are never cached, so they're left out.
 if packages="$(go list -deps -test -f '{{.Stale}} {{.ImportPath}}' "$SERVICE_PATH/..." 2>/dev/null | grep -v -e ' unsafe$' -e '\.test$' -e '\.test\]$')"; then
-  total="$(grep -c . <<< "$packages")"
-  compiled="$(grep -c '^false ' <<< "$packages")"
+  total="$(grep -c . <<<"$packages")"
+  compiled="$(grep -c '^false ' <<<"$packages")"
   if [ "$compiled" -eq "$total" ]; then
     echo "All $total packages the tests are built from are already compiled."
   else

@@ -31,6 +31,7 @@ while IFS= read -r f; do
   case "$f" in
     *_test.go) continue ;;
     *_resource_list.go) continue ;;
+    *) ;;
   esac
 
   # Derive the expected list file: foo_resource.go -> foo_resource_list.go

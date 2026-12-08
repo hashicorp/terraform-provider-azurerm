@@ -1,0 +1,11 @@
+# Copyright IBM Corp. 2014, 2026
+# SPDX-License-Identifier: MPL-2.0
+
+# Configuration for shellcheck (https://www.shellcheck.net), run by `make shellcheck`. These are rules it leaves off by default.
+enable=add-default-case          # a case with no *) branch
+enable=avoid-negated-conditions  # a negated comparison where the plain one would do
+enable=avoid-nullary-conditions  # [ $var ] where [ -n "$var" ] is meant
+enable=check-set-e-suppressed    # a function called in a condition, where set -e stops applying inside it
+enable=deprecate-which           # which, where command -v is meant
+enable=quote-safe-variables      # an unquoted variable, even one that looks safe today
+enable=useless-use-of-cat        # cat file | cmd, where cmd < file would do

@@ -147,6 +147,7 @@ check_ci_status() {
   failed_statuses=$(echo "$status_json" | jq -r '.statuses[] | select(.state == "failure" or .state == "error") | .context' 2>/dev/null || true)
   while IFS= read -r ctx; do
     [[ -z "$ctx" ]] && continue
+    # shellcheck disable=SC2310 # a yes or no question, so it is meant to be asked in a condition
     is_monitored_check "$ctx" || continue
     has_failure=true
     local ts
@@ -184,6 +185,7 @@ check_ci_status() {
     failed_run_names=$(echo "$check_runs_json" | jq -r '.check_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name')
     while IFS= read -r run_name; do
       [[ -z "$run_name" ]] && continue
+      # shellcheck disable=SC2310 # a yes or no question, so it is meant to be asked in a condition
       is_monitored_check "$run_name" || continue
       has_failure=true
 
