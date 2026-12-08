@@ -116,6 +116,11 @@ golangci-fix: ## renamed to lint-fix
 	@echo "NOTE: 'make golangci-fix' has been renamed to 'make lint-fix' and will be removed in the future."
 	@$(MAKE) lint-fix
 
+# TODO: remove mid 2027 or later, it was only renamed at the end of 2026
+pr-check: ## renamed to pr-checks
+	@echo "NOTE: 'make pr-check' has been renamed to 'make pr-checks' and will be removed in the future."
+	@$(MAKE) pr-checks
+
 ##@ Build & Generate
 tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
@@ -375,6 +380,10 @@ schemagen: ## Generate a schema snapshot (RESOURCE_TYPE=<resource>)
 resource-counts: ## Print the number of resources and data sources in the provider
 	@go test -v ./internal/provider -run=TestProvider_counts
 
-pr-check: generate build test lint website-lint ## Run the same set of checks CI runs against a PR
+# The checks a pull request gets in CI, so keep it in step with the pull_request workflows in .github/workflows. Left out: the acceptance tests and
+# the changelog entry check, which need what only CI has, the TeamCity settings check, which needs Java and Maven, and the few small checks that are
+# a script with no make target. Commit or stage your changes first, as gencheck compares against what is committed. `make -k pr-checks` carries on
+# past a failure to show them all.
+pr-checks: depscheck copyright quick-checks shellcheck typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check pr-checks
