@@ -142,7 +142,7 @@ func TestAccDataFactoryLinkedCustomService_search(t *testing.T) {
 }
 
 func (t DataFactoryLinkedCustomServiceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := linkedservices.ParseLinkedServiceIDInsensitively(state.ID)
+	id, err := linkedservices.ParseLinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}

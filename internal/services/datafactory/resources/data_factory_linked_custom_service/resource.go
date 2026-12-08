@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/resources/data_factory_linked_custom_service/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -18,8 +19,13 @@ func RegisterResource() *pluginsdk.Resource {
 		Update:      resourceDataFactoryLinkedCustomServiceCreateUpdate,
 		Delete:      resourceDataFactoryLinkedCustomServiceDelete,
 
+		SchemaVersion: 1,
+		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{
+			0: migration.V0ToV1{},
+		}),
+
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
-			_, err := linkedservices.ParseLinkedServiceIDInsensitively(id)
+			_, err := linkedservices.ParseLinkedServiceID(id)
 			return err
 		}),
 

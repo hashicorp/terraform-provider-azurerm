@@ -17,7 +17,7 @@ func resourceDataFactoryLinkedCustomServiceDelete(d *pluginsdk.ResourceData, met
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Id())
+	id, err := linkedservices.ParseLinkedServiceID(d.Id())
 	if err != nil {
 		return err
 	}

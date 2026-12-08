@@ -24,8 +24,7 @@ func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta 
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	// Older provider versions stored the static segment as `linkedservices`.
-	id, err := linkedservices.ParseLinkedServiceIDInsensitively(d.Id())
+	id, err := linkedservices.ParseLinkedServiceID(d.Id())
 	if err != nil {
 		return err
 	}
