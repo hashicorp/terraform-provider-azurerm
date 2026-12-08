@@ -9,4 +9,5 @@ enable=check-extra-masked-returns # a command whose failure nobody sees, inside 
 enable=check-set-e-suppressed    # a function called in a condition, where set -e stops applying inside it
 enable=deprecate-which           # which, where command -v is meant
 enable=quote-safe-variables      # an unquoted variable, even one that looks safe today
+enable=require-double-brackets   # [ ] where bash's own [[ ]] would do
 enable=useless-use-of-cat        # cat file | cmd, where cmd < file would do

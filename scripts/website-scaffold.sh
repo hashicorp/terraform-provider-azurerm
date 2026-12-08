@@ -4,20 +4,20 @@
 
 function verifyVars {
   echo "==> Verifying required variables are set..."
-  if [ "${BRAND_NAME}" == "" ]; then
+  if [[ "${BRAND_NAME}" == "" ]]; then
     echo -e "\nBRAND_NAME is unset, exiting"
     exit 1
   fi
-  if [ "${RESOURCE_NAME}" == "" ]; then
+  if [[ "${RESOURCE_NAME}" == "" ]]; then
     echo -e "\nRESOURCE_NAME is unset, exiting"
     exit 1
   fi
-  if [ "${RESOURCE_TYPE}" == "" ]; then
+  if [[ "${RESOURCE_TYPE}" == "" ]]; then
     echo -e "\nRESOURCE_TYPE is unset, exiting"
     exit 1
   fi
-  if [ "${RESOURCE_TYPE}" == "resource" ]; then
-    if [ "${RESOURCE_ID}" == "" ]; then
+  if [[ "${RESOURCE_TYPE}" == "resource" ]]; then
+    if [[ "${RESOURCE_ID}" == "" ]]; then
       echo -e "\nRESOURCE_ID is unset, exiting"
       exit 1
     fi

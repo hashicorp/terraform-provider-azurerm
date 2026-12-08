@@ -17,7 +17,7 @@ RETENTION_DAYS=2
 LAST_USED_FILE="$(dirname "$GO_CACHE")/last-used"
 
 size="not there yet"
-if [ -d "$GO_CACHE" ]; then
+if [[ -d "$GO_CACHE" ]]; then
   # Go itself only drops entries unused for five days, which is longer than most agents live. Entries are
   # files or directories named <hash>-a and <hash>-d, and Go rebuilds anything it finds missing.
   find "$GO_CACHE" -mindepth 2 -maxdepth 2 \( -name '*-a' -o -name '*-d' \) -mmin +"$((RETENTION_DAYS * 24 * 60))" -exec rm -rf {} + 2>/dev/null
@@ -28,9 +28,9 @@ fi
 go_version="$(go env GOVERSION)"
 echo "$go_version, build cache at $GO_CACHE (${size:-size unknown})."
 
-if [ -f "$LAST_USED_FILE" ] && read -r last_used_at last_used_by <"$LAST_USED_FILE" && [[ "$last_used_at" =~ ^[0-9]+$ ]]; then
+if [[ -f "$LAST_USED_FILE" ]] && read -r last_used_at last_used_by <"$LAST_USED_FILE" && [[ "$last_used_at" =~ ^[0-9]+$ ]]; then
   minutes=$((($(date +%s) - last_used_at) / 60))
-  if [ "$minutes" -lt 120 ]; then
+  if [[ "$minutes" -lt 120 ]]; then
     echo "Last used on this agent $minutes minutes ago, by $last_used_by."
   else
     echo "Last used on this agent $((minutes / 60)) hours ago, by $last_used_by."
@@ -48,7 +48,7 @@ echo "$now ${TEAMCITY_BUILDCONF_NAME:-an unnamed build} #${BUILD_NUMBER:-?}" >"$
 if listed="$(go list -deps -test -f '{{.Stale}} {{.ImportPath}}' "$SERVICE_PATH/..." 2>/dev/null)" && packages="$(grep -v -e ' unsafe$' -e '\.test$' -e '\.test\]$' <<<"$listed")"; then
   total="$(grep -c . <<<"$packages")"
   compiled="$(grep -c '^false ' <<<"$packages")"
-  if [ "$compiled" -eq "$total" ]; then
+  if [[ "$compiled" -eq "$total" ]]; then
     echo "All $total packages the tests are built from are already compiled."
   else
     echo "$compiled of the $total packages the tests are built from are already compiled, the rest are compiled by the next step."

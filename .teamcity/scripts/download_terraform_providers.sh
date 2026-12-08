@@ -54,7 +54,7 @@ NEEDED="$(needed_providers)"
 
 # mark what this build needs as in use, then drop the versions nothing has needed recently
 while read -r source version; do
-  if [ -n "$version" ] && [ -d "$MIRROR_DIR/$source/$version" ]; then
+  if [[ -n "$version" ]] && [[ -d "$MIRROR_DIR/$source/$version" ]]; then
     touch "$MIRROR_DIR/$source/$version"
   fi
 done <<<"$NEEDED"
@@ -64,11 +64,11 @@ find "$MIRROR_DIR" -mindepth 4 -maxdepth 4 -type d -atime +"$RETENTION_DAYS" -ex
 rm -rf "$CACHE_DIR"/.staging.*
 
 while read -r source version; do
-  if [ -z "$version" ]; then
+  if [[ -z "$version" ]]; then
     continue
   fi
 
-  if [ -d "$MIRROR_DIR/$source/$version" ]; then
+  if [[ -d "$MIRROR_DIR/$source/$version" ]]; then
     echo "$source $version is already on this agent."
     continue
   fi

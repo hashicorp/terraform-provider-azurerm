@@ -52,7 +52,7 @@ fi
 # removing a function can leave an import unused, which would stop the code building
 changed=$(git diff --name-only --diff-filter=M "$before" -- '*.go')
 
-if [ -n "$changed" ]; then
+if [[ -n "$changed" ]]; then
   echo "==> Removing imports left unused..."
   # shellcheck disable=SC2086 # one argument per file
   goimports -w $changed

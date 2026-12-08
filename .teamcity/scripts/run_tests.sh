@@ -7,7 +7,7 @@ TEST_PREFIX="%TEST_PREFIX%"
 
 # should the filter fail it is treated as finding nothing, and the whole service is tested
 mapfile -t TARGET_PKGS < <(go run ./internal/tools/test-pkg-filter -mode=acc -path="$SERVICE_PATH" -run="$TEST_PREFIX" || true)
-if [ "${#TARGET_PKGS[@]}" -eq 0 ]; then
+if [[ "${#TARGET_PKGS[@]}" -eq 0 ]]; then
   TARGET_PKGS=("$SERVICE_PATH/...")
 fi
 
