@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflowrunactions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflows"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -54,7 +53,7 @@ func logicAppActionHttpSchema() map[string]*pluginsdk.Schema {
 			Description: "The HTTP Body that should be sent to the `uri` when this HTTP Action is triggered.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			DiffSuppressFunc: func(k, oldValue, newValue string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(k, oldValue, newValue string, d *pluginsdk.ResourceData) bool {
 				if json.Valid([]byte(oldValue)) && json.Valid([]byte(newValue)) {
 					return pluginsdk.SuppressJsonDiff(k, oldValue, newValue, d)
 				}

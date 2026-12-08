@@ -683,7 +683,7 @@ func DeleteVolume(ctx context.Context, metadata sdk.ResourceMetaData, volumeId s
 		// Deleting replication and waiting for it to fully complete the operation
 		// Can't use VolumesDeleteReplicationThenPoll because from time to time the LRO SDK fails,
 		// please see Pandora's issue: https://github.com/hashicorp/pandora/issues/4571
-		if _, err = client.DeleteReplication(ctx, pointer.From(replicaVolumeId)); err != nil {
+		if _, err = client.DeleteReplication(ctx, pointer.From(replicaVolumeId)); err != nil { // azignore:AZR017 - the SDK's wait fails at times (pandora#4571), WaitForReplicationDeletion waits instead
 			return fmt.Errorf("deleting replicate %s: %+v", pointer.From(replicaVolumeId), err)
 		}
 
