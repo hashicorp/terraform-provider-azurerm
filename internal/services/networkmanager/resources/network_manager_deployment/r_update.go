@@ -77,7 +77,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				CommitType:       networkmanagers.ConfigurationType(state.ScopeAccess),
 			}
 
-			if _, err := client.NetworkManagerCommitsPost(ctx, networkManagerId, input); err != nil {
+			if _, err := client.NetworkManagerCommitsPost(ctx, networkManagerId, input); err != nil { // azignore:AZR017 - resourceManagerDeploymentWaitForFinished waits for the commit
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 

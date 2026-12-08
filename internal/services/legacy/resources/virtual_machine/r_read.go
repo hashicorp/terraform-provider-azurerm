@@ -84,7 +84,7 @@ func resourceVirtualMachineRead(d *pluginsdk.ResourceData, meta any) error {
 
 			if profile := props.StorageProfile; profile != nil {
 				if err := d.Set("storage_image_reference", pluginsdk.NewSet(resourceVirtualMachineStorageImageReferenceHash, flattenAzureRmVirtualMachineImageReference(profile.ImageReference))); err != nil {
-					return fmt.Errorf("error setting Virtual Machine Storage Image Reference error: %#v", err)
+					return fmt.Errorf("setting Virtual Machine Storage Image Reference error: %#v", err)
 				}
 
 				if osDisk := profile.OsDisk; osDisk != nil {

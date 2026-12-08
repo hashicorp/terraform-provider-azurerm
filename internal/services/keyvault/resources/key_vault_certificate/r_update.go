@@ -48,7 +48,7 @@ func resourceKeyVaultCertificateUpdate(d *schema.ResourceData, meta any) error {
 			}
 
 			if resp.ID == nil {
-				return fmt.Errorf("error: Certificate %q in Vault %q get nil ID from server", id.Name, id.KeyVaultBaseURL)
+				return fmt.Errorf("updating Certificate %q in Vault %q: `id` was nil", id.Name, id.KeyVaultBaseURL)
 			}
 
 			certificateId, err := keyvault.ParseNestedItemID(*resp.ID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeCertificate)

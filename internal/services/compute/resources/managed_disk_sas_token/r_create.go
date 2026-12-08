@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - grants access to the disk, and the create errors when access is already granted
 	client := computeclient.From(meta).DisksClient
 	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
@@ -34,7 +34,7 @@ func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	resp, err := client.Get(ctx, *diskId)
 	if err != nil {
-		return fmt.Errorf("error retrieving Disk %s: %+v", *diskId, err)
+		return fmt.Errorf("retrieving Disk %s: %+v", *diskId, err)
 	}
 
 	if resp.Model == nil {
@@ -50,7 +50,7 @@ func resourceManagedDiskSasTokenCreate(d *pluginsdk.ResourceData, meta any) erro
 		return fmt.Errorf("active SAS Token for Disk Export already exists, cannot create another one %s", *diskId)
 	}
 
-	future, err := client.GrantAccess(ctx, *diskId, grantAccessData)
+	future, err := client.GrantAccess(ctx, *diskId, grantAccessData) // azignore:AZR017 - the SAS URL is in the wait's last response, which the ThenPoll form drops
 	if err != nil {
 		return fmt.Errorf("granting access to %s: %+v", *diskId, err)
 	}
