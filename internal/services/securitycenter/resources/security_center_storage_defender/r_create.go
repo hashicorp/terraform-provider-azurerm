@@ -46,6 +46,8 @@ func (s Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
+			blobScanResultsOptions := defenderforstorage.BlobScanResultsOptions(plan.MalwareScanningBlobScanResultsOptions)
+
 			input := defenderforstorage.DefenderForStorageSetting{
 				Properties: &defenderforstorage.DefenderForStorageSettingProperties{
 					IsEnabled:                         pointer.To(true),
@@ -55,6 +57,7 @@ func (s Resource) Create() sdk.ResourceFunc {
 							IsEnabled:     pointer.To(plan.MalwareScanningOnUploadEnabled),
 							CapGBPerMonth: pointer.To(plan.MalwareScanningOnUploadCapPerMon),
 						},
+						BlobScanResultsOptions: pointer.To(blobScanResultsOptions),
 					},
 					SensitiveDataDiscovery: &defenderforstorage.SensitiveDataDiscoveryProperties{
 						IsEnabled: pointer.To(plan.SensitiveDataDiscoveryEnabled),

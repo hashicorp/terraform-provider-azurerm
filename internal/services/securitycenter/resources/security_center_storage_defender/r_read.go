@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/topics"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/security/2025-06-01/defenderforstorage"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 )
@@ -62,6 +63,11 @@ func (s Resource) Read() sdk.ResourceFunc {
 								return err
 							}
 							state.ScanResultsEventGridTopicId = topicId.ID()
+						}
+						// Default to BlobIndexTags if not set
+						state.MalwareScanningBlobScanResultsOptions = string(defenderforstorage.BlobScanResultsOptionsBlobIndexTags)
+						if ms.BlobScanResultsOptions != nil {
+							state.MalwareScanningBlobScanResultsOptions = string(*ms.BlobScanResultsOptions)
 						}
 					}
 

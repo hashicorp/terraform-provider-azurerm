@@ -66,6 +66,11 @@ func (s Resource) Update() sdk.ResourceFunc {
 				prop.MalwareScanning.OnUpload.CapGBPerMonth = pointer.To(plan.MalwareScanningOnUploadCapPerMon)
 			}
 
+			if metadata.ResourceData.HasChange("malware_scanning_blob_scan_results_options") {
+				blobScanResultsOptions := defenderforstorage.BlobScanResultsOptions(plan.MalwareScanningBlobScanResultsOptions)
+				prop.MalwareScanning.BlobScanResultsOptions = pointer.To(blobScanResultsOptions)
+			}
+
 			if metadata.ResourceData.HasChange("scan_results_event_grid_topic_id") {
 				prop.MalwareScanning.ScanResultsEventGridTopicResourceId = pointer.To(plan.ScanResultsEventGridTopicId)
 			}
