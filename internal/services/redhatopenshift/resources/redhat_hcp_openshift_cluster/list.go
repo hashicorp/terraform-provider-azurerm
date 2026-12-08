@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package redhatopenshift
+package redhat_hcp_openshift_cluster
 
 import (
 	"context"
@@ -13,23 +13,24 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type RedHatHcpOpenShiftClusterListResource struct{}
+type ListResource struct{}
 
-var _ sdk.FrameworkListWrappedResource = new(RedHatHcpOpenShiftClusterListResource)
+var _ sdk.FrameworkListWrappedResource = new(ListResource)
 
-func (RedHatHcpOpenShiftClusterListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
-	response.TypeName = RedHatHcpOpenShiftCluster{}.ResourceType()
+func (ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
+	response.TypeName = Resource{}.ResourceType()
 }
 
-func (RedHatHcpOpenShiftClusterListResource) ResourceFunc() *pluginsdk.Resource {
-	return sdk.WrappedResource(RedHatHcpOpenShiftCluster{})
+func (ListResource) ResourceFunc() *pluginsdk.Resource {
+	return sdk.WrappedResource(Resource{})
 }
 
-func (r RedHatHcpOpenShiftClusterListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
-	client := metadata.Client.RedHatOpenShift.HcpOpenShiftClustersClient
+func (r ListResource) List(ctx context.Context, request list.ListRequest, stream *list.ListResultsStream, metadata sdk.ResourceMetadata) {
+	client := redhatopenshiftclient.From(metadata.Client).HcpOpenShiftClustersClient
 
 	var data sdk.DefaultListModel
 	if diags := request.Config.Get(ctx, &data); diags.HasError() {
@@ -44,7 +45,7 @@ func (r RedHatHcpOpenShiftClusterListResource) List(ctx context.Context, request
 		subscriptionID = data.SubscriptionId.ValueString()
 	}
 
-	clusterResource := RedHatHcpOpenShiftCluster{}
+	clusterResource := Resource{}
 
 	switch {
 	case !data.ResourceGroupName.IsNull():

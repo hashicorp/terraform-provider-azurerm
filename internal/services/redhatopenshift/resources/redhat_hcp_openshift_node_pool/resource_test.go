@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
-package redhatopenshift_test
+package redhat_hcp_openshift_node_pool_test
 
 import (
 	"context"
@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/nodepools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -34,7 +35,7 @@ func TestAccRedhatHcpOpenshiftNodePool_basic(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - removes the node pool resource from state; temporary workaround for a bug in the underlying Azure service
 			Config: r.removeFromState(RedhatHcpOpenshiftClusterResource{}.basic(data)),
 		},
 	})
@@ -59,7 +60,7 @@ func TestAccRedhatHcpOpenshiftNodePool_platform(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - removes the node pool resource from state; temporary workaround for a bug in the underlying Azure service
 			Config: r.removeFromState(r.platformDependencies(data)),
 		},
 	})
@@ -74,7 +75,7 @@ func TestAccRedhatHcpOpenshiftNodePool_requiresImport(t *testing.T) {
 			Check:  check.That(data.ResourceName).ExistsInAzure(r),
 		},
 		data.RequiresImportErrorStep(r.requiresImport),
-		{
+		{ // azignore:AZT012 - removes the node pool resource from state; temporary workaround for a bug in the underlying Azure service
 			Config: r.removeFromState(RedhatHcpOpenshiftClusterResource{}.basic(data)),
 		},
 	})
@@ -100,7 +101,7 @@ func TestAccRedhatHcpOpenshiftNodePool_update(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - removes the node pool resource from state; temporary workaround for a bug in the underlying Azure service
 			Config: r.removeFromState(RedhatHcpOpenshiftClusterResource{}.basic(data)),
 		},
 	})
@@ -132,7 +133,7 @@ func TestAccRedhatHcpOpenshiftNodePool_autoscaling(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - removes the node pool resource from state; temporary workaround for a bug in the underlying Azure service
 			Config: r.removeFromState(RedhatHcpOpenshiftClusterResource{}.basic(data)),
 		},
 	})
@@ -150,12 +151,12 @@ func TestAccRedhatHcpOpenshiftNodePool_invalidAutoscaling(t *testing.T) {
 	})
 }
 
-func (r RedhatHcpOpenshiftNodePoolResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r RedhatHcpOpenshiftNodePoolResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := nodepools.ParseNodePoolID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := clients.RedHatOpenShift.NodePoolsClient.Get(ctx, *id)
+	resp, err := redhatopenshiftclient.From(clients).NodePoolsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

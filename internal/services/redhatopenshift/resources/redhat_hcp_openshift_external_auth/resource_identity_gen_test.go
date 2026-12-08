@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package redhatopenshift_test
+package redhat_hcp_openshift_external_auth_test
 
 import (
 	"testing"

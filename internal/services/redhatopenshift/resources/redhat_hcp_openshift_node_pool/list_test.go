@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package redhatopenshift_test
+package redhat_hcp_openshift_node_pool_test
 
 import (
 	"context"
@@ -18,11 +18,10 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
-func TestAccRedhatHcpOpenshiftExternalAuth_list_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_redhat_hcp_openshift_external_auth", "test")
-	testResource := RedhatHcpOpenshiftExternalAuthResource{}
-	listResourceAddress := "azurerm_redhat_hcp_openshift_external_auth.list"
-	name := "acctestea" + data.RandomString
+func TestAccRedhatHcpOpenshiftNodePool_list_basic(t *testing.T) {
+	r := RedhatHcpOpenshiftNodePoolResource{}
+	data := acceptance.BuildTestData(t, "azurerm_redhat_hcp_openshift_node_pool", "test")
+	listResourceAddress := "azurerm_redhat_hcp_openshift_node_pool.list"
 
 	resource.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -31,38 +30,45 @@ func TestAccRedhatHcpOpenshiftExternalAuth_list_basic(t *testing.T) {
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
-				Config: testResource.basic(data),
+				Config: r.basic(data),
 			},
 			{
 				Query:  true,
-				Config: testResource.basicListQuery(data),
+				Config: r.basicListQuery(data),
 				QueryResultChecks: []querycheck.QueryResultCheck{
 					querycheck.ExpectLengthAtLeast(listResourceAddress, 1),
 					querycheck.ExpectIdentity(listResourceAddress, map[string]knownvalue.Check{
-						"name":                        knownvalue.StringExact(name),
+						"name":                        knownvalue.StringExact("acctestnp" + data.RandomString),
 						"hcp_open_shift_cluster_name": knownvalue.StringExact(fmt.Sprintf("acctestarohcp%d", data.RandomInteger)),
 						"resource_group_name":         knownvalue.StringExact(fmt.Sprintf("acctestRG-aro-hcp-%d", data.RandomInteger)),
 						"subscription_id":             knownvalue.StringExact(data.Subscriptions.Primary),
 					}),
-					querycheck.ExpectResourceKnownValues(listResourceAddress, queryfilter.ByDisplayName(knownvalue.StringExact(name)), []querycheck.KnownValueCheck{
+					querycheck.ExpectResourceKnownValues(listResourceAddress, queryfilter.ByDisplayName(knownvalue.StringExact("acctestnp"+data.RandomString)), []querycheck.KnownValueCheck{
 						{
 							Path:       tfjsonpath.New("hcp_openshift_cluster_id"),
 							KnownValue: knownvalue.StringExact(fmt.Sprintf("/subscriptions/%s/resourceGroups/acctestRG-aro-hcp-%d/providers/Microsoft.RedHatOpenShift/hcpOpenShiftClusters/acctestarohcp%d", data.Subscriptions.Primary, data.RandomInteger, data.RandomInteger)),
 						},
 						{
-							Path:       tfjsonpath.New("claim").AtSliceIndex(0).AtMapKey("mappings").AtSliceIndex(0).AtMapKey("username").AtSliceIndex(0).AtMapKey("claim"),
-							KnownValue: knownvalue.StringExact("sub"),
+							Path:       tfjsonpath.New("replicas"),
+							KnownValue: knownvalue.Int64Exact(1),
+						},
+						{
+							Path:       tfjsonpath.New("platform").AtSliceIndex(0).AtMapKey("vm_size"),
+							KnownValue: knownvalue.StringExact("Standard_D4s_v3"),
 						},
 					}),
 				},
+			},
+			{
+				Config: r.removeFromState(RedhatHcpOpenshiftClusterResource{}.basic(data)),
 			},
 		},
 	})
 }
 
-func (RedhatHcpOpenshiftExternalAuthResource) basicListQuery(data acceptance.TestData) string {
+func (r RedhatHcpOpenshiftNodePoolResource) basicListQuery(data acceptance.TestData) string {
 	return fmt.Sprintf(`
-list "azurerm_redhat_hcp_openshift_external_auth" "list" {
+list "azurerm_redhat_hcp_openshift_node_pool" "list" {
   provider         = azurerm
   include_resource = true
   config {

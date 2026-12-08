@@ -7,6 +7,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/resources/redhat_hcp_openshift_cluster"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/resources/redhat_hcp_openshift_external_auth"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/resources/redhat_hcp_openshift_node_pool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/resources/redhat_openshift_cluster"
 )
 
@@ -36,9 +39,9 @@ func (r Registration) WebsiteCategories() []string {
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		redhat_openshift_cluster.Resource{},
-		RedHatHcpOpenShiftCluster{},
-		RedHatHcpOpenShiftExternalAuth{},
-		RedHatHcpOpenShiftNodePool{},
+		redhat_hcp_openshift_cluster.Resource{},
+		redhat_hcp_openshift_external_auth.Resource{},
+		redhat_hcp_openshift_node_pool.Resource{},
 	}
 }
 
@@ -65,8 +68,8 @@ func (r Registration) EphemeralResources() []func() ephemeral.EphemeralResource 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		redhat_openshift_cluster.ListResource{},
-		RedHatHcpOpenShiftClusterListResource{},
-		RedHatHcpOpenShiftExternalAuthListResource{},
-		RedHatHcpOpenShiftNodePoolListResource{},
+		redhat_hcp_openshift_cluster.ListResource{},
+		redhat_hcp_openshift_external_auth.ListResource{},
+		redhat_hcp_openshift_node_pool.ListResource{},
 	}
 }

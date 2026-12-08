@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package redhatopenshift_test
+package redhat_hcp_openshift_external_auth_test
 
 import (
 	"context"
@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/externalauths"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -123,7 +124,7 @@ func TestAccRedhatHcpOpenshiftExternalAuth_complete(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - removes the node pool resource from state; temporary workaround for a bug in the underlying Azure service
 			Config: RedhatHcpOpenshiftNodePoolResource{}.removeFromState(RedhatHcpOpenshiftClusterResource{}.basic(data)),
 		},
 	})
@@ -164,12 +165,12 @@ func TestAccRedhatHcpOpenshiftExternalAuth_update(t *testing.T) {
 	})
 }
 
-func (RedhatHcpOpenshiftExternalAuthResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (RedhatHcpOpenshiftExternalAuthResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := externalauths.ParseExternalAuthID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := clients.RedHatOpenShift.ExternalAuthsClient.Get(ctx, *id)
+	resp, err := redhatopenshiftclient.From(clients).ExternalAuthsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

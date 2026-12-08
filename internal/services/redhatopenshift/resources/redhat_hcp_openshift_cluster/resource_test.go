@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2025
 // SPDX-License-Identifier: MPL-2.0
 
-package redhatopenshift_test
+package redhat_hcp_openshift_cluster_test
 
 import (
 	"context"
@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -123,7 +124,7 @@ func TestAccRedhatHcpOpenshiftCluster_dnsBaseDomainPrefix(t *testing.T) {
 			Config: r.dnsBaseDomainPrefix(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("dns.0.base_domain_prefix").HasValue(fmt.Sprintf("hcp-%s", data.RandomString)),
+				check.That(data.ResourceName).Key("dns.0.base_domain_prefix").HasValue("hcp-"+data.RandomString),
 			),
 		},
 		data.ImportStep(),
@@ -255,13 +256,13 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 	})
 }
 
-func (t RedhatHcpOpenshiftClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t RedhatHcpOpenshiftClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := hcpopenshiftclusters.ParseHcpOpenShiftClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.RedHatOpenShift.HcpOpenShiftClustersClient.Get(ctx, *id)
+	resp, err := redhatopenshiftclient.From(clients).HcpOpenShiftClustersClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Red Hat HCP OpenShift Cluster (%s): %+v", id.String(), err)
 	}
