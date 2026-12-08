@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/serviceendpointpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
@@ -20,6 +21,23 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
+
+func shouldSuppressVnetAddressSpaceDiff(rawConfig cty.Value) bool {
+	if rawConfig.IsNull() || !rawConfig.IsKnown() {
+		return false
+	}
+
+	rawIpAddressPool, ok := rawConfig.AsValueMap()["ip_address_pool"]
+	if !ok || rawIpAddressPool.IsNull() {
+		return false
+	}
+
+	if !rawIpAddressPool.IsKnown() {
+		return true
+	}
+
+	return len(rawIpAddressPool.AsValueSlice()) > 0
+}
 
 func resourceVirtualNetworkSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
@@ -41,15 +59,10 @@ func resourceVirtualNetworkSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			MinItems:    1,
 			DiffSuppressFunc: func(_, old, new string, d *schema.ResourceData) bool {
-				// If `ip_address_pool` is used instead of `address_space` there is a perpetual diff
-				// due to the API returning a CIDR range provisioned by the IP Address Management Pool.
-				// Note: using `GetRawConfig` to avoid suppressing a diff if a user updates from `ip_address_pool` to `address_space`.
-				rawIpAddressPool := d.GetRawConfig().AsValueMap()["ip_address_pool"]
-				if !rawIpAddressPool.IsNull() && (!rawIpAddressPool.IsKnown() || len(rawIpAddressPool.AsValueSlice()) > 0) {
-					return true
-				}
-
-				return false
+				// If `ip_address_pool` is used instead of `address_space` there can be a perpetual diff,
+				// since the API returns the provisioned CIDR range from the IP Address Management Pool.
+				// Use RawConfig so we only suppress when `ip_address_pool` is present in config.
+				return shouldSuppressVnetAddressSpaceDiff(d.GetRawConfig())
 			},
 			ExactlyOneOf: []string{"address_space", "ip_address_pool"},
 			Elem: &pluginsdk.Schema{
