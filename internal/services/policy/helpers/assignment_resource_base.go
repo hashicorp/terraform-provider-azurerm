@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-06-01/policyassignments"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -472,12 +471,12 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"selectors": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"in": {
 									Description: "A list of policy reference ID values to filter in. Cannot be used with `not_in`.",
 									Type:        pluginsdk.TypeList,
@@ -525,7 +524,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name of the resource selector.",
 						Type:         pluginsdk.TypeString,
@@ -537,7 +536,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 						Type:     pluginsdk.TypeList,
 						Required: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"in": {
 									Description: "A list of allowed values for the specified kind. Cannot be used with `not_in`. Can contain up to 50 values.",
 									Type:        pluginsdk.TypeList,

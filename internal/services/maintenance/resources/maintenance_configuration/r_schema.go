@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/maintenanceconfigurations"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -101,14 +100,14 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 			MinItems: 1,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"linux": {
 						Description: "This property only applies when `scope` is set to `InGuestPatch`.",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						MinItems:    1,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"classifications_to_include": {
 									Description: "List of classification categories of patches to be patched.",
 									Type:        pluginsdk.TypeList,
@@ -147,13 +146,13 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 						Optional:    true,
 						MinItems:    1,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"classifications_to_include": {
 									Description: "List of classification categories of patches to be patched.",
 									Type:        pluginsdk.TypeList,
 									Optional:    true,
-									Elem: &schema.Schema{
-										Type: schema.TypeString,
+									Elem: &pluginsdk.Schema{
+										Type: pluginsdk.TypeString,
 										ValidateFunc: validation.StringInSlice([]string{
 											"Critical",
 											"Security",
