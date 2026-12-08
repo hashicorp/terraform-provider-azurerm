@@ -5,6 +5,7 @@ package testclient
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -26,6 +27,10 @@ func Build() (*clients.Client, error) {
 }
 
 func BuildWithTestName(testName string) (*clients.Client, error) {
+	if WriteConfigsTo() != "" {
+		return nil, errors.New("there is no Azure client while tests only write out their configs")
+	}
+
 	clientLock.Lock()
 	defer clientLock.Unlock()
 

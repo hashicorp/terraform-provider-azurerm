@@ -54,6 +54,20 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 		return val.(AKSTestMetadata), nil
 	}
 
+	// when tests only write out their configs Azure cannot be asked, and any well-formed versions will do
+	if testclient.WriteConfigsTo() != "" {
+		return AKSTestMetadata{
+			OldestKubernetesVersion:       "1.32.0",
+			OlderKubernetesVersion:        "1.33.0",
+			CurrentKubernetesVersion:      "1.34.0",
+			OldestKubernetesVersionAlias:  "1.32",
+			OlderKubernetesVersionAlias:   "1.33",
+			CurrentKubernetesVersionAlias: "1.34",
+			PreviousMeshRevision:          "asm-1-25",
+			LatestMeshRevision:            "asm-1-26",
+		}, nil
+	}
+
 	client, err := testclient.Build()
 	if err != nil {
 		return AKSTestMetadata{}, fmt.Errorf("building test client: %+v", err)
