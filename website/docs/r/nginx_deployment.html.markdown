@@ -86,7 +86,7 @@ The following arguments are supported:
 
 * `sku` - (Required) Specifies the NGINX Deployment SKU.
 
--> **Note:** For a list of available SKUs, please reference the [NGINXaaS for Azure documentation](https://docs.f5.com/nginxaas-azure/billing/overview/)
+-> **Note:** For a list of available SKUs, please reference the [NGINXaaS for Azure documentation](https://docs.nginx.com/nginxaas/azure/billing/overview)
 
 -> **Note:** If you are setting the `sku` to `basic_Monthly`, you cannot specify a `capacity` or `auto_scale_profile`; basic plans do not support scaling. Other `sku`s require either `capacity` or `auto_scale_profile`. If you're using `basic_Monthly` with deployments created before v4.0, you may need to use [Terraform's `ignore_changes` functionality](https://developer.hashicorp.com/terraform/language/block/resource#ignore_changes) to ignore changes to the `capacity` field.
 
@@ -94,7 +94,7 @@ The following arguments are supported:
 
 * `capacity` - (Optional) Specify the number of NGINX capacity units for this NGINX deployment.
 
--> **Note:** For more information on NGINX capacity units, please refer to the [NGINX scaling guidance documentation](https://docs.f5.com/nginxaas-azure/quickstart/scaling/)
+-> **Note:** For more information on NGINX capacity units, please refer to the [NGINX scaling guidance documentation](https://docs.nginx.com/nginxaas/azure/quickstart/scaling/)
 
 * `auto_scale_profile` - (Optional) An `auto_scale_profile` block as defined below.
 

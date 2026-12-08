@@ -92,7 +92,7 @@ The following arguments are supported:
 
 * `end_date_time` - (Required) The RFC3339 formatted date-time after which this Dataplane API Key is no longer valid. The maximum value is now+2y.
 
-* `secret_text` - (Required) The value used as the Dataplane API Key. The API key requirements can be found in the [NGINXaaS Documentation](https://docs.f5.com/nginxaas-azure/loadbalancer-kubernetes/#create-an-nginxaas-data-plane-api-key).
+* `secret_text` - (Required) The value used as the Dataplane API Key. The API key requirements can be found in the [NGINXaaS Documentation](https://docs.nginx.com/nginxaas/azure/quickstart/loadbalancer-kubernetes/#create-an-nginxaas-data-plane-api-key).
 
 -> **Note:** The `secret_text` contains a Dataplane API Key that can be used to modify NGINX upstream servers. The following sources are useful in learning to manage sensitive data.
 
