@@ -142,6 +142,7 @@ func privateEndpointSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						ForceNew:    true,
+						MaxItems:    1,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validate.PrivateLinkSubResourceName,

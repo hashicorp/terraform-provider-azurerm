@@ -68,7 +68,7 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 			}
 
-			return validatePrivateEndpointSubResourceNames(privateServiceConnections)
+			return nil
 		},
 	}
 }
