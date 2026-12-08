@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/actions/mssql_execute_job"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/actions/mssql_server_vulnerability_assessment_execute_scan"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_database"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_database_extended_auditing_policy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_database_vulnerability_assessment_rule_baseline"
@@ -114,6 +115,7 @@ func (r Registration) Resources() []sdk.Resource {
 func (r Registration) Actions() []func() action.Action {
 	return []func() action.Action{
 		mssql_execute_job.RegisterAction,
+		mssql_server_vulnerability_assessment_execute_scan.RegisterAction,
 	}
 }
 
