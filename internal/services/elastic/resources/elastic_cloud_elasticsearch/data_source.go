@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/monitorsresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2023-06-01/rules"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/elastic/2025-06-01/elasticmonitorresources"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	elasticclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/elastic/client"
@@ -36,7 +37,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Description:  "The name of the Elasticsearch resource.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
-				ValidateFunc: validate.ElasticsearchName,
+				ValidateFunc: validate.ElasticName,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -150,6 +151,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 func dataSourceElasticsearchRead(d *schema.ResourceData, meta any) error {
 	client := elasticclient.From(meta).MonitorClient
+	hostingTypeClient := elasticclient.From(meta).ServerlessMonitorClient
 	logsClient := elasticclient.From(meta).TagRuleClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
@@ -163,6 +165,15 @@ func dataSourceElasticsearchRead(d *schema.ResourceData, meta any) error {
 		}
 
 		return fmt.Errorf("retrieving %s: %+v", id, err)
+	}
+
+	hostingTypeId := elasticmonitorresources.NewMonitorID(id.SubscriptionId, id.ResourceGroupName, id.MonitorName)
+	hostingTypeResp, err := hostingTypeClient.MonitorsGet(ctx, hostingTypeId)
+	if err != nil {
+		return fmt.Errorf("retrieving %s: %+v", hostingTypeId, err)
+	}
+	if err := validateElasticCloudHostedMonitor(&hostingTypeId, hostingTypeResp.Model); err != nil {
+		return err
 	}
 
 	tagRuleId := rules.NewTagRuleID(id.SubscriptionId, id.ResourceGroupName, id.MonitorName, "default")
