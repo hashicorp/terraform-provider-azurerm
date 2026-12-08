@@ -10,6 +10,20 @@ description: |-
 
 Manages an App Service Static Web App.
 
+~> **Note:** Creating this resource uses the Azure Resource Manager API, which creates the Static Web App with `provider` set to `None`. That API does not support the GitHub App registration flow, so GitHub integration is absent (no deploy webhook is created and no GitHub App is installed on the repository) and managed Functions are not deployed. A GitHub Actions deployment of the app and its managed Functions, for example with `Azure/static-web-apps-deploy`, errors because no deploy token is issued. Create the Static Web App with `az staticwebapp create --source`, which performs the GitHub App registration and sets `provider` to `GitHub`, then import it. After import, `terraform apply` can be used for later configuration and app settings updates. Only the initial creation requires the Azure CLI. For example:
+
+```shell
+az staticwebapp create \
+  --name example \
+  --resource-group example-resources \
+  --location "West Europe" \
+  --source https://github.com/example/example \
+  --branch main \
+  --login-with-github
+
+terraform import azurerm_static_web_app.example /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-resources/providers/Microsoft.Web/staticSites/example
+```
+
 ## Example Usage
 
 ```hcl
