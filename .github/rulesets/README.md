@@ -8,13 +8,14 @@ JSON cannot hold comments, so each `actor_id` in the files is explained here, in
 
 ## restrict-branch-pushes
 
-Only the team and the apps it relies on can create a branch here or push to one. It covers every branch but the three kinds the service account uses, which the next ruleset covers.
+Only the team and Dependabot can create a branch here or push to one. It covers every branch but the three kinds the service account uses, which the next ruleset covers.
 
 | `actor_type` | `actor_id` | Who | Why |
 |---|---|---|---|
 | `Team` | 3087073 | the `terraform-azure` team | the maintainers |
-| `Integration` | 15368 | the GitHub Actions app | publishes the contributor docs to `gh-pages` |
 | `Integration` | 29110 | the Dependabot app | opens dependency update PRs |
+
+GitHub does not let the GitHub Actions app be listed, so a workflow's own token cannot push a branch here. The contributor docs are published to GitHub Pages as an upload for that reason, not from a branch.
 
 ## restrict-automation-branch-pushes
 

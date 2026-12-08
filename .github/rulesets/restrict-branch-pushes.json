@@ -31,11 +31,6 @@
       "bypass_mode": "always"
     },
     {
-      "actor_id": 15368,
-      "actor_type": "Integration",
-      "bypass_mode": "always"
-    },
-    {
       "actor_id": 29110,
       "actor_type": "Integration",
       "bypass_mode": "always"
