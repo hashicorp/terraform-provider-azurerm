@@ -6,6 +6,7 @@ package app_configuration_feature
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -71,7 +72,8 @@ func (k Resource) Read() sdk.ResourceFunc {
 
 			kv, err := client.GetKeyValue(ctx, nestedItemId.Key, nestedItemId.Label, "", "", "", []appconfiguration.KeyValueFields{})
 			if err != nil {
-				if v, ok := err.(autorest.DetailedError); ok {
+				var v autorest.DetailedError
+				if errors.As(err, &v) {
 					if response.WasNotFound(v.Response) {
 						return metadata.MarkAsGone(nestedItemId)
 					}

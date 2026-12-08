@@ -1091,7 +1091,7 @@ func TestAccStorageAccount_sharePropertiesUpdate(t *testing.T) {
 func TestAccStorageAccount_shareSoftDelete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_storage_account", "test")
 	r := StorageAccountResource{}
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}

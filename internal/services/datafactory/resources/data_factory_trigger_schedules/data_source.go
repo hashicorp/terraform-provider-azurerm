@@ -5,6 +5,7 @@ package data_factory_trigger_schedules
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -79,7 +80,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 
 			iter, err := client.ListByFactoryComplete(ctx, dataFactoryId.ResourceGroupName, dataFactoryId.FactoryName)
 			if err != nil {
-				if v, ok := err.(autorest.DetailedError); ok {
+				var v autorest.DetailedError
+				if errors.As(err, &v) {
 					if response.WasNotFound(v.Response) {
 						return fmt.Errorf("fetching triggers list for %s", dataFactoryId)
 					}

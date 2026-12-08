@@ -4,6 +4,7 @@
 package helpers
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -18,12 +19,14 @@ func HandleAzureSdkForGoBug2824(id string) string {
 }
 
 func WasBadRequestWithNotExist(resp *http.Response, err error) bool {
-	e, ok := err.(autorest.DetailedError)
+	var e autorest.DetailedError
+	ok := errors.As(err, &e)
 	if !ok {
 		return false
 	}
 
-	r, ok := e.Original.(*azure.RequestError)
+	var r *azure.RequestError
+	ok = errors.As(e.Original, &r)
 	if !ok {
 		return false
 	}

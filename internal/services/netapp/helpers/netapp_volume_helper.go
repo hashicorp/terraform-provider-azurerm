@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -947,7 +948,7 @@ func NetappVolumeReplicationMirrorStateRefreshFunc(ctx context.Context, client *
 		res, err := client.ReplicationStatus(ctx, id)
 		if err != nil {
 			// Special handling for 409 Conflict errors with the specific "VolumeReplicationMissingFor" message
-			if res.HttpResponse != nil && res.HttpResponse.StatusCode == 409 &&
+			if res.HttpResponse != nil && res.HttpResponse.StatusCode == http.StatusConflict &&
 				strings.Contains(err.Error(), "VolumeReplicationMissingFor") {
 				// If replication no longer exists and we want the "broken" state
 				// then we've reached our goal - replication is broken/removed
@@ -976,7 +977,7 @@ func NetappVolumeReplicationStateRefreshFunc(ctx context.Context, client *volume
 		res, err := client.ReplicationStatus(ctx, id)
 		if err != nil {
 			// Special handling for 409 Conflict errors with "VolumeReplicationMissingFor" message
-			if res.HttpResponse != nil && res.HttpResponse.StatusCode == 409 &&
+			if res.HttpResponse != nil && res.HttpResponse.StatusCode == http.StatusConflict &&
 				strings.Contains(err.Error(), "VolumeReplicationMissingFor") {
 				// If replication no longer exists, consider it deleted and return 404
 				return res, "404", nil

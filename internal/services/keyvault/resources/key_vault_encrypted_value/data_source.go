@@ -5,7 +5,7 @@ package key_vault_encrypted_value
 
 import (
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // only shortens the encrypted value into the ID below, not used for security
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -144,7 +144,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 				model.EncryptedData = *result.Result
 			}
 
-			metadata.ResourceData.SetId(fmt.Sprintf("%s-%s-%s", model.KeyVaultKeyId, model.Algorithm, sha1.Sum([]byte(model.EncryptedData))))
+			metadata.ResourceData.SetId(fmt.Sprintf("%s-%s-%s", model.KeyVaultKeyId, model.Algorithm, sha1.Sum([]byte(model.EncryptedData)))) //nolint:gosec // part of the ID, changing the hash would change the ID
 			return metadata.Encode(&model)
 		},
 		Timeout: 5 * time.Minute,

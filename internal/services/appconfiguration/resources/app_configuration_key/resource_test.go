@@ -6,6 +6,7 @@ package app_configuration_key_test
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"regexp"
 	"testing"
 
@@ -254,7 +255,7 @@ func (t AppConfigurationKeyResource) Exists(ctx context.Context, clients sdk.Cli
 		return nil, fmt.Errorf("while checking for key's %q existence: %+v", nestedItemId.Key, err)
 	}
 
-	return pointer.To(res.StatusCode == 200), nil
+	return pointer.To(res.StatusCode == http.StatusOK), nil
 }
 
 func (t AppConfigurationKeyResource) base(data acceptance.TestData) string {
