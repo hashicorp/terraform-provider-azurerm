@@ -29,6 +29,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_server_security_alert_policy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_server_transparent_data_encryption"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_server_vulnerability_assessment"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_server_vulnerability_assessment_rule_baseline"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_virtual_machine"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_virtual_machine_availability_group_listener"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_virtual_machine_group"
@@ -109,6 +110,7 @@ func (r Registration) Resources() []sdk.Resource {
 		mssql_virtual_machine_availability_group_listener.Resource{},
 		mssql_virtual_machine_group.Resource{},
 		mssql_server_dns_alias.Resource{},
+		mssql_server_vulnerability_assessment_rule_baseline.Resource{},
 	}
 }
 
@@ -137,6 +139,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		mssql_elasticpool.ListResource{},
 		mssql_job_agent.ListResource{},
 		mssql_server.ListResource{},
+		mssql_server_vulnerability_assessment_rule_baseline.ListResource{},
 		mssql_virtual_machine.ListResource{},
 	}
 }
