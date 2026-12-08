@@ -1,0 +1,123 @@
+---
+name: PR Comment Sensitive Files
+
+# Leaves one comment on a PR from someone who cannot push here when it changes dependencies (a caution) or the automation and tools that
+# build and test the provider (a warning), so a reviewer sees it before approving workflow runs or starting tests. The comment is updated
+# on each push and marked as sorted once those changes are gone. Privileged half of the PR change relay (see README.md): pr-changed.yaml
+# says which PR was opened or pushed to. It never checks out or runs the PR's code, it only reads the list of changed files.
+
+permissions: {}
+
+# workflow_run is needed for write access on fork PRs, which pull_request cannot provide
+on:  # zizmor: ignore[dangerous-triggers]
+  workflow_run:
+    workflows:
+      - "Pull Request Changed"
+    types:
+      - completed
+
+jobs:
+  event:
+    uses: $/.github/workflows/pr-read-artifacts.yaml
+    permissions:
+      actions: read
+      pull-requests: read
+
+  comment:
+    name: comment
+    needs: event
+    if: contains(fromJSON('["opened", "reopened", "synchronize"]'), needs.event.outputs.action)
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write # to add and update the comment
+    steps:
+      - name: Comment on sensitive files
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          PR_NUMBER: ${{ needs.event.outputs.prnumber }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            // hidden first line of the comment, used to find it again
+            const marker = '<!-- pr-comment-sensitive-files -->';
+
+            // each group: its heading, what to tell the author and reviewer, and which changed files belong to it. The first match wins.
+            const groups = [
+              {
+                title: ':warning: Warning: automation and tools',
+                why: 'These files decide what runs in CI and in the acceptance tests, with access that contributed code does not normally get. A maintainer needs to read every line before approving workflow runs or starting tests. If the change is not what this pull request is about, please take it out.',
+                matches: (path) => ['.github/', '.teamcity/', '.tools/', 'scripts/'].some(folder => path.startsWith(folder)) || ['GNUmakefile', '.golangci.yml', '.go-version'].includes(path),
+              },
+              {
+                title: 'Caution: dependencies',
+                why: 'Dependencies are normally updated by Dependabot or the maintainers, so each update can be checked on its own. Unless this pull request is about the dependency itself, please take these changes out.',
+                matches: (path) => path === 'go.mod' || path === 'go.sum' || path.startsWith('vendor/'),
+              },
+            ];
+
+            const { owner, repo } = context.repo;
+            const prNumber = parseInt(process.env.PR_NUMBER, 10);
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+            const author = pr.user.login;
+
+            if (author === 'dependabot[bot]') {
+              core.info(`PR #${prNumber} is from Dependabot, nothing to do`);
+              return;
+            }
+
+            // anyone who can already push here is left alone; someone GitHub does not know as a collaborator counts as having no access
+            const access = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: author }).then(response => response.data.permission, () => 'none');
+            if (access === 'admin' || access === 'write') {
+              core.info(`PR #${prNumber} is from ${author}, who can push here, nothing to do`);
+              return;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: prNumber, per_page: 100 });
+            const paths = files.flatMap(file => file.previous_filename ? [file.filename, file.previous_filename] : [file.filename]);
+
+            const sections = [];
+            for (const group of groups) {
+              const found = paths.filter(path => groups.find(candidate => candidate.matches(path)) === group);
+              if (found.length === 0) {
+                continue;
+              }
+
+              // vendor/ can be thousands of files, so it is one line
+              const vendored = found.filter(path => path.startsWith('vendor/')).length;
+              const named = found.filter(path => !path.startsWith('vendor/'));
+              // file names come from the PR, so anything that could end the code span or start a new line is swapped out
+              const lines = named.slice(0, 10).map(path => `- \`${path.replace(/[`\r\n]/g, '?')}\``);
+
+              if (named.length > 10) {
+                lines.push(`- and ${named.length - 10} more`);
+              }
+
+              if (vendored > 0) {
+                lines.push(`- \`vendor/\` (${vendored} files)`);
+              }
+
+              sections.push(`**${group.title}**\n\n${group.why}\n\n${lines.join('\n')}`);
+            }
+
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: prNumber, per_page: 100 });
+            const existing = comments.find(comment => comment.user.login === 'github-actions[bot]' && comment.body.startsWith(marker));
+
+            if (sections.length === 0 && !existing) {
+              core.info(`PR #${prNumber} changes nothing sensitive, nothing to do`);
+              return;
+            }
+
+            let body = `${marker}\n### This pull request changes files that need extra care\n\n${sections.join('\n\n')}`;
+            if (sections.length === 0) {
+              body = `${marker}\nThis pull request no longer changes dependencies, automation or tools. Thank you.`;
+            }
+
+            if (!existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body });
+              return;
+            }
+
+            if (existing.body !== body) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            }

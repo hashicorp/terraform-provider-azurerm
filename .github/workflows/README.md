@@ -55,9 +55,9 @@ Concretely:
   stale/close housekeeping chain).
 - The same pattern powers the review flow: `pr-reviewed.yaml` uploads the
   reviewer/state artifact, `pr-waiting-response-on-review.yaml` applies it.
-- It also powers the labels that follow a PR being opened, edited or pushed to:
+- It also powers the labels and the comment that follow a PR being opened, edited or pushed to:
   `pr-changed.yaml` uploads the PR number and what happened, and
-  `pr-label-size.yaml`, `pr-label-type.yaml`,
+  `pr-label-size.yaml`, `pr-label-type.yaml`, `pr-comment-sensitive-files.yaml`,
   `pr-waiting-response-remove-on-commit.yaml` and
   `teamcity-remove-label-on-commit.yaml` read it through `pr-read-artifacts.yaml`
   and each act on the events they care about.

@@ -1,10 +1,10 @@
 ---
 name: "Pull Request Changed"
 
-# Untrusted half of the PR change relay (see README.md): when a PR is opened, edited, reopened or pushed to, saves which PR it was and what
-# happened as the wr_actions artifact. Consumed through pr-read-artifacts.yaml by pr-label-size.yaml, pr-label-type.yaml,
-# pr-waiting-response-remove-on-commit.yaml and teamcity-remove-label-on-commit.yaml, whose workflow_run triggers match this workflow's
-# display name ("Pull Request Changed") - renaming the name: above breaks them all.
+# Untrusted half of the PR change relay (see README.md): when a PR is opened, edited, reopened or pushed to, saves which PR it was and what happened
+# as the wr_actions artifact. Consumed through pr-read-artifacts.yaml by pr-label-size.yaml, pr-label-type.yaml, pr-comment-sensitive-files.yaml,
+# pr-waiting-response-remove-on-commit.yaml and teamcity-remove-label-on-commit.yaml, whose workflow_run triggers match this workflow's display name
+# ("Pull Request Changed") - renaming the name: above breaks them all.
 
 on:
   pull_request:
