@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/cloudexadatainfrastructures"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/exascaledbstoragevaults"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -27,7 +28,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"resource_group_name": commonschema.ResourceGroupName(),
 
-		// Required
 		"cloud_exadata_infrastructure_id": {
 			Description:  "The [OCID](https://docs.cloud.oracle.com/iaas/Content/General/Concepts/identifiers.htm) of the Cloud Exadata infrastructure.",
 			Type:         pluginsdk.TypeString,
@@ -135,7 +135,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: commonids.ValidateVirtualNetworkID,
 		},
 
-		// Optional
 		"backup_subnet_cidr": {
 			Description:  "The backup subnet CIDR of the Virtual Network associated with the Cloud VM Cluster.",
 			Type:         pluginsdk.TypeString,
@@ -205,6 +204,15 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ForceNew:    true,
 		},
 
+		"exascale_database_storage_vault_id": {
+			Type:     schema.TypeString,
+			Optional: true,
+			// NOTE: O+C if not specified, the default value will be provided by API
+			Computed:     true,
+			ForceNew:     true,
+			ValidateFunc: exascaledbstoragevaults.ValidateExascaleDbStorageVaultID,
+		},
+
 		"local_backup_enabled": {
 			Description: "If true, database backup on local Exadata storage is configured for the Cloud VM Cluster. If `false`, database backup on local Exadata storage is not available in the Cloud VM Cluster.",
 			Type:        pluginsdk.TypeBool,
@@ -267,8 +275,10 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		"tags": commonschema.Tags(),
 
 		"file_system_configuration": {
-			Type:     pluginsdk.TypeList,
+			Type: pluginsdk.TypeList,
+			// O+C - the value will be different between creation and reading because the API provides an additional immutable or default elements
 			Optional: true,
+			Computed: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"mount_point": {

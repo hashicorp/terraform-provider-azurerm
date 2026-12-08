@@ -42,12 +42,10 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			param := cloudvmclusters.CloudVMCluster{
-				// Azure
 				Name:     pointer.To(model.Name),
 				Location: model.Location,
 				Tags:     pointer.To(model.Tags),
 				Properties: &cloudvmclusters.CloudVMClusterProperties{
-					// Required
 					CloudExadataInfrastructureId: model.CloudExadataInfrastructureId,
 					CpuCoreCount:                 model.CpuCoreCount,
 					DbServers:                    pointer.To(model.DbServers),
@@ -71,6 +69,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if model.ClusterName != "" {
 				param.Properties.ClusterName = pointer.To(model.ClusterName)
 			}
+
+			if model.ExascaleDatabaseStorageVaultId != "" {
+				param.Properties.ExascaleDbStorageVaultId = pointer.To(model.ExascaleDatabaseStorageVaultId)
+			}
+
 			if len(model.DataCollectionOptions) > 0 {
 				param.Properties.DataCollectionOptions = &cloudvmclusters.DataCollectionOptions{
 					IsDiagnosticsEventsEnabled: pointer.To(model.DataCollectionOptions[0].IsDiagnosticsEventsEnabled),

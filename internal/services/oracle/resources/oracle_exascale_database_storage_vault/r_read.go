@@ -44,7 +44,9 @@ func (Resource) Read() sdk.ResourceFunc {
 				state.Tags = pointer.From(model.Tags)
 				state.Zones = pointer.From(model.Zones)
 				if props := model.Properties; props != nil {
+					state.AttachedShapeAttributes = FlattenAttachedShapeAttribute(props.AttachedShapeAttributes)
 					state.DisplayName = props.DisplayName
+					state.ExadataInfrastructureId = pointer.From(props.ExadataInfrastructureId)
 					state.AdditionalFlashCachePercentage = pointer.From(props.AdditionalFlashCacheInPercent)
 					state.Description = pointer.From(props.Description)
 					state.HighCapacityDatabaseStorage = FlattenHighCapacityDatabaseStorage(props.HighCapacityDatabaseStorage)

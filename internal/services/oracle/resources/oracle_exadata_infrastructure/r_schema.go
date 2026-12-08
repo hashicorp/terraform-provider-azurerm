@@ -12,7 +12,6 @@ import (
 
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
-		// Azure
 		"location": commonschema.Location(),
 
 		"name": {
@@ -25,7 +24,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"resource_group_name": commonschema.ResourceGroupName(),
 
-		// Required
 		"compute_count": {
 			Description:  "The number of compute servers for the Cloud Exadata Infrastructure.",
 			Type:         pluginsdk.TypeInt,
@@ -66,7 +64,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.IntBetween(3, 64),
 		},
 
-		// Optional
 		"customer_contacts": {
 			Description: "The email address used by Oracle to send notifications regarding databases and infrastructure.",
 			Type:        pluginsdk.TypeList,
@@ -179,5 +176,22 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{}
+	return map[string]*pluginsdk.Schema{
+		"exascale_config": {
+			Type:     pluginsdk.TypeList,
+			Computed: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"total_storage_in_gb": {
+						Type:     pluginsdk.TypeInt,
+						Computed: true,
+					},
+					"available_storage_in_gb": {
+						Type:     pluginsdk.TypeInt,
+						Computed: true,
+					},
+				},
+			},
+		},
+	}
 }

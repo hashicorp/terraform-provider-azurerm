@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/exadbvmclusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/giversions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -25,10 +26,11 @@ type DataSource struct{}
 var _ sdk.DataSource = DataSource{}
 
 type GiVersionsModel struct {
-	Versions []string `tfschema:"versions"`
-	Location string   `tfschema:"location"`
-	Shape    string   `tfschema:"shape"`
-	Zone     string   `tfschema:"zone"`
+	Versions       []string `tfschema:"versions"`
+	Location       string   `tfschema:"location"`
+	Shape          string   `tfschema:"shape"`
+	ShapeAttribute string   `tfschema:"shape_attribute"`
+	Zone           string   `tfschema:"zone"`
 }
 
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
@@ -39,6 +41,12 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringInSlice(giversions.PossibleValuesForSystemShapes(), false),
+		},
+		"shape_attribute": {
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringInSlice(exadbvmclusters.PossibleValuesForShapeAttribute(), false),
+			Description:  "Filters the result for the given Shape Attribute. Possible values are 'BLOCK_STORAGE' or 'SMART_STORAGE'.",
 		},
 		"zone": {
 			Description: "The Azure zone for the Cloud Exadata Infrastructure, used to filter the available GI versions within a given zone.",
