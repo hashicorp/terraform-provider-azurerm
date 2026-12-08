@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_agent"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_credential"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_private_endpoint"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_schedule"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_step"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_target_group"
@@ -102,6 +103,7 @@ func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		mssql_failover_group.Resource{},
 		mssql_job.Resource{},
+		mssql_job_private_endpoint.Resource{},
 		mssql_job_schedule.Resource{},
 		mssql_job_step.Resource{},
 		mssql_job_target_group.Resource{},
@@ -134,6 +136,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		mssql_database.ListResource{},
 		mssql_elasticpool.ListResource{},
 		mssql_job_agent.ListResource{},
+		mssql_job_private_endpoint.ListResource{},
 		mssql_server.ListResource{},
 		mssql_virtual_machine.ListResource{},
 	}
