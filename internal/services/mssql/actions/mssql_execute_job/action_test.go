@@ -112,5 +112,68 @@ IF NOT EXISTS (SELECT * FROM sys.objects WHERE [name] = N'Person')
   );
 EOT
 }
-`, r.template(data), data.RandomInteger)
+`, r.msSqlJobStepTestTemplate(data), data.RandomInteger)
+}
+
+func (r MsSqlExecuteJobAction) msSqlJobStepTestTemplate(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_mssql_server" "test" {
+  name                         = "acctest-server-%[1]d"
+  location                     = azurerm_resource_group.test.location
+  resource_group_name          = azurerm_resource_group.test.name
+  version                      = "12.0"
+  administrator_login          = "4dm1n157r470r"
+  administrator_login_password = "4-v3ry-53cr37-p455w0rd"
+}
+
+resource "azurerm_mssql_database" "test" {
+  name      = "acctest-db-%[1]d"
+  server_id = azurerm_mssql_server.test.id
+  collation = "SQL_Latin1_General_CP1_CI_AS"
+  sku_name  = "S1"
+}
+
+resource "azurerm_user_assigned_identity" "test" {
+  name                = "acctest-identity-%[1]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+}
+
+resource "azurerm_mssql_job_agent" "test" {
+  name        = "acctest-job-agent-%[1]d"
+  location    = azurerm_resource_group.test.location
+  database_id = azurerm_mssql_database.test.id
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.test.id]
+  }
+}
+
+resource "azurerm_mssql_job" "test" {
+  name         = "acctest-job-%[1]d"
+  job_agent_id = azurerm_mssql_job_agent.test.id
+}
+
+resource "azurerm_mssql_job_target_group" "test" {
+  name         = "acctest-target-group-%[1]d"
+  job_agent_id = azurerm_mssql_job_agent.test.id
+}
+
+resource "azurerm_mssql_job_credential" "test" {
+  name         = "acctest-job-credential-%[1]d"
+  job_agent_id = azurerm_mssql_job_agent.test.id
+  username     = "testusername"
+  password     = "testpassword"
+}
+`, data.RandomInteger, data.Locations.Primary)
 }
