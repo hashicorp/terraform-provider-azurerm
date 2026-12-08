@@ -67,7 +67,6 @@ func RegisterResource() *pluginsdk.Resource {
 					return fmt.Errorf(`"private_service_connection":%q is invalid, the "request_message" attribute must not be empty`, name)
 				}
 			}
-
 			return nil
 		},
 	}
