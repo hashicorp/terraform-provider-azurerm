@@ -9,7 +9,7 @@ docker run --rm -it \
   -e ARM_CLIENT_SECRET \
   -e ARM_SUBSCRIPTION_ID \
   -e ARM_TENANT_ID \
-  -v "$(pwd):/data" \
+  -v "$PWD:/data" \
   --workdir=/data \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \
@@ -34,7 +34,7 @@ docker run --rm -it \
   -e ARM_CLIENT_SECRET \
   -e ARM_SUBSCRIPTION_ID \
   -e ARM_TENANT_ID \
-  -v "$(pwd):/data" \
+  -v "$PWD:/data" \
   --workdir=/data \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \

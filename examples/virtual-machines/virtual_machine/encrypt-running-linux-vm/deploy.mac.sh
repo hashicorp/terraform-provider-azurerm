@@ -9,7 +9,9 @@ if docker -v; then
   # generate a unique string for CI deployment
   KEY=$(env LC_CTYPE=C tr -cd 'a-z' </dev/urandom | head -c 12)
   export KEY
-  PASSWORD=$KEY$(env LC_CTYPE=C tr -cd 'A-Z' </dev/urandom | head -c 2)$(env LC_CTYPE=C tr -cd '0-9' </dev/urandom | head -c 2)
+  UPPER=$(env LC_CTYPE=C tr -cd 'A-Z' </dev/urandom | head -c 2)
+  DIGITS=$(env LC_CTYPE=C tr -cd '0-9' </dev/urandom | head -c 2)
+  PASSWORD=$KEY$UPPER$DIGITS
   export PASSWORD
   export EXISTING_RESOURCE_GROUP=permanent
   export KEY_VAULT_NAME=permanentkeyvault

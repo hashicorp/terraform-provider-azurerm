@@ -5,6 +5,7 @@
 enable=add-default-case          # a case with no *) branch
 enable=avoid-negated-conditions  # a negated comparison where the plain one would do
 enable=avoid-nullary-conditions  # [ $var ] where [ -n "$var" ] is meant
+enable=check-extra-masked-returns # a command whose failure nobody sees, inside a pipe or $(...)
 enable=check-set-e-suppressed    # a function called in a condition, where set -e stops applying inside it
 enable=deprecate-which           # which, where command -v is meant
 enable=quote-safe-variables      # an unquoted variable, even one that looks safe today

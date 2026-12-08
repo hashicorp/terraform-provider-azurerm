@@ -202,10 +202,12 @@ if [ -z "$TEAMCITY_ERROR" ] && [ "$FAIL_COUNT" -gt 0 ]; then
 
     if [ -n "$MAIN_TEST_RESULTS" ]; then
       # Extract failed test names from current PR
-      PR_FAILED_TESTS=$(echo "$TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}' | sort)
+      PR_FAILED_TESTS=$(echo "$TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}')
+      PR_FAILED_TESTS=$(sort <<<"$PR_FAILED_TESTS")
 
       # Extract failed test names from main branch
-      MAIN_FAILED_TESTS=$(echo "$MAIN_TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}' | sort)
+      MAIN_FAILED_TESTS=$(echo "$MAIN_TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}')
+      MAIN_FAILED_TESTS=$(sort <<<"$MAIN_FAILED_TESTS")
 
       # Find tests that failed in PR but not in main
       NEW_FAILURES=$(comm -23 <(echo "$PR_FAILED_TESTS") <(echo "$MAIN_FAILED_TESTS"))
@@ -241,14 +243,17 @@ if [ -z "$TEAMCITY_ERROR" ]; then
           (.testOccurrence // [])[]
           | select(.name == env.TEST_OCCURRENCE_NAME)
           | .test.id // empty
-        ' 2>/dev/null | head -1)
+        ' 2>/dev/null)
+    # only the first line, should the name match more than once
+    IFS= read -r TEST_ID <<<"$TEST_ID"
 
     NEW_FAILURE=$(echo "$RAW_TEST_RESULTS_JSON" |
       TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
           (.testOccurrence // [])[]
           | select(.name == env.TEST_OCCURRENCE_NAME)
           | .newFailure // false
-        ' 2>/dev/null | head -1)
+        ' 2>/dev/null)
+    IFS= read -r NEW_FAILURE <<<"$NEW_FAILURE"
 
     test_name=$(test_name_from_occurrence_name "$test_occurrence_name")
 
@@ -412,8 +417,8 @@ fi
 # Fetch PR author if there are failures
 AUTHOR_MESSAGE=""
 if [ -z "$TEAMCITY_ERROR" ] && { [ "$FAIL_COUNT" -gt 0 ] || [ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]; }; then
-  PR_AUTHOR=$(github_api_request "/pulls/${PR_NUMBER}" |
-    jq -r '.user.login')
+  PR_JSON=$(github_api_request "/pulls/${PR_NUMBER}")
+  PR_AUTHOR=$(jq -r '.user.login' <<<"$PR_JSON")
 
   if [ -z "$PR_AUTHOR" ] || [ "$PR_AUTHOR" = "null" ]; then
     echo "Warning: Could not fetch PR author"
@@ -460,7 +465,8 @@ if [ -n "$TRACKING_ID" ] && [ "$TRACKING_ID" != "0" ]; then
   select(.body | type == "string" and (contains("<!-- teamcity-test-results -->") or startswith("/test"))) |
   select(.body | contains("tracking-id:" + $tracking_id) | not) |
   .node_id
-' 2>&1 | grep -v "^jq:")
+' 2>&1)
+  COMMENT_IDS=$(grep -v "^jq:" <<<"$COMMENT_IDS")
 else
   echo "No usable tracking id; skipping minimization of previous comments"
 fi
@@ -497,12 +503,14 @@ ${COMMENT}"
 
 echo "Posting new comment to GitHub..."
 
+COMMENT_JSON=$(jq -Rs . <<<"$COMMENT")
+
 curl -s -X POST \
   -H "Authorization: Bearer $GIT_PAT" \
   -H "Accept: application/vnd.github+json" \
   -H "Content-Type: application/json" \
   "https://api.github.com/repos/$GITHUB_REPO/issues/${PR_NUMBER}/comments" \
-  -d "{\"body\": $(jq -Rs . <<<"$COMMENT")}"
+  -d "{\"body\": $COMMENT_JSON}"
 
 if [ "$APPLY_TESTING_LABELS_ENABLED" = "true" ]; then
   echo "Applying labels..."

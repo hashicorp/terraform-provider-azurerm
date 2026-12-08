@@ -57,7 +57,8 @@ else
     exit 0
   fi
 fi
-echo "    base = ${base} ($(git rev-parse "${base}"))"
+base_sha="$(git rev-parse "${base}")"
+echo "    base = ${base} (${base_sha})"
 
 merge_base="$(git merge-base "${base}" HEAD)" || {
   echo "::error::'${base}' and HEAD have no merge base; the upgrade guide check could not run."
@@ -117,7 +118,9 @@ if [ "${guide_lines_added}" -gt 0 ]; then
   exit 0
 fi
 
-if [ -z "$(git ls-files -- "${guide_spec}")" ]; then
+tracked_guides="$(git ls-files -- "${guide_spec}")"
+
+if [ -z "${tracked_guides}" ]; then
   echo "There is no upgrade guide in website/docs to update (the next major version has not been set up), so there is nothing to check."
   exit 0
 fi

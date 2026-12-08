@@ -2,7 +2,7 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-set -e
+set -eo pipefail
 
 # This script creates necessary certificates to execute integration
 # tests for Azure automation account certificates

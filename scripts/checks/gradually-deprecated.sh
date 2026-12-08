@@ -97,7 +97,8 @@ function filter_violations {
 function runGraduallyDeprecatedFunctions {
   echo "==> Checking for use of gradually deprecated functions..."
 
-  IFS=$'\n' read -r -d '' -a flist < <(git diff --diff-filter=AMRC origin/main --name-only --merge-base)
+  changed=$(git diff --diff-filter=AMRC origin/main --name-only --merge-base)
+  IFS=$'\n' read -r -d '' -a flist <<<"$changed"
 
   for f in "${flist[@]}"; do
     # Only check Go files
@@ -110,7 +111,8 @@ function runGraduallyDeprecatedFunctions {
     if [ "$line" != "" ]; then
       unignored=$(filter_violations "$line" "gradually-deprecated")
       if [ -n "$unignored" ]; then
-        git diff --diff-filter=AMC origin/main -U0 "$f" | grep -q "+.*Create:.*CreateUpdate," && {
+        added=$(git diff --diff-filter=AMC origin/main -U0 "$f")
+        grep -q "+.*Create:.*CreateUpdate," <<<"$added" && {
           echo "$unignored"
           echo "New Resources should no longer use combined CreateUpdate methods, please"
           echo "split these into two separate Create and Update methods."
@@ -134,9 +136,13 @@ function runGraduallyDeprecatedFunctions {
     done
     if [ "$toSkip" = false ]; then
       # check for d.Get inside Delete
-      deleteFuncName=$(grep -o "Delete: .*," "$f" -m1 | grep -o " .*Delete" | tr -d " ")
+      deleteFuncName=$(grep -o "Delete: .*," "$f" -m1)
+      deleteFuncName=$(grep -o " .*Delete" <<<"$deleteFuncName")
+      deleteFuncName=${deleteFuncName// /}
+      numbered=$(cat -n "$f")
+
       if [ "$deleteFuncName" != "" ]; then
-        deleteMethod=$(cat -n "$f" | sed -n -e "/func $deleteFuncName.*$/,/[[:digit:]]*\treturn nil/{ /func $deleteFuncName$/d; /[[:digit:]]*\treturn nil/d; p; }")
+        deleteMethod=$(sed -n -e "/func $deleteFuncName.*$/,/[[:digit:]]*\treturn nil/{ /func $deleteFuncName$/d; /[[:digit:]]*\treturn nil/d; p; }" <<<"$numbered")
         foundGet=$(echo "$deleteMethod" | grep "d\.Get(.*)" -m1)
         if [ "$foundGet" != "" ]; then
           line_num=$(echo "$foundGet" | awk '{print $1}')
@@ -152,7 +158,7 @@ function runGraduallyDeprecatedFunctions {
       else
         # check for Get in typed resource
         deleteFuncName=" Delete() sdk.ResourceFunc "
-        deleteMethod=$(cat -n "$f" | sed -n -e "/$deleteFuncName.*$/,/[[:digit:]]*\t\t\treturn nil/{ /$deleteFuncName.*$/d; /[[:digit:]]*\t\t\treturn nil/d; p; }")
+        deleteMethod=$(sed -n -e "/$deleteFuncName.*$/,/[[:digit:]]*\t\t\treturn nil/{ /$deleteFuncName.*$/d; /[[:digit:]]*\t\t\treturn nil/d; p; }" <<<"$numbered")
         foundGet=$(echo "$deleteMethod" | grep "metadata.ResourceData.Get" -m1)
         if [ "$foundGet" != "" ]; then
           line_num=$(echo "$foundGet" | awk '{print $1}')

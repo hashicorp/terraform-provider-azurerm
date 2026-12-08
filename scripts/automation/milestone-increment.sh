@@ -23,12 +23,18 @@ milestones=$(curl -L \
 
 milestone_number=0
 # Parse milestones JSON into array
+milestone_list=$(jq -c -r '.[]' <<<"$milestones")
+
 while IFS= read -r milestone; do
-  if [[ $(echo "$milestone" | jq -r .title) == "$release" ]]; then
+  [[ -z "$milestone" ]] && continue
+
+  title=$(jq -r .title <<<"$milestone")
+
+  if [[ "$title" == "$release" ]]; then
     milestone_number=$(echo "$milestone" | jq -r .number)
     break
   fi
-done < <(echo "$milestones" | jq -c -r '.[]')
+done <<<"$milestone_list"
 
 if [[ $milestone_number != 0 ]]; then
 

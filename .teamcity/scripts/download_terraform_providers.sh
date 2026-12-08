@@ -42,11 +42,12 @@ needed_providers() {
   ' internal/acceptance/testcase.go
 
   # the released azurerm which regression tests start from - the current release unless the test pins another
-  {
-    tr -d '[:space:]' <version/VERSION
-    echo
-    grep -rhoE --include='*_test.go' '\}, "[0-9]+\.[0-9]+\.[0-9]+"\)$' "$SERVICE_PATH" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'
-  } | sort -u | sed 's|^|registry.terraform.io/hashicorp/azurerm |'
+  local current pinned versions
+  current="$(tr -d '[:space:]' <version/VERSION)"
+  pinned="$(grep -rhoE --include='*_test.go' '\}, "[0-9]+\.[0-9]+\.[0-9]+"\)$' "$SERVICE_PATH")"
+  pinned="$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' <<<"$pinned")"
+  versions="$(sort -u <<<"$current"$'\n'"$pinned")"
+  sed '/^$/d; s|^|registry.terraform.io/hashicorp/azurerm |' <<<"$versions"
 }
 
 NEEDED="$(needed_providers)"

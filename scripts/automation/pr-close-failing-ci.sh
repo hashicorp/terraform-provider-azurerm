@@ -110,9 +110,11 @@ while :; do
     break
   fi
 
+  page_prs=$(jq -c '.[]' <<<"$prs_json")
+
   while IFS= read -r pr; do
     all_prs+=("$pr")
-  done < <(echo "$prs_json" | jq -c '.[]')
+  done <<<"$page_prs"
 
   page=$((page + 1))
 done

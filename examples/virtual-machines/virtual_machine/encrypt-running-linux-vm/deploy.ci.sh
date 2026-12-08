@@ -11,7 +11,7 @@ docker run --rm -it \
   -e ARM_TENANT_ID \
   -e KEY_ENCRYPTION_KEY_URL \
   -e KEY_VAULT_RESOURCE_ID \
-  -v "$(pwd):/data" \
+  -v "$PWD:/data" \
   --workdir=/data \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \
@@ -45,7 +45,7 @@ docker run --rm -it \
   -e ARM_TENANT_ID \
   -e KEY_ENCRYPTION_KEY_URL \
   -e KEY_VAULT_RESOURCE_ID \
-  -v "$(pwd):/data" \
+  -v "$PWD:/data" \
   --workdir=/data \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \

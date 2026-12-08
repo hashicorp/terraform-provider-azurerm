@@ -33,8 +33,10 @@ for f in $(git diff --name-only --diff-filter=D "$before" -- 'internal/services/
     *) ;;
   esac
 
-  if git show "$before:$f" | grep -q "NOTE: this file is generated via 'go:generate'"; then
-    id=$(git show "$before:$f" | sed -n 's/^type \(.*\)Id struct.*/\1/p')
+  content=$(git show "$before:$f")
+
+  if grep -q "NOTE: this file is generated via 'go:generate'" <<<"$content"; then
+    id=$(sed -n 's/^type \(.*\)Id struct.*/\1/p' <<<"$content")
     echo "Nothing uses the resource ID $id ($f): remove its go:generate line, then run 'make generate'."
     failed=1
   fi

@@ -52,7 +52,9 @@ if [[ "${GOTIME}" != "1" ]]; then
   exit 1
 fi
 
-if [[ "$(uname)" == "Darwin" ]]; then
+os_name="$(uname)"
+
+if [[ "${os_name}" == "Darwin" ]]; then
   echo "(Using BSD sed)"
   SED="sed -E"
 else
@@ -70,7 +72,9 @@ if [[ "${BRANCH}" != "${TRUNK}" ]]; then
   fi
 fi
 
-if [[ "$(git status --short)" != "" ]]; then
+tree_changes="$(git status --short)"
+
+if [[ "${tree_changes}" != "" ]]; then
   echo "Error: working tree is dirty" >&2
   exit 4
 fi
