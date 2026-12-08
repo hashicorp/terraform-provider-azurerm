@@ -37,7 +37,7 @@ func dataFactoryLinkedCustomServiceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"type_properties_json": {
-			Description:      "A JSON object that contains the properties of the Data Factory Linked Service. Refer to [datafactory/models.go](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/vendor/github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory/models.go) for the shape of the expected JSON. For example, the JSON object for `AzureBlobStorage`-typed Linked Service will be unmarshaled into `AzureBlobStorageLinkedServiceTypeProperties struct`.",
+			Description:      "A JSON object containing the type-specific properties of the Data Factory Linked Service. Properties are sent directly to the Azure API without being limited to fields defined in the SDK models.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			StateFunc:        pluginsdk.NormalizeJson,

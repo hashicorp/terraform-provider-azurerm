@@ -68,8 +68,9 @@ JSON
 
 * `type` - (Required) The type of data stores that will be connected to Data Factory. For full list of supported data stores, please refer to [Azure Data Factory connector](https://docs.microsoft.com/azure/data-factory/connector-overview). Please refer to [Microsoft.DataFactory factories/linkedservices](https://learn.microsoft.com/azure/templates/microsoft.datafactory/factories/linkedservices?pivots=deployment-language-terraform) for the type values syntax. Changing this forces a new resource to be created.
 
-* `type_properties_json` - (Required) A JSON object that contains the properties of the Data Factory Linked Service. Refer to
-[datafactory/models.go](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/vendor/github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory/models.go) for the shape of the expected JSON. For example, the JSON object for `AzureBlobStorage`-typed Linked Service will be unmarshaled into `AzureBlobStorageLinkedServiceTypeProperties struct`.
+* `type_properties_json` - (Required) A JSON object containing the type-specific properties of the Data Factory Linked Service.
+
+-> **Note:** Properties are sent directly to the Azure API without being limited to fields defined in the SDK models. Refer to the [Azure Data Factory connector documentation](https://learn.microsoft.com/azure/data-factory/connector-overview) for the properties supported by the configured `type`.
 
 * `additional_properties` - (Optional) A map of additional properties to associate with the Data Factory Linked Service.
 

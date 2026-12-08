@@ -94,7 +94,6 @@ func TestAccDataFactoryLinkedCustomService_update(t *testing.T) {
 			),
 		},
 		data.ImportStep("type_properties_json"),
-		// Remove the reference before deleting the runtime in a separate apply.
 		{
 			Config: fmt.Sprintf("%s\n%s", r.integrationRuntime(), r.basic(data)),
 			Check: acceptance.ComposeTestCheckFunc(

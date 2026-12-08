@@ -46,7 +46,6 @@ func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta 
 	if resp.HttpResponse == nil || resp.HttpResponse.Body == nil {
 		return fmt.Errorf("retrieving %s: response body was nil", id)
 	}
-	defer resp.HttpResponse.Body.Close()
 
 	// The SDK restores the response body after decoding. Read it directly to
 	// preserve additional_properties discarded by typed models for known service types.
