@@ -18,7 +18,6 @@
 #
 #   // lintignore: gradually-deprecated
 
-
 # Checks if a given line in a file is ignored using `lintignore: <rule>`
 # Arguments:
 #   $1: file path
@@ -90,11 +89,10 @@ function filter_violations {
       echo "$line"
       has_unignored=0
     fi
-  done <<< "$results"
+  done <<<"$results"
 
   return "$has_unignored"
 }
-
 
 function runGraduallyDeprecatedFunctions {
   echo "==> Checking for use of gradually deprecated functions..."
@@ -109,8 +107,7 @@ function runGraduallyDeprecatedFunctions {
 
     # check for new combined CreateUpdate methods
     line=$(grep -H -n "Create:.*CreateUpdate," "$f" -m1)
-    if [ "$line" != "" ];
-    then
+    if [ "$line" != "" ]; then
       unignored=$(filter_violations "$line" "gradually-deprecated")
       if [ -n "$unignored" ]; then
         git diff --diff-filter=AMC origin/main -U0 "$f" | grep -q "+.*Create:.*CreateUpdate," && {
@@ -131,20 +128,17 @@ function runGraduallyDeprecatedFunctions {
     toSkip=false
     for e in "${exceptions[@]}"; do
       isThisException=$(echo "$f" | grep "$e")
-      if [ "$isThisException" != "" ] ; then
+      if [ "$isThisException" != "" ]; then
         toSkip=true
       fi
     done
-    if [ "$toSkip" = false ];
-    then
+    if [ "$toSkip" = false ]; then
       # check for d.Get inside Delete
-      deleteFuncName=$(grep -o "Delete: .*," "$f" -m1 | grep -o " .*Delete"| tr -d " ")
-      if [ "$deleteFuncName" != "" ];
-      then
+      deleteFuncName=$(grep -o "Delete: .*," "$f" -m1 | grep -o " .*Delete" | tr -d " ")
+      if [ "$deleteFuncName" != "" ]; then
         deleteMethod=$(cat -n "$f" | sed -n -e "/func $deleteFuncName.*$/,/[[:digit:]]*\treturn nil/{ /func $deleteFuncName$/d; /[[:digit:]]*\treturn nil/d; p; }")
         foundGet=$(echo "$deleteMethod" | grep "d\.Get(.*)" -m1)
-        if [ "$foundGet" != "" ];
-        then
+        if [ "$foundGet" != "" ]; then
           line_num=$(echo "$foundGet" | awk '{print $1}')
           # shellcheck disable=SC2001
           content=$(echo "$foundGet" | sed 's/^[[:space:]]*[0-9]*[[:space:]]*//')
@@ -160,8 +154,7 @@ function runGraduallyDeprecatedFunctions {
         deleteFuncName=" Delete() sdk.ResourceFunc "
         deleteMethod=$(cat -n "$f" | sed -n -e "/$deleteFuncName.*$/,/[[:digit:]]*\t\t\treturn nil/{ /$deleteFuncName.*$/d; /[[:digit:]]*\t\t\treturn nil/d; p; }")
         foundGet=$(echo "$deleteMethod" | grep "metadata.ResourceData.Get" -m1)
-        if [ "$foundGet" != "" ];
-        then
+        if [ "$foundGet" != "" ]; then
           line_num=$(echo "$foundGet" | awk '{print $1}')
           # shellcheck disable=SC2001
           content=$(echo "$foundGet" | sed 's/^[[:space:]]*[0-9]*[[:space:]]*//')
@@ -241,8 +234,7 @@ function runGraduallyDeprecatedFunctions {
 }
 
 function main {
-  if [ "$GITHUB_ACTIONS_STAGE" == "UNIT_TESTS" ];
-  then
+  if [ "$GITHUB_ACTIONS_STAGE" == "UNIT_TESTS" ]; then
     echo "Skipping - the Gradually Deprecated check is separate in Github Actions"
     echo "so this can be skipped as a part of the build process."
     exit 0

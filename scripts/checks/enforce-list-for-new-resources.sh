@@ -29,7 +29,7 @@ while IFS= read -r f; do
 
   # Skip test files, list files
   case "$f" in
-    *_test.go)          continue ;;
+    *_test.go) continue ;;
     *_resource_list.go) continue ;;
   esac
 
@@ -40,7 +40,7 @@ while IFS= read -r f; do
   if [ ! -f "$expected_list" ]; then
     missing+=("$f")
   fi
-done <<< "$new_files"
+done <<<"$new_files"
 
 if [ ${#missing[@]} -eq 0 ]; then
   echo "    All new resources have a corresponding list implementation. ✓"

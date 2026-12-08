@@ -32,4 +32,4 @@ echo "exporting Provider Schema JSON"
 )
 
 # Update the version file with this new version
-printf "%s" "${RELEASE}" > version/VERSION
+printf "%s" "${RELEASE}" >version/VERSION

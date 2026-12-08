@@ -10,14 +10,16 @@ set -euo pipefail
 
 DRY_RUN=false
 
-while getopts o:r:t:d flag
-do
+while getopts o:r:t:d flag; do
   case "${flag}" in
-    o) owner=${OPTARG};;
-    r) repo=${OPTARG};;
-    t) token=${OPTARG};;
-    d) DRY_RUN=true;;
-    *) echo "Usage: $0 -o owner -r repo [-t token] [-d]"; exit 1;;
+    o) owner=${OPTARG} ;;
+    r) repo=${OPTARG} ;;
+    t) token=${OPTARG} ;;
+    d) DRY_RUN=true ;;
+    *)
+      echo "Usage: $0 -o owner -r repo [-t token] [-d]"
+      exit 1
+      ;;
   esac
 done
 
@@ -106,14 +108,14 @@ for pr in "${all_prs[@]}"; do
         -H "Authorization: Bearer $token" \
         -H "X-GitHub-Api-Version: 2022-11-28" \
         "${API_BASE}/pulls/${pr_number}" \
-        -d '{"state":"closed"}' > /dev/null
+        -d '{"state":"closed"}' >/dev/null
 
       curl -s -L -X POST \
         -H "Accept: application/vnd.github+json" \
         -H "Authorization: Bearer $token" \
         -H "X-GitHub-Api-Version: 2022-11-28" \
         "${API_BASE}/issues/${pr_number}/comments" \
-        -d '{"body":"This draft pull request is being closed because it has been inactive for _30 days_ ⏳. This helps our maintainers find and focus on the active contributions.\n\nIf you would like to continue working on this, please reopen the pull request and mark it as ready for review when complete. Thank you!"}' > /dev/null
+        -d '{"body":"This draft pull request is being closed because it has been inactive for _30 days_ ⏳. This helps our maintainers find and focus on the active contributions.\n\nIf you would like to continue working on this, please reopen the pull request and mark it as ready for review when complete. Thank you!"}' >/dev/null
       echo "  ↳ Closed and commented"
     else
       echo "  ↳ (dry run - would close and comment)"

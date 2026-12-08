@@ -95,7 +95,7 @@ found=()
 while IFS=$'\t' read -r file line text; do
   [ -n "${file}" ] || continue
   found+=("${file}:${line}: ${text}")
-done <<< "${candidates}"
+done <<<"${candidates}"
 
 if [ "${#found[@]}" -eq 0 ]; then
   echo "No new major version feature flag checks or deprecations found, nothing to check."
