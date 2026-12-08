@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/maintenanceconfigurations"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	maintenanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -91,12 +90,12 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:     pluginsdk.TypeList,
 				Computed: true,
 				Elem: &pluginsdk.Resource{
-					Schema: map[string]*schema.Schema{
+					Schema: map[string]*pluginsdk.Schema{
 						"linux": {
 							Type:     pluginsdk.TypeList,
 							Computed: true,
 							Elem: &pluginsdk.Resource{
-								Schema: map[string]*schema.Schema{
+								Schema: map[string]*pluginsdk.Schema{
 									"classifications_to_include": {
 										Type:     pluginsdk.TypeList,
 										Computed: true,
@@ -125,12 +124,12 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Type:     pluginsdk.TypeList,
 							Computed: true,
 							Elem: &pluginsdk.Resource{
-								Schema: map[string]*schema.Schema{
+								Schema: map[string]*pluginsdk.Schema{
 									"classifications_to_include": {
 										Type:     pluginsdk.TypeList,
 										Computed: true,
-										Elem: &schema.Schema{
-											Type: schema.TypeString,
+										Elem: &pluginsdk.Schema{
+											Type: pluginsdk.TypeString,
 										},
 									},
 									"kb_numbers_to_exclude": {

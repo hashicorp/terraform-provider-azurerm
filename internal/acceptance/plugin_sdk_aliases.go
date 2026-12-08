@@ -17,11 +17,11 @@ import (
 
 type InstanceState = terraform.InstanceState
 
-type State = terraform.State
+type State = terraform.State //nolint:deadcode // kept for tests to use
 
 type TestStep = resource.TestStep
 
-type StateChangeConf = retry.StateChangeConf
+type StateChangeConf = retry.StateChangeConf //nolint:deadcode // kept for tests to use
 
 type TestCheckFunc = resource.TestCheckFunc
 
@@ -56,12 +56,6 @@ func TestCheckOutput(name, value string) pluginsdk.TestCheckFunc {
 	// TODO: move this comment up a level in the future
 	// Deprecated: use `check.That(name).Key(key).HasValue(value)` instead
 	return resource.TestCheckOutput(name, value)
-}
-
-// TestMatchOutput is a wrapper to enable builds to continue
-func TestMatchOutput(name string, r *regexp.Regexp) pluginsdk.TestCheckFunc {
-	// TODO: move this comment up a level in the future
-	return resource.TestMatchOutput(name, r)
 }
 
 // TestMatchResourceAttr is a TestCheckFunc which checks that the value

@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2022-11-10/machines"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
@@ -112,7 +111,7 @@ type DataSource struct{}
 
 var _ sdk.DataSource = DataSource{}
 
-func (a DataSource) Arguments() map[string]*schema.Schema {
+func (a DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of this Azure Arc machine.",
@@ -125,7 +124,7 @@ func (a DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (a DataSource) Attributes() map[string]*schema.Schema {
+func (a DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"agent": {
 			Type:     pluginsdk.TypeList,
