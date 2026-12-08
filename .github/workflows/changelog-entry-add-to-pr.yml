@@ -12,15 +12,16 @@ permissions: {}
 
 jobs:
   changelog:
+    name: changelog
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
-      pull-requests: write
+      contents: write # left as found: the push uses the service account's token, so read may be enough
+      pull-requests: write # comments on the PR
     steps:
       # the persisted token is what pushes the entry to the PR branch
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6 # zizmor: ignore[artipacked]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.SERVICE_ACCOUNT_CHANGELOG_TOKEN }}
 
@@ -45,7 +46,7 @@ jobs:
           IFS= read -r replace < artifacts/replace
           echo "replace=$replace" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: .go-version
 
@@ -115,7 +116,7 @@ jobs:
         with:
           script: |
             const prNumber = parseInt(require('fs').readFileSync('artifacts/pr-number', 'utf8').trim())
-            const runUrl = `${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,

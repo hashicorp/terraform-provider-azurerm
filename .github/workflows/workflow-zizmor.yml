@@ -6,6 +6,10 @@ name: Workflow Security Audit
 #
 # This complements actionlint: actionlint covers syntax, expressions and shell, zizmor covers the
 # security patterns actionlint does not.
+#
+# Given the job's read-only token it also asks GitHub about each action in use: a pinned commit that is not in the action's own repo, a version
+# with a published warning, a version comment that does not match the pin. It runs in strict mode, and only the actions listed in
+# .github/zizmor.yml may be used.
 
 permissions:
   contents: read
@@ -15,7 +19,11 @@ on:
     types: ['opened', 'synchronize']
     paths:
       - '.github/workflows/**'
+      - '.github/zizmor.yml'
       - 'GNUmakefile'
+  # weekly, since a warning about an action can be published long after it was pinned
+  schedule:
+    - cron: '23 7 * * 1'
 
 concurrency:
   group: 'workflow-zizmor-${{ github.head_ref || github.ref }}'
@@ -23,10 +31,13 @@ concurrency:
 
 jobs:
   workflow-zizmor:
+    name: workflow-zizmor
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Run zizmor on workflow files (downloads the pinned zizmor first)
         run: make zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}

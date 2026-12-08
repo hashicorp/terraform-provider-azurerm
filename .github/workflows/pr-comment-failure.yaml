@@ -14,17 +14,19 @@ on:
         required: false
         type: string
 
-permissions:
-  pull-requests: write
-  issues: write
+permissions: {}
 
 jobs:
   comment-failure:
+    name: comment-failure
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write # writes the CI failure comment on the PR and labels it
+      issues: write # writes the CI failure comment on the PR and labels it
     steps:
       - name: Get run url
         run: |
-          echo "gha_url=https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}" >> "$GITHUB_ENV"
+          echo "gha_url=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
       - name: Add failure to unified build comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:

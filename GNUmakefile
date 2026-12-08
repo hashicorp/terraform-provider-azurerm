@@ -209,9 +209,9 @@ actionlint: $(ACTIONLINT) $(SHELLCHECK) ## Check GitHub workflows with actionlin
 	@echo "==> Checking workflows with actionlint..."
 	@$(ACTIONLINT) -shellcheck=$(SHELLCHECK)
 
-zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
+zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor in strict mode (config in .github/zizmor.yml)
 	@echo "==> Auditing workflows with zizmor..."
-	@$(ZIZMOR) .
+	@$(ZIZMOR) --pedantic .
 
 copyright: $(LICENSE_EYE) ## Check copyright headers with license-eye (config in .licenserc.yaml)
 	@echo "==> Checking copyright headers with license-eye..."
