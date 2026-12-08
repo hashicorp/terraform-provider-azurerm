@@ -57,6 +57,12 @@ func resourceNatGatewayCreate(d *pluginsdk.ResourceData, meta any) error {
 		Tags: tags.Expand(d.Get("tags").(map[string]any)),
 	}
 
+	if v, ok := d.GetOk("source_virtual_network_id"); ok {
+		parameters.Properties.SourceVirtualNetwork = &natgateways.SubResource{
+			Id: pointer.To(v.(string)),
+		}
+	}
+
 	zones := zones.ExpandUntyped(d.Get("zones").(*schema.Set).List())
 	if len(zones) > 0 {
 		parameters.Zones = &zones
