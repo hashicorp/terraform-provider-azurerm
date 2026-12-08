@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2025-08-01/protecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -223,13 +223,17 @@ func TestAccBackupProtectedVm_backupsSuspended(t *testing.T) {
 		},
 		data.ImportStep(),
 		{
-			Config: r.backupsSuspended(data),
+			Config: r.withProtectionState(data, "BackupsSuspended"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
 		{ // azignore:AZT012 - the resource is gone by this step
+			Config: r.withProtectionState(data, "Protected"),
+		},
+		data.ImportStep(),
+		{
 			// vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
@@ -1237,7 +1241,7 @@ resource "azurerm_backup_protected_vm" "test" {
 `, r.base(data))
 }
 
-func (r BackupProtectedVmResource) backupsSuspended(data acceptance.TestData) string {
+func (r BackupProtectedVmResource) withProtectionState(data acceptance.TestData, protectionState string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -1248,9 +1252,9 @@ resource "azurerm_backup_protected_vm" "test" {
   backup_policy_id    = azurerm_backup_policy_vm.test.id
 
   include_disk_luns = [0]
-  protection_state  = "BackupsSuspended"
+  protection_state  = "%s"
 }
-`, r.baseImmutableVault(data))
+`, r.baseImmutableVault(data), protectionState)
 }
 
 func (r BackupProtectedVmResource) protectionStoppedOnDestroy(data acceptance.TestData) string {
