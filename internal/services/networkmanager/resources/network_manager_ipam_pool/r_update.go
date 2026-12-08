@@ -50,6 +50,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
+			// Azure rejects CIDR shrinkage combined with other property changes, so update prefixes separately after PATCH.
 			if metadata.ResourceData.HasChange("address_prefixes") {
 				existing, err := client.Get(ctx, *id)
 				if err != nil {
