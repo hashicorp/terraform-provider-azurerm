@@ -15,19 +15,28 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2016-06-01/connections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/azuresdkhacks"
 	connectionsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/connections/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 type ApiConnectionDataSourceModel struct {
-	Name              string            `tfschema:"name"`
-	ResourceGroupName string            `tfschema:"resource_group_name"`
-	Location          string            `tfschema:"location"`
-	ManagedApiId      string            `tfschema:"managed_api_id"`
-	DisplayName       string            `tfschema:"display_name"`
-	ParameterValues   map[string]string `tfschema:"parameter_values"`
-	Tags              map[string]string `tfschema:"tags"`
+	Name               string                   `tfschema:"name"`
+	ResourceGroupName  string                   `tfschema:"resource_group_name"`
+	Location           string                   `tfschema:"location"`
+	ManagedApiId       string                   `tfschema:"managed_api_id"`
+	DisplayName        string                   `tfschema:"display_name"`
+	Kind               string                   `tfschema:"kind"`
+	ParameterValues    map[string]string        `tfschema:"parameter_values"`
+	ParameterValueType string                   `tfschema:"parameter_value_type"`
+	ParameterValueSet  []ParameterValueSetModel `tfschema:"parameter_value_set"`
+	Tags               map[string]string        `tfschema:"tags"`
+}
+
+type ParameterValueSetModel struct {
+	Name   string            `tfschema:"name"`
+	Values map[string]string `tfschema:"values"`
 }
 
 type DataSource struct{}
@@ -79,12 +88,42 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Computed:    true,
 		},
 
+		"kind": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
+
 		"parameter_values": {
 			Description: "A mapping of parameter names to their values for the API Connection.",
 			Type:        pluginsdk.TypeMap,
 			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
+			},
+		},
+
+		"parameter_value_type": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
+
+		"parameter_value_set": {
+			Type:     pluginsdk.TypeList,
+			Computed: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"name": {
+						Type:     pluginsdk.TypeString,
+						Computed: true,
+					},
+					"values": {
+						Type:     pluginsdk.TypeMap,
+						Computed: true,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
+						},
+					},
+				},
 			},
 		},
 
@@ -96,7 +135,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := connectionsclient.From(metadata.Client).ConnectionsClient
+			client := azuresdkhacks.NewConnectionsWorkaroundClient(connectionsclient.From(metadata.Client).ConnectionsClient)
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ApiConnectionDataSourceModel
@@ -119,6 +158,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 			if model := resp.Model; model != nil {
 				state.Location = location.NormalizeNilable(model.Location)
+				state.Kind = pointer.From(model.Kind)
 
 				if props := model.Properties; props != nil {
 					state.DisplayName = pointer.From(props.DisplayName)
@@ -130,6 +170,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 					// In version 2016-06-01 the API doesn't return `ParameterValues`.
 					// The non-secret parameters are returned in `NonSecretParameterValues` instead.
 					state.ParameterValues = flattenParameterValues(pointer.From(props.NonSecretParameterValues))
+					state.ParameterValueType = pointer.From(props.ParameterValueType)
+					state.ParameterValueSet = flattenParameterValueSetForDataSource(props.ParameterValueSet)
 				}
 
 				state.Tags = pointer.From(model.Tags)
@@ -137,6 +179,19 @@ func (r DataSource) Read() sdk.ResourceFunc {
 
 			metadata.SetID(id)
 			return metadata.Encode(&state)
+		},
+	}
+}
+
+func flattenParameterValueSetForDataSource(input *azuresdkhacks.ParameterValueSet) []ParameterValueSetModel {
+	if input == nil {
+		return []ParameterValueSetModel{}
+	}
+
+	return []ParameterValueSetModel{
+		{
+			Name:   pointer.From(input.Name),
+			Values: flattenParameterValueSetValues(input.Values),
 		},
 	}
 }
