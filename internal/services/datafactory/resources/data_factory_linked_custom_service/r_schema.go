@@ -37,7 +37,7 @@ func dataFactoryLinkedCustomServiceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"type_properties_json": {
-			Description:      "A JSON object containing the type-specific properties of the Data Factory Linked Service. Properties are sent directly to the Azure API without being limited to fields defined in the SDK models.",
+			Description:      "A JSON object containing the type-specific properties of the Data Factory Linked Service. The JSON is sent to the Azure API as provided, including properties that are not otherwise documented by the provider.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			StateFunc:        pluginsdk.NormalizeJson,

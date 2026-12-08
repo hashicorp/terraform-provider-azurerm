@@ -46,8 +46,11 @@ func resourceDataFactoryLinkedCustomServiceCreateUpdate(d *pluginsdk.ResourceDat
 	}
 
 	props := map[string]any{
-		"type":       d.Get("type").(string),
-		"connectVia": expandDataFactoryLinkedServiceIntegrationRuntimeV2(d.Get("integration_runtime").([]any)),
+		"type": d.Get("type").(string),
+	}
+
+	if v := expandDataFactoryLinkedServiceIntegrationRuntimeV2(d.Get("integration_runtime").([]any)); v != nil {
+		props["connectVia"] = v
 	}
 
 	jsonDataStr := fmt.Sprintf(`{ "typeProperties": %s }`, d.Get("type_properties_json").(string))

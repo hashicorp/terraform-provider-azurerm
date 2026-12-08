@@ -70,7 +70,7 @@ JSON
 
 * `type_properties_json` - (Required) A JSON object containing the type-specific properties of the Data Factory Linked Service.
 
--> **Note:** Properties are sent directly to the Azure API without being limited to fields defined in the SDK models. Refer to the [Azure Data Factory connector documentation](https://learn.microsoft.com/azure/data-factory/connector-overview) for the properties supported by the configured `type`.
+-> **Note:** The JSON is sent to the Azure API as provided, including properties that are not otherwise documented by the provider. Refer to the [Azure Data Factory connector documentation](https://learn.microsoft.com/azure/data-factory/connector-overview) for the properties supported by the configured `type`.
 
 * `additional_properties` - (Optional) A map of additional properties to associate with the Data Factory Linked Service.
 
