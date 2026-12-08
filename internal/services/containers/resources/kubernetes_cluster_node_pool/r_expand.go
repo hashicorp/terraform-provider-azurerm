@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -66,6 +67,126 @@ func expandAgentPoolKubeletConfig(input []any) *agentpools.KubeletConfig {
 	}
 
 	return result
+}
+
+func expandAgentPoolLocalDNSProfile(input []any) *agentpools.LocalDNSProfile {
+	if len(input) == 0 || input[0] == nil {
+		return &agentpools.LocalDNSProfile{
+			Mode: pointer.ToEnum[agentpools.LocalDNSMode](string(agentpools.LocalDNSModeDisabled)),
+		}
+	}
+
+	raw := input[0].(map[string]any)
+	profile := &agentpools.LocalDNSProfile{}
+
+	if v, ok := raw["mode"].(string); ok && v != "" {
+		profile.Mode = pointer.ToEnum[agentpools.LocalDNSMode](v)
+	}
+
+	if v, ok := raw["kube_dns_override"].(*pluginsdk.Set); ok && v.Len() > 0 {
+		overrides := make(map[string]agentpools.LocalDNSOverride)
+		for _, item := range v.List() {
+			overrideData := item.(map[string]any)
+			domain := overrideData["domain"].(string)
+			overrides[domain] = expandAgentPoolLocalDNSOverride(overrideData)
+		}
+		profile.KubeDNSOverrides = &overrides
+	}
+
+	if v, ok := raw["virtual_network_dns_override"].(*pluginsdk.Set); ok && v.Len() > 0 {
+		overrides := make(map[string]agentpools.LocalDNSOverride)
+		for _, item := range v.List() {
+			overrideData := item.(map[string]any)
+			domain := overrideData["domain"].(string)
+			overrides[domain] = expandAgentPoolLocalDNSOverride(overrideData)
+		}
+		profile.VnetDNSOverrides = &overrides
+	}
+
+	return profile
+}
+
+func expandAgentPoolLocalDNSOverride(raw map[string]any) agentpools.LocalDNSOverride {
+	var override agentpools.LocalDNSOverride
+
+	if v, ok := raw["cache_duration_in_seconds"].(int); ok {
+		override.CacheDurationInSeconds = pointer.To(int64(v))
+	}
+
+	if v, ok := raw["forward_destination"].(string); ok && v != "" {
+		override.ForwardDestination = pointer.ToEnum[agentpools.LocalDNSForwardDestination](v)
+	}
+
+	if v, ok := raw["forward_policy"].(string); ok && v != "" {
+		override.ForwardPolicy = pointer.ToEnum[agentpools.LocalDNSForwardPolicy](v)
+	}
+
+	if v, ok := raw["maximum_concurrent"].(int); ok {
+		override.MaxConcurrent = pointer.To(int64(v))
+	}
+
+	if v, ok := raw["protocol"].(string); ok && v != "" {
+		override.Protocol = pointer.ToEnum[agentpools.LocalDNSProtocol](v)
+	}
+
+	if v, ok := raw["query_logging"].(string); ok && v != "" {
+		override.QueryLogging = pointer.ToEnum[agentpools.LocalDNSQueryLogging](v)
+	}
+
+	if v, ok := raw["serve_stale"].(string); ok && v != "" {
+		override.ServeStale = pointer.ToEnum[agentpools.LocalDNSServeStale](v)
+	}
+
+	if v, ok := raw["serve_stale_duration_in_seconds"].(int); ok {
+		override.ServeStaleDurationInSeconds = pointer.To(int64(v))
+	}
+
+	return override
+}
+
+func flattenAgentPoolLocalDNSProfile(input *agentpools.LocalDNSProfile) []any {
+	if input == nil || pointer.From(input.Mode) == agentpools.LocalDNSModeDisabled {
+		return []any{}
+	}
+
+	values := make(map[string]any)
+
+	values["mode"] = pointer.FromEnum(input.Mode)
+
+	if input.KubeDNSOverrides != nil && len(*input.KubeDNSOverrides) > 0 {
+		overrides := make([]any, 0, len(*input.KubeDNSOverrides))
+		for k, v := range *input.KubeDNSOverrides {
+			overrideMap := flattenAgentPoolLocalDNSOverride(v)
+			overrideMap["domain"] = k
+			overrides = append(overrides, overrideMap)
+		}
+		values["kube_dns_override"] = pluginsdk.NewSet(helpers.LocalDNSOverrideSetHash, overrides)
+	}
+
+	if input.VnetDNSOverrides != nil && len(*input.VnetDNSOverrides) > 0 {
+		overrides := make([]any, 0, len(*input.VnetDNSOverrides))
+		for k, v := range *input.VnetDNSOverrides {
+			overrideMap := flattenAgentPoolLocalDNSOverride(v)
+			overrideMap["domain"] = k
+			overrides = append(overrides, overrideMap)
+		}
+		values["virtual_network_dns_override"] = pluginsdk.NewSet(helpers.LocalDNSOverrideSetHash, overrides)
+	}
+
+	return []any{values}
+}
+
+func flattenAgentPoolLocalDNSOverride(v agentpools.LocalDNSOverride) map[string]any {
+	return map[string]any{
+		"cache_duration_in_seconds":       int(pointer.From(v.CacheDurationInSeconds)),
+		"forward_destination":             pointer.FromEnum(v.ForwardDestination),
+		"forward_policy":                  pointer.FromEnum(v.ForwardPolicy),
+		"maximum_concurrent":              int(pointer.From(v.MaxConcurrent)),
+		"protocol":                        pointer.FromEnum(v.Protocol),
+		"query_logging":                   pointer.FromEnum(v.QueryLogging),
+		"serve_stale":                     pointer.FromEnum(v.ServeStale),
+		"serve_stale_duration_in_seconds": int(pointer.From(v.ServeStaleDurationInSeconds)),
+	}
 }
 
 func expandAgentPoolUpgradeSettings(input []any) *agentpools.AgentPoolUpgradeSettings {

@@ -84,6 +84,8 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 
 		"linux_os_config": helpers.SchemaNodePoolLinuxOSConfig(),
 
+		"local_dns": helpers.SchemaNodePoolLocalDNSProfile(),
+
 		"fips_enabled": {
 			Description: "Whether the nodes in this Node Pool should have Federal Information Processing Standard enabled.",
 			Type:        pluginsdk.TypeBool,
