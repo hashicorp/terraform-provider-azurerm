@@ -67,6 +67,8 @@ jobs:
             scripts:
               - 'scripts/**'
               - '**/*.sh'
+              - 'GNUmakefile'
+              - '.checkmake.ini'
             examples:
               - 'examples/**'
             vendor:
@@ -239,16 +241,21 @@ jobs:
       - name: Run shfmt
         if: success() || failure()
         run: make shfmt
+      # make builds the checkmake version pinned in .tools/go.mod
+      - name: Run checkmake
+        if: success() || failure()
+        run: make checkmake
       - name: Guidance on failure
         if: failure()
         run: |
-          echo "::error::The shell script checks failed."
+          echo "::error::The shell script and makefile checks failed."
           echo ""
           echo "Run 'make shellcheck' locally to check shell scripts for issues."
           echo "ShellCheck identifies common shell scripting pitfalls and bugs."
           echo "See https://www.shellcheck.net/wiki/ for explanations of each warning code."
           echo ""
           echo "Run 'make shfmt' locally to check their formatting and 'make shfmt-fix' to fix it."
+          echo "Run 'make checkmake' locally to check the GNUmakefile."
 
   shellcheck-save-artifacts:
     needs: shellcheck
@@ -263,7 +270,7 @@ jobs:
       issues: write
       pull-requests: write
     with:
-      check_name: "Shell Scripts"
+      check_name: "Shell Scripts and Makefile"
 
   shellcheck-on-success:
     needs: shellcheck
@@ -273,7 +280,7 @@ jobs:
       issues: write
       pull-requests: write
     with:
-      check_name: "Shell Scripts"
+      check_name: "Shell Scripts and Makefile"
 
   # ------------------------------------------
 

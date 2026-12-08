@@ -5,6 +5,7 @@ go 1.26.11
 tool (
 	github.com/YakDriver/tfproviderdocs
 	github.com/apache/skywalking-eyes/cmd/license-eye
+	github.com/checkmake/checkmake/cmd/checkmake
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 	github.com/katbyte/actionlint/cmd/actionlint
 	github.com/katbyte/deadcode-golangci
@@ -20,6 +21,7 @@ tool (
 require (
 	github.com/YakDriver/tfproviderdocs v0.26.0
 	github.com/apache/skywalking-eyes v0.9.0
+	github.com/checkmake/checkmake v0.3.2
 	github.com/golangci/golangci-lint/v2 v2.14.0
 	// Fork of rhysd/actionlint, dormant upstream since April 2026. This is v1.7.12 plus two open
 	// upstream PRs we need: #732 (`$/` self-repository `uses:` syntax, which zizmor wants and
@@ -125,6 +127,7 @@ require (
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
 	github.com/go-git/go-billy/v5 v5.9.0 // indirect
 	github.com/go-git/go-git/v5 v5.19.2 // indirect
+	github.com/go-ini/ini v1.67.0 // indirect
 	github.com/go-toolsmith/astcast v1.1.0 // indirect
 	github.com/go-toolsmith/astcopy v1.1.0 // indirect
 	github.com/go-toolsmith/astequal v1.2.0 // indirect
@@ -219,6 +222,10 @@ require (
 	github.com/nishanths/exhaustive v0.13.0 // indirect
 	github.com/nishanths/predeclared v0.2.2 // indirect
 	github.com/nunnatsa/ginkgolinter v0.24.0 // indirect
+	github.com/olekukonko/cat v0.0.0-20250911104152-50322a0618f6 // indirect
+	github.com/olekukonko/errors v1.1.0 // indirect
+	github.com/olekukonko/ll v0.1.3 // indirect
+	github.com/olekukonko/tablewriter v1.1.2 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/pjbgf/sha1cd v0.6.0 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect

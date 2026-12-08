@@ -11,6 +11,7 @@ package tools
 import (
 	_ "github.com/YakDriver/tfproviderdocs"
 	_ "github.com/apache/skywalking-eyes/cmd/license-eye"
+	_ "github.com/checkmake/checkmake/cmd/checkmake"
 	_ "github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
 	_ "github.com/katbyte/actionlint/cmd/actionlint"
 	_ "github.com/katbyte/deadcode-golangci"

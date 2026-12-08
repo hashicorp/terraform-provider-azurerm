@@ -190,6 +190,10 @@ jobs:
       - name: Run shfmt
         if: success() || failure()
         run: make shfmt
+      # make builds the checkmake version pinned in .tools/go.mod
+      - name: Run checkmake
+        if: success() || failure()
+        run: make checkmake
 
   typos:
     runs-on: ubuntu-latest

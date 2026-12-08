@@ -36,7 +36,7 @@ MONITORED_CHECKS=(
   "gencheck"          # Generation Check
   "golangci-lint"     # GoLangCI Linting
   "quick-checks"      # Quick Checks (gofmt/gofumpt/terrafmt)
-  "shellcheck"        # Shell Scripts (shellcheck and shfmt)
+  "shellcheck"        # Shell Scripts and Makefile (shellcheck, shfmt and checkmake)
   "typos"             # Spelling
   "unit-tests"        # Unit Tests
   "validate-examples" # Validate Examples
@@ -243,8 +243,8 @@ get_check_guidance() {
     test | "Check for new usages of deprecated functionality")
       echo "Your changes introduce new usages of deprecated functions or patterns. Check the job output for which ones and use the recommended replacement instead."
       ;;
-    shellcheck | "Shell Scripts")
-      echo "Run \`make shellcheck\` to check shell scripts for issues and \`make shfmt-fix\` to format them."
+    shellcheck | "Shell Scripts and Makefile")
+      echo "Run \`make shellcheck\` to check shell scripts for issues, \`make shfmt-fix\` to format them and \`make checkmake\` to check the GNUmakefile."
       ;;
     validate-examples | "Validate Examples")
       echo "Run \`make validate-examples\` to check that your example configurations are valid."
