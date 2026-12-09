@@ -254,6 +254,7 @@ func TestAccEventHubNamespace_readDefaultKeys(t *testing.T) {
 				acceptance.TestMatchResourceAttr(data.ResourceName, "default_secondary_key", regexp.MustCompile(".+")),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -262,7 +263,7 @@ func TestAccEventHubNamespace_withAliasConnectionString(t *testing.T) {
 	r := EventHubNamespaceResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the alias is only read back in the next step
 			// `default_primary_connection_string_alias` and `default_secondary_connection_string_alias` are still `nil` in `azurerm_eventhub_namespace` after created `azurerm_eventhub_namespace` successfully since `azurerm_eventhub_namespace_disaster_recovery_config` hasn't been created.
 			// So these two properties should be checked in the second run.
 			Config: r.withAliasConnectionString(data),
@@ -273,6 +274,7 @@ func TestAccEventHubNamespace_withAliasConnectionString(t *testing.T) {
 		{
 			Config: r.withAliasConnectionString(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				acceptance.TestMatchResourceAttr(data.ResourceName, "default_primary_connection_string_alias", regexp.MustCompile("Endpoint=.+")),
 				acceptance.TestMatchResourceAttr(data.ResourceName, "default_secondary_connection_string_alias", regexp.MustCompile("Endpoint=.+")),
 			),
@@ -337,6 +339,7 @@ func TestAccEventHubNamespace_BasicWithTagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicWithTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -347,6 +350,7 @@ func TestAccEventHubNamespace_BasicWithTagsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.terraform").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -362,6 +366,7 @@ func TestAccEventHubNamespace_BasicWithCapacity(t *testing.T) {
 				check.That(data.ResourceName).Key("capacity").HasValue("20"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -377,6 +382,7 @@ func TestAccEventHubNamespace_BasicWithLocalAuthProperty(t *testing.T) {
 				check.That(data.ResourceName).Key("local_authentication_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -392,6 +398,7 @@ func TestAccEventHubNamespace_BasicWithCapacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("capacity").HasValue("20"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.capacity(data, 2),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -399,6 +406,7 @@ func TestAccEventHubNamespace_BasicWithCapacityUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("capacity").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -440,6 +448,7 @@ func TestAccEventHubNamespace_SkuDowngradeFromAutoInflateWithMaxThroughput(t *te
 				check.That(data.ResourceName).Key("capacity").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -447,6 +456,7 @@ func TestAccEventHubNamespace_SkuDowngradeFromAutoInflateWithMaxThroughput(t *te
 				check.That(data.ResourceName).Key("sku").HasValue("Basic"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -464,6 +474,7 @@ func TestAccEventHubNamespace_maximumThroughputUnitsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("maximum_throughput_units").HasValue("25"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.maximumThroughputUnitsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -473,6 +484,7 @@ func TestAccEventHubNamespace_maximumThroughputUnitsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("maximum_throughput_units").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -487,12 +499,14 @@ func TestAccEventHubNamespace_maximumThroughputUnitsDisable(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.maximumThroughputUnitsDisable(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -508,6 +522,7 @@ func TestAccEventHubNamespace_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.publicNetworkAccessUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -515,6 +530,7 @@ func TestAccEventHubNamespace_publicNetworkAccessUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("public_network_access_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -529,6 +545,7 @@ func TestAccEventHubNamespace_autoInfalteDisabledWithAutoInflateUnits(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

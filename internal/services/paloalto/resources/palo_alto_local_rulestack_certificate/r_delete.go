@@ -33,7 +33,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			locks.ByID(rulestackId.ID())
 			defer locks.UnlockByID(rulestackId.ID())
 
-			if _, err = client.CertificateObjectLocalRulestackDelete(ctx, *id); err != nil {
+			if err = client.CertificateObjectLocalRulestackDeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 

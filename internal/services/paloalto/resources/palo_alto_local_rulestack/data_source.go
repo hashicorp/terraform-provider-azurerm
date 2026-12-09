@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/localrulestackresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
@@ -52,7 +51,7 @@ func (l DataSource) ModelObject() any {
 	return &LocalRulestackDataSourceModel{}
 }
 
-func (l DataSource) Arguments() map[string]*schema.Schema {
+func (l DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of this Palo Alto Networks Rulestack.",
@@ -65,7 +64,7 @@ func (l DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (l DataSource) Attributes() map[string]*schema.Schema {
+func (l DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"location": commonschema.LocationComputed(),
 

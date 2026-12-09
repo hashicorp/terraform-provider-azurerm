@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/resources/app_service_custom_hostname_binding/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -18,10 +17,11 @@ const appServiceCustomHostnameBindingResourceName = "azurerm_app_service_custom_
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceCustomHostnameBindingCreate,
-		Read:   resourceAppServiceCustomHostnameBindingRead,
-		Delete: resourceAppServiceCustomHostnameBindingDelete,
-		Identity: &schema.ResourceIdentity{
+		Description: "Manages a Hostname Binding within an App Service (or Function App).",
+		Create:      resourceAppServiceCustomHostnameBindingCreate,
+		Read:        resourceAppServiceCustomHostnameBindingRead,
+		Delete:      resourceAppServiceCustomHostnameBindingDelete,
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&webapps.HostNameBindingId{}),
 		},
 

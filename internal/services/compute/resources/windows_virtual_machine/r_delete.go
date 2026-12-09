@@ -113,7 +113,7 @@ func resourceWindowsVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) er
 			TargetStatusCode: pointer.To(http.StatusNotFound),
 		})
 		if err := poller.PollUntilDone(ctx); err != nil {
-			return fmt.Errorf("waiting for the deletion of Windows %s: %v", id, err)
+			return fmt.Errorf("waiting for the deletion of Windows %s: %+v", id, err)
 		}
 	}
 

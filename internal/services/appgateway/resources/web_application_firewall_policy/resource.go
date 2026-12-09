@@ -11,7 +11,6 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/webapplicationfirewallpolicies"
 	"github.com/hashicorp/go-version"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/resources/web_application_firewall_policy/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -20,14 +19,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceWebApplicationFirewallPolicyCreate,
-		Read:   resourceWebApplicationFirewallPolicyRead,
-		Update: resourceWebApplicationFirewallPolicyUpdate,
-		Delete: resourceWebApplicationFirewallPolicyDelete,
+		Description: "Manages an Azure Web Application Firewall Policy instance.",
+		Create:      resourceWebApplicationFirewallPolicyCreate,
+		Read:        resourceWebApplicationFirewallPolicyRead,
+		Update:      resourceWebApplicationFirewallPolicyUpdate,
+		Delete:      resourceWebApplicationFirewallPolicyDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&webapplicationfirewallpolicies.ApplicationGatewayWebApplicationFirewallPolicyId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&webapplicationfirewallpolicies.ApplicationGatewayWebApplicationFirewallPolicyId{}),
 		},
 

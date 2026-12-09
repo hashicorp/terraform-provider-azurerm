@@ -26,7 +26,7 @@ func resourceStorageQueueUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := queueClient.QueueGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %q: %v", id, err)
+		return fmt.Errorf("retrieving %q: %+v", id, err)
 	}
 
 	if existing.Model == nil {
@@ -43,7 +43,7 @@ func resourceStorageQueueUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := queueClient.QueueCreate(ctx, *id, payload); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceStorageQueueRead(d, meta)

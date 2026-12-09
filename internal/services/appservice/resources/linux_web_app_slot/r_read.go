@@ -51,8 +51,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 			var authV2 webapps.SiteAuthSettingsV2
 			if strings.EqualFold(pointer.From(auth.Model.Properties.ConfigVersion), "v2") {
 				authV2Resp, err := client.GetAuthSettingsV2Slot(ctx, *id)
-				if err != nil || authV2Resp.Model == nil {
+				if err != nil {
 					return fmt.Errorf("reading authV2 settings for Linux %s: %+v", *id, err)
+				}
+
+				if authV2Resp.Model == nil {
+					return fmt.Errorf("reading authV2 settings for Linux %s: `model` was nil", *id)
 				}
 				authV2 = *authV2Resp.Model
 			}
@@ -95,20 +99,24 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return fmt.Errorf("reading parent Web App for Linux %s: %+v", *id, err)
 			}
-			if webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-				return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: %+v", *id, err)
+			if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
+				return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: `properties.serverFarmId` was nil", *id)
 			}
 
 			basicAuthFTP := true
-			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil || basicAuthFTPResp.Model == nil {
+			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: %+v", id, err)
+			} else if basicAuthFTPResp.Model == nil {
+				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: `model` was nil", id)
 			} else if csmProps := basicAuthFTPResp.Model.Properties; csmProps != nil {
 				basicAuthFTP = csmProps.Allow
 			}
 
 			basicAuthWebDeploy := true
-			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil || basicAuthWebDeployResp.Model == nil {
+			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: %+v", id, err)
+			} else if basicAuthWebDeployResp.Model == nil {
+				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: `model` was nil", id)
 			} else if csmProps := basicAuthWebDeployResp.Model.Properties; csmProps != nil {
 				basicAuthWebDeploy = csmProps.Allow
 			}

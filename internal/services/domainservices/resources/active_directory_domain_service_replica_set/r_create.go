@@ -44,9 +44,9 @@ func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceD
 	domainService, err := client.Get(ctx, idsdk)
 	if err != nil {
 		if response.WasNotFound(domainService.HttpResponse) {
-			return fmt.Errorf("could not find %s: %s", domainServiceId, err)
+			return fmt.Errorf("could not find %s: %+v", domainServiceId, err)
 		}
-		return fmt.Errorf("reading %s: %s", domainServiceId, err)
+		return fmt.Errorf("reading %s: %+v", domainServiceId, err)
 	}
 
 	model := domainService.Model
@@ -99,9 +99,9 @@ func resourceActiveDirectoryDomainServiceReplicaSetCreate(d *pluginsdk.ResourceD
 	domainService, err = client.Get(ctx, idsdk)
 	if err != nil {
 		if response.WasNotFound(domainService.HttpResponse) {
-			return fmt.Errorf("could not find %s: %s", domainServiceId, err)
+			return fmt.Errorf("could not find %s: %+v", domainServiceId, err)
 		}
-		return fmt.Errorf("reading %s: %s", domainServiceId, err)
+		return fmt.Errorf("reading %s: %+v", domainServiceId, err)
 	}
 
 	model = domainService.Model

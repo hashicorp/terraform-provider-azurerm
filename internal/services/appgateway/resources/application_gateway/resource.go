@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,13 +14,14 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceApplicationGatewayCreate,
-		Read:     resourceApplicationGatewayRead,
-		Update:   resourceApplicationGatewayUpdate,
-		Delete:   resourceApplicationGatewayDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&applicationgateways.ApplicationGatewayId{}),
+		Description: "Manages an Application Gateway.",
+		Create:      resourceApplicationGatewayCreate,
+		Read:        resourceApplicationGatewayRead,
+		Update:      resourceApplicationGatewayUpdate,
+		Delete:      resourceApplicationGatewayDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&applicationgateways.ApplicationGatewayId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&applicationgateways.ApplicationGatewayId{}),
 		},
 

@@ -28,6 +28,7 @@ func TestAccAppServicePublicCertificate_basicAppService(t *testing.T) {
 		{
 			Config: r.basicAppService(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("8155941A075F972A60AE1C74C749BBDDF82960B5"),
 			),
 		},
@@ -43,6 +44,7 @@ func TestAccAppServicePublicCertificate_basicFunctionApp(t *testing.T) {
 		{
 			Config: r.basicFunctionApp(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("thumbprint").HasValue("8155941A075F972A60AE1C74C749BBDDF82960B5"),
 			),
 		},

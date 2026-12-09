@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceApiManagementPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceApiManagementPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - the service always has a policy, and the docs say this one overwrites it
 	client := apimanagementclient.From(meta).PolicyClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceApplicationInsightsSmartDetectionRuleUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceApplicationInsightsSmartDetectionRuleUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every rule comes with the component, this sets one
 	client := applicationinsightsclient.From(meta).SmartDetectionRuleClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

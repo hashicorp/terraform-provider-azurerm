@@ -72,7 +72,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil

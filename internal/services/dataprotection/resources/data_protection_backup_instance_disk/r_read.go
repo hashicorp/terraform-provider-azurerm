@@ -10,15 +10,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupinstanceresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceDataProtectionBackupInstanceDiskRead(d *schema.ResourceData, meta any) error {
+func resourceDataProtectionBackupInstanceDiskRead(d *pluginsdk.ResourceData, meta any) error {
 	client := dataprotectionclient.From(meta).BackupInstanceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
@@ -44,7 +44,7 @@ func resourceDataProtectionBackupInstanceDiskRead(d *schema.ResourceData, meta a
 	if model := resp.Model; model != nil {
 		if props := model.Properties; props != nil {
 			d.Set("disk_id", props.DataSourceInfo.ResourceID)
-			d.Set("location", props.DataSourceInfo.ResourceLocation)
+			d.Set("location", location.NormalizeNilable(props.DataSourceInfo.ResourceLocation))
 
 			d.Set("protection_state", pointer.FromEnum(props.CurrentProtectionState))
 			d.Set("backup_policy_id", props.PolicyInfo.PolicyId)

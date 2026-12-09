@@ -148,6 +148,7 @@ func TestAccEventHubAuthorizationRule_rightsUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("manage").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.base(data, true, true, true),
 			Check: acceptance.ComposeTestCheckFunc(

@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-06-01/policyassignments"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -133,7 +132,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			if config.Metadata != "" {
 				metaData, err := pluginsdk.ExpandJsonFromString(config.Metadata)
 				if err != nil {
-					return fmt.Errorf("unable to parse metadata: %s", err)
+					return fmt.Errorf("unable to parse metadata: %+v", err)
 				}
 				if metaData != nil {
 					var d any = metaData
@@ -166,7 +165,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil
@@ -192,7 +191,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for it to be gone
 			log.Printf("[DEBUG] Waiting for %s to disappear..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, false); err != nil {
-				return fmt.Errorf("waiting for the deletion of %s: %s", id, err)
+				return fmt.Errorf("waiting for the deletion of %s: %+v", id, err)
 			}
 
 			return nil
@@ -379,7 +378,7 @@ func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil
@@ -472,12 +471,12 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"selectors": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"in": {
 									Description: "A list of policy reference ID values to filter in. Cannot be used with `not_in`.",
 									Type:        pluginsdk.TypeList,
@@ -525,7 +524,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name of the resource selector.",
 						Type:         pluginsdk.TypeString,
@@ -537,7 +536,7 @@ func (br AssignmentBaseResource) Arguments(fields map[string]*pluginsdk.Schema) 
 						Type:     pluginsdk.TypeList,
 						Required: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"in": {
 									Description: "A list of allowed values for the specified kind. Cannot be used with `not_in`. Can contain up to 50 values.",
 									Type:        pluginsdk.TypeList,

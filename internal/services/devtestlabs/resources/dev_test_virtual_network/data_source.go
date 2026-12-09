@@ -124,20 +124,21 @@ func dataSourceArmDevTestVnetRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if model := resp.Model; model != nil {
-		if resp.Model.Id == nil && *resp.Model.Id == "" {
-			return fmt.Errorf("API returns a nil/empty id on %s: %+v", id, err)
+		if model.Id == nil || *model.Id == "" {
+			return fmt.Errorf("retrieving %s: `id` was nil or empty", id)
 		}
+
 		d.SetId(id.ID())
 
 		props := model.Properties
 		if as := props.AllowedSubnets; as != nil {
 			if err := d.Set("allowed_subnets", flattenDevTestVirtualNetworkAllowedSubnets(as)); err != nil {
-				return fmt.Errorf("setting `allowed_subnets`: %v", err)
+				return fmt.Errorf("setting `allowed_subnets`: %+v", err)
 			}
 		}
 		if so := props.SubnetOverrides; so != nil {
 			if err := d.Set("subnet_overrides", flattenDevTestVirtualNetworkSubnetOverrides(so)); err != nil {
-				return fmt.Errorf("setting `subnet_overrides`: %v", err)
+				return fmt.Errorf("setting `subnet_overrides`: %+v", err)
 			}
 		}
 		d.Set("unique_identifier", props.UniqueIdentifier)

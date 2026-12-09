@@ -150,6 +150,7 @@ func TestAccStorageShare_updateQuota(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateQuota(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -157,6 +158,7 @@ func TestAccStorageShare_updateQuota(t *testing.T) {
 				check.That(data.ResourceName).Key("quota").HasValue("5"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

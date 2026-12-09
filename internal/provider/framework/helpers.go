@@ -20,7 +20,7 @@ func decodeCertificate(clientCertificate string) ([]byte, error) {
 		out := make([]byte, base64.StdEncoding.DecodedLen(len(clientCertificate)))
 		n, err := base64.StdEncoding.Decode(out, []byte(clientCertificate))
 		if err != nil {
-			return pfx, fmt.Errorf("could not decode client certificate data: %v", err)
+			return pfx, fmt.Errorf("could not decode client certificate data: %+v", err)
 		}
 		pfx = out[:n]
 	}
@@ -33,7 +33,7 @@ func getClientSecret(d *ProviderModel) (*string, error) {
 	if path := d.ClientSecretFilePath.ValueString(); path != "" {
 		fileSecretRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading Client Secret from file %q: %v", path, err)
+			return nil, fmt.Errorf("reading Client Secret from file %q: %+v", path, err)
 		}
 
 		fileSecret := strings.TrimSpace(string(fileSecretRaw))
@@ -54,7 +54,7 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 	if path := getEnvStringOrDefault(d.OIDCTokenFilePath, "ARM_OIDC_TOKEN_FILE_PATH", ""); path != "" {
 		fileTokenRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading OIDC Token from file %q: %v", path, err)
+			return nil, fmt.Errorf("reading OIDC Token from file %q: %+v", path, err)
 		}
 
 		fileToken := strings.TrimSpace(string(fileTokenRaw))
@@ -70,7 +70,7 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 		path := os.Getenv("AZURE_FEDERATED_TOKEN_FILE")
 		fileTokenRaw, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("reading OIDC Token from file %q provided by AKS Workload Identity: %v", path, err)
+			return nil, fmt.Errorf("reading OIDC Token from file %q provided by AKS Workload Identity: %+v", path, err)
 		}
 
 		fileToken := strings.TrimSpace(string(fileTokenRaw))
@@ -83,35 +83,6 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 	}
 
 	return &idToken, nil
-}
-
-func getClientId(d *ProviderModel) (*string, error) {
-	clientId := getEnvStringOrDefault(d.ClientId, "ARM_CLIENT_ID", "")
-
-	if path := getEnvStringIfValueAbsent(d.ClientIdFilePath, ""); path != "" {
-		fileClientIdRaw, err := os.ReadFile(path)
-		if err != nil {
-			return nil, fmt.Errorf("reading Client ID from file %q: %v", path, err)
-		}
-
-		fileClientId := strings.TrimSpace(string(fileClientIdRaw))
-
-		if clientId != "" && clientId != fileClientId {
-			return nil, errors.New("mismatch between supplied Client ID and supplied Client ID file contents - please either remove one or ensure they match")
-		}
-
-		clientId = fileClientId
-	}
-
-	if d.UseAKSWorkloadIdentity.ValueBool() && clientId != "" {
-		aksClientId := os.Getenv("ARM_CLIENT_ID")
-		if clientId != "" && clientId != aksClientId {
-			return nil, errors.New("mismatch between supplied Client ID and that provided by AKS Workload Identity - please remove, ensure they match, or disable use_aks_workload_identity")
-		}
-		clientId = aksClientId
-	}
-
-	return &clientId, nil
 }
 
 // getEnvStringIfValueAbsent takes a Framework StringValue and a corresponding Environment Variable name and returns

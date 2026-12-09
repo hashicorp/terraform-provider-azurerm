@@ -97,7 +97,7 @@ func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 			if *props.AdminUserEnabled {
 				credsResp, errList := client.ListCredentials(ctx, *id)
 				if errList != nil {
-					return fmt.Errorf("retrieving credentials for %s: %s", *id, errList)
+					return fmt.Errorf("retrieving credentials for %s: %+v", *id, errList)
 				}
 
 				if credsModel := credsResp.Model; credsModel != nil {
@@ -124,7 +124,7 @@ func resourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error {
 	}
 	replicationsResp, err := replicationClient.List(ctx, *rId)
 	if err != nil {
-		return fmt.Errorf("retrieving replications for %s: %s", *id, err)
+		return fmt.Errorf("retrieving replications for %s: %+v", *id, err)
 	}
 
 	geoReplications := make([]any, 0)
