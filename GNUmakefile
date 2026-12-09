@@ -409,6 +409,6 @@ resource-counts: ## Print the number of resources and data sources in the provid
 # the changelog entry check, which need what only CI has, the TeamCity settings check, which needs Java and Maven, and the few small checks that are
 # a script with no make target. Commit or stage your changes first, as gencheck compares against what is committed. `make -k pr-checks` carries on
 # past a failure to show them all.
-pr-checks: depscheck copyright quick-checks shellcheck typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
+pr-checks: depscheck copyright quick-checks shellcheck shfmt checkmake typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
 
 .PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate golangci-with-modules lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck checkmake shfmt shfmt-fix zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check pr-checks
