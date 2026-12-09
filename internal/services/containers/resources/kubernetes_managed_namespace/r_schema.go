@@ -20,6 +20,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required: true,
 			ForceNew: true,
 		},
+
+		"tags": commonschema.Tags(),
 	}
 }
 

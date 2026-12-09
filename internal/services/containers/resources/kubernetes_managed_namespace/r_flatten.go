@@ -1,6 +1,7 @@
 package kubernetes_managed_namespace
 
 import (
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managednamespaces"
@@ -17,6 +18,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id managednamespaces.Ma
 
 	if model != nil {
 		state.Location = location.Normalize(model.Location)
+		state.Tags = pointer.From(model.Tags)
 	}
 
 	return metadata.Encode(&state)
