@@ -28,8 +28,12 @@ const (
 
 func GetCredentialsAndPublish(ctx context.Context, client *webapps.WebAppsClient, appID commonids.AppServiceId, sourceFile string) error {
 	site, err := client.Get(ctx, appID)
-	if err != nil || site.Model == nil {
+	if err != nil {
 		return fmt.Errorf("reading site %s to perform zip deploy: %+v", appID.SiteName, err)
+	}
+
+	if site.Model == nil {
+		return fmt.Errorf("reading site %s to perform zip deploy: `model` was nil", appID.SiteName)
 	}
 	props := *site.Model.Properties
 	if sslStates := props.HostNameSslStates; sslStates != nil {
@@ -57,8 +61,12 @@ func GetCredentialsAndPublish(ctx context.Context, client *webapps.WebAppsClient
 
 func GetCredentialsAndPublishSlot(ctx context.Context, client *webapps.WebAppsClient, id webapps.SlotId, sourceFile string) error {
 	site, err := client.GetSlot(ctx, id)
-	if err != nil || site.Model == nil || site.Model.Properties == nil {
+	if err != nil {
 		return fmt.Errorf("reading site %s to perform zip deploy: %+v", id.SiteName, err)
+	}
+
+	if site.Model == nil || site.Model.Properties == nil {
+		return fmt.Errorf("reading site %s to perform zip deploy: `model` or `properties` was nil", id.SiteName)
 	}
 	props := *site.Model.Properties
 	if sslStates := props.HostNameSslStates; sslStates != nil {
@@ -180,7 +188,7 @@ func CheckZipDeploymentStatusRefresh(r *http.Request) pluginsdk.StateRefreshFunc
 		}
 
 		if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusAccepted {
-			return nil, "", fmt.Errorf("failed to read Zip Deployment status: %s", resp.Status)
+			return nil, "", fmt.Errorf("reading Zip Deployment status: %s", resp.Status)
 		}
 		respBody, err := io.ReadAll(resp.Body)
 		if err != nil {

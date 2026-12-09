@@ -285,8 +285,12 @@ func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client 
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyvaultclient.From(client).KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
-	if err != nil || keyVaultIdRaw == nil {
+	if err != nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+	}
+
+	if keyVaultIdRaw == nil {
+		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: `keyVaultIdRaw` was nil", id.KeyVaultBaseURL)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {
@@ -294,8 +298,12 @@ func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client 
 	}
 
 	ok, err := keyvaultclient.From(client).Exists(ctx, *keyVaultId)
-	if err != nil || !ok {
-		return nil, fmt.Errorf("checking if key vault %q for Managed Storage Account %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	if err != nil {
+		return nil, fmt.Errorf("checking if key vault %q for Managed Storage Account %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	}
+
+	if !ok {
+		return nil, fmt.Errorf("key vault %q for Managed Storage Account %q in Vault at url %q was not found", *keyVaultId, id.Name, id.KeyVaultBaseURL)
 	}
 
 	resp, err := keyvaultclient.From(client).ManagementClient.GetStorageAccount(ctx, id.KeyVaultBaseURL, id.Name)

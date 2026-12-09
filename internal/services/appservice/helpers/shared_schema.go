@@ -287,7 +287,7 @@ func CorsSettingsSchema() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Optional: true,
 		MaxItems: 1,
-		DiffSuppressFunc: func(k, _, _ string, d *schema.ResourceData) bool {
+		DiffSuppressFunc: func(k, _, _ string, d *pluginsdk.ResourceData) bool {
 			stateCors, planCors := d.GetChange("site_config.0.cors")
 			if stateCors == nil || planCors == nil {
 				return false
@@ -300,7 +300,7 @@ func CorsSettingsSchema() *pluginsdk.Schema {
 			if len(stateAttrs) == 0 && len(planAttrs) > 0 && planAttrs[0] != nil {
 				planAttr := planAttrs[0].(map[string]any)
 
-				newAllowedOrigins, ok := planAttr["allowed_origins"].(*schema.Set)
+				newAllowedOrigins, ok := planAttr["allowed_origins"].(*pluginsdk.Set)
 				if !ok {
 					return false
 				}

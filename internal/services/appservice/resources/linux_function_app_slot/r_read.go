@@ -87,15 +87,19 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			basicAuthFTP := true
-			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil || basicAuthFTPResp.Model == nil {
+			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: %+v", id, err)
+			} else if basicAuthFTPResp.Model == nil {
+				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: `model` was nil", id)
 			} else if csmProps := basicAuthFTPResp.Model.Properties; csmProps != nil {
 				basicAuthFTP = csmProps.Allow
 			}
 
 			basicAuthWebDeploy := true
-			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil || basicAuthWebDeployResp.Model == nil {
+			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: %+v", id, err)
+			} else if basicAuthWebDeployResp.Model == nil {
+				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: `model` was nil", id)
 			} else if csmProps := basicAuthWebDeployResp.Model.Properties; csmProps != nil {
 				basicAuthWebDeploy = csmProps.Allow
 			}
@@ -157,8 +161,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 					}
 
 					configResp, err := client.GetConfigurationSlot(ctx, *id)
-					if err != nil || configResp.Model == nil {
+					if err != nil {
 						return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: %+v", id.SiteName, err)
+					}
+
+					if configResp.Model == nil {
+						return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: `model` was nil", id.SiteName)
 					}
 
 					siteConfig, err := FlattenSiteConfigLinuxFunctionAppSlot(configResp.Model.Properties)

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -133,7 +132,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeMap,
 						Optional:    true,
 						Elem: &pluginsdk.Schema{
-							Type: schema.TypeString,
+							Type: pluginsdk.TypeString,
 						},
 					},
 

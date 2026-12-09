@@ -648,7 +648,7 @@ func ApplicationLogSchema() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Optional: true,
 		MaxItems: 1,
-		DiffSuppressFunc: func(k, _, _ string, d *schema.ResourceData) bool {
+		DiffSuppressFunc: func(k, _, _ string, d *pluginsdk.ResourceData) bool {
 			stateLogs, planLogs := d.GetChange("logs.0.application_logs")
 			if stateLogs == nil || planLogs == nil {
 				return false

@@ -48,16 +48,24 @@ func (r Resource) Update() sdk.ResourceFunc {
 			siteEnvelope := *existing.Model.Properties
 
 			sc, err := client.GetConfiguration(ctx, *id)
-			if err != nil || sc.Model == nil {
+			if err != nil {
 				return fmt.Errorf("reading site_config for %s: %+v", *id, err)
+			}
+
+			if sc.Model == nil {
+				return fmt.Errorf("reading site_config for %s: `model` was nil", *id)
 			}
 
 			existingSiteConfig := sc.Model.Properties
 			siteEnvelope.SiteConfig = existingSiteConfig
 
 			appSettingsResp, err := client.ListApplicationSettings(ctx, *id)
-			if err != nil || appSettingsResp.Model == nil {
+			if err != nil {
 				return fmt.Errorf("reading App Settings for Linux %s: %+v", id, err)
+			}
+
+			if appSettingsResp.Model == nil {
+				return fmt.Errorf("reading App Settings for Linux %s: `model` was nil", id)
 			}
 
 			currentAppSettings := make([]webapps.NameValuePair, 0)

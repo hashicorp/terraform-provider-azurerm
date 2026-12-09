@@ -43,8 +43,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.GetSlot(ctx, *id)
-			if err != nil || existing.Model == nil {
+			if err != nil {
 				return fmt.Errorf("reading Linux %s: %+v", id, err)
+			}
+
+			if existing.Model == nil {
+				return fmt.Errorf("reading Linux %s: `model` was nil", id)
 			}
 
 			model := *existing.Model

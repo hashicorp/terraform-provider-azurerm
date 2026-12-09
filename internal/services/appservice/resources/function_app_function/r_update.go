@@ -38,8 +38,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.GetFunction(ctx, *id)
-			if err != nil || existing.Model == nil || existing.Model.Properties == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving %s: %+v", *id, err)
+			}
+
+			if existing.Model == nil || existing.Model.Properties == nil {
+				return fmt.Errorf("retrieving %s: `model` or `properties` was nil", *id)
 			}
 
 			model := *existing.Model
@@ -47,7 +51,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("config_json") {
 				var confJSON any
 				if err = json.Unmarshal([]byte(appFunction.ConfigJSON), &confJSON); err != nil {
-					return fmt.Errorf("error preparing config data to send: %+v", err)
+					return fmt.Errorf("preparing config data to send: %+v", err)
 				}
 				model.Properties.Config = pointer.To(confJSON)
 			}

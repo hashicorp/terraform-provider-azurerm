@@ -50,8 +50,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			stickySettings, err := client.ListSlotConfigurationNames(ctx, *id)
-			if err != nil || stickySettings.Model == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving Sticky Settings for %s: %+v", id, err)
+			}
+
+			if stickySettings.Model == nil {
+				return fmt.Errorf("retrieving Sticky Settings for %s: `model` was nil", id)
 			}
 
 			siteCredentials, err := helpers.ListPublishingCredentials(ctx, client, *id)

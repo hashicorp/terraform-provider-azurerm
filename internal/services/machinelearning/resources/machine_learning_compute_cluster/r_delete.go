@@ -23,14 +23,10 @@ func resourceComputeClusterDelete(d *pluginsdk.ResourceData, meta any) error {
 		return err
 	}
 
-	future, err := client.ComputeDelete(ctx, *id, machinelearningcomputes.ComputeDeleteOperationOptions{
+	if err := client.ComputeDeleteThenPoll(ctx, *id, machinelearningcomputes.ComputeDeleteOperationOptions{
 		UnderlyingResourceAction: pointer.To(machinelearningcomputes.UnderlyingResourceActionDelete),
-	})
-	if err != nil {
+	}); err != nil {
 		return fmt.Errorf("deleting %s: %+v", *id, err)
-	}
-	if err := future.Poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for deletion of %s: %+v", *id, err)
 	}
 	return nil
 }

@@ -119,8 +119,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			subscriptionID := commonids.NewSubscriptionID(subscriptionId)
 			checkName, err := resourceProvidersClient.CheckNameAvailability(ctx, subscriptionID, availabilityRequest)
-			if err != nil || checkName.Model == nil {
+			if err != nil {
 				return fmt.Errorf("checking name availability for Windows %s: %+v", id, err)
+			}
+
+			if checkName.Model == nil {
+				return fmt.Errorf("checking name availability for Windows %s: `model` was nil", id)
 			}
 			if checkName.Model.NameAvailable != nil && !*checkName.Model.NameAvailable {
 				return fmt.Errorf("the Site Name %q failed the availability check: %+v", id.SiteName, *checkName.Model.Message)
