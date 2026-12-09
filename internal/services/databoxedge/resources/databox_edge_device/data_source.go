@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databoxedge/2022-03-01/devices"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	databoxedgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databoxedge/client"
@@ -24,8 +23,8 @@ type DataSource struct{}
 
 var _ sdk.DataSource = DataSource{}
 
-func (d DataSource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name which should be used for this Databox Edge Device.",
 			Type:         pluginsdk.TypeString,
@@ -38,8 +37,8 @@ func (d DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (d DataSource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"location": commonschema.LocationComputed(),
 
 		"sku_name": {

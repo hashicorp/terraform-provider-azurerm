@@ -15,6 +15,7 @@ TF_SCHEMA_PANIC_ON_ERROR=1
 TOOLS_BIN=.tools/bin
 ACTIONLINT=$(TOOLS_BIN)/actionlint
 CHANGELOGGY=$(TOOLS_BIN)/changeloggy
+DEADCODE=$(TOOLS_BIN)/deadcode-golangci
 GOFUMPT=$(TOOLS_BIN)/gofumpt
 GOIMPORTS=$(TOOLS_BIN)/goimports
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
@@ -113,8 +114,13 @@ golangci-fix: ## renamed to lint-fix
 	@echo "NOTE: 'make golangci-fix' has been renamed to 'make lint-fix' and will be removed in the future."
 	@$(MAKE) lint-fix
 
+# TODO: remove mid 2027 or later, it was only renamed at the end of 2026
+pr-check: ## renamed to pr-checks
+	@echo "NOTE: 'make pr-check' has been renamed to 'make pr-checks' and will be removed in the future."
+	@$(MAKE) pr-checks
+
 ##@ Build & Generate
-tools: $(ACTIONLINT) $(CHANGELOGGY) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
+tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
 	go install -ldflags="-w"
@@ -132,6 +138,11 @@ gencheck: generate ## Check that generated code matches what is committed
 	@echo "==> Comparing generated code to committed code..."
 	@git diff --compact-summary --exit-code -- ./ || \
 		(echo; echo "Unexpected difference in generated code. Run 'make generate' to update the generated code and commit."; echo "If you added or modified a resource, ensure 'go generate' directives are up to date."; exit 1)
+
+# Its own step, not a golangci linter: make generate brings back the unused parts of generated resource IDs, so they are put back before comparing.
+# TODO: once make generate no longer creates the resource ID parse and validate files, fold this into golangci-lint as the deadcode linter.
+deadcode: $(DEADCODE) $(GOIMPORTS) ## Remove code nothing uses, and fail if any was found
+	@sh "$(CURDIR)/scripts/checks/deadcode.sh"
 
 ##@ Formatting & Quick Checks
 # All top-level locations containing Go source, excluding vendor.
@@ -374,6 +385,10 @@ schemagen: ## Generate a schema snapshot (RESOURCE_TYPE=<resource>)
 resource-counts: ## Print the number of resources and data sources in the provider
 	@go test -v ./internal/provider -run=TestProvider_counts
 
-pr-check: generate build test lint website-lint ## Run the same set of checks CI runs against a PR
+# The checks a pull request gets in CI, so keep it in step with the pull_request workflows in .github/workflows. Left out: the acceptance tests and
+# the changelog entry check, which need what only CI has, the TeamCity settings check, which needs Java and Maven, and the few small checks that are
+# a script with no make target. Commit or stage your changes first, as gencheck compares against what is committed. `make -k pr-checks` carries on
+# past a failure to show them all.
+pr-checks: depscheck copyright quick-checks shellcheck typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check pr-checks

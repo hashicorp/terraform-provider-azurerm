@@ -7,16 +7,15 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema {
-	return map[string]*schema.Schema{
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Backup Policy Blob Storage.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
@@ -27,7 +26,7 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 
 		"vault_id": {
 			Description:  "The ID of the Backup Vault within which the Backup Policy Blob Storage should exist.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: basebackuppolicyresources.ValidateBackupVaultID,
@@ -35,18 +34,18 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 
 		"backup_repeating_time_intervals": {
 			Description: "A list of repeating time interval. It should follow `ISO 8601` repeating time interval.",
-			Type:        schema.TypeList,
+			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			ForceNew:    true,
 			MinItems:    1,
-			Elem: &schema.Schema{
-				Type: schema.TypeString,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"operational_default_retention_duration": {
 			Description:  "The duration of operational default retention rule. It should follow `ISO 8601` duration format.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			ValidateFunc: validation.ISO8601Duration,
@@ -63,7 +62,7 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 
 		"vault_default_retention_duration": {
 			Description:  "The duration of vault default retention rule. It should follow `ISO 8601` duration format.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			ValidateFunc: validation.ISO8601Duration,

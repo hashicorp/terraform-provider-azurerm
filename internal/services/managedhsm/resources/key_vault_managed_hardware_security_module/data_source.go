@@ -22,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceKeyVaultManagedHardwareSecurityModuleRead,
+		Description: "Use this data source to access information about an existing Key Vault Managed Hardware Security Module.",
+		Read:        dataSourceKeyVaultManagedHardwareSecurityModuleRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,6 +31,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Key Vault Managed Hardware Security Module.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.ManagedHardwareSecurityModuleName,
@@ -40,36 +42,42 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"sku_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the SKU used for this Key Vault Managed Hardware Security Module.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"admin_object_ids": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A list of administrators object IDs for the Key Vault Managed Hardware Security Module.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
 			},
 
 			"tenant_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Azure Active Directory Tenant ID used for authenticating requests to the Key Vault Managed Hardware Security Module.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"purge_protection_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether purge protection is enabled on this Key Vault Managed Hardware Security Module.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"soft_delete_retention_days": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The number of days that items should be retained for soft-deleted.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"hsm_uri": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URI of the Hardware Security Module for performing operations on keys and secrets.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
