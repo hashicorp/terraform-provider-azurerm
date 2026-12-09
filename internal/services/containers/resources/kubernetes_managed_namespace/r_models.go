@@ -1,0 +1,1 @@
+package kubernetes_managed_namespace
