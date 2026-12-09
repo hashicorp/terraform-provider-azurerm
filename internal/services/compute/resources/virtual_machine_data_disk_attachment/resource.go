@@ -15,52 +15,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Disk struct {
-	Name                string              `tfschema:"name"`
-	ID                  string              `tfschema:"id"`
-	CreateOption        string              `tfschema:"create_option"`
-	DiskAccessId        string              `tfschema:"disk_access_id"`
-	DiskEncryptionSetId string              `tfschema:"disk_encryption_set_id"`
-	DiskIOPSReadWrite   int64               `tfschema:"disk_iops_read_write"`
-	DiskMBPSReadWrite   int64               `tfschema:"disk_mbps_read_write"`
-	DiskSizeGB          int64               `tfschema:"disk_size_in_gb"`
-	EncryptionSettings  []EncryptionSetting `tfschema:"encryption_settings"`
-	Location            string              `tfschema:"location"`
-	ImageReferenceID    string              `tfschema:"image_reference_id"`
-	NetworkAccessPolicy string              `tfschema:"network_access_policy"`
-	OSType              string              `tfschema:"os_type"`
-	SourceResourceID    string              `tfschema:"source_resource_id"`
-	SourceURI           string              `tfschema:"source_uri"`
-	StorageAccountID    string              `tfschema:"storage_account_id"`
-	StorageAccountType  string              `tfschema:"storage_account_type"`
-	Tags                map[string]string   `tfschema:"tags"`
-	Zones               []string            `tfschema:"zones"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
-type EncryptionSetting struct {
-	Enabled            bool                `tfschema:"enabled"`
-	DiskEncryptionKeys []DiskEncryptionKey `tfschema:"disk_encryption_keys"`
-	KeyEncryptionKeys  []KeyEncryptionKey  `tfschema:"key_encryption_keys"`
-}
-
-type DiskEncryptionKey struct {
-	SecretURL     string `tfschema:"secret_url"`
-	SourceVaultID string `tfschema:"source_vault_id"`
-}
-
-type KeyEncryptionKey struct {
-	KeyURL        string `tfschema:"key_url"`
-	SourceVaultID string `tfschema:"source_vault_id"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Manages attaching a Disk to a Virtual Machine.",

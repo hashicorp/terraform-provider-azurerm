@@ -15,6 +15,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name in UUID notation of this Key Vault Managed Hardware Security Module Role Definition.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"managed_hsm_id": {
+			Description:  "The ID of the Key Vault Managed Hardware Security Module.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +31,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"role_name": {
+			Description:  "A display name for this Key Vault Managed Hardware Security Module Role Definition.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -40,8 +43,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"actions": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "One or more Allowed Actions, such as `*`, `Microsoft.Resources/subscriptions/resourceGroups/read`. See ['Azure Resource Manager Resource Provider operations'](https://learn.microsoft.com/azure/role-based-access-control/resource-provider-operations) for details.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -49,8 +53,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"not_actions": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "One or more Disallowed Actions, such as `*`, `Microsoft.Resources/subscriptions/resourceGroups/read`. See ['Azure Resource Manager Resource Provider operations'](https://learn.microsoft.com/azure/role-based-access-control/resource-provider-operations) for details.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -58,9 +63,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"data_actions": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
-						Set:      pluginsdk.HashString,
+						Description: "A list of data action permission to grant.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
+						Set:         pluginsdk.HashString,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 							ValidateFunc: validation.StringInSlice(func() (res []string) {
@@ -73,9 +79,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"not_data_actions": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
-						Set:      pluginsdk.HashString,
+						Description: "A list of data action permission not to grant.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
+						Set:         pluginsdk.HashString,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 							ValidateFunc: validation.StringInSlice(func() (res []string) {
@@ -91,6 +98,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
+			Description:  "A text description about this Key Vault Managed Hardware Security Module Role Definition.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -101,13 +109,15 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"role_type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The type of the Role Definition.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"resource_manager_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Role Definition resource without Key Vault base URL.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
