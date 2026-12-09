@@ -22,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmMaintenanceConfigurationRead,
+		Description: "Use this data source to access information about an existing Maintenance Configuration.",
+		Read:        dataSourceArmMaintenanceConfigurationRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,6 +31,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Maintenance Configuration.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -40,13 +42,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"scope": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The scope of the Maintenance Configuration.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"visibility": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The visibility of the Maintenance Configuration.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"window": {
@@ -55,20 +59,24 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"start_date_time": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Effective start date of the maintenance window.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"expiration_date_time": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Effective expiration date of the maintenance window.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"duration": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The duration of the maintenance window.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"time_zone": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The time zone for the maintenance window.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"recur_every": {
 							Type:     pluginsdk.TypeString,
@@ -79,8 +87,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"properties": {
-				Type:     pluginsdk.TypeMap,
-				Computed: true,
+				Description: "The properties assigned to the resource.",
+				Type:        pluginsdk.TypeMap,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -97,22 +106,25 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"classifications_to_include": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "List of classification categories of patches to be patched.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 									"package_names_mask_to_exclude": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "List of package names to be excluded from patching.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
 									},
 									"package_names_mask_to_include": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "List of package names to be included for patching.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
@@ -126,8 +138,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"classifications_to_include": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
+										Description: "List of classification categories of patches to be patched.",
+										Type:        pluginsdk.TypeList,
+										Computed:    true,
 										Elem: &pluginsdk.Schema{
 											Type: pluginsdk.TypeString,
 										},
@@ -150,16 +163,18 @@ func RegisterDataSource() *pluginsdk.Resource {
 							},
 						},
 						"reboot": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Possible reboot preference as defined by the user based on which it would be decided to reboot the machine or not after the patch operation is completed.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"in_guest_user_patch_mode": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The in guest user patch mode.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
