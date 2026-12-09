@@ -65,7 +65,7 @@ func validateModelObjectRecursively(prefix string, objType reflect.Type, objVal 
 		if err != nil {
 			return fmt.Errorf("parsing struct tags for %q", fieldName)
 		}
-		if structTags == nil {
+		if structTags == nil && !field.Anonymous {
 			return fmt.Errorf("field %q is missing a struct tag for `tfschema`", fieldName)
 		}
 	}

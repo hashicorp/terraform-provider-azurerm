@@ -51,10 +51,9 @@ func recurse(objType reflect.Type, objVal reflect.Value, debugLogger Logger) (ou
 	}()
 
 	output = make(map[string]any)
-	for i := 0; i < objType.NumField(); i++ {
-		field := objType.Field(i)
+	for _, field := range reflect.VisibleFields(objType) {
 		fieldName = field.Name
-		fieldVal := objVal.Field(i)
+		fieldVal := objVal.FieldByName(field.Name)
 		structTags, err := parseStructTags(field.Tag)
 		if err != nil {
 			return nil, fmt.Errorf("parsing struct tags for %q: %+v", field.Name, err)

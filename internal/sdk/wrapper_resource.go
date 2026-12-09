@@ -37,6 +37,10 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 		return nil, fmt.Errorf("building Schema: %+v", err)
 	}
 
+	resourceName := rw.resource.ResourceType()
+	if resourceName == "" {
+	}
+
 	modelObj := rw.resource.ModelObject()
 	// TODO: this should probably return an error when modelObj is nil, but currently 16 typed resources
 	// return nil because they use metadata.ResourceData directly instead of a typed model.

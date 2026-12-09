@@ -54,8 +54,11 @@ func decodeReflectedType(input any, stateRetriever stateRetriever, debugLogger L
 	}
 
 	objType := reflect.TypeOf(input).Elem()
-	for i := 0; i < objType.NumField(); i++ {
-		field := objType.Field(i)
+	for _, field := range reflect.VisibleFields(objType) {
+		if field.Anonymous {
+			continue
+		}
+
 		debugLogger.Infof("Field: %#v", field.Name)
 
 		structTags, err := parseStructTags(field.Tag)
@@ -70,9 +73,9 @@ func decodeReflectedType(input any, stateRetriever stateRetriever, debugLogger L
 			}
 
 			debugLogger.Infof("TFSchemaValue: %+v", tfschemaValue)
-			debugLogger.Infof("Input Type: %+v", reflect.ValueOf(input).Elem().Field(i).Type())
+			debugLogger.Infof("Input Type: %+v", reflect.ValueOf(input).Elem().FieldByName(field.Name).Type())
 
-			if err := setValue(input, tfschemaValue, i, field.Name, debugLogger); err != nil {
+			if err := setValue(input, tfschemaValue, field, debugLogger); err != nil {
 				return fmt.Errorf("while setting value %+v of model field %q: %+v", tfschemaValue, field.Name, err)
 			}
 		}
@@ -80,11 +83,11 @@ func decodeReflectedType(input any, stateRetriever stateRetriever, debugLogger L
 	return nil
 }
 
-func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger Logger) (errOut error) {
-	debugLogger.Infof("setting value for %q..", fieldName)
+func setValue(input, tfschemaValue any, field reflect.StructField, debugLogger Logger) (errOut error) {
+	debugLogger.Infof("setting value for %q", field.Name)
 	defer func() {
 		if r := recover(); r != nil {
-			debugLogger.Warnf("error setting value for %q: %+v", fieldName, r)
+			debugLogger.Warnf("error setting value for %q: %+v", field.Name, r)
 			out, ok := r.(error)
 			if !ok {
 				return
@@ -95,7 +98,7 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 	}()
 
 	if v, ok := tfschemaValue.(string); ok {
-		n := reflect.ValueOf(input).Elem().Field(index)
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 		if n.Kind() == reflect.Pointer {
 			debugLogger.Infof("*[String] Decode %+v", v)
 			tmp := reflect.New(n.Type().Elem())
@@ -111,7 +114,7 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 	}
 
 	if v, ok := tfschemaValue.(int); ok {
-		n := reflect.ValueOf(input).Elem().Field(index)
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 		if n.Kind() == reflect.Pointer {
 			debugLogger.Infof("*[INT] Decode %+v", v)
 			tmp := reflect.New(n.Type().Elem())
@@ -125,7 +128,7 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 	}
 
 	if v, ok := tfschemaValue.(float64); ok {
-		n := reflect.ValueOf(input).Elem().Field(index)
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 		if n.Kind() == reflect.Pointer {
 			debugLogger.Infof("*[Float] Decode %+v", v)
 			tmp := reflect.New(n.Type().Elem())
@@ -139,7 +142,7 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 	}
 
 	if v, ok := tfschemaValue.(bool); ok {
-		n := reflect.ValueOf(input).Elem().Field(index)
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 		if n.Kind() == reflect.Pointer {
 			debugLogger.Infof("*[Bool] Decode %+v", v)
 			tmp := reflect.New(n.Type().Elem())
@@ -153,11 +156,11 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 	}
 
 	if v, ok := tfschemaValue.(*schema.Set); ok {
-		return setListValue(input, index, fieldName, v.List(), debugLogger)
+		return setListValue(input, field, v.List(), debugLogger)
 	}
 
 	if mapConfig, ok := tfschemaValue.(map[string]any); ok {
-		n := reflect.ValueOf(input).Elem().Field(index)
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 		if n.Kind() == reflect.Pointer {
 			tmp := reflect.New(n.Type().Elem())
 			ty := reflect.Indirect(tmp)
@@ -187,13 +190,13 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 				}
 			}
 
-			reflect.ValueOf(input).Elem().Field(index).Set(mapOutput)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(mapOutput)
 		}
 		return nil
 	}
 
 	if mapConfig, ok := tfschemaValue.(*map[string]any); ok {
-		n := reflect.ValueOf(input).Elem().Field(index).Type()
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name).Type()
 
 		tmp := reflect.New(n.Elem())
 		ty := reflect.Indirect(tmp)
@@ -215,24 +218,25 @@ func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger
 		}
 
 		tmp.Elem().Set(mapOutput)
-		loc := reflect.ValueOf(input).Elem().Field(index)
+		loc := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 
 		loc.Set(tmp)
 		return nil
 	}
 
 	if v, ok := tfschemaValue.([]any); ok {
-		return setListValue(input, index, fieldName, v, debugLogger)
+		return setListValue(input, field, v, debugLogger)
 	}
 
 	return nil
 }
 
-func setListValue(input any, index int, fieldName string, v []any, debugLogger Logger) error {
-	fieldType := reflect.ValueOf(input).Elem().Field(index).Type()
+func setListValue(input any, field reflect.StructField, v []any, debugLogger Logger) error {
+	fieldType := reflect.ValueOf(input).Elem().FieldByName(field.Name).Type()
 	var slice reflect.Value
-	if reflect.TypeOf(input).Elem().Field(index).Type.Kind() != reflect.Pointer {
-		slice = reflect.MakeSlice(reflect.TypeOf(input).Elem().Field(index).Type, len(v), len(v))
+
+	if field.Type.Kind() != reflect.Pointer {
+		slice = reflect.MakeSlice(field.Type, len(v), len(v))
 	} else {
 		slice = reflect.MakeSlice(fieldType.Elem(), len(v), len(v))
 	}
@@ -249,14 +253,14 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 			for i, stringVal := range v {
 				slice.Index(i).SetString(stringVal.(string))
 			}
-			reflect.ValueOf(input).Elem().Field(index).Set(slice)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(slice)
 		} else {
 			tmp := reflect.New(fieldType.Elem())
 			for i, stringVal := range v {
 				slice.Index(i).SetString(stringVal.(string))
 			}
 			tmp.Elem().Set(slice)
-			reflect.ValueOf(input).Elem().Field(index).Set(tmp)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(tmp)
 		}
 
 	case reflect.Int64:
@@ -264,14 +268,14 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 			for i, iVal := range v {
 				slice.Index(i).SetInt(int64(iVal.(int)))
 			}
-			reflect.ValueOf(input).Elem().Field(index).Set(slice)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(slice)
 		} else {
 			tmp := reflect.New(fieldType.Elem())
 			for i, iVal := range v {
 				slice.Index(i).SetInt(int64(iVal.(int)))
 			}
 			tmp.Elem().Set(slice)
-			reflect.ValueOf(input).Elem().Field(index).Set(tmp)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(tmp)
 		}
 
 	case reflect.Float64:
@@ -279,14 +283,14 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 			for i, fVal := range v {
 				slice.Index(i).SetFloat(fVal.(float64))
 			}
-			reflect.ValueOf(input).Elem().Field(index).Set(slice)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(slice)
 		} else {
 			tmp := reflect.New(fieldType.Elem())
 			for i, fVal := range v {
 				slice.Index(i).SetFloat(fVal.(float64))
 			}
 			tmp.Elem().Set(slice)
-			reflect.ValueOf(input).Elem().Field(index).Set(tmp)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(tmp)
 		}
 
 	case reflect.Bool:
@@ -294,18 +298,18 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 			for i, bVal := range v {
 				slice.Index(i).SetBool(bVal.(bool))
 			}
-			reflect.ValueOf(input).Elem().Field(index).Set(slice)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(slice)
 		} else {
 			tmp := reflect.New(fieldType.Elem())
 			for i, bVal := range v {
 				slice.Index(i).SetBool(bVal.(bool))
 			}
 			tmp.Elem().Set(slice)
-			reflect.ValueOf(input).Elem().Field(index).Set(tmp)
+			reflect.ValueOf(input).Elem().FieldByName(field.Name).Set(tmp)
 		}
 
 	default:
-		n := reflect.ValueOf(input).Elem().Field(index)
+		n := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 		if n.Kind() == reflect.Pointer {
 			tmp := reflect.New(fieldType.Elem())
 			valueToSet := reflect.MakeSlice(tmp.Elem().Type(), 0, 0)
@@ -324,7 +328,7 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 
 						if structTags != nil {
 							nestedTFSchemaValue := test[structTags.hclPath]
-							if err := setValue(elem.Interface(), nestedTFSchemaValue, j, fieldName, debugLogger); err != nil {
+							if err := setValue(elem.Interface(), nestedTFSchemaValue, nestedField, debugLogger); err != nil {
 								return err
 							}
 						}
@@ -365,7 +369,7 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 
 						if structTags != nil {
 							nestedTFSchemaValue := test[structTags.hclPath]
-							if err := setValue(elem.Interface(), nestedTFSchemaValue, j, nestedField.Name, debugLogger); err != nil {
+							if err := setValue(elem.Interface(), nestedTFSchemaValue, nestedField, debugLogger); err != nil {
 								return err
 							}
 						}
@@ -386,7 +390,7 @@ func setListValue(input any, index int, fieldName string, v []any, debugLogger L
 			}
 
 			valueToSet = reflect.Indirect(valueToSet)
-			fieldToSet := reflect.ValueOf(input).Elem().Field(index)
+			fieldToSet := reflect.ValueOf(input).Elem().FieldByName(field.Name)
 			fieldToSet.Set(reflect.Indirect(valueToSet))
 		}
 	}
