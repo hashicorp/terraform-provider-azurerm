@@ -53,7 +53,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, debugLogger Logger) (ou
 	output = make(map[string]any)
 	for _, field := range reflect.VisibleFields(objType) {
 		fieldName = field.Name
-		fieldVal := objVal.FieldByName(field.Name)
+		fieldVal := objVal.FieldByIndex(field.Index)
 		structTags, err := parseStructTags(field.Tag)
 		if err != nil {
 			return nil, fmt.Errorf("parsing struct tags for %q: %+v", field.Name, err)
