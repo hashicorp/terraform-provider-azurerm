@@ -35,7 +35,7 @@ header:
     - '.teamcity/**'
     - '.tools/bin/**' # gitignored tool installs (make tools)
     - '.tools/npm/**'
-    - '.tools/testcfg/**' # acceptance test configs written out by make testcfg (gitignored)
+    - '.tools/testtf/**' # acceptance test configs written out by make testtf (gitignored)
     - '.tools/venv/**'
     - 'vendor/**'
     - '**/*_gen.go' # pandora generated files

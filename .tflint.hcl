@@ -1,7 +1,7 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-# Rules for the Terraform in acceptance tests, which `make testcfg-lint` checks one test step at a time.
+# Rules for the Terraform in acceptance tests, which `make testtf-lint` checks one test step at a time.
 #
 # Every rule tflint ships with is listed below with why it is on or off. The preset switches all of them on, so a rule added by a newer
 # tflint is on until it is given an entry here.

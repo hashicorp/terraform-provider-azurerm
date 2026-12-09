@@ -762,7 +762,7 @@ jobs:
 
   # ------------------------------------------
 
-  testcfg-validate:
+  testtf-validate:
     needs: [paths-filter, depscheck, quick-checks, shellcheck, website-lint, document-validate]
     if: |
       always() &&
@@ -781,24 +781,24 @@ jobs:
         with:
           cache-dependency-path: go.mod
           go-version-file: ./.go-version
-      - run: make testcfg-validate
+      - run: make testtf-validate
       - name: Guidance on failure
         if: failure()
         run: |
           echo "::error::Validate Test Configs failed."
           echo ""
-          echo "Run 'make testcfg-validate' locally. It writes out the Terraform of every acceptance test step"
+          echo "Run 'make testtf-validate' locally. It writes out the Terraform of every acceptance test step"
           echo "and checks it with 'terraform validate' against your build of the provider, with no Azure login."
           echo "A failure is a property the schema does not have, a required one left out, or a bad reference."
 
-  testcfg-validate-save-artifacts:
-    needs: testcfg-validate
-    if: always() && needs.testcfg-validate.result == 'failure'
+  testtf-validate-save-artifacts:
+    needs: testtf-validate
+    if: always() && needs.testtf-validate.result == 'failure'
     uses: $/.github/workflows/pr-save-artifacts.yaml
 
-  testcfg-validate-on-fail:
-    needs: testcfg-validate
-    if: always() && needs.testcfg-validate.result == 'failure'
+  testtf-validate-on-fail:
+    needs: testtf-validate
+    if: always() && needs.testtf-validate.result == 'failure'
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
       issues: write
@@ -806,9 +806,9 @@ jobs:
     with:
       check_name: "Validate Test Configs"
 
-  testcfg-validate-on-success:
-    needs: testcfg-validate
-    if: always() && needs.testcfg-validate.result == 'success'
+  testtf-validate-on-success:
+    needs: testtf-validate
+    if: always() && needs.testtf-validate.result == 'success'
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
       issues: write
@@ -818,7 +818,7 @@ jobs:
 
   # ------------------------------------------
 
-  testcfg-lint:
+  testtf-lint:
     needs: [paths-filter, depscheck, quick-checks, shellcheck, website-lint, document-validate]
     if: |
       always() &&
@@ -837,23 +837,23 @@ jobs:
         with:
           cache-dependency-path: go.mod
           go-version-file: ./.go-version
-      - run: make testcfg-lint
+      - run: make testtf-lint
       - name: Guidance on failure
         if: failure()
         run: |
           echo "::error::Lint Test Configs failed."
           echo ""
-          echo "Run 'make testcfg-lint' locally. It writes out the Terraform of every acceptance test step"
+          echo "Run 'make testtf-lint' locally. It writes out the Terraform of every acceptance test step"
           echo "and checks it with tflint, using the rules in .tflint.hcl."
 
-  testcfg-lint-save-artifacts:
-    needs: testcfg-lint
-    if: always() && needs.testcfg-lint.result == 'failure'
+  testtf-lint-save-artifacts:
+    needs: testtf-lint
+    if: always() && needs.testtf-lint.result == 'failure'
     uses: $/.github/workflows/pr-save-artifacts.yaml
 
-  testcfg-lint-on-fail:
-    needs: testcfg-lint
-    if: always() && needs.testcfg-lint.result == 'failure'
+  testtf-lint-on-fail:
+    needs: testtf-lint
+    if: always() && needs.testtf-lint.result == 'failure'
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
       issues: write
@@ -861,9 +861,9 @@ jobs:
     with:
       check_name: "Lint Test Configs"
 
-  testcfg-lint-on-success:
-    needs: testcfg-lint
-    if: always() && needs.testcfg-lint.result == 'success'
+  testtf-lint-on-success:
+    needs: testtf-lint
+    if: always() && needs.testtf-lint.result == 'success'
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
       issues: write

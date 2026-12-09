@@ -17,7 +17,7 @@ import (
 )
 
 // ParallelTest is resource.ParallelTest for tests that build their own test case. It runs the test alongside others, or only writes its
-// configs out when `make testcfg` has set a folder for them, so call it in place of the test library's.
+// configs out when `make testtf` has set a folder for them, so call it in place of the test library's.
 func ParallelTest(t *testing.T, testCase resource.TestCase) {
 	if dir := testclient.WriteConfigsTo(); dir != "" {
 		writeStepConfigs(t, dir, testCase)
@@ -28,7 +28,7 @@ func ParallelTest(t *testing.T, testCase resource.TestCase) {
 }
 
 // Test is resource.Test for tests that build their own test case. It runs the test on its own, or only writes its configs out when
-// `make testcfg` has set a folder for them, so call it in place of the test library's.
+// `make testtf` has set a folder for them, so call it in place of the test library's.
 func Test(t *testing.T, testCase resource.TestCase) {
 	if dir := testclient.WriteConfigsTo(); dir != "" {
 		writeStepConfigs(t, dir, testCase)

@@ -2,17 +2,17 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-# Runs `terraform validate` on every acceptance test config that `make testcfg` wrote out, against the provider built from this tree,
+# Runs `terraform validate` on every acceptance test config that `make testtf` wrote out, against the provider built from this tree,
 # so a misspelt property, a missing required one or a bad reference is found without an Azure login.
 #
-# Usage: testcfg-validate.sh <folder of configs> <terraform to run>
+# Usage: testtf-validate.sh <folder of configs> <terraform to run>
 #
 # make passes the terraform it downloads at a pinned version, so the result does not depend on the one that is installed.
 
 set -uo pipefail
 
-configs="${1:?usage: testcfg-validate.sh <folder of configs> <terraform to run>}"
-TERRAFORM="${2:?usage: testcfg-validate.sh <folder of configs> <terraform to run>}"
+configs="${1:?usage: testtf-validate.sh <folder of configs> <terraform to run>}"
+TERRAFORM="${2:?usage: testtf-validate.sh <folder of configs> <terraform to run>}"
 export TERRAFORM
 
 cd "$configs" || exit 1
@@ -82,6 +82,6 @@ if [[ -n "$unread" ]]; then
 fi
 
 echo ""
-echo "Fix the config in the test, then run 'make testcfg-validate' to check it. To look at one config, read"
+echo "Fix the config in the test, then run 'make testtf-validate' to check it. To look at one config, read"
 echo "$configs/<package>/<test>/step-<n>/main.tf."
 exit 1

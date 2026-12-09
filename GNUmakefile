@@ -381,23 +381,23 @@ validate-examples: build ## Check that the terraform examples are valid
 # The Terraform of every acceptance test step is written to this folder without running a test, so it can be checked with no Azure login.
 # The values below stand in for the ones a real run is given, and every other ARM_ setting in the shell is dropped first, so a real secret is
 # never written into a config. TF_ACC is emptied so a test that goes around the test helpers is skipped, not run
-TESTCFG_DIR=.tools/testcfg
-TESTCFG_PKGS?=./internal/...
-TESTCFG_ENV=TF_ACC= ACCTEST_WRITE_CONFIGS_TO="$(CURDIR)/$(TESTCFG_DIR)" ARM_SUBSCRIPTION_ID=00000000-0000-0000-0000-000000000000 ARM_SUBSCRIPTION_ID_ALT=00000000-0000-0000-0000-000000000001 ARM_TENANT_ID=00000000-0000-0000-0000-000000000002 ARM_CLIENT_ID=00000000-0000-0000-0000-000000000003 ARM_CLIENT_ID_ALT=00000000-0000-0000-0000-000000000004 ARM_CLIENT_SECRET=not-a-real-secret ARM_CLIENT_SECRET_ALT=not-a-real-secret ARM_TEST_LOCATION=westeurope ARM_TEST_LOCATION_ALT=northeurope ARM_TEST_LOCATION_ALT2=westus2
+TESTTF_DIR=.tools/testtf
+TESTTF_PKGS?=./internal/...
+TESTTF_ENV=TF_ACC= ACCTEST_WRITE_CONFIGS_TO="$(CURDIR)/$(TESTTF_DIR)" ARM_SUBSCRIPTION_ID=00000000-0000-0000-0000-000000000000 ARM_SUBSCRIPTION_ID_ALT=00000000-0000-0000-0000-000000000001 ARM_TENANT_ID=00000000-0000-0000-0000-000000000002 ARM_CLIENT_ID=00000000-0000-0000-0000-000000000003 ARM_CLIENT_ID_ALT=00000000-0000-0000-0000-000000000004 ARM_CLIENT_SECRET=not-a-real-secret ARM_CLIENT_SECRET_ALT=not-a-real-secret ARM_TEST_LOCATION=westeurope ARM_TEST_LOCATION_ALT=northeurope ARM_TEST_LOCATION_ALT2=westus2
 
-testcfg: ## Write out the Terraform of every acceptance test step (TESTCFG_PKGS=./internal/services/<service>/... for one service)
-	@echo "==> Writing out acceptance test configs to $(TESTCFG_DIR)..."
-	@rm -rf "$(TESTCFG_DIR)" && mkdir -p "$(TESTCFG_DIR)"
-	@env $$(env | sed -n 's/^\(ARM_[A-Za-z0-9_]*\)=.*/-u \1/p') $(TESTCFG_ENV) go test -vet=off -count=1 -ldflags="-s -w" -run '^TestAcc' $(TESTCFG_PKGS) > "$(TESTCFG_DIR)/testcfg.log" 2>&1 || (grep -v -E '^(ok|\?) ' "$(TESTCFG_DIR)/testcfg.log"; echo; echo "Some tests could not write out their config, see above."; exit 1)
+testtf: ## Write out the Terraform of every acceptance test step (TESTTF_PKGS=./internal/services/<service>/... for one service)
+	@echo "==> Writing out acceptance test configs to $(TESTTF_DIR)..."
+	@rm -rf "$(TESTTF_DIR)" && mkdir -p "$(TESTTF_DIR)"
+	@env $$(env | sed -n 's/^\(ARM_[A-Za-z0-9_]*\)=.*/-u \1/p') $(TESTTF_ENV) go test -vet=off -count=1 -ldflags="-s -w" -run '^TestAcc' $(TESTTF_PKGS) > "$(TESTTF_DIR)/testtf.log" 2>&1 || (grep -v -E '^(ok|\?) ' "$(TESTTF_DIR)/testtf.log"; echo; echo "Some tests could not write out their config, see above."; exit 1)
 
-testcfg-validate: build $(TERRAFORM) testcfg ## Check the acceptance test configs are valid for this build with terraform validate
-	@./scripts/checks/testcfg-validate.sh "$(TESTCFG_DIR)" "$(CURDIR)/$(TERRAFORM)"
+testtf-validate: build $(TERRAFORM) testtf ## Check the acceptance test configs are valid for this build with terraform validate
+	@./scripts/checks/testtf-validate.sh "$(TESTTF_DIR)" "$(CURDIR)/$(TERRAFORM)"
 
 # tflint is run from inside the folder: pointed at it from outside, it skips anything under a folder whose name starts with a dot, such as
 # .tools, and reports nothing
-testcfg-lint: $(TFLINT) testcfg ## Check the acceptance test configs with tflint (rules in .tflint.hcl)
+testtf-lint: $(TFLINT) testtf ## Check the acceptance test configs with tflint (rules in .tflint.hcl)
 	@echo "==> Checking acceptance test configs with tflint..."
-	@cd "$(TESTCFG_DIR)" && "$(CURDIR)/$(TFLINT)" --recursive --config="$(CURDIR)/.tflint.hcl" || (echo; echo "tflint found problems in acceptance test configs. Each path names the package, the test and the step the config belongs to."; exit 1)
+	@cd "$(TESTTF_DIR)" && "$(CURDIR)/$(TFLINT)" --recursive --config="$(CURDIR)/.tflint.hcl" || (echo; echo "tflint found problems in acceptance test configs. Each path names the package, the test and the step the config belongs to."; exit 1)
 
 schemagen: ## Generate a schema snapshot (RESOURCE_TYPE=<resource>)
 	@go run ./internal/tools/generator-schema-snapshot $(RESOURCE_TYPE)
@@ -407,4 +407,4 @@ resource-counts: ## Print the number of resources and data sources in the provid
 
 pr-check: generate build test lint website-lint ## Run the same set of checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples testcfg testcfg-validate testcfg-lint schemagen resource-counts pr-check
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples testtf testtf-validate testtf-lint schemagen resource-counts pr-check

@@ -263,7 +263,7 @@ jobs:
           cache: false
       - run: make validate-examples
 
-  testcfg-validate:
+  testtf-validate:
     runs-on: custom-linux-xl
     timeout-minutes: 45
     steps:
@@ -275,9 +275,9 @@ jobs:
           cache-dependency-path: go.mod
           go-version-file: ./.go-version
           cache: false
-      - run: make testcfg-validate
+      - run: make testtf-validate
 
-  testcfg-lint:
+  testtf-lint:
     runs-on: custom-linux-xl
     timeout-minutes: 45
     steps:
@@ -289,7 +289,7 @@ jobs:
           cache-dependency-path: go.mod
           go-version-file: ./.go-version
           cache: false
-      - run: make testcfg-lint
+      - run: make testtf-lint
 
   teamcity-test:
     runs-on: ubuntu-latest
