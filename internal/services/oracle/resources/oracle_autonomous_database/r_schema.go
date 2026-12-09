@@ -52,7 +52,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description: "The character set for the autonomous database.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			// NOTE: O+C AJD requires this to be omitted on creation and returns the service-selected value on read.
+			// NOTE: O+C Due to OCI API bug, when db_workload = AJD, character_set has to be omitted on creation, but a value will be set later after creation. If that value is set immediately, creation will fail. This bug is difficult to fix in ARM because ARM act as a thin layer of the OCI API call.
 			Computed:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.AutonomousDatabaseCharacterSet,
@@ -161,7 +161,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description: "The national character set for the autonomous database.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			// NOTE: O+C AJD requires this to be omitted on creation and returns the service-selected value on read.
+			// NOTE: O+C Due to OCI API bug, when db_workload = AJD, character_set has to be omitted on creation, but a value will be set later after creation. If that value is set immediately, creation will fail. This bug is difficult to fix in ARM because ARM act as a thin layer of the OCI API call.
 			Computed:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.AutonomousDatabaseNationalCharacterSet,
