@@ -82,22 +82,6 @@ func resourceVirtualNetworkSchemaSubnetHash(v any) int {
 	return pluginsdk.HashString(buf.String())
 }
 
-func resourceAzureSubnetHash(v any) int {
-	var buf bytes.Buffer
-
-	if m, ok := v.(map[string]any); ok {
-		buf.WriteString(m["name"].(string))
-		if v, ok := m["address_prefix"]; ok {
-			buf.WriteString(v.(string))
-		}
-		if v, ok := m["security_group"]; ok {
-			buf.WriteString(v.(string))
-		}
-	}
-
-	return pluginsdk.HashString(buf.String())
-}
-
 func getExistingSubnet(ctx context.Context, client virtualnetworks.VirtualNetworksClient, id commonids.VirtualNetworkId, subnetName string) (*virtualnetworks.Subnet, error) {
 	resp, err := client.Get(ctx, id, virtualnetworks.DefaultGetOperationOptions())
 	if err != nil {
