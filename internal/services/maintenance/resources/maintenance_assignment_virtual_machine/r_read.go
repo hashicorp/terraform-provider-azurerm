@@ -35,6 +35,10 @@ func resourceArmMaintenanceAssignmentVirtualMachineRead(d *pluginsdk.ResourceDat
 		return fmt.Errorf("checking for presence of existing %s: %+v", *id, err)
 	}
 
+	return resourceArmMaintenanceAssignmentVirtualMachineFlatten(d, id, resp.Model)
+}
+
+func resourceArmMaintenanceAssignmentVirtualMachineFlatten(d *pluginsdk.ResourceData, id *configurationassignments.ScopedConfigurationAssignmentId, model *configurationassignments.ConfigurationAssignment) error {
 	vmId, err := virtualmachines.ParseVirtualMachineID(id.Scope)
 	if err != nil {
 		return err
@@ -42,11 +46,13 @@ func resourceArmMaintenanceAssignmentVirtualMachineRead(d *pluginsdk.ResourceDat
 
 	d.Set("virtual_machine_id", vmId.ID())
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		loc := location.NormalizeNilable(model.Location)
 		// location isn't returned by the API
 		if loc == "" {
-			loc = d.Get("location").(string)
+			if existingLoc, ok := d.GetOk("location"); ok {
+				loc = existingLoc.(string)
+			}
 		}
 		d.Set("location", loc)
 
@@ -62,5 +68,6 @@ func resourceArmMaintenanceAssignmentVirtualMachineRead(d *pluginsdk.ResourceDat
 			d.Set("maintenance_configuration_id", maintenanceConfigurationId)
 		}
 	}
-	return nil
+
+	return pluginsdk.SetResourceIdentityData(d, id)
 }

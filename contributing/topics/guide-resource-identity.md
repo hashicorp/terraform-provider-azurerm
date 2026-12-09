@@ -4,8 +4,6 @@ This guide covers adding Resource Identity to a new or existing resource. For mo
 
 Every new resource needs Resource Identity, and [List Resources](guide-list-resource.md) depend on it. If yours cannot support it, see the caveats below and say so in the PR.
 
-> The provider's Resource Identity generator does not yet support all identity types. `commonids.CompositeResourceID` and any custom resource IDs (i.e. not one provided by `commonids` or `go-azure-sdk/resource-manager`) are not supported.
-
 ## Adding Resource Identity
 
 ### Typed Resources
@@ -94,6 +92,31 @@ To add Resource Identity to a typed resource, we will need to implement the `sdk
     ```
 
 5. Add an acceptance test to ensure the identity data is accurately set into state, please reference [Resource Identity Tests](#resource-identity-tests).
+
+#### Composite Resource IDs (Typed Resources)
+
+If the resource uses a `commonids.CompositeResourceID`, implement `sdk.ResourceWithCompositeIdentity` (mutually exclusive with `sdk.ResourceWithIdentity`) and return the composite ID along with the two distinct identity attribute names:
+
+```go
+var _ sdk.ResourceWithCompositeIdentity = ExampleAssociationResource{}
+
+func (r ExampleAssociationResource) CompositeIdentity() (resourceids.ResourceId, string, string) {
+    return commonids.NewCompositeResourceID(&examplepackage.FirstId{}, &examplepackage.SecondId{}), "first_id", "second_id"
+}
+```
+
+In `Create()` and `Read()`, set identity data using `metadata.SetIDAndCompositeIdentityCallback` (for `CallbackThenPoll`) and `pluginsdk.SetCompositeResourceIdentityData`:
+
+```go
+if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, param, metadata.SetIDAndCompositeIdentityCallback(id, "first_id", "second_id")); err != nil {
+    return fmt.Errorf("creating %s: %+v", id, err)
+}
+
+metadata.SetID(id)
+if err := pluginsdk.SetCompositeResourceIdentityData(metadata.ResourceData, id, "first_id", "second_id"); err != nil {
+    return err
+}
+```
 
 ### Untyped Resources
 
@@ -207,6 +230,33 @@ To add Resource Identity to an untyped resource, follow the steps below.
     ```
 
 5. Add an acceptance test to ensure the identity data is accurately set into state, please reference [Resource Identity Tests](#resource-identity-tests).
+
+#### Composite Resource IDs (Untyped Resources)
+
+If the resource uses a `commonids.CompositeResourceID`, use `pluginsdk.GenerateCompositeIdentitySchema` and `pluginsdk.ImporterValidatingCompositeIdentity` with the two explicit identity attribute names, and populate state with `sdk.SetIDAndCompositeIdentityCallback` / `pluginsdk.SetCompositeResourceIdentityData`:
+
+```go
+func resourceExampleAssociation() *pluginsdk.Resource {
+    compositeId := commonids.NewCompositeResourceID(&examplepackage.FirstId{}, &examplepackage.SecondId{})
+
+    return &pluginsdk.Resource{
+        // ...
+        Importer: pluginsdk.ImporterValidatingCompositeIdentity(compositeId, "first_id", "second_id"),
+
+        Identity: &schema.ResourceIdentity{
+            SchemaFunc: pluginsdk.GenerateCompositeIdentitySchema(compositeId, "first_id", "second_id"),
+        },
+    }
+}
+```
+
+In `Create()` and `Read()`:
+
+```go
+if err := pluginsdk.SetCompositeResourceIdentityData(d, id, "first_id", "second_id"); err != nil {
+    return err
+}
+```
 
 ## Resource Identity Tests
 

@@ -81,10 +81,14 @@ func TestAccNatGatewayPublicIpAssociation_multipleAssociations(t *testing.T) {
 		{
 			Config: r.multipleAssociations(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That("azurerm_nat_gateway_public_ip_association.test.0").ExistsInAzure(r),
+				check.That("azurerm_nat_gateway_public_ip_association.test.1").ExistsInAzure(r),
+				check.That("azurerm_nat_gateway_public_ip_association.test.2").ExistsInAzure(r),
 			),
 		},
-		data.ImportStep(),
+		data.ImportStepFor("azurerm_nat_gateway_public_ip_association.test.0"),
+		data.ImportStepFor("azurerm_nat_gateway_public_ip_association.test.1"),
+		data.ImportStepFor("azurerm_nat_gateway_public_ip_association.test.2"),
 	})
 }
 
@@ -257,18 +261,10 @@ resource "azurerm_nat_gateway" "test" {
 }
 
 resource "azurerm_nat_gateway_public_ip_association" "test" {
-  nat_gateway_id       = azurerm_nat_gateway.test.id
-  public_ip_address_id = azurerm_public_ip.test.id
-}
+  count = 3
 
-resource "azurerm_nat_gateway_public_ip_association" "test2" {
   nat_gateway_id       = azurerm_nat_gateway.test.id
-  public_ip_address_id = azurerm_public_ip.test2.id
-}
-
-resource "azurerm_nat_gateway_public_ip_association" "test3" {
-  nat_gateway_id       = azurerm_nat_gateway.test.id
-  public_ip_address_id = azurerm_public_ip.test3.id
+  public_ip_address_id = [azurerm_public_ip.test.id, azurerm_public_ip.test2.id, azurerm_public_ip.test3.id][count.index]
 }
 `, r.templateDualStack(data), data.RandomInteger)
 }

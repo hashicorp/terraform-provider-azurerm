@@ -20,7 +20,7 @@ func resourceMonitorDiagnosticSettingUpdate(d *pluginsdk.ResourceData, meta any)
 	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
-	id, err := ParseMonitorDiagnosticId(d.Id())
+	id, err := diagnosticsettings.ParseScopedDiagnosticSettingID(d.Id())
 	if err != nil {
 		return err
 	}

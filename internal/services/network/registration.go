@@ -168,6 +168,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		application_security_group.ListResource{},
 		ip_group.ListResource{},
 		nat_gateway.ListResource{},
+		nat_gateway_public_ip_association.ListResource{},
 		network_ddos_protection_plan.ListResource{},
 		network_interface.ListResource{},
 		network_profile.ListResource{},

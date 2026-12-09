@@ -122,6 +122,8 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		monitor_action_group.ListResource{},
 		monitor_activity_log_alert.ListResource{},
+		monitor_data_collection_rule_association.ListResource{},
+		monitor_diagnostic_setting.ListResource{},
 		monitor_metric_alert.ListResource{},
 		monitor_scheduled_query_rules_alert.ListResource{},
 		monitor_workspace.ListResource{},
