@@ -179,8 +179,9 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	}
 	if !features.SixPointOh() {
 		schema["inbound_network_dependencies"] = &pluginsdk.Schema{
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Deprecated: "The `inboundNetworkDependenciesEndpoints` API is not supported on App Service Environment v3 - the `inbound_network_dependencies` attribute has been deprecated and will be removed in v6.0 of the AzureRM Provider",
+			Type:       pluginsdk.TypeList,
+			Computed:   true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"description": {
@@ -205,7 +206,6 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 					},
 				},
 			},
-			Deprecated: "The `inboundNetworkDependenciesEndpoints` API is not supported on App Service Environment v3 - the `inbound_network_dependencies` attribute has been deprecated and will be removed in v6.0 of the AzureRM Provider",
 		}
 	}
 	return schema
