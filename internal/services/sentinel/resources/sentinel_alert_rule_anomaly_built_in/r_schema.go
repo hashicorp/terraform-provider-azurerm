@@ -6,14 +6,13 @@ package sentinel_alert_rule_anomaly_built_in
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2023-09-01/workspaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/securitymlanalyticssettings"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The Name of the built-in Anomaly Alert Rule.",
 			Type:         pluginsdk.TypeString,
@@ -57,8 +56,8 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"anomaly_version": {
 			Description: "The anomaly version of the Anomaly Alert Rule.",
 			Type:        pluginsdk.TypeString,
@@ -86,8 +85,8 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 		"required_data_connector": {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"connector_id": {
 						Description: "The ID of the required Data Connector.",
 						Type:        pluginsdk.TypeString,
@@ -98,7 +97,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 						Description: "A list of data types of the required Data Connector.",
 						Type:        pluginsdk.TypeList,
 						Computed:    true,
-						Elem: &schema.Schema{
+						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
@@ -116,7 +115,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 			Description: "A list of categories of attacks by which to classify the rule.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
-			Elem: &schema.Schema{
+			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
@@ -125,7 +124,7 @@ func (r Resource) Attributes() map[string]*schema.Schema {
 			Description: "A list of techniques of attacks by which to classify the rule.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
-			Elem: &schema.Schema{
+			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},

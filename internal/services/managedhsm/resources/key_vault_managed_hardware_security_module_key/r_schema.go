@@ -18,11 +18,13 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the Key Vault Managed Hardware Security Module Key.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 		"managed_hsm_id": {
+			Description:  "The ID of the Key Vault Managed Hardware Security Module that the key will be owned by.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -30,9 +32,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"key_type": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Key Type to use for this Key Vault Managed Hardware Security Module Key. More details see [HSM-protected keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys#hsm-protected-keys).",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			// turns out Azure's *really* sensitive about the casing of these
 			// issue: https://github.com/Azure/azure-rest-api-specs/issues/1739
 			ValidateFunc: validation.StringInSlice([]string{
@@ -43,6 +46,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"key_size": {
+			Description:  "The Size of the RSA key to create in bytes. For example, 1024 or 2048. *Note*: This field is required if `key_type` is `RSA-HSM` or `oct-HSM`.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
@@ -50,9 +54,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"curve": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
+			Description: "The curve to use when creating an `EC-HSM` key. This field is required if `key_type` is `EC-HSM`.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
 			ValidateFunc: func() pluginsdk.SchemaValidateFunc {
 				out := []string{
 					string(keyvault.JSONWebKeyCurveNameP256),
@@ -69,8 +74,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"key_opts": {
-			Type:     pluginsdk.TypeSet,
-			Required: true,
+			Description: "A list of JSON web key operations. These values are case-sensitive.",
+			Type:        pluginsdk.TypeSet,
+			Required:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 				// turns out Azure's *really* sensitive about the casing of these
@@ -88,12 +94,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"not_before_date": {
+			Description:  "Key not usable before the provided UTC datetime (Y-m-d'T'H:M:S'Z').",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsRFC3339Time,
 		},
 
 		"expiration_date": {
+			Description:  "Expiration UTC datetime (Y-m-d'T'H:M:S'Z'). When this parameter gets changed on reruns, if newer date is ahead of current date, an update is performed. If the newer date is before the current date, resource will be force created.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsRFC3339Time,
@@ -106,8 +114,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"versioned_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The versioned Key Vault Managed Hardware Security Module Key ID.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

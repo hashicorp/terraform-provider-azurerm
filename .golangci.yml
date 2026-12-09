@@ -22,6 +22,7 @@ linters:
     - bidichk                   # checks for dangerous unicode character sequences
     - copyloopvar               # detects redundant x := x copies of loop variables (unnecessary since Go 1.22)
     - decorder                  # check declaration order and count of types, constants, variables and functions
+    - depguard                  # stops packages being imported where they should not be - see settings below
     - dupword                   # check for duplicated words in comments
     - durationcheck             # check for common mistakes when working with time.Duration
     - errcheck                  # checking for unchecked errors
@@ -73,6 +74,14 @@ linters:
         text: '^AZS001:'
 
   settings:
+    depguard:
+      rules:
+        services: # pluginsdk has the same types under one name, so services have one place to import them from
+          files:
+            - '**/internal/services/**'
+          deny:
+            - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema
+              desc: use internal/tf/pluginsdk, adding the type there if it is missing
     errcheck:
       exclude-functions: # d.Set/SetNew/ForceNew only error on schema-key typos (caught by tests)
         - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).ForceNew

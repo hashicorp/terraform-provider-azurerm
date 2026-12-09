@@ -20,3 +20,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r Resource) ResourceType() string {
 	return "azurerm_key_vault_managed_hardware_security_module_key_rotation_policy"
 }
+
+func (r Resource) Description() string {
+	return "Manages a Managed HSM Key rotation policy."
+}

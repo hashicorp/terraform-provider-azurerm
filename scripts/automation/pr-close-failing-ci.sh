@@ -30,6 +30,7 @@ MONITORED_CHECKS=(
   # pr-checks-combined.yaml
   "build"                      # Build
   "copyright"                  # Copyright Headers
+  "deadcode"                   # Dead Code Check - TODO: drop once it is folded into golangci-lint
   "depscheck"                  # Vendor Dependencies Check
   "document-validate"          # Document Validation
   "gencheck"                   # Generation Check
@@ -224,6 +225,9 @@ get_check_guidance() {
       ;;
     gencheck|"Generation Check")
       echo "Run \`make generate\` to regenerate any auto-generated code, then commit the changes."
+      ;;
+    deadcode|"Dead Code Check")
+      echo "Run \`make deadcode\` until it passes to remove code nothing uses, then commit the changes. Mark code that should stay with \`//nolint:deadcode\`."
       ;;
     golangci-lint|"GoLangCI Linting")
       echo "Run the Go linter locally with \`make lint\` and fix any reported issues (\`make lint-fix\` fixes most of them)."
