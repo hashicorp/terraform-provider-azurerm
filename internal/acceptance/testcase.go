@@ -212,7 +212,7 @@ func (td TestData) ResourceRegressionTest(t *testing.T, testResource types.TestR
 		Steps: steps,
 	}
 
-	parallelTest(t, testCase)
+	ParallelTest(t, testCase)
 }
 
 // ResourceSequentialRegressionTest is ResourceRegressionTest for resources whose tests cannot run in
@@ -261,7 +261,7 @@ func (td TestData) ResourceSequentialRegressionTest(t *testing.T, testResource t
 		Steps: steps,
 	}
 
-	sequentialTest(t, testCase)
+	Test(t, testCase)
 }
 
 // DataSourceRegressionTest runs an acceptance test for data source regression - the data source equivalent of ResourceRegressionTest.
@@ -304,7 +304,7 @@ func (td TestData) DataSourceRegressionTest(t *testing.T, steps []TestStep, prev
 		Steps:      steps,
 	}
 
-	parallelTest(t, testCase)
+	ParallelTest(t, testCase)
 }
 
 // DataSourceSequentialRegressionTest is DataSourceRegressionTest for data sources whose tests cannot run in parallel, because the
@@ -345,7 +345,7 @@ func (td TestData) DataSourceSequentialRegressionTest(t *testing.T, steps []Test
 		Steps:      steps,
 	}
 
-	sequentialTest(t, testCase)
+	Test(t, testCase)
 }
 
 // ResourceRegressionAdditionalStepsTest runs an acceptance test for resource regression scenarios that require multiple steps to set up.
@@ -392,7 +392,7 @@ func (td TestData) ResourceRegressionAdditionalStepsTest(t *testing.T, testResou
 		Steps: steps,
 	}
 
-	parallelTest(t, testCase)
+	ParallelTest(t, testCase)
 }
 
 // notInReleaseRegex matches Terraform saying a provider does not have a resource or data source type, which it may break across lines anywhere.
@@ -600,7 +600,7 @@ func (td TestData) runAcceptanceTest(t *testing.T, testCase resource.TestCase) {
 	testCase.ExternalProviders = td.externalProviders()
 	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 
-	parallelTest(t, testCase)
+	ParallelTest(t, testCase)
 }
 
 func (td TestData) runAcceptanceSequentialTest(t *testing.T, testCase resource.TestCase) {
@@ -613,7 +613,7 @@ func (td TestData) runAcceptanceSequentialTest(t *testing.T, testCase resource.T
 	testCase.ExternalProviders = td.externalProviders()
 	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm")
 
-	sequentialTest(t, testCase)
+	Test(t, testCase)
 }
 
 func (td TestData) externalProviders() map[string]resource.ExternalProvider {

@@ -16,8 +16,9 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 )
 
-// parallelTest runs the test alongside others, or only writes its configs out when `make testcfg` has set a folder for them.
-func parallelTest(t *testing.T, testCase resource.TestCase) {
+// ParallelTest is resource.ParallelTest for tests that build their own test case. It runs the test alongside others, or only writes its
+// configs out when `make testcfg` has set a folder for them, so call it in place of the test library's.
+func ParallelTest(t *testing.T, testCase resource.TestCase) {
 	if dir := testclient.WriteConfigsTo(); dir != "" {
 		writeStepConfigs(t, dir, testCase)
 		return
@@ -26,8 +27,9 @@ func parallelTest(t *testing.T, testCase resource.TestCase) {
 	resource.ParallelTest(t, testCase)
 }
 
-// sequentialTest runs the test on its own, or only writes its configs out when `make testcfg` has set a folder for them.
-func sequentialTest(t *testing.T, testCase resource.TestCase) {
+// Test is resource.Test for tests that build their own test case. It runs the test on its own, or only writes its configs out when
+// `make testcfg` has set a folder for them, so call it in place of the test library's.
+func Test(t *testing.T, testCase resource.TestCase) {
 	if dir := testclient.WriteConfigsTo(); dir != "" {
 		writeStepConfigs(t, dir, testCase)
 		return
@@ -37,7 +39,8 @@ func sequentialTest(t *testing.T, testCase resource.TestCase) {
 }
 
 // writeStepConfigs writes each step's Terraform to <dir>/<package>/<test>/step-<n>/main.tf, so a finding's path says which test and step it is in.
-// Steps with no Terraform are left out, as are query steps and steps that run a released provider, which this build's schema cannot judge.
+// A query step is written as main.tfquery.hcl beside the config of the step before it, which it reads from. Steps with no Terraform are left
+// out, as are steps that run a released provider, which this build's schema cannot judge.
 func writeStepConfigs(t *testing.T, dir string, testCase resource.TestCase) {
 	packageDir, err := os.Getwd()
 	if err != nil {
@@ -51,8 +54,9 @@ func writeStepConfigs(t *testing.T, dir string, testCase resource.TestCase) {
 
 	writeOtherProviders(t, dir, testCase)
 
+	config := ""
 	for i, step := range testCase.Steps {
-		if step.Config == "" || step.Query {
+		if step.Config == "" {
 			continue
 		}
 
@@ -65,14 +69,23 @@ func writeStepConfigs(t *testing.T, dir string, testCase resource.TestCase) {
 			t.Fatalf("creating %q: %+v", stepDir, err)
 		}
 
-		if err := os.WriteFile(filepath.Join(stepDir, "main.tf"), []byte(step.Config), 0o644); err != nil {
+		if step.Query {
+			if err := os.WriteFile(filepath.Join(stepDir, "main.tfquery.hcl"), []byte(step.Config), 0o644); err != nil {
+				t.Fatalf("writing the query for step %d: %+v", i+1, err)
+			}
+		} else {
+			config = step.Config
+		}
+
+		if err := os.WriteFile(filepath.Join(stepDir, "main.tf"), []byte(config), 0o644); err != nil {
 			t.Fatalf("writing the config for step %d: %+v", i+1, err)
 		}
 
-		// a step that expects an error may be invalid on purpose, so it is marked for the validate check to leave alone
-		if step.ExpectError != nil {
-			if err := os.WriteFile(filepath.Join(stepDir, "expects-error"), nil, 0o644); err != nil {
-				t.Fatalf("marking step %d as expecting an error: %+v", i+1, err)
+		// a step that expects an error may be invalid on purpose, and a test with its own extra provider uses one only the test framework
+		// has, so both are marked for the validate check to leave alone
+		if step.ExpectError != nil || len(testCase.ProtoV6ProviderFactories) > 0 {
+			if err := os.WriteFile(filepath.Join(stepDir, "not-validated"), nil, 0o644); err != nil {
+				t.Fatalf("marking step %d as not to be validated: %+v", i+1, err)
 			}
 		}
 

@@ -141,7 +141,7 @@ func TestAccIotHubDeviceUpdateInstance_writeOnlyConnectionString(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_iothub_device_update_instance", "test")
 	r := IotHubDeviceUpdateInstanceResource{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
@@ -165,7 +165,7 @@ func TestAccIotHubDeviceUpdateInstance_updateToWriteOnlyConnectionString(t *test
 	data := acceptance.BuildTestData(t, "azurerm_iothub_device_update_instance", "test")
 	r := IotHubDeviceUpdateInstanceResource{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},

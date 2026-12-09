@@ -22,7 +22,7 @@ func TestAccMachineLearningRegistry_list(t *testing.T) {
 	resourceName := fmt.Sprintf("acctestMLR-%d", data.RandomInteger)
 	resourceGroupName := fmt.Sprintf("acctestRG-ml-%d", data.RandomInteger)
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

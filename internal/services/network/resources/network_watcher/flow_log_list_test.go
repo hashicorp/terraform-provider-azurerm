@@ -22,7 +22,7 @@ func testAccNetworkWatcherFlowLog_listByNetworkWatcherID(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_network_watcher_flow_log", "list")
 	r := NetworkWatcherFlowLogResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

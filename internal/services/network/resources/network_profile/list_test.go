@@ -21,7 +21,7 @@ func TestAccNetworkProfile_list_basic(t *testing.T) {
 
 	data := acceptance.BuildTestData(t, "azurerm_network_profile", "test1")
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

@@ -21,7 +21,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_stopProtection(t *testing.
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
@@ -43,7 +43,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_resumeProtection(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
@@ -65,7 +65,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_suspendBackups(t *testing.
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
@@ -87,7 +87,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_resumeBackups(t *testing.T
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),

@@ -20,7 +20,7 @@ func TestAccCdnFrontDoorOrigin_listByOriginGroupID(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_origin", "testlist1")
 	r := CdnFrontdoorOriginResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

@@ -26,7 +26,7 @@ func TestAccAppServiceCustomHostnameBinding_listByAppServiceID(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_app_service_custom_hostname_binding", "test")
 	r := AppServiceCustomHostnameBindingResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

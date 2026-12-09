@@ -22,7 +22,7 @@ func TestAccHorizondbFirewallRule_listByPoolID(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_horizondb_firewall_rule", "list")
 	r := HorizondbFirewallRuleResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

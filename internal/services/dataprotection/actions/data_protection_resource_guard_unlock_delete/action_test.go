@@ -25,7 +25,7 @@ func TestAccDataProtectionResourceGuardUnlockDeleteAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_resource_guard_unlock_delete", "test")
 	a := DataProtectionResourceGuardUnlockDeleteAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -47,7 +47,7 @@ func TestAccDataProtectionResourceGuardUnlockDeleteAction_withoutGuard(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_resource_guard_unlock_delete", "test")
 	a := DataProtectionResourceGuardUnlockDeleteAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { acceptance.PreCheck(t) },
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{

@@ -20,7 +20,7 @@ func TestAccVirtualMachinePowerAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_power", "test")
 	a := VirtualMachinePowerAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
@@ -38,7 +38,7 @@ func TestAccVirtualMachinePowerAction_tryTurningItOffAndOnAgain(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_power", "test")
 	a := VirtualMachinePowerAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),

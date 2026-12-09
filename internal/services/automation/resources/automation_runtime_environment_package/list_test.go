@@ -22,7 +22,7 @@ func TestAccAutomationRuntimeEnvironmentPackage_listByRuntimeEnvironmentID(t *te
 	data := acceptance.BuildTestData(t, "azurerm_automation_runtime_environment_package", "testlist1")
 	r := AutomationRuntimeEnvironmentPackageResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

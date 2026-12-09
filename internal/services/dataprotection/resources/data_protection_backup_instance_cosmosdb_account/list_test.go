@@ -20,7 +20,7 @@ func TestAccDataProtectionBackupInstanceCosmosdbAccount_list(t *testing.T) {
 	r := DataProtectionBackupInstanceCosmosdbAccountResource{}
 	listResourceAddress := "azurerm_data_protection_backup_instance_cosmosdb_account.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

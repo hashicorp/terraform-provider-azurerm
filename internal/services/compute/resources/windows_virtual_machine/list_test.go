@@ -20,7 +20,7 @@ func TestAccWindowsVirtualMachine_listBySubscriptionAndRG(t *testing.T) {
 	r := WindowsVirtualMachineResource{}
 	listResourceAddress := "azurerm_windows_virtual_machine.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

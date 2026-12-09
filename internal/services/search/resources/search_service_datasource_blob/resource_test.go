@@ -132,7 +132,7 @@ func TestAccSearchServiceDatasourceBlob_writeOnlyConnectionStringUpdate(t *testi
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_blob", "test")
 	r := SearchServiceDatasourceBlobResource{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},

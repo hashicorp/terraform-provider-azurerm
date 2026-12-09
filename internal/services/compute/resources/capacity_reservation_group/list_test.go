@@ -20,7 +20,7 @@ func TestAccCapacityReservationGroup_listBySubscriptionAndRG(t *testing.T) {
 	r := CapacityReservationGroupResource{}
 	listResourceAddress := "azurerm_capacity_reservation_group.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

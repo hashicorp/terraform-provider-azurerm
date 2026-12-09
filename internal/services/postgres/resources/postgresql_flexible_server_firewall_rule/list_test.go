@@ -22,7 +22,7 @@ func TestAccPostgresqlFlexibleServerFirewallRule_listByFlexibleServerID(t *testi
 	data := acceptance.BuildTestData(t, "azurerm_postgresql_flexible_server_firewall_rule", "list")
 	r := PostgresqlFlexibleServerFirewallRuleResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

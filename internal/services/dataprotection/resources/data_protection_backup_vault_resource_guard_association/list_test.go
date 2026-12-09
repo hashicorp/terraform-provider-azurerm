@@ -22,7 +22,7 @@ func TestAccDataProtectionBackupVaultResourceGuardAssociation_listByBackupVaultI
 	r := DataProtectionBackupVaultResourceGuardAssociationResource{}
 	listResourceAddress := "azurerm_data_protection_backup_vault_resource_guard_association.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
