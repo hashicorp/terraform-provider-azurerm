@@ -99,7 +99,8 @@ rule "terraform_documented_outputs" {
   enabled = false
 }
 
-# a variable in a test is there to exercise the provider, and is given its value in the same config, so a type adds nothing
+# a type only lets terraform validate check how the variable is used, such as a list where a number is needed. The test's real run catches the
+# same thing, and Terraform converts between 1234 and "1234" with or without one
 rule "terraform_typed_variables" {
   enabled = false
 }
