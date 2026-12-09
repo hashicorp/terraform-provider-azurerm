@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
@@ -20,7 +19,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			var model kubernetesManagedNamespace
+			var model KubernetesManagedNamespaceResourceModel
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
@@ -49,7 +48,6 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			payload := managednamespaces.ManagedNamespace{
 				Location:   location.Normalize(model.Location),
-				Tags:       pointer.To(model.Tags),
 				Properties: &managednamespaces.NamespaceProperties{},
 			}
 
