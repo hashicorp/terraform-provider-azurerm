@@ -29,18 +29,22 @@ PATH := $(CURDIR)/$(TOOLS_BIN):$(PATH)
 
 # non-Go tools also live in .tools/bin at pinned versions, but the pins are here (dependabot
 # cannot bump them): shellcheck, lychee, typos and zizmor are static binaries downloaded from their github
-# releases, yamllint
+# releases, terraform is downloaded from releases.hashicorp.com, yamllint
 # is pip installed into a repo-local venv and markdownlint-cli2 is npm installed into a repo-local
 # prefix. all rebuild when this makefile changes.
 LYCHEE_VERSION=v0.24.2
 MARKDOWNLINT_CLI2_VERSION=0.23.2
 SHELLCHECK_VERSION=v0.11.0
+TERRAFORM_VERSION=1.17.3
 TYPOS_VERSION=v1.50.1
 YAMLLINT_VERSION=1.38.0
 ZIZMOR_VERSION=v1.30.1
 LYCHEE=$(TOOLS_BIN)/lychee
 MARKDOWNLINT=$(TOOLS_BIN)/markdownlint-cli2
 SHELLCHECK=$(TOOLS_BIN)/shellcheck
+# only the test config check uses this terraform. It is named for its version so that nothing else picks it up from .tools/bin, which is first
+# on the path: acceptance tests and the examples check keep using the terraform that is installed
+TERRAFORM=$(TOOLS_BIN)/terraform_$(TERRAFORM_VERSION)
 TYPOS=$(TOOLS_BIN)/typos
 YAMLLINT=$(TOOLS_BIN)/yamllint
 ZIZMOR=$(TOOLS_BIN)/zizmor
@@ -73,6 +77,10 @@ $(TOOLS_BIN):
 $(SHELLCHECK): GNUmakefile | $(TOOLS_BIN)
 	@echo "==> Downloading shellcheck $(SHELLCHECK_VERSION)..."
 	@curl -sSfL https://github.com/koalaman/shellcheck/releases/download/$(SHELLCHECK_VERSION)/shellcheck-$(SHELLCHECK_VERSION).$(HOST_OS).$(HOST_ARCH).tar.xz | tar -xJO shellcheck-$(SHELLCHECK_VERSION)/shellcheck > $@ && chmod +x $@
+
+$(TERRAFORM): GNUmakefile | $(TOOLS_BIN)
+	@echo "==> Downloading terraform $(TERRAFORM_VERSION)..."
+	@case "$(HOST_ARCH)" in aarch64) arch=arm64;; *) arch=amd64;; esac; curl -sSfL https://releases.hashicorp.com/terraform/$(TERRAFORM_VERSION)/terraform_$(TERRAFORM_VERSION)_$(HOST_OS)_$$arch.zip -o $@.zip && unzip -p $@.zip terraform > $@ && chmod +x $@ && rm $@.zip
 
 $(LYCHEE): GNUmakefile | $(TOOLS_BIN)
 	@echo "==> Downloading lychee $(LYCHEE_VERSION)..."
@@ -118,7 +126,7 @@ golangci-fix: ## renamed to lint-fix
 	@$(MAKE) lint-fix
 
 ##@ Build & Generate
-tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFLINT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
+tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFLINT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TERRAFORM) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
 	go install -ldflags="-w"
@@ -382,8 +390,8 @@ testcfg: ## Write out the Terraform of every acceptance test step (TESTCFG_PKGS=
 	@rm -rf "$(TESTCFG_DIR)" && mkdir -p "$(TESTCFG_DIR)"
 	@env $$(env | sed -n 's/^\(ARM_[A-Za-z0-9_]*\)=.*/-u \1/p') $(TESTCFG_ENV) go test -vet=off -count=1 -ldflags="-s -w" -run '^TestAcc' $(TESTCFG_PKGS) > "$(TESTCFG_DIR)/testcfg.log" 2>&1 || (grep -v -E '^(ok|\?) ' "$(TESTCFG_DIR)/testcfg.log"; echo; echo "Some tests could not write out their config, see above."; exit 1)
 
-testcfg-validate: build testcfg ## Check the acceptance test configs are valid for this build with terraform validate
-	@./scripts/checks/testcfg-validate.sh "$(TESTCFG_DIR)"
+testcfg-validate: build $(TERRAFORM) testcfg ## Check the acceptance test configs are valid for this build with terraform validate
+	@./scripts/checks/testcfg-validate.sh "$(TESTCFG_DIR)" "$(CURDIR)/$(TERRAFORM)"
 
 # tflint is run from inside the folder: pointed at it from outside, it skips anything under a folder whose name starts with a dot, such as
 # .tools, and reports nothing

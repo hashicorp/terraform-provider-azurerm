@@ -5,19 +5,15 @@
 # Runs `terraform validate` on every acceptance test config that `make testcfg` wrote out, against the provider built from this tree,
 # so a misspelt property, a missing required one or a bad reference is found without an Azure login.
 #
-# Usage: testcfg-validate.sh <folder of configs>
+# Usage: testcfg-validate.sh <folder of configs> <terraform to run>
+#
+# make passes the terraform it downloads at a pinned version, so the result does not depend on the one that is installed.
 
 set -uo pipefail
 
-configs="${1:?usage: testcfg-validate.sh <folder of configs>}"
-minimum="1.11.0" # the first Terraform that takes write-only properties, which some tests set
-
-version="$(terraform version -json | jq -r '.terraform_version')"
-oldest="$(printf '%s\n%s\n' "$minimum" "$version" | sort -V | head -n 1)"
-if [[ "$oldest" != "$minimum" ]]; then
-  echo "This check needs Terraform $minimum or later, and found $version."
-  exit 1
-fi
+configs="${1:?usage: testcfg-validate.sh <folder of configs> <terraform to run>}"
+TERRAFORM="${2:?usage: testcfg-validate.sh <folder of configs> <terraform to run>}"
+export TERRAFORM
 
 cd "$configs" || exit 1
 providers="$PWD/.providers"
@@ -32,7 +28,7 @@ overrides="    \"hashicorp/azurerm\" = \"$built\""$'\n'"    \"hashicorp/azurerm-
 # the other providers tests use are fetched once, at the versions the tests pin, and every config is pointed at those copies too
 if [[ -f "$providers/providers.tf" ]]; then
   echo "==> Fetching the other providers the tests use..."
-  if ! terraform -chdir="$providers" init -backend=false -input=false >"$providers/init.log" 2>&1; then
+  if ! "$TERRAFORM" -chdir="$providers" init -backend=false -input=false >"$providers/init.log" 2>&1; then
     cat "$providers/init.log"
     exit 1
   fi
@@ -55,16 +51,17 @@ RC
 export TF_CLI_CONFIG_FILE="$providers/terraformrc"
 export TF_IN_AUTOMATION=1
 
-# a step that expects an error is left out, as its config may be invalid on purpose
+# a step marked not-validated is left out: it expects an error, or uses a provider only the test framework has. -query has the query
+# file of a query step checked as well
 jobs="$(getconf _NPROCESSORS_ONLN)"
-echo "==> Validating acceptance test configs with Terraform $version, $jobs at a time..."
-# shellcheck disable=SC2016 # the $1 is for the inner shell, which gets the file's path as its first argument
-find . -name main.tf -print0 | xargs -0 -P "$jobs" -I {} bash -c 'cd "${1%/main.tf}" && [[ ! -e expects-error ]] && terraform validate -json -no-color >validate.json 2>validate.err' _ {}
+echo "==> Validating acceptance test configs, $jobs at a time..."
+# shellcheck disable=SC2016 # the $1 and $TERRAFORM are for the inner shell, which gets the file's path as its first argument
+find . -name main.tf -print0 | xargs -0 -P "$jobs" -I {} bash -c 'cd "${1%/main.tf}" && [[ ! -e not-validated ]] && "$TERRAFORM" validate -json -no-color -query >validate.json 2>validate.err' _ {}
 
 total="$(find . -name validate.json | wc -l | tr -d ' ')"
 
 unread="$(find . -name validate.json -size 0 | sed 's|^\./||; s|/validate.json$||' | sort)"
-errors="$(find . -name validate.json -size +0 -print0 | xargs -0 jq -r '.diagnostics[]? | select(.severity == "error") | "\(input_filename | ltrimstr("./") | rtrimstr("/validate.json"))/main.tf:\(.range.start.line // 0): \(.summary): \(.detail // "" | gsub("\\s+"; " "))"' | sort)"
+errors="$(find . -name validate.json -size +0 -print0 | xargs -0 jq -r '.diagnostics[]? | select(.severity == "error") | "\(input_filename | ltrimstr("./") | rtrimstr("/validate.json"))/\(.range.filename // "main.tf"):\(.range.start.line // 0): \(.summary): \(.detail // "" | gsub("\\s+"; " "))"' | sort)"
 
 if [[ -z "$errors" && -z "$unread" ]]; then
   echo "All $total configs are valid."

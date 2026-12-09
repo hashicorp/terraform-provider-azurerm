@@ -44,12 +44,11 @@ make testcfg-validate TESTCFG_PKGS=./internal/services/<service>/...
 make testcfg-lint TESTCFG_PKGS=./internal/services/<service>/...
 ```
 
-* `testcfg-validate` runs `terraform validate` against your build of the provider. It finds a property the schema does not have, a required one left out and a bad reference. It needs Terraform 1.11 or later.
+* `testcfg-validate` runs `terraform validate` against your build of the provider. It finds a property the schema does not have, a required one left out and a bad reference. It uses its own copy of Terraform, which `make` downloads at a pinned version, not the one you have installed.
 * `testcfg-lint` runs `tflint` with the rules in `.tflint.hcl`.
 
 Both write each step's config to `.tools/testcfg/<package>/<test>/step-<n>/main.tf`, which is where a finding points. Leave `TESTCFG_PKGS` out to check every test, as CI does.
 
-Two things are not covered:
+A test that builds its own test case must call `acceptance.Test` or `acceptance.ParallelTest`, not the test library's, or it is not covered.
 
-* A test that calls `resource.Test` or `resource.ParallelTest` itself, as list tests do.
-* A step with `ExpectError`, which is linted but not validated, as its config may be invalid on purpose.
+Two kinds of step are linted but not validated: one with `ExpectError`, as its config may be invalid on purpose, and one in a test that adds its own provider, such as `echo`.
