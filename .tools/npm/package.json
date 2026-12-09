@@ -3,6 +3,6 @@
   "description": "markdownlint-cli2, installed by make from package-lock.json so npm refuses any package whose hash is not the one listed there",
   "private": true,
   "dependencies": {
-    "markdownlint-cli2": "0.23.2"
+    "markdownlint-cli2": "0.24.2"
   }
 }
