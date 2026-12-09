@@ -47,7 +47,7 @@ make testcfg-lint TESTCFG_PKGS=./internal/services/<service>/...
 * `testcfg-validate` runs `terraform validate` against your build of the provider. It finds a property the schema does not have, a required one left out and a bad reference. It uses its own copy of Terraform, which `make` downloads at a pinned version, not the one you have installed.
 * `testcfg-lint` runs `tflint` with the rules in `.tflint.hcl`.
 
-Both write each step's config to `.tools/testcfg/<package>/<test>/step-<n>/main.tf`, which is where a finding points. Leave `TESTCFG_PKGS` out to check every test, as CI does.
+Both write each step's config to `.tools/testcfg/<package>/<test>/step-<n>/main.tf`, which is where a finding points; `<package>` is the test's folder below `internal/services`. Leave `TESTCFG_PKGS` out to check every test, as CI does.
 
 A test that builds its own test case must call `acceptance.Test` or `acceptance.ParallelTest`, not the test library's, or it is not covered.
 

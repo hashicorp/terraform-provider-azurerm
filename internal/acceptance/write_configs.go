@@ -39,6 +39,7 @@ func Test(t *testing.T, testCase resource.TestCase) {
 }
 
 // writeStepConfigs writes each step's Terraform to <dir>/<package>/<test>/step-<n>/main.tf, so a finding's path says which test and step it is in.
+// <package> is the test's folder below internal/services, or below internal for a test that is not in a service.
 // A query step is written as main.tfquery.hcl beside the config of the step before it, which it reads from. Steps with no Terraform are left
 // out, as are steps that run a released provider, which this build's schema cannot judge.
 func writeStepConfigs(t *testing.T, dir string, testCase resource.TestCase) {
@@ -51,6 +52,8 @@ func writeStepConfigs(t *testing.T, dir string, testCase resource.TestCase) {
 	if i := strings.LastIndex(packagePath, "/internal/"); i >= 0 {
 		packagePath = packagePath[i+len("/internal/"):]
 	}
+
+	packagePath = strings.TrimPrefix(packagePath, "services/")
 
 	writeOtherProviders(t, dir, testCase)
 

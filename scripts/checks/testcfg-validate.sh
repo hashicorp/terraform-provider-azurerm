@@ -71,7 +71,7 @@ fi
 echo "------------------------------------------------"
 echo ""
 echo "Some acceptance test configs are not valid Terraform for this build of the provider. Each line names the"
-echo "package, the test and the step the config belongs to, then the line within that step's config:"
+echo "package (its folder below internal/services), the test and the step the config belongs to, then the line within that step's config:"
 echo ""
 [[ -n "$errors" ]] && echo "$errors"
 
