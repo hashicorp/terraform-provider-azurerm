@@ -16,6 +16,7 @@ import (
 func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Maintenance Configuration.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,8 +28,9 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"scope": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The scope of the Maintenance Configuration.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(maintenanceconfigurations.MaintenanceScopeExtension),
 				string(maintenanceconfigurations.MaintenanceScopeHost),
@@ -40,9 +42,10 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"visibility": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  string(maintenanceconfigurations.VisibilityCustom),
+			Description: "The visibility of the Maintenance Configuration. The only allowable value is `Custom`.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(maintenanceconfigurations.VisibilityCustom),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(maintenanceconfigurations.VisibilityCustom),
 				// Creating public configurations doesn't appear to be supported, API returns `Public Maintenance Configuration must set correct properties`
@@ -57,27 +60,32 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"start_date_time": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "Effective start date of the maintenance window in YYYY-MM-DD hh:mm format.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 					},
 					"expiration_date_time": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "Effective expiration date of the maintenance window in YYYY-MM-DD hh:mm format.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 					"duration": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The duration of the maintenance window in HH:mm format.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						ValidateFunc: validation.StringMatch(
 							regexp.MustCompile("^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$"),
 							"duration must match the format HH:mm",
 						),
 					},
 					"time_zone": {
+						Description:  "The time zone for the maintenance window. A list of timezones can be obtained by executing [System.TimeZoneInfo]::GetSystemTimeZones() in PowerShell.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validate.MaintenanceTimeZone(),
 					},
 					"recur_every": {
+						Description:  "The rate at which a maintenance window is expected to recur. The rate can be expressed as daily, weekly, or monthly schedules.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -94,14 +102,16 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"linux": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
-						MinItems: 1,
+						Description: "This property only applies when `scope` is set to `InGuestPatch`.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
+						MinItems:    1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"classifications_to_include": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "List of classification categories of patches to be patched.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 										ValidateFunc: validation.StringInSlice([]string{
@@ -112,15 +122,17 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 									},
 								},
 								"package_names_mask_to_exclude": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "List of package names to be excluded from patching.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 								"package_names_mask_to_include": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "List of package names to be included for patching.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -129,14 +141,16 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 						},
 					},
 					"windows": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
-						MinItems: 1,
+						Description: "This property only applies when `scope` is set to `InGuestPatch`.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
+						MinItems:    1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"classifications_to_include": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "List of classification categories of patches to be patched.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 										ValidateFunc: validation.StringInSlice([]string{
@@ -152,15 +166,17 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 									},
 								},
 								"kb_numbers_to_exclude": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "List of KB numbers to be excluded from patching.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
 								},
 								"kb_numbers_to_include": {
-									Type:     pluginsdk.TypeList,
-									Optional: true,
+									Description: "List of KB numbers to be included for patching.",
+									Type:        pluginsdk.TypeList,
+									Optional:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -169,6 +185,7 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 						},
 					},
 					"reboot": {
+						Description:  "Possible reboot preference as defined by the user based on which it would be decided to reboot the machine or not after the patch operation is completed. This property only applies when `scope` is set to `InGuestPatch`.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringInSlice(maintenanceconfigurations.PossibleValuesForRebootOptions(), false),
@@ -178,8 +195,9 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"in_guest_user_patch_mode": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The in guest user patch mode.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"Platform",
 				"User",
@@ -187,8 +205,9 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"properties": {
-			Type:     pluginsdk.TypeMap,
-			Optional: true,
+			Description: "A mapping of properties to assign to the resource.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
