@@ -48,12 +48,9 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			payload := managednamespaces.ManagedNamespace{
-				Location: location.Normalize(model.Location),
-				Tags:     pointer.To(model.Tags),
-				Properties: &managednamespaces.NamespaceProperties{
-					Annotations: pointer.To(model.Annotations),
-					Labels:      pointer.To(model.Labels),
-				},
+				Location:   location.Normalize(model.Location),
+				Tags:       pointer.To(model.Tags),
+				Properties: &managednamespaces.NamespaceProperties{},
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, metadata.SetIDCallback(&id)); err != nil {
