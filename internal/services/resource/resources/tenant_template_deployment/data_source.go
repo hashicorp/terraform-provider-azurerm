@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/parse"
@@ -44,7 +43,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 	}
 }
 
-func dataSourceTenantTemplateDeploymentRead(d *schema.ResourceData, meta any) error {
+func dataSourceTenantTemplateDeploymentRead(d *pluginsdk.ResourceData, meta any) error {
 	client := resourceclient.From(meta).LegacyDeploymentsClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

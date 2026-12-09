@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_account/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -35,7 +34,7 @@ func RegisterResource() *pluginsdk.Resource {
 				return old.(bool) && !new.(bool)
 			}),
 
-			pluginsdk.ForceNewIf("capabilities", func(ctx context.Context, d *schema.ResourceDiff, meta any) bool {
+			pluginsdk.ForceNewIf("capabilities", func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) bool {
 				kind := d.Get("kind").(string)
 				old, new := d.GetChange("capabilities")
 
