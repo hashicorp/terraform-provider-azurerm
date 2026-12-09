@@ -7,7 +7,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/firewallpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/firewall/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -246,7 +245,7 @@ func resourceFirewallPolicySchema() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"enabled": {
 						Description: "Whether the insights functionality is enabled for this Firewall Policy.",
 						Type:        pluginsdk.TypeBool,
@@ -268,7 +267,7 @@ func resourceFirewallPolicySchema() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"id": {
 									Description:  "The ID of the Log Analytics Workspace that the Firewalls associated with this Firewall Policy will send their logs to when their locations match the `firewall_location`.",
 									Type:         pluginsdk.TypeString,
@@ -288,7 +287,7 @@ func resourceFirewallPolicySchema() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"enabled": {
 						Description: "Whether the explicit proxy is enabled for this Firewall Policy.",
 						Type:        pluginsdk.TypeBool,

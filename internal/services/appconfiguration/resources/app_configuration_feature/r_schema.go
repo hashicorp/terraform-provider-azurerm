@@ -6,7 +6,6 @@ package app_configuration_feature
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appconfiguration/2024-05-01/configurationstores"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appconfiguration/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -79,7 +78,7 @@ func (k Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"default_rollout_percentage": {
 						Description:  "A number representing the percentage of the entire user base.",
 						Type:         pluginsdk.TypeInt,
@@ -91,7 +90,7 @@ func (k Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name of the group.",
 									Type:        pluginsdk.TypeString,
@@ -110,8 +109,8 @@ func (k Resource) Arguments() map[string]*pluginsdk.Schema {
 						Description: "A list of users to target for this feature.",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
-						Elem: &schema.Schema{
-							Type:         schema.TypeString,
+						Elem: &pluginsdk.Schema{
+							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 					},
@@ -122,7 +121,7 @@ func (k Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"start": {
 						Description:  "The earliest timestamp the feature is enabled. The timestamp must be in RFC3339 format.",
 						Type:         pluginsdk.TypeString,
@@ -142,7 +141,7 @@ func (k Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name of the custom filter.",
 						Type:         pluginsdk.TypeString,
