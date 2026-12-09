@@ -14,9 +14,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmMaintenanceAssignmentDedicatedHostCreate,
-		Read:   resourceArmMaintenanceAssignmentDedicatedHostRead,
-		Delete: resourceArmMaintenanceAssignmentDedicatedHostDelete,
+		Description: "Manages a maintenance assignment to Dedicated Host.",
+		Create:      resourceArmMaintenanceAssignmentDedicatedHostCreate,
+		Read:        resourceArmMaintenanceAssignmentDedicatedHostRead,
+		Delete:      resourceArmMaintenanceAssignmentDedicatedHostDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
