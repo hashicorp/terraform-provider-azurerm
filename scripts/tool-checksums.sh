@@ -31,7 +31,7 @@ function show {
   python3 -c 'import json, sys; packages = {k: v for k, v in json.load(open(sys.argv[1]))["packages"].items() if "integrity" in v}; top = packages["node_modules/markdownlint-cli2"]; print(top["integrity"] + "  markdownlint-cli2@" + top["version"]); print("and the " + str(len(packages) - 1) + " packages it needs, each with a hash")' "$npm"
 }
 
-if [ "${1:-}" = "show" ]; then
+if [[ "${1:-}" == "show" ]]; then
   show
   exit 0
 fi
@@ -40,27 +40,31 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 # release files: the macOS and Linux ones for arm64 and x86_64, keyed by repo and tag so a version bump shows in the diff
-while [ "$#" -gt 0 ]; do
+while [[ "$#" -gt 0 ]]; do
   repo="$1" tag="$2" pattern="$3"
   shift 3
 
-  gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | "\(.digest)  \(.name)"' | awk -v key="$repo/$tag/" -v pattern="^${pattern}\$" '$2 ~ pattern { sub(/^sha256:/, "", $1); print $1 "  " key $2 }' > "$tmp/one"
+  gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | "\(.digest)  \(.name)"' | awk -v key="$repo/$tag/" -v pattern="^${pattern}\$" '$2 ~ pattern { sub(/^sha256:/, "", $1); print $1 "  " key $2 }' >"$tmp/one"
 
-  if [ "$(awk 'length($1) == 64' "$tmp/one" | wc -l)" -ne 4 ]; then
+  found=$(awk 'length($1) == 64 { n++ } END { print n + 0 }' "$tmp/one")
+
+  if [[ "$found" -ne 4 ]]; then
     echo "expected a hash for 4 files of $repo $tag matching $pattern, got:" >&2
     cat "$tmp/one" >&2
     exit 1
   fi
 
-  cat "$tmp/one" >> "$tmp/sums"
+  cat "$tmp/one" >>"$tmp/sums"
 done
 
 # python packages: every file PyPI has for each pinned version, since which one pip picks depends on the machine
-grep '^#' "$python" > "$tmp/python"
+pins=$(grep -oE '^[A-Za-z0-9_.-]+==[^ ]+' "$python")
+
+grep '^#' "$python" >"$tmp/python"
 while read -r pin; do
-  printf '%s' "$pin" >> "$tmp/python"
-  curl -sSfL "https://pypi.org/pypi/${pin%%==*}/${pin##*==}/json" | python3 -c 'import json, sys; print("".join(" \\\n    --hash=sha256:" + h for h in sorted(f["digests"]["sha256"] for f in json.load(sys.stdin)["urls"])))' >> "$tmp/python"
-done < <(grep -oE '^[A-Za-z0-9_.-]+==[^ ]+' "$python")
+  printf '%s' "$pin" >>"$tmp/python"
+  curl -sSfL "https://pypi.org/pypi/${pin%%==*}/${pin##*==}/json" | python3 -c 'import json, sys; print("".join(" \\\n    --hash=sha256:" + h for h in sorted(f["digests"]["sha256"] for f in json.load(sys.stdin)["urls"])))' >>"$tmp/python"
+done <<<"$pins"
 
 # npm packages: the lock file lists every package with its hash, and is only rewritten for what package.json changed
 npm install --silent --no-audit --no-fund --package-lock-only --ignore-scripts --prefix .tools/npm
