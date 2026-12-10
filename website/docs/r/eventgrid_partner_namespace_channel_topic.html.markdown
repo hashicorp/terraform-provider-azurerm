@@ -127,7 +127,7 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 * `activation_message` - The Azure-generated message providing context to the subscriber when activating the associated Partner Topic.
 
-* `expiration_time_if_not_activated` - The RFC3339 expiration timestamp for activation, the channel will be deleted if not activated by this time.
+* `expiration_time_if_not_activated` - The RFC3339 expiration timestamp for activation, both the channel and associated partner topic will be deleted if not activated by this time.
 
 * `readiness_state` - The readiness state of the associated Partner Topic.
 
