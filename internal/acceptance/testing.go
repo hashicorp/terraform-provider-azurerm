@@ -118,12 +118,16 @@ func EchoProviderFactories() map[string]func() (tfprotov6.ProviderServer, error)
 	}
 }
 
+// useLocalProvider sets a test case up as TestData's tests are: state is refreshed after each apply, and the provider is there as azurerm and
+// azurerm-alt.
 func useLocalProvider(t *testing.T, testCase *resource.TestCase) {
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+
 	if os.Getenv("TC_TEST_VIA_VCR") != "" {
 		t.Cleanup(func() {
 			_ = vcr.StopRecorder(t.Name())
 		})
 	}
 
-	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm")
+	testCase.ProtoV5ProviderFactories = framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm", "azurerm-alt")
 }
