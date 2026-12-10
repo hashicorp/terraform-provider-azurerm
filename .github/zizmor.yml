@@ -28,11 +28,6 @@ rules:
         - marocchino/sticky-pull-request-comment
         - mhausenblas/mkdocs-deploy-gh-pages
 
-  # the checkout here keeps its token on purpose: it is what pushes the changelog entry to the PR branch
-  artipacked:
-    ignore:
-      - changelog-entry-add-to-pr.yml
-
   # strict mode wants every workflow to cancel an older run when a newer one starts. PR checks do. these must not:
   concurrency-limits:
     ignore:

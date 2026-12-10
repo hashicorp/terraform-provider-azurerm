@@ -22,7 +22,7 @@ jobs:
     steps:
       # the persisted token is what pushes the entry to the PR branch
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
+        with:  # zizmor: ignore[artipacked]
           token: ${{ secrets.SERVICE_ACCOUNT_CHANGELOG_TOKEN }}
 
       - name: Download event metadata
