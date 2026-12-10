@@ -1323,7 +1323,7 @@ type ApplicationStackDocker struct {
 	ImageTag         string `tfschema:"image_tag"`
 }
 
-func LinuxFunctionAppStackSchema() *pluginsdk.Schema {
+var LinuxFunctionAppStackSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -1531,7 +1531,7 @@ func LinuxFunctionAppStackSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func LinuxFunctionAppStackSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -1611,7 +1611,7 @@ func LinuxFunctionAppStackSchemaComputed() *pluginsdk.Schema {
 	}
 }
 
-func WindowsFunctionAppStackSchema() *pluginsdk.Schema {
+var WindowsFunctionAppStackSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -1733,7 +1733,7 @@ func WindowsFunctionAppStackSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func WindowsFunctionAppStackSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -1780,7 +1780,7 @@ type FunctionAppAppServiceLogs struct {
 	RetentionPeriodDays int64 `tfschema:"retention_period_days"`
 }
 
-func FunctionAppAppServiceLogsSchema() *pluginsdk.Schema {
+var FunctionAppAppServiceLogsSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -1803,9 +1803,9 @@ func FunctionAppAppServiceLogsSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func FunctionAppAppServiceLogsSchemaComputed() *pluginsdk.Schema {
+var FunctionAppAppServiceLogsSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -1822,7 +1822,7 @@ func FunctionAppAppServiceLogsSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func ExpandSiteConfigLinuxFunctionApp(siteConfig []SiteConfigLinuxFunctionApp, existing *webapps.SiteConfig, metadata sdk.ResourceMetaData, version string, storageString string, storageUsesMSI bool) (*webapps.SiteConfig, error) {
 	if len(siteConfig) == 0 {

@@ -29,7 +29,7 @@ type GitHubActionContainerConfig struct { // TODO - May need to remove this, can
 	RegistryPassword string `tfschema:"registry_password"`
 }
 
-func GithubActionConfigSchema() *pluginsdk.Schema {
+var GithubActionConfigSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -125,7 +125,7 @@ func GithubActionConfigSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func ExpandGithubActionConfig(input []GithubActionConfiguration, usesLinux bool) *webapps.GitHubActionConfiguration {
 	if len(input) == 0 {
