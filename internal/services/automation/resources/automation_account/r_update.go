@@ -33,7 +33,7 @@ func resourceAutomationAccountUpdate(d *pluginsdk.ResourceData, meta any) error 
 
 	enc, err := expandEncryption(d.Get("encryption").([]any))
 	if err != nil {
-		return fmt.Errorf("expanding `encryption`: %v", err)
+		return fmt.Errorf("expanding `encryption`: %+v", err)
 	}
 
 	parameters := automationaccount.AutomationAccountUpdateParameters{

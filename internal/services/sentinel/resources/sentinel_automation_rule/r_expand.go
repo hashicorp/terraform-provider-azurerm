@@ -67,10 +67,10 @@ func expandAutomationRuleActionIncident(input []any) ([]automationrules.Automati
 		}
 		if status != automationrules.IncidentStatusClosed {
 			if classification != "" {
-				return nil, errors.New("`classification` can't be set when `status` is not set to `Closed`")
+				return nil, errors.New("`classification` cannot be set when `status` is not set to `Closed`")
 			}
 			if classificationComment != "" {
-				return nil, errors.New("`classification_comment` can't be set when `status` is not set to `Closed`")
+				return nil, errors.New("`classification_comment` cannot be set when `status` is not set to `Closed`")
 			}
 		}
 

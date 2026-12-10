@@ -34,7 +34,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			if existing.Model.Properties != nil && existing.Model.Properties.GeoReplication != nil {
+			if existing.Model != nil && existing.Model.Properties != nil && existing.Model.Properties.GeoReplication != nil {
 				fromDbIds := helpers.FlattenLinkedDatabases(existing.Model.Properties.GeoReplication.LinkedDatabases)
 				toDbIds := []string{dbId.ID()}
 

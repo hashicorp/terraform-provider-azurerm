@@ -94,13 +94,13 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigWaitForState(ctx context.C
 			if model := resp.Model; model != nil {
 				if props := model.Properties; props != nil {
 					if *props.ProvisioningState == armdisasterrecoveries.ProvisioningStateDRFailed {
-						return resp, "failed", fmt.Errorf("replication Failed for %s: %+v", id, err)
+						return resp, "failed", fmt.Errorf("replication Failed for %s", id)
 					}
 					return resp, string(*props.ProvisioningState), nil
 				}
 			}
 
-			return resp, "nil", fmt.Errorf("waiting on replication of %s: %+v", id, err)
+			return resp, "nil", fmt.Errorf("waiting on replication of %s: `properties` was nil", id)
 		},
 	}
 

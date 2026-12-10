@@ -91,7 +91,7 @@ func resourceApplicationGatewayCreate(d *pluginsdk.ResourceData, meta any) error
 
 	rewriteRuleSets, err := expandApplicationGatewayRewriteRuleSets(d)
 	if err != nil {
-		return fmt.Errorf("expanding `rewrite_rule_set`: %v", err)
+		return fmt.Errorf("expanding `rewrite_rule_set`: %+v", err)
 	}
 
 	gateway := applicationgateways.ApplicationGateway{

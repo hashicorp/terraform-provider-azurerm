@@ -31,7 +31,7 @@ func resourceActiveDirectoryDomainServiceReplicaSetDelete(d *pluginsdk.ResourceD
 	domainService, err := client.Get(ctx, idsdk)
 	if err != nil {
 		if response.WasNotFound(domainService.HttpResponse) {
-			return fmt.Errorf("deleting %s: domain service was not found: %s", id, err)
+			return fmt.Errorf("deleting %s: domain service was not found: %+v", id, err)
 		}
 		return err
 	}

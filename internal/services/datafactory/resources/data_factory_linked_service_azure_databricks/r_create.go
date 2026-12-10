@@ -100,7 +100,7 @@ func resourceDataFactoryLinkedServiceDatabricksCreateUpdate(d *pluginsdk.Resourc
 			if numOfWorkersProperty, err := buildNumberOfWorkersProperties(minWorkersProperty, maxWorkersProperty); err == nil {
 				databricksProperties.NewClusterNumOfWorker = numOfWorkersProperty
 			} else {
-				return fmt.Errorf("expanding `instance_pool`: +%v", err)
+				return fmt.Errorf("expanding `instance_pool`: %+v", err)
 			}
 		}
 	}
@@ -117,7 +117,7 @@ func resourceDataFactoryLinkedServiceDatabricksCreateUpdate(d *pluginsdk.Resourc
 			if numOfWorkersProperty, err := buildNumberOfWorkersProperties(minWorkersProperty, maxWorkersProperty); err == nil {
 				databricksProperties.NewClusterNumOfWorker = numOfWorkersProperty
 			} else {
-				return fmt.Errorf("expanding `new_cluster_config`: +%v", err)
+				return fmt.Errorf("expanding `new_cluster_config`: %+v", err)
 			}
 		}
 

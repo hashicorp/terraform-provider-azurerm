@@ -144,7 +144,7 @@ func dataSourceBatchAccountRead(d *pluginsdk.ResourceData, meta any) error {
 			if poolAllocationMode == string(batchaccount.PoolAllocationModeBatchService) {
 				keys, err := client.GetKeys(ctx, id)
 				if err != nil {
-					return fmt.Errorf("cannot read keys for %s: %v", id, err)
+					return fmt.Errorf("cannot read keys for %s: %+v", id, err)
 				}
 
 				if keysModel := keys.Model; keysModel != nil {

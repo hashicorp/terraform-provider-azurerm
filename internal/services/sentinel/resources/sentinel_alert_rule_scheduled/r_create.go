@@ -118,7 +118,7 @@ func resourceSentinelAlertRuleScheduledCreateUpdate(d *pluginsdk.ResourceData, m
 
 	// the max number of `sentinel_entity_mapping` and `entity_mapping` together is 10
 	if entityMappingCount+sentinelEntityMappingCount > 10 {
-		return errors.New("`entity_mapping` and `sentinel_entity_mapping` together can't exceed 10")
+		return errors.New("`entity_mapping` and `sentinel_entity_mapping` together cannot exceed 10")
 	}
 
 	if !d.IsNewResource() {

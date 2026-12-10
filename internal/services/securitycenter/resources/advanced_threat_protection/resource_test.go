@@ -40,7 +40,7 @@ func TestAccAdvancedThreatProtection_cosmosAccount(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.cosmosAccount(data, false, false),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(checkAdvancedThreatProtectionIsFalse, "azurerm_cosmosdb_account.test"),

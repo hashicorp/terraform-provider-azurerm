@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceVirtualNetworkSwiftConnectionCreate,
-		Read:   resourceAppServiceVirtualNetworkSwiftConnectionRead,
-		Update: resourceAppServiceVirtualNetworkSwiftConnectionUpdate,
-		Delete: resourceAppServiceVirtualNetworkSwiftConnectionDelete,
+		Description: "Manages an App Service Virtual Network Association for [Regional VNet Integration](https://learn.microsoft.com/azure/app-service/web-sites-integrate-with-vnet#regional-vnet-integration).",
+		Create:      resourceAppServiceVirtualNetworkSwiftConnectionCreate,
+		Read:        resourceAppServiceVirtualNetworkSwiftConnectionRead,
+		Update:      resourceAppServiceVirtualNetworkSwiftConnectionUpdate,
+		Delete:      resourceAppServiceVirtualNetworkSwiftConnectionDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := parse.VirtualNetworkSwiftConnectionID(id)

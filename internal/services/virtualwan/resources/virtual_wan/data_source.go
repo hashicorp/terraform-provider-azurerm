@@ -108,18 +108,18 @@ func dataSourceVirtualWanRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("allow_branch_to_branch_traffic", pointer.From(props.AllowBranchToBranchTraffic))
 			d.Set("disable_vpn_encryption", pointer.From(props.DisableVpnEncryption))
 			if err := d.Set("office365_local_breakout_category", pointer.From(props.Office365LocalBreakoutCategory)); err != nil {
-				return fmt.Errorf("setting `office365_local_breakout_category`: %v", err)
+				return fmt.Errorf("setting `office365_local_breakout_category`: %+v", err)
 			}
 			d.Set("office365_local_breakout_category", pointer.From(props.Office365LocalBreakoutCategory))
 			if err := d.Set("sku", props.Type); err != nil {
-				return fmt.Errorf("setting `sku`: %v", err)
+				return fmt.Errorf("setting `sku`: %+v", err)
 			}
 			d.Set("sku", props.Type)
 			if err := d.Set("virtual_hub_ids", flattenVirtualWanProperties(props.VirtualHubs)); err != nil {
-				return fmt.Errorf("setting `virtual_hubs`: %v", err)
+				return fmt.Errorf("setting `virtual_hubs`: %+v", err)
 			}
 			if err := d.Set("vpn_site_ids", flattenVirtualWanProperties(props.VpnSites)); err != nil {
-				return fmt.Errorf("setting `vpn_sites`: %v", err)
+				return fmt.Errorf("setting `vpn_sites`: %+v", err)
 			}
 		}
 		return tags.FlattenAndSet(d, model.Tags)

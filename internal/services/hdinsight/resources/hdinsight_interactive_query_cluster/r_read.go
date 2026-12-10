@@ -54,7 +54,7 @@ func resourceHDInsightInteractiveQueryClusterRead(d *pluginsdk.ResourceData, met
 
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration for Interactive Query %s: %+v", id, err)
+		return fmt.Errorf("retrieving Gateway Configuration for Interactive Query %s: `gateway` was not found", id)
 	}
 
 	monitor, err := extensionsClient.GetMonitoringStatus(ctx, *id)
@@ -119,7 +119,7 @@ func resourceHDInsightInteractiveQueryClusterRead(d *pluginsdk.ResourceData, met
 			}
 
 			if err := d.Set("compute_isolation", helpers.FlattenHDInsightComputeIsolationProperties(props.ComputeIsolationProperties)); err != nil {
-				return fmt.Errorf("failed setting `compute_isolation`: %+v", err)
+				return fmt.Errorf("setting `compute_isolation`: %+v", err)
 			}
 
 			d.Set("https_endpoint", helpers.FindHDInsightConnectivityEndpoint("HTTPS", props.ConnectivityEndpoints))

@@ -65,7 +65,7 @@ func TestAccStorageContainer_deleteAndRecreate(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 		},
 		{
@@ -120,6 +120,7 @@ func TestAccStorageContainer_update(t *testing.T) {
 				check.That(data.ResourceName).Key("container_access_type").HasValue("private"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "container", "no"),
 			Check: acceptance.ComposeTestCheckFunc(

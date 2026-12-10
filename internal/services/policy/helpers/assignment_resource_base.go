@@ -133,7 +133,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			if config.Metadata != "" {
 				metaData, err := pluginsdk.ExpandJsonFromString(config.Metadata)
 				if err != nil {
-					return fmt.Errorf("unable to parse metadata: %s", err)
+					return fmt.Errorf("unable to parse metadata: %+v", err)
 				}
 				if metaData != nil {
 					var d any = metaData
@@ -166,7 +166,7 @@ func (br AssignmentBaseResource) CreateFunc(resourceName, scopeFieldName string)
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil
@@ -192,7 +192,7 @@ func (br AssignmentBaseResource) DeleteFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for it to be gone
 			log.Printf("[DEBUG] Waiting for %s to disappear..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, false); err != nil {
-				return fmt.Errorf("waiting for the deletion of %s: %s", id, err)
+				return fmt.Errorf("waiting for the deletion of %s: %+v", id, err)
 			}
 
 			return nil
@@ -379,7 +379,7 @@ func (br AssignmentBaseResource) UpdateFunc() sdk.ResourceFunc {
 			// Policy Assignments are eventually consistent; wait for them to stabilize
 			log.Printf("[DEBUG] Waiting for %s to become available..", id)
 			if err := WaitForPolicyAssignmentToStabilize(ctx, client, *id, true); err != nil {
-				return fmt.Errorf("waiting for %s to become available: %s", id, err)
+				return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 			}
 
 			return nil

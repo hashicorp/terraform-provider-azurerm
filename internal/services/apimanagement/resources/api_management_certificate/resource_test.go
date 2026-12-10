@@ -113,6 +113,7 @@ func TestAccApiManagementCertificate_basicKeyVaultUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("thumbprint").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicKeyVaultSystemIdentity(data, "cert2"),
 			Check: acceptance.ComposeTestCheckFunc(

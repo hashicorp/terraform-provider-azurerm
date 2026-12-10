@@ -157,6 +157,7 @@ func TestAccRoleAssignment_ServicePrincipal(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data.ResourceName, "principal_type", "ServicePrincipal"),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -174,6 +175,7 @@ func TestAccRoleAssignment_ServicePrincipalWithType(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -191,6 +193,7 @@ func TestAccRoleAssignment_ServicePrincipalGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 
@@ -206,6 +209,7 @@ func TestAccRoleAssignment_managementGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("skip_service_principal_aad_check"),
 	})
 }
 

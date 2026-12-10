@@ -250,6 +250,7 @@ func TestAccEventHub_partitionCountUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("partition_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.partitionCount(data, 10),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -257,6 +258,7 @@ func TestAccEventHub_partitionCountUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("partition_count").HasValue("10"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -340,12 +342,14 @@ func TestAccEventHub_retentionDescriptionUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.retentionDescriptionUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -487,6 +491,7 @@ func TestAccEventHub_captureDescriptionDisabled(t *testing.T) {
 				check.That(data.ResourceName).Key("capture_description.0.enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.captureDescription(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -494,6 +499,7 @@ func TestAccEventHub_captureDescriptionDisabled(t *testing.T) {
 				check.That(data.ResourceName).Key("capture_description.0.enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -509,6 +515,7 @@ func TestAccEventHub_messageRetentionUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("message_retention").HasValue("7"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.messageRetentionUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -516,6 +523,7 @@ func TestAccEventHub_messageRetentionUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("message_retention").HasValue("5"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

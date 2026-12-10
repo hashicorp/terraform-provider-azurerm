@@ -38,7 +38,7 @@ func resourceStorageQueueCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := queueClient.QueueGet(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existing %q: %v", id, err)
+				return fmt.Errorf("checking for existing %q: %+v", id, err)
 			}
 		}
 		if !response.WasNotFound(existing.HttpResponse) {
@@ -53,7 +53,7 @@ func resourceStorageQueueCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := queueClient.QueueCreate(ctx, id, payload); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

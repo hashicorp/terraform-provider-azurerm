@@ -22,14 +22,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 type DataSource struct{}
 
 var _ sdk.DataSource = &DataSource{}
@@ -276,7 +268,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(resp.HttpResponse) {
 					return fmt.Errorf("%s was not found", id)
 				}
-				return fmt.Errorf("making Read request on %s: %s", id, err)
+				return fmt.Errorf("making Read request on %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)

@@ -39,7 +39,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id, managedinstances.DefaultGetOperationOptions())
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			if existing.Model == nil {
@@ -62,7 +62,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("sku_name") {
 				sku, err := r.expandSkuName(state.SkuName)
 				if err != nil {
-					return fmt.Errorf("expanding `sku_name` for SQL Managed Instance Server %q: %v", *id, err)
+					return fmt.Errorf("expanding `sku_name` for SQL Managed Instance Server %q: %+v", *id, err)
 				}
 				existing.Model.Sku = sku
 			}

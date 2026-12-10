@@ -40,7 +40,7 @@ func TestAccCdnFrontDoorCustomDomainAssociation_basic(t *testing.T) {
 	r.preCheck(t)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - nothing is read back, so an import has nothing to compare
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -57,13 +57,13 @@ func TestAccCdnFrontDoorCustomDomainAssociation_removeAssociation(t *testing.T) 
 	r.preCheck(t)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - nothing is read back, so an import has nothing to compare
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config:             r.remove(data),
 			Check:              acceptance.ComposeTestCheckFunc(),
 			ExpectNonEmptyPlan: true, // since deleting this resource actually removes the linked custom domain from the route resource(s)
@@ -77,13 +77,13 @@ func TestAccCdnFrontDoorCustomDomainAssociation_removeAssociations(t *testing.T)
 	r.preCheck(t)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - nothing is read back, so an import has nothing to compare
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config:             r.remove(data),
 			Check:              acceptance.ComposeTestCheckFunc(),
 			ExpectNonEmptyPlan: true, // since deleting this resource actually removes the linked custom domain from the route resource(s)

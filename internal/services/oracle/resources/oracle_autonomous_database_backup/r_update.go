@@ -53,7 +53,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if err := client.UpdateThenPoll(ctx, *id, update); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
 			return nil

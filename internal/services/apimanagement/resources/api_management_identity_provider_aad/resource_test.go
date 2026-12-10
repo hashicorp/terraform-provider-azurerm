@@ -88,6 +88,7 @@ func TestAccApiManagementIdentityProviderAAD_update(t *testing.T) {
 				check.That(data.ResourceName).Key("allowed_tenants.0").HasValue(data.Client().TenantID),
 			),
 		},
+		data.ImportStep("client_secret"),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(

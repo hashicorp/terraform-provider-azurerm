@@ -520,7 +520,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				invalidProps := []string{"platform", "docker_step", "file_step", "encoded_step", "base_image_trigger", "source_trigger", "timer_trigger"}
 				for _, prop := range invalidProps {
 					if v := rd.Get(prop).([]any); len(v) != 0 {
-						return fmt.Errorf("system task can't specify `%s`", prop)
+						return fmt.Errorf("system task cannot specify `%s`", prop)
 					}
 				}
 			} else {

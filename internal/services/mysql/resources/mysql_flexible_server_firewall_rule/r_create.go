@@ -29,7 +29,7 @@ func resourceMySqlFlexibleServerFirewallRuleCreateUpdate(d *pluginsdk.ResourceDa
 			existing, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 				}
 			}
 
@@ -48,7 +48,7 @@ func resourceMySqlFlexibleServerFirewallRuleCreateUpdate(d *pluginsdk.ResourceDa
 
 	if d.IsNewResource() {
 		if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, sdk.SetIDAndIdentityCallback(meta, &id, d)); err != nil {
-			return fmt.Errorf("creating %s: %v", id, err)
+			return fmt.Errorf("creating %s: %+v", id, err)
 		}
 
 		d.SetId(id.ID())
@@ -57,7 +57,7 @@ func resourceMySqlFlexibleServerFirewallRuleCreateUpdate(d *pluginsdk.ResourceDa
 		}
 	} else {
 		if err := client.CreateOrUpdateThenPoll(ctx, id, payload); err != nil {
-			return fmt.Errorf("creating/updating %s: %v", id, err)
+			return fmt.Errorf("creating/updating %s: %+v", id, err)
 		}
 	}
 

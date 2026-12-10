@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -214,7 +213,10 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Optional: true,
 					},
 
-					"resource_group_name": commonschema.ResourceGroupNameOptional(),
+					"resource_group_name": {
+						Type:     pluginsdk.TypeString,
+						Optional: true,
+					},
 				},
 			},
 		},

@@ -17,9 +17,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storagediscovery/2025-09-01/storagediscoveryworkspaces"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 )
 
@@ -104,12 +105,14 @@ func TestStorageDiscoveryWorkspaceCreateImportCheck(t *testing.T) {
 			client.Client.AuthorizeRequest = nil
 			client.Client.DisableRetries = true
 
-			metadata := sdk.NewResourceMetaData(&clients.Client{
-				Account: &clients.ResourceManagerAccount{SubscriptionId: id.SubscriptionId},
-				Features: features.UserFeatures{
-					SkipImportCheckOnCreateAndAllowOverwritingExistingResources: testCase.allowOverwrite,
+			metadata := sdk.NewResourceMetaData(storageMeta{
+				ClientProvider: sdktest.ClientProvider{
+					Account: &account.ResourceManagerAccount{SubscriptionId: id.SubscriptionId},
+					Features: features.UserFeatures{
+						SkipImportCheckOnCreateAndAllowOverwritingExistingResources: testCase.allowOverwrite,
+					},
 				},
-				Storage: &storageclient.Client{StorageDiscoveryWorkspacesClient: client},
+				storage: &storageclient.Client{StorageDiscoveryWorkspacesClient: client},
 			}, resource)
 			if err := metadata.Encode(&StorageDiscoveryWorkspaceModel{
 				Name:              "test",
@@ -222,4 +225,15 @@ func TestStorageDiscoveryWorkspaceResourceTypesValidation(t *testing.T) {
 			}
 		})
 	}
+}
+
+// storageMeta is what these tests hand to the resource: the shared stand-in, plus the storage client the resource asks for.
+type storageMeta struct {
+	sdktest.ClientProvider
+
+	storage *storageclient.Client
+}
+
+func (m storageMeta) StorageClient() *storageclient.Client {
+	return m.storage
 }

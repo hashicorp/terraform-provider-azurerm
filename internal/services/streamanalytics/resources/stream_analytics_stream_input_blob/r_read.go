@@ -50,7 +50,7 @@ func resourceStreamAnalyticsStreamInputBlobRead(d *pluginsdk.ResourceData, meta 
 
 			streamBlobInput, ok := streamInput.Datasource.(inputs.BlobStreamInputDataSource)
 			if !ok {
-				return fmt.Errorf("converting Stream Input Blob to an Stream Input: %+v", err)
+				return fmt.Errorf("converting %s to a Blob Stream Input", *id)
 			}
 
 			if streamBlobInputProps := streamBlobInput.Properties; streamBlobInputProps != nil {

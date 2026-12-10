@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a token on the host pool, which always has one
 	client := desktopvirtualizationclient.From(meta).HostPoolsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
@@ -35,9 +35,9 @@ func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.Res
 	existing, err := client.Get(ctx, *hostPoolId)
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("%s could not be found: %s", hostPoolId, err)
+			return fmt.Errorf("%s could not be found: %+v", hostPoolId, err)
 		}
-		return fmt.Errorf("reading %s: %s", hostPoolId, err)
+		return fmt.Errorf("reading %s: %+v", hostPoolId, err)
 	}
 
 	payload := hostpool.HostPoolPatch{

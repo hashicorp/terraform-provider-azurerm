@@ -613,6 +613,7 @@ func TestAccDatabricksWorkspace_withForceDeleteSetToTrue(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("custom_parameters.0.public_subnet_network_security_group_association_id", "custom_parameters.0.private_subnet_network_security_group_association_id"),
 	})
 }
 
@@ -627,6 +628,7 @@ func TestAccDatabricksWorkspace_withForceDeleteSetToFalse(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("custom_parameters.0.public_subnet_network_security_group_association_id", "custom_parameters.0.private_subnet_network_security_group_association_id"),
 	})
 }
 
@@ -645,6 +647,7 @@ func TestAccDatabricksWorkspace_managedServicesAndDiskCMKManagedHSM(t *testing.T
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("custom_parameters.0.public_subnet_network_security_group_association_id", "custom_parameters.0.private_subnet_network_security_group_association_id"),
 	})
 }
 

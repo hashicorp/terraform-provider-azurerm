@@ -56,7 +56,7 @@ func resourcePrivateDnsZoneCreateUpdate(d *pluginsdk.ResourceData, meta any) err
 
 	if d.IsNewResource() {
 		if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, parameters, options, sdk.SetIDAndIdentityCallback(meta, &id, d)); err != nil {
-			return fmt.Errorf("creating %s: %s", id, err)
+			return fmt.Errorf("creating %s: %+v", id, err)
 		}
 		d.SetId(id.ID())
 		if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
@@ -64,7 +64,7 @@ func resourcePrivateDnsZoneCreateUpdate(d *pluginsdk.ResourceData, meta any) err
 		}
 	} else {
 		if err := client.CreateOrUpdateThenPoll(ctx, id, parameters, options); err != nil {
-			return fmt.Errorf("updating %s: %s", id, err)
+			return fmt.Errorf("updating %s: %+v", id, err)
 		}
 	}
 
@@ -92,7 +92,7 @@ func resourcePrivateDnsZoneCreateUpdate(d *pluginsdk.ResourceData, meta any) err
 		}
 
 		if _, err := recordSetsClient.RecordSetsCreateOrUpdate(ctx, recordId, rsParameters, createOptions); err != nil {
-			return fmt.Errorf("creating/updating %s: %s", recordId, err)
+			return fmt.Errorf("creating/updating %s: %+v", recordId, err)
 		}
 	}
 

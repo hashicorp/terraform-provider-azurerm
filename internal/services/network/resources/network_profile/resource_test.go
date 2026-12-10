@@ -67,6 +67,7 @@ func TestAccNetworkProfile_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withUpdatedTags(data),
 			Check: acceptance.ComposeTestCheckFunc(

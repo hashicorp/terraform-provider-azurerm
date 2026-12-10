@@ -214,6 +214,7 @@ func TestAccFirewall_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withUpdatedTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -239,6 +240,7 @@ func TestAccFirewall_withZones(t *testing.T) {
 				check.That(data.ResourceName).Key("zones.0").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -256,6 +258,7 @@ func TestAccFirewall_skuTierUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("sku_tier").HasValue("Standard"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withSkuTier(data, skuTierUpdate),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -264,6 +267,7 @@ func TestAccFirewall_skuTierUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("sku_tier").HasValue("Premium"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_workloads_sap_three_tier_virtual_instance"
 }
 
+func (r Resource) Description() string {
+	return "Manages an SAP Three Tier Virtual Instance with a new SAP System."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return sapvirtualinstances.ValidateSapVirtualInstanceID
 }

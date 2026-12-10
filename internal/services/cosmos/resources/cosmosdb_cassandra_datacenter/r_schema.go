@@ -100,7 +100,7 @@ func cosmosdbCassandraDatacenterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"seed_node_ip_addresses": {
-			Description: "A list of IP Addresses for the seed nodes in this Cassandra Datacenter.",
+			Description: "A list of IP Address for the seed nodes in this Cassandra Datacenter.",
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
 			Elem: &pluginsdk.Schema{

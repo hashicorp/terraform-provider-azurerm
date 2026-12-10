@@ -55,7 +55,7 @@ func resourceNetworkWatcherFlowLogCreate(d *pluginsdk.ResourceData, meta any) er
 		watcherId := networkwatchers.NewNetworkWatcherID(id.SubscriptionId, id.ResourceGroupName, id.NetworkWatcherName)
 		resp, err := watcherClient.Get(ctx, watcherId)
 		if err != nil {
-			return fmt.Errorf("retrieving %s: %v", watcherId, err)
+			return fmt.Errorf("retrieving %s: %+v", watcherId, err)
 		}
 		if model := resp.Model; model != nil && model.Location != nil {
 			loc = *model.Location

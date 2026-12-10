@@ -54,7 +54,7 @@ func resourceHDInsightKafkaClusterRead(d *pluginsdk.ResourceData, meta any) erro
 	}
 	gateway, exists := configurations["gateway"]
 	if !exists {
-		return fmt.Errorf("retrieving Gateway Configuration Kafka %s: %+v", id, err)
+		return fmt.Errorf("retrieving Gateway Configuration Kafka %s: `gateway` was not found", id)
 	}
 
 	monitor, err := extensionsClient.GetMonitoringStatus(ctx, *id)
@@ -114,7 +114,7 @@ func resourceHDInsightKafkaClusterRead(d *pluginsdk.ResourceData, meta any) erro
 				return fmt.Errorf("flattening `private_link_configuration`: %+v", err)
 			}
 			if err := d.Set("compute_isolation", helpers.FlattenHDInsightComputeIsolationProperties(props.ComputeIsolationProperties)); err != nil {
-				return fmt.Errorf("failed setting `compute_isolation`: %+v", err)
+				return fmt.Errorf("setting `compute_isolation`: %+v", err)
 			}
 
 			diskEncryptionProps, err := helpers.FlattenHDInsightsDiskEncryptionProperties(props.DiskEncryptionProperties)

@@ -30,7 +30,7 @@ func resourceApiManagementApiDiagnosticCreateUpdate(d *pluginsdk.ResourceData, m
 			existing, err := client.Get(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing Diagnostic %s: %s", id, err)
+					return fmt.Errorf("checking for presence of existing Diagnostic %s: %+v", id, err)
 				}
 			}
 

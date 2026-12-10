@@ -44,7 +44,7 @@ func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData
 			existing, err := client.GetStorageAccount(ctx, *keyVaultBaseUrl, name)
 			if err != nil {
 				if !response.WasNotFound(existing.Response.Response) {
-					return fmt.Errorf("checking for presence of existing Managed Storage Account %q (Key Vault %q): %s", name, *keyVaultId, err)
+					return fmt.Errorf("checking for presence of existing Managed Storage Account %q (Key Vault %q): %+v", name, *keyVaultId, err)
 				}
 			}
 
@@ -70,7 +70,7 @@ func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData
 		if features.From(meta).KeyVault.RecoverSoftDeletedKeyVaults && response.WasConflict(resp.Response.Response) {
 			recoveredStorageAccount, err := client.RecoverDeletedStorageAccount(ctx, *keyVaultBaseUrl, name)
 			if err != nil {
-				return fmt.Errorf("recovery of Managed Storage Account %q (Key Vault %q): %s", name, *keyVaultBaseUrl, err)
+				return fmt.Errorf("recovery of Managed Storage Account %q (Key Vault %q): %+v", name, *keyVaultBaseUrl, err)
 			}
 			log.Printf("[DEBUG] Recovering Managed Storage Account %q (Key Vault %q)", name, *keyVaultBaseUrl)
 			// We need to wait for consistency, recovered Key Vault Child items are not as readily available as newly created
@@ -86,7 +86,7 @@ func resourceKeyVaultManagedStorageAccountCreateUpdate(d *pluginsdk.ResourceData
 				}
 
 				if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-					return fmt.Errorf("waiting for Managed Storage Account %q (Key Vault %q) to become available after recovery: %s", name, *keyVaultId, err)
+					return fmt.Errorf("waiting for Managed Storage Account %q (Key Vault %q) to become available after recovery: %+v", name, *keyVaultId, err)
 				}
 				log.Printf("[DEBUG] Managed Storage Account %q recovered with ID: %q", name, *recoveredStorageAccount.ID)
 

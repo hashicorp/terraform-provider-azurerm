@@ -55,7 +55,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				CountryCode: &model.CountryCode,
 			})
 			if err != nil {
-				return fmt.Errorf("checking availability of `domain_name`: %v", err)
+				return fmt.Errorf("checking availability of `domain_name`: %+v", err)
 			}
 
 			if availabilityResult.Model != nil {

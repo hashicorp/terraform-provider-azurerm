@@ -101,7 +101,7 @@ func dataSourcePublicIPsRead(d *pluginsdk.ResourceData, meta any) error {
 
 	resp, err := client.List(ctx, resourceGroupId)
 	if err != nil {
-		return fmt.Errorf("listing Public IP Addresses in %s: %v", resourceGroupId, err)
+		return fmt.Errorf("listing Public IP Addresses in %s: %+v", resourceGroupId, err)
 	}
 
 	prefix := d.Get("name_prefix").(string)

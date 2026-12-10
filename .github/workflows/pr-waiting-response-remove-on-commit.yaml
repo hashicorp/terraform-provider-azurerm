@@ -2,18 +2,33 @@
 name: Pull Request New Commit
 
 # Removes the waiting-response label whenever new commits are pushed to a PR.
+# Privileged half of the PR change relay (see README.md): pr-changed.yaml says
+# which PR was pushed to.
 
-permissions:
-  issues: write
-  pull-requests: write
+permissions: {}
 
-# pull_request_target is used to label only; the PR head is never checked out
+# workflow_run is needed for write access on fork PRs, which pull_request cannot provide
 on:  # zizmor: ignore[dangerous-triggers]
-  pull_request_target:
-    types: [synchronize]
+  workflow_run:
+    workflows:
+      - "Pull Request Changed"
+    types:
+      - completed
 
 jobs:
+  event:
+    uses: $/.github/workflows/pr-read-artifacts.yaml
+    permissions:
+      actions: read
+      pull-requests: read
+
   remove-waiting-response:
+    needs: event
+    if: needs.event.outputs.action == 'synchronize'
     uses: $/.github/workflows/issue-remove-label.yaml
+    permissions:
+      issues: write
+      pull-requests: write
     with:
       label-name: "waiting-response"
+      issue-number: ${{ needs.event.outputs.prnumber }}

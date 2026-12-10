@@ -67,6 +67,7 @@ func TestAccIoTCentralOrganization_updateDisplayName(t *testing.T) {
 				check.That(data.ResourceName).Key("display_name").HasValue("Org basic"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicUpdatedDisplayName(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -90,8 +91,12 @@ func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients sdk.Cl
 	}
 
 	app, err := iotcentralclient.From(clients).AppsClient.Get(ctx, *appId)
-	if err != nil || app.Model == nil {
+	if err != nil {
 		return nil, fmt.Errorf("checking for the presence of existing %q: %+v", appId, err)
+	}
+
+	if app.Model == nil {
+		return nil, fmt.Errorf("checking for the presence of existing %q: `model` was nil", appId)
 	}
 
 	orgClient, err := iotcentralclient.From(clients).OrganizationsClient(ctx, *app.Model.Properties.Subdomain)
@@ -104,7 +109,7 @@ func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients sdk.Cl
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	return pointer.To(resp.ID != nil || *resp.ID == ""), nil
+	return pointer.To(resp.ID != nil && *resp.ID != ""), nil
 }
 
 func (r IoTCentralOrganizationResource) basic(data acceptance.TestData) string {

@@ -144,7 +144,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			accountName = storageAccountId.StorageAccountName
 			account, err = storageClient.GetAccount(ctx, *storageAccountId)
 			if err != nil {
-				return fmt.Errorf("retrieving Storage Account %q for Table %q: %v", accountName, model.Name, err)
+				return fmt.Errorf("retrieving Storage Account %q for Table %q: %+v", accountName, model.Name, err)
 			}
 
 			if account == nil {
@@ -154,7 +154,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 			// Determine the table endpoint, so we can build a data plane ID
 			endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeTable)
 			if err != nil {
-				return fmt.Errorf("determining Table endpoint: %v", err)
+				return fmt.Errorf("determining Table endpoint: %+v", err)
 			}
 
 			// Parse the table endpoint as a data plane account ID
@@ -167,12 +167,12 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			aclClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Tables Client: %v", err)
+				return fmt.Errorf("building Tables Client: %+v", err)
 			}
 
 			acls, err := aclClient.GetACLs(ctx, model.Name)
 			if err != nil {
-				return fmt.Errorf("retrieving ACLs for %s: %v", id, err)
+				return fmt.Errorf("retrieving ACLs for %s: %+v", id, err)
 			}
 
 			model.ACL = flattenStorageTableACLsWithMetadata(acls)

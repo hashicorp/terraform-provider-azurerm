@@ -11,14 +11,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 //go:generate go run ../../../../tools/generator-tests resourceidentity
 
 const azureDedicatedHostGroupResourceName = "azurerm_dedicated_host_group"

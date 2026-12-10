@@ -193,6 +193,7 @@ func TestAccAppConfigurationFeature_lockUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("locked").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.lockUpdate(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -200,6 +201,7 @@ func TestAccAppConfigurationFeature_lockUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("locked").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -228,6 +230,7 @@ func TestAccAppConfigurationFeature_enabledUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.enabledUpdate(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -235,6 +238,7 @@ func TestAccAppConfigurationFeature_enabledUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

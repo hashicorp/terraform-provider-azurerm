@@ -79,7 +79,7 @@ func resourceCosmosDbSQLContainerRead(d *pluginsdk.ResourceData, meta any) error
 		throughputResp, err := client.SqlResourcesGetSqlContainerThroughput(ctx, *id)
 		if err != nil {
 			if !response.WasNotFound(throughputResp.HttpResponse) {
-				return fmt.Errorf("retrieving Throughput for %s: %v", id, err)
+				return fmt.Errorf("retrieving Throughput for %s: %+v", id, err)
 			} else {
 				d.Set("throughput", nil)
 				d.Set("autoscale_settings", nil)

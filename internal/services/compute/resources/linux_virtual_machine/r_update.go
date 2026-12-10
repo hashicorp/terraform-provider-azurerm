@@ -495,7 +495,7 @@ func resourceLinuxVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) erro
 		update.Properties.UserData = pointer.To(d.Get("user_data").(string))
 	}
 
-	if instanceView.Model.Statuses != nil {
+	if instanceView.Model != nil && instanceView.Model.Statuses != nil {
 		for _, status := range *instanceView.Model.Statuses {
 			if status.Code == nil {
 				continue

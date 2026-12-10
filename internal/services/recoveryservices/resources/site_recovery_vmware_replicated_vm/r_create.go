@@ -216,7 +216,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for %s to be fully protected: %s", id, err)
+				return fmt.Errorf("waiting for %s to be fully protected: %+v", id, err)
 			}
 
 			// it needs an additional update to set the network interface.

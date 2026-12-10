@@ -82,7 +82,7 @@ func resourceFirewallDelete(d *pluginsdk.ResourceData, meta any) error {
 			}
 		}
 
-		if read.Model.Properties != nil && read.Model.Properties.FirewallPolicy != nil && read.Model.Properties.FirewallPolicy.Id != nil {
+		if read.Model != nil && read.Model.Properties != nil && read.Model.Properties.FirewallPolicy != nil && read.Model.Properties.FirewallPolicy.Id != nil {
 			id, err := firewallpolicies.ParseFirewallPolicyIDInsensitively(*read.Model.Properties.FirewallPolicy.Id)
 			if err != nil {
 				return err

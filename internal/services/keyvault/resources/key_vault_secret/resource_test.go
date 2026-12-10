@@ -164,9 +164,10 @@ func TestAccKeyVaultSecret_disappearsWhenParentKeyVaultDeleted(t *testing.T) {
 	r := KeyVaultSecretResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClientForResource(r.destroyParentKeyVault, "azurerm_key_vault.test"),
 			),
 			ExpectNonEmptyPlan: true,
@@ -206,6 +207,7 @@ func TestAccKeyVaultSecret_update(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("rick-and-morty"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicUpdated(data),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -219,6 +221,7 @@ func TestAccKeyVaultSecret_update(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("szechuan"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -227,7 +230,7 @@ func TestAccKeyVaultSecret_updatingValueChangedExternally(t *testing.T) {
 	r := KeyVaultSecretResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -242,11 +245,11 @@ func TestAccKeyVaultSecret_updatingValueChangedExternally(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:   r.updateTags(data),
 			PlanOnly: true,
 		},
-		data.ImportStep(),
 	})
 }
 
@@ -262,6 +265,7 @@ func TestAccKeyVaultSecret_recovery(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("first"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:  r.softDeleteRecovery(data, false, "first"),
 			Destroy: true,
@@ -274,6 +278,7 @@ func TestAccKeyVaultSecret_recovery(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("second"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -311,6 +316,7 @@ func TestAccKeyVaultSecret_purge(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("rick-and-morty"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:  r.basic(data),
 			Destroy: true,
@@ -327,8 +333,12 @@ func (KeyVaultSecretResource) Exists(ctx context.Context, clients sdk.ClientProv
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyvaultclient.From(clients).KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
-	if err != nil || keyVaultIdRaw == nil {
+	if err != nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+	}
+
+	if keyVaultIdRaw == nil {
+		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: `keyVaultIdRaw` was nil", id.KeyVaultBaseURL)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {
@@ -336,8 +346,12 @@ func (KeyVaultSecretResource) Exists(ctx context.Context, clients sdk.ClientProv
 	}
 
 	ok, err := keyvaultclient.From(clients).Exists(ctx, *keyVaultId)
-	if err != nil || !ok {
-		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	if err != nil {
+		return nil, fmt.Errorf("checking if key vault %q for Certificate %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	}
+
+	if !ok {
+		return nil, fmt.Errorf("key vault %q for Certificate %q in Vault at url %q was not found", *keyVaultId, id.Name, id.KeyVaultBaseURL)
 	}
 
 	// we always want to get the latest version

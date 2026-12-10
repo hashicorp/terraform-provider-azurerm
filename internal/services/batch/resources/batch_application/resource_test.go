@@ -60,6 +60,7 @@ func TestAccBatchApplication_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.template(data, fmt.Sprintf(`display_name = "%s"`, displayName)),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -67,6 +68,7 @@ func TestAccBatchApplication_update(t *testing.T) {
 				check.That(data.ResourceName).Key("display_name").HasValue(displayName),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

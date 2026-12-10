@@ -34,7 +34,7 @@ func resourceMySQLFlexibleServerConfigurationUpdate(d *pluginsdk.ResourceData, m
 	}
 
 	if err := client.UpdateThenPoll(ctx, *id, payload); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceMySQLFlexibleServerConfigurationRead(d, meta)

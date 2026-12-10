@@ -141,6 +141,7 @@ func TestAccFluidRelayServer_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(f),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

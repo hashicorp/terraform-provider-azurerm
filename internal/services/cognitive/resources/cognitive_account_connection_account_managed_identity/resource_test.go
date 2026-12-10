@@ -101,6 +101,7 @@ func TestAccCognitiveAccountConnectionAccountManagedIdentity_aiServicesCategory(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -115,6 +116,7 @@ func TestAccCognitiveAccountConnectionAccountManagedIdentity_azureOpenAICategory
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -129,6 +131,7 @@ func TestAccCognitiveAccountConnectionAccountManagedIdentity_azureKeyVaultCatego
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 
@@ -143,6 +146,7 @@ func TestAccCognitiveAccountConnectionAccountManagedIdentity_storageAccountCateg
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("metadata"),
 	})
 }
 

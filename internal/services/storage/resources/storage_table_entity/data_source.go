@@ -91,7 +91,7 @@ func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error
 	storageAccountId := commonids.NewStorageAccountID(storageTableId.SubscriptionId, storageTableId.ResourceGroupName, storageTableId.StorageAccountName)
 	account, err = storageClient.GetAccount(ctx, storageAccountId)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Table %q: %v", accountName, tableName, err)
+		return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 
 	if account == nil {
@@ -105,7 +105,7 @@ func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error
 
 	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeTable)
 	if err != nil {
-		return fmt.Errorf("retrieving the table data plane endpoint: %v", err)
+		return fmt.Errorf("retrieving the table data plane endpoint: %+v", err)
 	}
 
 	accountId, err := accounts.ParseAccountID(*endpoint, storageClient.StorageDomainSuffix)
@@ -123,7 +123,7 @@ func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error
 
 	result, err := dataPlaneClient.Get(ctx, tableName, input)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("storage_table_id", storageTableIdFmtd)
@@ -131,7 +131,7 @@ func dataSourceStorageTableEntityRead(d *pluginsdk.ResourceData, meta any) error
 	d.Set("row_key", rowKey)
 
 	if err = d.Set("entity", flattenEntity(result.Entity)); err != nil {
-		return fmt.Errorf("setting `entity` for %s: %v", id, err)
+		return fmt.Errorf("setting `entity` for %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

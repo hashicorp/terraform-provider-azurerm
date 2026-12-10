@@ -34,7 +34,7 @@ func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("alias", id.AliasName)
 
 	alias, err := aliasClient.AliasGet(ctx, *id)
-	if err != nil || alias.Model == nil {
+	if err != nil {
 		if response.WasNotFound(alias.HttpResponse) {
 			log.Printf("[INFO] Error reading Subscription %q - removing from state", d.Id())
 			d.SetId("")
@@ -42,6 +42,10 @@ func resourceSubscriptionRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		return fmt.Errorf("reading Subscription Alias %q: %+v", id.AliasName, err)
+	}
+
+	if alias.Model == nil {
+		return fmt.Errorf("reading Subscription Alias %q: `model` was nil", id.AliasName)
 	}
 
 	subscriptionId := ""

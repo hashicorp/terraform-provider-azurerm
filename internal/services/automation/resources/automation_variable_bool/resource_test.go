@@ -71,6 +71,7 @@ func TestAccAutomationVariableBool_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -79,6 +80,7 @@ func TestAccAutomationVariableBool_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -86,6 +88,7 @@ func TestAccAutomationVariableBool_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -80,7 +80,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			pollerType := custompollers.NewResourceProviderRegistrationPollerDefault(client, *id, Registered)
 			poller := pollers.NewPoller(pollerType, 10*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 			if err := poller.PollUntilDone(ctx); err != nil {
-				return fmt.Errorf("waiting for %s to be registered: %s", id, err)
+				return fmt.Errorf("waiting for %s to be registered: %+v", id, err)
 			}
 			log.Printf("[DEBUG] Registered Resource Provider %q.", id)
 

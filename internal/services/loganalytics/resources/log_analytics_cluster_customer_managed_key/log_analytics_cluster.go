@@ -34,7 +34,7 @@ func logAnalyticsClusterRefresh(ctx context.Context, client *clusters.ClustersCl
 
 		resp, err := client.Get(ctx, clusterId)
 		if err != nil {
-			return nil, "nil", fmt.Errorf("polling for the status of %q: %v", clusterId, err)
+			return nil, "nil", fmt.Errorf("polling for the status of %q: %+v", clusterId, err)
 		}
 
 		if resp.Model != nil && resp.Model.Properties != nil {

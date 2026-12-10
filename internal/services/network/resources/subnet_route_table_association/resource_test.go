@@ -85,7 +85,7 @@ func TestAccSubnetRouteTableAssociation_deleted(t *testing.T) {
 	r := SubnetRouteTableAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			// NOTE: intentionally not using a DisappearsStep as this is a Virtual Resource
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(

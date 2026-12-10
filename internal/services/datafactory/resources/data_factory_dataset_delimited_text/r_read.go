@@ -71,15 +71,15 @@ func resourceDataFactoryDatasetDelimitedTextRead(d *pluginsdk.ResourceData, meta
 		switch location := properties.Location.(type) {
 		case datafactory.HTTPServerLocation:
 			if err := d.Set("http_server_location", helpers.FlattenDataFactoryDatasetHTTPServerLocation(&location)); err != nil {
-				return fmt.Errorf("setting `http_server_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `http_server_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		case datafactory.AzureBlobStorageLocation:
 			if err := d.Set("azure_blob_storage_location", helpers.FlattenDataFactoryDatasetAzureBlobStorageLocation(&location)); err != nil {
-				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		case datafactory.AzureBlobFSLocation:
 			if err := d.Set("azure_blob_fs_location", helpers.FlattenDataFactoryDatasetAzureBlobFSLocation(&location)); err != nil {
-				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Delimited Text Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_fs_location` for Data Factory Delimited Text Dataset %+v", err)
 			}
 		}
 

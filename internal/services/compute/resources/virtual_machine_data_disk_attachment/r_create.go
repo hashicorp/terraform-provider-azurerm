@@ -56,7 +56,7 @@ func resourceVirtualMachineDataDiskAttachmentCreateUpdate(d *pluginsdk.ResourceD
 	}
 
 	if managedDisk.Sku == nil {
-		return fmt.Errorf("unable to determine Storage Account Type for Managed Disk %q: %+v", managedDiskId, err)
+		return fmt.Errorf("unable to determine Storage Account Type for Managed Disk %q: `sku` was nil", managedDiskId)
 	}
 
 	name := *managedDisk.Name

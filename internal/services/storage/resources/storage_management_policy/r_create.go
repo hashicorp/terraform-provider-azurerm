@@ -35,7 +35,7 @@ func resourceStorageManagementPolicyCreateOrUpdate(d *pluginsdk.ResourceData, me
 			existing, err := client.Get(ctx, *rid)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing %s: %s", mgmtPolicyId, err)
+					return fmt.Errorf("checking for presence of existing %s: %+v", mgmtPolicyId, err)
 				}
 			}
 			if !response.WasNotFound(existing.HttpResponse) {

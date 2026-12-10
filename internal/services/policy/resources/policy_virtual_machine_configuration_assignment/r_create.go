@@ -60,7 +60,7 @@ func resourcePolicyVirtualMachineConfigurationAssignmentCreateUpdate(d *pluginsd
 	// contentURI to see if it is on a service team owned storage account or not
 	// all built-in guest configuration will always be on a service team owned
 	// storage account
-	if guestConfiguration.ContentUri != nil || *guestConfiguration.ContentUri != "" {
+	if guestConfiguration.ContentUri != nil && *guestConfiguration.ContentUri != "" {
 		if strings.Contains(strings.ToLower(*guestConfiguration.ContentUri), "oaasguestconfig") {
 			assignment.Properties.GuestConfiguration.ContentHash = nil
 			assignment.Properties.GuestConfiguration.ContentUri = nil

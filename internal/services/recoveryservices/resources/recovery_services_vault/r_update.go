@@ -42,10 +42,10 @@ func resourceRecoveryServicesVaultUpdate(d *pluginsdk.ResourceData, meta any) er
 		prop := model.Properties
 		if prop.Encryption != nil {
 			if encryption == nil {
-				return errors.New("once encryption with your own key has been enabled it's not possible to disable it")
+				return errors.New("once encryption with your own key has been enabled it is not possible to disable it")
 			}
 			if *encryption.InfrastructureEncryption != *prop.Encryption.InfrastructureEncryption {
-				return errors.New("once `infrastructure_encryption_enabled` has been set it's not possible to change it")
+				return errors.New("once `infrastructure_encryption_enabled` has been set it is not possible to change it")
 			}
 			if d.HasChange("sku") {
 				// Once encryption has been enabled, calling `CreateOrUpdate` without it is not allowed.

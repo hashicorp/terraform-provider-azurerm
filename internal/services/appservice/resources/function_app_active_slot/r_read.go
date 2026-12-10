@@ -36,7 +36,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			if app.Model == nil || app.Model.Properties == nil || app.Model.Properties.SlotSwapStatus == nil {
-				return fmt.Errorf("reading site properties to determine active slot status: %+v", err)
+				return fmt.Errorf("reading active slot for %s: `properties.slotSwapStatus` was nil", id.SiteName)
 			}
 
 			activeSlot := FunctionAppActiveSlotModel{

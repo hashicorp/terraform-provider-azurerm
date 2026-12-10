@@ -286,7 +286,7 @@ func TestAccKubernetesClusterNodePool_manualScaleIgnoreChanges(t *testing.T) {
 	r := KubernetesClusterNodePoolResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.manualScaleIgnoreChangesConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -301,6 +301,7 @@ func TestAccKubernetesClusterNodePool_manualScaleIgnoreChanges(t *testing.T) {
 				check.That(data.ResourceName).Key("node_count").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -412,24 +413,30 @@ func TestAccKubernetesClusterNodePool_nodeTaints(t *testing.T) {
 		{
 			Config: r.nodeTaintsConfig(data, taints1),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_taints.#").HasValue("1"),
 				check.That(data.ResourceName).Key("node_taints.0").HasValue("key=value:NoSchedule"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeTaintsConfig(data, taints2),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_taints.#").HasValue("2"),
 				check.That(data.ResourceName).Key("node_taints.0").HasValue("key=value:NoSchedule"),
 				check.That(data.ResourceName).Key("node_taints.1").HasValue("key2=value2:NoSchedule"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeTaintsConfig(data, taints3),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_taints.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -444,23 +451,29 @@ func TestAccKubernetesClusterNodePool_nodeLabels(t *testing.T) {
 		{
 			Config: r.nodeLabelsConfig(data, labels1),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_labels.%").HasValue("1"),
 				check.That(data.ResourceName).Key("node_labels.key").HasValue("value"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels2),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_labels.%").HasValue("1"),
 				check.That(data.ResourceName).Key("node_labels.key2").HasValue("value2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.nodeLabelsConfig(data, labels3),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("node_labels.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -892,6 +905,7 @@ func TestAccKubernetesClusterNodePool_hostEncryption(t *testing.T) {
 				check.That(data.ResourceName).Key("host_encryption_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -912,6 +926,9 @@ func TestAccKubernetesClusterNodePool_security(t *testing.T) {
 secure_boot_enabled = false
 vtpm_enabled        = false
 `),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
@@ -1238,7 +1255,7 @@ func TestAccKubernetesClusterNodePool_snapshotId(t *testing.T) {
 	r := KubernetesClusterNodePoolResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
@@ -1275,7 +1292,7 @@ func TestAccKubernetesClusterNodePool_snapshotId(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.snapshotSource(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
@@ -1398,6 +1415,7 @@ func TestAccKubernetesClusterNodePool_virtualNetworkOwnershipRaceCondition(t *te
 				check.That("azurerm_kubernetes_cluster_node_pool.test3").ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1464,6 +1482,7 @@ func TestAccKubernetesClusterNodePool_updateVmSizeAfterFailureWithTempAndOrigina
 				}, data.ResourceName),
 			),
 		},
+		data.ImportStep("temporary_name_for_rotation"),
 		{
 			Config: r.manualScaleVMSkuConfig(data, "Standard_F4s_v2"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1479,7 +1498,7 @@ func TestAccKubernetesClusterNodePool_updateVmSizeAfterFailureWithTempWithoutOri
 	r := KubernetesClusterNodePoolResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the node pool, so there is nothing to import
 			Config: r.manualScaleVMSkuConfig(data, "Standard_F2s_v2"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),

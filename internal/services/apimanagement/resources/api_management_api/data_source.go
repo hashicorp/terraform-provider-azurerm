@@ -178,7 +178,7 @@ func dataSourceApiManagementApiRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("version", pointer.From(props.ApiVersion))
 			d.Set("version_set_id", pointer.From(props.ApiVersionSetId))
 			if err := d.Set("protocols", flattenApiManagementApiDataSourceProtocols(props.Protocols)); err != nil {
-				return fmt.Errorf("setting `protocols`: %s", err)
+				return fmt.Errorf("setting `protocols`: %+v", err)
 			}
 
 			if err := d.Set("subscription_key_parameter_names", flattenApiManagementApiDataSourceSubscriptionKeyParamNames(props.SubscriptionKeyParameterNames)); err != nil {

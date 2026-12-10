@@ -69,17 +69,17 @@ func resourceDataFactoryDatasetBinaryRead(d *pluginsdk.ResourceData, meta any) e
 	if properties := binaryTable.BinaryDatasetTypeProperties; properties != nil {
 		if httpServerLocation, ok := properties.Location.AsHTTPServerLocation(); ok {
 			if err := d.Set("http_server_location", helpers.FlattenDataFactoryDatasetHTTPServerLocation(httpServerLocation)); err != nil {
-				return fmt.Errorf("setting `http_server_location` for Data Factory Binary Dataset %s", err)
+				return fmt.Errorf("setting `http_server_location` for Data Factory Binary Dataset %+v", err)
 			}
 		}
 		if azureBlobStorageLocation, ok := properties.Location.AsAzureBlobStorageLocation(); ok {
 			if err := d.Set("azure_blob_storage_location", helpers.FlattenDataFactoryDatasetAzureBlobStorageLocation(azureBlobStorageLocation)); err != nil {
-				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Binary Dataset %s", err)
+				return fmt.Errorf("setting `azure_blob_storage_location` for Data Factory Binary Dataset %+v", err)
 			}
 		}
 		if sftpLocation, ok := properties.Location.AsSftpLocation(); ok {
 			if err := d.Set("sftp_server_location", helpers.FlattenDataFactoryDatasetSFTPLocation(sftpLocation)); err != nil {
-				return fmt.Errorf("setting `sftp_server_location` for Data Factory Binary Dataset %s", err)
+				return fmt.Errorf("setting `sftp_server_location` for Data Factory Binary Dataset %+v", err)
 			}
 		}
 

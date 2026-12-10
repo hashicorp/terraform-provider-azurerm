@@ -128,6 +128,7 @@ func TestAccAzureRMPolicySetDefinition_customUpdateParameters(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

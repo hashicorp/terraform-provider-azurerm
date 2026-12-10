@@ -41,11 +41,11 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			virtualMachine := resp.Model
 			if virtualMachine == nil {
-				return fmt.Errorf("checking model of existing %q: %+v", id.VirtualMachineId, err)
+				return fmt.Errorf("retrieving %s: `model` was nil", id.VirtualMachineId)
 			}
 
 			if virtualMachine.Properties == nil || virtualMachine.Properties.ApplicationProfile == nil || virtualMachine.Properties.ApplicationProfile.GalleryApplications == nil {
-				return fmt.Errorf("checking for presence of existing %q: %+v", id, err)
+				return fmt.Errorf("checking for presence of existing %q: no gallery applications were found", id)
 			}
 
 			for i, application := range pointer.From(virtualMachine.Properties.ApplicationProfile.GalleryApplications) {
@@ -72,7 +72,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 			}
 
-			return fmt.Errorf("checking for presence of existing %q: %+v", id, err)
+			return fmt.Errorf("checking for presence of existing %q: it was not found", id)
 		},
 		Timeout: 30 * time.Minute,
 	}

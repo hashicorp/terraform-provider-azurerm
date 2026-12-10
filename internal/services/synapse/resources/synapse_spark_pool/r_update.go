@@ -119,7 +119,7 @@ func resourceSynapseSparkPoolUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err := client.CreateOrUpdateThenPoll(ctx, *id, *existing.Model, bigdatapools.DefaultCreateOrUpdateOperationOptions()); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceSynapseSparkPoolRead(d, meta)

@@ -68,7 +68,7 @@ func dataSourceContainerRegistryRead(d *pluginsdk.ResourceData, meta any) error 
 			if *props.AdminUserEnabled {
 				credsResp, err := client.ListCredentials(ctx, id)
 				if err != nil {
-					return fmt.Errorf("retrieving credentials for %s: %s", id, err)
+					return fmt.Errorf("retrieving credentials for %s: %+v", id, err)
 				}
 
 				if credsModel := credsResp.Model; credsModel != nil {

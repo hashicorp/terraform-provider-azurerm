@@ -50,6 +50,7 @@ func TestAccStorageTable_basicAzureADAuth(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicAzureADAuthUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(

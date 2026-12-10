@@ -65,6 +65,7 @@ func TestAccDnsARecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).Key("records.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateRecords(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -72,6 +73,7 @@ func TestAccDnsARecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).Key("records.#").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -87,6 +89,7 @@ func TestAccDnsARecord_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -112,6 +115,7 @@ func TestAccDnsARecord_withAlias(t *testing.T) {
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "target_resource_id", targetResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withAliasUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -136,6 +140,7 @@ func TestAccDnsARecord_RecordsToAlias(t *testing.T) {
 				check.That(data.ResourceName).Key("records.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.AliasToRecords(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -161,6 +166,7 @@ func TestAccDnsARecord_AliasToRecords(t *testing.T) {
 				acceptance.TestCheckResourceAttrPair(data.ResourceName, "target_resource_id", targetResourceName, "id"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.AliasToRecordsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(

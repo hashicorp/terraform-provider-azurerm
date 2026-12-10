@@ -42,7 +42,7 @@ func resourceMsSqlManagedInstanceTransparentDataEncryptionRead(d *pluginsdk.Reso
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("managed_instance_id", managedInstanceId.ID())

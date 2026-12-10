@@ -104,6 +104,7 @@ func TestAccSynapseIntegrationRuntimeAzure_autoResolve(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -52,7 +52,7 @@ func resourceArmLoadBalancerRuleDelete(d *pluginsdk.ResourceData, meta any) erro
 				props.LoadBalancingRules = &lbRules
 
 				if err := client.CreateOrUpdateThenPoll(ctx, plbId, *model); err != nil {
-					return fmt.Errorf("Creating/Updating %s: %+v", id, err)
+					return fmt.Errorf("creating/updating %s: %+v", id, err)
 				}
 			}
 		}

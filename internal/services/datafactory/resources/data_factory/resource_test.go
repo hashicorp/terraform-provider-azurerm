@@ -92,6 +92,7 @@ func TestAccDataFactory_tagsUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("production"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.tagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -379,6 +380,7 @@ func TestAccDataFactory_globalParameterUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

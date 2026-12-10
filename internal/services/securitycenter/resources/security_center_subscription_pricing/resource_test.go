@@ -55,6 +55,7 @@ func TestAccSecurityCenterSubscriptionPricing_update(t *testing.T) {
 		{
 			Config: r.tier("Free", "AppServices"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("tier").HasValue("Free"),
 			),
 		},
@@ -77,6 +78,7 @@ func TestAccSecurityCenterSubscriptionPricing_multiplePricingResources(t *testin
 				acceptance.TestCheckResourceAttr("azurerm_security_center_subscription_pricing.test_key_vaults", "resource_type", "KeyVaults"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -239,7 +241,7 @@ func (SecurityCenterSubscriptionPricingResource) Exists(ctx context.Context, cli
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
-	return pointer.To(resp.Model.Properties != nil && resp.Model.Properties.PricingTier != pricings.PricingTierFree), nil
+	return pointer.To(resp.Model != nil && resp.Model.Properties != nil && resp.Model.Properties.PricingTier != pricings.PricingTierFree), nil
 }
 
 func (SecurityCenterSubscriptionPricingResource) tier(tier string, resource_type string) string {

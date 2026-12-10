@@ -34,7 +34,7 @@ func resourceAzureEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := client.EndpointsGet(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 

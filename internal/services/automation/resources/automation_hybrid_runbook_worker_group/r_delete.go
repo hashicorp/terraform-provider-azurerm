@@ -38,7 +38,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			)
 
 			if _, err = client.HybridRunbookWorkerGroupDelete(ctx, deleteId); err != nil {
-				return fmt.Errorf("deleting %s: %v", id, err)
+				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 			return nil
 		},

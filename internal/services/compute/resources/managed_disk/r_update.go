@@ -227,7 +227,7 @@ func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// whilst we need to shut this down, if we're not attached to anything there's no point
-	if shouldShutDown && disk.Model.ManagedBy == nil {
+	if shouldShutDown && (disk.Model == nil || disk.Model.ManagedBy == nil) {
 		shouldShutDown = false
 	}
 

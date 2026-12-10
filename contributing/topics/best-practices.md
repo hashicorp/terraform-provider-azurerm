@@ -400,7 +400,7 @@ return &managedclusters.ManagedClusterBootstrapProfile{
 
 ## Client & Package Dependencies
 
-Code under `internal/sdk`, `internal/preflight`, and `internal/services/*` must **never** import the monolithic `internal/clients` package directly (enforced by `make depscheck`). Importing `internal/clients` pulls every service's client, and the Azure SDK packages behind them, into every resource package's compile unit.
+Code under `internal/sdk`, `internal/preflight`, and `internal/services/*` must **never** import the monolithic `internal/clients` package, directly or through another package (enforced by `make lint`). Importing `internal/clients` pulls every service's client, and the Azure SDK packages behind them, into every resource package's compile unit.
 
 Instead:
 

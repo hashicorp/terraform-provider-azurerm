@@ -39,7 +39,7 @@ func resourceApiManagementApiOperationTagCreateUpdate(d *pluginsdk.ResourceData,
 			existing, err := client.TagGetByOperation(ctx, id)
 			if err != nil {
 				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for presence of existing Tag %q: %s", id, err)
+					return fmt.Errorf("checking for presence of existing Tag %q: %+v", id, err)
 				}
 			}
 

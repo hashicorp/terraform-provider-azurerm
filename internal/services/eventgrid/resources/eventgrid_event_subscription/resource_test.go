@@ -150,6 +150,7 @@ func TestAccEventGridEventSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("labels.2").HasValue("test2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -165,6 +166,7 @@ func TestAccEventGridEventSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("labels.2").HasValue("test6"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -354,6 +356,7 @@ func TestAccEventGridEventSubscription_deliveryPropertiesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("delivery_property.2.value").HasValue("this-value-is-secret!"),
 			),
 		},
+		data.ImportStep("delivery_property.2.value"),
 		{
 			Config: r.deliveryPropertiesUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -371,6 +374,7 @@ func TestAccEventGridEventSubscription_deliveryPropertiesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("delivery_property.2.value").HasValue("this-value-is-still-secret!"),
 			),
 		},
+		data.ImportStep("delivery_property.2.value"),
 	})
 }
 

@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceCertificateOrderCreate,
-		Read:   resourceAppServiceCertificateOrderRead,
-		Update: resourceAppServiceCertificateOrderUpdate,
-		Delete: resourceAppServiceCertificateOrderDelete,
+		Description: "Manages an App Service Certificate Order.",
+		Create:      resourceAppServiceCertificateOrderCreate,
+		Read:        resourceAppServiceCertificateOrderRead,
+		Update:      resourceAppServiceCertificateOrderUpdate,
+		Delete:      resourceAppServiceCertificateOrderDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := appservicecertificateorders.ParseCertificateOrderID(id)
 			return err

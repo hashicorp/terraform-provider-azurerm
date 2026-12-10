@@ -165,6 +165,7 @@ func TestAccCognitiveAccount_update(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_access_key").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -174,6 +175,7 @@ func TestAccCognitiveAccount_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Acceptance").HasValue("Test"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -492,6 +494,7 @@ func TestAccCognitiveAccount_aiServices_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.aiServices_complete(data),
 			Check: acceptance.ComposeTestCheckFunc(

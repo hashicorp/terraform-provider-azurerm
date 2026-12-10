@@ -1,0 +1,36 @@
+---
+name: "Pull Request Changed"
+
+# Untrusted half of the PR change relay (see README.md): when a PR is opened, edited, reopened or pushed to, saves which PR it was and what
+# happened as the wr_actions artifact. Consumed through pr-read-artifacts.yaml by pr-label-size.yaml, pr-label-type.yaml,
+# pr-waiting-response-remove-on-commit.yaml and teamcity-remove-label-on-commit.yaml, whose workflow_run triggers match this workflow's
+# display name ("Pull Request Changed") - renaming the name: above breaks them all.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  save-event:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Set Artifacts"
+        shell: bash
+        run: |
+          mkdir -p wr_actions
+          echo "${PR_NUMBER}" > wr_actions/prnumber.txt
+          echo "${EVENT_ACTION}" > wr_actions/action.txt
+          echo "${EVENT_BEFORE}" > wr_actions/before.txt
+          echo "${EVENT_AFTER}" > wr_actions/after.txt
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_AFTER: ${{ github.event.after }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: artifact
+          path: wr_actions
+          retention-days: 1

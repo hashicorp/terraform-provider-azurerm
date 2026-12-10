@@ -48,7 +48,7 @@ func resourceVirtualMachineExtensionsRead(d *pluginsdk.ResourceData, meta any) e
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %s", id.ExtensionName, err)
+		return fmt.Errorf("retrieving %s: %+v", id.ExtensionName, err)
 	}
 
 	d.Set("name", id.ExtensionName)

@@ -170,7 +170,7 @@ func dataSourceSearchServiceRead(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("flattening `identity`: %+v", err)
 		}
 		if err = d.Set("identity", flattenedIdentity); err != nil {
-			return fmt.Errorf("setting `identity`: %s", err)
+			return fmt.Errorf("setting `identity`: %+v", err)
 		}
 
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {

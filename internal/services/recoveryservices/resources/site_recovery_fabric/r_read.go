@@ -43,7 +43,7 @@ func resourceSiteRecoveryFabricRead(d *pluginsdk.ResourceData, meta any) error {
 			if details := props.CustomDetails; details != nil {
 				fabric, ok := details.(replicationfabrics.AzureFabricSpecificDetails)
 				if !ok {
-					return fmt.Errorf("expected `details` to be an AzureFabricSpecificDetails but it wasn't: %+v", details)
+					return fmt.Errorf("expected `details` to be an AzureFabricSpecificDetails but it was not: %+v", details)
 				}
 				d.Set("location", location.NormalizeNilable(fabric.Location))
 			}

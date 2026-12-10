@@ -203,7 +203,7 @@ func (c Client) GetAccount(ctx context.Context, id commonids.StorageAccountId) (
 
 	resp, err := c.ResourceManager.StorageAccounts.GetProperties(ctx, id, storageaccounts.DefaultGetPropertiesOperationOptions())
 	if err != nil {
-		return nil, fmt.Errorf("retrieving %s: %v", id, err)
+		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if resp.Model == nil {

@@ -62,7 +62,7 @@ func TestAccNetworkInterfaceApplicationGatewayBackendAddressPoolAssociation_dele
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentionally not using a DisappearsStep as this is a Virtual Resource
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -120,7 +120,7 @@ func (NetworkInterfaceApplicationGatewayBackendAddressPoolAssociationResource) E
 
 	config := helpers.FindNetworkInterfaceIPConfiguration(resp.Model.Properties.IPConfigurations, id.First.IpConfigurationName)
 	if config == nil {
-		return nil, fmt.Errorf("IP configuration was nil for %s: %+v", id, err)
+		return nil, fmt.Errorf("IP configuration was nil for %s", id)
 	}
 
 	found := false

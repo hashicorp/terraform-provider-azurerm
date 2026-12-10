@@ -40,7 +40,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(result.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 
 			managedInstanceId := commonids.NewSqlManagedInstanceID(id.SubscriptionId, id.ResourceGroupName, id.ManagedInstanceName)
@@ -54,7 +54,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if result.Model != nil && result.Model.Properties != nil && pointer.From(result.Model.Properties.Status) != manageddatabases.ManagedDatabaseStatusStopped {
 				ltrResp, err := longTermRetentionClient.Get(ctx, *id)
 				if err != nil {
-					return fmt.Errorf("retrieving Long Term Retention Policy for %s: %v", *id, err)
+					return fmt.Errorf("retrieving Long Term Retention Policy for %s: %+v", *id, err)
 				}
 
 				if ltrResp.Model != nil && ltrResp.Model.Properties != nil {
@@ -67,7 +67,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			shortTermRetentionResp, err := shortTermRetentionClient.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving Short Term Retention Policy for  %s: %v", *id, err)
+				return fmt.Errorf("retrieving Short Term Retention Policy for  %s: %+v", *id, err)
 			}
 
 			if shortTermRetentionResp.Model != nil && shortTermRetentionResp.Model.Properties != nil {

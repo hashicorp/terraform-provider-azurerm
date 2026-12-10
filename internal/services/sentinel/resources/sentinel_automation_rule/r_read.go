@@ -50,20 +50,20 @@ func resourceSentinelAutomationRuleRead(d *pluginsdk.ResourceData, meta any) err
 
 		conditionJSON, err := flattenAutomationRuleConditionsToJSON(tl.Conditions)
 		if err != nil {
-			return fmt.Errorf("flattening `condition_json`: %v", err)
+			return fmt.Errorf("flattening `condition_json`: %+v", err)
 		}
 		d.Set("condition_json", conditionJSON)
 
 		actionIncident, actionPlaybook, actionIncidentTask := flattenAutomationRuleActions(prop.Actions)
 
 		if err := d.Set("action_incident", actionIncident); err != nil {
-			return fmt.Errorf("setting `action_incident`: %v", err)
+			return fmt.Errorf("setting `action_incident`: %+v", err)
 		}
 		if err := d.Set("action_playbook", actionPlaybook); err != nil {
-			return fmt.Errorf("setting `action_playbook`: %v", err)
+			return fmt.Errorf("setting `action_playbook`: %+v", err)
 		}
 		if err := d.Set("action_incident_task", actionIncidentTask); err != nil {
-			return fmt.Errorf("setting `action_incident_task`: %v", err)
+			return fmt.Errorf("setting `action_incident_task`: %+v", err)
 		}
 	}
 

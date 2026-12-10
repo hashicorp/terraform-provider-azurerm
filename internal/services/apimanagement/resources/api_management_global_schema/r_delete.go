@@ -23,7 +23,7 @@ func resourceApiManagementGlobalSchemaDelete(d *pluginsdk.ResourceData, meta any
 	}
 
 	if _, err := client.GlobalSchemaDelete(ctx, *id, schema.DefaultGlobalSchemaDeleteOperationOptions()); err != nil {
-		return fmt.Errorf("deleting %s: %s", *id, err)
+		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 
 	return nil

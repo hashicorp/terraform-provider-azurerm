@@ -69,3 +69,4 @@ jobs:
       pull-requests: write
     with:
       label-name: "waiting-response"
+      issue-number: ${{ needs.add-or-remove-waiting-response.outputs.prnumber }}

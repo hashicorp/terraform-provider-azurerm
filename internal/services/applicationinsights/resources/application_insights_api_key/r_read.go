@@ -45,12 +45,12 @@ func resourceApplicationInsightsAPIKeyRead(d *pluginsdk.ResourceData, meta any) 
 		d.Set("name", model.Name)
 		if props := model.LinkedReadProperties; props != nil {
 			if err := d.Set("read_permissions", flattenApplicationInsightsAPIKeyLinkedProperties(props)); err != nil {
-				return fmt.Errorf("flattening `read_permissions `: %s", err)
+				return fmt.Errorf("flattening `read_permissions `: %+v", err)
 			}
 		}
 		if props := model.LinkedWriteProperties; props != nil {
 			if err := d.Set("write_permissions", flattenApplicationInsightsAPIKeyLinkedProperties(props)); err != nil {
-				return fmt.Errorf("flattening `write_permissions `: %s", err)
+				return fmt.Errorf("flattening `write_permissions `: %+v", err)
 			}
 		}
 	}

@@ -42,8 +42,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			model := existing.Model
 
-			if model.Properties == nil {
-				return fmt.Errorf("retrieving properties for %s for update: %+v", *id, err)
+			if model == nil || model.Properties == nil {
+				return fmt.Errorf("retrieving properties for %s for update: `properties` was nil", *id)
 			}
 
 			if model.Properties.Configuration == nil {
@@ -51,9 +51,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			secretsResp, err := client.ListSecrets(ctx, *id)
-			if err != nil || secretsResp.Model == nil {
+			if err != nil {
 				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
 					return fmt.Errorf("retrieving secrets for update for %s: %+v", *id, err)
+				}
+			} else if secretsResp.Model == nil {
+				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
+					return fmt.Errorf("retrieving secrets for update for %s: `model` was nil", *id)
 				}
 			}
 			model.Properties.Configuration.Secrets = helpers.UnpackContainerJobSecretsCollection(secretsResp.Model)
@@ -67,7 +71,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if d.HasChange("registry") {
 				model.Properties.Configuration.Registries, err = helpers.ExpandContainerAppJobRegistries(state.Registries)
 				if err != nil {
-					return fmt.Errorf("invalid registry config for %s: %v", id, err)
+					return fmt.Errorf("invalid registry config for %s: %+v", id, err)
 				}
 			}
 

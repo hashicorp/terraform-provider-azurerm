@@ -190,7 +190,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 			}
 
 			if err = model.flattenIdentity(respModel.Identity); err != nil {
-				return fmt.Errorf("flatten `identity`: %v", err)
+				return fmt.Errorf("flatten `identity`: %+v", err)
 			}
 
 			if props := respModel.Properties; props != nil {
@@ -209,7 +209,7 @@ func (DataSource) Read() sdk.ResourceFunc {
 				}
 				model.flattenNonComplianceMessages(props.NonComplianceMessages)
 				if err := model.flattenParameter(props.Parameters); err != nil {
-					return fmt.Errorf("flatten `parameters`: %v", err)
+					return fmt.Errorf("flatten `parameters`: %+v", err)
 				}
 				if v := props.PolicyDefinitionId; v != nil {
 					model.PolicyDefinitionId = *v

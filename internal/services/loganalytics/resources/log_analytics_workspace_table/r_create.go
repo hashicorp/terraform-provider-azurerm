@@ -15,7 +15,7 @@ import (
 	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - the workspace already has the table, this sets its retention and plan
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
@@ -56,7 +56,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, updateInput, metadata.SetIDCallback(&id)); err != nil {
-				return fmt.Errorf("failed to update table %s in workspace %s in resource group %s: %s", tableName, workspaceId.WorkspaceName, workspaceId.ResourceGroupName, err)
+				return fmt.Errorf("updating table %s in workspace %s in resource group %s: %+v", tableName, workspaceId.WorkspaceName, workspaceId.ResourceGroupName, err)
 			}
 
 			metadata.SetID(id)

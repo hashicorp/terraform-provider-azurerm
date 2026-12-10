@@ -108,7 +108,7 @@ func virtualHubCreateRefreshFunc(ctx context.Context, client *virtualwans.Virtua
 		res, err := client.VirtualHubsGet(ctx, id)
 		if err != nil {
 			if response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("%s doesn't exist", id)
+				return nil, "", fmt.Errorf("%s does not exist", id)
 			}
 			return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 		}
@@ -121,7 +121,7 @@ func virtualHubCreateRefreshFunc(ctx context.Context, client *virtualwans.Virtua
 
 		state := res.Model.Properties.RoutingState
 		if state != nil && *state == "Failed" {
-			return nil, "", fmt.Errorf("failed to provision routing on %s", id)
+			return nil, "", fmt.Errorf("routing state on %s is `Failed`", id)
 		}
 		return res, string(*res.Model.Properties.RoutingState), nil
 	}

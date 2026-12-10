@@ -65,6 +65,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_app_update(t *testing.T)
 				check.That(data.ResourceName).Key("subnet_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.app_update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -72,6 +73,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_app_update(t *testing.T)
 				check.That(data.ResourceName).Key("subnet_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -80,7 +82,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_app_disappears(t *testin
 	r := AppServiceSlotVirtualNetworkSwiftConnectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.app_basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -133,12 +135,14 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_function_update(t *testi
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.function_update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -147,7 +151,7 @@ func TestAccAppServiceSlotVirtualNetworkSwiftConnection_function_disappears(t *t
 	r := AppServiceSlotVirtualNetworkSwiftConnectionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.function_basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),

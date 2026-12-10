@@ -15,11 +15,12 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceApplicationGatewayCreate,
-		Read:     resourceApplicationGatewayRead,
-		Update:   resourceApplicationGatewayUpdate,
-		Delete:   resourceApplicationGatewayDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&applicationgateways.ApplicationGatewayId{}),
+		Description: "Manages an Application Gateway.",
+		Create:      resourceApplicationGatewayCreate,
+		Read:        resourceApplicationGatewayRead,
+		Update:      resourceApplicationGatewayUpdate,
+		Delete:      resourceApplicationGatewayDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&applicationgateways.ApplicationGatewayId{}),
 
 		Identity: &schema.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&applicationgateways.ApplicationGatewayId{}),

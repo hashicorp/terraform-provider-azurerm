@@ -76,6 +76,7 @@ func TestAccAppServiceCustomHostnameBinding_multiple(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -192,7 +192,7 @@ func dataSourceArmKeyVaultCertificateDataRead(d *pluginsdk.ResourceData, meta an
 	} else {
 		block, rest := pem.Decode([]byte(*pfx.Value))
 		if block == nil {
-			return fmt.Errorf("decoding certificate (%q): %+v", id.Name, err)
+			return fmt.Errorf("decoding certificate (%q): no PEM block was found", id.Name)
 		}
 		PEMBlocks = append(PEMBlocks, block)
 		for len(rest) > 0 {

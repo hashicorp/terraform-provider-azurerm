@@ -34,7 +34,7 @@ func resourceApiManagementApiSchemaRead(d *pluginsdk.ResourceData, meta any) err
 			return nil
 		}
 
-		return fmt.Errorf("making Read request for %s: %s", *id, err)
+		return fmt.Errorf("making Read request for %s: %+v", *id, err)
 	}
 
 	d.Set("resource_group_name", id.ResourceGroupName)
@@ -77,7 +77,7 @@ func convert2Str(rawVal any) (string, error) {
 	} else {
 		val, err := json.Marshal(rawVal)
 		if err != nil {
-			return "", fmt.Errorf("failed to marshal to json: %+v", err)
+			return "", fmt.Errorf("marshalling to json: %+v", err)
 		}
 		value = string(val)
 	}

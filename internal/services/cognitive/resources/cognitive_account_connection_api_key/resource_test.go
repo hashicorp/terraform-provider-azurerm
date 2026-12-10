@@ -130,6 +130,7 @@ func TestAccCognitiveAccountConnectionApiKey_aiServicesCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -144,6 +145,7 @@ func TestAccCognitiveAccountConnectionApiKey_azureOpenAICategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -158,6 +160,7 @@ func TestAccCognitiveAccountConnectionApiKey_appInsightsCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -172,6 +175,7 @@ func TestAccCognitiveAccountConnectionApiKey_cognitiveSearchCategory(t *testing.
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -186,6 +190,7 @@ func TestAccCognitiveAccountConnectionApiKey_apiKeyCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -200,6 +205,7 @@ func TestAccCognitiveAccountConnectionApiKey_groundingWithCustomSearchCategory(t
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -214,6 +220,7 @@ func TestAccCognitiveAccountConnectionApiKey_openAICategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -228,6 +235,7 @@ func TestAccCognitiveAccountConnectionApiKey_serpCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -242,6 +250,7 @@ func TestAccCognitiveAccountConnectionApiKey_serverlessCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -256,6 +265,7 @@ func TestAccCognitiveAccountConnectionApiKey_apiManagementCategory(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -270,6 +280,7 @@ func TestAccCognitiveAccountConnectionApiKey_appConfigCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -284,6 +295,7 @@ func TestAccCognitiveAccountConnectionApiKey_bingLLMSearchCategory(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -298,6 +310,7 @@ func TestAccCognitiveAccountConnectionApiKey_cognitiveServiceCategory(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key", "metadata"),
 	})
 }
 
@@ -312,6 +325,7 @@ func TestAccCognitiveAccountConnectionApiKey_groundingWithBingSearchCategory(t *
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -326,6 +340,7 @@ func TestAccCognitiveAccountConnectionApiKey_modelGatewayCategory(t *testing.T) 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 
@@ -340,6 +355,7 @@ func TestAccCognitiveAccountConnectionApiKey_pineconeCategory(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("api_key"),
 	})
 }
 

@@ -16,10 +16,11 @@ import (
 //	functionality will be added to these new resources instead.
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualMachineCreateUpdate,
-		Read:   resourceVirtualMachineRead,
-		Update: resourceVirtualMachineCreateUpdate,
-		Delete: resourceVirtualMachineDelete,
+		Description: "Manages a Virtual Machine.",
+		Create:      resourceVirtualMachineCreateUpdate,
+		Read:        resourceVirtualMachineRead,
+		Update:      resourceVirtualMachineCreateUpdate,
+		Delete:      resourceVirtualMachineDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := virtualmachines.ParseVirtualMachineID(id)
 			return err

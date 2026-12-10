@@ -113,6 +113,7 @@ func TestAccAppConfigurationKey_KVToVault(t *testing.T) {
 				check.That(data.ResourceName).Key("type").HasValue("kv"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.vaultKeyBasic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -120,6 +121,7 @@ func TestAccAppConfigurationKey_KVToVault(t *testing.T) {
 				check.That(data.ResourceName).Key("type").HasValue("vault"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -127,6 +129,7 @@ func TestAccAppConfigurationKey_KVToVault(t *testing.T) {
 				check.That(data.ResourceName).Key("type").HasValue("kv"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -223,6 +226,7 @@ func TestAccAppConfigurationKey_lockUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("locked").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.lockUpdate(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -230,6 +234,7 @@ func TestAccAppConfigurationKey_lockUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("locked").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

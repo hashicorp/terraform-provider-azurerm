@@ -22,7 +22,7 @@ func (t Resource) Update() sdk.ResourceFunc {
 
 			var config AssociationResourceModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			id, err := associationsinterface.ParseAssociationID(metadata.ResourceData.Id())
@@ -39,7 +39,7 @@ func (t Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.Update(ctx, *id, associationUpdate); err != nil {
-				return fmt.Errorf("updating %s: %v", *id, err)
+				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
 			return nil

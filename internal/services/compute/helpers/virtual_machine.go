@@ -368,17 +368,17 @@ func FlattenVirtualMachineOSDisk(ctx context.Context, disksClient *disks.DisksCl
 			if !response.WasNotFound(disk.HttpResponse) {
 				// whilst this is available as `input.ManagedDisk.StorageAccountType` it's not returned there
 				// however it's only available there for ephemeral os disks
-				if disk.Model.Sku != nil && storageAccountType == "" {
+				if disk.Model != nil && disk.Model.Sku != nil && storageAccountType == "" {
 					storageAccountType = string(*disk.Model.Sku.Name)
 				}
 
 				// same goes for Disk Size GB apparently
-				if diskSizeGb == 0 && disk.Model.Properties != nil && disk.Model.Properties.DiskSizeGB != nil {
+				if diskSizeGb == 0 && disk.Model != nil && disk.Model.Properties != nil && disk.Model.Properties.DiskSizeGB != nil {
 					diskSizeGb = int(*disk.Model.Properties.DiskSizeGB)
 				}
 
 				// same goes for Disk Encryption Set Id apparently
-				if disk.Model.Properties.Encryption != nil && disk.Model.Properties.Encryption.DiskEncryptionSetId != nil {
+				if disk.Model != nil && disk.Model.Properties != nil && disk.Model.Properties.Encryption != nil && disk.Model.Properties.Encryption.DiskEncryptionSetId != nil {
 					diskEncryptionSetId = *disk.Model.Properties.Encryption.DiskEncryptionSetId
 				}
 			}

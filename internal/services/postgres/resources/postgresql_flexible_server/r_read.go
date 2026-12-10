@@ -155,7 +155,7 @@ func resourcePostgresqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) e
 
 		sku, err := flattenFlexibleServerSku(model.Sku)
 		if err != nil {
-			return fmt.Errorf("flattening `sku_name` for %s: %v", id, err)
+			return fmt.Errorf("flattening `sku_name` for %s: %+v", id, err)
 		}
 
 		d.Set("sku_name", sku)

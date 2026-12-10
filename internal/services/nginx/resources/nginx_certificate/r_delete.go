@@ -25,7 +25,7 @@ func (m Resource) Delete() sdk.ResourceFunc {
 			client := nginxclient.From(meta.Client).NginxCertificate
 
 			if err := client.CertificatesDeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting %s: %v", id, err)
+				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 
 			return nil

@@ -75,6 +75,7 @@ func TestAccMonitorAutoScaleSetting_multipleProfiles(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.1.name").HasValue("secondary"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -138,6 +139,7 @@ func TestAccMonitorAutoScaleSetting_update(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.capacity.0.default").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.capacity(data, 2, 4, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -149,6 +151,7 @@ func TestAccMonitorAutoScaleSetting_update(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.capacity.0.default").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.capacity(data, 2, 45, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -160,6 +163,7 @@ func TestAccMonitorAutoScaleSetting_update(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.capacity.0.default").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -180,6 +184,7 @@ func TestAccMonitorAutoScaleSetting_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRules(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -193,6 +198,7 @@ func TestAccMonitorAutoScaleSetting_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -211,6 +217,7 @@ func TestAccMonitorAutoScaleSetting_customEmails(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.0.email.0.custom_emails.0").HasValue(fmt.Sprintf("acctest1-%d@example.com", data.RandomInteger)),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.emailUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -222,6 +229,7 @@ func TestAccMonitorAutoScaleSetting_customEmails(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.0.email.0.custom_emails.1").HasValue(fmt.Sprintf("acctest2-%d@example.com", data.RandomInteger)),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -263,6 +271,7 @@ func TestAccMonitorAutoScaleSetting_recurrenceUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.recurrence.0.minutes.0").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.recurrenceUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -276,6 +285,7 @@ func TestAccMonitorAutoScaleSetting_recurrenceUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.recurrence.0.minutes.0").HasValue("15"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

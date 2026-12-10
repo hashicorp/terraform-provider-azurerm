@@ -31,7 +31,7 @@ func resourceKustoIotHubDataConnectionCreate(d *pluginsdk.ResourceData, meta any
 		resp, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(resp.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 

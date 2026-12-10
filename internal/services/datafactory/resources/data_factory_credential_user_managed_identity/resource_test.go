@@ -74,6 +74,7 @@ func TestAccDataFactoryCredentialUserAssignedManagedIdentity_update(t *testing.T
 				check.That(data.ResourceName).Key("description").HasValue("ORIGINAL DESCRIPTION"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -82,6 +83,7 @@ func TestAccDataFactoryCredentialUserAssignedManagedIdentity_update(t *testing.T
 				check.That(data.ResourceName).Key("description").HasValue("UPDATED DESCRIPTION"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -37,7 +37,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 					return nil
 				}
 
-				return fmt.Errorf("checking if any contacts exist in key vault at url %q: %v", id.KeyVaultBaseUrl, err)
+				return fmt.Errorf("checking if any contacts exist in key vault at url %q: %+v", id.KeyVaultBaseUrl, err)
 			}
 
 			if _, err := client.DeleteCertificateContacts(ctx, id.KeyVaultBaseUrl); err != nil {

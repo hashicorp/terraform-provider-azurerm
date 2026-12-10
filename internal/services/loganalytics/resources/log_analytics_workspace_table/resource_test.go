@@ -24,7 +24,7 @@ func TestAccLogAnalyticsWorkspaceTable_updateTableRetention(t *testing.T) {
 	r := LogAnalyticsWorkspaceTableResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - cannot be imported, as reading it needs `workspace_id`
 			Config: r.updateRetention(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -34,8 +34,11 @@ func TestAccLogAnalyticsWorkspaceTable_updateTableRetention(t *testing.T) {
 				check.That(data.ResourceName).Key("total_retention_in_days").HasValue("32"),
 			),
 		},
-		{
+		{ // azignore:AZT012 - cannot be imported, as reading it needs `workspace_id`
 			Config: r.removeRetentionDays(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 			// The `retention_in_days` is an optional property, when it's not specified, the service will set a default value for it.
 			ExpectNonEmptyPlan: true,
 		},
@@ -47,7 +50,7 @@ func TestAccLogAnalyticsWorkspaceTable_plan(t *testing.T) {
 	r := LogAnalyticsWorkspaceTableResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - cannot be imported, as reading it needs `workspace_id`
 			Config: r.plan(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),

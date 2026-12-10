@@ -33,7 +33,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			if resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.NetworkRuleSets == nil {
-				return fmt.Errorf("reading Network Rule Set of %q: %+v", id, err)
+				return fmt.Errorf("reading Network Rule Set of %q: `properties.networkRuleSets` was nil", id)
 			}
 
 			networkRuleSet := resp.Model.Properties.NetworkRuleSets

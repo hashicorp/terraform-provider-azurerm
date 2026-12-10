@@ -50,7 +50,7 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, storageShareId.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %v", storageShareId.AccountId.AccountName, directoryName, storageShareId.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %+v", storageShareId.AccountId.AccountName, directoryName, storageShareId.ShareName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", storageShareId.AccountId.AccountName)
@@ -65,14 +65,14 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 
 	client, err := storageClient.FileShareDirectoriesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building File Share Directories Client: %v", err)
+		return fmt.Errorf("building File Share Directories Client: %+v", err)
 	}
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, storageShareId.ShareName, directoryName)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existing %s: %s", id, err)
+				return fmt.Errorf("checking for existing %s: %+v", id, err)
 			}
 		}
 
@@ -85,7 +85,7 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 		MetaData: metaData,
 	}
 	if _, err = client.Create(ctx, storageShareId.ShareName, directoryName, input); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
 
@@ -99,7 +99,7 @@ func resourceStorageShareDirectoryCreate(d *pluginsdk.ResourceData, meta any) er
 		RetryErrorStatusCodes: []int{http.StatusNotFound},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to become available: %v", id, err)
+		return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 	}
 
 	return resourceStorageShareDirectoryRead(d, meta)

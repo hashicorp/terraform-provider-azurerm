@@ -44,7 +44,7 @@ func resourceStorageContainerCreate(d *pluginsdk.ResourceData, meta any) error {
 		existing, err := containerClient.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for existing %q: %v", id, err)
+				return fmt.Errorf("checking for existing %q: %+v", id, err)
 			}
 		}
 		if !response.WasNotFound(existing.HttpResponse) {
@@ -70,7 +70,7 @@ func resourceStorageContainerCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	resp, err := containerClient.Create(ctx, id, payload)
 	if err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	if features.From(meta).PersistIDOnCreateBeforePollingForCompletion {
@@ -84,7 +84,7 @@ func resourceStorageContainerCreate(d *pluginsdk.ResourceData, meta any) error {
 	poller := pollers.NewPoller(pollerType, 5*time.Second, pollers.DefaultNumberOfDroppedConnectionsToAllow)
 
 	if err = poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for creation of %s: %v", id, err)
+		return fmt.Errorf("waiting for creation of %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

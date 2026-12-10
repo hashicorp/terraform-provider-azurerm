@@ -133,7 +133,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("identity") {
 				identityVal, err := identity.ExpandUserAssignedMapFromModel(state.Identity)
 				if err != nil {
-					return fmt.Errorf(`expanding "identity": %v`, err)
+					return fmt.Errorf(`expanding "identity": %+v`, err)
 				}
 				payload.Identity = identityVal
 			}

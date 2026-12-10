@@ -53,7 +53,7 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigDelete(d *pluginsdk.Resour
 		TargetStatusCode: pointer.To(http.StatusNotFound),
 	})
 	if err := deletePoller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting the deletion of %s: %v", *id, err)
+		return fmt.Errorf("waiting the deletion of %s: %+v", *id, err)
 	}
 
 	namespaceId := namespaces.NewNamespaceID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName)
@@ -87,7 +87,7 @@ func resourceServiceBusNamespaceDisasterRecoveryConfigDelete(d *pluginsdk.Resour
 	}
 
 	if _, err := nameFreeWait.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("checking if the name for %s has become free: %v", *id, err)
+		return fmt.Errorf("checking if the name for %s has become free: %+v", *id, err)
 	}
 
 	return nil

@@ -55,7 +55,7 @@ func dataSourceManagedApiRead(d *schema.ResourceData, meta any) error {
 	resp, err := client.Get(ctx, id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("%s was not found", err)
+			return fmt.Errorf("%+v was not found", err)
 		}
 
 		return fmt.Errorf("retrieving %s: %+v", id, err)

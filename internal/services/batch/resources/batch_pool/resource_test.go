@@ -434,6 +434,7 @@ func TestAccBatchPool_validateResourceFileWithIdentityReference(t *testing.T) {
 			Config: r.validateResourceFileWithIdentityReference(data),
 			Check:  acceptance.ComposeTestCheckFunc(check.That(data.ResourceName).ExistsInAzure(r)),
 		},
+		data.ImportStep("stop_pending_resize_operation"),
 	})
 }
 
@@ -686,6 +687,7 @@ func TestAccBatchPool_extensions(t *testing.T) {
 				check.That(data.ResourceName).Key("extensions.0.automatic_upgrade_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("stop_pending_resize_operation", "extensions.0.protected_settings"),
 	})
 }
 
@@ -706,6 +708,7 @@ func TestAccBatchPool_extensionsWithEmptySettings(t *testing.T) {
 				check.That(data.ResourceName).Key("extensions.0.settings_json").HasValue("{}"),
 			),
 		},
+		data.ImportStep("stop_pending_resize_operation", "extensions.0.protected_settings"),
 	})
 }
 

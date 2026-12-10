@@ -104,6 +104,7 @@ func TestAccNewRelicMonitor_identity(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

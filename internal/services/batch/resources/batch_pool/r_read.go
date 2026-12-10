@@ -219,7 +219,7 @@ func resourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("target_node_communication_mode", targetNodeCommunicationMode)
 
 			if err := d.Set("network_configuration", flattenBatchPoolNetworkConfiguration(props.NetworkConfiguration)); err != nil {
-				return fmt.Errorf("setting `network_configuration`: %v", err)
+				return fmt.Errorf("setting `network_configuration`: %+v", err)
 			}
 		}
 	}

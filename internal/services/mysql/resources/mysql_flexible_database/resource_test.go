@@ -111,6 +111,7 @@ func TestAccMySQLFlexibleDatabase_utf8Aliases(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config:             r.charsetAndCollation(data, "utf8", "utf8_unicode_ci"),
 			PlanOnly:           true,

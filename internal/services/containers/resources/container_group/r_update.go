@@ -27,7 +27,7 @@ func resourceContainerGroupUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := client.ContainerGroupsGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("reading %s: %v", id, err)
+		return fmt.Errorf("reading %s: %+v", id, err)
 	}
 	if existing.Model == nil {
 		return fmt.Errorf("reading %s: `model` was nil", id)

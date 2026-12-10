@@ -71,6 +71,7 @@ func TestAccAutomationVariableDateTime_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("2019-04-24T21:40:54.074Z"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -79,6 +80,7 @@ func TestAccAutomationVariableDateTime_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("2019-04-20T08:40:04.02Z"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -86,6 +88,7 @@ func TestAccAutomationVariableDateTime_basicCompleteUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("value").HasValue("2019-04-24T21:40:54.074Z"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

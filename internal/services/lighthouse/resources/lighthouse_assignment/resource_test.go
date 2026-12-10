@@ -42,6 +42,7 @@ func TestAccLighthouseAssignment_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("name").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -90,6 +91,7 @@ func TestAccLighthouseAssignment_emptyID(t *testing.T) {
 				check.That(data.ResourceName).Key("name").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

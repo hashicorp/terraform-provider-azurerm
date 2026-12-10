@@ -34,7 +34,7 @@ func resourcePrivateLinkServiceCreate(d *pluginsdk.ResourceData, meta any) error
 		existing, err := client.Get(ctx, id, privatelinkservices.DefaultGetOperationOptions())
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 		if !response.WasNotFound(existing.HttpResponse) {
@@ -86,7 +86,7 @@ func resourcePrivateLinkServiceCreate(d *pluginsdk.ResourceData, meta any) error
 	stateConf.Timeout = d.Timeout(pluginsdk.TimeoutCreate)
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for %s to become available: %s", id, err)
+		return fmt.Errorf("waiting for %s to become available: %+v", id, err)
 	}
 
 	return resourcePrivateLinkServiceRead(d, meta)

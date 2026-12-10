@@ -135,6 +135,7 @@ func TestAccStorageBlob_blockEmptyAccessTier(t *testing.T) {
 				check.That(data.ResourceName).Key("access_tier").HasValue("Hot"),
 			),
 		},
+		data.ImportStep("parallelism", "size", "type"),
 		{
 			Config: r.blockEmptyAccessTier(data, blobs.Cool),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -142,6 +143,7 @@ func TestAccStorageBlob_blockEmptyAccessTier(t *testing.T) {
 				check.That(data.ResourceName).Key("access_tier").HasValue("Cool"),
 			),
 		},
+		data.ImportStep("parallelism", "size", "type"),
 	})
 }
 
