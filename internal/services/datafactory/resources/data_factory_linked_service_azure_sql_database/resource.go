@@ -6,30 +6,31 @@ package data_factory_linked_service_azure_sql_database
 import (
 	"time"
 
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/resources/data_factory_linked_service_azure_sql_database/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory"
 )
 
-type ServicePrincipalKey struct {
-	LinkedServiceName string `tfschema:"linked_service_name"`
-	SecretName        string `tfschema:"secret_name"`
-	SecretVersion     string `tfschema:"secret_version"`
-}
+const linkedServiceTypeAzureSqlDatabase = "AzureSqlDatabase"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Manages a Linked Service (connection) between Azure SQL Database and Azure Data Factory.",
-		Create:      resourceDataFactoryLinkedServiceAzureSQLDatabaseCreateUpdate,
+		Create:      resourceDataFactoryLinkedServiceAzureSQLDatabaseCreate,
 		Read:        resourceDataFactoryLinkedServiceAzureSQLDatabaseRead,
-		Update:      resourceDataFactoryLinkedServiceAzureSQLDatabaseCreateUpdate,
+		Update:      resourceDataFactoryLinkedServiceAzureSQLDatabaseUpdate,
 		Delete:      resourceDataFactoryLinkedServiceAzureSQLDatabaseDelete,
 
+		SchemaVersion: 1,
+		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{
+			0: migration.V0ToV1{},
+		}),
+
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
-			_, err := parse.LinkedServiceID(id)
+			_, err := linkedservices.ParseLinkedServiceID(id)
 			return err
-		}, helpers.ImportDataFactoryLinkedService(datafactory.TypeBasicLinkedServiceTypeAzureSQLDatabase)),
+		}, helpers.ImportDataFactoryLinkedServiceOfType(linkedServiceTypeAzureSqlDatabase)),
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

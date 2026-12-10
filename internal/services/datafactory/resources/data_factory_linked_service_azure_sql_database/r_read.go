@@ -9,94 +9,99 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
-	"github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory"
 )
 
 func resourceDataFactoryLinkedServiceAzureSQLDatabaseRead(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryclient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServicesClient
+
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := parse.LinkedServiceID(d.Id())
+	id, err := linkedservices.ParseLinkedServiceID(d.Id())
 	if err != nil {
 		return err
 	}
 
-	dataFactoryId := factories.NewFactoryID(id.SubscriptionId, id.ResourceGroup, id.FactoryName)
-
-	resp, err := client.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := client.Get(ctx, *id, linkedservices.DefaultGetOperationOptions())
 	if err != nil {
-		if response.WasNotFound(resp.Response.Response) {
+		if response.WasNotFound(resp.HttpResponse) {
 			d.SetId("")
 			return nil
 		}
 
-		return fmt.Errorf("retrieving Data Factory Azure SQL Database %s: %+v", *id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	d.Set("name", resp.Name)
-	d.Set("data_factory_id", dataFactoryId.ID())
+	d.Set("name", id.LinkedServiceName)
+	d.Set("data_factory_id", factories.NewFactoryID(id.SubscriptionId, id.ResourceGroupName, id.FactoryName).ID())
 
-	sql, ok := resp.Properties.AsAzureSQLDatabaseLinkedService()
-	if !ok {
-		return fmt.Errorf("classifying Data Factory Azure SQL Database %s: Expected: %q Received: %q", *id, datafactory.TypeBasicLinkedServiceTypeAzureSQLDatabase, *resp.Type)
-	}
-
-	if sql != nil {
-		if sql.Tenant != nil {
-			d.Set("tenant_id", sql.Tenant)
+	if model := resp.Model; model != nil {
+		props, ok := model.Properties.(linkedservices.AzureSqlDatabaseLinkedService)
+		if !ok {
+			return fmt.Errorf("classifying %s: expected `AzureSqlDatabaseLinkedService`, received %T", id, model.Properties)
 		}
 
-		if sql.ServicePrincipalID != nil {
-			d.Set("service_principal_id", sql.ServicePrincipalID)
+		d.Set("description", pointer.From(props.Description))
+
+		additionalProperties, err := helpers.GetLinkedServiceAdditionalProperties(resp.HttpResponse)
+		if err != nil {
+			return fmt.Errorf("retrieving `additional_properties` for %s: %+v", id, err)
+		}
+
+		if err := d.Set("additional_properties", helpers.FlattenLinkedServiceAdditionalProperties(additionalProperties)); err != nil {
+			return fmt.Errorf("setting `additional_properties`: %+v", err)
+		}
+
+		if err := d.Set("annotations", helpers.FlattenDataFactoryAnnotations(props.Annotations)); err != nil {
+			return fmt.Errorf("setting `annotations`: %+v", err)
+		}
+
+		if err := d.Set("parameters", flattenLinkedServiceParameters(props.Parameters)); err != nil {
+			return fmt.Errorf("setting `parameters`: %+v", err)
+		}
+
+		integrationRuntimeName := ""
+		if connectVia := props.ConnectVia; connectVia != nil {
+			integrationRuntimeName = connectVia.ReferenceName
+		}
+		d.Set("integration_runtime_name", integrationRuntimeName)
+
+		typeProps := props.TypeProperties
+
+		if tenant, ok := pointer.From(typeProps.Tenant).(string); ok {
+			d.Set("tenant_id", tenant)
+		}
+
+		if typeProps.ServicePrincipalId != nil {
+			servicePrincipalId, _ := pointer.From(typeProps.ServicePrincipalId).(string)
+			d.Set("service_principal_id", servicePrincipalId)
 			d.Set("use_managed_identity", false)
 		} else {
 			d.Set("use_managed_identity", true)
 		}
-	}
 
-	if sql.ConnectionString != nil {
-		if val, ok := sql.ConnectionString.(map[string]any); ok {
-			if val["type"] != "SecureString" {
-				if err := d.Set("key_vault_connection_string", helpers.FlattenAzureKeyVaultConnectionString(val)); err != nil {
+		if connectionString, ok := pointer.From(typeProps.ConnectionString).(map[string]any); ok {
+			if connectionString["type"] != string(helpers.SecretTypeSecureString) {
+				if err := d.Set("key_vault_connection_string", helpers.FlattenAzureKeyVaultConnectionString(connectionString)); err != nil {
 					return fmt.Errorf("setting `key_vault_connection_string`: %+v", err)
 				}
 			}
 		}
-	}
 
-	d.Set("additional_properties", sql.AdditionalProperties)
-	d.Set("description", sql.Description)
-
-	if password := sql.Password; password != nil {
-		if keyVaultPassword, ok := password.AsAzureKeyVaultSecretReference(); ok {
-			if err := d.Set("key_vault_password", helpers.FlattenAzureKeyVaultSecretReference(keyVaultPassword)); err != nil {
-				return fmt.Errorf("setting `key_vault_password`: %+v", err)
-			}
+		if err := d.Set("key_vault_password", flattenAzureKeyVaultSecretReference(typeProps.Password)); err != nil {
+			return fmt.Errorf("setting `key_vault_password`: %+v", err)
 		}
-	}
 
-	if err := d.Set("annotations", helpers.FlattenDataFactoryAnnotations(sql.Annotations)); err != nil {
-		return fmt.Errorf("setting `annotations`: %+v", err)
-	}
-
-	if err := d.Set("parameters", helpers.FlattenLinkedServiceParameters(sql.Parameters)); err != nil {
-		return fmt.Errorf("setting `parameters`: %+v", err)
-	}
-
-	if connectVia := sql.ConnectVia; connectVia != nil {
-		if connectVia.ReferenceName != nil {
-			d.Set("integration_runtime_name", connectVia.ReferenceName)
+		credentialName := ""
+		if credential := typeProps.Credential; credential != nil {
+			credentialName = credential.ReferenceName
 		}
-	}
-
-	if credential := sql.Credential; credential != nil {
-		d.Set("credential_name", pointer.From(credential.ReferenceName))
+		d.Set("credential_name", credentialName)
 	}
 
 	return nil

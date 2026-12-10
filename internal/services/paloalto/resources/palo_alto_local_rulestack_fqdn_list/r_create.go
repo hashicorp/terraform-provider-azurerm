@@ -68,7 +68,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Properties: props,
 			}
 
-			if _, err = client.FqdnListLocalRulestackCreateOrUpdate(ctx, id, fqdnList); err != nil {
+			if err = client.FqdnListLocalRulestackCreateOrUpdateThenPoll(ctx, id, fqdnList); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
