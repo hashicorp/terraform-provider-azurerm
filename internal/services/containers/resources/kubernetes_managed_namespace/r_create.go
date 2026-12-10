@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
@@ -46,9 +47,17 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
+			quota := model.ResourceQuota[0]
 			payload := managednamespaces.ManagedNamespace{
-				Location:   location.Normalize(model.Location),
-				Properties: &managednamespaces.NamespaceProperties{},
+				Location: location.Normalize(model.Location),
+				Properties: &managednamespaces.NamespaceProperties{
+					DefaultResourceQuota: &managednamespaces.ResourceQuota{
+						CpuRequest:    pointer.To(quota.CPURequest),
+						CpuLimit:      pointer.To(quota.CPULimit),
+						MemoryRequest: pointer.To(quota.MemoryRequest),
+						MemoryLimit:   pointer.To(quota.MemoryLimit),
+					},
+				},
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, metadata.SetIDCallback(&id)); err != nil {

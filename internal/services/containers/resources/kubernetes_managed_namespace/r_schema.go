@@ -21,6 +21,32 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ForceNew: true,
 		},
 
+		"resource_quota": {
+			Type:     pluginsdk.TypeList,
+			Required: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"cpu_request": {
+						Type:     pluginsdk.TypeString,
+						Required: true,
+					},
+					"cpu_limit": {
+						Type:     pluginsdk.TypeString,
+						Required: true,
+					},
+					"memory_request": {
+						Type:     pluginsdk.TypeString,
+						Required: true,
+					},
+					"memory_limit": {
+						Type:     pluginsdk.TypeString,
+						Required: true,
+					},
+				},
+			},
+		},
+
 		"tags": commonschema.Tags(),
 	}
 }
