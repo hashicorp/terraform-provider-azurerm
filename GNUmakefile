@@ -15,26 +15,27 @@ TF_SCHEMA_PANIC_ON_ERROR=1
 TOOLS_BIN=.tools/bin
 ACTIONLINT=$(TOOLS_BIN)/actionlint
 CHANGELOGGY=$(TOOLS_BIN)/changeloggy
+CHECKMAKE=$(TOOLS_BIN)/checkmake
+DEADCODE=$(TOOLS_BIN)/deadcode-golangci
 GOFUMPT=$(TOOLS_BIN)/gofumpt
 GOIMPORTS=$(TOOLS_BIN)/goimports
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 GOTESTSUM=$(TOOLS_BIN)/gotestsum
 LICENSE_EYE=$(TOOLS_BIN)/license-eye
+SHFMT=$(TOOLS_BIN)/shfmt
 TCTEST=$(TOOLS_BIN)/tctest
 TERRAFMT=$(TOOLS_BIN)/terrafmt
 TFPROVIDERDOCS=$(TOOLS_BIN)/tfproviderdocs
 PATH := $(CURDIR)/$(TOOLS_BIN):$(PATH)
 
-# non-Go tools also live in .tools/bin at pinned versions, but the pins are here (dependabot
-# cannot bump them): shellcheck, lychee, typos and zizmor are static binaries downloaded from their github
-# releases, yamllint
-# is pip installed into a repo-local venv and markdownlint-cli2 is npm installed into a repo-local
-# prefix. all rebuild when this makefile changes.
+# non-Go tools also live in .tools/bin at pinned versions (dependabot cannot bump them): shellcheck, lychee, typos and zizmor are static binaries
+# downloaded from their github releases at the versions here, yamllint is pip installed into a repo-local venv from .tools/checksums-python.txt
+# and markdownlint-cli2 is npm installed into a repo-local prefix from .tools/npm/package.json. every download is checked against a hash kept
+# in the repo and is not used when it differs. to upgrade one: change its version, run `make tool-checksums`, commit both - without the second
+# step the next build stops. all rebuild when this makefile changes.
 LYCHEE_VERSION=v0.24.2
-MARKDOWNLINT_CLI2_VERSION=0.23.2
 SHELLCHECK_VERSION=v0.11.0
 TYPOS_VERSION=v1.50.1
-YAMLLINT_VERSION=1.38.0
 ZIZMOR_VERSION=v1.30.1
 LYCHEE=$(TOOLS_BIN)/lychee
 MARKDOWNLINT=$(TOOLS_BIN)/markdownlint-cli2
@@ -70,32 +71,32 @@ $(TOOLS_BIN):
 
 $(SHELLCHECK): GNUmakefile | $(TOOLS_BIN)
 	@echo "==> Downloading shellcheck $(SHELLCHECK_VERSION)..."
-	@curl -sSfL https://github.com/koalaman/shellcheck/releases/download/$(SHELLCHECK_VERSION)/shellcheck-$(SHELLCHECK_VERSION).$(HOST_OS).$(HOST_ARCH).tar.xz | tar -xJO shellcheck-$(SHELLCHECK_VERSION)/shellcheck > $@ && chmod +x $@
+	@bash scripts/tool-download.sh koalaman/shellcheck $(SHELLCHECK_VERSION) shellcheck-$(SHELLCHECK_VERSION).$(HOST_OS).$(HOST_ARCH).tar.xz shellcheck-$(SHELLCHECK_VERSION)/shellcheck $@
 
 $(LYCHEE): GNUmakefile | $(TOOLS_BIN)
 	@echo "==> Downloading lychee $(LYCHEE_VERSION)..."
 	@case "$(HOST_OS)" in darwin) target=apple-darwin;; *) target=unknown-linux-gnu;; esac; \
-		curl -sSfL https://github.com/lycheeverse/lychee/releases/download/lychee-$(LYCHEE_VERSION)/lychee-$(HOST_ARCH)-$$target.tar.gz | tar -xzO --strip-components=1 lychee-$(HOST_ARCH)-$$target/lychee > $@ && chmod +x $@
+		bash scripts/tool-download.sh lycheeverse/lychee lychee-$(LYCHEE_VERSION) lychee-$(HOST_ARCH)-$$target.tar.gz lychee-$(HOST_ARCH)-$$target/lychee $@
 
 $(TYPOS): GNUmakefile | $(TOOLS_BIN)
 	@echo "==> Downloading typos $(TYPOS_VERSION)..."
 	@case "$(HOST_OS)" in darwin) target=apple-darwin;; *) target=unknown-linux-musl;; esac; \
-		curl -sSfL https://github.com/crate-ci/typos/releases/download/$(TYPOS_VERSION)/typos-$(TYPOS_VERSION)-$(HOST_ARCH)-$$target.tar.gz | tar -xzO ./typos > $@ && chmod +x $@
+		bash scripts/tool-download.sh crate-ci/typos $(TYPOS_VERSION) typos-$(TYPOS_VERSION)-$(HOST_ARCH)-$$target.tar.gz ./typos $@
 
-$(YAMLLINT): GNUmakefile | $(TOOLS_BIN)
+$(YAMLLINT): GNUmakefile .tools/checksums-python.txt | $(TOOLS_BIN)
 	@command -v python3 >/dev/null || (echo "python3 is required to install yamllint (macOS: xcode CLT; Debian/Ubuntu: apt install python3-venv)" && exit 1)
-	@echo "==> Installing yamllint $(YAMLLINT_VERSION) into .tools/venv..."
-	@python3 -m venv .tools/venv && .tools/venv/bin/pip install -q yamllint==$(YAMLLINT_VERSION) && ln -sf ../venv/bin/yamllint $@
+	@echo "==> Installing yamllint into .tools/venv (versions pinned in .tools/checksums-python.txt)..."
+	@python3 -m venv .tools/venv && .tools/venv/bin/pip install -q --require-hashes -r .tools/checksums-python.txt && ln -sf ../venv/bin/yamllint $@
 
 $(ZIZMOR): GNUmakefile | $(TOOLS_BIN)
 	@echo "==> Downloading zizmor $(ZIZMOR_VERSION)..."
 	@case "$(HOST_OS)" in darwin) target=apple-darwin;; *) target=unknown-linux-gnu;; esac; \
-		curl -sSfL https://github.com/zizmorcore/zizmor/releases/download/$(ZIZMOR_VERSION)/zizmor-$(HOST_ARCH)-$$target.tar.gz | tar -xzO zizmor > $@ && chmod +x $@
+		bash scripts/tool-download.sh zizmorcore/zizmor $(ZIZMOR_VERSION) zizmor-$(HOST_ARCH)-$$target.tar.gz zizmor $@
 
-$(MARKDOWNLINT): GNUmakefile | $(TOOLS_BIN)
+$(MARKDOWNLINT): GNUmakefile .tools/npm/package.json .tools/npm/package-lock.json | $(TOOLS_BIN)
 	@command -v npm >/dev/null || (echo "npm is required to install markdownlint-cli2 (macOS: brew install node; Debian/Ubuntu: apt install npm)" && exit 1)
-	@echo "==> Installing markdownlint-cli2 $(MARKDOWNLINT_CLI2_VERSION) into .tools/npm..."
-	@npm install --silent --no-audit --no-fund --prefix .tools/npm markdownlint-cli2@$(MARKDOWNLINT_CLI2_VERSION) && ln -sf ../npm/node_modules/.bin/markdownlint-cli2 $@
+	@echo "==> Installing markdownlint-cli2 into .tools/npm (versions pinned in .tools/npm/package-lock.json)..."
+	@npm ci --silent --no-audit --no-fund --ignore-scripts --prefix .tools/npm && ln -sf ../npm/node_modules/.bin/markdownlint-cli2 $@
 
 default: build
 
@@ -115,8 +116,13 @@ golangci-fix: ## renamed to lint-fix
 	@echo "NOTE: 'make golangci-fix' has been renamed to 'make lint-fix' and will be removed in the future."
 	@$(MAKE) lint-fix
 
+# TODO: remove mid 2027 or later, it was only renamed at the end of 2026
+pr-check: ## renamed to pr-checks
+	@echo "NOTE: 'make pr-check' has been renamed to 'make pr-checks' and will be removed in the future."
+	@$(MAKE) pr-checks
+
 ##@ Build & Generate
-tools: $(ACTIONLINT) $(CHANGELOGGY) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
+tools: $(ACTIONLINT) $(CHANGELOGGY) $(CHECKMAKE) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(SHFMT) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
 	go install -ldflags="-w"
@@ -134,6 +140,11 @@ gencheck: generate ## Check that generated code matches what is committed
 	@echo "==> Comparing generated code to committed code..."
 	@git diff --compact-summary --exit-code -- ./ || \
 		(echo; echo "Unexpected difference in generated code. Run 'make generate' to update the generated code and commit."; echo "If you added or modified a resource, ensure 'go generate' directives are up to date."; exit 1)
+
+# Its own step, not a golangci linter: make generate brings back the unused parts of generated resource IDs, so they are put back before comparing.
+# TODO: once make generate no longer creates the resource ID parse and validate files, fold this into golangci-lint as the deadcode linter.
+deadcode: $(DEADCODE) $(GOIMPORTS) ## Remove code nothing uses, and fail if any was found
+	@sh "$(CURDIR)/scripts/checks/deadcode.sh"
 
 ##@ Formatting & Quick Checks
 # All top-level locations containing Go source, excluding vendor.
@@ -213,6 +224,13 @@ zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor in s
 	@echo "==> Auditing workflows with zizmor..."
 	@$(ZIZMOR) --pedantic .
 
+tool-checksums: ## Rewrite the hashes that tool downloads are checked against, after changing a pinned version (needs gh and npm)
+	@echo "==> Rewriting .tools/checksums.txt, .tools/checksums-python.txt and .tools/npm/package-lock.json..."
+	@bash scripts/tool-checksums.sh koalaman/shellcheck $(SHELLCHECK_VERSION) 'shellcheck-$(SHELLCHECK_VERSION)\.(darwin|linux)\.(aarch64|x86_64)\.tar\.xz' lycheeverse/lychee lychee-$(LYCHEE_VERSION) 'lychee-(aarch64|x86_64)-(apple-darwin|unknown-linux-gnu)\.tar\.gz' crate-ci/typos $(TYPOS_VERSION) 'typos-$(TYPOS_VERSION)-(aarch64|x86_64)-(apple-darwin|unknown-linux-musl)\.tar\.gz' zizmorcore/zizmor $(ZIZMOR_VERSION) 'zizmor-(aarch64|x86_64)-(apple-darwin|unknown-linux-gnu)\.tar\.gz'
+
+tool-checksums-show: ## Show the hashes that tool downloads are checked against, changing nothing
+	@bash scripts/tool-checksums.sh show
+
 copyright: $(LICENSE_EYE) ## Check copyright headers with license-eye (config in .licenserc.yaml)
 	@echo "==> Checking copyright headers with license-eye..."
 	@$(LICENSE_EYE) header check
@@ -221,10 +239,28 @@ copyright-fix: $(LICENSE_EYE) ## Add missing copyright headers with license-eye
 	@echo "==> Adding missing copyright headers with license-eye..."
 	@$(LICENSE_EYE) header fix
 
+# shellcheck and shfmt both look at every shell script in these folders, found afresh on each run (vendor is not ours to fix). shellcheck's
+# extra rules are in .shellcheckrc, and shfmt holds the layout to two spaces with case branches indented
+SHELL_SCRIPT_DIRS=.teamcity examples internal scripts
+SHELL_SCRIPTS_FIND=find $(SHELL_SCRIPT_DIRS) -name '*.sh' -not -path '*/.terraform/*'
+SHFMT_FLAGS=-i 2 -ci
+
 shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck
 	@echo "==> Checking shell scripts with shellcheck..."
-	@$(SHELLCHECK) scripts/*.sh scripts/checks/*.sh scripts/automation/*.sh || \
+	@$(SHELLCHECK) $$($(SHELL_SCRIPTS_FIND)) || \
 		(echo; echo "ShellCheck found issues in shell scripts."; echo "Review the errors above and fix them. See https://www.shellcheck.net/ for detailed explanations of each rule."; exit 1)
+
+checkmake: $(CHECKMAKE) ## Check this makefile with checkmake (config in .checkmake.ini)
+	@echo "==> Checking the makefile with checkmake..."
+	@$(CHECKMAKE) --config .checkmake.ini GNUmakefile || (echo; echo "The makefile has problems. A target that makes no file goes in .PHONY, and no target may be defined twice."; exit 1)
+
+shfmt: $(SHFMT) ## Check shell scripts are formatted with shfmt
+	@echo "==> Checking shell script formatting with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -d $$($(SHELL_SCRIPTS_FIND)) || (echo; echo "Shell scripts are not formatted. Run 'make shfmt-fix' to format them."; exit 1)
+
+shfmt-fix: $(SHFMT) ## Format shell scripts with shfmt
+	@echo "==> Formatting shell scripts with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -w $$($(SHELL_SCRIPTS_FIND))
 
 typos: $(TYPOS) ## Check spelling in code, docs and examples with typos (config in .typos.toml)
 	@echo "==> Checking spelling with typos..."
@@ -369,6 +405,10 @@ schemagen: ## Generate a schema snapshot (RESOURCE_TYPE=<resource>)
 resource-counts: ## Print the number of resources and data sources in the provider
 	@go test -v ./internal/provider -run=TestProvider_counts
 
-pr-check: generate build test lint website-lint ## Run the same set of checks CI runs against a PR
+# The checks a pull request gets in CI, so keep it in step with the pull_request workflows in .github/workflows. Left out: the acceptance tests and
+# the changelog entry check, which need what only CI has, the TeamCity settings check, which needs Java and Maven, and the few small checks that are
+# a script with no make target. Commit or stage your changes first, as gencheck compares against what is committed. `make -k pr-checks` carries on
+# past a failure to show them all.
+pr-checks: depscheck copyright quick-checks shellcheck shfmt checkmake typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate golangci-with-modules lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck checkmake shfmt shfmt-fix zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check pr-checks

@@ -13,13 +13,12 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupinstanceresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceDataProtectionBackupInstanceDiskRead(d *schema.ResourceData, meta any) error {
+func resourceDataProtectionBackupInstanceDiskRead(d *pluginsdk.ResourceData, meta any) error {
 	client := dataprotectionclient.From(meta).BackupInstanceClient
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()

@@ -6,7 +6,6 @@ package helpers
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/securitymlanalyticssettings"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -26,8 +25,8 @@ func AnomalyRuleMultiSelectSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
-		Elem: &schema.Resource{
-			Schema: map[string]*schema.Schema{
+		Elem: &pluginsdk.Resource{
+			Schema: map[string]*pluginsdk.Schema{
 				"name": {
 					Description: "The name of the multi select observation.",
 					Type:        pluginsdk.TypeString,
@@ -42,7 +41,7 @@ func AnomalyRuleMultiSelectSchema() *pluginsdk.Schema {
 					Description: "A list of supported values of the multi select observation.",
 					Type:        pluginsdk.TypeList,
 					Computed:    true,
-					Elem: &schema.Schema{
+					Elem: &pluginsdk.Schema{
 						Type: pluginsdk.TypeString,
 					},
 				},
@@ -50,7 +49,7 @@ func AnomalyRuleMultiSelectSchema() *pluginsdk.Schema {
 					Description: "A list of values of the single select observation.",
 					Type:        pluginsdk.TypeList,
 					Computed:    true,
-					Elem: &schema.Schema{
+					Elem: &pluginsdk.Schema{
 						Type: pluginsdk.TypeString,
 					},
 				},
@@ -88,8 +87,8 @@ func AnomalyRuleSingleSelectSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
-		Elem: &schema.Resource{
-			Schema: map[string]*schema.Schema{
+		Elem: &pluginsdk.Resource{
+			Schema: map[string]*pluginsdk.Schema{
 				"name": {
 					Description: "The name of the single select observation.",
 					Type:        pluginsdk.TypeString,
@@ -104,7 +103,7 @@ func AnomalyRuleSingleSelectSchema() *pluginsdk.Schema {
 					Description: "A list of supported values of the single select observation.",
 					Type:        pluginsdk.TypeList,
 					Computed:    true,
-					Elem: &schema.Schema{
+					Elem: &pluginsdk.Schema{
 						Type: pluginsdk.TypeString,
 					},
 				},
@@ -146,8 +145,8 @@ func AnomalyRulePrioritySchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
-		Elem: &schema.Resource{
-			Schema: map[string]*schema.Schema{
+		Elem: &pluginsdk.Resource{
+			Schema: map[string]*pluginsdk.Schema{
 				"name": {
 					Description: "The name of the prioritized exclude observation.",
 					Type:        pluginsdk.TypeString,
@@ -202,8 +201,8 @@ func AnomalyRuleThresholdSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
-		Elem: &schema.Resource{
-			Schema: map[string]*schema.Schema{
+		Elem: &pluginsdk.Resource{
+			Schema: map[string]*pluginsdk.Schema{
 				"name": {
 					Description: "The name of the threshold observation.",
 					Type:        pluginsdk.TypeString,

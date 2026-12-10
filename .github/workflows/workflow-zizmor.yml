@@ -21,6 +21,8 @@ on:
       - '.github/workflows/**'
       - '.github/zizmor.yml'
       - 'GNUmakefile'
+      - '.tools/checksums.txt'
+      - 'scripts/tool-download.sh'
   # weekly, since a warning about an action can be published long after it was pinned
   schedule:
     - cron: '23 7 * * 1'

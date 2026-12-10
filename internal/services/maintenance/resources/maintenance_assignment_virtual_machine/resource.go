@@ -14,9 +14,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmMaintenanceAssignmentVirtualMachineCreate,
-		Read:   resourceArmMaintenanceAssignmentVirtualMachineRead,
-		Delete: resourceArmMaintenanceAssignmentVirtualMachineDelete,
+		Description: "Manages a maintenance assignment to Virtual Machine.",
+		Create:      resourceArmMaintenanceAssignmentVirtualMachineCreate,
+		Read:        resourceArmMaintenanceAssignmentVirtualMachineRead,
+		Delete:      resourceArmMaintenanceAssignmentVirtualMachineDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

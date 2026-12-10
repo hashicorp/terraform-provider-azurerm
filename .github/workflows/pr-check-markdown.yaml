@@ -18,6 +18,7 @@ on:
       - '.markdownlint.yml'
       - '.github/workflows/pr-check-markdown.yaml'
       - 'GNUmakefile'
+      - '.tools/npm/**'
 
 concurrency:
   group: 'pr-check-markdown-${{ github.head_ref || github.ref }}'
@@ -31,5 +32,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # make npm installs the markdownlint-cli2 version pinned in GNUmakefile into .tools
+      # make npm installs the markdownlint-cli2 version pinned in .tools/npm/package.json into .tools
       - run: make markdownlint

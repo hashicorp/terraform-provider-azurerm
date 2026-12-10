@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -129,7 +128,7 @@ func resourceApplicationGatewayUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if d.HasChange("listener") {
-		payload.Properties.Listeners = expandApplicationGatewayListeners(d.Get("listener").(*schema.Set).List(), *id)
+		payload.Properties.Listeners = expandApplicationGatewayListeners(d.Get("listener").(*pluginsdk.Set).List(), *id)
 	}
 
 	if d.HasChange("rewrite_rule_set") {
@@ -154,7 +153,7 @@ func resourceApplicationGatewayUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if d.HasChange("backend_http_settings") {
-		payload.Properties.BackendHTTPSettingsCollection = expandApplicationGatewayBackendHTTPSettings(d.Get("backend_http_settings").(*schema.Set).List(), id.ID())
+		payload.Properties.BackendHTTPSettingsCollection = expandApplicationGatewayBackendHTTPSettings(d.Get("backend_http_settings").(*pluginsdk.Set).List(), id.ID())
 	}
 
 	if d.HasChange("backend") {
@@ -174,7 +173,7 @@ func resourceApplicationGatewayUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if d.HasChange("probe") {
-		payload.Properties.Probes = expandApplicationGatewayProbes(d.Get("probe").(*schema.Set).List())
+		payload.Properties.Probes = expandApplicationGatewayProbes(d.Get("probe").(*pluginsdk.Set).List())
 	}
 
 	if d.HasChange("sku") {
@@ -186,7 +185,7 @@ func resourceApplicationGatewayUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if d.HasChange("zones") {
-		zones := zones.ExpandUntyped(d.Get("zones").(*schema.Set).List())
+		zones := zones.ExpandUntyped(d.Get("zones").(*pluginsdk.Set).List())
 		if len(zones) > 0 {
 			payload.Zones = &zones
 		}
