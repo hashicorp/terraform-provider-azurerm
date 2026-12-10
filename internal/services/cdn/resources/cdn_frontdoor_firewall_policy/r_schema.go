@@ -4,6 +4,8 @@
 package cdn_frontdoor_firewall_policy
 
 import (
+	"regexp"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/frontdoor/2025-03-01/webapplicationfirewallpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/validate"
@@ -196,7 +198,7 @@ func cdnFrontdoorFirewallPolicySchema() map[string]*pluginsdk.Schema {
 									MaxItems:    600,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
-										ValidateFunc: validation.StringLenBetween(1, 256),
+										ValidateFunc: validation.StringMatch(regexp.MustCompile(`(?s)^.{1,256}$`), "must be between 1 and 256 characters in length"),
 									},
 								},
 
