@@ -21,18 +21,21 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id managednamespaces.Ma
 		state.Tags = pointer.From(model.Tags)
 
 		if props := model.Properties; props != nil {
-			if quota := props.DefaultResourceQuota; quota != nil {
-				state.ResourceQuota = []ResourceQuota{
-					{
-						CPURequest:    pointer.From(quota.CpuRequest),
-						CPULimit:      pointer.From(quota.CpuLimit),
-						MemoryRequest: pointer.From(quota.MemoryRequest),
-						MemoryLimit:   pointer.From(quota.MemoryLimit),
-					},
-				}
-			}
+			state.ResourceQuota = flattenDefaultResourceQuota(props.DefaultResourceQuota)
 		}
 	}
 
 	return metadata.Encode(&state)
+}
+
+func flattenDefaultResourceQuota(input *managednamespaces.ResourceQuota) []ResourceQuota {
+	if input == nil {
+		return nil
+	}
+	return []ResourceQuota{{
+		CPURequest:    pointer.From(input.CpuRequest),
+		CPULimit:      pointer.From(input.CpuLimit),
+		MemoryRequest: pointer.From(input.MemoryRequest),
+		MemoryLimit:   pointer.From(input.MemoryLimit),
+	}}
 }
