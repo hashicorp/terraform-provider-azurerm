@@ -237,7 +237,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: ./.go-version
       - name: Run ShellCheck
@@ -611,6 +611,7 @@ jobs:
 
   # TODO: once make generate no longer creates the resource ID parse and validate files, fold this into golangci-lint as the deadcode linter.
   deadcode:
+    name: deadcode
     needs: [paths-filter, depscheck, quick-checks, shellcheck, website-lint, document-validate]
     if: |
       always() &&
@@ -621,10 +622,10 @@ jobs:
       (needs.website-lint.result == 'success' || needs.website-lint.result == 'skipped')
     runs-on: custom-linux-large
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: ./.go-version
       - run: make deadcode
@@ -646,8 +647,8 @@ jobs:
     if: always() && needs.deadcode.result == 'failure'
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow adds this failure to the PR's comment
+      pull-requests: write # the called workflow adds this failure to the PR's comment
     with:
       check_name: "Dead Code Check"
 
@@ -656,8 +657,8 @@ jobs:
     if: always() && needs.deadcode.result == 'success'
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow strikes this check off the PR's comment
+      pull-requests: write # the called workflow strikes this check off the PR's comment
     with:
       check_name: "Dead Code Check"
 
