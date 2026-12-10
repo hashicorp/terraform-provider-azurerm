@@ -47,16 +47,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			quota := model.ResourceQuota[0]
 			payload := managednamespaces.ManagedNamespace{
 				Location: location.Normalize(model.Location),
+				Tags:     pointer.To(model.Tags),
 				Properties: &managednamespaces.NamespaceProperties{
-					DefaultResourceQuota: &managednamespaces.ResourceQuota{
-						CpuRequest:    pointer.To(quota.CPURequest),
-						CpuLimit:      pointer.To(quota.CPULimit),
-						MemoryRequest: pointer.To(quota.MemoryRequest),
-						MemoryLimit:   pointer.To(quota.MemoryLimit),
-					},
+					DefaultResourceQuota: flattenDefaultResourceQuota(model.ResourceQuota),
 				},
 			}
 

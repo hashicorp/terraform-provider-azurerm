@@ -37,16 +37,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 			payload := *existing.Model
 
 			if metadata.ResourceData.HasChange("resource_quota") {
-				quota := config.ResourceQuota[0]
 				if payload.Properties == nil {
 					payload.Properties = &managednamespaces.NamespaceProperties{}
 				}
-				payload.Properties.DefaultResourceQuota = &managednamespaces.ResourceQuota{
-					CpuRequest:    pointer.To(quota.CPURequest),
-					CpuLimit:      pointer.To(quota.CPULimit),
-					MemoryRequest: pointer.To(quota.MemoryRequest),
-					MemoryLimit:   pointer.To(quota.MemoryLimit),
-				}
+				payload.Properties.DefaultResourceQuota = flattenDefaultResourceQuota(config.ResourceQuota)
 			}
 
 			if metadata.ResourceData.HasChange("tags") {
