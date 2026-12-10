@@ -20,6 +20,10 @@ func (Resource) ResourceType() string {
 	return "azurerm_managed_devops_pool"
 }
 
+func (Resource) Description() string {
+	return "Manages a Managed DevOps Pool."
+}
+
 func (Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return pools.ValidatePoolID
 }

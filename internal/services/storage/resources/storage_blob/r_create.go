@@ -77,7 +77,7 @@ func resourceStorageBlobCreate(d *pluginsdk.ResourceData, meta any) error {
 		// Azure uses a Base64 encoded representation of the standard MD5 sum of the file
 		contentMD5, err = helpers.ConvertHexToBase64Encoding(d.Get("content_md5").(string))
 		if err != nil {
-			return fmt.Errorf("failed to base64 encode `content_md5` value: %+v", err)
+			return fmt.Errorf("base64 encoding `content_md5` value: %+v", err)
 		}
 	}
 

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceMsSqlServerSecurityAlertPolicyCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceMsSqlServerSecurityAlertPolicyCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every server already has a policy, this sets it
 	client := mssqlclient.From(meta).ServerSecurityAlertPoliciesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)

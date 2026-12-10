@@ -371,7 +371,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 			},
 		}
 
-		if _, err := client.CustomerInitiatedMigration(ctx, *id, migrationPayload); err != nil {
+		if _, err := client.CustomerInitiatedMigration(ctx, *id, migrationPayload); err != nil { // azignore:AZR017 - the migration takes hours or days, so the read reports it as in progress rather than waiting
 			return fmt.Errorf("triggering account migration for %s: %+v", id, err)
 		}
 		d.Set("account_replication_type_migration_in_progress", true)
