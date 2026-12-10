@@ -11,7 +11,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -193,7 +192,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"subnet_id": {
 			Description:  "The ID of the subnet the resource is associated with.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			RequiredWith: []string{"virtual_network_id"},
@@ -201,7 +200,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"virtual_network_id": {
 			Description:  "The ID of the Virtual Network this Autonomous Database Clone should be created in.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			RequiredWith: []string{"subnet_id"},

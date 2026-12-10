@@ -10,11 +10,11 @@
 # per-service builds, a zero tracking id would make each build's comment minimize its
 # sibling builds' still-valid comments. Fall back to the VCS revision so builds of the
 # same revision share a tracking id and never minimize each other.
-if [ "$TRACKING_ID" = "0" ] || [ -z "$TRACKING_ID" ]; then
+if [[ "$TRACKING_ID" = "0" ]] || [[ -z "$TRACKING_ID" ]]; then
   TRACKING_ID="$BUILD_VCS_NUMBER"
 fi
 
-if [ "$POST_GITHUB_COMMENT" != "true" ]; then
+if [[ "$POST_GITHUB_COMMENT" != "true" ]]; then
   echo "GitHub commenting disabled — skipping."
   exit 0
 fi
@@ -71,17 +71,17 @@ remove_label() {
 
 set_testing_label() {
   local label="$1"
-  if [ "$label" = "$LABEL_SUCCESS" ]; then
+  if [[ "$label" = "$LABEL_SUCCESS" ]]; then
     remove_label "$LABEL_OUTDATED"
     remove_label "$LABEL_FAILURE"
     remove_label "$LABEL_NEW_FAILURE"
     apply_label "$LABEL_SUCCESS"
-  elif [ "$label" = "$LABEL_FAILURE" ]; then
+  elif [[ "$label" = "$LABEL_FAILURE" ]]; then
     remove_label "$LABEL_OUTDATED"
     remove_label "$LABEL_SUCCESS"
     remove_label "$LABEL_NEW_FAILURE"
     apply_label "$LABEL_FAILURE"
-  elif [ "$label" = "$LABEL_NEW_FAILURE" ]; then
+  elif [[ "$label" = "$LABEL_NEW_FAILURE" ]]; then
     remove_label "$LABEL_OUTDATED"
     remove_label "$LABEL_SUCCESS"
     remove_label "$LABEL_FAILURE"
@@ -103,22 +103,18 @@ RESULTS_DELAY_S=5
 SEEN_COUNT=0
 PREV_SEEN_COUNT=-1
 for attempt in $(seq 1 "$RESULTS_ATTEMPTS"); do
-  RAW_TEST_RESULTS_JSON=$(curl -sS -f -L \
+  if ! RAW_TEST_RESULTS_JSON=$(curl -sS -f -L \
     -H "Authorization: Bearer $TEAMCITY_TOKEN" \
     -H "Accept: application/json" \
-    "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=build:(id:$BUILD_ID),count:100000&fields=testOccurrence(name,status,ignored,duration,newFailure,test(id),firstFailed(build(id,number,branchName)))")
-
-  if [ $? -ne 0 ] || [ -z "$RAW_TEST_RESULTS_JSON" ]; then
+    "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=build:(id:$BUILD_ID),count:100000&fields=testOccurrence(name,status,ignored,duration,newFailure,test(id),firstFailed(build(id,number,branchName)))") || [[ -z "$RAW_TEST_RESULTS_JSON" ]]; then
     TEAMCITY_ERROR="Failed to fetch test results from TeamCity for build $BUILD_ID."
     TEST_RESULTS=""
     break
   fi
 
-  TEST_RESULTS=$(echo "$RAW_TEST_RESULTS_JSON" | jq -r '(.testOccurrence // [])[]
+  if ! TEST_RESULTS=$(echo "$RAW_TEST_RESULTS_JSON" | jq -r '(.testOccurrence // [])[]
       | select(.status == "SUCCESS" or .status == "FAILURE" or .ignored == true)
-      | "\(.name | sub("^[^:]+: "; ""))|\(if .status == "SUCCESS" then "PASS" elif .status == "FAILURE" then "FAIL" else "SKIP" end)|\((.duration // 0) / 1000)|"')
-
-  if [ $? -ne 0 ]; then
+      | "\(.name | sub("^[^:]+: "; ""))|\(if .status == "SUCCESS" then "PASS" elif .status == "FAILURE" then "FAIL" else "SKIP" end)|\((.duration // 0) / 1000)|"'); then
     TEAMCITY_ERROR="Failed to parse TeamCity test results for build $BUILD_ID."
     TEST_RESULTS=""
     break
@@ -126,7 +122,7 @@ for attempt in $(seq 1 "$RESULTS_ATTEMPTS"); do
 
   SEEN_COUNT=$(echo "$RAW_TEST_RESULTS_JSON" | jq -r '(.testOccurrence // []) | length')
 
-  if [ "$SEEN_COUNT" -gt 0 ] && [ "$SEEN_COUNT" -eq "$PREV_SEEN_COUNT" ]; then
+  if [[ "$SEEN_COUNT" -gt 0 ]] && [[ "$SEEN_COUNT" -eq "$PREV_SEEN_COUNT" ]]; then
     break
   fi
 
@@ -139,11 +135,10 @@ done
 # failed before or without reporting tests, or failed tests that were still not indexed.
 BUILD_STATUS=""
 BUILD_STATUS_TEXT=""
-BUILD_INFO_JSON=$(curl -sS -f -L \
+if BUILD_INFO_JSON=$(curl -sS -f -L \
   -H "Authorization: Bearer $TEAMCITY_TOKEN" \
   -H "Accept: application/json" \
-  "$TEAMCITY_SERVER_URL/app/rest/builds/id:$BUILD_ID?fields=status,statusText")
-if [ $? -eq 0 ] && [ -n "$BUILD_INFO_JSON" ]; then
+  "$TEAMCITY_SERVER_URL/app/rest/builds/id:$BUILD_ID?fields=status,statusText") && [[ -n "$BUILD_INFO_JSON" ]]; then
   BUILD_STATUS=$(echo "$BUILD_INFO_JSON" | jq -r '.status // ""' 2>/dev/null)
   BUILD_STATUS_TEXT=$(echo "$BUILD_INFO_JSON" | jq -r '.statusText // ""' 2>/dev/null)
 else
@@ -158,15 +153,14 @@ TOTAL=$((PASS_COUNT + FAIL_COUNT + SKIP_COUNT))
 # A build that failed without any failed tests (test step crashed, results not indexed)
 # must not be reported or labelled as passing.
 BUILD_FAILED_WITHOUT_TEST_FAILURES="false"
-if [ -z "$TEAMCITY_ERROR" ] && [ "$BUILD_STATUS" = "FAILURE" ] && [ "$FAIL_COUNT" -eq 0 ]; then
+if [[ -z "$TEAMCITY_ERROR" ]] && [[ "$BUILD_STATUS" = "FAILURE" ]] && [[ "$FAIL_COUNT" -eq 0 ]]; then
   BUILD_FAILED_WITHOUT_TEST_FAILURES="true"
 fi
 
 # Fetch main branch test results early to identify new failures for comment marking
 NEW_FAILURES=""
 MAIN_TEST_RESULTS=""
-MAIN_TEST_ID_MAP=""
-if [ -z "$TEAMCITY_ERROR" ] && [ "$FAIL_COUNT" -gt 0 ]; then
+if [[ -z "$TEAMCITY_ERROR" ]] && [[ "$FAIL_COUNT" -gt 0 ]]; then
   echo "Fetching main branch test results for comparison..."
 
   # Get the latest successful build on main branch
@@ -177,7 +171,7 @@ if [ -z "$TEAMCITY_ERROR" ] && [ "$FAIL_COUNT" -gt 0 ]; then
 
   MAIN_BUILD_ID=$(echo "$MAIN_BUILD_INFO" | jq -r '.build[0].id // empty')
 
-  if [ -n "$MAIN_BUILD_ID" ]; then
+  if [[ -n "$MAIN_BUILD_ID" ]]; then
     echo "Found main branch build: $MAIN_BUILD_ID"
 
     # Fetch test results from main branch build via the TeamCity REST API.
@@ -187,28 +181,24 @@ if [ -z "$TEAMCITY_ERROR" ] && [ "$FAIL_COUNT" -gt 0 ]; then
       "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=build:(id:$MAIN_BUILD_ID),count:100000&fields=testOccurrence(name,status,test(id))")
 
     # Build name→status pairs (for new-failure detection)
-    MAIN_TEST_RESULTS=$(echo "$MAIN_RAW_JSON" \
-      | jq -r '(.testOccurrence // [])[]
+    MAIN_TEST_RESULTS=$(echo "$MAIN_RAW_JSON" |
+      jq -r '(.testOccurrence // [])[]
           | select(.status == "SUCCESS" or .status == "FAILURE")
           | "\(.name | sub("^[^:]+: "; ""))|\(if .status == "SUCCESS" then "PASS" else "FAIL" end)"' 2>/dev/null || echo "")
 
-    # Build name→test-entity-id pairs (for history queries)
-    MAIN_TEST_ID_MAP=$(echo "$MAIN_RAW_JSON" \
-      | jq -r '(.testOccurrence // [])[]
-          | select(.test.id != null)
-          | "\(.name)|\(.test.id)"' 2>/dev/null || echo "")
-
-    if [ -n "$MAIN_TEST_RESULTS" ]; then
+    if [[ -n "$MAIN_TEST_RESULTS" ]]; then
       # Extract failed test names from current PR
-      PR_FAILED_TESTS=$(echo "$TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}' | sort)
+      PR_FAILED_TESTS=$(echo "$TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}')
+      PR_FAILED_TESTS=$(sort <<<"$PR_FAILED_TESTS")
 
       # Extract failed test names from main branch
-      MAIN_FAILED_TESTS=$(echo "$MAIN_TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}' | sort)
+      MAIN_FAILED_TESTS=$(echo "$MAIN_TEST_RESULTS" | awk -F'|' '{if($2=="FAIL") print $1}')
+      MAIN_FAILED_TESTS=$(sort <<<"$MAIN_FAILED_TESTS")
 
       # Find tests that failed in PR but not in main
       NEW_FAILURES=$(comm -23 <(echo "$PR_FAILED_TESTS") <(echo "$MAIN_FAILED_TESTS"))
 
-      if [ -n "$NEW_FAILURES" ]; then
+      if [[ -n "$NEW_FAILURES" ]]; then
         echo "Identified new test failures not in main branch"
       fi
     fi
@@ -224,39 +214,42 @@ BUILD_SECONDS=$((BUILD_DURATION % 60))
 
 TEST_HISTORY=""
 HAS_NEW_FAILURES="false"
-if [ -z "$TEAMCITY_ERROR" ]; then
+if [[ -z "$TEAMCITY_ERROR" ]]; then
   echo "Fetching per-test main branch history..."
 
-  ALL_TEST_NAMES=$(echo "$RAW_TEST_RESULTS_JSON" \
-    | jq -r '(.testOccurrence // [])[] | select(.status == "SUCCESS" or .status == "FAILURE" or .ignored == true) | .name' \
-    2>/dev/null || echo "")
+  ALL_TEST_NAMES=$(echo "$RAW_TEST_RESULTS_JSON" |
+    jq -r '(.testOccurrence // [])[] | select(.status == "SUCCESS" or .status == "FAILURE" or .ignored == true) | .name' \
+      2>/dev/null || echo "")
 
   while IFS= read -r test_occurrence_name; do
-    [ -z "$test_occurrence_name" ] && continue
+    [[ -z "$test_occurrence_name" ]] && continue
 
-    TEST_ID=$(echo "$RAW_TEST_RESULTS_JSON" \
-      | TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
+    TEST_ID=$(echo "$RAW_TEST_RESULTS_JSON" |
+      TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
           (.testOccurrence // [])[]
           | select(.name == env.TEST_OCCURRENCE_NAME)
           | .test.id // empty
-        ' 2>/dev/null | head -1)
+        ' 2>/dev/null)
+    # only the first line, should the name match more than once
+    IFS= read -r TEST_ID <<<"$TEST_ID"
 
-    NEW_FAILURE=$(echo "$RAW_TEST_RESULTS_JSON" \
-      | TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
+    NEW_FAILURE=$(echo "$RAW_TEST_RESULTS_JSON" |
+      TEST_OCCURRENCE_NAME="$test_occurrence_name" jq -r '
           (.testOccurrence // [])[]
           | select(.name == env.TEST_OCCURRENCE_NAME)
           | .newFailure // false
-        ' 2>/dev/null | head -1)
+        ' 2>/dev/null)
+    IFS= read -r NEW_FAILURE <<<"$NEW_FAILURE"
 
     test_name=$(test_name_from_occurrence_name "$test_occurrence_name")
 
     IS_NEW="false"
-    if [ "$NEW_FAILURE" = "true" ]; then
+    if [[ "$NEW_FAILURE" = "true" ]]; then
       IS_NEW="true"
       HAS_NEW_FAILURES="true"
     fi
 
-    if [ -z "$TEST_ID" ]; then
+    if [[ -z "$TEST_ID" ]]; then
       TEST_HISTORY+="${test_name}|N/A|N/A|N/A|${IS_NEW}"$'\n'
       continue
     fi
@@ -266,7 +259,7 @@ if [ -z "$TEAMCITY_ERROR" ]; then
       -H "Accept: application/json" \
       "$TEAMCITY_SERVER_URL/app/rest/testOccurrences?locator=test:(id:${TEST_ID}),branch:refs/heads/main,count:1000&fields=testOccurrence(status,build(startDate))")
 
-    CUTOFF_S=$(( CURRENT_TIME_S - 100 * 86400 ))
+    CUTOFF_S=$((CURRENT_TIME_S - 100 * 86400))
 
     PCT="%"
     TC_DATE_FMT="${PCT}Y${PCT}m${PCT}dT${PCT}H${PCT}M${PCT}SZ"
@@ -301,7 +294,7 @@ if [ -z "$TEAMCITY_ERROR" ]; then
     # Parse the three pipe-delimited fields from HISTORY_STATS
     HIST_RATE=$(echo "$MAIN_STATS" | cut -d'|' -f1)
     FIRST_AGO=$(echo "$MAIN_STATS" | cut -d'|' -f2)
-    LAST_AGO=$(echo "$MAIN_STATS"  | cut -d'|' -f3)
+    LAST_AGO=$(echo "$MAIN_STATS" | cut -d'|' -f3)
 
     HIST_RATE_LINK="[$HIST_RATE]($TEAMCITY_SERVER_URL/test/${TEST_ID}?currentProjectId=TF_AzureRM)"
 
@@ -309,22 +302,22 @@ if [ -z "$TEAMCITY_ERROR" ]; then
     LAST_DISPLAY="${LAST_AGO:-N/A}"
 
     TEST_HISTORY+="${test_name}|${HIST_RATE_LINK}|${FIRST_DISPLAY}|${LAST_DISPLAY}|${IS_NEW}"$'\n'
-  done <<< "$ALL_TEST_NAMES"
+  done <<<"$ALL_TEST_NAMES"
 fi
 
 NO_RESULTS_NOTE=""
-if [ -z "$TEAMCITY_ERROR" ] && [ "$TOTAL" -eq 0 ]; then
+if [[ -z "$TEAMCITY_ERROR" ]] && [[ "$TOTAL" -eq 0 ]]; then
   NO_RESULTS_NOTE="
 > TeamCity reported no test results for this build after waiting $((RESULTS_ATTEMPTS * RESULTS_DELAY_S))s. Check the build log: the test filter may have matched nothing, or the build may have failed before the tests ran."
 fi
 
 BUILD_FAILED_NOTE=""
-if [ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]; then
+if [[ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]]; then
   BUILD_FAILED_NOTE="
 > TeamCity reports this build as **FAILURE** (${BUILD_STATUS_TEXT:-no status text}) but no failed tests were returned. Treating the run as failed; check the build log."
 fi
 
-if [ -n "$TEAMCITY_ERROR" ]; then
+if [[ -n "$TEAMCITY_ERROR" ]]; then
   COMMENT="Build: [$BUILD_ID]($TEAMCITY_SERVER_URL/viewLog.html?buildId=$BUILD_ID)
 PR: #$PR_NUMBER
 
@@ -409,17 +402,17 @@ fi
 
 # Fetch PR author if there are failures
 AUTHOR_MESSAGE=""
-if [ -z "$TEAMCITY_ERROR" ] && { [ "$FAIL_COUNT" -gt 0 ] || [ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]; }; then
-  PR_AUTHOR=$(github_api_request "/pulls/${PR_NUMBER}" \
-  | jq -r '.user.login')
+if [[ -z "$TEAMCITY_ERROR" ]] && { [[ "$FAIL_COUNT" -gt 0 ]] || [[ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]]; }; then
+  PR_JSON=$(github_api_request "/pulls/${PR_NUMBER}")
+  PR_AUTHOR=$(jq -r '.user.login' <<<"$PR_JSON")
 
-  if [ -z "$PR_AUTHOR" ] || [ "$PR_AUTHOR" = "null" ]; then
+  if [[ -z "$PR_AUTHOR" ]] || [[ "$PR_AUTHOR" = "null" ]]; then
     echo "Warning: Could not fetch PR author"
   else
-    if [ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]; then
+    if [[ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]]; then
       AUTHOR_MESSAGE="@${PR_AUTHOR} - The TeamCity build failed without reporting failed tests. Please review the build log.
       "
-    elif [ "$HAS_NEW_FAILURES" = "true" ]; then
+    elif [[ "$HAS_NEW_FAILURES" = "true" ]]; then
       AUTHOR_MESSAGE="@${PR_AUTHOR} - One or more tests newly failed in this PR. Please review the failures.
       "
     else
@@ -434,13 +427,13 @@ fi
 COMMENT_IDENTIFIER="<!-- teamcity-test-results -->"
 
 TRACKING_COMMENT=""
-if [ "$TRACKING_ID" != "0" ]; then
+if [[ "$TRACKING_ID" != "0" ]]; then
   TRACKING_COMMENT="<!-- tracking-id:${TRACKING_ID} -->"
 fi
 
 BETA_ENV_VAR_NAME="${BETA_VERSION_ENV_VAR#env.}"
 BETA_MODE_MESSAGE=""
-if [ "${!BETA_ENV_VAR_NAME}" == "true" ]; then
+if [[ "${!BETA_ENV_VAR_NAME}" == "true" ]]; then
   BETA_MODE_MESSAGE="**Testing in Beta version enabled**
   "
 fi
@@ -452,21 +445,22 @@ COMMENTS_JSON=$(github_api_request "/issues/${PR_NUMBER}/comments")
 # but exclude those with the current tracking ID. Without a usable tracking id we
 # cannot tell sibling builds of the current run from stale ones, so minimize nothing.
 COMMENT_IDS=""
-if [ -n "$TRACKING_ID" ] && [ "$TRACKING_ID" != "0" ]; then
-COMMENT_IDS=$(echo "$COMMENTS_JSON" | jq -r --arg tracking_id "$TRACKING_ID" '
+if [[ -n "$TRACKING_ID" ]] && [[ "$TRACKING_ID" != "0" ]]; then
+  COMMENT_IDS=$(echo "$COMMENTS_JSON" | jq -r --arg tracking_id "$TRACKING_ID" '
   .[] |
   select(.body | type == "string" and (contains("<!-- teamcity-test-results -->") or startswith("/test"))) |
   select(.body | contains("tracking-id:" + $tracking_id) | not) |
   .node_id
-' 2>&1 | grep -v "^jq:")
+' 2>&1)
+  COMMENT_IDS=$(grep -v "^jq:" <<<"$COMMENT_IDS")
 else
   echo "No usable tracking id; skipping minimization of previous comments"
 fi
 
-if [ -n "$COMMENT_IDS" ]; then
+if [[ -n "$COMMENT_IDS" ]]; then
   echo "Found previous comments to minimize"
   while IFS= read -r COMMENT_NODE_ID; do
-    if [ -n "$COMMENT_NODE_ID" ]; then
+    if [[ -n "$COMMENT_NODE_ID" ]]; then
       echo "Minimizing comment: $COMMENT_NODE_ID"
       RESPONSE=$(curl -s -X POST \
         -H "Authorization: bearer $GIT_PAT" \
@@ -475,14 +469,14 @@ if [ -n "$COMMENT_IDS" ]; then
         -d "{\"query\": \"mutation { minimizeComment(input: {subjectId: \\\"$COMMENT_NODE_ID\\\", classifier: OUTDATED}) { minimizedComment { isMinimized } } }\"}")
 
       # Check if minimization was successful
-      if echo "$RESPONSE" | jq -e '.data.minimizeComment.minimizedComment.isMinimized' > /dev/null 2>&1; then
+      if echo "$RESPONSE" | jq -e '.data.minimizeComment.minimizedComment.isMinimized' >/dev/null 2>&1; then
         echo "Successfully minimized comment: $COMMENT_NODE_ID"
       else
         echo "Warning: Failed to minimize comment: $COMMENT_NODE_ID"
         echo "Response: $RESPONSE"
       fi
     fi
-  done <<< "$COMMENT_IDS"
+  done <<<"$COMMENT_IDS"
 else
   echo "No previous comments found to minimize"
 fi
@@ -495,37 +489,39 @@ ${COMMENT}"
 
 echo "Posting new comment to GitHub..."
 
+COMMENT_JSON=$(jq -Rs . <<<"$COMMENT")
+
 curl -s -X POST \
   -H "Authorization: Bearer $GIT_PAT" \
   -H "Accept: application/vnd.github+json" \
   -H "Content-Type: application/json" \
   "https://api.github.com/repos/$GITHUB_REPO/issues/${PR_NUMBER}/comments" \
-  -d "{\"body\": $(jq -Rs . <<< "$COMMENT")}"
+  -d "{\"body\": $COMMENT_JSON}"
 
-if [ "$APPLY_TESTING_LABELS_ENABLED" = "true" ]; then
+if [[ "$APPLY_TESTING_LABELS_ENABLED" = "true" ]]; then
   echo "Applying labels..."
 
-  if [ -n "$TEAMCITY_ERROR" ]; then
+  if [[ -n "$TEAMCITY_ERROR" ]]; then
     echo "Skipping label application due to TeamCity error"
     exit 0
   fi
 
   # A failed build never gets the passed label, even with no failed tests reported
-  if [ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]; then
+  if [[ "$BUILD_FAILED_WITHOUT_TEST_FAILURES" = "true" ]]; then
     echo "Build status is FAILURE with no failed tests reported"
     set_testing_label "$LABEL_FAILURE"
     exit 0
   fi
 
   # If no failures, apply teamcity-passed label
-  if [ "$FAIL_COUNT" -eq 0 ]; then
+  if [[ "$FAIL_COUNT" -eq 0 ]]; then
     echo "No test failures detected"
     set_testing_label "$LABEL_SUCCESS"
     exit 0
   fi
 
   # If there are failures, determine label based on earlier analysis
-  if [ -z "$NEW_FAILURES" ]; then
+  if [[ -z "$NEW_FAILURES" ]]; then
     echo "All failed tests also exist in main branch"
     set_testing_label "$LABEL_FAILURE"
   else

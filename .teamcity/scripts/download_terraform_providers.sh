@@ -20,7 +20,7 @@ CACHE_DIR="$(dirname "$MIRROR_DIR")"
 
 mkdir -p "$MIRROR_DIR"
 
-cat > "$CLI_CONFIG_FILE" <<EOF
+cat >"$CLI_CONFIG_FILE" <<EOF
 provider_installation {
   filesystem_mirror {
     path = "$MIRROR_DIR"
@@ -42,32 +42,33 @@ needed_providers() {
   ' internal/acceptance/testcase.go
 
   # the released azurerm which regression tests start from - the current release unless the test pins another
-  {
-    tr -d '[:space:]' < version/VERSION
-    echo
-    grep -rhoE --include='*_test.go' '\}, "[0-9]+\.[0-9]+\.[0-9]+"\)$' "$SERVICE_PATH" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'
-  } | sort -u | sed 's|^|registry.terraform.io/hashicorp/azurerm |'
+  local current pinned versions
+  current="$(tr -d '[:space:]' <version/VERSION)"
+  pinned="$(grep -rhoE --include='*_test.go' '\}, "[0-9]+\.[0-9]+\.[0-9]+"\)$' "$SERVICE_PATH")"
+  pinned="$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' <<<"$pinned")"
+  versions="$(sort -u <<<"$current"$'\n'"$pinned")"
+  sed '/^$/d; s|^|registry.terraform.io/hashicorp/azurerm |' <<<"$versions"
 }
 
 NEEDED="$(needed_providers)"
 
 # mark what this build needs as in use, then drop the versions nothing has needed recently
 while read -r source version; do
-  if [ -n "$version" ] && [ -d "$MIRROR_DIR/$source/$version" ]; then
+  if [[ -n "$version" ]] && [[ -d "$MIRROR_DIR/$source/$version" ]]; then
     touch "$MIRROR_DIR/$source/$version"
   fi
-done <<< "$NEEDED"
+done <<<"$NEEDED"
 find "$MIRROR_DIR" -mindepth 4 -maxdepth 4 -type d -atime +"$RETENTION_DAYS" -exec rm -rf {} +
 
 # left behind by interrupted builds
 rm -rf "$CACHE_DIR"/.staging.*
 
 while read -r source version; do
-  if [ -z "$version" ]; then
+  if [[ -z "$version" ]]; then
     continue
   fi
 
-  if [ -d "$MIRROR_DIR/$source/$version" ]; then
+  if [[ -d "$MIRROR_DIR/$source/$version" ]]; then
     echo "$source $version is already on this agent."
     continue
   fi
@@ -78,7 +79,7 @@ while read -r source version; do
   staging="$(mktemp -d "$CACHE_DIR/.staging.XXXXXX")" || continue
   mkdir "$staging/cache" "$staging/config"
 
-  cat > "$staging/config/main.tf" <<EOF
+  cat >"$staging/config/main.tf" <<EOF
 terraform {
   required_providers {
     $(basename "$source") = {
@@ -89,15 +90,15 @@ terraform {
 }
 EOF
 
-  if TF_PLUGIN_CACHE_DIR="$staging/cache" "$TERRAFORM" -chdir="$staging/config" init -backend=false -input=false -no-color 2>&1 \
-    && mkdir -p "$MIRROR_DIR/$source" \
-    && mv "$staging/cache/$source/$version" "$MIRROR_DIR/$source/$version"; then
+  if TF_PLUGIN_CACHE_DIR="$staging/cache" "$TERRAFORM" -chdir="$staging/config" init -backend=false -input=false -no-color 2>&1 &&
+    mkdir -p "$MIRROR_DIR/$source" &&
+    mv "$staging/cache/$source/$version" "$MIRROR_DIR/$source/$version"; then
     echo "Fetched $source $version."
   else
     echo "Could not fetch $source $version - the tests which need it will download it themselves."
   fi
 
   rm -rf "$staging"
-done <<< "$NEEDED"
+done <<<"$NEEDED"
 
 exit 0
