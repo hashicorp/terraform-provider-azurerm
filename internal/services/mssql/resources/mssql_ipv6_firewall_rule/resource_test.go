@@ -50,6 +50,21 @@ func TestAccMssqlIpv6FirewallRule_requiresImport(t *testing.T) {
 	})
 }
 
+func TestAccMssqlIpv6FirewallRule_compressed(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_ipv6_firewall_rule", "test")
+	r := MssqlIpv6FirewallRuleResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.compressed(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccMssqlIpv6FirewallRule_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_mssql_ipv6_firewall_rule", "test")
 	r := MssqlIpv6FirewallRuleResource{}
@@ -141,6 +156,19 @@ resource "azurerm_mssql_ipv6_firewall_rule" "test" {
   mssql_server_id    = azurerm_mssql_server.test.id
   start_ipv6_address = "2001:0db8:0000:0000:0000:0000:0000:0010"
   end_ipv6_address   = "2001:0db8:0000:0000:0000:0000:0000:0020"
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r MssqlIpv6FirewallRuleResource) compressed(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_mssql_ipv6_firewall_rule" "test" {
+  name               = "acctest-ipv6fw-%[2]d"
+  mssql_server_id    = azurerm_mssql_server.test.id
+  start_ipv6_address = "2001:db8::1"
+  end_ipv6_address   = "2001:DB8::10"
 }
 `, r.template(data), data.RandomInteger)
 }
