@@ -23,9 +23,12 @@ on:
       - 'GNUmakefile'
       - '.tools/checksums.txt'
       - 'scripts/tool-download.sh'
-  # weekly, since a warning about an action can be published long after it was pinned
-  schedule:
-    - cron: '23 7 * * 1'
+  # on every push to main too, like the link check: a warning about an action can be published long after it was pinned, and this turns main
+  # red when it is, rather than waiting for a PR that touches the workflows
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 concurrency:
   group: 'workflow-zizmor-${{ github.head_ref || github.ref }}'
