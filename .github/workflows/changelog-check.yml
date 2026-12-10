@@ -11,17 +11,22 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: 'changelog-check-${{ github.event.pull_request.number || github.run_id }}'
+  cancel-in-progress: true
+
 jobs:
   changelog:
+    name: changelog
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: .go-version
 
@@ -44,7 +49,9 @@ jobs:
           !contains(github.event.pull_request.labels.*.name, 'no-changelog-needed') &&
           !contains(github.event.pull_request.labels.*.name, 'github_actions')
         id: check
-        run: changeloggy check --pr ${{ github.event.pull_request.number }}
+        run: changeloggy check --pr "${PR_NUMBER}"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
 
       - name: Save metadata
         if: always()

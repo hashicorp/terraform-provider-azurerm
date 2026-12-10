@@ -1,15 +1,7 @@
 #!/bin/bash
 
-GITHUB_REPO="%env.GITHUB_REPO%"
-GIT_PAT="%env.GIT_PAT%"
-TEAMCITY_TOKEN="%env.TEAMCITY_TOKEN%"
-TEAMCITY_SERVER_URL="%teamcity.serverUrl%"
-REPORTER_BUILD_ID="%teamcity.build.id%"
-LABEL_SUCCESS="%env.LABEL_SUCCESS%"
-LABEL_FAILURE="%env.LABEL_FAILURE%"
-LABEL_OUTDATED="%env.LABEL_OUTDATED%"
-LABEL_NEW_FAILURE="%env.LABEL_NEW_FAILURE%"
-APPLY_TESTING_LABELS_ENABLED="%env.APPLY_TESTING_LABELS_ENABLED%"
+# Everything this needs is read from the environment rather than pasted in by TeamCity - see scriptVariable() in build_components.kt.
+# ConfigureGitHubCommentParameters() in build_azure.kt defines it.
 
 # Resolve the triggering TestAcc build via the TeamCity REST API so this reporter
 # build never checks out untrusted PR code and TestAcc builds never hold GIT_PAT
@@ -50,8 +42,10 @@ if [[ -z "$TRACKING_ID" ]] || [[ "$TRACKING_ID" = "0" ]]; then
   TRACKING_ID=$(get_triggered_prop "env.TRACKING_ID")
 fi
 
+# BUILD_START_TIME is set in the test build's first step: $(date +%s). Whoever starts that build can set it too, and the sum further down
+# would run a command hidden in it, so anything but a number is replaced.
 BUILD_START_TIME=$(get_triggered_prop "env.BUILD_START_TIME")
-if [[ -z "$BUILD_START_TIME" ]]; then
+if [[ ! "$BUILD_START_TIME" =~ ^[0-9]+$ ]]; then
   BUILD_START_TIME=$(date +%s)
 fi
 

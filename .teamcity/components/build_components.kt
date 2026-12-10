@@ -29,14 +29,14 @@ fun BuildSteps.CheckScheduleConstraints() {
             DAY_NUM=${'$'}(( ${'$'}(date +%w) + 1 ))
 
             # manual/gh trigger should bypass the daysOfWeek overrides.
-            if [[ "%env.IS_NIGHTLY_RUN%" == "true" ]]; then
-                if [[ "%DISABLE_TRIGGERS%" == "true" ]]; then
+            if [[ "${'$'}IS_NIGHTLY_RUN" == "true" ]]; then
+                if [[ "${'$'}DISABLE_TRIGGERS" == "true" ]]; then
                     echo "Nightly triggers are disabled for this service."
                     echo "Skipping test execution for this service."
                     # Tell TeamCity to skip subsequent steps using a service message
                     echo "##teamcity[setParameter name='env.SCHEDULE_MATCHES' value='false']"
-                elif [[ ! ",%DAYS_OF_WEEK%," =~ ",${'$'}{DAY_NUM}," && "%DAYS_OF_WEEK%" != "*" ]]; then
-                    echo "Today is day ${'$'}{DAY_NUM}. This job is constrained to run only on days: %DAYS_OF_WEEK%."
+                elif [[ ! ",${'$'}DAYS_OF_WEEK," =~ ",${'$'}{DAY_NUM}," && "${'$'}DAYS_OF_WEEK" != "*" ]]; then
+                    echo "Today is day ${'$'}{DAY_NUM}. This job is constrained to run only on days: ${'$'}DAYS_OF_WEEK."
                     echo "Skipping test execution for this service."
                     # Tell TeamCity to skip subsequent steps using a service message
                     echo "##teamcity[setParameter name='env.SCHEDULE_MATCHES' value='false']"
@@ -83,12 +83,11 @@ fun BuildSteps.DownloadTerraformBinary() {
 }
 
 // Fetches the providers the tests will ask for into the agent's shared provider directory.
-// Requires TerraformProviderMirror() in the build's params.
-fun BuildSteps.DownloadTerraformProviders(packageName: String) {
+// Requires TerraformProviderMirror() and WorkingDirectory() in the build's params.
+fun BuildSteps.DownloadTerraformProviders() {
     step(ScriptBuildStep {
         name = "Download Terraform Providers"
-        // not every build defines SERVICE_PATH as a parameter, so the package under test is filled in here
-        scriptContent = File("scripts/download_terraform_providers.sh").readText().replace("%SERVICE_PATH%", servicePath(packageName))
+        scriptContent = File("scripts/download_terraform_providers.sh").readText()
         conditions {
             equals("env.SCHEDULE_MATCHES", "true")
         }
@@ -100,30 +99,30 @@ fun servicePath(packageName: String) : String {
 }
 
 // Says what state the agent's Go cache is in and drops what nothing has used lately - see GoCache().
-fun BuildSteps.PrepareGoCache(packageName: String) {
+fun BuildSteps.PrepareGoCache() {
     step(ScriptBuildStep {
         name = "Prepare Go Cache"
-        scriptContent = File("scripts/go_cache.sh").readText().replace("%SERVICE_PATH%", servicePath(packageName))
+        scriptContent = File("scripts/go_cache.sh").readText()
         conditions {
             equals("env.SCHEDULE_MATCHES", "true")
         }
     })
 }
 
-fun BuildSteps.RunAcceptanceTests(packageName: String) {
+fun BuildSteps.RunAcceptanceTests() {
     step(ScriptBuildStep {
         name = "Run Tests"
-        scriptContent = File("scripts/run_tests.sh").readText().replace("%SERVICE_PATH%", servicePath(packageName))
+        scriptContent = File("scripts/run_tests.sh").readText()
         conditions {
             equals("env.SCHEDULE_MATCHES", "true")
         }
     })
 }
 
-fun BuildSteps.RunAcceptanceTestsForPullRequest(packageName: String) {
+fun BuildSteps.RunAcceptanceTestsForPullRequest() {
     step(ScriptBuildStep {
         name = "Run Tests"
-        scriptContent = File("scripts/run_tests.sh").readText().replace("%SERVICE_PATH%", servicePath(packageName))
+        scriptContent = File("scripts/run_tests.sh").readText()
         conditions {
             equals("env.SCHEDULE_MATCHES", "true")
         }
@@ -144,6 +143,12 @@ fun ParametrizedWithType.TerraformAcceptanceTestParameters(parallelism : Int, pr
     text("TIMEOUT", "%d".format(timeout))
     text("POST_GITHUB_COMMENT", "false")
     text("TRACKING_ID", "0", "Tracking ID for comment management (typically PR commit SHA)")
+
+    scriptVariable("PARALLELISM")
+    scriptVariable("TEST_PREFIX")
+    scriptVariable("TIMEOUT")
+    scriptVariable("POST_GITHUB_COMMENT")
+    scriptVariable("TRACKING_ID")
 }
 
 fun ParametrizedWithType.ReadOnlySettings() {
@@ -176,7 +181,7 @@ fun ParametrizedWithType.TerraformShouldPanicForSchemaErrors() {
 }
 
 fun ParametrizedWithType.WorkingDirectory(packageName: String) {
-    text("SERVICE_PATH", servicePath(packageName), "", "The path at which to run - automatically updated", ParameterDisplay.HIDDEN)
+    hiddenVariable("env.SERVICE_PATH", servicePath(packageName), "The path at which to run - automatically updated")
 }
 
 fun ParametrizedWithType.BuildStartTime() {
@@ -189,6 +194,13 @@ fun ParametrizedWithType.BuildStartTime() {
 fun ParametrizedWithType.GoCache() {
     text("env.GOMODCACHE", "%system.agent.persistent.cache%/go-cache/mod", "The location of the Go Module Cache")
     text("env.GOCACHE", "%system.agent.persistent.cache%/go-cache/build", "The location of the Go Cache")
+}
+
+// Hands a parameter to the build's scripts as an environment variable of the same name, which is the only way a script may read one.
+// TeamCity swaps a parameter written into a script for its value before the shell reads it, so whoever sets the value could add commands
+// of their own. Anyone able to start a build can set one, and a value in the environment is only ever read as text.
+fun ParametrizedWithType.scriptVariable(name: String) {
+    hiddenVariable("env.$name", "%$name%", "The $name parameter, for the build's scripts")
 }
 
 fun ParametrizedWithType.hiddenVariable(name: String, value: String, description: String) {
