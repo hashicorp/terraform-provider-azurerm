@@ -16,6 +16,8 @@ on:
     paths:
       - '.github/workflows/**'
       - 'GNUmakefile'
+      - '.tools/checksums.txt'
+      - 'scripts/tool-download.sh'
 
 concurrency:
   group: 'workflow-zizmor-${{ github.head_ref || github.ref }}'

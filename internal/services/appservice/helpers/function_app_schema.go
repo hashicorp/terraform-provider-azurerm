@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -1476,7 +1475,7 @@ func LinuxFunctionAppStackSchema() *pluginsdk.Schema {
 						"site_config.0.application_stack.0.use_custom_runtime",
 					},
 					Elem: &pluginsdk.Resource{
-						Schema: map[string]*schema.Schema{
+						Schema: map[string]*pluginsdk.Schema{
 							"registry_url": {
 								Description:  "The URL of the docker registry.",
 								Type:         pluginsdk.TypeString,
@@ -1574,7 +1573,7 @@ func LinuxFunctionAppStackSchemaComputed() *pluginsdk.Schema {
 					Type:     pluginsdk.TypeList,
 					Computed: true,
 					Elem: &pluginsdk.Resource{
-						Schema: map[string]*schema.Schema{
+						Schema: map[string]*pluginsdk.Schema{
 							"registry_url": {
 								Type:     pluginsdk.TypeString,
 								Computed: true,
@@ -1787,7 +1786,7 @@ func FunctionAppAppServiceLogsSchema() *pluginsdk.Schema {
 		Optional: true,
 		MaxItems: 1,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"disk_quota_mb": {
 					Description:  "The amount of disk space to use for logs.",
 					Type:         pluginsdk.TypeInt,
@@ -1811,7 +1810,7 @@ func FunctionAppAppServiceLogsSchemaComputed() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Computed: true,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"disk_quota_mb": {
 					Type:     pluginsdk.TypeInt,
 					Computed: true,

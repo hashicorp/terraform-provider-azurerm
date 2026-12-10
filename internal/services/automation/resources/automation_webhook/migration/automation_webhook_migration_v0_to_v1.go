@@ -8,7 +8,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2015-10-31/webhook"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,7 +16,7 @@ type AutomationWebhookV0ToV1 struct{}
 func (s AutomationWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
@@ -67,7 +66,7 @@ func (s AutomationWebhookV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Computed:   true,
 			ForceNew:   true,
 			Sensitive:  true,
-			ConfigMode: schema.SchemaConfigModeAttr,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
 		},
 	}
 }

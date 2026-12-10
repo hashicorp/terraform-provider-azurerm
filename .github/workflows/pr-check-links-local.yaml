@@ -19,6 +19,8 @@ on:
       - '.github/lychee.toml'
       - '.github/workflows/pr-check-links-local.yaml'
       - 'GNUmakefile'
+      - '.tools/checksums.txt'
+      - 'scripts/tool-download.sh'
 
 concurrency:
   group: 'pr-check-links-local-${{ github.head_ref || github.ref }}'

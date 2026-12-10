@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/data-plane/keyvault/7-4/secrets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -45,7 +44,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:     pluginsdk.TypeList,
 				Computed: true,
 				Elem: &pluginsdk.Resource{
-					Schema: map[string]*schema.Schema{
+					Schema: map[string]*pluginsdk.Schema{
 						"id": {
 							Description: "The ID of this secret.",
 							Type:        pluginsdk.TypeString,

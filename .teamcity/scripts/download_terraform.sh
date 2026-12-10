@@ -16,12 +16,12 @@ CACHE_DIR="$(dirname "$VERSION_DIR")"
 mkdir -p "$CACHE_DIR"
 
 # mark this version as in use, then drop the versions nothing has used recently
-if [ -x "$TERRAFORM_PATH" ]; then
+if [[ -x "$TERRAFORM_PATH" ]]; then
   touch "$VERSION_DIR"
 fi
 find "$CACHE_DIR" -mindepth 1 -maxdepth 1 -type d -atime +"$RETENTION_DAYS" -exec rm -rf {} +
 
-if [ -x "$TERRAFORM_PATH" ]; then
+if [[ -x "$TERRAFORM_PATH" ]]; then
   echo "Terraform Core v$TERRAFORM_VERSION is already on this agent."
   exit 0
 fi
