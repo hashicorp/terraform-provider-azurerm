@@ -40,7 +40,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if payload.Properties == nil {
 					payload.Properties = &managednamespaces.NamespaceProperties{}
 				}
-				payload.Properties.DefaultResourceQuota = flattenDefaultResourceQuota(config.ResourceQuota)
+				payload.Properties.DefaultResourceQuota = expandDefaultResourceQuota(config.ResourceQuota)
 			}
 
 			if metadata.ResourceData.HasChange("tags") {

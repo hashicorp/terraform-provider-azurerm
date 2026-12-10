@@ -51,7 +51,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Location: location.Normalize(model.Location),
 				Tags:     pointer.To(model.Tags),
 				Properties: &managednamespaces.NamespaceProperties{
-					DefaultResourceQuota: flattenDefaultResourceQuota(model.ResourceQuota),
+					DefaultResourceQuota: expandDefaultResourceQuota(model.ResourceQuota),
 				},
 			}
 

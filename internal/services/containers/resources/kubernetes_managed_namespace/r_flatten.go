@@ -36,16 +36,3 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id managednamespaces.Ma
 
 	return metadata.Encode(&state)
 }
-
-func flattenDefaultResourceQuota(input []ResourceQuota) *managednamespaces.ResourceQuota {
-	if len(input) == 0 {
-		return nil
-	}
-	quota := input[0]
-	return &managednamespaces.ResourceQuota{
-		CpuRequest:    pointer.To(quota.CPURequest),
-		CpuLimit:      pointer.To(quota.CPULimit),
-		MemoryRequest: pointer.To(quota.MemoryRequest),
-		MemoryLimit:   pointer.To(quota.MemoryLimit),
-	}
-}
