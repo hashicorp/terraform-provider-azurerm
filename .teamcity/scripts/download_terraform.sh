@@ -31,7 +31,7 @@ ZIP_PATH="$VERSION_DIR/$ZIP_NAME"
 mkdir -p "$CACHE_DIR"
 
 # mark this version as in use, then drop the versions nothing has used recently
-if [ -d "$VERSION_DIR" ]; then
+if [[ -d "$VERSION_DIR" ]]; then
   touch "$VERSION_DIR"
 fi
 find "$CACHE_DIR" -mindepth 1 -maxdepth 1 -type d -atime +"$RETENTION_DAYS" -exec rm -rf {} +
@@ -43,21 +43,24 @@ trap 'rm -rf "$DOWNLOAD_DIR"' EXIT
 wget -nv -O"$DOWNLOAD_DIR/SHA256SUMS" "$RELEASE_URL/terraform_${TERRAFORM_VERSION}_SHA256SUMS"
 EXPECTED_CHECKSUM="$(awk -v name="$ZIP_NAME" '$2 == name { print $1 }' "$DOWNLOAD_DIR/SHA256SUMS")"
 
-if [ -z "$EXPECTED_CHECKSUM" ]; then
+if [[ -z "$EXPECTED_CHECKSUM" ]]; then
   echo "HashiCorp publishes no checksum for $ZIP_NAME."
   exit 1
 fi
 
-matches_checksum() {
-  [ -f "$1" ] && [ "$(sha256sum "$1" | cut -d' ' -f1)" = "$EXPECTED_CHECKSUM" ]
-}
+# sha256sum prints the checksum then the file name, so everything from the first space is cut off when comparing
+KEPT_CHECKSUM=""
+if [[ -f "$ZIP_PATH" ]]; then
+  KEPT_CHECKSUM="$(sha256sum "$ZIP_PATH")"
+fi
 
-if matches_checksum "$ZIP_PATH"; then
+if [[ "${KEPT_CHECKSUM%% *}" == "$EXPECTED_CHECKSUM" ]]; then
   echo "Terraform Core v$TERRAFORM_VERSION is already on this agent."
 else
   wget -nv -O"$DOWNLOAD_DIR/$ZIP_NAME" "$RELEASE_URL/$ZIP_NAME"
 
-  if ! matches_checksum "$DOWNLOAD_DIR/$ZIP_NAME"; then
+  DOWNLOADED_CHECKSUM="$(sha256sum "$DOWNLOAD_DIR/$ZIP_NAME")"
+  if [[ "${DOWNLOADED_CHECKSUM%% *}" != "$EXPECTED_CHECKSUM" ]]; then
     echo "The download of $ZIP_NAME does not match the checksum HashiCorp publishes for it."
     exit 1
   fi
