@@ -29,6 +29,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(90 * time.Minute),
 		},
 
-		Schema: pointToSiteVpnGatewaySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(pointToSiteVpnGatewaySchema),
 	}
 }

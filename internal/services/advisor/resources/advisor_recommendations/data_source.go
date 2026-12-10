@@ -29,109 +29,111 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(10 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"filter_by_category": {
-				Description: "A list of categories in which the Advisor Recommendations will be listed.",
-				Type:        pluginsdk.TypeSet,
-				Optional:    true,
-				Elem: &pluginsdk.Schema{
-					Type:         pluginsdk.TypeString,
-					ValidateFunc: validation.StringInSlice(getrecommendations.PossibleValuesForCategory(), false),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"filter_by_category": {
+					Description: "A list of categories in which the Advisor Recommendations will be listed.",
+					Type:        pluginsdk.TypeSet,
+					Optional:    true,
+					Elem: &pluginsdk.Schema{
+						Type:         pluginsdk.TypeString,
+						ValidateFunc: validation.StringInSlice(getrecommendations.PossibleValuesForCategory(), false),
+					},
 				},
-			},
 
-			"filter_by_resource_groups": commonschema.ResourceGroupNameSetOptional("A set of Resource Groups about which the Advisor Recommendations will be listed."),
+				"filter_by_resource_groups": commonschema.ResourceGroupNameSetOptional("A set of Resource Groups about which the Advisor Recommendations will be listed."),
 
-			"filter_by_resource_ids": {
-				Description: "A list of resource about which the Advisor Recommendations will be listed.",
-				Type:        pluginsdk.TypeSet,
-				Optional:    true,
-				Elem: &pluginsdk.Schema{
-					Type:         pluginsdk.TypeString,
-					ValidateFunc: azure.ValidateResourceID,
+				"filter_by_resource_ids": {
+					Description: "A list of resource about which the Advisor Recommendations will be listed.",
+					Type:        pluginsdk.TypeSet,
+					Optional:    true,
+					Elem: &pluginsdk.Schema{
+						Type:         pluginsdk.TypeString,
+						ValidateFunc: azure.ValidateResourceID,
+					},
 				},
-			},
 
-			"filter_by_recommendation_type_guids": {
-				Description: "A list of recommendation types about which the Advisor Recommendations will be listed.",
-				Type:        pluginsdk.TypeSet,
-				Optional:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"filter_by_recommendation_type_guids": {
+					Description: "A list of recommendation types about which the Advisor Recommendations will be listed.",
+					Type:        pluginsdk.TypeSet,
+					Optional:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"recommendations": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"category": {
-							Description: "The category of the recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"description": {
-							Description: "The description of the issue or the opportunity identified by the recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"id": {
-							Description: "The name of the Advisor Recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"impact": {
-							Description: "The business impact of the recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"recommendation_name": {
-							Description: "The name of the Advisor Recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"recommendation_type_id": {
-							Description: "The recommendation type ID of the Advisor Recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"resource_name": {
-							Description: "The name of the identified resource of the Advisor Recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"resource_type": {
-							Description: "The type of the identified resource of the Advisor Recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"suppression_names": {
-							Description: "A list of Advisor Suppression names of the Advisor Recommendation.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"recommendations": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"category": {
+								Description: "The category of the recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"updated_time": {
-							Description: "The most recent time that Advisor checked the validity of the recommendation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"description": {
+								Description: "The description of the issue or the opportunity identified by the recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"id": {
+								Description: "The name of the Advisor Recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"impact": {
+								Description: "The business impact of the recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"recommendation_name": {
+								Description: "The name of the Advisor Recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"recommendation_type_id": {
+								Description: "The recommendation type ID of the Advisor Recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"resource_name": {
+								Description: "The name of the identified resource of the Advisor Recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"resource_type": {
+								Description: "The type of the identified resource of the Advisor Recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"suppression_names": {
+								Description: "A list of Advisor Suppression names of the Advisor Recommendation.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"updated_time": {
+								Description: "The most recent time that Advisor checked the validity of the recommendation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

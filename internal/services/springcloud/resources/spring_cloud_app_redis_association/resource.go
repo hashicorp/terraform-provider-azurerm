@@ -41,6 +41,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: springCloudAppRedisAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(springCloudAppRedisAssociationSchema),
 	}
 }

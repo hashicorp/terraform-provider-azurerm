@@ -37,7 +37,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: cosmosdbSqlContainerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cosmosdbSqlContainerSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// The analytical_storage_ttl cannot be changed back once enabled on an existing container. -> we need ForceNew

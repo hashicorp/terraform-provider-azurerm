@@ -43,6 +43,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.PTRRecordV0ToV1{},
 		}),
 
-		Schema: dnsPtrRecordSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dnsPtrRecordSchema),
 	}
 }

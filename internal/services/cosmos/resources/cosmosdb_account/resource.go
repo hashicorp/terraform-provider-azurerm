@@ -84,6 +84,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.CosmosDBAccountV0toV1{},
 		}),
 
-		Schema: cosmosdbAccountSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cosmosdbAccountSchema),
 	}
 }

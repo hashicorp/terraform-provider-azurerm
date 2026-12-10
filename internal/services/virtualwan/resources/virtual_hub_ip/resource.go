@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.VirtualHubIPConfigurationId{}),
 		},
 
-		Schema: virtualHubIpSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualHubIpSchema),
 	}
 }

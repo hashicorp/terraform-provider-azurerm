@@ -32,107 +32,109 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this HDInsight Cluster.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.HDInsightName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"cluster_version": {
-				Description: "The version of HDInsights which is used on this HDInsight Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"component_versions": {
-				Description: "A map of versions of software used on this HDInsights Cluster.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this HDInsight Cluster.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.HDInsightName,
 				},
-			},
 
-			"kind": {
-				Description: "The kind of HDInsight Cluster this is, such as a Spark or Storm cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"tier": {
-				Description: "The SKU / Tier of this HDInsight Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"tls_min_version": {
-				Description: "The minimal supported TLS version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"cluster_version": {
+					Description: "The version of HDInsights which is used on this HDInsight Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"gateway": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"enabled": {
-							Description: "Whether the Ambari Portal is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"username": {
-							Description: "The username used for the Ambari Portal.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"password": {
-							Description: "The password used for the Ambari Portal.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
+				"component_versions": {
+					Description: "A map of versions of software used on this HDInsights Cluster.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"kind": {
+					Description: "The kind of HDInsight Cluster this is, such as a Spark or Storm cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tier": {
+					Description: "The SKU / Tier of this HDInsight Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tls_min_version": {
+					Description: "The minimal supported TLS version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"gateway": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"enabled": {
+								Description: "Whether the Ambari Portal is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"username": {
+								Description: "The username used for the Ambari Portal.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"password": {
+								Description: "The password used for the Ambari Portal.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"edge_ssh_endpoint": {
-				Description: "The SSH Endpoint of the Edge Node for this HDInsight Cluster, if an Edge Node exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"edge_ssh_endpoint": {
+					Description: "The SSH Endpoint of the Edge Node for this HDInsight Cluster, if an Edge Node exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"https_endpoint": {
-				Description: "The HTTPS Endpoint for this HDInsight Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"https_endpoint": {
+					Description: "The HTTPS Endpoint for this HDInsight Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"kafka_rest_proxy_endpoint": {
-				Description: "The Kafka Rest Proxy Endpoint for this HDInsight Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"kafka_rest_proxy_endpoint": {
+					Description: "The Kafka Rest Proxy Endpoint for this HDInsight Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"ssh_endpoint": {
-				Description: "The SSH Endpoint for this HDInsight Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"cluster_id": {
-				Description: "The HDInsight Cluster ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"ssh_endpoint": {
+					Description: "The SSH Endpoint for this HDInsight Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"cluster_id": {
+					Description: "The HDInsight Cluster ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

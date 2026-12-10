@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&resourceguardresources.ResourceGuardId{}),
 		},
 
-		Schema: dataProtectionResourceGuardSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataProtectionResourceGuardSchema),
 	}
 }

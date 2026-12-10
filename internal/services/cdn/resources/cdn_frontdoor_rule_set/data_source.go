@@ -28,29 +28,31 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Front Door Rule Set to retrieve.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FrontDoorRuleSetName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Front Door Rule Set to retrieve.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FrontDoorRuleSetName,
+				},
 
-			"profile_name": {
-				Description:  "The name of the Front Door Profile where this Front Door Rule Set exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FrontDoorName,
-			},
+				"profile_name": {
+					Description:  "The name of the Front Door Profile where this Front Door Rule Set exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FrontDoorName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"cdn_frontdoor_profile_id": {
-				Description: "The ID of the Front Door Profile within which this Front Door Rule Set exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"cdn_frontdoor_profile_id": {
+					Description: "The ID of the Front Door Profile within which this Front Door Rule Set exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

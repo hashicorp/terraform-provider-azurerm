@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&dataset.DataSetId{}),
 		},
 
-		Schema: dataShareDatasetKustoClusterSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataShareDatasetKustoClusterSchema),
 	}
 }

@@ -25,68 +25,70 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"service_id": {
-				Description:  "The resource ID of the Private Link Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: privatelinkservices.ValidatePrivateLinkServiceID,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"service_id": {
+					Description:  "The resource ID of the Private Link Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: privatelinkservices.ValidatePrivateLinkServiceID,
+				},
 
-			"service_name": {
-				Description: "The name of the Private Link Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"service_name": {
+					Description: "The name of the Private Link Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"private_endpoint_connections": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"connection_id": {
-							Description: "The resource ID of the Private Link Service connection between the Private Link Service and the Private Link endpoint.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"connection_name": {
-							Description: "The name of the connection between the Private Link Service and the Private Link endpoint.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"private_endpoint_id": {
-							Description: "The resource ID of the Private Link endpoint.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"private_endpoint_name": {
-							Description: "The name of the Private Link endpoint.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"action_required": {
-							Description: "A message indicating if changes on the service provider require any updates.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"description": {
-							Description: "The request for approval message or the reason for rejection message.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"status": {
-							Description: "The state of the connection between the Private Link Service and the Private Link endpoint.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"private_endpoint_connections": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"connection_id": {
+								Description: "The resource ID of the Private Link Service connection between the Private Link Service and the Private Link endpoint.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"connection_name": {
+								Description: "The name of the connection between the Private Link Service and the Private Link endpoint.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"private_endpoint_id": {
+								Description: "The resource ID of the Private Link endpoint.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"private_endpoint_name": {
+								Description: "The name of the Private Link endpoint.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"action_required": {
+								Description: "A message indicating if changes on the service provider require any updates.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"description": {
+								Description: "The request for approval message or the reason for rejection message.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"status": {
+								Description: "The state of the connection between the Private Link Service and the Private Link endpoint.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

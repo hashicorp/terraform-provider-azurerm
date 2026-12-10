@@ -26,78 +26,80 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Virtual Hub Route Table.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.HubRouteTableName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"virtual_hub_name": {
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.VirtualHubName,
-			},
-
-			"virtual_hub_id": {
-				Description: "The ID of the Virtual Hub within which this Route Table is created.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"labels": {
-				Description: "List of labels associated with this Route Table.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Virtual Hub Route Table.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.HubRouteTableName,
 				},
-			},
 
-			"route": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name which is used for this route.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-						"destinations": {
-							Description: "A list of destination addresses for this route.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"virtual_hub_name": {
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.VirtualHubName,
+				},
+
+				"virtual_hub_id": {
+					Description: "The ID of the Virtual Hub within which this Route Table is created.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"labels": {
+					Description: "List of labels associated with this Route Table.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"route": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name which is used for this route.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"destinations_type": {
-							Description: "The type of destinations.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"destinations": {
+								Description: "A list of destination addresses for this route.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
 
-						"next_hop": {
-							Description: "The next hop's resource ID.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"destinations_type": {
+								Description: "The type of destinations.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"next_hop_type": {
-							Description: "The type of next hop.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"next_hop": {
+								Description: "The next hop's resource ID.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"next_hop_type": {
+								Description: "The type of next hop.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

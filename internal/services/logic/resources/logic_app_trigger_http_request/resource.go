@@ -44,6 +44,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		}),
 
-		Schema: logicAppTriggerHttpRequestSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(logicAppTriggerHttpRequestSchema),
 	}
 }

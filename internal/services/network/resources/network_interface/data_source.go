@@ -30,186 +30,188 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Network Interface.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Network Interface.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": {
-				Description: "The location of the specified Network Interface.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": {
+					Description: "The location of the specified Network Interface.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"auxiliary_mode": {
-				Description: "The auxiliary mode used to enable network high-performance feature on Network Virtual Appliances (NVAs).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"auxiliary_mode": {
+					Description: "The auxiliary mode used to enable network high-performance feature on Network Virtual Appliances (NVAs).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"auxiliary_sku": {
-				Description: "The SKU used for the network high-performance feature on Network Virtual Appliances (NVAs).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"auxiliary_sku": {
+					Description: "The SKU used for the network high-performance feature on Network Virtual Appliances (NVAs).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"edge_zone": commonschema.EdgeZoneComputed(),
+				"edge_zone": commonschema.EdgeZoneComputed(),
 
-			"network_security_group_id": {
-				Description: "The ID of the Network Security Group associated to the specified Network Interface.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"network_security_group_id": {
+					Description: "The ID of the Network Security Group associated to the specified Network Interface.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"mac_address": {
-				Description: "The MAC address used by the specified Network Interface.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"mac_address": {
+					Description: "The MAC address used by the specified Network Interface.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"virtual_machine_id": {
-				Description: "The ID of the Virtual Machine that the specified Network Interface is attached to.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"virtual_machine_id": {
+					Description: "The ID of the Virtual Machine that the specified Network Interface is attached to.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"ip_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+				"ip_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"subnet_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"subnet_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"private_ip_address": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"private_ip_address": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"private_ip_address_version": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"private_ip_address_version": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"private_ip_address_allocation": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"private_ip_address_allocation": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"public_ip_address_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"public_ip_address_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"application_gateway_backend_address_pools_ids": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Set:      pluginsdk.HashString,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"application_gateway_backend_address_pools_ids": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Set:      pluginsdk.HashString,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"load_balancer_backend_address_pools_ids": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Set:      pluginsdk.HashString,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"load_balancer_backend_address_pools_ids": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Set:      pluginsdk.HashString,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"load_balancer_inbound_nat_rules_ids": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Set:      pluginsdk.HashString,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"load_balancer_inbound_nat_rules_ids": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Set:      pluginsdk.HashString,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"application_security_group_ids": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Set:      pluginsdk.HashString,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"application_security_group_ids": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Set:      pluginsdk.HashString,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"primary": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
+							"primary": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 
-						"gateway_load_balancer_frontend_ip_configuration_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							"gateway_load_balancer_frontend_ip_configuration_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"internal_domain_name_suffix": {
-				Description: "Even if `internal_dns_name_label` is not specified, a DNS entry is created for the primary NIC of the VM.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"dns_servers": {
-				Description: "The list of DNS servers used by the specified Network Interface.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-
-			"internal_dns_name_label": {
-				Description: "The internal DNS name label of the specified Network Interface.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"applied_dns_servers": {
-				Description: "List of DNS servers applied to the specified Network Interface.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-
-			"accelerated_networking_enabled": {
-				Description: "Whether accelerated networking is set on the specified Network Interface.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"ip_forwarding_enabled": {
-				Description: "Indicate if IP forwarding is set on the specified Network Interface.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"private_ip_address": {
-				Description: "The primary private IP address associated to the specified Network Interface.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"private_ip_addresses": {
-				Description: "The list of private IP addresses associates to the specified Network Interface.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"internal_domain_name_suffix": {
+					Description: "Even if `internal_dns_name_label` is not specified, a DNS entry is created for the primary NIC of the VM.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"dns_servers": {
+					Description: "The list of DNS servers used by the specified Network Interface.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+
+				"internal_dns_name_label": {
+					Description: "The internal DNS name label of the specified Network Interface.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"applied_dns_servers": {
+					Description: "List of DNS servers applied to the specified Network Interface.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+
+				"accelerated_networking_enabled": {
+					Description: "Whether accelerated networking is set on the specified Network Interface.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"ip_forwarding_enabled": {
+					Description: "Indicate if IP forwarding is set on the specified Network Interface.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"private_ip_address": {
+					Description: "The primary private IP address associated to the specified Network Interface.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"private_ip_addresses": {
+					Description: "The list of private IP addresses associates to the specified Network Interface.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

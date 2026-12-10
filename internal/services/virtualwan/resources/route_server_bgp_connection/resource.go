@@ -31,6 +31,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.VirtualHubBGPConnectionId{}),
 		},
 
-		Schema: routeServerBgpConnectionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(routeServerBgpConnectionSchema),
 	}
 }

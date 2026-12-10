@@ -43,7 +43,7 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.WebApplicationFirewallPolicyV0ToV1{},
 		}),
 
-		Schema: webApplicationFirewallPolicySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(webApplicationFirewallPolicySchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
 			if diff.NewValueKnown("managed_rules.0.managed_rule_set") {

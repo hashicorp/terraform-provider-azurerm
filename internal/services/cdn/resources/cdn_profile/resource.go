@@ -43,7 +43,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: cdnProfileSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnProfileSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			sku := d.Get("sku").(string)

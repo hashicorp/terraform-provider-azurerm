@@ -38,6 +38,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: storageQueueSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageQueueSchema),
 	}
 }

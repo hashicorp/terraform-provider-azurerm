@@ -28,61 +28,63 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this Service Bus Disaster Recovery Config.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this Service Bus Disaster Recovery Config.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"namespace_id": {
-				Description:  "The ID of the Service Bus Namespace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: namespaces.ValidateNamespaceID,
-			},
+				"namespace_id": {
+					Description:  "The ID of the Service Bus Namespace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: namespaces.ValidateNamespaceID,
+				},
 
-			"alias_authorization_rule_id": {
-				Description:  "The Shared access policies used to access the connection string for the alias.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+				"alias_authorization_rule_id": {
+					Description:  "The Shared access policies used to access the connection string for the alias.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"partner_namespace_id": {
-				Description: "The ID of the Service Bus Namespace to replicate to.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"partner_namespace_id": {
+					Description: "The ID of the Service Bus Namespace to replicate to.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"primary_connection_string_alias": {
-				Description: "The alias Primary Connection String for the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string_alias": {
+					Description: "The alias Primary Connection String for the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string_alias": {
-				Description: "The alias Secondary Connection String for the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_connection_string_alias": {
+					Description: "The alias Secondary Connection String for the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_primary_key": {
-				Description: "The primary access key for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_primary_key": {
+					Description: "The primary access key for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_secondary_key": {
-				Description: "The secondary access key for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"default_secondary_key": {
+					Description: "The secondary access key for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

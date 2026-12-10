@@ -28,7 +28,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: dataSourceContainerRegistrySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataSourceContainerRegistrySchema),
 	}
 }
 

@@ -44,7 +44,7 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.DatabaseV0ToV1{},
 		}),
 
-		Schema: resourceMsSqlDatabaseSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceMsSqlDatabaseSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("sku_name", func(ctx context.Context, old, new, _ any) bool {

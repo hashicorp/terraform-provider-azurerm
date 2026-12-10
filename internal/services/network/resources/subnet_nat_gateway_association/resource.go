@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: subnetNatGatewayAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(subnetNatGatewayAssociationSchema),
 	}
 }

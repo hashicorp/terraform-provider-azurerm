@@ -22,34 +22,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"web_pubsub_id": {
-				Description:  "The ID of an existing Web Pubsub Resource which Private Link Resource should be retrieved for.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: webpubsub.ValidateWebPubSubID,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"web_pubsub_id": {
+					Description:  "The ID of an existing Web Pubsub Resource which Private Link Resource should be retrieved for.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: webpubsub.ValidateWebPubSubID,
+				},
 
-			"shared_private_link_resource_types": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"subresource_name": {
-							Description: "The name for the resource that has been onboarded to Private Link Service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"shared_private_link_resource_types": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"subresource_name": {
+								Description: "The name for the resource that has been onboarded to Private Link Service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"description": {
-							Description: "The description of the resource type that has been onboarded to Private Link Service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"description": {
+								Description: "The description of the resource type that has been onboarded to Private Link Service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

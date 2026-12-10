@@ -47,6 +47,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		},
 
-		Schema: resourceNatGatewaySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceNatGatewaySchema),
 	}
 }

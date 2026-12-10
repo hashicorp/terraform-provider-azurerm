@@ -28,46 +28,48 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Private DNS Zone.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Private DNS Zone.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": {
-				Description: "The name of the Resource Group where the Private DNS Zone exists. If the name of the Resource Group is not provided, the first Private DNS Zone from the list of Private DNS Zones in your subscription that matches `name` will be returned.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				Computed:    true, // azignore:AZS007 - pre-existing violation
-			},
+				"resource_group_name": {
+					Description: "The name of the Resource Group where the Private DNS Zone exists. If the name of the Resource Group is not provided, the first Private DNS Zone from the list of Private DNS Zones in your subscription that matches `name` will be returned.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					Computed:    true, // azignore:AZS007 - pre-existing violation
+				},
 
-			"number_of_record_sets": {
-				Description: "The number of recordsets currently in the zone.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"number_of_record_sets": {
+					Description: "The number of recordsets currently in the zone.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"max_number_of_record_sets": {
-				Description: "Maximum number of recordsets that can be created in this Private Zone.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"max_number_of_record_sets": {
+					Description: "Maximum number of recordsets that can be created in this Private Zone.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"max_number_of_virtual_network_links": {
-				Description: "Maximum number of Virtual Networks that can be linked to this Private Zone.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"max_number_of_virtual_network_links": {
+					Description: "Maximum number of Virtual Networks that can be linked to this Private Zone.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"max_number_of_virtual_network_links_with_registration": {
-				Description: "Maximum number of Virtual Networks that can be linked to this Private Zone with registration enabled.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"max_number_of_virtual_network_links_with_registration": {
+					Description: "Maximum number of Virtual Networks that can be linked to this Private Zone with registration enabled.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

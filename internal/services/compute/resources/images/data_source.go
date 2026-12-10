@@ -31,114 +31,116 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"tags_filter": commonschema.Tags(),
+				"tags_filter": commonschema.Tags(),
 
-			"images": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Image.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"images": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Image.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"location": commonschema.LocationComputed(),
+							"location": commonschema.LocationComputed(),
 
-						"zone_resilient": {
-							Description: "Whether zone resiliency is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"zone_resilient": {
+								Description: "Whether zone resiliency is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"os_disk": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"blob_uri": {
-										Description: "The URI in Azure storage of the blob used to create the image.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"caching": {
-										Description: "The caching mode for the OS Disk.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"managed_disk_id": {
-										Description: "The ID of the Managed Disk used as the OS Disk Image.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"os_state": {
-										Description: "The State of the OS used in the Image.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"os_type": {
-										Description: "The type of Operating System used on the OS Disk.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"size_gb": {
-										Description: "The size of the OS Disk in GB.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
-									},
+							"os_disk": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"blob_uri": {
+											Description: "The URI in Azure storage of the blob used to create the image.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"caching": {
+											Description: "The caching mode for the OS Disk.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"managed_disk_id": {
+											Description: "The ID of the Managed Disk used as the OS Disk Image.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"os_state": {
+											Description: "The State of the OS used in the Image.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"os_type": {
+											Description: "The type of Operating System used on the OS Disk.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"size_gb": {
+											Description: "The size of the OS Disk in GB.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
 
-									"disk_encryption_set_id": {
-										Description: "The ID of the Disk Encryption Set used to encrypt this image.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+										"disk_encryption_set_id": {
+											Description: "The ID of the Disk Encryption Set used to encrypt this image.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
 
-						"data_disk": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"blob_uri": {
-										Description: "The URI in Azure storage of the blob used to create the image.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"caching": {
-										Description: "The caching mode for the Data Disk.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"lun": {
-										Description: "The logical unit number of the data disk.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
-									},
-									"managed_disk_id": {
-										Description: "The ID of the Managed Disk used as the Data Disk Image.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"size_gb": {
-										Description: "The size of this Data Disk in GB.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
+							"data_disk": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"blob_uri": {
+											Description: "The URI in Azure storage of the blob used to create the image.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"caching": {
+											Description: "The caching mode for the Data Disk.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"lun": {
+											Description: "The logical unit number of the data disk.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
+										"managed_disk_id": {
+											Description: "The ID of the Managed Disk used as the Data Disk Image.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"size_gb": {
+											Description: "The size of this Data Disk in GB.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
 
-						"tags": commonschema.TagsDataSource(),
+							"tags": commonschema.TagsDataSource(),
+						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

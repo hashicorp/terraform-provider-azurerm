@@ -28,15 +28,17 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name":     commonschema.ResourceGroupNameForDataSource(),
-			"location": commonschema.LocationComputed(),
-			"tags":     commonschema.TagsDataSource(),
-			"managed_by": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-		},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name":     commonschema.ResourceGroupNameForDataSource(),
+				"location": commonschema.LocationComputed(),
+				"tags":     commonschema.TagsDataSource(),
+				"managed_by": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+			}
+		}),
 	}
 }
 

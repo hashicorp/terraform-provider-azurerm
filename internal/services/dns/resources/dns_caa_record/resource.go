@@ -43,6 +43,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.CAARecordV0ToV1{},
 		}),
 
-		Schema: dnsCaaRecordSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dnsCaaRecordSchema),
 	}
 }

@@ -38,6 +38,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.SecurityCenterSettingsV0ToV1{},
 		}),
 
-		Schema: securityCenterSettingSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(securityCenterSettingSchema),
 	}
 }

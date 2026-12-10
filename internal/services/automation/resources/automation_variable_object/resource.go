@@ -32,6 +32,8 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: helpers.ResourceAutomationVariableCommonSchema(pluginsdk.TypeString, validation.StringIsNotEmpty),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return helpers.ResourceAutomationVariableCommonSchema(pluginsdk.TypeString, validation.StringIsNotEmpty)
+		}),
 	}
 }

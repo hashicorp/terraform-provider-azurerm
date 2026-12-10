@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.ApiVersionSetV0ToV1{},
 		}),
 
-		Schema: apiManagementApiVersionSetSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementApiVersionSetSchema),
 	}
 }

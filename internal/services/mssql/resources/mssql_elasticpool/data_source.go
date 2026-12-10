@@ -28,105 +28,107 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the elastic pool.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the elastic pool.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"server_name": {
-				Description: "The name of the SQL Server which contains the elastic pool.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"server_name": {
+					Description: "The name of the SQL Server which contains the elastic pool.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"max_size_bytes": {
-				Description: "The max data size of the elastic pool in bytes.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"max_size_bytes": {
+					Description: "The max data size of the elastic pool in bytes.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"max_size_gb": {
-				Description: "The max data size of the elastic pool in gigabytes.",
-				Type:        pluginsdk.TypeFloat,
-				Computed:    true,
-			},
+				"max_size_gb": {
+					Description: "The max data size of the elastic pool in gigabytes.",
+					Type:        pluginsdk.TypeFloat,
+					Computed:    true,
+				},
 
-			"per_db_min_capacity": {
-				Description: "The minimum capacity all databases are guaranteed.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"per_db_min_capacity": {
+					Description: "The minimum capacity all databases are guaranteed.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"per_db_max_capacity": {
-				Description: "The maximum capacity any one database can consume.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"per_db_max_capacity": {
+					Description: "The maximum capacity any one database can consume.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"sku": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The SKU Name for this Elasticpool.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"sku": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The SKU Name for this Elasticpool.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"capacity": {
-							Description: "The scale up/out capacity, representing server's compute units.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"capacity": {
+								Description: "The scale up/out capacity, representing server's compute units.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"tier": {
-							Description: "The tier of the particular SKU.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"tier": {
+								Description: "The tier of the particular SKU.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"family": {
-							Description: "The `family` of hardware.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"family": {
+								Description: "The `family` of hardware.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"zone_redundant": {
-				Description: "Whether this elastic pool is zone redundant.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"zone_redundant": {
+					Description: "Whether this elastic pool is zone redundant.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"license_type": {
-				Description: "The license type to apply for this elastic pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"license_type": {
+					Description: "The license type to apply for this elastic pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"enclave_type": {
-				Description: "The type of enclave being used by the elastic pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"enclave_type": {
+					Description: "The type of enclave being used by the elastic pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"high_availability_replica_count": {
-				Description: "The number of high availability replicas for the elastic pool.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"high_availability_replica_count": {
+					Description: "The number of high availability replicas for the elastic pool.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

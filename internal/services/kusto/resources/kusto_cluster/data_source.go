@@ -29,34 +29,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Kusto Cluster.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ClusterName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Kusto Cluster.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ClusterName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"uri": {
-				Description: "The FQDN of the Azure Kusto Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"uri": {
+					Description: "The FQDN of the Azure Kusto Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"data_ingestion_uri": {
-				Description: "The Kusto Cluster URI to be used for data ingestion.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"data_ingestion_uri": {
+					Description: "The Kusto Cluster URI to be used for data ingestion.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

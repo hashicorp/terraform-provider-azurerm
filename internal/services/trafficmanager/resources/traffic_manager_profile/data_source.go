@@ -27,132 +27,134 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Traffic Manager Profile.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Traffic Manager Profile.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"profile_status": {
-				Description: "The status of the profile.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"profile_status": {
+					Description: "The status of the profile.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"traffic_routing_method": {
-				Description: "The algorithm used to route traffic.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"traffic_routing_method": {
+					Description: "The algorithm used to route traffic.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"maximum_return": {
-				Description: "The amount of endpoints to return for DNS queries to this Profile.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"maximum_return": {
+					Description: "The amount of endpoints to return for DNS queries to this Profile.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"dns_config": {
-				Description: "This block specifies the DNS configuration of the Profile.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"relative_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"ttl": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+				"dns_config": {
+					Description: "This block specifies the DNS configuration of the Profile.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"relative_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"ttl": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"monitor_config": {
-				Description: "This block specifies the Endpoint monitoring configuration for the Profile.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"expected_status_code_ranges": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"monitor_config": {
+					Description: "This block specifies the Endpoint monitoring configuration for the Profile.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"expected_status_code_ranges": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
 
-						"custom_header": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"name": {
-										Description: "The name of the custom header.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"value": {
-										Description: "The value of custom header. Applicable for HTTP and HTTPS protocol.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+							"custom_header": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"name": {
+											Description: "The name of the custom header.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"value": {
+											Description: "The value of custom header. Applicable for HTTP and HTTPS protocol.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
 
-						"protocol": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"protocol": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"port": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+							"port": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"path": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"path": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"interval_in_seconds": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+							"interval_in_seconds": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"timeout_in_seconds": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+							"timeout_in_seconds": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"tolerated_number_of_failures": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							"tolerated_number_of_failures": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"fqdn": {
-				Description: "The FQDN of the created Profile.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdn": {
+					Description: "The FQDN of the created Profile.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"traffic_view_enabled": {
-				Description: "Whether Traffic View is enabled for the Traffic Manager Profile.",
-				Type:        pluginsdk.TypeBool,
-				Optional:    true,
-			},
+				"traffic_view_enabled": {
+					Description: "Whether Traffic View is enabled for the Traffic Manager Profile.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

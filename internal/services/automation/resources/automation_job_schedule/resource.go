@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.AutomationJobScheduleV0ToV1{},
 		}),
 
-		Schema: automationJobScheduleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(automationJobScheduleSchema),
 	}
 }

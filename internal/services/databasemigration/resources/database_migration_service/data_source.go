@@ -28,32 +28,34 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the database migration service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ServiceName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the database migration service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ServiceName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"subnet_id": {
-				Description: "The ID of the virtual subnet resource to which the database migration service exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"subnet_id": {
+					Description: "The ID of the virtual subnet resource to which the database migration service exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku_name": {
-				Description: "The SKU name of database migration service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU name of database migration service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

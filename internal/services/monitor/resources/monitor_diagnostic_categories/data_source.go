@@ -25,38 +25,40 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"resource_id": {
-				Description:  "The ID of an existing Resource which Monitor Diagnostics Categories should be retrieved for.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: azure.ValidateResourceID,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"resource_id": {
+					Description:  "The ID of an existing Resource which Monitor Diagnostics Categories should be retrieved for.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: azure.ValidateResourceID,
+				},
 
-			"log_category_types": {
-				Description: "A list of the supported log category types of this resource to send to the destination.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"log_category_types": {
+					Description: "A list of the supported log category types of this resource to send to the destination.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"log_category_groups": {
-				Description: "A list of the supported log category groups of this resource to send to the destination.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"log_category_groups": {
+					Description: "A list of the supported log category groups of this resource to send to the destination.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"metrics": {
-				Description: "A list of the Metric Categories supported for this Resource.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-		},
+				"metrics": {
+					Description: "A list of the Metric Categories supported for this Resource.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+			}
+		}),
 	}
 }
 

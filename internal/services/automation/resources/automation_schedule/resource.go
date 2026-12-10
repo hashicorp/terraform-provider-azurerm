@@ -37,7 +37,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: automationScheduleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(automationScheduleSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, diff *pluginsdk.ResourceDiff, v any) error {
 			frequency := strings.ToLower(diff.Get("frequency").(string))

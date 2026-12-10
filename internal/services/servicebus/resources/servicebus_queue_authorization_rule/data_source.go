@@ -26,102 +26,104 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this ServiceBus Queue Authorisation Rule.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AuthorizationRuleName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this ServiceBus Queue Authorisation Rule.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AuthorizationRuleName(),
+				},
 
-			"queue_id": {
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				ValidateFunc: queues.ValidateQueueID,
-				AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
-			},
+				"queue_id": {
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: queues.ValidateQueueID,
+					AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
+				},
 
-			"namespace_name": {
-				Description:  "The name of the ServiceBus Namespace.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				ValidateFunc: validate.NamespaceName,
-				AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
-			},
+				"namespace_name": {
+					Description:  "The name of the ServiceBus Namespace.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: validate.NamespaceName,
+					AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
+				},
 
-			"queue_name": {
-				Description:  "The name of the ServiceBus Queue.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				ValidateFunc: validate.QueueName(),
-				AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
-			},
+				"queue_name": {
+					Description:  "The name of the ServiceBus Queue.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: validate.QueueName(),
+					AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
+				},
 
-			"resource_group_name": {
-				Description:  "The name of the Resource Group where the ServiceBus Queue Authorisation Rule exists.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				ValidateFunc: resourcegroups.ValidateName,
-				AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
-			},
+				"resource_group_name": {
+					Description:  "The name of the Resource Group where the ServiceBus Queue Authorisation Rule exists.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: resourcegroups.ValidateName,
+					AtLeastOneOf: []string{"queue_id", "resource_group_name", "namespace_name", "queue_name"},
+				},
 
-			"listen": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"listen": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"send": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"send": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"manage": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"manage": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"primary_key": {
-				Description: "The Primary Key for the ServiceBus Queue authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_key": {
+					Description: "The Primary Key for the ServiceBus Queue authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string": {
-				Description: "The Primary Connection String for the ServiceBus Queue authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string": {
+					Description: "The Primary Connection String for the ServiceBus Queue authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_key": {
-				Description: "The Secondary Key for the ServiceBus Queue authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_key": {
+					Description: "The Secondary Key for the ServiceBus Queue authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The Secondary Connection String for the ServiceBus Queue authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_connection_string": {
+					Description: "The Secondary Connection String for the ServiceBus Queue authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string_alias": {
-				Description: "The alias Primary Connection String for the ServiceBus Namespace, if the namespace is Geo DR paired.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string_alias": {
+					Description: "The alias Primary Connection String for the ServiceBus Namespace, if the namespace is Geo DR paired.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string_alias": {
-				Description: "The alias Secondary Connection String for the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"secondary_connection_string_alias": {
+					Description: "The alias Secondary Connection String for the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

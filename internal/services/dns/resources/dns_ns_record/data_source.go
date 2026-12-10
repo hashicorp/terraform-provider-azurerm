@@ -26,44 +26,46 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the DNS NS Record.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"zone_name": {
-				Description: "The DNS Zone where the resource exists.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"records": {
-				Description: "A list of values that make up the NS record.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the DNS NS Record.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"ttl": {
-				Description: "The Time To Live (TTL) of the DNS record in seconds.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"fqdn": {
-				Description: "The FQDN of the DNS NS Record.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"zone_name": {
+					Description: "The DNS Zone where the resource exists.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"records": {
+					Description: "A list of values that make up the NS record.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"ttl": {
+					Description: "The Time To Live (TTL) of the DNS record in seconds.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"fqdn": {
+					Description: "The FQDN of the DNS NS Record.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

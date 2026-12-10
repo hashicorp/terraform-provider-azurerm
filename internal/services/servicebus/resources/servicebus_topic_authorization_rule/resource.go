@@ -31,7 +31,9 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: helpers.AuthorizationRuleSchemaFrom(resourceServiceBusTopicAuthorizationRuleSchema()),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return helpers.AuthorizationRuleSchemaFrom(resourceServiceBusTopicAuthorizationRuleSchema())
+		}),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(helpers.AuthorizationRuleCustomizeDiff),
 	}

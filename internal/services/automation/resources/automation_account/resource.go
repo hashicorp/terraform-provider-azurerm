@@ -28,7 +28,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: automationAccountSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(automationAccountSchema),
 
 		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&automationaccount.AutomationAccountId{}),

@@ -26,28 +26,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Queue.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Queue.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"storage_account_id": {
-				Description:  "The ID of the Storage Account where the Queue exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: commonids.ValidateStorageAccountID,
-			},
+				"storage_account_id": {
+					Description:  "The ID of the Storage Account where the Queue exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: commonids.ValidateStorageAccountID,
+				},
 
-			"metadata": helpers.MetaDataComputedSchema(),
+				"metadata": helpers.MetaDataComputedSchema(),
 
-			"url": {
-				Description: "The data plane URL of the Storage Queue in the format of `<storage queue endpoint>/<queue name>`. E.g. `https://example.queue.core.windows.net/queue1`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"url": {
+					Description: "The data plane URL of the Storage Queue in the format of `<storage queue endpoint>/<queue name>`. E.g. `https://example.queue.core.windows.net/queue1`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

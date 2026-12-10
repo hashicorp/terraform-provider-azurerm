@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: dataShareDatasetBlobStorageSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataShareDatasetBlobStorageSchema),
 	}
 }

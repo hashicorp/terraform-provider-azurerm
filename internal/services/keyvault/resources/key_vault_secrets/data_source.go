@@ -28,46 +28,48 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
-			"names": {
-				Description: "List containing names of secrets that exist in this Key Vault.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
-				},
-			},
-
-			"secrets": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The ID of this secret.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"name": {
-							Description: "The name of secret.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"enabled": {
-							Description: "Whether this secret is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"tags": commonschema.TagsDataSource(),
+				"names": {
+					Description: "List containing names of secrets that exist in this Key Vault.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
 					},
 				},
-			},
-		},
+
+				"secrets": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The ID of this secret.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"name": {
+								Description: "The name of secret.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"enabled": {
+								Description: "Whether this secret is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+
+							"tags": commonschema.TagsDataSource(),
+						},
+					},
+				},
+			}
+		}),
 	}
 }
 

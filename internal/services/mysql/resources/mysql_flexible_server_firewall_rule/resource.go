@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&firewallrules.FirewallRuleId{}),
 		},
 
-		Schema: mysqlFlexibleServerFirewallRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(mysqlFlexibleServerFirewallRuleSchema),
 	}
 }

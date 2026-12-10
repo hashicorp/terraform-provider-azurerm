@@ -27,135 +27,137 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the App Service.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the App Service.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"auto_renew": {
-				Description: "True if the certificate should be automatically renewed when it expires; otherwise, false.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"auto_renew": {
+					Description: "True if the certificate should be automatically renewed when it expires; otherwise, false.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"certificates": {
-				Description: "State of the Key Vault Secret.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"certificate_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+				"certificates": {
+					Description: "State of the Key Vault Secret.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"certificate_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"key_vault_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"key_vault_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"key_vault_secret_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"key_vault_secret_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"provisioning_state": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							"provisioning_state": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"csr": {
-				Description: "Last CSR that was created for this order.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"distinguished_name": {
-				Description: "The Distinguished Name for the App Service Certificate Order.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"key_size": {
-				Description: "Certificate key size.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"product_type": {
-				Description: "Certificate product type, such as `Standard` or `WildCard`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"validity_in_years": {
-				Description: "Duration in years (must be between 1 and 3).",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"domain_verification_token": {
-				Description: "Domain verification token.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"status": {
-				Description: "Current order status.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"expiration_time": {
-				Description: "Certificate expiration time.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"is_private_key_external": {
-				Description: "Whether the private key is external.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"app_service_certificate_not_renewable_reasons": {
-				Description: "Reasons why App Service Certificate is not renewable at the current moment.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"csr": {
+					Description: "Last CSR that was created for this order.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"signed_certificate_thumbprint": {
-				Description: "Certificate thumbprint for signed certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"distinguished_name": {
+					Description: "The Distinguished Name for the App Service Certificate Order.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"root_thumbprint": {
-				Description: "Certificate thumbprint for root certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_size": {
+					Description: "Certificate key size.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"intermediate_thumbprint": {
-				Description: "Certificate thumbprint intermediate certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"product_type": {
+					Description: "Certificate product type, such as `Standard` or `WildCard`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"validity_in_years": {
+					Description: "Duration in years (must be between 1 and 3).",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"domain_verification_token": {
+					Description: "Domain verification token.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"status": {
+					Description: "Current order status.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"expiration_time": {
+					Description: "Certificate expiration time.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"is_private_key_external": {
+					Description: "Whether the private key is external.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"app_service_certificate_not_renewable_reasons": {
+					Description: "Reasons why App Service Certificate is not renewable at the current moment.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"signed_certificate_thumbprint": {
+					Description: "Certificate thumbprint for signed certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"root_thumbprint": {
+					Description: "Certificate thumbprint for root certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"intermediate_thumbprint": {
+					Description: "Certificate thumbprint intermediate certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

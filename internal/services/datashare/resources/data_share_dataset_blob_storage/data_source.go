@@ -24,71 +24,73 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Data Share Blob Storage Dataset.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DataSetName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Data Share Blob Storage Dataset.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DataSetName(),
+				},
 
-			"data_share_id": {
-				Description:  "The ID of the Data Share in which this Data Share Blob Storage Dataset should be created.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: share.ValidateShareID,
-			},
+				"data_share_id": {
+					Description:  "The ID of the Data Share in which this Data Share Blob Storage Dataset should be created.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: share.ValidateShareID,
+				},
 
-			"container_name": {
-				Description: "The name of the Storage Account container to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"container_name": {
+					Description: "The name of the Storage Account container to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"storage_account": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Storage Account to be shared with the receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"storage_account": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Storage Account to be shared with the receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"resource_group_name": {
-							Description: "The Resource Group name of the Storage Account to be shared with the receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"resource_group_name": {
+								Description: "The Resource Group name of the Storage Account to be shared with the receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"subscription_id": {
-							Description: "The subscription ID of the Storage Account to be shared with the receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"subscription_id": {
+								Description: "The subscription ID of the Storage Account to be shared with the receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"file_path": {
-				Description: "The path of the file in the Storage Container to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"file_path": {
+					Description: "The path of the file in the Storage Container to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"folder_path": {
-				Description: "The folder path of the file in the Storage Container to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"folder_path": {
+					Description: "The folder path of the file in the Storage Container to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The name of the Data Share Dataset.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"display_name": {
+					Description: "The name of the Data Share Dataset.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

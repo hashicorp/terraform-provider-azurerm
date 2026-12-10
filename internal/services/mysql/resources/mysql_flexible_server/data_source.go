@@ -30,170 +30,172 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the MySQL Flexible Server.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FlexibleServerName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the MySQL Flexible Server.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FlexibleServerName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"administrator_login": {
-				Description: "The Administrator login of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"administrator_login": {
+					Description: "The Administrator login of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"backup_retention_days": {
-				Description: "The backup retention days of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"backup_retention_days": {
+					Description: "The backup retention days of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"delegated_subnet_id": {
-				Description: "The ID of the Virtual Network subnet the MySQL Flexible Server is created in.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"delegated_subnet_id": {
+					Description: "The ID of the Virtual Network subnet the MySQL Flexible Server is created in.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"geo_redundant_backup_enabled": {
-				Description: "Whether geo redundant backup is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"geo_redundant_backup_enabled": {
+					Description: "Whether geo redundant backup is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"high_availability": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"mode": {
-							Description: "The high availability mode of the MySQL Flexible Server.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"high_availability": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"mode": {
+								Description: "The high availability mode of the MySQL Flexible Server.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"standby_availability_zone": {
-							Description: "The Availability Zone of the standby Flexible Server.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"standby_availability_zone": {
+								Description: "The Availability Zone of the standby Flexible Server.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"maintenance_window": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"day_of_week": {
-							Description: "The day of week of the maintenance window.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"maintenance_window": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"day_of_week": {
+								Description: "The day of week of the maintenance window.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"start_hour": {
-							Description: "The start hour of the maintenance window.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"start_hour": {
+								Description: "The start hour of the maintenance window.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"start_minute": {
-							Description: "The start minute of the maintenance window.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-					},
-				},
-			},
-
-			"restore_point_in_time": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-
-			"private_dns_zone_id": {
-				Description: "The ID of the Private DNS zone of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"replication_role": {
-				Description: "The replication role of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"sku_name": {
-				Description: "The SKU Name of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"storage": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"auto_grow_enabled": {
-							Description: "Whether Storage Auto Grow is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"iops": {
-							Description: "The storage IOPS of the MySQL Flexible Server.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"size_gb": {
-							Description: "The max storage allowed for the MySQL Flexible Server.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"io_scaling_enabled": {
-							Description: "Whether IOPS is scaled automatically.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+							"start_minute": {
+								Description: "The start minute of the maintenance window.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"version": {
-				Description: "The version of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"restore_point_in_time": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"zone": commonschema.ZoneSingleComputed(),
+				"private_dns_zone_id": {
+					Description: "The ID of the Private DNS zone of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"fqdn": {
-				Description: "The fully qualified domain name of the MySQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"replication_role": {
+					Description: "The replication role of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"public_network_access_enabled": {
-				Description: "Whether the public network access is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU Name of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"replica_capacity": {
-				Description: "The maximum number of replicas that a primary MySQL Flexible Server can have.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"storage": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"auto_grow_enabled": {
+								Description: "Whether Storage Auto Grow is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+							"iops": {
+								Description: "The storage IOPS of the MySQL Flexible Server.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"size_gb": {
+								Description: "The max storage allowed for the MySQL Flexible Server.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"io_scaling_enabled": {
+								Description: "Whether IOPS is scaled automatically.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+						},
+					},
+				},
+
+				"version": {
+					Description: "The version of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"zone": commonschema.ZoneSingleComputed(),
+
+				"fqdn": {
+					Description: "The fully qualified domain name of the MySQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"public_network_access_enabled": {
+					Description: "Whether the public network access is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"replica_capacity": {
+					Description: "The maximum number of replicas that a primary MySQL Flexible Server can have.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

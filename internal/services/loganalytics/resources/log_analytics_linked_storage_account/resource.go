@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.LinkedStorageAccountV0ToV1{},
 		}),
 
-		Schema: logAnalyticsLinkedStorageAccountSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(logAnalyticsLinkedStorageAccountSchema),
 	}
 }

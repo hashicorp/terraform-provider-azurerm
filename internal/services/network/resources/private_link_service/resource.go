@@ -33,7 +33,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(60 * time.Minute),
 		},
 
-		Schema: privateLinkServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(privateLinkServiceSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			if err := validatePrivateLinkNatIpConfiguration(d); err != nil {

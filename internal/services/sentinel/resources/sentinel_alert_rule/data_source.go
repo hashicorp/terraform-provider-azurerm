@@ -24,21 +24,23 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name which should be used for this Sentinel Alert Rule.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name which should be used for this Sentinel Alert Rule.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"log_analytics_workspace_id": {
-				Description:  "The ID of the Log Analytics Workspace this Sentinel Alert Rule belongs to.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: alertrules.ValidateWorkspaceID,
-			},
-		},
+				"log_analytics_workspace_id": {
+					Description:  "The ID of the Log Analytics Workspace this Sentinel Alert Rule belongs to.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: alertrules.ValidateWorkspaceID,
+				},
+			}
+		}),
 	}
 }
 

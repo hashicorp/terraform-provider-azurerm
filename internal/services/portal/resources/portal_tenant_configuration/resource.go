@@ -31,6 +31,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: portalTenantConfigurationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(portalTenantConfigurationSchema),
 	}
 }

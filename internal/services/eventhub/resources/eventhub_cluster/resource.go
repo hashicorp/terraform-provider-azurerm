@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(300 * time.Minute),
 		},
 
-		Schema: eventhubClusterSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(eventhubClusterSchema),
 	}
 }

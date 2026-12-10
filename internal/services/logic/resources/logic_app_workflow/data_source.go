@@ -29,80 +29,82 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Logic App Workflow.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"logic_app_integration_account_id": {
-				Description: "The ID of the integration account linked by this Logic App Workflow.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			// TODO: should Parameters be split out into their own object to allow validation on the different sub-types?
-			"parameters": {
-				Description: "A map of Key-Value pairs.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Logic App Workflow.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"workflow_schema": {
-				Description: "The Schema used for this Logic App Workflow.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"workflow_version": {
-				Description: "The version of the Schema used for this Logic App Workflow.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"logic_app_integration_account_id": {
+					Description: "The ID of the integration account linked by this Logic App Workflow.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"access_endpoint": {
-				Description: "The Access Endpoint for the Logic App Workflow.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				// TODO: should Parameters be split out into their own object to allow validation on the different sub-types?
+				"parameters": {
+					Description: "A map of Key-Value pairs.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"connector_endpoint_ip_addresses": {
-				Description: "The list of access endpoint IP addresses of connector.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-			"connector_outbound_ip_addresses": {
-				Description: "The list of outgoing IP addresses of connector.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-			"workflow_endpoint_ip_addresses": {
-				Description: "The list of access endpoint IP addresses of workflow.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-			"workflow_outbound_ip_addresses": {
-				Description: "The list of outgoing IP addresses of workflow.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"workflow_schema": {
+					Description: "The Schema used for this Logic App Workflow.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"workflow_version": {
+					Description: "The version of the Schema used for this Logic App Workflow.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+
+				"access_endpoint": {
+					Description: "The Access Endpoint for the Logic App Workflow.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"connector_endpoint_ip_addresses": {
+					Description: "The list of access endpoint IP addresses of connector.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+				"connector_outbound_ip_addresses": {
+					Description: "The list of outgoing IP addresses of connector.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+				"workflow_endpoint_ip_addresses": {
+					Description: "The list of access endpoint IP addresses of workflow.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+				"workflow_outbound_ip_addresses": {
+					Description: "The list of outgoing IP addresses of workflow.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

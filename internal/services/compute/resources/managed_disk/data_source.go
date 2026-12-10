@@ -30,154 +30,156 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"create_option": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"create_option": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"disk_access_id": {
-				Description: "The ID of the Disk Access resource for using Private Endpoints on disks.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"disk_access_id": {
+					Description: "The ID of the Disk Access resource for using Private Endpoints on disks.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"disk_encryption_set_id": {
-				Description: "The ID of the Disk Encryption Set used to encrypt this Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"disk_encryption_set_id": {
+					Description: "The ID of the Disk Encryption Set used to encrypt this Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"disk_iops_read_write": {
-				Description: "The number of IOPS allowed for this disk, where one operation can transfer between 4k and 256k bytes.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"disk_iops_read_write": {
+					Description: "The number of IOPS allowed for this disk, where one operation can transfer between 4k and 256k bytes.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"disk_mbps_read_write": {
-				Description: "The bandwidth allowed for this disk.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"disk_mbps_read_write": {
+					Description: "The bandwidth allowed for this disk.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"disk_size_gb": {
-				Description: "The size of the Managed Disk in gigabytes.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"disk_size_gb": {
+					Description: "The size of the Managed Disk in gigabytes.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"encryption_settings": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
+				"encryption_settings": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 
-						"disk_encryption_key": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"secret_url": {
-										Description: "The URL to the Key Vault Secret used as the Disk Encryption Key.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+							"disk_encryption_key": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"secret_url": {
+											Description: "The URL to the Key Vault Secret used as the Disk Encryption Key.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"source_vault_id": {
-										Description: "The ID of the source Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+										"source_vault_id": {
+											Description: "The ID of the source Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
-						"key_encryption_key": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"key_url": {
-										Description: "The URL to the Key Vault Key used as the Key Encryption Key.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+							"key_encryption_key": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"key_url": {
+											Description: "The URL to the Key Vault Key used as the Key Encryption Key.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"source_vault_id": {
-										Description: "The ID of the source Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+										"source_vault_id": {
+											Description: "The ID of the source Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"location": {
-				Description: "The Azure location of the Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": {
+					Description: "The Azure location of the Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"image_reference_id": {
-				Description: "The ID of the source image used for creating this Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"image_reference_id": {
+					Description: "The ID of the source image used for creating this Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"network_access_policy": {
-				Description: "Policy for accessing the disk via network.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"network_access_policy": {
+					Description: "Policy for accessing the disk via network.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"os_type": {
-				Description: "The operating system used for this Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"os_type": {
+					Description: "The operating system used for this Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"source_resource_id": {
-				Description: "The ID of an existing Managed Disk which this Disk was created from.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"source_resource_id": {
+					Description: "The ID of an existing Managed Disk which this Disk was created from.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"source_uri": {
-				Description: "The Source URI for this Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"source_uri": {
+					Description: "The Source URI for this Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"storage_account_id": {
-				Description: "The ID of the Storage Account where the `source_uri` is located.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_account_id": {
+					Description: "The ID of the Storage Account where the `source_uri` is located.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"storage_account_type": {
-				Description: "The Storage Account type for the Managed Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_account_type": {
+					Description: "The Storage Account type for the Managed Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"zones": commonschema.ZonesMultipleComputed(),
-		},
+				"zones": commonschema.ZonesMultipleComputed(),
+			}
+		}),
 	}
 }
 

@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(keyVaultHSMCustomizeDiff),
 
-		Schema: keyVaultManagedHardwareSecurityModuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(keyVaultManagedHardwareSecurityModuleSchema),
 	}
 }

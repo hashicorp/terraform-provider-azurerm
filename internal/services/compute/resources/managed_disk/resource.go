@@ -40,7 +40,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: managedDiskSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(managedDiskSchema),
 
 		// Encryption Settings cannot be disabled once enabled
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(

@@ -64,6 +64,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return []*pluginsdk.ResourceData{d}, nil
 		}),
 
-		Schema: botChannelsRegistrationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(botChannelsRegistrationSchema),
 	}
 }

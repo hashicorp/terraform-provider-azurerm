@@ -27,39 +27,41 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the EventHub Consumer Group resource.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.Any(
-					validate.ValidateEventHubConsumerName(),
-					validation.StringInSlice([]string{"$Default"}, false),
-				),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the EventHub Consumer Group resource.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.Any(
+						validate.ValidateEventHubConsumerName(),
+						validation.StringInSlice([]string{"$Default"}, false),
+					),
+				},
 
-			"namespace_name": {
-				Description:  "The name of the grandparent EventHub Namespace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ValidateEventHubNamespaceName(),
-			},
+				"namespace_name": {
+					Description:  "The name of the grandparent EventHub Namespace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ValidateEventHubNamespaceName(),
+				},
 
-			"eventhub_name": {
-				Description:  "The name of the EventHub.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ValidateEventHubName(),
-			},
+				"eventhub_name": {
+					Description:  "The name of the EventHub.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ValidateEventHubName(),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"user_metadata": {
-				Description: "The user metadata.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"user_metadata": {
+					Description: "The user metadata.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

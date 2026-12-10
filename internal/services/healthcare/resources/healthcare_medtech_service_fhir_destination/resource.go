@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.HealthCareMedTechServiceFhirDestinationV0ToV1{},
 		}),
 
-		Schema: healthcareMedtechServiceFhirDestinationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(healthcareMedtechServiceFhirDestinationSchema),
 	}
 }

@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: applicationInsightsSmartDetectionRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(applicationInsightsSmartDetectionRuleSchema),
 	}
 }

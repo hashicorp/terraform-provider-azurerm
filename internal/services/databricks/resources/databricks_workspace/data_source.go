@@ -27,183 +27,185 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Databricks Workspace.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"sku": {
-				Description: "SKU of this Databricks Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"workspace_id": {
-				Description: "Unique ID of this Databricks Workspace in Databricks management plane.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"workspace_url": {
-				Description: "URL this Databricks Workspace is accessible on.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"managed_disk_identity": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"principal_id": {
-							Description: "The principal UUID for the internal databricks disks identity needed to provide access to the workspace for enabling Customer Managed Keys.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-
-						"tenant_id": {
-							Description: "The UUID of the tenant where the internal databricks disks identity was created.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-
-						"type": {
-							Description: "The type of the internal databricks disk identity.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Databricks Workspace.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"storage_account_identity": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"principal_id": {
-							Description: "The principal UUID for the internal databricks Storage Account needed to provide access to the workspace for enabling Customer Managed Keys.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-						"tenant_id": {
-							Description: "The UUID of the tenant where the internal databricks Storage Account was created.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
+				"location": commonschema.LocationComputed(),
 
-						"type": {
-							Description: "The type of the internal databricks Storage Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+				"sku": {
+					Description: "SKU of this Databricks Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"enhanced_security_compliance": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"automatic_cluster_update_enabled": {
-							Description: "Whether automatic cluster updates for this workspace is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"compliance_security_profile_enabled": {
-							Description: "Whether compliance security profile for this workspace is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"compliance_security_profile_standards": {
-							Description: "A list of standards enforced on this workspace.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"workspace_id": {
+					Description: "Unique ID of this Databricks Workspace in Databricks management plane.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"workspace_url": {
+					Description: "URL this Databricks Workspace is accessible on.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"managed_disk_identity": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"principal_id": {
+								Description: "The principal UUID for the internal databricks disks identity needed to provide access to the workspace for enabling Customer Managed Keys.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+
+							"tenant_id": {
+								Description: "The UUID of the tenant where the internal databricks disks identity was created.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+
+							"type": {
+								Description: "The type of the internal databricks disk identity.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
 						},
-						"enhanced_security_monitoring_enabled": {
-							Description: "Whether enhanced security monitoring for this workspace is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+					},
+				},
+
+				"storage_account_identity": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"principal_id": {
+								Description: "The principal UUID for the internal databricks Storage Account needed to provide access to the workspace for enabling Customer Managed Keys.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+
+							"tenant_id": {
+								Description: "The UUID of the tenant where the internal databricks Storage Account was created.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+
+							"type": {
+								Description: "The type of the internal databricks Storage Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"custom_parameters": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"machine_learning_workspace_id": {
-							Description: "The ID of an Azure Machine Learning Workspace to link with Databricks Workspace.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"nat_gateway_name": {
-							Description: "Name of the NAT gateway for Secure Cluster Connectivity (No Public IP) workspace subnets (only for workspace with managed Virtual Network).",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"no_public_ip": {
-							Description: "Whether public IP Addresses are not allowed.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"private_subnet_name": {
-							Description: "The name of the Private Subnet within the Virtual Network.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"public_ip_name": {
-							Description: "Name of the Public IP for No Public IP workspace with managed Virtual Network.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"public_subnet_name": {
-							Description: "The name of the Public Subnet within the Virtual Network.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"storage_account_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"storage_account_sku_name": {
-							Description: "Storage Account SKU name.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"virtual_network_id": {
-							Description: "The ID of a Virtual Network where this Databricks Cluster should be created.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"vnet_address_prefix": {
-							Description: "Address prefix for Managed Virtual Network.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"enhanced_security_compliance": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"automatic_cluster_update_enabled": {
+								Description: "Whether automatic cluster updates for this workspace is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"compliance_security_profile_enabled": {
+								Description: "Whether compliance security profile for this workspace is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"compliance_security_profile_standards": {
+								Description: "A list of standards enforced on this workspace.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"enhanced_security_monitoring_enabled": {
+								Description: "Whether enhanced security monitoring for this workspace is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.Tags(),
-		},
+				"custom_parameters": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"machine_learning_workspace_id": {
+								Description: "The ID of an Azure Machine Learning Workspace to link with Databricks Workspace.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"nat_gateway_name": {
+								Description: "Name of the NAT gateway for Secure Cluster Connectivity (No Public IP) workspace subnets (only for workspace with managed Virtual Network).",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"no_public_ip": {
+								Description: "Whether public IP Addresses are not allowed.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"private_subnet_name": {
+								Description: "The name of the Private Subnet within the Virtual Network.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"public_ip_name": {
+								Description: "Name of the Public IP for No Public IP workspace with managed Virtual Network.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"public_subnet_name": {
+								Description: "The name of the Public Subnet within the Virtual Network.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"storage_account_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"storage_account_sku_name": {
+								Description: "Storage Account SKU name.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"virtual_network_id": {
+								Description: "The ID of a Virtual Network where this Databricks Cluster should be created.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"vnet_address_prefix": {
+								Description: "Address prefix for Managed Virtual Network.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+						},
+					},
+				},
+
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

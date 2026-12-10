@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: monitorSmartDetectorAlertRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(monitorSmartDetectorAlertRuleSchema),
 	}
 }

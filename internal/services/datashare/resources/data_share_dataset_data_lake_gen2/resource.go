@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: dataShareDatasetDataLakeGen2Schema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataShareDatasetDataLakeGen2Schema),
 	}
 }

@@ -30,67 +30,69 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Key Vault Secret.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: keyvault.ValidateNestedItemName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Key Vault Secret.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: keyvault.ValidateNestedItemName,
+				},
 
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
+				"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
-			"value": {
-				Description: "The value of the Key Vault Secret.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"value": {
+					Description: "The value of the Key Vault Secret.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"content_type": {
-				Description: "The content type for the Key Vault Secret.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"content_type": {
+					Description: "The content type for the Key Vault Secret.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"not_before_date": {
-				Description: "The earliest date at which the Key Vault Secret can be used.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"not_before_date": {
+					Description: "The earliest date at which the Key Vault Secret can be used.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"expiration_date": {
-				Description: "The date and time at which the Key Vault Secret expires and is no longer valid.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"expiration_date": {
+					Description: "The date and time at which the Key Vault Secret expires and is no longer valid.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"version": {
-				Description: "The version of the Key Vault Secret.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"version": {
+					Description: "The version of the Key Vault Secret.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"versionless_id": {
-				Description: "The Versionless ID of the Key Vault Secret. This can be used to always get latest secret value, and enable fetching automatically rotating secrets.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"versionless_id": {
+					Description: "The Versionless ID of the Key Vault Secret. This can be used to always get latest secret value, and enable fetching automatically rotating secrets.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"resource_id": {
-				Description: "The (Versioned) ID for this Key Vault Secret. This property points to a specific version of a Key Vault Secret, as such using this won't auto-rotate values if used in other Azure Services.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_id": {
+					Description: "The (Versioned) ID for this Key Vault Secret. This property points to a specific version of a Key Vault Secret, as such using this won't auto-rotate values if used in other Azure Services.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"resource_versionless_id": {
-				Description: "The Versionless ID of the Key Vault Secret. This property allows other Azure Services (that support it) to auto-rotate their value when the Key Vault Secret is updated.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_versionless_id": {
+					Description: "The Versionless ID of the Key Vault Secret. This property allows other Azure Services (that support it) to auto-rotate their value when the Key Vault Secret is updated.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

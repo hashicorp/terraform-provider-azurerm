@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: cdnFrontdoorProfileSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorProfileSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// Verify that they are not downgrading the service from Premium SKU -> Standard SKU...

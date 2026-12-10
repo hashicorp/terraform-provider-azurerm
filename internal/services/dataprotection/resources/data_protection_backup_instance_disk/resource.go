@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&backupinstanceresources.BackupInstanceId{}),
 		},
 
-		Schema: dataProtectionBackupInstanceDiskSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataProtectionBackupInstanceDiskSchema),
 	}
 }

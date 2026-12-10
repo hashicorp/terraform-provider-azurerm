@@ -27,66 +27,68 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Local Network Gateway.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"gateway_address": {
-				Description: "The gateway IP address the Local Network Gateway uses.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"gateway_fqdn": {
-				Description: "The gateway FQDN the Local Network Gateway uses.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"address_space": {
-				Description: "The list of string CIDRs representing the address spaces the gateway exposes.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Local Network Gateway.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"bgp_settings": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"asn": {
-							Description: "The BGP speaker's ASN.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-						"bgp_peering_address": {
-							Description: "The BGP peering address and BGP identifier of this BGP speaker.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"location": commonschema.LocationComputed(),
 
-						"peer_weight": {
-							Description: "The weight added to routes learned from this BGP speaker.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+				"gateway_address": {
+					Description: "The gateway IP address the Local Network Gateway uses.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"gateway_fqdn": {
+					Description: "The gateway FQDN the Local Network Gateway uses.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"address_space": {
+					Description: "The list of string CIDRs representing the address spaces the gateway exposes.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"bgp_settings": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"asn": {
+								Description: "The BGP speaker's ASN.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"bgp_peering_address": {
+								Description: "The BGP peering address and BGP identifier of this BGP speaker.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"peer_weight": {
+								Description: "The weight added to routes learned from this BGP speaker.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

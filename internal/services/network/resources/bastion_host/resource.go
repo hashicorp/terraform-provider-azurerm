@@ -35,7 +35,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: bastionHostSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(bastionHostSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("sku", func(ctx context.Context, old, new, meta any) bool {

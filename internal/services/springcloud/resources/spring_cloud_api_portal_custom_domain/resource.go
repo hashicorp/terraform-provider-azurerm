@@ -40,6 +40,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: springCloudApiPortalCustomDomainSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(springCloudApiPortalCustomDomainSchema),
 	}
 }

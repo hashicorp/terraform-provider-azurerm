@@ -26,58 +26,60 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the API Management Gateway Host Name Configuration.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the API Management Gateway Host Name Configuration.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"api_management_id": {
-				Description:  "The ID of the API Management Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: apimanagementservice.ValidateServiceID,
-			},
+				"api_management_id": {
+					Description:  "The ID of the API Management Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: apimanagementservice.ValidateServiceID,
+				},
 
-			"gateway_name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Management Gateway."),
+				"gateway_name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Management Gateway."),
 
-			"certificate_id": {
-				Description: "The ID of the certificate used for TLS connection establishment.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"certificate_id": {
+					Description: "The ID of the certificate used for TLS connection establishment.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"host_name": {
-				Description: "The host name used for the API Management Gateway Host Name Configuration.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"host_name": {
+					Description: "The host name used for the API Management Gateway Host Name Configuration.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"request_client_certificate_enabled": {
-				Description: "Whether the API Management Gateway requests a client certificate.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"request_client_certificate_enabled": {
+					Description: "Whether the API Management Gateway requests a client certificate.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"http2_enabled": {
-				Description: "Whether HTTP/2.0 is supported.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"http2_enabled": {
+					Description: "Whether HTTP/2.0 is supported.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tls10_enabled": {
-				Description: "Whether TLS 1.0 is supported.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"tls10_enabled": {
+					Description: "Whether TLS 1.0 is supported.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tls11_enabled": {
-				Description: "Whether TLS 1.1 is supported.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-		},
+				"tls11_enabled": {
+					Description: "Whether TLS 1.1 is supported.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

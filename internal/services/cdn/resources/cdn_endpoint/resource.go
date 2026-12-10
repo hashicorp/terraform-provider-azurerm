@@ -42,7 +42,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: cdnEndpointSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnEndpointSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			if helpers.IsCdnFullyRetired() {

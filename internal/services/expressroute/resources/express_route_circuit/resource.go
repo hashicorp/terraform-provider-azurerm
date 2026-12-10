@@ -39,6 +39,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: expressRouteCircuitSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(expressRouteCircuitSchema),
 	}
 }

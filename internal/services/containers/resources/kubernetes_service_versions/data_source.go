@@ -30,41 +30,43 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"location": commonschema.Location(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"location": commonschema.Location(),
 
-			"version_prefix": {
-				Description: "A prefix filter for the versions of Kubernetes which should be returned; for example `1.` will return `1.9` to `1.14`, whereas `1.12` will return `1.12.2`.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"version_prefix": {
+					Description: "A prefix filter for the versions of Kubernetes which should be returned; for example `1.` will return `1.9` to `1.14`, whereas `1.12` will return `1.12.2`.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"versions": {
-				Description: "The list of all supported versions.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"versions": {
+					Description: "The list of all supported versions.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"latest_version": {
-				Description: "The most recent version available. If `include_preview == false`, this is the most recent non-preview version available.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"latest_version": {
+					Description: "The most recent version available. If `include_preview == false`, this is the most recent non-preview version available.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"default_version": {
-				Description: "The N-1 minor non-preview version and latest patch.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"default_version": {
+					Description: "The N-1 minor non-preview version and latest patch.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"include_preview": {
-				Description: "Whether Preview versions of Kubernetes in AKS should be included.",
-				Type:        pluginsdk.TypeBool,
-				Optional:    true,
-				Default:     true,
-			},
-		},
+				"include_preview": {
+					Description: "Whether Preview versions of Kubernetes in AKS should be included.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     true,
+				},
+			}
+		}),
 	}
 }
 

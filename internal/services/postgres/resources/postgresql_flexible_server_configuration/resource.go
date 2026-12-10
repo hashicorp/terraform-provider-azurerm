@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&configurations.ConfigurationId{}),
 
-		Schema: postgresqlFlexibleServerConfigurationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(postgresqlFlexibleServerConfigurationSchema),
 	}
 }

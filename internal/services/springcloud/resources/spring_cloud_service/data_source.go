@@ -30,148 +30,150 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Spring Cloud Service resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SpringCloudServiceName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Spring Cloud Service resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SpringCloudServiceName,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"config_server_git_setting": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"uri": {
-							Description: "The URI of the Git repository.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"label": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-
-						"search_paths": {
-							Description: "An array of strings used to search subdirectories of the Git repository.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"config_server_git_setting": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"uri": {
+								Description: "The URI of the Git repository.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"http_basic_auth": DataSourceSchemaConfigServerHttpBasicAuth(),
+							"label": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"ssh_auth": DataSourceSchemaConfigServerSSHAuth(),
+							"search_paths": {
+								Description: "An array of strings used to search subdirectories of the Git repository.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
 
-						"repository": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"name": {
-										Description: "The name to identify on the Git repository.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"uri": {
-										Description: "The URI of the Git repository.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"label": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-									"pattern": {
-										Description: "An array of strings used to match an application name. For each pattern, use the `{application}/{profile}` format with wildcards.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+							"http_basic_auth": DataSourceSchemaConfigServerHttpBasicAuth(),
+
+							"ssh_auth": DataSourceSchemaConfigServerSSHAuth(),
+
+							"repository": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"name": {
+											Description: "The name to identify on the Git repository.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
 										},
-									},
-									"search_paths": {
-										Description: "An array of strings used to search subdirectories of the Git repository.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"uri": {
+											Description: "The URI of the Git repository.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
 										},
+										"label": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
+										"pattern": {
+											Description: "An array of strings used to match an application name. For each pattern, use the `{application}/{profile}` format with wildcards.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+										"search_paths": {
+											Description: "An array of strings used to search subdirectories of the Git repository.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+
+										"http_basic_auth": DataSourceSchemaConfigServerHttpBasicAuth(),
+
+										"ssh_auth": DataSourceSchemaConfigServerSSHAuth(),
 									},
-
-									"http_basic_auth": DataSourceSchemaConfigServerHttpBasicAuth(),
-
-									"ssh_auth": DataSourceSchemaConfigServerSSHAuth(),
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"outbound_public_ip_addresses": {
-				Description: "A list of the outbound Public IP Addresses used by this Spring Cloud Service.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"outbound_public_ip_addresses": {
+					Description: "A list of the outbound Public IP Addresses used by this Spring Cloud Service.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"required_network_traffic_rules": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"protocol": {
-							Description: "The protocol of required traffic.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"port": {
-							Description: "The port of required traffic.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"ip_addresses": {
-							Description: "The IP list of required traffic.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"required_network_traffic_rules": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"protocol": {
+								Description: "The protocol of required traffic.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"fqdns": {
-							Description: "The FQDN list of required traffic.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"port": {
+								Description: "The port of required traffic.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
 							},
-						},
 
-						"direction": {
-							Description: "The direction of required traffic.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"ip_addresses": {
+								Description: "The IP list of required traffic.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"fqdns": {
+								Description: "The FQDN list of required traffic.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"direction": {
+								Description: "The direction of required traffic.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -38,7 +38,7 @@ func RegisterResource() *pluginsdk.Resource {
 		}),
 
 		// function takes a schema map and adds the authorization rule properties to it
-		Schema: resourceServiceBusNamespaceAuthorizationRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceServiceBusNamespaceAuthorizationRuleSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(helpers.AuthorizationRuleCustomizeDiff),
 	}

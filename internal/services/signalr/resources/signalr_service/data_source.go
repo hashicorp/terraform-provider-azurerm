@@ -30,247 +30,249 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"hostname": {
-				Description: "The FQDN of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"ip_address": {
-				Description: "The publicly accessible IP of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"location": {
-				Description: "The supported Azure location where the SignalR service exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"sku": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the SKU.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"capacity": {
-							Description: "The capacity of the SKU.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-					},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"public_port": {
-				Description: "The publicly accessible port of the SignalR service which is designed for browser/client use.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"server_port": {
-				Description: "The publicly accessible port of the SignalR service which is designed for customer server side use.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"local_auth_enabled": {
-				Description: "Whether local authentication is enabled for this SignalR service.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"aad_auth_enabled": {
-				Description: "Whether Entra ID authentication is enabled for this SignalR service.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"public_network_access_enabled": {
-				Description: "Whether public network access is enabled for this SignalR service.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"tls_client_cert_enabled": {
-				Description: "Whether a TLS client certificate is enabled for this SignalR service.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"connectivity_logs_enabled": {
-				Description: "Whether Connectivity Logs are enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"messaging_logs_enabled": {
-				Description: "Whether Messaging Logs are enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"http_request_logs_enabled": {
-				Description: "Whether HTTP Request Logs are enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"live_trace": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"enabled": {
-							Description: "Whether live trace is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"connectivity_logs_enabled": {
-							Description: "Whether the log category `ConnectivityLogs` is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"messaging_logs_enabled": {
-							Description: "Whether the log category `MessagingLogs` is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"http_request_logs_enabled": {
-							Description: "Whether the log category `HttpRequestLogs` is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-					},
+				"hostname": {
+					Description: "The FQDN of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"service_mode": {
-				Description: "The service mode.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"serverless_connection_timeout_in_seconds": {
-				Description: "The serverless connection timeout of this SignalR service.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"upstream_endpoint": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"category_pattern": {
-							Description: "The pattern that categories match on.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
-							},
-						},
-
-						"event_pattern": {
-							Description: "The pattern that events match on.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
-							},
-						},
-
-						"hub_pattern": {
-							Description: "The pattern that hubs match on.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
-							},
-						},
-
-						"url_template": {
-							Description: "The upstream URL Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"user_assigned_identity_id": {
-							Description: "The Managed Identity ID assigned to this SignalR upstream setting.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+				"ip_address": {
+					Description: "The publicly accessible IP of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"cors": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"allowed_origins": {
-							Description: "A list of origins which should be able to make cross-origin calls.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"location": {
+					Description: "The supported Azure location where the SignalR service exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"sku": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the SKU.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"capacity": {
+								Description: "The capacity of the SKU.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
 							},
 						},
 					},
 				},
-			},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"public_port": {
+					Description: "The publicly accessible port of the SignalR service which is designed for browser/client use.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"primary_access_key": {
-				Description: "The primary access key of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"server_port": {
+					Description: "The publicly accessible port of the SignalR service which is designed for customer server side use.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"primary_connection_string": {
-				Description: "The primary connection string of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"local_auth_enabled": {
+					Description: "Whether local authentication is enabled for this SignalR service.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"secondary_access_key": {
-				Description: "The secondary access key of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"aad_auth_enabled": {
+					Description: "Whether Entra ID authentication is enabled for this SignalR service.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The secondary connection string of the SignalR service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"public_network_access_enabled": {
+					Description: "Whether public network access is enabled for this SignalR service.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tls_client_cert_enabled": {
+					Description: "Whether a TLS client certificate is enabled for this SignalR service.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"connectivity_logs_enabled": {
+					Description: "Whether Connectivity Logs are enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"messaging_logs_enabled": {
+					Description: "Whether Messaging Logs are enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"http_request_logs_enabled": {
+					Description: "Whether HTTP Request Logs are enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"live_trace": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"enabled": {
+								Description: "Whether live trace is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+
+							"connectivity_logs_enabled": {
+								Description: "Whether the log category `ConnectivityLogs` is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+
+							"messaging_logs_enabled": {
+								Description: "Whether the log category `MessagingLogs` is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+
+							"http_request_logs_enabled": {
+								Description: "Whether the log category `HttpRequestLogs` is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+						},
+					},
+				},
+
+				"service_mode": {
+					Description: "The service mode.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"serverless_connection_timeout_in_seconds": {
+					Description: "The serverless connection timeout of this SignalR service.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"upstream_endpoint": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"category_pattern": {
+								Description: "The pattern that categories match on.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"event_pattern": {
+								Description: "The pattern that events match on.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"hub_pattern": {
+								Description: "The pattern that hubs match on.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"url_template": {
+								Description: "The upstream URL Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"user_assigned_identity_id": {
+								Description: "The Managed Identity ID assigned to this SignalR upstream setting.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+						},
+					},
+				},
+
+				"cors": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"allowed_origins": {
+								Description: "A list of origins which should be able to make cross-origin calls.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+						},
+					},
+				},
+
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+
+				"primary_access_key": {
+					Description: "The primary access key of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"primary_connection_string": {
+					Description: "The primary connection string of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_access_key": {
+					Description: "The secondary access key of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_connection_string": {
+					Description: "The secondary connection string of the SignalR service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

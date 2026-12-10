@@ -28,138 +28,140 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the scheduled query rule.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"authorized_resource_ids": {
-				Description: "The list of Resource IDs referred into query.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the scheduled query rule.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
-			"action": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"action_group": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+
+				"location": commonschema.LocationComputed(),
+
+				"authorized_resource_ids": {
+					Description: "The list of Resource IDs referred into query.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+				"action": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"action_group": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
-						"custom_webhook_payload": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"email_subject": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							"custom_webhook_payload": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"email_subject": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
-			"data_source_id": {
-				Description: "The resource URI over which log search query is to be run.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"description": {
-				Description: "The description of the scheduled query rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"enabled": {
-				Description: "Whether this scheduled query rule is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-			"frequency": {
-				Description: "Frequency at which rule condition should be evaluated.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-			"query": {
-				Description: "Log search query.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"query_type": {
-				Description: "The type of query results.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"severity": {
-				Description: "Severity of the alert.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-			"throttling": {
-				Description: "Time for which alerts should be throttled or suppressed.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-			"time_window": {
-				Description: "Time window for which data needs to be fetched for query.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-			"trigger": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"metric_trigger": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"metric_column": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-									"metric_trigger_type": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-									"operator": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-									"threshold": {
-										Type:     pluginsdk.TypeFloat,
-										Computed: true,
+				"data_source_id": {
+					Description: "The resource URI over which log search query is to be run.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"description": {
+					Description: "The description of the scheduled query rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"enabled": {
+					Description: "Whether this scheduled query rule is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+				"frequency": {
+					Description: "Frequency at which rule condition should be evaluated.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+				"query": {
+					Description: "Log search query.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"query_type": {
+					Description: "The type of query results.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"severity": {
+					Description: "Severity of the alert.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+				"throttling": {
+					Description: "Time for which alerts should be throttled or suppressed.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+				"time_window": {
+					Description: "Time window for which data needs to be fetched for query.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+				"trigger": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"metric_trigger": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"metric_column": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
+										"metric_trigger_type": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
+										"operator": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
+										"threshold": {
+											Type:     pluginsdk.TypeFloat,
+											Computed: true,
+										},
 									},
 								},
 							},
-						},
-						"operator": {
-							Description: "Evaluation operation for rule.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"threshold": {
-							Description: "Result or count threshold based on which rule should be triggered.",
-							Type:        pluginsdk.TypeFloat,
-							Computed:    true,
+							"operator": {
+								Description: "Evaluation operation for rule.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"threshold": {
+								Description: "Result or count threshold based on which rule should be triggered.",
+								Type:        pluginsdk.TypeFloat,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

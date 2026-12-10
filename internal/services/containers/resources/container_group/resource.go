@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: containerGroupSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(containerGroupSchema),
 		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, i any) error {
 			if p := d.Get("priority").(string); p == string(containerinstance.ContainerGroupPrioritySpot) {
 				if d.Get("ip_address_type").(string) != "None" {

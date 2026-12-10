@@ -28,28 +28,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the protection container.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the protection container.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"recovery_vault_name": {
-				Description:  "The name of the Recovery Services Vault that the protection container is associated with.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.RecoveryServicesVaultName,
-			},
-			"recovery_fabric_name": {
-				Description:  "The name of the fabric that contains the protection container.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-		},
+				"recovery_vault_name": {
+					Description:  "The name of the Recovery Services Vault that the protection container is associated with.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.RecoveryServicesVaultName,
+				},
+				"recovery_fabric_name": {
+					Description:  "The name of the fabric that contains the protection container.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+			}
+		}),
 	}
 }
 

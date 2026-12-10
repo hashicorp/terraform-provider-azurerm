@@ -25,34 +25,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this EventHub.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this EventHub.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"namespace_name": {
-				Description: "The name of the EventHub Namespace where the EventHub exists.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"namespace_name": {
+					Description: "The name of the EventHub Namespace where the EventHub exists.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"partition_count": {
-				Description: "The number of partitions in the EventHub.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"partition_count": {
+					Description: "The number of partitions in the EventHub.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"partition_ids": {
-				Description: "The identifiers for the partitions of this EventHub.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-		},
+				"partition_ids": {
+					Description: "The identifiers for the partitions of this EventHub.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+			}
+		}),
 	}
 }
 

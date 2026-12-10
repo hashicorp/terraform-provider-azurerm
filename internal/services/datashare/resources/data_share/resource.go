@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&share.ShareId{}),
 		},
 
-		Schema: dataShareSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataShareSchema),
 	}
 }

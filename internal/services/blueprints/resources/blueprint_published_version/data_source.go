@@ -27,66 +27,68 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"blueprint_name": {
-				Description:  "The name of the Blueprint Definition.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"blueprint_name": {
+					Description:  "The name of the Blueprint Definition.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"scope_id": {
-				Description: "The ID of the Management Group / Subscription where this Blueprint Definition is stored.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.Any(
-					azure.ValidateResourceID,
-					validate.ManagementGroupID,
-				),
-			},
+				"scope_id": {
+					Description: "The ID of the Management Group / Subscription where this Blueprint Definition is stored.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.Any(
+						azure.ValidateResourceID,
+						validate.ManagementGroupID,
+					),
+				},
 
-			"version": {
-				Description:  "The Version name of the Published Version of the Blueprint Definition.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+				"version": {
+					Description:  "The Version name of the Published Version of the Blueprint Definition.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			// Computed
-			"description": {
-				Description: "The description of the Blueprint Published Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				// Computed
+				"description": {
+					Description: "The description of the Blueprint Published Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The display name of the Blueprint Published Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"display_name": {
+					Description: "The display name of the Blueprint Published Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"last_modified": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"last_modified": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"target_scope": {
-				Description: "The target scope.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"target_scope": {
+					Description: "The target scope.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"time_created": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"time_created": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"type": {
-				Description: "The type of the Blueprint.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"type": {
+					Description: "The type of the Blueprint.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 
