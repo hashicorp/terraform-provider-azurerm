@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 REPO_DIR="$(cd "$(dirname "$0")"/.. && pwd)"
 cd "${REPO_DIR}"
 
@@ -53,7 +52,9 @@ if [[ "${GOTIME}" != "1" ]]; then
   exit 1
 fi
 
-if [[ "$(uname)" == "Darwin" ]]; then
+os_name="$(uname)"
+
+if [[ "${os_name}" == "Darwin" ]]; then
   echo "(Using BSD sed)"
   SED="sed -E"
 else
@@ -71,7 +72,9 @@ if [[ "${BRANCH}" != "${TRUNK}" ]]; then
   fi
 fi
 
-if [[ "$(git status --short)" != "" ]]; then
+tree_changes="$(git status --short)"
+
+if [[ "${tree_changes}" != "" ]]; then
   echo "Error: working tree is dirty" >&2
   exit 4
 fi
@@ -82,7 +85,10 @@ if [[ "${NOTEST}" == "1" ]]; then
   echo "Warning: Skipping tests"
 else
   echo "Running tests..."
-  ( set -x; TF_ACC='' scripts/checks/test.sh )
+  (
+    set -x
+    TF_ACC='' scripts/checks/test.sh
+  )
 fi
 
 # Get the next release
@@ -94,7 +100,10 @@ fi
 
 # Ensure latest changes are checked out
 # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
-( set -x; ${debug}git pull --rebase origin "${TRUNK}" )
+(
+  set -x
+  ${debug}git pull --rebase origin "${TRUNK}"
+)
 
 if [[ "${NOTAG}" == "1" ]]; then
   echo "Warning: Skipping commit, tag and push."

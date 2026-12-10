@@ -28,7 +28,7 @@ cd "${repo_root}" || exit 2
 # compare against the right branch.
 base_ref="${GITHUB_BASE_REF:-main}"
 
-if [ -n "${UPGRADE_GUIDE_BASE:-}" ]; then
+if [[ -n "${UPGRADE_GUIDE_BASE:-}" ]]; then
   echo "==> Using base '${UPGRADE_GUIDE_BASE}' from UPGRADE_GUIDE_BASE..."
   if ! git rev-parse --verify --quiet "${UPGRADE_GUIDE_BASE}^{commit}" >/dev/null; then
     echo "::error::UPGRADE_GUIDE_BASE '${UPGRADE_GUIDE_BASE}' is not a commit; the upgrade guide check could not run."
@@ -39,7 +39,7 @@ else
   echo "==> Resolving base branch '${base_ref}'..."
   # Only CI fetches: a local run should not move the contributor's
   # remote-tracking branches as a side effect.
-  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
     git fetch --no-tags --quiet origin "${base_ref}" 2>/dev/null || true
   fi
   if git rev-parse --verify --quiet "origin/${base_ref}" >/dev/null; then
@@ -49,7 +49,7 @@ else
   else
     # In CI a pass here would hide the check never having run, so fail with the
     # "could not run" exit code; locally there may simply be no base branch.
-    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
       echo "::error::Could not resolve base branch '${base_ref}'; the upgrade guide check could not run."
       exit 2
     fi
@@ -57,7 +57,8 @@ else
     exit 0
   fi
 fi
-echo "    base = ${base} ($(git rev-parse "${base}"))"
+base_sha="$(git rev-parse "${base}")"
+echo "    base = ${base} (${base_sha})"
 
 merge_base="$(git merge-base "${base}" HEAD)" || {
   echo "::error::'${base}' and HEAD have no merge base; the upgrade guide check could not run."
@@ -93,11 +94,11 @@ candidates="$(printf '%s\n' "${diff}" | awk '
 
 found=()
 while IFS=$'\t' read -r file line text; do
-  [ -n "${file}" ] || continue
+  [[ -n "${file}" ]] || continue
   found+=("${file}:${line}: ${text}")
-done <<< "${candidates}"
+done <<<"${candidates}"
 
-if [ "${#found[@]}" -eq 0 ]; then
+if [[ "${#found[@]}" -eq 0 ]]; then
   echo "No new major version feature flag checks or deprecations found, nothing to check."
   exit 0
 fi
@@ -112,12 +113,14 @@ echo ""
 guide_spec=':(glob)website/docs/*-upgrade-guide.html.markdown'
 guide_lines_added="$(git diff --numstat "${merge_base}" -- "${guide_spec}" | awk '{ n += $1 } END { print n + 0 }')" || exit 2
 
-if [ "${guide_lines_added}" -gt 0 ]; then
+if [[ "${guide_lines_added}" -gt 0 ]]; then
   echo "OK: this pull request adds ${guide_lines_added} line(s) to the upgrade guide."
   exit 0
 fi
 
-if [ -z "$(git ls-files -- "${guide_spec}")" ]; then
+tracked_guides="$(git ls-files -- "${guide_spec}")"
+
+if [[ -z "${tracked_guides}" ]]; then
   echo "There is no upgrade guide in website/docs to update (the next major version has not been set up), so there is nothing to check."
   exit 0
 fi
