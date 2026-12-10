@@ -2,8 +2,9 @@
 name: Provider Tests
 
 # Standalone PR check (Azure OIDC + custom-linux-large runner): runs the
-# provider-level acceptance tests against a real subscription. Skipped for fork
-# PRs, where secrets are unavailable.
+# provider-level acceptance tests against a real subscription, gated behind the
+# `provider-tests` protected environment. Skipped for fork PRs, where secrets
+# are unavailable.
 # Display name is matched by the workflow_run list in pr-waiting-response-on-ci-fail.yaml.
 
 on:
@@ -11,7 +12,12 @@ on:
     types: ["opened", "synchronize"]
     paths:
       - '.github/workflows/pr-check-provider-tests.yaml'
-      - 'internal/**.go'
+      - 'internal/provider/**'
+      - 'internal/clients/auth.go'
+      - 'internal/clients/builder.go'
+      - 'internal/clients/account/**'
+      - 'internal/features/**'
+      - 'internal/resourceproviders/**'
       - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/auth/**'
       - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/environments/**'
 
@@ -44,6 +50,7 @@ jobs:
 
   provider-tests:
     name: provider-tests
+    environment: provider-tests
     permissions:
       contents: read
       id-token: write # asks GitHub for a short-lived token to sign in to Azure
