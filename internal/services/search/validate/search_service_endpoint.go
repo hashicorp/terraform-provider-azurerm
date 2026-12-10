@@ -5,7 +5,6 @@ package validate
 
 import (
 	"fmt"
-	"regexp"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -13,6 +12,6 @@ import (
 func SearchServiceEndpoint(v any, k string) ([]string, []error) {
 	return validation.All(
 		validation.IsURLWithHTTPS,
-		validation.StringDoesNotMatch(regexp.MustCompile(`/$`), fmt.Sprintf("`%s` must not end with a trailing `/`", k)),
+		validation.StringDoesNotMatch(`/$`, fmt.Sprintf("`%s` must not end with a trailing `/`", k)),
 	)(v, k)
 }

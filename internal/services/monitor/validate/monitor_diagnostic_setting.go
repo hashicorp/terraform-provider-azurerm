@@ -4,14 +4,12 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func MonitorDiagnosticSettingName(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringDoesNotMatch(regexp.MustCompile(`[<>*%&:\\?+\/]+`), `characters <, >, *, %, &, :, \, ?, +, / are not allowed`),
+		validation.StringDoesNotMatch(`[<>*%&:\\?+\/]+`, `characters <, >, *, %, &, :, \, ?, +, / are not allowed`),
 		validation.StringLenBetween(1, 260),
 	)(v, k)
 }

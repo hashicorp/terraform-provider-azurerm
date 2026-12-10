@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func GoogleClientID(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$`), "must start with an identifier containing alphanumeric characters and hyphens and end with '.apps.googleusercontent.com'")(v, k)
+	return validation.StringMatch(`^[A-Za-z0-9-]+\.apps\.googleusercontent\.com$`, "must start with an identifier containing alphanumeric characters and hyphens and end with '.apps.googleusercontent.com'")(v, k)
 }

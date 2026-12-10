@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2025-01-01/policysetdefinitions"
@@ -79,7 +78,7 @@ func PolicyDefinitionReferenceSchema() *pluginsdk.Schema {
 					// Note: O+C because Azure returns a version if not sent in the request.
 					Computed: true,
 					ValidateFunc: validation.StringMatch(
-						regexp.MustCompile(`^([1-9]\d*)\.(\d+|\*)(\.\*(-preview)?)?$`),
+						`^([1-9]\d*)\.(\d+|\*)(\.\*(-preview)?)?$`,
 						"version must match `{major}.{minor}[.*][-preview]` where each segment is a number or an asterisk. The major version number must be greater than zero and `-preview` is optional.",
 					),
 				},

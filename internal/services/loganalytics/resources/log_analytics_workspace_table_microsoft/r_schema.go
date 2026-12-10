@@ -6,7 +6,6 @@ package log_analytics_workspace_table_microsoft
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2022-10-01/tables"
@@ -85,7 +84,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Description:  "The name which should be used for this column.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringMatch(regexp.MustCompile(`.*_CF`), "`column.name` must end with '_CF'"),
+						ValidateFunc: validation.StringMatch(`.*_CF`, "`column.name` must end with '_CF'"),
 					},
 
 					"type": {

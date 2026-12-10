@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -28,7 +27,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-z\d]([-a-z\d]{1,38}[a-z\d])$`),
+				`^[a-z\d]([-a-z\d]{1,38}[a-z\d])$`,
 				"`name` must be between 3 and 40 characters. It can contain only lowercase letters, numbers, and hyphens (-). It must start and end with a lowercase letter or number.",
 			),
 		},

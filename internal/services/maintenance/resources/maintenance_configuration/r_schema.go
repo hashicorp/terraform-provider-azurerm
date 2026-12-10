@@ -4,8 +4,6 @@
 package maintenance_configuration
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/maintenanceconfigurations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/maintenance/validate"
@@ -74,7 +72,7 @@ func maintenanceConfigurationSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Optional:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$"),
+							"^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$",
 							"duration must match the format HH:mm",
 						),
 					},

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func SqlVirtualMachineLoginUserName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[^\\/"\[\]:|<>+=;,?* .]{2,128}$`), "cannot contain special characters '\\/\"[]:|<>+=;,?* .'")(i, k)
+	return validation.StringMatch(`^[^\\/"\[\]:|<>+=;,?* .]{2,128}$`, "cannot contain special characters '\\/\"[]:|<>+=;,?* .'")(i, k)
 }

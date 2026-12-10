@@ -4,8 +4,6 @@
 package resource_group_policy_assignment
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -22,7 +20,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 				validation.StringIsNotWhiteSpace,
 				validation.StringDoesNotContainAny("#<>%&:\\?/"),
 				validation.StringLenBetween(1, 64),
-				validation.StringMatch(regexp.MustCompile("[^ .]$"), "The name cannot end with a period or space."),
+				validation.StringMatch("[^ .]$", "The name cannot end with a period or space."),
 			),
 		},
 		"resource_group_id": {

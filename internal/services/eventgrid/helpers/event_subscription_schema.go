@@ -4,8 +4,6 @@
 package helpers
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/eventsubscriptions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2021-11-01/eventhubs"
@@ -40,7 +38,7 @@ func EventSubscriptionSchemaEventSubscriptionName() *pluginsdk.Schema {
 		ValidateFunc: validation.All(
 			validation.StringIsNotEmpty,
 			validation.StringMatch(
-				regexp.MustCompile("^[-a-zA-Z0-9]{3,64}$"),
+				"^[-a-zA-Z0-9]{3,64}$",
 				"EventGrid subscription name must be 3 - 64 characters long, contain only letters, numbers and hyphens.",
 			),
 		),

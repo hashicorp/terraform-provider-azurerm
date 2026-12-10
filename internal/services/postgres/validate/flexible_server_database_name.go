@@ -4,15 +4,13 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func FlexibleServerDatabaseName(i any, k string) (warnings []string, errors []error) {
 	return validation.All(
 		validation.StringLenBetween(1, 63),
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z-_]`), "must begin with a letter, `-` or `_`"),
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9-_]+$`), "must only contain numbers, characters and `-`, `_`"),
+		validation.StringMatch(`^[a-zA-Z-_]`, "must begin with a letter, `-` or `_`"),
+		validation.StringMatch(`^[a-zA-Z0-9-_]+$`, "must only contain numbers, characters and `-`, `_`"),
 	)(i, k)
 }

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func TriggerTimespan(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^\-?((\d+)\.)?(\d\d):(60|([0-5][0-9])):(60|([0-5][0-9]))`), "invalid timespan, must be of format hh:mm:ss")(i, k)
+	return validation.StringMatch(`^\-?((\d+)\.)?(\d\d):(60|([0-5][0-9])):(60|([0-5][0-9]))`, "invalid timespan, must be of format hh:mm:ss")(i, k)
 }

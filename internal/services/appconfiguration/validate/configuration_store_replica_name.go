@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ConfigurationStoreReplicaName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9]{1,50}$`), "Replica name may only contain alphanumeric characters and must be between 1-50 chars")(v, k)
+	return validation.StringMatch(`^[a-zA-Z0-9]{1,50}$`, "Replica name may only contain alphanumeric characters and must be between 1-50 chars")(v, k)
 }

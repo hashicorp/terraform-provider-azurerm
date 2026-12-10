@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -160,12 +158,12 @@ func AlertProcessingRuleScheduleTimeZone() pluginsdk.SchemaValidateFunc {
 
 func AlertProcessingRuleScheduleTime() pluginsdk.SchemaValidateFunc {
 	// from https://github.com/Azure/azure-rest-api-specs/issues/19141
-	return validation.StringMatch(regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$`),
+	return validation.StringMatch(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$`,
 		"expected date time format is 'yyyy'-'MM'-'dd'T'HH':'mm':'ss'.")
 }
 
 func AlertProcessingRuleScheduleDayTime() pluginsdk.SchemaValidateFunc {
 	// from https://github.com/Azure/azure-rest-api-specs/issues/19141
-	return validation.StringMatch(regexp.MustCompile(`^\d{2}:\d{2}:\d{2}$`),
+	return validation.StringMatch(`^\d{2}:\d{2}:\d{2}$`,
 		"expected date time format is: 'HH':'mm':'ss'.")
 }

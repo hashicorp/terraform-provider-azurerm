@@ -4,8 +4,6 @@
 package synapse_sql_pool_workload_classifier
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -47,7 +45,7 @@ func synapseSqlPoolWorkloadClassifierSchema() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^\d{2}:\d{2}$`),
+				`^\d{2}:\d{2}$`,
 				"The `end_time` is of the `HH:MM` format in UTC time zone",
 			),
 		},
@@ -77,7 +75,7 @@ func synapseSqlPoolWorkloadClassifierSchema() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^\d{2}:\d{2}$`),
+				`^\d{2}:\d{2}$`,
 				"The `start_time` is of the `HH:MM` format in UTC time zone",
 			),
 		},

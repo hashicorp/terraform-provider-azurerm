@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -13,7 +11,7 @@ import (
 // as the mount path inside a NetApp Files bucket.
 func BucketPath(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^/`), `must be an absolute POSIX-style path starting with "/"`),
-		validation.StringDoesNotMatch(regexp.MustCompile(`\\`), "must not contain backslashes"),
+		validation.StringMatch(`^/`, `must be an absolute POSIX-style path starting with "/"`),
+		validation.StringDoesNotMatch(`\\`, "must not contain backslashes"),
 	)(v, k)
 }

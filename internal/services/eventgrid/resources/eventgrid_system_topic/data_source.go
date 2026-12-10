@@ -5,7 +5,6 @@ package eventgrid_system_topic
 
 import (
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -38,7 +37,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				ValidateFunc: validation.All(
 					validation.StringIsNotEmpty,
 					validation.StringMatch(
-						regexp.MustCompile("^[-a-zA-Z0-9]{3,128}$"),
+						"^[-a-zA-Z0-9]{3,128}$",
 						"EventGrid Topics name must be 3 - 128 characters long, contain only letters, numbers and hyphens.",
 					),
 				),

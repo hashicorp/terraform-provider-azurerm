@@ -4,8 +4,6 @@
 package backup_policy_vm
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2024-10-01/protectionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/validate"
@@ -23,7 +21,7 @@ func resourceBackupProtectionPolicyVMSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[a-zA-Z][-_!a-zA-Z0-9]{2,149}$"),
+				"^[a-zA-Z][-_!a-zA-Z0-9]{2,149}$",
 				"Backup Policy name must be 3 - 150 characters long, start with a letter, contain only letters and numbers.",
 			),
 		},
@@ -148,7 +146,7 @@ func resourceBackupProtectionPolicyVMSchema() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeString,
 						Required: true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"), // time must be on the hour or half past
+							"^([01][0-9]|[2][0-3]):([03][0])$", // time must be on the hour or half past
 							"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 						),
 					},

@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -15,7 +13,7 @@ func ManagedHardwareSecurityModuleName(i any, k string) ([]string, []error) {
 	// The name must begin with a letter, end with a letter or digit, and not contain consecutive hyphens.
 	msg := "must begin with a letter, end with a letter or number, contain only alphanumeric characters. The value must be between 3 and 24 characters long"
 	return validation.All(
-		validation.StringDoesNotMatch(regexp.MustCompile(`--`), msg),
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z][-a-zA-Z\d]{1,22}[a-zA-Z\d]$`), msg),
+		validation.StringDoesNotMatch(`--`, msg),
+		validation.StringMatch(`^[a-zA-Z][-a-zA-Z\d]{1,22}[a-zA-Z\d]$`, msg),
 	)(i, k)
 }

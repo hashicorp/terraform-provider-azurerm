@@ -4,8 +4,6 @@
 package role_management_policy
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/billing/validate"
@@ -32,7 +30,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 				// Elevated access for a global admin is needed to assign roles in this scope:
 				// https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin#azure-cli
 				// It seems only user account is allowed to be elevated access.
-				validation.StringMatch(regexp.MustCompile("/providers/Microsoft.Subscription.*"), "Subscription scope is invalid"),
+				validation.StringMatch("/providers/Microsoft.Subscription.*", "Subscription scope is invalid"),
 
 				validate.EnrollmentID,
 				commonids.ValidateManagementGroupID,

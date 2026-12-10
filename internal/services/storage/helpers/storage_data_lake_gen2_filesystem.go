@@ -4,15 +4,13 @@
 package helpers
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ValidateStorageDataLakeGen2FileSystemName(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^\$root$|^[0-9a-z-]+$`), "only lowercase alphanumeric characters and hyphens allowed"),
+		validation.StringMatch(`^\$root$|^[0-9a-z-]+$`, "only lowercase alphanumeric characters and hyphens allowed"),
 		validation.StringLenBetween(3, 63),
-		validation.StringDoesNotMatch(regexp.MustCompile(`^-`), "cannot begin with a hyphen"),
+		validation.StringDoesNotMatch(`^-`, "cannot begin with a hyphen"),
 	)(v, k)
 }

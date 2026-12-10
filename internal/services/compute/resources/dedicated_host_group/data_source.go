@@ -5,7 +5,6 @@ package dedicated_host_group
 
 import (
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -36,7 +35,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Description:  "The name of the Dedicated Host Group.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
-				ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[^_\W][\w-.]{0,78}[\w]$`), ""),
+				ValidateFunc: validation.StringMatch(`^[^_\W][\w-.]{0,78}[\w]$`, ""),
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),

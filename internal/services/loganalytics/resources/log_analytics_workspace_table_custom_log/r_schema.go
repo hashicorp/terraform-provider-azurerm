@@ -6,7 +6,6 @@ package log_analytics_workspace_table_custom_log
 import (
 	"context"
 	"errors"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2022-10-01/tables"
@@ -43,7 +42,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringMatch(regexp.MustCompile(`_CL$`), "must end with '_CL'."),
+			ValidateFunc: validation.StringMatch(`_CL$`, "must end with '_CL'."),
 		},
 
 		"column": {

@@ -28,9 +28,9 @@ func InitTimeout(i any, k string) (warnings []string, errors []error) {
 
 func DaprComponentName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^([a-z])[a-z0-9-]{0,58}[a-z]?$`), "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 60 characters"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`-$`), "must not end with '-'"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`--`), "must not contain '--'"),
+		validation.StringMatch(`^([a-z])[a-z0-9-]{0,58}[a-z]?$`, "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 60 characters"),
+		validation.StringDoesNotMatch(`-$`, "must not end with '-'"),
+		validation.StringDoesNotMatch(`--`, "must not contain '--'"),
 	)(i, k)
 }
 
@@ -49,23 +49,23 @@ func SecretName(i any, k string) (warnings []string, errors []error) {
 
 func CertificateName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^([a-z0-9])[a-z0-9-.]*[a-z0-9]$`), "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`--`), "must not contain '--'"),
+		validation.StringMatch(`^([a-z0-9])[a-z0-9-.]*[a-z0-9]$`, "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character"),
+		validation.StringDoesNotMatch(`--`, "must not contain '--'"),
 	)(i, k)
 }
 
 func ContainerAppName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^([a-z]\z)|(^([a-z0-9])([a-z0-9-.]{0,30})([^A-Z\W]))$`), "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`--`), "must not contain '--'"),
+		validation.StringMatch(`^([a-z]\z)|(^([a-z0-9])([a-z0-9-.]{0,30})([^A-Z\W]))$`, "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters"),
+		validation.StringDoesNotMatch(`--`, "must not contain '--'"),
 	)(i, k)
 }
 
 func ManagedEnvironmentStorageName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^([a-z])[a-z0-9-]{0,30}[a-z]?$`), "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`-$`), "must not end with '-'"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`--`), "must not contain '--'"),
+		validation.StringMatch(`^([a-z])[a-z0-9-]{0,30}[a-z]?$`, "must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters"),
+		validation.StringDoesNotMatch(`-$`, "must not end with '-'"),
+		validation.StringDoesNotMatch(`--`, "must not contain '--'"),
 	)(i, k)
 }
 
@@ -99,9 +99,9 @@ func ContainerAppContainerName(i any, k string) (warnings []string, errors []err
 
 func ContainerAppJobName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`), "must consist of lower case alphanumeric characters, or '-', start and end with an alphanumeric character"),
+		validation.StringMatch(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`, "must consist of lower case alphanumeric characters, or '-', start and end with an alphanumeric character"),
 		validation.StringLenBetween(0, 32),
-		validation.StringDoesNotMatch(regexp.MustCompile(`--`), "must not contain --"),
+		validation.StringDoesNotMatch(`--`, "must not contain --"),
 	)(i, k)
 }
 

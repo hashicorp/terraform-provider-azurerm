@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/mail"
 	"net/url"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -247,11 +246,26 @@ func StringDoesNotContainAny(chars string) func(any, string) ([]string, []error)
 	return validation.StringDoesNotContainAny(chars)
 }
 
-// StringDoesNotMatch returns a SchemaValidateFunc which tests if the provided value
-// does not match a given regexp. Optionally an error message can be provided to
-// return something friendlier than "must not match some globby regexp".
-func StringDoesNotMatch(r *regexp.Regexp, message string) func(any, string) ([]string, []error) {
-	return validation.StringDoesNotMatch(r, message)
+// StringDoesNotMatch returns a SchemaValidateFunc which tests if the provided value does not match the regular expression pattern, giving
+// message in the error when one is set. The pattern is compiled the first time a value is checked, not when the schema is built.
+func StringDoesNotMatch(pattern string, message string) func(any, string) ([]string, []error) {
+	return func(i any, k string) ([]string, []error) {
+		v, ok := i.(string)
+		if !ok {
+			return nil, []error{fmt.Errorf("expected type of %s to be string", k)}
+		}
+
+		r := compiledRegex(pattern)
+		if r.MatchString(v) {
+			if message != "" {
+				return nil, []error{fmt.Errorf("invalid value for %s (%s)", k, message)}
+			}
+
+			return nil, []error{fmt.Errorf("expected value of %s to not match regular expression %q, got %v", k, r, i)}
+		}
+
+		return nil, nil
+	}
 }
 
 // StringInSlice returns a SchemaValidateFunc which tests if the provided value
@@ -309,11 +323,26 @@ func StringLenBetween(min, max int) func(any, string) ([]string, []error) {
 	return validation.StringLenBetween(min, max)
 }
 
-// StringMatch returns a SchemaValidateFunc which tests if the provided value
-// matches a given regexp. Optionally an error message can be provided to
-// return something friendlier than "must match some globby regexp".
-func StringMatch(r *regexp.Regexp, message string) func(any, string) ([]string, []error) {
-	return validation.StringMatch(r, message)
+// StringMatch returns a SchemaValidateFunc which tests if the provided value matches the regular expression pattern, giving message in the
+// error when one is set. The pattern is compiled the first time a value is checked, not when the schema is built.
+func StringMatch(pattern string, message string) func(any, string) ([]string, []error) {
+	return func(i any, k string) ([]string, []error) {
+		v, ok := i.(string)
+		if !ok {
+			return nil, []error{fmt.Errorf("expected type of %s to be string", k)}
+		}
+
+		r := compiledRegex(pattern)
+		if !r.MatchString(v) {
+			if message != "" {
+				return nil, []error{fmt.Errorf("invalid value for %s (%s)", k, message)}
+			}
+
+			return nil, []error{fmt.Errorf("expected value of %s to match regular expression %q, got %v", k, r, i)}
+		}
+
+		return nil, nil
+	}
 }
 
 // StringNotInSlice returns a SchemaValidateFunc which tests if the provided value

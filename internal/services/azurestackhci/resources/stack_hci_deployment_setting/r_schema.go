@@ -4,8 +4,6 @@
 package stack_hci_deployment_setting
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/azurestackhci/2024-01-01/deploymentsettings"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2022-11-10/machines"
@@ -35,7 +33,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$`),
+				`^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$`,
 				"the version must be a set of numbers separated by dots: `10.0.0.1`",
 			),
 		},
@@ -68,7 +66,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 									Required:    true,
 									ForceNew:    true,
 									ValidateFunc: validation.StringMatch(
-										regexp.MustCompile("^[a-zA-Z0-9-]{3,15}$"),
+										"^[a-zA-Z0-9-]{3,15}$",
 										"the cluster name must be 3-15 characters long and contain only letters, numbers and hyphens",
 									),
 								},
@@ -79,7 +77,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 									Required:    true,
 									ForceNew:    true,
 									ValidateFunc: validation.StringMatch(
-										regexp.MustCompile(`^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`),
+										`^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`,
 										"`azure_service_endpoint` must be a valid domain name, for example, \"core.windows.net\"",
 									),
 								},
@@ -120,7 +118,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Required:    true,
 						ForceNew:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`),
+							`^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`,
 							"`domain_fqdn` must be a valid domain name, for example, \"jumpstart.local\"",
 						),
 					},
@@ -427,7 +425,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Required:    true,
 						ForceNew:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^[a-zA-Z0-9-]{1,8}$"),
+							"^[a-zA-Z0-9-]{1,8}$",
 							"the naming prefix must be 1-8 characters long and contain only letters, numbers and hyphens",
 						),
 					},

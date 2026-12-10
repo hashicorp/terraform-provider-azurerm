@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -13,6 +11,6 @@ import (
 func IntegrationAccountMapName() pluginsdk.SchemaValidateFunc {
 	return validation.All(
 		validation.StringLenBetween(0, 80),
-		validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9-().]+$`), "contains only letters, numbers, dots, parentheses and hyphens"),
+		validation.StringMatch(`^[A-Za-z0-9-().]+$`, "contains only letters, numbers, dots, parentheses and hyphens"),
 	)
 }

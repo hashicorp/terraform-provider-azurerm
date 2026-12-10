@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -18,6 +16,6 @@ func RemediationName(i any, k string) (warnings []string, errors []error) {
 	return validation.All(
 		validation.StringLenBetween(1, 260),
 		validation.StringDoesNotContainAny(`%^#/\&?`),
-		validation.StringDoesNotMatch(regexp.MustCompile(`[A-Z]`), "cannot contain upper case letters"),
+		validation.StringDoesNotMatch(`[A-Z]`, "cannot contain upper case letters"),
 	)(i, k)
 }

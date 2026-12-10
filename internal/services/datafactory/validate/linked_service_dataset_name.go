@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func LinkedServiceDatasetName(v any, k string) ([]string, []error) {
-	return validation.StringDoesNotMatch(regexp.MustCompile(`^[-.+?/<>*%&:\\]+$`), "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed")(v, k)
+	return validation.StringDoesNotMatch(`^[-.+?/<>*%&:\\]+$`, "any of '-' '.', '+', '?', '/', '<', '>', '*', '%', '&', ':', '\\', are not allowed")(v, k)
 }

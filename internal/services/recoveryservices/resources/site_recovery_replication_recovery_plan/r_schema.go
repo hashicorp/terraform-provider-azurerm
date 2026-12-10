@@ -4,8 +4,6 @@
 package site_recovery_replication_recovery_plan
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,7 +17,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringMatch(regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9-]{1,63}[a-zA-Z0-9]$`), "The name can contain only letters, numbers, and hyphens. It should start with a letter and end with a letter or a number."),
+			ValidateFunc: validation.StringMatch(`[a-zA-Z][a-zA-Z0-9-]{1,63}[a-zA-Z0-9]$`, "The name can contain only letters, numbers, and hyphens. It should start with a letter and end with a letter or a number."),
 		},
 
 		"recovery_vault_id": {

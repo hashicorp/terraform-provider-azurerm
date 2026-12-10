@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func CertificateIssuerName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[0-9a-zA-Z-]+$`), "may only contain alphanumeric characters and dashes")(v, k)
+	return validation.StringMatch(`^[0-9a-zA-Z-]+$`, "may only contain alphanumeric characters and dashes")(v, k)
 }

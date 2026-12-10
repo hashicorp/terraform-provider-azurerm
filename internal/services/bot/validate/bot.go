@@ -4,12 +4,10 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func BotMSTeamsCallingWebHook() pluginsdk.SchemaValidateFunc {
-	return validation.StringMatch(regexp.MustCompile(`(?s)^https://(.*/)?$`), "must start with `https://` and end with `/`")
+	return validation.StringMatch(`(?s)^https://(.*/)?$`, "must start with `https://` and end with `/`")
 }
