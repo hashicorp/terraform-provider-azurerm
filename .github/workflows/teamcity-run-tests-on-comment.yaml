@@ -21,6 +21,7 @@ permissions:
 
 jobs:
   check-team-membership:
+    environment: teamcity-chatops
     runs-on: ubuntu-latest
     # Only run on pull request comments that starts with /test
     if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/test')
@@ -90,6 +91,7 @@ jobs:
             return isAllowedUser;
 
   run-tests:
+    environment: teamcity-chatops
     permissions:
       pull-requests: write
       issues: write
