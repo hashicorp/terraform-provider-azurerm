@@ -66,7 +66,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 	rc := Resource{}
 	stream.Results = func(push func(list.ListResult) bool) {
 		for _, channel := range resp.Items {
-			if channel.Properties == nil || channel.Properties.ChannelType == nil || *channel.Properties.ChannelType != channels.ChannelTypePartnerTopic {
+			if channel.Properties == nil || pointer.From(channel.Properties.ChannelType) != channels.ChannelTypePartnerTopic {
 				continue
 			}
 			result := request.NewListResult(ctx)

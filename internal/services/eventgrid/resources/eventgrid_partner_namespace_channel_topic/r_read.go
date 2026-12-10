@@ -44,7 +44,7 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *channels.ChannelId,
 	}
 	if model != nil {
 		if props := model.Properties; props != nil {
-			if props.ChannelType == nil || pointer.From(props.ChannelType) != channels.ChannelTypePartnerTopic {
+			if pointer.From(props.ChannelType) != channels.ChannelTypePartnerTopic {
 				return fmt.Errorf("%s is not a Partner Topic channel", *id)
 			}
 			state.ActivationMessage = pointer.From(props.MessageForActivation)
@@ -69,10 +69,10 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *channels.ChannelId,
 
 func flattenChannelTopicEventTypes(input *channels.EventTypeInfo) []ChannelTopicEventTypeModel {
 	output := make([]ChannelTopicEventTypeModel, 0)
-	if input == nil || input.InlineEventTypes == nil {
+	if input == nil {
 		return output
 	}
-	for name, event := range *input.InlineEventTypes {
+	for name, event := range pointer.From(input.InlineEventTypes) {
 		output = append(output, ChannelTopicEventTypeModel{
 			Name:             name,
 			DataSchemaUrl:    pointer.From(event.DataSchemaURL),
