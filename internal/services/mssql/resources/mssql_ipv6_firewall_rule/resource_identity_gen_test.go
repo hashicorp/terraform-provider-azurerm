@@ -14,7 +14,7 @@ import (
 )
 
 func TestAccMssqlIpv6FirewallRule_resourceIdentity(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_mssql_ip_v6_firewall_rule", "test")
+	data := acceptance.BuildTestData(t, "azurerm_mssql_ipv6_firewall_rule", "test")
 	r := MssqlIpv6FirewallRuleResource{}
 
 	checkedFields := map[string]struct{}{
@@ -28,11 +28,11 @@ func TestAccMssqlIpv6FirewallRule_resourceIdentity(t *testing.T) {
 		{
 			Config: r.basic(data),
 			ConfigStateChecks: []statecheck.StateCheck{
-				customstatecheck.ExpectAllIdentityFieldsAreChecked("azurerm_mssql_ip_v6_firewall_rule.test", checkedFields),
-				statecheck.ExpectIdentityValue("azurerm_mssql_ip_v6_firewall_rule.test", tfjsonpath.New("subscription_id"), knownvalue.StringExact(data.Subscriptions.Primary)),
-				statecheck.ExpectIdentityValueMatchesStateAtPath("azurerm_mssql_ip_v6_firewall_rule.test", tfjsonpath.New("name"), tfjsonpath.New("name")),
-				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_mssql_ip_v6_firewall_rule.test", tfjsonpath.New("resource_group_name"), tfjsonpath.New("mssql_server_id")),
-				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_mssql_ip_v6_firewall_rule.test", tfjsonpath.New("server_name"), tfjsonpath.New("mssql_server_id")),
+				customstatecheck.ExpectAllIdentityFieldsAreChecked("azurerm_mssql_ipv6_firewall_rule.test", checkedFields),
+				statecheck.ExpectIdentityValue("azurerm_mssql_ipv6_firewall_rule.test", tfjsonpath.New("subscription_id"), knownvalue.StringExact(data.Subscriptions.Primary)),
+				statecheck.ExpectIdentityValueMatchesStateAtPath("azurerm_mssql_ipv6_firewall_rule.test", tfjsonpath.New("name"), tfjsonpath.New("name")),
+				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_mssql_ipv6_firewall_rule.test", tfjsonpath.New("resource_group_name"), tfjsonpath.New("mssql_server_id")),
+				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_mssql_ipv6_firewall_rule.test", tfjsonpath.New("server_name"), tfjsonpath.New("mssql_server_id")),
 			},
 		},
 		data.ImportBlockWithResourceIdentityStep(false),
