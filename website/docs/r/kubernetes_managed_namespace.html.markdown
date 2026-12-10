@@ -1,5 +1,5 @@
 ---
-subcategory: "TODO - pick from: Container|Container"
+subcategory: "Container"
 layout: "azurerm"
 page_title: "Azure Resource Manager: azurerm_kubernetes_managed_namespace"
 description: |-
