@@ -29,7 +29,6 @@ class serviceDetails(name: String, displayName: String, environment: String, vcs
                 DownloadTerraformProviders(packageName)
                 PrepareGoCache(packageName)
                 RunAcceptanceTests(packageName)
-                PostTestResultsToGitHubPullRequest()
             }
 
             failureConditions {

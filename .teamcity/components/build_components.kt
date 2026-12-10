@@ -134,9 +134,6 @@ fun BuildSteps.PostTestResultsToGitHubPullRequest() {
     step(ScriptBuildStep {
         name = "Post Test Results to GitHub Pull Request"
         scriptContent = File("scripts/post_github_comment.sh").readText()
-        conditions {
-            equals("env.SCHEDULE_MATCHES", "true")
-        }
         executionMode = BuildStep.ExecutionMode.RUN_ON_FAILURE
     })
 }
