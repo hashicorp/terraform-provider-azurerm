@@ -9,10 +9,10 @@
 #
 # Nothing here fails the build: a provider which can't be fetched is downloaded by the tests instead.
 
-TERRAFORM="%env.TF_ACC_TERRAFORM_PATH%"
-MIRROR_DIR="%env.TF_ACC_TERRAFORM_PROVIDER_CACHE_MIRROR_PATH%"
-CLI_CONFIG_FILE="%env.TF_ACC_TERRAFORM_PROVIDER_CACHE_CONFIG_FILE%"
-SERVICE_PATH="%SERVICE_PATH%"
+# parameters are read from the environment rather than pasted in by TeamCity - see scriptVariable() in build_components.kt
+TERRAFORM="$TF_ACC_TERRAFORM_PATH"
+MIRROR_DIR="$TF_ACC_TERRAFORM_PROVIDER_CACHE_MIRROR_PATH"
+CLI_CONFIG_FILE="$TF_ACC_TERRAFORM_PROVIDER_CACHE_CONFIG_FILE"
 # provider versions which no build has used for this many days are deleted
 RETENTION_DAYS=14
 
