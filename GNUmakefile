@@ -15,12 +15,14 @@ TF_SCHEMA_PANIC_ON_ERROR=1
 TOOLS_BIN=.tools/bin
 ACTIONLINT=$(TOOLS_BIN)/actionlint
 CHANGELOGGY=$(TOOLS_BIN)/changeloggy
+CHECKMAKE=$(TOOLS_BIN)/checkmake
 DEADCODE=$(TOOLS_BIN)/deadcode-golangci
 GOFUMPT=$(TOOLS_BIN)/gofumpt
 GOIMPORTS=$(TOOLS_BIN)/goimports
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 GOTESTSUM=$(TOOLS_BIN)/gotestsum
 LICENSE_EYE=$(TOOLS_BIN)/license-eye
+SHFMT=$(TOOLS_BIN)/shfmt
 TCTEST=$(TOOLS_BIN)/tctest
 TERRAFMT=$(TOOLS_BIN)/terrafmt
 TFPROVIDERDOCS=$(TOOLS_BIN)/tfproviderdocs
@@ -120,7 +122,7 @@ pr-check: ## renamed to pr-checks
 	@$(MAKE) pr-checks
 
 ##@ Build & Generate
-tools: $(ACTIONLINT) $(CHANGELOGGY) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
+tools: $(ACTIONLINT) $(CHANGELOGGY) $(CHECKMAKE) $(DEADCODE) $(GOFUMPT) $(GOIMPORTS) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(SHFMT) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
 	go install -ldflags="-w"
@@ -237,10 +239,28 @@ copyright-fix: $(LICENSE_EYE) ## Add missing copyright headers with license-eye
 	@echo "==> Adding missing copyright headers with license-eye..."
 	@$(LICENSE_EYE) header fix
 
+# shellcheck and shfmt both look at every shell script in these folders, found afresh on each run (vendor is not ours to fix). shellcheck's
+# extra rules are in .shellcheckrc, and shfmt holds the layout to two spaces with case branches indented
+SHELL_SCRIPT_DIRS=.teamcity examples internal scripts
+SHELL_SCRIPTS_FIND=find $(SHELL_SCRIPT_DIRS) -name '*.sh' -not -path '*/.terraform/*'
+SHFMT_FLAGS=-i 2 -ci
+
 shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck
 	@echo "==> Checking shell scripts with shellcheck..."
-	@$(SHELLCHECK) scripts/*.sh scripts/checks/*.sh scripts/automation/*.sh || \
+	@$(SHELLCHECK) $$($(SHELL_SCRIPTS_FIND)) || \
 		(echo; echo "ShellCheck found issues in shell scripts."; echo "Review the errors above and fix them. See https://www.shellcheck.net/ for detailed explanations of each rule."; exit 1)
+
+checkmake: $(CHECKMAKE) ## Check this makefile with checkmake (config in .checkmake.ini)
+	@echo "==> Checking the makefile with checkmake..."
+	@$(CHECKMAKE) --config .checkmake.ini GNUmakefile || (echo; echo "The makefile has problems. A target that makes no file goes in .PHONY, and no target may be defined twice."; exit 1)
+
+shfmt: $(SHFMT) ## Check shell scripts are formatted with shfmt
+	@echo "==> Checking shell script formatting with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -d $$($(SHELL_SCRIPTS_FIND)) || (echo; echo "Shell scripts are not formatted. Run 'make shfmt-fix' to format them."; exit 1)
+
+shfmt-fix: $(SHFMT) ## Format shell scripts with shfmt
+	@echo "==> Formatting shell scripts with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -w $$($(SHELL_SCRIPTS_FIND))
 
 typos: $(TYPOS) ## Check spelling in code, docs and examples with typos (config in .typos.toml)
 	@echo "==> Checking spelling with typos..."
@@ -389,6 +409,6 @@ resource-counts: ## Print the number of resources and data sources in the provid
 # the changelog entry check, which need what only CI has, the TeamCity settings check, which needs Java and Maven, and the few small checks that are
 # a script with no make target. Commit or stage your changes first, as gencheck compares against what is committed. `make -k pr-checks` carries on
 # past a failure to show them all.
-pr-checks: depscheck copyright quick-checks shellcheck typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
+pr-checks: depscheck copyright quick-checks shellcheck shfmt checkmake typos actionlint yamllint zizmor markdownlint linkcheck-local website-lint document-validate build gencheck lint test deadcode validate-examples ## Run the checks CI runs against a PR
 
-.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check pr-checks
+.PHONY: default help tools build fmt goimports quick-checks fmtcheck terrafmt generate golangci-with-modules lint lint-diff lint-diff-fix actionlint yamllint markdownlint tool-checksums tool-checksums-show linkcheck linkcheck-local linkcheck-external shellcheck checkmake shfmt shfmt-fix zizmor copyright copyright-fix typos typos-fix depscheck gencheck tfproviderlint tflint azproviderlint lint-fix golangci-fix test testacc acctests debugacc prepare website-lint document-validate document-fix document-lint scaffold-website teamcity-test validate-examples schemagen resource-counts pr-check pr-checks

@@ -67,6 +67,8 @@ jobs:
             scripts:
               - 'scripts/**'
               - '**/*.sh'
+              - 'GNUmakefile'
+              - '.checkmake.ini'
             examples:
               - 'examples/**'
             vendor:
@@ -230,16 +232,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+        with:
+          go-version-file: ./.go-version
       - name: Run ShellCheck
         run: make shellcheck
+      # make builds the shfmt version pinned in .tools/go.mod
+      - name: Run shfmt
+        if: success() || failure()
+        run: make shfmt
+      # make builds the checkmake version pinned in .tools/go.mod
+      - name: Run checkmake
+        if: success() || failure()
+        run: make checkmake
       - name: Guidance on failure
         if: failure()
         run: |
-          echo "::error::ShellCheck failed."
+          echo "::error::The shell script and makefile checks failed."
           echo ""
           echo "Run 'make shellcheck' locally to check shell scripts for issues."
           echo "ShellCheck identifies common shell scripting pitfalls and bugs."
           echo "See https://www.shellcheck.net/wiki/ for explanations of each warning code."
+          echo ""
+          echo "Run 'make shfmt' locally to check their formatting and 'make shfmt-fix' to fix it."
+          echo "Run 'make checkmake' locally to check the GNUmakefile."
 
   shellcheck-save-artifacts:
     needs: shellcheck
@@ -254,7 +270,7 @@ jobs:
       issues: write
       pull-requests: write
     with:
-      check_name: "ShellCheck Scripts"
+      check_name: "Shell Scripts and Makefile"
 
   shellcheck-on-success:
     needs: shellcheck
@@ -264,7 +280,7 @@ jobs:
       issues: write
       pull-requests: write
     with:
-      check_name: "ShellCheck Scripts"
+      check_name: "Shell Scripts and Makefile"
 
   # ------------------------------------------
 
