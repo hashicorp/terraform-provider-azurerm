@@ -17,7 +17,7 @@ func resourceFromRaw(input *schema.Resource) (*ResourceJSON, error) {
 	result := &ResourceJSON{}
 	translatedSchema := make(map[string]SchemaJSON)
 
-	for k, s := range input.Schema {
+	for k, s := range input.SchemaMap() {
 		translatedSchema[k] = schemaFromRaw(s)
 	}
 	result.Schema = translatedSchema
