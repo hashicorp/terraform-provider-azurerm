@@ -21,17 +21,18 @@ jobs:
   event:
     uses: $/.github/workflows/pr-read-artifacts.yaml
     permissions:
-      actions: read
-      pull-requests: read
+      actions: read # the called workflow downloads the artifact from the run that started this one
+      pull-requests: read # the called workflow checks the PR the artifact names
 
   apply-outdated-label:
+    name: apply-outdated-label
     needs: event
     if: needs.event.outputs.action == 'synchronize'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
+      pull-requests: write # marks the PR's TeamCity results as outdated
+      issues: write # marks the PR's TeamCity results as outdated
     env:
       PR_NUMBER: ${{ needs.event.outputs.prnumber }}
       PUSH_BEFORE: ${{ needs.event.outputs.before }}
