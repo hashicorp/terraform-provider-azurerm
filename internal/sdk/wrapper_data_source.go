@@ -28,11 +28,6 @@ func NewDataSourceWrapper(dataSource DataSource) DataSourceWrapper {
 
 // DataSource returns the Terraform Plugin SDK type for this DataSource implementation
 func (dw *DataSourceWrapper) DataSource() (*schema.Resource, error) {
-	resourceSchema, err := combineSchema(dw.dataSource.Arguments(), dw.dataSource.Attributes())
-	if err != nil {
-		return nil, fmt.Errorf("building Schema: %+v", err)
-	}
-
 	modelObj := dw.dataSource.ModelObject()
 	// TODO: this should probably return an error when modelObj is nil, but currently 16 typed resources
 	// return nil because they use metadata.ResourceData directly instead of a typed model.
@@ -49,7 +44,7 @@ func (dw *DataSourceWrapper) DataSource() (*schema.Resource, error) {
 	}
 
 	resource := schema.Resource{
-		Schema: *resourceSchema,
+		SchemaFunc: lazySchema(dw.dataSource.ResourceType(), dw.dataSource.Arguments, dw.dataSource.Attributes),
 		ReadContext: dw.diagnosticsWrapper(func(ctx context.Context, d *schema.ResourceData, meta any) error {
 			metaData := runArgs(d, meta, dw.logger)
 			return dw.dataSource.Read().Func(ctx, metaData)

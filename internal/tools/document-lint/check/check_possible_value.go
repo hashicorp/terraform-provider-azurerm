@@ -190,7 +190,7 @@ func patchWantEnums(want []string) string {
 
 // check possible values
 func checkPossibleValues(r *schema.Resource, md *model.ResourceDoc) (res []Checker) {
-	schemaModel := r.Schema.Schema
+	schemaModel := r.Schema.SchemaMap()
 	_ = schemaModel
 	if md == nil {
 		log.Printf("%s no match document exists", r.ResourceType)

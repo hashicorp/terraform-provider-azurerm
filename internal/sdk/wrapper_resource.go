@@ -32,11 +32,6 @@ func NewResourceWrapper(resource Resource) ResourceWrapper {
 
 // Resource returns the Terraform Plugin SDK type for this Resource implementation
 func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
-	resourceSchema, err := combineSchema(rw.resource.Arguments(), rw.resource.Attributes())
-	if err != nil {
-		return nil, fmt.Errorf("building Schema: %+v", err)
-	}
-
 	modelObj := rw.resource.ModelObject()
 	// TODO: this should probably return an error when modelObj is nil, but currently 16 typed resources
 	// return nil because they use metadata.ResourceData directly instead of a typed model.
@@ -53,7 +48,7 @@ func (rw *ResourceWrapper) Resource() (*schema.Resource, error) {
 	}
 
 	resource := schema.Resource{
-		Schema: *resourceSchema,
+		SchemaFunc: lazySchema(rw.resource.ResourceType(), rw.resource.Arguments, rw.resource.Attributes),
 
 		CreateContext: rw.diagnosticsWrapper(func(ctx context.Context, d *schema.ResourceData, meta any) error {
 			metaData := runArgs(d, meta, rw.logger)
