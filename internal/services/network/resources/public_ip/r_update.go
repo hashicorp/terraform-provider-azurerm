@@ -53,14 +53,18 @@ func resourcePublicIpUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if d.HasChange("ddos_protection_plan_id") {
-		if !strings.EqualFold(string(*payload.Properties.DdosSettings.ProtectionMode), "enabled") {
-			return errors.New("ddos protection plan id can only be set when ddos protection is enabled")
-		}
 		if payload.Properties.DdosSettings == nil {
 			payload.Properties.DdosSettings = &publicipaddresses.DdosSettings{}
 		}
-		payload.Properties.DdosSettings.DdosProtectionPlan = &publicipaddresses.SubResource{
-			Id: pointer.To(d.Get("ddos_protection_plan_id").(string)),
+		if ddosProtectionPlanId, planOk := d.GetOk("ddos_protection_plan_id"); planOk {
+			if !strings.EqualFold(string(pointer.From(payload.Properties.DdosSettings.ProtectionMode)), string(publicipaddresses.DdosSettingsProtectionModeEnabled)) {
+				return errors.New("ddos protection plan id can only be set when ddos protection is enabled")
+			}
+			payload.Properties.DdosSettings.DdosProtectionPlan = &publicipaddresses.SubResource{
+				Id: pointer.To(ddosProtectionPlanId.(string)),
+			}
+		} else {
+			payload.Properties.DdosSettings.DdosProtectionPlan = nil
 		}
 	}
 
