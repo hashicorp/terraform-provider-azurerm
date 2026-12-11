@@ -4,32 +4,33 @@
 package data_protection_backup_policy_blob_storage
 
 import (
-	"time"
-
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 //go:generate go run ../../../../tools/generator-tests resourceidentity -resource-name data_protection_backup_policy_blob_storage -service-package-name dataprotection -properties "name" -compare-values "subscription_id:vault_id,resource_group_name:vault_id,backup_vault_name:vault_id"
 
-func RegisterResource() *pluginsdk.Resource {
-	return &pluginsdk.Resource{
-		Description: "Manages a Backup Policy Blob Storage.",
-		Create:      resourceDataProtectionBackupPolicyBlobStorageCreate,
-		Read:        resourceDataProtectionBackupPolicyBlobStorageRead,
-		Delete:      resourceDataProtectionBackupPolicyBlobStorageDelete,
+type Resource struct{}
 
-		Timeouts: &pluginsdk.ResourceTimeout{
-			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
-			Read:   pluginsdk.DefaultTimeout(5 * time.Minute),
-			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
-		},
+var (
+	_ sdk.Resource             = Resource{}
+	_ sdk.ResourceWithIdentity = Resource{}
+)
 
-		Importer: pluginsdk.ImporterValidatingIdentity(&basebackuppolicyresources.BackupPolicyId{}),
-		Identity: &pluginsdk.ResourceIdentity{
-			SchemaFunc: pluginsdk.GenerateIdentitySchema(&basebackuppolicyresources.BackupPolicyId{}),
-		},
+func (r Resource) Identity() resourceids.ResourceId {
+	return &basebackuppolicyresources.BackupPolicyId{}
+}
 
-		Schema: dataProtectionBackupPolicyBlobStorageSchema(),
-	}
+func (r Resource) ResourceType() string {
+	return "azurerm_data_protection_backup_policy_blob_storage"
+}
+
+func (r Resource) Description() string {
+	return "Manages a Backup Policy Blob Storage."
+}
+
+func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
+	return basebackuppolicyresources.ValidateBackupPolicyID
 }
