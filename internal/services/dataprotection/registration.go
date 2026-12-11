@@ -93,7 +93,6 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 	return map[string]*pluginsdk.Resource{
 		"azurerm_data_protection_backup_instance_blob_storage": data_protection_backup_instance_blob_storage.RegisterResource(),
 		"azurerm_data_protection_backup_instance_disk":         data_protection_backup_instance_disk.RegisterResource(),
-		"azurerm_data_protection_backup_policy_blob_storage":   data_protection_backup_policy_blob_storage.RegisterResource(),
 		"azurerm_data_protection_backup_policy_disk":           data_protection_backup_policy_disk.RegisterResource(),
 		"azurerm_data_protection_backup_vault":                 data_protection_backup_vault.RegisterResource(),
 		"azurerm_data_protection_resource_guard":               data_protection_resource_guard.RegisterResource(),
@@ -113,6 +112,7 @@ func (r Registration) Resources() []sdk.Resource {
 		data_protection_backup_instance_kubernetes_cluster.Resource{},
 		data_protection_backup_instance_mysql_flexible_server.Resource{},
 		data_protection_backup_instance_postgresql_flexible_server.Resource{},
+		data_protection_backup_policy_blob_storage.Resource{},
 		data_protection_backup_policy_cosmosdb_account.Resource{},
 		data_protection_backup_policy_data_lake_storage.Resource{},
 		data_protection_backup_policy_kubernetes_cluster.Resource{},
