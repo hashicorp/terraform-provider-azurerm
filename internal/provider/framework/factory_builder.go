@@ -53,7 +53,7 @@ func ProtoV5ProviderServerFactory(ctx context.Context) (func() tfprotov5.Provide
 	v2Provider := provider.AzureProvider()
 
 	providers := []func() tfprotov5.ProviderServer{
-		v2Provider.GRPCProvider,
+		sdkServer(v2Provider),
 		providerserver.NewProtocol5(NewFrameworkProvider(v2Provider)),
 	}
 
@@ -87,7 +87,7 @@ func ProtoV5ProviderServerFactoryWithTestName(ctx context.Context, testName stri
 	v2Provider := provider.AzureProviderWithTestName(testName)
 
 	providers := []func() tfprotov5.ProviderServer{
-		v2Provider.GRPCProvider,
+		sdkServer(v2Provider),
 		providerserver.NewProtocol5(NewFrameworkProvider(v2Provider)),
 	}
 
