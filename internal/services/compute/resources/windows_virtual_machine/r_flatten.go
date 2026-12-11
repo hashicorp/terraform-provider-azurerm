@@ -235,25 +235,10 @@ func resourceWindowsVirtualMachineFlatten(ctx context.Context, metaClient sdk.Cl
 				}
 			}
 
-			encryptionAtHostEnabled := false
-			vtpmEnabled := false
-			secureBootEnabled := false
-			if securityProfile := props.SecurityProfile; securityProfile != nil {
-				if securityProfile.EncryptionAtHost != nil {
-					encryptionAtHostEnabled = *securityProfile.EncryptionAtHost
-				}
-				if uefi := props.SecurityProfile.UefiSettings; uefi != nil {
-					if uefi.VTpmEnabled != nil {
-						vtpmEnabled = *uefi.VTpmEnabled
-					}
-					if uefi.SecureBootEnabled != nil {
-						secureBootEnabled = *uefi.SecureBootEnabled
-					}
-				}
+			if err := d.Set("security_profile", helpers.FlattenVirtualMachineSecurityProfile(props.SecurityProfile, d)); err != nil {
+				return fmt.Errorf("setting `security_profile`: %+v", err)
 			}
-			d.Set("encryption_at_host_enabled", encryptionAtHostEnabled)
-			d.Set("vtpm_enabled", vtpmEnabled)
-			d.Set("secure_boot_enabled", secureBootEnabled)
+
 			d.Set("user_data", props.UserData)
 
 			if includeResource {

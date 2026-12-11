@@ -482,12 +482,22 @@ func resourceLinuxVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) erro
 		update.Properties.AdditionalCapabilities = helpers.ExpandVirtualMachineAdditionalCapabilities(additionalCapabilitiesRaw)
 	}
 
-	if d.HasChange("encryption_at_host_enabled") {
+	if d.HasChanges("security_profile") {
+		osDiskRaw := d.Get("os_disk").([]any)
+		securityEncryptionType := osDiskRaw[0].(map[string]any)["security_encryption_type"].(string)
+		securityProfile, err := helpers.ExpandVirtualMachineSecurityProfile(d.Get("security_profile").([]any), securityEncryptionType)
+		if err != nil {
+			return err
+		}
+		if securityProfile == nil {
+			securityProfile = &virtualmachines.SecurityProfile{
+				EncryptionAtHost: pointer.To(false),
+			}
+		}
+
 		shouldUpdate = true
 		shouldDeallocate = true // API returns the following error if not deallocate: 'securityProfile.encryptionAtHost' can be updated only when VM is in deallocated state
-		update.Properties.SecurityProfile = &virtualmachines.SecurityProfile{
-			EncryptionAtHost: pointer.To(d.Get("encryption_at_host_enabled").(bool)),
-		}
+		update.Properties.SecurityProfile = securityProfile
 	}
 
 	if d.HasChange("user_data") {
