@@ -5,8 +5,7 @@ name: Issue Opened Triage
 # .github/labeler-issue-triage.yml (hand-maintained) and
 # .github/labeler-issue-triage-generated.yml (service labels, via 'make generate').
 
-permissions:
-  issues: write
+permissions: {}
 
 on:
   issues:
@@ -14,9 +13,12 @@ on:
 
 jobs:
   issue_triage:
+    name: issue_triage
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # labels the new issue
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: github/issue-labeler@ccca1e16fcb66762200e616fc29b57b940c1cb67 # v3.5

@@ -10,16 +10,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func dataProtectionBackupInstanceDiskSchema() map[string]*pluginsdk.Schema {
-	return map[string]*schema.Schema{
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Backup Instance Disk.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
 		},
@@ -28,7 +27,7 @@ func dataProtectionBackupInstanceDiskSchema() map[string]*pluginsdk.Schema {
 
 		"vault_id": {
 			Description:  "The ID of the Backup Vault within which the Backup Instance Disk should exist.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: backupvaultresources.ValidateBackupVaultID,
@@ -36,7 +35,7 @@ func dataProtectionBackupInstanceDiskSchema() map[string]*pluginsdk.Schema {
 
 		"disk_id": {
 			Description:  "The ID of the source Disk.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: commonids.ValidateManagedDiskID,
@@ -46,18 +45,18 @@ func dataProtectionBackupInstanceDiskSchema() map[string]*pluginsdk.Schema {
 
 		"backup_policy_id": {
 			Description:  "The ID of the Backup Policy.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: basebackuppolicyresources.ValidateBackupPolicyID,
 		},
 
 		"snapshot_subscription_id": {
 			Description:  "The subscription ID of the Resource Group where snapshots are stored.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
 			ValidateFunc: validation.IsUUID,
-			DiffSuppressFunc: func(k, oldValue, newValue string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(k, oldValue, newValue string, d *pluginsdk.ResourceData) bool {
 				// vault_id: ID of the parent resource; must share the same subscription ID as this backup instance.
 				// Suppress diff if snapshot_subscription_id matches this backup instance's subscription.
 				planVaultId := d.Get("vault_id")
@@ -78,7 +77,7 @@ func dataProtectionBackupInstanceDiskSchema() map[string]*pluginsdk.Schema {
 
 		"protection_state": {
 			Description: "The protection state of the Backup Instance Disk.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 	}

@@ -4,6 +4,7 @@
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -15,8 +16,12 @@ type CertificateContactsId struct {
 
 func NewCertificateContactsID(keyVaultBaseUrl string) (*CertificateContactsId, error) {
 	// example: https://example-keyvault.vault.azure.net/certificates/contacts
+	if keyVaultBaseUrl == "" {
+		return nil, errors.New("parsing the Key Vault URL: it was empty")
+	}
+
 	keyVaultUrl, err := url.Parse(keyVaultBaseUrl)
-	if err != nil || keyVaultBaseUrl == "" {
+	if err != nil {
 		return nil, fmt.Errorf("parsing %q: %+v", keyVaultBaseUrl, err)
 	}
 

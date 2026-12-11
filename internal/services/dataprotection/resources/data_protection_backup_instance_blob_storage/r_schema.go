@@ -8,15 +8,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func dataProtectionBackupInstanceBlobStorageSchema() map[string]*pluginsdk.Schema {
-	return map[string]*schema.Schema{
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Backup Instance Blob Storage.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
 		},
@@ -25,7 +24,7 @@ func dataProtectionBackupInstanceBlobStorageSchema() map[string]*pluginsdk.Schem
 
 		"vault_id": {
 			Description:  "The ID of the Backup Vault within which the Backup Instance Blob Storage should exist.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: backupvaultresources.ValidateBackupVaultID,
@@ -33,7 +32,7 @@ func dataProtectionBackupInstanceBlobStorageSchema() map[string]*pluginsdk.Schem
 
 		"storage_account_id": {
 			Description:  "The ID of the source Storage Account.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: commonids.ValidateStorageAccountID,
@@ -41,7 +40,7 @@ func dataProtectionBackupInstanceBlobStorageSchema() map[string]*pluginsdk.Schem
 
 		"backup_policy_id": {
 			Description:  "The ID of the Backup Policy.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: basebackuppolicyresources.ValidateBackupPolicyID,
 		},
