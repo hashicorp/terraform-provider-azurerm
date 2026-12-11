@@ -196,7 +196,7 @@ func cdnFrontdoorFirewallPolicySchema() map[string]*pluginsdk.Schema {
 									MaxItems:    600,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
-										ValidateFunc: validation.StringLenBetween(1, 256),
+										ValidateFunc: validation.StringUTF16LenBetween(1, 256),
 									},
 								},
 
