@@ -60,14 +60,16 @@ func eventhubNamespaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"geo_replication": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Description: "The Geo-Replication configuration of the EventHub Namespace.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"maximum_replication_lag_in_seconds": {
-						Type:     pluginsdk.TypeInt,
-						Required: true,
+						Description: "The maximum acceptable lag, in seconds, for replicating data from the primary replica to a quorum of secondary replicas.",
+						Type:        pluginsdk.TypeInt,
+						Required:    true,
 						ValidateFunc: validation.Any(
 							validation.IntInSlice([]int{0}),
 							validation.IntBetween(300, 86400),
@@ -75,13 +77,15 @@ func eventhubNamespaceSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"replica": {
-						Type:     pluginsdk.TypeSet,
-						Required: true,
-						MinItems: 2,
-						Set:      resourceGeoReplicationReplicaHash,
+						Description: "The replicas of the EventHub Namespace. Exactly one must have `role` set to `Primary`.",
+						Type:        pluginsdk.TypeSet,
+						Required:    true,
+						MinItems:    2,
+						Set:         resourceGeoReplicationReplicaHash,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"location": {
+									Description:      "The Azure Region where this replica of the EventHub Namespace is maintained.",
 									Type:             pluginsdk.TypeString,
 									Required:         true,
 									ValidateFunc:     location.EnhancedValidate,
@@ -89,12 +93,14 @@ func eventhubNamespaceSchema() map[string]*pluginsdk.Schema {
 								},
 
 								"role": {
+									Description:  "The role of this replica.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringInSlice(ehnamespaces.PossibleValuesForGeoDRRoleType(), false),
 								},
 
 								"dedicated_cluster_id": {
+									Description:  "The ID of the Dedicated Event Hub Cluster that this replica should be placed in.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: clusters.ValidateClusterID,
