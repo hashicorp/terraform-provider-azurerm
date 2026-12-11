@@ -16,11 +16,11 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/networkinterfaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/edgezones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -104,7 +104,7 @@ func resourceNetworkInterfaceCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	iface := networkinterfaces.NetworkInterface{
 		Name:             pointer.To(id.NetworkInterfaceName),
-		ExtendedLocation: helpers.ExpandEdgeZoneModel(d.Get("edge_zone").(string)),
+		ExtendedLocation: edgezones.Expand(d.Get("edge_zone").(string)),
 		Location:         pointer.To(location.Normalize(d.Get("location").(string))),
 		Properties:       &properties,
 		Tags:             tags.Expand(d.Get("tags").(map[string]any)),
