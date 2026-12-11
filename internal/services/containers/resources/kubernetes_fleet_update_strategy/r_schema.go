@@ -5,7 +5,7 @@ package kubernetes_fleet_update_strategy
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/fleetupdatestrategies"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetupdatestrategies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -33,6 +33,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
+					"before_gate":     GateSchema(),
+					"after_gate":      GateSchema(),
+					"max_concurrency": ConcurrencySchema("50"),
+
 					"group": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
@@ -45,6 +49,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
+								"before_gate":     GateSchema(),
+								"after_gate":      GateSchema(),
+								"max_concurrency": ConcurrencySchema("1"),
 							},
 						},
 					},

@@ -11,10 +11,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/updateruns"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -94,6 +95,13 @@ func expandKubernetesFleetUpdateRunNodeImageSelection(input []KubernetesFleetUpd
 	}
 }
 
+func optionalString(value string) *string {
+	if value == "" {
+		return nil
+	}
+	return &value
+}
+
 func expandKubernetesFleetUpdateRunStrategy(input []KubernetesFleetUpdateRunResourceUpdateStageSchema) *updateruns.UpdateRunStrategy {
 	if len(input) == 0 {
 		return nil
@@ -111,6 +119,9 @@ func expandKubernetesFleetUpdateRunStage(input []KubernetesFleetUpdateRunResourc
 			Name:                    stage.Name,
 			AfterStageWaitInSeconds: pointer.To(stage.AfterStageWaitInSeconds),
 			Groups:                  expandKubernetesFleetUpdateRunGroup(stage.Group),
+			BeforeGates:             expandGates(stage.BeforeGate),
+			AfterGates:              expandGates(stage.AfterGate),
+			MaxConcurrency:          optionalString(stage.MaxConcurrency),
 		})
 	}
 	return output
@@ -120,8 +131,26 @@ func expandKubernetesFleetUpdateRunGroup(input []KubernetesFleetUpdateRunResourc
 	output := make([]updateruns.UpdateGroup, 0)
 	for _, group := range input {
 		output = append(output, updateruns.UpdateGroup{
-			Name: group.Name,
+			Name:           group.Name,
+			BeforeGates:    expandGates(group.BeforeGate),
+			AfterGates:     expandGates(group.AfterGate),
+			MaxConcurrency: optionalString(group.MaxConcurrency),
 		})
 	}
+
 	return &output
+}
+
+func expandGates(input []kubernetes_fleet_update_strategy.Gate) *[]updateruns.GateConfiguration {
+	if len(input) == 0 {
+		return nil
+	}
+	out := make([]updateruns.GateConfiguration, 0, len(input))
+	for _, gate := range input {
+		out = append(out, updateruns.GateConfiguration{
+			Type:        updateruns.GateType(gate.Type),
+			DisplayName: optionalString(gate.DisplayName),
+		})
+	}
+	return &out
 }

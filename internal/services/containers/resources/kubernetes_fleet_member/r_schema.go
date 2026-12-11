@@ -32,6 +32,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 		},
+		"labels": {
+			Description: "A map of labels assigned to this Fleet Member.",
+			Type:        pluginsdk.TypeMap,
+			Optional:    true,
+			Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+		},
 	}
 }
 

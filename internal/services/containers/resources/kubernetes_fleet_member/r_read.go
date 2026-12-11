@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2024-04-01/fleetmembers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetmembers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 )
@@ -20,7 +20,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containersclient.AutoFrom(metadata.Client).V20240401.FleetMembers
+			client := containersclient.From(metadata.Client).FleetMembersClient
 			schema := KubernetesFleetMemberResourceSchema{}
 
 			id, err := fleetmembers.ParseMemberID(metadata.ResourceData.Id())
@@ -50,10 +50,11 @@ func (r Resource) Read() sdk.ResourceFunc {
 }
 
 type KubernetesFleetMemberResourceSchema struct {
-	Group               string `tfschema:"group"`
-	KubernetesClusterId string `tfschema:"kubernetes_cluster_id"`
-	KubernetesFleetId   string `tfschema:"kubernetes_fleet_id"`
-	Name                string `tfschema:"name"`
+	Group               string            `tfschema:"group"`
+	KubernetesClusterId string            `tfschema:"kubernetes_cluster_id"`
+	KubernetesFleetId   string            `tfschema:"kubernetes_fleet_id"`
+	Name                string            `tfschema:"name"`
+	Labels              map[string]string `tfschema:"labels"`
 }
 
 func (r Resource) mapKubernetesFleetMemberResourceSchemaToFleetMember(input KubernetesFleetMemberResourceSchema, output *fleetmembers.FleetMember) {
@@ -63,6 +64,9 @@ func (r Resource) mapKubernetesFleetMemberResourceSchemaToFleetMember(input Kube
 
 	output.Properties.Group = new(input.Group)
 	output.Properties.ClusterResourceId = input.KubernetesClusterId
+	if len(input.Labels) > 0 {
+		output.Properties.Labels = &input.Labels
+	}
 }
 
 func (r Resource) mapFleetMemberToKubernetesFleetMemberResourceSchema(input fleetmembers.FleetMember, output *KubernetesFleetMemberResourceSchema) {
@@ -72,12 +76,7 @@ func (r Resource) mapFleetMemberToKubernetesFleetMemberResourceSchema(input flee
 
 	output.Group = pointer.From(input.Properties.Group)
 	output.KubernetesClusterId = input.Properties.ClusterResourceId
-}
-
-func (r Resource) mapKubernetesFleetMemberResourceSchemaToFleetMemberUpdate(input KubernetesFleetMemberResourceSchema, output *fleetmembers.FleetMemberUpdate) {
-	if output.Properties == nil {
-		output.Properties = &fleetmembers.FleetMemberUpdateProperties{}
+	if input.Properties.Labels != nil {
+		output.Labels = *input.Properties.Labels
 	}
-
-	output.Properties.Group = new(input.Group)
 }
