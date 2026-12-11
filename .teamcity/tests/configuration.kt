@@ -7,6 +7,7 @@ package tests
 
 import AzureRM
 import AzureRMBetaVersion
+import jetbrains.buildServer.configs.kotlin.buildSteps.ScriptBuildStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -293,6 +294,23 @@ class ConfigurationTests {
                     testConfig.weeklyTestDay,
                     bt.params.findRawParam("DAYS_OF_WEEK")?.value
                 )
+            }
+        }
+    }
+
+    // TeamCity swaps a parameter written into a script for its value before the shell reads it, so anyone able to start a build could have
+    // it run commands of their own and print the build's credentials. Nothing else stops a new script or step from doing that again.
+    @Test
+    fun scriptsShouldReadParametersFromTheEnvironment() {
+        val project = AzureRM("public", TestConfiguration())
+        val buildTypes = project.buildTypes + project.subProjects.flatMap { it.buildTypes }
+        val pastedParameter = Regex("%[A-Za-z][A-Za-z0-9_.]*%")
+
+        buildTypes.forEach { bt ->
+            bt.steps.items.filterIsInstance<ScriptBuildStep>().forEach { step ->
+                val found = pastedParameter.find(step.scriptContent ?: "")?.value
+
+                assertTrue("Step '${step.name}' of build '${bt.id}' writes $found into its script, which should read it from the environment", found == null)
             }
         }
     }

@@ -4,14 +4,12 @@
 package netapp_volume_bucket_credentials_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 type NetAppVolumeBucketCredentialsAction struct{}
@@ -20,8 +18,7 @@ func TestAccNetAppVolumeBucketCredentialsAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_netapp_volume_bucket_credentials", "test")
 	a := NetAppVolumeBucketCredentialsAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		ExternalProviders: map[string]resource.ExternalProvider{
 			"tls": {
 				VersionConstraint: "=4.1.0",

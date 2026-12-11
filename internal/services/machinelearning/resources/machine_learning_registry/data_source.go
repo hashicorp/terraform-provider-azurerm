@@ -56,6 +56,10 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_machine_learning_registry"
 }
 
+func (d DataSource) Description() string {
+	return "Use this data source to access information about an existing Machine Learning Registry."
+}
+
 func (d DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return registrymanagement.ValidateRegistryID
 }
@@ -63,8 +67,9 @@ func (d DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the Machine Learning Registry.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9\-_]{2,32}$`),
 				"Machine Learning Registry name must be between 3 and 33 characters long. Its first character has to be alphanumeric, and the rest may contain hyphens and underscores. No whitespace is allowed.",
@@ -78,30 +83,35 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	attributes := map[string]*pluginsdk.Schema{
 		"discovery_url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The discovery URL for the Machine Learning Registry.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
 		"intellectual_property_publisher": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The publisher name for the intellectual property associated with the Machine Learning Registry.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"machine_learning_flow_registry_uri": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ML Flow registry URI for the Machine Learning Registry.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"managed_resource_group_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the managed Resource Group created for the Machine Learning Registry.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"public_network_access": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The public network access setting for the Machine Learning Registry.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"replication_regions": {
@@ -125,33 +135,39 @@ func registryRegionDataSourceSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"system_created_container_registry_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the system-created container registry for this region.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"system_created_container_registry_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The name of the system-created container registry for this region.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"system_created_storage_account_hierarchical_namespace_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether hierarchical namespace is enabled for the system-created Storage Account for this region.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"system_created_storage_account_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the system-created Storage Account for this region.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"system_created_storage_account_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The name of the system-created Storage Account for this region.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"system_created_storage_account_type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The Storage Account type for the system-created Storage Account for this region.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

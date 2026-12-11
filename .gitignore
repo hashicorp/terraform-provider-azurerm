@@ -66,9 +66,9 @@ tf.zip
 # do not upload .bob instructions
 .bob
 
-# dev tools installed by make: Go tools from the pins in .tools/go.mod, the rest from the pins in GNUmakefile
+# dev tools installed by make: Go tools from the pins in .tools/go.mod, the rest from the pins in GNUmakefile and .tools
 .tools/bin/
-.tools/npm/
+.tools/npm/node_modules/
 .tools/venv/
 
 # lychee link-checker cache (make linkcheck-external)

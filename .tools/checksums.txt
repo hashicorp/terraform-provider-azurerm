@@ -1,0 +1,16 @@
+56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79  koalaman/shellcheck/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.xz
+3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6  koalaman/shellcheck/v0.11.0/shellcheck-v0.11.0.darwin.x86_64.tar.xz
+12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588  koalaman/shellcheck/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz
+8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198  koalaman/shellcheck/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz
+c9d3740ea2d891854d37116c9fba840f37b6e7c89d330e7db84ac333631c4977  lycheeverse/lychee/lychee-v0.24.2/lychee-aarch64-apple-darwin.tar.gz
+91a7bd65685da41b90ccb9bc867a3d649a7818042dae04ff405e55a25bddee4c  lycheeverse/lychee/lychee-v0.24.2/lychee-aarch64-unknown-linux-gnu.tar.gz
+887503a9cff667d322b8d0892b40bf49976eb9507af8483220a3706cdad55978  lycheeverse/lychee/lychee-v0.24.2/lychee-x86_64-apple-darwin.tar.gz
+1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a  lycheeverse/lychee/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz
+2c940734b44b6e199e165278b662b7e17c68f068471a2a8a5e491ce635414ae6  crate-ci/typos/v1.50.1/typos-v1.50.1-aarch64-apple-darwin.tar.gz
+a48feb58c517977ca953e634507c72819d64df8717c33ced3e43868d174fd39e  crate-ci/typos/v1.50.1/typos-v1.50.1-aarch64-unknown-linux-musl.tar.gz
+b31ccf2f21154b2bc8d2a84f395f746106edda0feec4817fbecdb12216df53bd  crate-ci/typos/v1.50.1/typos-v1.50.1-x86_64-apple-darwin.tar.gz
+edf0545109aee6a22751d04ddecb97c45be47d3aa0409564fb895eeeace91b1e  crate-ci/typos/v1.50.1/typos-v1.50.1-x86_64-unknown-linux-musl.tar.gz
+e28d22b087f9ebb8d99da6e740d348c930f559961c7c3f12badda54f882195a2  zizmorcore/zizmor/v1.30.1/zizmor-aarch64-apple-darwin.tar.gz
+7ff1dce33bdd18fd2a4affe63bdd47efcccca97b2cec1c1863ec26e9e2647540  zizmorcore/zizmor/v1.30.1/zizmor-aarch64-unknown-linux-gnu.tar.gz
+10e6b18b11ea07e515a16f0f0518c7b07527bc9977c1fd5698181ce7f3554202  zizmorcore/zizmor/v1.30.1/zizmor-x86_64-apple-darwin.tar.gz
+e65324f4430c2717591937edcec90ccbefaf14c174f8ec9415e03ca875b46e1a  zizmorcore/zizmor/v1.30.1/zizmor-x86_64-unknown-linux-gnu.tar.gz

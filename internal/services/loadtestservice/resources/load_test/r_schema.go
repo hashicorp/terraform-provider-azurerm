@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/loadtestservice/2022-12-01/loadtests"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -38,8 +37,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			ForceNew: true,
 			MaxItems: 1,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"key_url": {
 						Description:  "The URI specifying the Key Vault and key to be used to encrypt data in this resource. The URI should include the key version.",
 						Type:         pluginsdk.TypeString,
@@ -52,8 +51,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Required: true,
 						ForceNew: true,
 						MaxItems: 1,
-						Elem: &schema.Resource{
-							Schema: map[string]*schema.Schema{
+						Elem: &pluginsdk.Resource{
+							Schema: map[string]*pluginsdk.Schema{
 								"type": {
 									Type:         pluginsdk.TypeString,
 									Required:     true,

@@ -4,7 +4,6 @@
 package kubernetes_fleet_auto_upgrade_profile_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -15,7 +14,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func TestAccKubernetesFleetAutoUpgradeProfile_list(t *testing.T) {
@@ -27,11 +25,10 @@ func TestAccKubernetesFleetAutoUpgradeProfile_list(t *testing.T) {
 	stableProfileName := fmt.Sprintf("acctestfaup-%d-stable", data.RandomInteger)
 	rapidProfileName := fmt.Sprintf("acctestfaup-%d-rapid", data.RandomInteger)
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.listConfig(data),

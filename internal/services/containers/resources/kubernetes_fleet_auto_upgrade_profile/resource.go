@@ -30,3 +30,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r Resource) ResourceType() string {
 	return "azurerm_kubernetes_fleet_auto_upgrade_profile"
 }
+
+func (r Resource) Description() string {
+	return "Manages a Kubernetes Fleet Auto Upgrade Profile."
+}
