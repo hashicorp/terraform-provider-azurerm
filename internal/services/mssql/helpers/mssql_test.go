@@ -220,3 +220,30 @@ func TestValidateMsSqlElasticPoolName(t *testing.T) {
 		}
 	}
 }
+
+// Hyperscale PRMS pools support 160 and 192 vCores. These capacities must be present in the
+// vCore capacity map, otherwise SKU validation rejects them before the request reaches Azure.
+func TestDoVCoreSKUValidationHyperscalePRMSCapacities(t *testing.T) {
+	for _, capacity := range []int{160, 192} {
+		maxAllowedGB, ok := GetvCoreMaxGB["hyperscale"]["prms"][capacity]
+		if !ok {
+			t.Fatalf("unexpected error for capacity %d: no entry in GetvCoreMaxGB for hyperscale/prms", capacity)
+		}
+
+		s := Sku{
+			Name:     "HS_PRMS",
+			Tier:     "Hyperscale",
+			Family:   "PRMS",
+			Capacity: capacity,
+
+			MaxSizeGb:    1024,
+			MinCapacity:  0,
+			MaxCapacity:  float64(capacity),
+			MaxAllowedGB: maxAllowedGB,
+		}
+
+		if err := DoVCoreSKUValidation(s); err != nil {
+			t.Fatalf("unexpected error for capacity %d: %v", capacity, err)
+		}
+	}
+}
