@@ -724,6 +724,12 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 			Default:     true,
 		},
 
+		"zone_placement_policy": {
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringInSlice(storageaccounts.PossibleValuesForZonePlacementPolicy(), false),
+		},
+
 		"account_replication_type_migration_in_progress": {
 			Description: "Whether a replication type migration is in progress.",
 			Type:        pluginsdk.TypeBool,

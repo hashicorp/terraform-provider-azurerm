@@ -150,6 +150,11 @@ func RegisterResource() *pluginsdk.Resource {
 					keys := sortedKeysFromSlice(storageKindsSupportHns)
 					return fmt.Errorf("`is_hns_enabled` can only be used for accounts with `account_kind` set to one of: %+v", strings.Join(keys, " / "))
 				}
+
+				if d.Get("zone_placement_policy").(string) != "" && d.Get("account_kind").(string) != string(storageaccounts.KindFileStorage) {
+					return fmt.Errorf("`zone_placement_policy` can only be used for accounts with `account_kind` set to %s", storageaccounts.KindFileStorage)
+				}
+
 				return nil
 			}),
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
@@ -179,6 +184,10 @@ func RegisterResource() *pluginsdk.Resource {
 					}
 				}
 				return false
+			}),
+			pluginsdk.ForceNewIfChange("zone_placement_policy", func(ctx context.Context, old, new, meta any) bool {
+				// Once set can't be unset by simply unset it in the PUT request, hence mark it ask force new.
+				return new.(string) == ""
 			}),
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 				if !features.SixPointOh() {
