@@ -26,6 +26,9 @@ fun AzureRM(environment: String, configuration : ClientConfiguration) : Project 
         var buildChain = AcceptanceTestsBuildChain(providerName, environment, configuration, buildConfigs, false)
         buildType(buildChain)
 
+        var githubReporter = githubReporterBuildConfiguration(providerName, environment, configuration, listOf(pullRequestBuildConfig) + buildConfigs, false)
+        buildType(githubReporter)
+
         if (configuration.createBetaProject) {
             subProject(AzureRMBetaVersion(environment, configuration))
         }
@@ -46,6 +49,9 @@ fun AzureRMBetaVersion(environment: String, configuration : ClientConfiguration)
         
         var buildChain = AcceptanceTestsBuildChain(providerName, environment, configuration, buildConfigs, true)
         buildType(buildChain)
+
+        var githubReporter = githubReporterBuildConfiguration(providerName, environment, configuration, buildConfigs, true)
+        buildType(githubReporter)
     }
 }
 

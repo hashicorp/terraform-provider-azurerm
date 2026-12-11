@@ -55,13 +55,14 @@ fun ParametrizedWithType.ConfigureAzureSpecificTestParameters(environment: Strin
     hiddenVariable(config.betaVersionEnvVar, enableBetaVersion.toString(), "Opt into the beta version")
     hiddenVariable("env.BETA_VERSION_ENV_VAR", config.betaVersionEnvVar, "Name of the beta version env variable")
     hiddenVariable("env.ARM_TEST_ACC_EMAIL_ADDRESS", config.emailAddressAccTests, "email address for the Acceptance Tests User")
+}
+
+fun ParametrizedWithType.ConfigureGitHubCommentParameters(config: ClientConfiguration) {
     hiddenPasswordVariable("env.GIT_PAT", config.gitPat, "Personal Access Token for GitHub")
     hiddenPasswordVariable("env.TEAMCITY_TOKEN", config.teamcityToken, "Access Token for TeamCity")
     hiddenVariable("env.GITHUB_REPO", config.gitHubRepo, "GitHub Repository")
     hiddenVariable("env.TEAMCITY_SERVER_URL", "%teamcity.serverUrl%", "The address of this TeamCity server")
-    hiddenVariable("env.TEAMCITY_BUILD_BRANCH", "%teamcity.build.branch%", "The branch being built")
-    hiddenVariable("env.BUILD_ID", "%teamcity.build.id%", "The ID of this build")
-    hiddenVariable("env.BUILD_TYPE_ID", "%system.teamcity.buildType.id%", "The ID of this build's configuration")
+    hiddenVariable("env.REPORTER_BUILD_ID", "%teamcity.build.id%", "The ID of this build, used to find the test build that started it")
     hiddenVariable("env.LABEL_SUCCESS",  config.labelSuccess, "Label applied when teamcity build passed")
     hiddenVariable("env.LABEL_FAILURE",  config.labelFailure, "Label applied when teamcity build failed")
     hiddenVariable("env.LABEL_OUTDATED",  config.labelOutdated, "Label applied when teamcity build is outdated")
