@@ -6,6 +6,7 @@ package oracle_autonomous_database_test
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"testing"
 	"time"
 
@@ -45,6 +46,64 @@ func TestAccAdbsRegularResource_basic(t *testing.T) {
 			),
 		},
 		data.ImportStep("admin_password"),
+	})
+}
+
+func TestAccAdbsRegularResource_dbWorkloadAJD(t *testing.T) {
+	data := acceptance.BuildTestData(t, oracle_autonomous_database.Resource{}.ResourceType(), "test")
+	r := AdbsRegularResource{}
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.dbWorkload(data, "AJD", ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("character_set").HasValue("AL32UTF8"),
+				check.That(data.ResourceName).Key("national_character_set").HasValue("AL16UTF16"),
+			),
+		},
+		data.ImportStep("admin_password"),
+	})
+}
+
+func TestAccAdbsRegularResource_ajdInvalidCharacterSet(t *testing.T) {
+	data := acceptance.BuildTestData(t, oracle_autonomous_database.Resource{}.ResourceType(), "test")
+	r := AdbsRegularResource{}
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.dbWorkload(data, "AJD", `character_set = "AL32UTF8"`),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`character_set` cannot be set when `db_workload` is `AJD`"),
+		},
+		{
+			Config:      r.dbWorkload(data, "AJD", `national_character_set = "AL16UTF16"`),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`national_character_set` cannot be set when `db_workload` is `AJD`"),
+		},
+	})
+}
+
+func TestAccAdbsRegularResource_requiredCharacterSets(t *testing.T) {
+	data := acceptance.BuildTestData(t, oracle_autonomous_database.Resource{}.ResourceType(), "test")
+	r := AdbsRegularResource{}
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.dbWorkload(data, "OLTP", `national_character_set = "AL16UTF16"`),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`character_set` must be set when `db_workload` is not `AJD`"),
+		},
+		{
+			Config:      r.dbWorkload(data, "OLTP", `character_set = "AL32UTF8"`),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("`national_character_set` must be set when `db_workload` is not `AJD`"),
+		},
+		{
+			Config: r.dbWorkload(data, "OLTP", `
+  character_set          = "AL32UTF8"
+  national_character_set = "AL16UTF16"
+`),
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+		},
 	})
 }
 
@@ -185,6 +244,37 @@ resource "azurerm_oracle_autonomous_database" "test" {
   virtual_network_id               = azurerm_virtual_network.test.id
 }
 `, a.template(data), data.RandomInteger, data.Locations.Primary)
+}
+
+func (a AdbsRegularResource) dbWorkload(data acceptance.TestData, workload, additionalConfig string) string {
+	return fmt.Sprintf(`
+%s
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_oracle_autonomous_database" "test" {
+  name                             = "OFake%[2]d"
+  display_name                     = "OFake%[2]d"
+  resource_group_name              = azurerm_resource_group.test.name
+  location                         = "%[3]s"
+  compute_model                    = "ECPU"
+  compute_count                    = 2
+  license_model                    = "LicenseIncluded"
+  backup_retention_period_in_days  = 12
+  auto_scaling_enabled             = false
+  auto_scaling_for_storage_enabled = false
+  mtls_connection_required         = true
+  data_storage_size_in_tbs         = 1
+  db_workload                      = "%[4]s"
+  admin_password                   = "TestPass#2024#"
+  db_version                       = "19c"
+  %[5]s
+  subnet_id          = azurerm_subnet.test.id
+  virtual_network_id = azurerm_virtual_network.test.id
+}
+`, a.template(data), data.RandomInteger, data.Locations.Primary, workload, additionalConfig)
 }
 
 func (a AdbsRegularResource) complete(data acceptance.TestData) string {
