@@ -130,6 +130,16 @@ func pointToSiteVpnGatewaySchema() map[string]*pluginsdk.Schema {
 							},
 						},
 					},
+
+					"configuration_policy_group_associations": {
+						Type:     pluginsdk.TypeList,
+						Optional: true,
+						Elem: &pluginsdk.Schema{
+							Type:         pluginsdk.TypeString,
+							ValidateFunc: virtualwans.ValidateConfigurationPolicyGroupID,
+						},
+					},
+
 					"internet_security_enabled": {
 						Description: "Whether Internet Security should be enabled to secure internet traffic.",
 						Type:        pluginsdk.TypeBool,

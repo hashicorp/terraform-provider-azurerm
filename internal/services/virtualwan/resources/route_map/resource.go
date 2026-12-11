@@ -10,6 +10,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
+const virtualHubResourceName = "azurerm_virtual_hub"
+
 //go:generate go run ../../../../tools/generator-tests resourceidentity -resource-name route_map -properties "name" -compare-values "subscription_id:virtual_hub_id,resource_group_name:virtual_hub_id,virtual_hub_name:virtual_hub_id" -test-params "ident"
 
 type Resource struct{}
