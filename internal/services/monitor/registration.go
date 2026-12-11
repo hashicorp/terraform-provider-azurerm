@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/actions/monitor_workspace_approve_private_endpoint_connection"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_aad_diagnostic_setting"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_action_group"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_activity_log_alert"
@@ -103,7 +104,9 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 }
 
 func (r Registration) Actions() []func() action.Action {
-	return []func() action.Action{}
+	return []func() action.Action{
+		monitor_workspace_approve_private_endpoint_connection.RegisterAction,
+	}
 }
 
 func (r Registration) FrameworkResources() []sdk.FrameworkWrappedResource {
