@@ -17,12 +17,22 @@ import (
 
 func mysqlFlexibleServerSchema() map[string]*pluginsdk.Schema {
 	s := map[string]*pluginsdk.Schema{
+		"id": {
+			Type:     pluginsdk.TypeString,
+			Computed: true,
+		},
+
 		"name": {
 			Description:  "The name which should be used for this MySQL Flexible Server.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ForceNew:     true,
 			ValidateFunc: validate.FlexibleServerName,
+		},
+
+		"rename_enabled": {
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
+			Default:  false,
 		},
 
 		"resource_group_name": commonschema.ResourceGroupName(),
