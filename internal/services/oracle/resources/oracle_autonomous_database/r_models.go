@@ -19,7 +19,8 @@ type AutonomousDatabaseRegularResourceModel struct {
 	CharacterSet                 string                                  `tfschema:"character_set"`
 	ComputeCount                 float64                                 `tfschema:"compute_count"`
 	ComputeModel                 string                                  `tfschema:"compute_model"`
-	DataStorageSizeInTbs         int64                                   `tfschema:"data_storage_size_in_tbs"`
+	DataStorageSizeInGb          int64                                   `tfschema:"data_storage_size_in_gb"`
+	DataStorageSizeInTbs         int64                                   `tfschema:"data_storage_size_in_tbs,removedInNextMajorVersion"`
 	DbVersion                    string                                  `tfschema:"db_version"`
 	DbWorkload                   string                                  `tfschema:"db_workload"`
 	DisplayName                  string                                  `tfschema:"display_name"`

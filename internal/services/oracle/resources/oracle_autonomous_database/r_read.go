@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/helpers"
@@ -53,7 +54,13 @@ func (Resource) Read() sdk.ResourceFunc {
 				state.ComputeCount = pointer.From(props.ComputeCount)
 				state.ComputeModel = pointer.FromEnum(props.ComputeModel)
 				state.CustomerContacts = helpers.FlattenAdbsCustomerContacts(props.CustomerContacts)
-				state.DataStorageSizeInTbs = pointer.From(props.DataStorageSizeInTbs)
+				state.DataStorageSizeInGb = coalesceStorageSizeToGbs(props.DataStorageSizeInGbs, props.DataStorageSizeInTbs)
+				if !features.SixPointOh() {
+					state.DataStorageSizeInTbs = pointer.From(props.DataStorageSizeInTbs)
+					if props.DataStorageSizeInTbs == nil && props.DataStorageSizeInGbs != nil && *props.DataStorageSizeInGbs%1024 == 0 {
+						state.DataStorageSizeInTbs = *props.DataStorageSizeInGbs / 1024
+					}
+				}
 				state.DbWorkload = pointer.FromEnum(props.DbWorkload)
 				state.DbVersion = pointer.From(props.DbVersion)
 				state.DisplayName = pointer.From(props.DisplayName)
@@ -76,12 +83,27 @@ func (Resource) Read() sdk.ResourceFunc {
 
 func (r Resource) hasGeneralUpdates(metadata sdk.ResourceMetaData) bool {
 	// lintignore:R019 // deliberate subset: only the fields covered by the general update payload; the remaining attributes are updated via separate calls
-	return metadata.ResourceData.HasChanges(
+	keys := []string{
 		"tags",
-		"data_storage_size_in_tbs",
+		"data_storage_size_in_gb",
 		"compute_count",
 		"auto_scaling_enabled",
 		"auto_scaling_for_storage_enabled",
 		"allowed_ips",
-	)
+	}
+	if !features.SixPointOh() {
+		keys = append(keys, "data_storage_size_in_tbs")
+	}
+	return metadata.ResourceData.HasChanges(keys...)
+}
+
+// coalesceStorageSizeToGbs normalizes API responses which may contain only one storage unit.
+func coalesceStorageSizeToGbs(sizeInGbs, sizeInTbs *int64) int64 {
+	if sizeInGbs != nil {
+		return *sizeInGbs
+	}
+	if sizeInTbs != nil {
+		return *sizeInTbs * 1024
+	}
+	return 0
 }
