@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -82,38 +81,17 @@ func virtualNetworkSubnetServiceEndpointDiffSuppress(k, _, _ string, d *pluginsd
 		return false
 	}
 
-	hash, err := strconv.Atoi(parts[1])
-	if err != nil {
+	oldRaw, newRaw := d.GetChange(strings.Join(parts[:3], "."))
+	oldList, okOld := oldRaw.([]any)
+	newList, okNew := newRaw.([]any)
+	if !okOld || !okNew || len(oldList) == 0 || len(oldList) != len(newList) {
 		return false
 	}
 
-	// Read from the top-level "subnet" set rather than "subnet.<hash>.service_endpoint":
 	// d.GetChange on a removed set element's sub-key falls back to state via ReadFieldMerge,
 	// which would falsely suppress removal of the old set element and leave a corrupt partial subnet.
-	oldRaw, newRaw := d.GetChange("subnet")
-	oldSet, okOld := oldRaw.(*pluginsdk.Set)
-	newSet, okNew := newRaw.(*pluginsdk.Set)
-	if !okOld || !okNew {
-		return false
-	}
-
-	findEndpointsByHash := func(s *pluginsdk.Set) ([]any, bool) {
-		for _, elem := range s.List() {
-			if s.F(elem) == hash {
-				m, ok := elem.(map[string]any)
-				if !ok {
-					return nil, false
-				}
-				endpoints, ok := m["service_endpoint"].([]any)
-				return endpoints, ok
-			}
-		}
-		return nil, false
-	}
-
-	oldList, foundOld := findEndpointsByHash(oldSet)
-	newList, foundNew := findEndpointsByHash(newSet)
-	if !foundOld || !foundNew || len(oldList) == 0 || len(oldList) != len(newList) {
+	// If the old and new lists are already in the same order and equal, we can skip the expensive sort and comparison.
+	if slices.EqualFunc(oldList, newList, func(a, b any) bool { return compareServiceEndpointMaps(a, b) == 0 }) {
 		return false
 	}
 
