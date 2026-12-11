@@ -4,18 +4,21 @@
 package vpn_gateway_connection
 
 import (
+	"fmt"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func expandVpnGatewayConnectionVpnSiteLinkConnections(input []any) *[]virtualwans.VpnSiteLinkConnection {
+func expandVpnGatewayConnectionVpnSiteLinkConnections(input []any, d *pluginsdk.ResourceData) (*[]virtualwans.VpnSiteLinkConnection, error) {
 	if len(input) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	result := make([]virtualwans.VpnSiteLinkConnection, 0)
-	for _, itemRaw := range input {
+	for i, itemRaw := range input {
 		item := itemRaw.(map[string]any)
 		v := virtualwans.VpnSiteLinkConnection{
 			Name: pointer.To(item["name"].(string)),
@@ -51,10 +54,19 @@ func expandVpnGatewayConnectionVpnSiteLinkConnections(input []any) *[]virtualwan
 		if sharedKey := item["shared_key"]; sharedKey != "" {
 			v.Properties.SharedKey = pointer.To(sharedKey.(string))
 		}
+
+		sharedKeyWo, err := pluginsdk.GetWriteOnly(d, fmt.Sprintf("vpn_link.%d.shared_key_wo", i), cty.String)
+		if err != nil {
+			return nil, err
+		}
+
+		if !sharedKeyWo.IsNull() {
+			v.Properties.SharedKey = pointer.To(sharedKeyWo.AsString())
+		}
 		result = append(result, v)
 	}
 
-	return &result
+	return &result, nil
 }
 
 func expandVpnGatewayConnectionIpSecPolicies(input []any) *[]virtualwans.IPsecPolicy {

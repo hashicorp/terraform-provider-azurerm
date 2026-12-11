@@ -4,19 +4,21 @@
 package vpn_gateway_connection
 
 import (
+	"fmt"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnSiteLinkConnection) any {
+func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnSiteLinkConnection, d *pluginsdk.ResourceData) any {
 	if input == nil {
 		return []any{}
 	}
 
 	output := make([]any, 0)
 
-	for _, item := range *input {
+	for i, item := range *input {
 		if item.Properties == nil {
 			continue
 		}
@@ -38,6 +40,11 @@ func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnS
 			vpnSiteLinkId = *props.VpnSiteLink.Id
 		}
 
+		sharedKey := ""
+		if rawSharedKey, ok := d.GetOk(fmt.Sprintf("vpn_link.%d.shared_key", i)); ok {
+			sharedKey = rawSharedKey.(string)
+		}
+
 		output = append(output, map[string]any{
 			"name":                                  pointer.From(item.Name),
 			"dpd_timeout_seconds":                   int(pointer.From(props.DpdTimeoutSeconds)),
@@ -48,7 +55,8 @@ func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnS
 			"protocol":                              connectionProtocolType,
 			"connection_mode":                       vpnLinkConnectionMode,
 			"bandwidth_mbps":                        int(pointer.From(props.ConnectionBandwidth)),
-			"shared_key":                            pointer.From(props.SharedKey),
+			"shared_key":                            sharedKey,
+			"shared_key_wo_version":                 d.Get(fmt.Sprintf("vpn_link.%d.shared_key_wo_version", i)),
 			"bgp_enabled":                           pointer.From(props.EnableBgp),
 			"ipsec_policy":                          flattenVpnGatewayConnectionIpSecPolicies(props.IPsecPolicies),
 			"ratelimit_enabled":                     pointer.From(props.EnableRateLimiting),
