@@ -5,15 +5,15 @@ package sdk
 
 import (
 	"fmt"
-	"sync"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 // lazySchema returns a function that builds the schema from arguments and attributes the first time it is called and returns the same schema after,
 // so a provider process only builds the schemas of the resources it is used for. It panics if they do not combine, which the provider tests catch.
 func lazySchema(resourceType string, arguments func() map[string]*schema.Schema, attributes func() map[string]*schema.Schema) func() map[string]*schema.Schema {
-	return sync.OnceValue(func() map[string]*schema.Schema {
+	return pluginsdk.SchemaOnFirstUse(func() map[string]*schema.Schema {
 		s, err := combineSchema(arguments(), attributes())
 		if err != nil {
 			panic(fmt.Sprintf("building schema for %q: %+v", resourceType, err))
