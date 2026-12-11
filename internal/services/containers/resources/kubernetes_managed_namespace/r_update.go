@@ -34,12 +34,29 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if existing.Model == nil {
 				return fmt.Errorf("retrieving existing %s: properties was nil", *id)
 			}
+
 			payload := *existing.Model
+			if payload.Properties == nil {
+				payload.Properties = &managednamespaces.NamespaceProperties{}
+			}
+
+			if metadata.ResourceData.HasChange("adoption_policy") {
+				payload.Properties.AdoptionPolicy = pointer.To(managednamespaces.AdoptionPolicy(config.AdoptionPolicy))
+			}
+
+			if metadata.ResourceData.HasChange("annotations") {
+				payload.Properties.Annotations = pointer.To(config.Annotations)
+			}
+
+			if metadata.ResourceData.HasChange("delete_policy") {
+				payload.Properties.DeletePolicy = pointer.To(managednamespaces.DeletePolicy(config.DeletePolicy))
+			}
+
+			if metadata.ResourceData.HasChange("network_policy") {
+				payload.Properties.DefaultNetworkPolicy = expandNetworkPolicy(config.NetworkPolicy)
+			}
 
 			if metadata.ResourceData.HasChange("resource_quota") {
-				if payload.Properties == nil {
-					payload.Properties = &managednamespaces.NamespaceProperties{}
-				}
 				payload.Properties.DefaultResourceQuota = expandDefaultResourceQuota(config.ResourceQuota)
 			}
 

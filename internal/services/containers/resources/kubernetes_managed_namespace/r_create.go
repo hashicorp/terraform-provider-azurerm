@@ -51,8 +51,17 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Location: location.Normalize(model.Location),
 				Tags:     pointer.To(model.Tags),
 				Properties: &managednamespaces.NamespaceProperties{
-					DefaultResourceQuota: expandDefaultResourceQuota(model.ResourceQuota),
-				},
+					Annotations:          pointer.To(model.Annotations),
+					DefaultNetworkPolicy: expandNetworkPolicy(model.NetworkPolicy),
+					DefaultResourceQuota: expandDefaultResourceQuota(model.ResourceQuota)},
+			}
+
+			if model.AdoptionPolicy != "" {
+				payload.Properties.AdoptionPolicy = pointer.To(managednamespaces.AdoptionPolicy(model.AdoptionPolicy))
+			}
+
+			if model.DeletePolicy != "" {
+				payload.Properties.DeletePolicy = pointer.To(managednamespaces.DeletePolicy(model.DeletePolicy))
 			}
 
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, metadata.SetIDCallback(&id)); err != nil {

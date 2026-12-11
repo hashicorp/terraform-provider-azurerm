@@ -22,6 +22,10 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id managednamespaces.Ma
 
 		if props := model.Properties; props != nil {
 			state.ResourceQuota = flattenDefaultResourceQuota(props.DefaultResourceQuota)
+			state.AdoptionPolicy = string(pointer.From(props.AdoptionPolicy))
+			state.Annotations = pointer.From(props.Annotations)
+			state.DeletePolicy = string(pointer.From(props.DeletePolicy))
+			state.NetworkPolicy = flattenNetworkPolicy(props.DefaultNetworkPolicy)
 		}
 	}
 
@@ -37,5 +41,15 @@ func flattenDefaultResourceQuota(input *managednamespaces.ResourceQuota) []Resou
 		CPULimit:      pointer.From(input.CpuLimit),
 		MemoryRequest: pointer.From(input.MemoryRequest),
 		MemoryLimit:   pointer.From(input.MemoryLimit),
+	}}
+}
+
+func flattenNetworkPolicy(input *managednamespaces.NetworkPolicies) []NetworkPolicy {
+	if input == nil {
+		return nil
+	}
+	return []NetworkPolicy{{
+		Egress:  string(pointer.From(input.Egress)),
+		Ingress: string(pointer.From(input.Ingress)),
 	}}
 }
