@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/publicipaddresses"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"slices"
 )
 
 //go:generate go run ../../../../tools/generator-tests resourceidentity
@@ -68,9 +69,35 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 				return nil
 			}),
+			pluginsdk.CustomizeDiffShim(func(_ context.Context, d *pluginsdk.ResourceDiff, _ any) error {
+				sku := d.Get("sku").(string)
+				allocationMethod := d.Get("allocation_method").(string)
+				if isStandardPublicIpSku(sku) && !strings.EqualFold(allocationMethod, string(publicipaddresses.IPAllocationMethodStatic)) {
+					return errors.New("`allocation_method` must be set to `Static` when `sku` is set to `Standard` or `StandardV2`")
+				}
+				return nil
+			}),
+			pluginsdk.ForceNewIfChange("sku", func(ctx context.Context, old, new, meta any) bool {
+				return !isPublicIpSkuUpgrade(old.(string), new.(string))
+			}),
 			pluginsdk.ForceNewIfChange("domain_name_label_scope", func(ctx context.Context, old, new, meta any) bool {
 				return old.(string) != "" || new.(string) == ""
 			}),
 		),
 	}
+}
+
+func isPublicIpSkuUpgrade(oldSku string, newSku string) bool {
+	publicIpSkuUpgradeOrder := []string{
+		string(publicipaddresses.PublicIPAddressSkuNameBasic),
+		string(publicipaddresses.PublicIPAddressSkuNameStandard),
+		string(publicipaddresses.PublicIPAddressSkuNameStandardVTwo),
+	}
+
+	return slices.Index(publicIpSkuUpgradeOrder, newSku) > slices.Index(publicIpSkuUpgradeOrder, oldSku)
+}
+
+func isStandardPublicIpSku(sku string) bool {
+	return sku == string(publicipaddresses.PublicIPAddressSkuNameStandard) ||
+		sku == string(publicipaddresses.PublicIPAddressSkuNameStandardVTwo)
 }

@@ -48,7 +48,7 @@ func resourcePublicIpCreate(d *pluginsdk.ResourceData, meta any) error {
 	sku := d.Get("sku").(string)
 	ipAllocationMethod := d.Get("allocation_method").(string)
 
-	if strings.EqualFold(sku, string(publicipaddresses.PublicIPAddressSkuNameStandard)) || strings.EqualFold(sku, string(publicipaddresses.PublicIPAddressSkuNameStandardVTwo)) {
+	if isStandardPublicIpSku(sku) {
 		if !strings.EqualFold(ipAllocationMethod, string(publicipaddresses.IPAllocationMethodStatic)) {
 			return errors.New("`allocation_method` must be set to `Static` when `sku` is set to `Standard` or `StandardV2`")
 		}
