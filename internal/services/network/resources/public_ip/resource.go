@@ -48,6 +48,7 @@ func RegisterResource() *pluginsdk.Resource {
 					"location",
 					"allocation_method",
 					"edge_zone",
+					"ip_address",
 					"ip_version",
 					"sku",
 					"sku_tier",
