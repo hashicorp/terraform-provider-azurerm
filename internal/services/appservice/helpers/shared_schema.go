@@ -9,6 +9,7 @@ import (
 	"maps"
 	"math"
 	"strings"
+	"sync"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -53,7 +54,7 @@ func (v IpRestriction) Validate() error {
 	return nil
 }
 
-func IpRestrictionSchema() *pluginsdk.Schema {
+var IpRestrictionSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -118,9 +119,9 @@ func IpRestrictionSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func IpRestrictionSchemaComputed() *pluginsdk.Schema {
+var IpRestrictionSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -172,7 +173,7 @@ func IpRestrictionSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func IpRestrictionHeadersSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -281,7 +282,7 @@ type CorsSetting struct {
 	SupportCredentials bool     `tfschema:"support_credentials"`
 }
 
-func CorsSettingsSchema() *pluginsdk.Schema {
+var CorsSettingsSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -337,9 +338,9 @@ func CorsSettingsSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func CorsSettingsSchemaComputed() *pluginsdk.Schema {
+var CorsSettingsSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -362,7 +363,7 @@ func CorsSettingsSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func FlattenCorsSettings(input *webapps.CorsSettings) []CorsSetting {
 	if input == nil {
@@ -402,7 +403,7 @@ type SiteCredentialLogicApp struct {
 	Password string `tfschema:"password"`
 }
 
-func SiteCredentialSchema() *pluginsdk.Schema { // TODO - This can apparently be disabled as a security option for the service?
+var SiteCredentialSchema = shared(func() *pluginsdk.Schema { // TODO - This can apparently be disabled as a security option for the service?
 	return &pluginsdk.Schema{
 		Type:      pluginsdk.TypeList,
 		Computed:  true,
@@ -425,7 +426,7 @@ func SiteCredentialSchema() *pluginsdk.Schema { // TODO - This can apparently be
 			},
 		},
 	}
-}
+})
 
 type AuthSettings struct {
 	Enabled                     bool                    `tfschema:"enabled"`
@@ -445,7 +446,7 @@ type AuthSettings struct {
 	TwitterAuth                 []TwitterAuthSettings   `tfschema:"twitter"`
 }
 
-func AuthSettingsSchema() *pluginsdk.Schema {
+var AuthSettingsSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -573,9 +574,9 @@ func AuthSettingsSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func AuthSettingsSchemaComputed() *pluginsdk.Schema {
+var AuthSettingsSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -655,7 +656,7 @@ func AuthSettingsSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 type AadAuthSettings struct {
 	ClientId                string   `tfschema:"client_id"`
@@ -1640,7 +1641,7 @@ type StickySettings struct {
 	ConnectionStringNames []string `tfschema:"connection_string_names"`
 }
 
-func StickySettingsSchema() *pluginsdk.Schema {
+var StickySettingsSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -1677,9 +1678,9 @@ func StickySettingsSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func StickySettingsComputedSchema() *pluginsdk.Schema {
+var StickySettingsComputedSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -1703,7 +1704,7 @@ func StickySettingsComputedSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func ExpandStickySettings(input []StickySettings) *webapps.SlotConfigNames {
 	if len(input) == 0 {
@@ -1766,4 +1767,10 @@ func DefaultAuthSettingsProperties() *webapps.SiteAuthSettingsProperties {
 		TwitterConsumerSecret:                   pointer.To(""),
 		TwitterConsumerSecretSettingName:        pointer.To(""),
 	}
+}
+
+// shared builds a schema block the first time it is asked for and hands every resource that same block after, so the block must never be changed
+// once it is built.
+func shared[T any](build func() T) func() T {
+	return sync.OnceValue(build)
 }
