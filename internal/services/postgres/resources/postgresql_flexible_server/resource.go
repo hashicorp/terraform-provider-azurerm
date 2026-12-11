@@ -208,7 +208,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 				return nil
 			}, func(ctx context.Context, diff *pluginsdk.ResourceDiff, v any) error {
-				// only pg 17+ support cluster, and cluster does not support major version upgrade
+				// only PostgreSQL versions 17, 18 support cluster, and cluster does not support major version upgrade
 				if _, ok := diff.GetOk("cluster"); !ok {
 					return nil
 				}
