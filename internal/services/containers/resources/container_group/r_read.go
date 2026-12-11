@@ -103,6 +103,8 @@ func resourceContainerGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				d.Set("dns_name_label_reuse_policy", containerinstance.DnsNameLabelReusePolicyUnsecure)
 			}
 		} else {
+			d.Set("ip_address_type", "None")
+			d.Set("exposed_port", flattenPorts(nil))
 			d.Set("dns_name_label_reuse_policy", pointer.To(string(containerinstance.DnsNameLabelReusePolicyUnsecure)))
 		}
 
