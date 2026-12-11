@@ -12,18 +12,28 @@ on:
     types: ["opened", "synchronize"]
     paths:
       - '.github/workflows/pr-check-provider-tests.yaml'
-      - 'internal/**.go'
+      - 'internal/provider/**'
+      - 'internal/clients/auth.go'
+      - 'internal/clients/builder.go'
+      - 'internal/clients/account/**'
+      - 'internal/features/**'
+      - 'internal/resourceproviders/**'
       - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/auth/**'
       - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/environments/**'
 
 permissions:
   contents: read
 
+concurrency:
+  group: 'provider-tests-${{ github.event.pull_request.number || github.run_id }}'
+  cancel-in-progress: true
+
 jobs:
   secrets-check:
+    name: secrets-check
     permissions:
       contents: read
-      id-token: write
+      id-token: write # only so the job can tell whether a sign-in token is on offer
     runs-on: ubuntu-latest
     outputs:
       available: "${{ steps.check-secrets.outputs.available }}"
@@ -39,21 +49,22 @@ jobs:
           fi
 
   provider-tests:
+    name: provider-tests
     environment: provider-tests
     permissions:
       contents: read
-      id-token: write
+      id-token: write # asks GitHub for a short-lived token to sign in to Azure
     runs-on: custom-linux-large
     needs: [secrets-check]
     if: needs.secrets-check.outputs.available == 'true'
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: ./.go-version
 
@@ -73,10 +84,14 @@ jobs:
         run: echo "${ARM_OIDC_TOKEN}" >"${RUNNER_TEMP}/oidc-token.jwt" && echo "ARM_OIDC_TOKEN_FILE_PATH=${RUNNER_TEMP}/oidc-token.jwt" >>"${GITHUB_ENV}"
 
       - name: Set Client ID Path
-        run: echo "${{ secrets.ARM_CLIENT_ID }}" >"${RUNNER_TEMP}/client-id" && echo "ARM_CLIENT_ID_PATH=${RUNNER_TEMP}/client-id" >>"${GITHUB_ENV}"
+        run: echo "${ARM_CLIENT_ID}" >"${RUNNER_TEMP}/client-id" && echo "ARM_CLIENT_ID_PATH=${RUNNER_TEMP}/client-id" >>"${GITHUB_ENV}"
+        env:
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
 
       - name: Set Client Secret Path
-        run: echo "${{ secrets.ARM_CLIENT_SECRET }}" >"${RUNNER_TEMP}/client-secret" && echo "ARM_CLIENT_SECRET_PATH=${RUNNER_TEMP}/client-secret" >>"${GITHUB_ENV}"
+        run: echo "${ARM_CLIENT_SECRET}" >"${RUNNER_TEMP}/client-secret" && echo "ARM_CLIENT_SECRET_PATH=${RUNNER_TEMP}/client-secret" >>"${GITHUB_ENV}"
+        env:
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
 
       - name: Run provider tests
         run: make testacc TEST=./internal/provider TESTARGS="-run '^TestAcc'"
@@ -108,12 +123,12 @@ jobs:
     if: ${{ failure() }}
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow adds this failure to the PR's comment
+      pull-requests: write # the called workflow adds this failure to the PR's comment
   comment-outdated-on-pass:
     needs: provider-tests
     if: ${{ success() }}
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow strikes this check off the PR's comment
+      pull-requests: write # the called workflow strikes this check off the PR's comment

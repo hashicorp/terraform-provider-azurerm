@@ -1,23 +1,9 @@
 #!/bin/bash
 
-POST_GITHUB_COMMENT="%POST_GITHUB_COMMENT%"
-GITHUB_REPO="%env.GITHUB_REPO%"
-GIT_PAT="%env.GIT_PAT%"
-TEAMCITY_TOKEN="%env.TEAMCITY_TOKEN%"
-TEAMCITY_SERVER_URL="%teamcity.serverUrl%"
+# Everything this needs is read from the environment rather than pasted in by TeamCity - see scriptVariable() in build_components.kt.
+# ConfigureAzureSpecificTestParameters() in build_azure.kt defines most of it.
+#
 # BUILD_START_TIME is set in the first build step: $(date +%s)
-BUILD_ID="%teamcity.build.id%"
-BUILD_TYPE_ID="%system.teamcity.buildType.id%"
-BUILD_START_TIME="%env.BUILD_START_TIME%"
-BETA_VERSION_ENV_VAR="%env.BETA_VERSION_ENV_VAR%"
-TEAMCITY_BUILD_BRANCH="%teamcity.build.branch%"
-LABEL_SUCCESS="%env.LABEL_SUCCESS%"
-LABEL_FAILURE="%env.LABEL_FAILURE%"
-LABEL_OUTDATED="%env.LABEL_OUTDATED%"
-LABEL_NEW_FAILURE="%env.LABEL_NEW_FAILURE%"
-APPLY_TESTING_LABELS_ENABLED="%env.APPLY_TESTING_LABELS_ENABLED%"
-TRACKING_ID="%TRACKING_ID%"
-BUILD_VCS_NUMBER="%build.vcs.number%"
 
 # Builds triggered outside of /test (TeamCity UI, tctest without --properties) have no
 # TRACKING_ID and inherit the "0" default. Since one test run is now split into several

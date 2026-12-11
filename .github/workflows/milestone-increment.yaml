@@ -9,18 +9,22 @@ on:
     tags:
       - 'v*.*.*'
 
-permissions:
-  issues: write
-  contents: read
+permissions: {}
 
 jobs:
   increment-milestone:
+    name: increment-milestone
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # creates the next milestone
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: "Increment Milestone"
         shell: bash
-        run: bash ./scripts/automation/milestone-increment.sh -u https://api.github.com/repos/${{ github.repository }}/milestones -r "${GITHUB_REF_NAME}" -t ${{secrets.GITHUB_TOKEN}}
+        run: bash ./scripts/automation/milestone-increment.sh -u "https://api.github.com/repos/${GITHUB_REPOSITORY}/milestones" -r "${GITHUB_REF_NAME}" -t "${GITHUB_TOKEN}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
