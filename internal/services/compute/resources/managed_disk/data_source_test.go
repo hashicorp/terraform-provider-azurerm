@@ -43,6 +43,7 @@ func TestAccDataSourceManagedDisk_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("acctest"),
 				check.That(data.ResourceName).Key("zones.#").HasValue("1"),
 				check.That(data.ResourceName).Key("zones.0").HasValue("2"),
+				check.That(data.ResourceName).Key("data_access_authentication_enabled").HasValue("false"),
 			),
 		},
 	})
