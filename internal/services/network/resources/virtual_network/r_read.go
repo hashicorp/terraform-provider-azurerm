@@ -90,7 +90,9 @@ func virtualNetworkSubnetServiceEndpointDiffSuppress(k, _, _ string, d *pluginsd
 
 	// d.GetChange on a removed set element's sub-key falls back to state via ReadFieldMerge,
 	// which would falsely suppress removal of the old set element and leave a corrupt partial subnet.
-	// If the old and new lists are already in the same order and equal, we can skip the expensive sort and comparison.
+	// If the old and new lists are already in the same order and equal, there is nothing to suppress,
+	// and this will also avoid a suppression if the subnet is being removed entirely
+	// (which would otherwise be suppressed if the service endpoints are equal).
 	if slices.EqualFunc(oldList, newList, func(a, b any) bool { return compareServiceEndpointMaps(a, b) == 0 }) {
 		return false
 	}
