@@ -61,6 +61,13 @@ func dataProtectionBackupVaultSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 		},
 
+		"cross_subscription_restore": {
+			Description:  "The state of cross-subscription restore for this Backup Vault.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringInSlice(backupvaultresources.PossibleValuesForCrossSubscriptionRestoreState(), false),
+		},
+
 		"retention_duration_in_days": {
 			Description:  "The soft delete retention duration for this Backup Vault.",
 			Type:         pluginsdk.TypeFloat,
