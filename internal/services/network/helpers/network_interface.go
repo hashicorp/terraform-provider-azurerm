@@ -9,10 +9,10 @@ import (
 )
 
 type NetworkInterfaceUpdateInformation struct {
-	ApplicationGatewayBackendAddressPoolIDs []string
+	ApplicationGatewayBackendAddressPoolIDs map[string]string
 	ApplicationSecurityGroupIDs             []string
 	LoadBalancerBackendAddressPoolIDs       map[string]string
-	LoadBalancerInboundNatRuleIDs           []string
+	LoadBalancerInboundNatRuleIDs           map[string]string
 	NetworkSecurityGroupID                  string
 }
 
@@ -33,9 +33,9 @@ func ParseFieldsFromNetworkInterface(input networkinterfaces.NetworkInterfacePro
 	}
 
 	applicationSecurityGroupIds := make(map[string]struct{})
-	applicationGatewayBackendAddressPoolIds := make(map[string]struct{})
+	applicationGatewayBackendAddressPoolIds := make(map[string]string)
 	loadBalancerBackendAddressPoolIds := make(map[string]string)
-	loadBalancerInboundNatRuleIds := make(map[string]struct{})
+	loadBalancerInboundNatRuleIds := make(map[string]string)
 
 	if input.IPConfigurations != nil {
 		for _, v := range *input.IPConfigurations {
@@ -52,17 +52,21 @@ func ParseFieldsFromNetworkInterface(input networkinterfaces.NetworkInterfacePro
 				}
 			}
 
+			if v.Name == nil {
+				continue
+			}
+
 			if props.ApplicationGatewayBackendAddressPools != nil {
 				for _, pool := range *props.ApplicationGatewayBackendAddressPools {
 					if pool.Id != nil {
-						applicationGatewayBackendAddressPoolIds[*pool.Id] = struct{}{}
+						applicationGatewayBackendAddressPoolIds[*pool.Id] = *v.Name
 					}
 				}
 			}
 
 			if props.LoadBalancerBackendAddressPools != nil {
 				for _, pool := range *props.LoadBalancerBackendAddressPools {
-					if v.Name != nil && pool.Id != nil {
+					if pool.Id != nil {
 						loadBalancerBackendAddressPoolIds[*pool.Id] = *v.Name
 					}
 				}
@@ -71,7 +75,7 @@ func ParseFieldsFromNetworkInterface(input networkinterfaces.NetworkInterfacePro
 			if props.LoadBalancerInboundNatRules != nil {
 				for _, rule := range *props.LoadBalancerInboundNatRules {
 					if rule.Id != nil {
-						loadBalancerInboundNatRuleIds[*rule.Id] = struct{}{}
+						loadBalancerInboundNatRuleIds[*rule.Id] = *v.Name
 					}
 				}
 			}
@@ -79,10 +83,10 @@ func ParseFieldsFromNetworkInterface(input networkinterfaces.NetworkInterfacePro
 	}
 
 	return NetworkInterfaceUpdateInformation{
-		ApplicationGatewayBackendAddressPoolIDs: mapToSlice(applicationGatewayBackendAddressPoolIds),
+		ApplicationGatewayBackendAddressPoolIDs: applicationGatewayBackendAddressPoolIds,
 		ApplicationSecurityGroupIDs:             mapToSlice(applicationSecurityGroupIds),
 		LoadBalancerBackendAddressPoolIDs:       loadBalancerBackendAddressPoolIds,
-		LoadBalancerInboundNatRuleIDs:           mapToSlice(loadBalancerInboundNatRuleIds),
+		LoadBalancerInboundNatRuleIDs:           loadBalancerInboundNatRuleIds,
 		NetworkSecurityGroupID:                  networkSecurityGroupId,
 	}
 }
@@ -97,24 +101,13 @@ func MapFieldsToNetworkInterface(input *[]networkinterfaces.NetworkInterfaceIPCo
 		})
 	}
 
-	applicationGatewayBackendAddressPools := make([]networkinterfaces.ApplicationGatewayBackendAddressPool, 0)
-	for _, id := range info.ApplicationGatewayBackendAddressPoolIDs {
-		applicationGatewayBackendAddressPools = append(applicationGatewayBackendAddressPools, networkinterfaces.ApplicationGatewayBackendAddressPool{
-			Id: pointer.To(id),
-		})
-	}
-
-	loadBalancerInboundNatRules := make([]networkinterfaces.InboundNatRule, 0)
-	for _, id := range info.LoadBalancerInboundNatRuleIDs {
-		loadBalancerInboundNatRules = append(loadBalancerInboundNatRules, networkinterfaces.InboundNatRule{
-			Id: pointer.To(id),
-		})
-	}
-
 	for _, config := range *output {
-		if config.Properties == nil || config.Properties.PrivateIPAddressVersion == nil || *config.Properties.PrivateIPAddressVersion != networkinterfaces.IPVersionIPvFour {
+		if config.Properties == nil {
 			continue
 		}
+
+		// ASG associations apply to the network interface, so propagate them to every IP configuration.
+		config.Properties.ApplicationSecurityGroups = &applicationSecurityGroups
 
 		loadBalancerBackendAddressPools := make([]networkinterfaces.BackendAddressPool, 0)
 		for id, name := range info.LoadBalancerBackendAddressPoolIDs {
@@ -123,13 +116,28 @@ func MapFieldsToNetworkInterface(input *[]networkinterfaces.NetworkInterfaceIPCo
 					Id: pointer.To(id),
 				})
 			}
-
-			config.Properties.LoadBalancerBackendAddressPools = &loadBalancerBackendAddressPools
 		}
+		config.Properties.LoadBalancerBackendAddressPools = &loadBalancerBackendAddressPools
 
-		config.Properties.ApplicationSecurityGroups = &applicationSecurityGroups
-		config.Properties.ApplicationGatewayBackendAddressPools = &applicationGatewayBackendAddressPools
+		loadBalancerInboundNatRules := make([]networkinterfaces.InboundNatRule, 0)
+		for id, name := range info.LoadBalancerInboundNatRuleIDs {
+			if config.Name != nil && *config.Name == name {
+				loadBalancerInboundNatRules = append(loadBalancerInboundNatRules, networkinterfaces.InboundNatRule{
+					Id: pointer.To(id),
+				})
+			}
+		}
 		config.Properties.LoadBalancerInboundNatRules = &loadBalancerInboundNatRules
+
+		applicationGatewayBackendAddressPools := make([]networkinterfaces.ApplicationGatewayBackendAddressPool, 0)
+		for id, name := range info.ApplicationGatewayBackendAddressPoolIDs {
+			if config.Name != nil && *config.Name == name {
+				applicationGatewayBackendAddressPools = append(applicationGatewayBackendAddressPools, networkinterfaces.ApplicationGatewayBackendAddressPool{
+					Id: pointer.To(id),
+				})
+			}
+		}
+		config.Properties.ApplicationGatewayBackendAddressPools = &applicationGatewayBackendAddressPools
 	}
 
 	return output
