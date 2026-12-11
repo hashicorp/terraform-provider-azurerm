@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/set"
@@ -23,9 +22,15 @@ func (s SecurityCenterIotSecuritySolutionV0ToV1) Schema() map[string]*pluginsdk.
 			ForceNew: true,
 		},
 
-		"resource_group_name": commonschema.ResourceGroupName(),
+		"resource_group_name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
-		"location": commonschema.Location(),
+		"location": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
 		"display_name": {
 			Type:     pluginsdk.TypeString,
@@ -216,7 +221,13 @@ func (s SecurityCenterIotSecuritySolutionV0ToV1) Schema() map[string]*pluginsdk.
 			},
 		},
 
-		"tags": commonschema.Tags(),
+		"tags": {
+			Type:     pluginsdk.TypeMap,
+			Optional: true,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+			},
+		},
 	}
 }
 

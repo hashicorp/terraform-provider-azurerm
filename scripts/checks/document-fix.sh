@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 echo "==> Validating and fixing documentation..."
 if ! go run ./internal/tools/document-fmt/main.go fix; then
   echo "==> Checking for items that are not automatically fixed..."

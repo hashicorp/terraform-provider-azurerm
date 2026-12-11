@@ -4,7 +4,6 @@
 package data_protection_backup_instance_protect_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -12,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 type DataProtectionBackupInstanceProtectAction struct{}
@@ -21,8 +19,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_stopProtection(t *testing.
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -43,8 +40,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_resumeProtection(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -65,8 +61,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_suspendBackups(t *testing.
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -87,8 +82,7 @@ func TestAccDataProtectionBackupInstanceProtectAction_resumeBackups(t *testing.T
 	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_protect", "test")
 	a := DataProtectionBackupInstanceProtectAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

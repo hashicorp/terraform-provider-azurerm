@@ -15,7 +15,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-03-11/datacollectionrules"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
@@ -106,12 +105,12 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"event_hub": {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"event_hub_id": {
 									Description: "The resource ID of the Event Hub.",
 									Type:        pluginsdk.TypeString,
@@ -129,7 +128,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"event_hub_id": {
 									Description: "The resource ID of the Event Hub.",
 									Type:        pluginsdk.TypeString,
@@ -147,7 +146,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:        pluginsdk.TypeString,
@@ -160,7 +159,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:        pluginsdk.TypeString,
@@ -178,7 +177,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:        pluginsdk.TypeString,
@@ -196,7 +195,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:        pluginsdk.TypeString,
@@ -219,7 +218,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:        pluginsdk.TypeString,
@@ -242,7 +241,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:        pluginsdk.TypeString,
@@ -646,7 +645,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"stream_name": {
 						Description: "The name of the custom stream. This name should be unique across all `stream_declaration` blocks.",
 						Type:        pluginsdk.TypeString,
@@ -656,7 +655,7 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description: "The name of the column.",
 									Type:        pluginsdk.TypeString,

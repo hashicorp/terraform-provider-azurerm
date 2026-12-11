@@ -16,32 +16,33 @@ jobs:
   remove-stale:
     uses: $/.github/workflows/issue-remove-label.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow removes the label
+      pull-requests: write # the called workflow removes the label
     with:
       label-name: "stale"
   remove-waiting-response-from-issue:
     uses: $/.github/workflows/issue-remove-label.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow removes the label
+      pull-requests: write # the called workflow removes the label
     if: ${{ !github.event.issue.pull_request }}
     with:
       label-name: "waiting-response"
   remove-waiting-response-from-pr:
     uses: $/.github/workflows/issue-remove-label.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow removes the label
+      pull-requests: write # the called workflow removes the label
     if: (github.event.issue.pull_request && github.actor == github.event.issue.user.login)
     with:
       label-name: "waiting-response"
 
   pull_request_comment:
+    name: pull_request_comment
     runs-on: ubuntu-latest
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # adds the waiting-response label
+      pull-requests: write # adds the waiting-response label
     if: github.event.issue.pull_request && endsWith(github.event.comment.body, '/wr')
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

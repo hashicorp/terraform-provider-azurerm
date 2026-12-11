@@ -129,7 +129,7 @@ func retryMarketplaceRoleAssignmentsClient(ctx context.Context, metadata sdk.Res
 			return resp.HttpResponse, err
 		}, pollerOpts)
 		if err := poller.PollUntilDone(ctx); err != nil {
-			return pluginsdk.NonRetryableError(fmt.Errorf("failed waiting for Role Assignment %s to finish replicating: %+v", id, err))
+			return pluginsdk.NonRetryableError(fmt.Errorf("waiting for Role Assignment %s to finish replicating: %+v", id, err))
 		}
 
 		return nil
