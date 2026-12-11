@@ -111,6 +111,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
+		"csrf_always_check": {
+			Description: "Whether to enable CSRF (Cross-Site Request Forgery) always check for the Grafana instance.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
+		},
+
 		"deterministic_outbound_ip_enabled": {
 			Description: "Whether to enable the Grafana instance to use deterministic outbound IPs.",
 			Type:        pluginsdk.TypeBool,
@@ -171,7 +178,44 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringInSlice(managedgrafanas.PossibleValuesForSize(), false),
 		},
 
+		"snapshot_external_enabled": {
+			Description: "Whether to enable external snapshot publish endpoint for the Grafana instance.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
+		},
+
 		"tags": commonschema.Tags(),
+
+		"unified_alerting_screenshots_capture_enabled": {
+			Description: "Whether to enable unified alerting screenshots capture for the Grafana instance.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
+		},
+
+		"users": {
+			Description: "User settings for the Grafana instance.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MaxItems:    1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*schema.Schema{
+					"editors_can_admin": {
+						Description: "Whether Grafana Editors can administer the Grafana instance.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
+					},
+					"viewers_can_edit": {
+						Description: "Whether Grafana Viewers can edit but not save dashboards.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
+					},
+				},
+			},
+		},
 
 		"zone_redundancy_enabled": {
 			Description: "Whether to enable the zone redundancy setting of the Grafana instance.",
