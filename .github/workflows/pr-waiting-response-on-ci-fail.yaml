@@ -22,12 +22,14 @@ on:  # zizmor: ignore[dangerous-triggers]
       - 'Upgrade Guide Check'
     types: [completed]
 
-permissions:
-  pull-requests: write
+permissions: {}
 
 jobs:
   add-waiting-response-on-fail:
+    name: add-waiting-response-on-fail
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write # adds the waiting-response label
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     steps:
       - name: Get Artifact

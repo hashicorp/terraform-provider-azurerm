@@ -27,12 +27,13 @@ jobs:
   # (which matches job ids): this check cannot see every case, so it must not
   # close a PR on its own. A failure still adds waiting-response.
   upgrade-guide-check:
+    name: upgrade-guide-check
     runs-on: ubuntu-latest
     outputs:
       # 1 = the upgrade guide was not updated, 2 = the check itself could not run
       exit_code: ${{ steps.check.outputs.exit_code }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -80,12 +81,12 @@ jobs:
     if: ${{ failure() && needs.upgrade-guide-check.outputs.exit_code == '1' }}
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow adds this failure to the PR's comment
+      pull-requests: write # the called workflow adds this failure to the PR's comment
   comment-outdated-on-pass:
     needs: upgrade-guide-check
     if: ${{ success() }}
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow strikes this check off the PR's comment
+      pull-requests: write # the called workflow strikes this check off the PR's comment
