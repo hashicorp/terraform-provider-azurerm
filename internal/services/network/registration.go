@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/nat_gateway_public_ip_association"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/nat_gateway_public_ip_prefix_association"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/network_connection_monitor"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/network_ddos_custom_policy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/network_ddos_protection_plan"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/network_interface"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/network_interface_application_gateway_backend_address_pool_association"
@@ -85,6 +86,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
+		network_ddos_custom_policy.Resource{},
 		custom_ip_prefix.Resource{},
 		private_endpoint_application_security_group_association.Resource{},
 	}
@@ -165,6 +167,7 @@ func (r Registration) Actions() []func() action.Action {
 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
+		network_ddos_custom_policy.ListResource{},
 		application_security_group.ListResource{},
 		ip_group.ListResource{},
 		nat_gateway.ListResource{},
