@@ -26,82 +26,84 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the scheduled query rule.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"authorized_resource_ids": {
-				Description: "A list of IDs of Resources referred into query.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the scheduled query rule.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
-			"criteria": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"dimension": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"name": {
-										Description: "Name of the dimension.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"operator": {
-										Description: "Operator for dimension values.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"values": {
-										Description: "List of dimension values.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+
+				"location": commonschema.LocationComputed(),
+
+				"authorized_resource_ids": {
+					Description: "A list of IDs of Resources referred into query.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+				"criteria": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"dimension": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"name": {
+											Description: "Name of the dimension.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"operator": {
+											Description: "Operator for dimension values.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"values": {
+											Description: "List of dimension values.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
 									},
 								},
 							},
-						},
-						"metric_name": {
-							Description: "Name of the metric.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"metric_name": {
+								Description: "Name of the metric.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-			"data_source_id": {
-				Description: "The resource URI over which log search query is to be run.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"description": {
-				Description: "The description of the scheduled query rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"enabled": {
-				Description: "Whether this scheduled query rule is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"data_source_id": {
+					Description: "The resource URI over which log search query is to be run.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"description": {
+					Description: "The description of the scheduled query rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"enabled": {
+					Description: "Whether this scheduled query rule is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

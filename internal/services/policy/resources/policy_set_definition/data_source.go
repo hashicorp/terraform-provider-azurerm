@@ -27,145 +27,147 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"display_name": {
-				Description:  "The display name of the Policy Set Definition.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ValidateFunc: validation.StringIsNotEmpty,
-				ExactlyOneOf: []string{"name", "display_name"},
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"display_name": {
+					Description:  "The display name of the Policy Set Definition.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					Computed:     true, // azignore:AZS007 - pre-existing violation
+					ValidateFunc: validation.StringIsNotEmpty,
+					ExactlyOneOf: []string{"name", "display_name"},
+				},
 
-			"name": {
-				Description:  "The name of the Policy Set Definition.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ValidateFunc: validation.StringIsNotEmpty,
-				ExactlyOneOf: []string{"name", "display_name"},
-			},
+				"name": {
+					Description:  "The name of the Policy Set Definition.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					Computed:     true, // azignore:AZS007 - pre-existing violation
+					ValidateFunc: validation.StringIsNotEmpty,
+					ExactlyOneOf: []string{"name", "display_name"},
+				},
 
-			"management_group_name": {
-				Description: "Only retrieve Policy Set Definitions from this Management Group.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"management_group_name": {
+					Description: "Only retrieve Policy Set Definitions from this Management Group.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"description": {
-				Description: "The Description of the Policy Set Definition.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "The Description of the Policy Set Definition.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"metadata": {
-				Description: "Any Metadata defined in the Policy Set Definition.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"metadata": {
+					Description: "Any Metadata defined in the Policy Set Definition.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"parameters": {
-				Description: "Any Parameters defined in the Policy Set Definition.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"parameters": {
+					Description: "Any Parameters defined in the Policy Set Definition.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"policy_definitions": {
-				Description: "The policy definitions contained within the Policy Set Definition.",
-				// TODO -- remove in the next major version
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"policy_definitions": {
+					Description: "The policy definitions contained within the Policy Set Definition.",
+					// TODO -- remove in the next major version
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"policy_definition_reference": { // TODO -- rename this back to `policy_definition` after the deprecation
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"policy_definition_id": {
-							Description: "The ID of the policy definition or Policy Set Definition that is included in this Policy Set Definition.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"parameters": {
-							Description: "The mapping of the parameter values for the referenced policy rule. The keys are the parameter names.",
-							// TODO -- remove this attribute in the next major version
-							Type:     pluginsdk.TypeMap,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"policy_definition_reference": { // TODO -- rename this back to `policy_definition` after the deprecation
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"policy_definition_id": {
+								Description: "The ID of the policy definition or Policy Set Definition that is included in this Policy Set Definition.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"parameter_values": {
-							Description: "The parameter values for the referenced policy rule. This field is a JSON object.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"parameters": {
+								Description: "The mapping of the parameter values for the referenced policy rule. The keys are the parameter names.",
+								// TODO -- remove this attribute in the next major version
+								Type:     pluginsdk.TypeMap,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
 
-						"reference_id": {
-							Description: "The unique ID within this Policy Set Definition for this policy definition reference.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"parameter_values": {
+								Description: "The parameter values for the referenced policy rule. This field is a JSON object.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"policy_group_names": {
-							Description: "The list of names of the policy definition groups that this policy definition reference belongs to.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"reference_id": {
+								Description: "The unique ID within this Policy Set Definition for this policy definition reference.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"policy_group_names": {
+								Description: "The list of names of the policy definition groups that this policy definition reference belongs to.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
 						},
 					},
 				},
-			},
 
-			"policy_type": {
-				Description: "The Type of the Policy Set Definition.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"policy_type": {
+					Description: "The Type of the Policy Set Definition.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"policy_definition_group": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of this policy definition group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"policy_definition_group": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of this policy definition group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"display_name": {
-							Description: "The display name of this policy definition group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"display_name": {
+								Description: "The display name of this policy definition group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"category": {
-							Description: "The category of this policy definition group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"category": {
+								Description: "The category of this policy definition group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"description": {
-							Description: "The description of this policy definition group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"description": {
+								Description: "The description of this policy definition group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"additional_metadata_resource_id": {
-							Description: "The ID of a resource that contains additional metadata about this policy definition group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"additional_metadata_resource_id": {
+								Description: "The ID of a resource that contains additional metadata about this policy definition group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

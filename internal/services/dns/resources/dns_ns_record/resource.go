@@ -42,6 +42,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.NSRecordV0ToV1{},
 		}),
 
-		Schema: dnsNsRecordSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dnsNsRecordSchema),
 	}
 }

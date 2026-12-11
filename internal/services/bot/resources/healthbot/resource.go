@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: healthbotSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(healthbotSchema),
 
 		CustomizeDiff: func(_ context.Context, diff *pluginsdk.ResourceDiff, _ any) error {
 			if diff.HasChange("sku_name") {

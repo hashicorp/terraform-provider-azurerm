@@ -27,42 +27,44 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Version Set."),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Version Set."),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
+				"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
 
-			"description": {
-				Description: "The description of API Version Set.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "The description of API Version Set.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The display name of this API Version Set.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"display_name": {
+					Description: "The display name of this API Version Set.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"versioning_scheme": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"versioning_scheme": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"version_header_name": {
-				Description: "The name of the Header which should be read from Inbound Requests which defines the API Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"version_header_name": {
+					Description: "The name of the Header which should be read from Inbound Requests which defines the API Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"version_query_name": {
-				Description: "The name of the Query String which should be read from Inbound Requests which defines the API Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"version_query_name": {
+					Description: "The name of the Query String which should be read from Inbound Requests which defines the API Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

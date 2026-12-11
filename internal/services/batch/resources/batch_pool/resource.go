@@ -29,7 +29,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&pool.PoolId{}),
 
-		Schema: batchPoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(batchPoolSchema),
 	}
 
 	resource.Identity = &pluginsdk.ResourceIdentity{

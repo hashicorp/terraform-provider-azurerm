@@ -27,35 +27,37 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Container Registry token.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ContainerRegistryTokenName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Container Registry token.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ContainerRegistryTokenName,
+				},
 
-			"container_registry_name": {
-				Description:  "The Name of the Container Registry where the token exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ContainerRegistryName,
-			},
+				"container_registry_name": {
+					Description:  "The Name of the Container Registry where the token exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ContainerRegistryName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"scope_map_id": {
-				Description: "The Scope Map ID used by the token.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"scope_map_id": {
+					Description: "The Scope Map ID used by the token.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"enabled": {
-				Description: "Whether this Token is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-		},
+				"enabled": {
+					Description: "Whether this Token is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

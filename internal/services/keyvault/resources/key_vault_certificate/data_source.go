@@ -33,262 +33,264 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Key Vault Certificate.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: keyvault.ValidateNestedItemName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Key Vault Certificate.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: keyvault.ValidateNestedItemName,
+				},
 
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
+				"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
-			"resource_manager_id": {
-				Description: "The (Versioned) ID for this Key Vault Certificate. This property points to a specific version of a Key Vault Certificate, as such using this won't auto-rotate values if used in other Azure Services.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_manager_id": {
+					Description: "The (Versioned) ID for this Key Vault Certificate. This property points to a specific version of a Key Vault Certificate, as such using this won't auto-rotate values if used in other Azure Services.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"resource_manager_versionless_id": {
-				Description: "The Versionless ID of the Key Vault Certificate. This property allows other Azure Services (that support it) to auto-rotate their value when the Key Vault Certificate is updated.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_manager_versionless_id": {
+					Description: "The Versionless ID of the Key Vault Certificate. This property allows other Azure Services (that support it) to auto-rotate their value when the Key Vault Certificate is updated.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"version": {
-				Description: "The version of the certificate to look up.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				// Note: O+C because Azure returns a version in the ID, which is set into state
-				Computed: true,
-			},
+				"version": {
+					Description: "The version of the certificate to look up.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					// Note: O+C because Azure returns a version in the ID, which is set into state
+					Computed: true,
+				},
 
-			// Computed
-			"certificate_policy": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"issuer_parameters": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"name": {
-										Description: "The name of the Certificate Issuer.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+				// Computed
+				"certificate_policy": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"issuer_parameters": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"name": {
+											Description: "The name of the Certificate Issuer.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
-						"key_properties": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"curve": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-									"exportable": {
-										Description: "Whether this Certificate is exportable.",
-										Type:        pluginsdk.TypeBool,
-										Computed:    true,
-									},
-									"key_size": {
-										Description: "The size of the Key used in the Certificate.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
-									},
-									"key_type": {
-										Description: "The Type of Key, for example `RSA`.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"reuse_key": {
-										Description: "Whether the key is reusable.",
-										Type:        pluginsdk.TypeBool,
-										Computed:    true,
+							"key_properties": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"curve": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
+										"exportable": {
+											Description: "Whether this Certificate is exportable.",
+											Type:        pluginsdk.TypeBool,
+											Computed:    true,
+										},
+										"key_size": {
+											Description: "The size of the Key used in the Certificate.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
+										"key_type": {
+											Description: "The Type of Key, for example `RSA`.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"reuse_key": {
+											Description: "Whether the key is reusable.",
+											Type:        pluginsdk.TypeBool,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
 
-						"lifetime_action": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"action": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Resource{
-											Schema: map[string]*pluginsdk.Schema{
-												"action_type": {
-													Description: "The Type of action to be performed when the lifetime trigger is triggered.",
-													Type:        pluginsdk.TypeString,
-													Computed:    true,
+							"lifetime_action": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"action": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Resource{
+												Schema: map[string]*pluginsdk.Schema{
+													"action_type": {
+														Description: "The Type of action to be performed when the lifetime trigger is triggered.",
+														Type:        pluginsdk.TypeString,
+														Computed:    true,
+													},
 												},
 											},
 										},
-									},
-									"trigger": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Resource{
-											Schema: map[string]*pluginsdk.Schema{
-												"days_before_expiry": {
-													Description: "The number of days before the Certificate expires that the action associated with this Trigger should run.",
-													Type:        pluginsdk.TypeInt,
-													Computed:    true,
-												},
-												"lifetime_percentage": {
-													Description: "The percentage at which during the Certificates Lifetime the action associated with this Trigger should run.",
-													Type:        pluginsdk.TypeInt,
-													Computed:    true,
-												},
-											},
-										},
-									},
-								},
-							},
-						},
-
-						"secret_properties": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"content_type": {
-										Description: "The Content-Type of the Certificate, for example `application/x-pkcs12` for a PFX or `application/x-pem-file` for a PEM.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-								},
-							},
-						},
-
-						"x509_certificate_properties": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"extended_key_usage": {
-										Description: "A list of Extended/Enhanced Key Usages.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
-										},
-									},
-									"key_usage": {
-										Description: "A list of uses associated with this Key.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
-										},
-									},
-									"subject": {
-										Description: "The Certificate's Subject.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"subject_alternative_names": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Resource{
-											Schema: map[string]*pluginsdk.Schema{
-												"emails": {
-													Description: "A list of email addresses identified by this Certificate.",
-													Type:        pluginsdk.TypeList,
-													Computed:    true,
-													Elem: &pluginsdk.Schema{
-														Type: pluginsdk.TypeString,
+										"trigger": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Resource{
+												Schema: map[string]*pluginsdk.Schema{
+													"days_before_expiry": {
+														Description: "The number of days before the Certificate expires that the action associated with this Trigger should run.",
+														Type:        pluginsdk.TypeInt,
+														Computed:    true,
 													},
-												},
-												"dns_names": {
-													Description: "A list of alternative DNS names (FQDNs) identified by the Certificate.",
-													Type:        pluginsdk.TypeList,
-													Computed:    true,
-													Elem: &pluginsdk.Schema{
-														Type: pluginsdk.TypeString,
-													},
-												},
-												"upns": {
-													Description: "A list of User Principal Names identified by the Certificate.",
-													Type:        pluginsdk.TypeList,
-													Computed:    true,
-													Elem: &pluginsdk.Schema{
-														Type: pluginsdk.TypeString,
+													"lifetime_percentage": {
+														Description: "The percentage at which during the Certificates Lifetime the action associated with this Trigger should run.",
+														Type:        pluginsdk.TypeInt,
+														Computed:    true,
 													},
 												},
 											},
 										},
 									},
-									"validity_in_months": {
-										Description: "The Certificates Validity Period in Months.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
+								},
+							},
+
+							"secret_properties": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"content_type": {
+											Description: "The Content-Type of the Certificate, for example `application/x-pkcs12` for a PFX or `application/x-pem-file` for a PEM.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+									},
+								},
+							},
+
+							"x509_certificate_properties": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"extended_key_usage": {
+											Description: "A list of Extended/Enhanced Key Usages.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+										"key_usage": {
+											Description: "A list of uses associated with this Key.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+										"subject": {
+											Description: "The Certificate's Subject.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"subject_alternative_names": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Resource{
+												Schema: map[string]*pluginsdk.Schema{
+													"emails": {
+														Description: "A list of email addresses identified by this Certificate.",
+														Type:        pluginsdk.TypeList,
+														Computed:    true,
+														Elem: &pluginsdk.Schema{
+															Type: pluginsdk.TypeString,
+														},
+													},
+													"dns_names": {
+														Description: "A list of alternative DNS names (FQDNs) identified by the Certificate.",
+														Type:        pluginsdk.TypeList,
+														Computed:    true,
+														Elem: &pluginsdk.Schema{
+															Type: pluginsdk.TypeString,
+														},
+													},
+													"upns": {
+														Description: "A list of User Principal Names identified by the Certificate.",
+														Type:        pluginsdk.TypeList,
+														Computed:    true,
+														Elem: &pluginsdk.Schema{
+															Type: pluginsdk.TypeString,
+														},
+													},
+												},
+											},
+										},
+										"validity_in_months": {
+											Description: "The Certificates Validity Period in Months.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"secret_id": {
-				Description: "The ID of the associated Key Vault Secret.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"secret_id": {
+					Description: "The ID of the associated Key Vault Secret.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"versionless_id": {
-				Description: "The Base ID of the Key Vault Certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"versionless_id": {
+					Description: "The Base ID of the Key Vault Certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"versionless_secret_id": {
-				Description: "The Base ID of the Key Vault Secret.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"versionless_secret_id": {
+					Description: "The Base ID of the Key Vault Secret.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"certificate_data": {
-				Description: "The raw Key Vault Certificate data represented as a hexadecimal string.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"certificate_data": {
+					Description: "The raw Key Vault Certificate data represented as a hexadecimal string.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"certificate_data_base64": {
-				Description: "The raw Key Vault Certificate data represented as a base64 string.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"certificate_data_base64": {
+					Description: "The raw Key Vault Certificate data represented as a base64 string.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"thumbprint": {
-				Description: "The X509 Thumbprint of the Key Vault Certificate represented as a hexadecimal string.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"thumbprint": {
+					Description: "The X509 Thumbprint of the Key Vault Certificate represented as a hexadecimal string.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"expires": {
-				Description: "Expiry date of certificate in RFC3339 format.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"expires": {
+					Description: "Expiry date of certificate in RFC3339 format.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"not_before": {
-				Description: "Not Before date of certificate in RFC3339 format.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"not_before": {
+					Description: "Not Before date of certificate in RFC3339 format.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

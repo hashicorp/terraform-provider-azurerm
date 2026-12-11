@@ -39,6 +39,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&webpubsub.WebPubSubId{}),
 		},
 
-		Schema: webPubsubSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(webPubsubSchema),
 	}
 }

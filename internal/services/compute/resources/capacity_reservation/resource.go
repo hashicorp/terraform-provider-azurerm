@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&capacityreservations.CapacityReservationId{}),
 		},
 
-		Schema: capacityReservationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(capacityReservationSchema),
 	}
 }

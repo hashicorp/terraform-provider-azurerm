@@ -27,146 +27,148 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this Azure VMware Solution Private Cloud.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this Azure VMware Solution Private Cloud.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"sku_name": {
-				Description: "The Name of the SKU used for this Azure VMware Solution Private Cloud.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The Name of the SKU used for this Azure VMware Solution Private Cloud.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"management_cluster": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"size": {
-							Description: "The size of the management cluster.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"management_cluster": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"size": {
+								Description: "The size of the management cluster.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"hosts": {
-							Description: "The list of the hosts in the management cluster.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"hosts": {
+								Description: "The list of the hosts in the management cluster.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"id": {
+								Description: "The ID of the management cluster.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
 							},
 						},
+					},
+				},
 
-						"id": {
-							Description: "The ID of the management cluster.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+				"network_subnet_cidr": {
+					Description: "The subnet CIDR of the Azure VMware Solution Private Cloud.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"internet_connection_enabled": {
+					Description: "Whether the Azure VMware Solution Private Cloud is connected to the internet.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"circuit": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"express_route_id": {
+								Description: "The ID of the ExpressRoute Circuit.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"express_route_private_peering_id": {
+								Description: "The ID of the ExpressRoute Circuit private peering.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"primary_subnet_cidr": {
+								Description: "The CIDR of the primary subnet.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"secondary_subnet_cidr": {
+								Description: "The CIDR of the secondary subnet.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"network_subnet_cidr": {
-				Description: "The subnet CIDR of the Azure VMware Solution Private Cloud.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"internet_connection_enabled": {
-				Description: "Whether the Azure VMware Solution Private Cloud is connected to the internet.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"circuit": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"express_route_id": {
-							Description: "The ID of the ExpressRoute Circuit.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"express_route_private_peering_id": {
-							Description: "The ID of the ExpressRoute Circuit private peering.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"primary_subnet_cidr": {
-							Description: "The CIDR of the primary subnet.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"secondary_subnet_cidr": {
-							Description: "The CIDR of the secondary subnet.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+				"hcx_cloud_manager_endpoint": {
+					Description: "The endpoint for the VMware HCX Cloud Manager.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"hcx_cloud_manager_endpoint": {
-				Description: "The endpoint for the VMware HCX Cloud Manager.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"management_subnet_cidr": {
+					Description: "The network used to access VMware vCenter Server and NSX Manager.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"management_subnet_cidr": {
-				Description: "The network used to access VMware vCenter Server and NSX Manager.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"nsxt_certificate_thumbprint": {
+					Description: "The thumbprint of the VMware NSX Manager SSL certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"nsxt_certificate_thumbprint": {
-				Description: "The thumbprint of the VMware NSX Manager SSL certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"nsxt_manager_endpoint": {
+					Description: "The endpoint for the VMware NSX Manager.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"nsxt_manager_endpoint": {
-				Description: "The endpoint for the VMware NSX Manager.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"provisioning_subnet_cidr": {
+					Description: "The network which is used for Virtual Machine cold migration, cloning, and snapshot migration.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"provisioning_subnet_cidr": {
-				Description: "The network which is used for Virtual Machine cold migration, cloning, and snapshot migration.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"vcenter_certificate_thumbprint": {
+					Description: "The thumbprint of the VMware vCenter Server SSL certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"vcenter_certificate_thumbprint": {
-				Description: "The thumbprint of the VMware vCenter Server SSL certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"vcsa_endpoint": {
+					Description: "The endpoint for VMware vCenter Server Appliance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"vcsa_endpoint": {
-				Description: "The endpoint for VMware vCenter Server Appliance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"vmotion_subnet_cidr": {
+					Description: "The network which is used for live migration of Virtual Machines.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"vmotion_subnet_cidr": {
-				Description: "The network which is used for live migration of Virtual Machines.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

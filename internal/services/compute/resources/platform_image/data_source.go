@@ -26,35 +26,37 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"location": commonschema.Location(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"location": commonschema.Location(),
 
-			"publisher": {
-				Description: "The Publisher associated with the Platform Image.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"publisher": {
+					Description: "The Publisher associated with the Platform Image.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"offer": {
-				Description: "The Offer associated with the Platform Image.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"offer": {
+					Description: "The Offer associated with the Platform Image.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"sku": {
-				Description: "The SKU of the Platform Image.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"sku": {
+					Description: "The SKU of the Platform Image.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"version": {
-				Description: "The version of the Platform Image.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				// Note: O+C because Azure assigns a version when not explicitly set
-				Computed: true,
-			},
-		},
+				"version": {
+					Description: "The version of the Platform Image.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					// Note: O+C because Azure assigns a version when not explicitly set
+					Computed: true,
+				},
+			}
+		}),
 	}
 }
 

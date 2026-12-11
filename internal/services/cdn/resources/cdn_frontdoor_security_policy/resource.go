@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: cdnFrontdoorSecurityPolicySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorSecurityPolicySchema),
 	}
 }

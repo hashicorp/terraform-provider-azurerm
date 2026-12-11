@@ -26,71 +26,73 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the share.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the share.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"storage_account_id": {
-				Description:  "The ID of the Storage Account in which the share exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: commonids.ValidateStorageAccountID,
-			},
+				"storage_account_id": {
+					Description:  "The ID of the Storage Account in which the share exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: commonids.ValidateStorageAccountID,
+				},
 
-			"metadata": helpers.MetaDataComputedSchema(),
+				"metadata": helpers.MetaDataComputedSchema(),
 
-			"acl": {
-				Type:     pluginsdk.TypeList,
-				Optional: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The ID which should be used for this Shared Identifier.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"access_policy": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"start": {
-										Description: "The time at which this Access Policy is valid from.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"expiry": {
-										Description: "The time at which this Access Policy is valid until.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"permissions": {
-										Description: "The permissions which should be associated with this Shared Identifier.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+				"acl": {
+					Type:     pluginsdk.TypeList,
+					Optional: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The ID which should be used for this Shared Identifier.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"access_policy": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"start": {
+											Description: "The time at which this Access Policy is valid from.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"expiry": {
+											Description: "The time at which this Access Policy is valid until.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"permissions": {
+											Description: "The permissions which should be associated with this Shared Identifier.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"quota": {
-				Description: "The quota of the File Share in GB.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"quota": {
+					Description: "The quota of the File Share in GB.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"rbac_scope_id": {
-				Description: "The ID that is supposed to be used as the `scope` of an `azurerm_role_assignment` for this File Share.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"rbac_scope_id": {
+					Description: "The ID that is supposed to be used as the `scope` of an `azurerm_role_assignment` for this File Share.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

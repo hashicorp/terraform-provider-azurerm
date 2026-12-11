@@ -36,7 +36,7 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&servers.FlexibleServerId{}),
 		},
 
-		Schema: mysqlFlexibleServerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(mysqlFlexibleServerSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("storage.0.size_gb", func(ctx context.Context, old, new, meta any) bool {

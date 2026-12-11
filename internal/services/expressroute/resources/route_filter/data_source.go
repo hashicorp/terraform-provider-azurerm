@@ -29,55 +29,57 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The Name of this Route Filter.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The Name of this Route Filter.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"rule": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The Name of Route Filter Rule.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"rule": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The Name of Route Filter Rule.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"access": {
-							Description: "The access type of the rule.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"access": {
+								Description: "The access type of the rule.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"rule_type": {
-							Description: "The Route Filter Rule Type.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"rule_type": {
+								Description: "The Route Filter Rule Type.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"communities": {
-							Description: "The collection for BGP community values.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"communities": {
+								Description: "The collection for BGP community values.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

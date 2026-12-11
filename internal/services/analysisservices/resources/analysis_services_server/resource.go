@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&servers.ServerId{}),
 		},
 
-		Schema: analysisServicesServerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(analysisServicesServerSchema),
 	}
 }

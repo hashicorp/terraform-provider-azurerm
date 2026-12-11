@@ -33,619 +33,621 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Storage Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.StorageAccountName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Storage Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.StorageAccountName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"account_kind": {
-				Description: "The Kind of account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"account_kind": {
+					Description: "The Kind of account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"account_tier": {
-				Description: "The Tier of this Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"account_tier": {
+					Description: "The Tier of this Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"account_replication_type": {
-				Description: "The type of replication used for this Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"account_replication_type": {
+					Description: "The type of replication used for this Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"access_tier": {
-				Description: "The access tier for `BlobStorage` accounts.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"access_tier": {
+					Description: "The access tier for `BlobStorage` accounts.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"custom_domain": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"custom_domain": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
-
-			"https_traffic_only_enabled": {
-				Description: "Whether traffic is only allowed via HTTPS. See [here](https://learn.microsoft.com/azure/storage/storage-require-secure-transfer/) for more information.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"min_tls_version": {
-				Description: "The minimum supported TLS version for this Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
-
-			"allow_nested_items_to_be_public": {
-				Description: "Whether nested items in the Storage Account are publicly accessible.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"is_hns_enabled": {
-				Description: "Whether Hierarchical Namespace is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"nfsv3_enabled": {
-				Description: "Whether NFSv3 protocol is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"public_network_access": {
-				Description: "The public network access setting of the Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_location": {
-				Description: "The primary location of the Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_location": {
-				Description: "The secondary location of the Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_blob_endpoint": {
-				Description: "The endpoint URL for blob storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_blob_host": {
-				Description: "The hostname with port if applicable for blob storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_blob_internet_endpoint": {
-				Description: "The internet routing endpoint URL for blob storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_blob_internet_host": {
-				Description: "The internet routing hostname with port if applicable for blob storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_blob_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for blob storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_blob_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for blob storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_blob_endpoint": {
-				Description: "The endpoint URL for blob storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_blob_host": {
-				Description: "The hostname with port if applicable for blob storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_blob_internet_endpoint": {
-				Description: "The internet routing endpoint URL for blob storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_blob_internet_host": {
-				Description: "The internet routing hostname with port if applicable for blob storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_blob_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for blob storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_blob_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for blob storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_queue_endpoint": {
-				Description: "The endpoint URL for queue storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_queue_host": {
-				Description: "The hostname with port if applicable for queue storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_queue_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for queue storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_queue_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for queue storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_queue_endpoint": {
-				Description: "The endpoint URL for queue storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_queue_host": {
-				Description: "The hostname with port if applicable for queue storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_queue_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for queue storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_queue_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for queue storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_table_endpoint": {
-				Description: "The endpoint URL for table storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_table_host": {
-				Description: "The hostname with port if applicable for table storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_table_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for table storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_table_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for table storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_table_endpoint": {
-				Description: "The endpoint URL for table storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_table_host": {
-				Description: "The hostname with port if applicable for table storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_table_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for table storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_table_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for table storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_web_endpoint": {
-				Description: "The endpoint URL for web storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_web_host": {
-				Description: "The hostname with port if applicable for web storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_web_internet_endpoint": {
-				Description: "The internet routing endpoint URL for web storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_web_internet_host": {
-				Description: "The internet routing hostname with port if applicable for web storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_web_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for web storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_web_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for web storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_web_endpoint": {
-				Description: "The endpoint URL for web storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_web_host": {
-				Description: "The hostname with port if applicable for web storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_web_internet_endpoint": {
-				Description: "The internet routing endpoint URL for web storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_web_internet_host": {
-				Description: "The internet routing hostname with port if applicable for web storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_web_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for web storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_web_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for web storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_dfs_endpoint": {
-				Description: "The endpoint URL for DFS storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_dfs_host": {
-				Description: "The hostname with port if applicable for DFS storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_dfs_internet_endpoint": {
-				Description: "The internet routing endpoint URL for DFS storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_dfs_internet_host": {
-				Description: "The internet routing hostname with port if applicable for DFS storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_dfs_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for DFS storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_dfs_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for DFS storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_dfs_endpoint": {
-				Description: "The endpoint URL for DFS storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_dfs_host": {
-				Description: "The hostname with port if applicable for DFS storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_dfs_internet_endpoint": {
-				Description: "The internet routing endpoint URL for DFS storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_dfs_internet_host": {
-				Description: "The internet routing hostname with port if applicable for DFS storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_dfs_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for DFS storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_dfs_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for DFS storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_file_endpoint": {
-				Description: "The endpoint URL for file storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_file_host": {
-				Description: "The hostname with port if applicable for file storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_file_internet_endpoint": {
-				Description: "The internet routing endpoint URL for file storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_file_internet_host": {
-				Description: "The internet routing hostname with port if applicable for file storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_file_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for file storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_file_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for file storage in the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_file_endpoint": {
-				Description: "The endpoint URL for file storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_file_host": {
-				Description: "The hostname with port if applicable for file storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_file_internet_host": {
-				Description: "The internet routing hostname with port if applicable for file storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_file_internet_endpoint": {
-				Description: "The internet routing endpoint URL for file storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_file_microsoft_host": {
-				Description: "The microsoft routing hostname with port if applicable for file storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_file_microsoft_endpoint": {
-				Description: "The microsoft routing endpoint URL for file storage in the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"primary_access_key": {
-				Description: "The primary access key for the Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"secondary_access_key": {
-				Description: "The secondary access key for the Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"primary_connection_string": {
-				Description: "The connection string associated with the primary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"secondary_connection_string": {
-				Description: "The connection string associated with the secondary location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"primary_blob_connection_string": {
-				Description: "The connection string associated with the primary blob location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"secondary_blob_connection_string": {
-				Description: "The connection string associated with the secondary blob location.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"queue_encryption_key_type": {
-				Description: "The encryption key type of the queue.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"table_encryption_key_type": {
-				Description: "The encryption key type of the table.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"infrastructure_encryption_enabled": {
-				Description: "Whether infrastructure encryption is enabled. See [here](https://learn.microsoft.com/azure/storage/common/infrastructure-encryption-enable/) for more information.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"azure_files_authentication": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"directory_type": {
-							Description: "The directory service used for this Storage Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"active_directory": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"domain_name": {
-										Description: "The primary domain that the AD DNS server is authoritative for.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"netbios_domain_name": {
-										Description: "The NetBIOS domain name.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"forest_name": {
-										Description: "The name of the Active Directory forest.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"domain_guid": {
-										Description: "The domain GUID.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"domain_sid": {
-										Description: "The domain security identifier.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"storage_sid": {
-										Description: "The security identifier for Azure Storage.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+
+				"https_traffic_only_enabled": {
+					Description: "Whether traffic is only allowed via HTTPS. See [here](https://learn.microsoft.com/azure/storage/storage-require-secure-transfer/) for more information.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"min_tls_version": {
+					Description: "The minimum supported TLS version for this Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
+
+				"allow_nested_items_to_be_public": {
+					Description: "Whether nested items in the Storage Account are publicly accessible.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"is_hns_enabled": {
+					Description: "Whether Hierarchical Namespace is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"nfsv3_enabled": {
+					Description: "Whether NFSv3 protocol is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"public_network_access": {
+					Description: "The public network access setting of the Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_location": {
+					Description: "The primary location of the Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_location": {
+					Description: "The secondary location of the Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_blob_endpoint": {
+					Description: "The endpoint URL for blob storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_blob_host": {
+					Description: "The hostname with port if applicable for blob storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_blob_internet_endpoint": {
+					Description: "The internet routing endpoint URL for blob storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_blob_internet_host": {
+					Description: "The internet routing hostname with port if applicable for blob storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_blob_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for blob storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_blob_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for blob storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_blob_endpoint": {
+					Description: "The endpoint URL for blob storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_blob_host": {
+					Description: "The hostname with port if applicable for blob storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_blob_internet_endpoint": {
+					Description: "The internet routing endpoint URL for blob storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_blob_internet_host": {
+					Description: "The internet routing hostname with port if applicable for blob storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_blob_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for blob storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_blob_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for blob storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_queue_endpoint": {
+					Description: "The endpoint URL for queue storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_queue_host": {
+					Description: "The hostname with port if applicable for queue storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_queue_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for queue storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_queue_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for queue storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_queue_endpoint": {
+					Description: "The endpoint URL for queue storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_queue_host": {
+					Description: "The hostname with port if applicable for queue storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_queue_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for queue storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_queue_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for queue storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_table_endpoint": {
+					Description: "The endpoint URL for table storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_table_host": {
+					Description: "The hostname with port if applicable for table storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_table_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for table storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_table_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for table storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_table_endpoint": {
+					Description: "The endpoint URL for table storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_table_host": {
+					Description: "The hostname with port if applicable for table storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_table_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for table storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_table_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for table storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_web_endpoint": {
+					Description: "The endpoint URL for web storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_web_host": {
+					Description: "The hostname with port if applicable for web storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_web_internet_endpoint": {
+					Description: "The internet routing endpoint URL for web storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_web_internet_host": {
+					Description: "The internet routing hostname with port if applicable for web storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_web_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for web storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_web_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for web storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_web_endpoint": {
+					Description: "The endpoint URL for web storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_web_host": {
+					Description: "The hostname with port if applicable for web storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_web_internet_endpoint": {
+					Description: "The internet routing endpoint URL for web storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_web_internet_host": {
+					Description: "The internet routing hostname with port if applicable for web storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_web_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for web storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_web_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for web storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_dfs_endpoint": {
+					Description: "The endpoint URL for DFS storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_dfs_host": {
+					Description: "The hostname with port if applicable for DFS storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_dfs_internet_endpoint": {
+					Description: "The internet routing endpoint URL for DFS storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_dfs_internet_host": {
+					Description: "The internet routing hostname with port if applicable for DFS storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_dfs_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for DFS storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_dfs_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for DFS storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_dfs_endpoint": {
+					Description: "The endpoint URL for DFS storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_dfs_host": {
+					Description: "The hostname with port if applicable for DFS storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_dfs_internet_endpoint": {
+					Description: "The internet routing endpoint URL for DFS storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_dfs_internet_host": {
+					Description: "The internet routing hostname with port if applicable for DFS storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_dfs_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for DFS storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_dfs_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for DFS storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_file_endpoint": {
+					Description: "The endpoint URL for file storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_file_host": {
+					Description: "The hostname with port if applicable for file storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_file_internet_endpoint": {
+					Description: "The internet routing endpoint URL for file storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_file_internet_host": {
+					Description: "The internet routing hostname with port if applicable for file storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_file_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for file storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_file_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for file storage in the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_file_endpoint": {
+					Description: "The endpoint URL for file storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_file_host": {
+					Description: "The hostname with port if applicable for file storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_file_internet_host": {
+					Description: "The internet routing hostname with port if applicable for file storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_file_internet_endpoint": {
+					Description: "The internet routing endpoint URL for file storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_file_microsoft_host": {
+					Description: "The microsoft routing hostname with port if applicable for file storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_file_microsoft_endpoint": {
+					Description: "The microsoft routing endpoint URL for file storage in the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"primary_access_key": {
+					Description: "The primary access key for the Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_access_key": {
+					Description: "The secondary access key for the Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"primary_connection_string": {
+					Description: "The connection string associated with the primary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_connection_string": {
+					Description: "The connection string associated with the secondary location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"primary_blob_connection_string": {
+					Description: "The connection string associated with the primary blob location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_blob_connection_string": {
+					Description: "The connection string associated with the secondary blob location.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"queue_encryption_key_type": {
+					Description: "The encryption key type of the queue.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"table_encryption_key_type": {
+					Description: "The encryption key type of the table.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"infrastructure_encryption_enabled": {
+					Description: "Whether infrastructure encryption is enabled. See [here](https://learn.microsoft.com/azure/storage/common/infrastructure-encryption-enable/) for more information.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"azure_files_authentication": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"directory_type": {
+								Description: "The directory service used for this Storage Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"active_directory": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"domain_name": {
+											Description: "The primary domain that the AD DNS server is authoritative for.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"netbios_domain_name": {
+											Description: "The NetBIOS domain name.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"forest_name": {
+											Description: "The name of the Active Directory forest.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"domain_guid": {
+											Description: "The domain GUID.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"domain_sid": {
+											Description: "The domain security identifier.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"storage_sid": {
+											Description: "The security identifier for Azure Storage.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
-						"default_share_level_permission": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							"default_share_level_permission": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"smb_oauth_enabled": {
-				Description: "Whether Managed Identities can access SMB Azure file shares using OAuth.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"smb_oauth_enabled": {
+					Description: "Whether Managed Identities can access SMB Azure file shares using OAuth.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"dns_endpoint_type": {
-				Description: "Which DNS endpoint type is used.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"dns_endpoint_type": {
+					Description: "Which DNS endpoint type is used.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

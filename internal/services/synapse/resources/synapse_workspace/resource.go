@@ -38,6 +38,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.SynapseWorkspaceV0ToV1{},
 		}),
 
-		Schema: synapseWorkspaceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(synapseWorkspaceSchema),
 	}
 }

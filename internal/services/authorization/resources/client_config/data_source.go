@@ -22,31 +22,33 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"client_id": {
-				Description: "The Azure Client ID (Application Object ID).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"client_id": {
+					Description: "The Azure Client ID (Application Object ID).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tenant_id": {
-				Description: "The Azure Tenant ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"tenant_id": {
+					Description: "The Azure Tenant ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"subscription_id": {
-				Description: "The Azure Subscription ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"subscription_id": {
+					Description: "The Azure Subscription ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"object_id": {
-				Description: "The Azure Object ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"object_id": {
+					Description: "The Azure Object ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

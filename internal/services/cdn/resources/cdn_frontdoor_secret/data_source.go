@@ -27,58 +27,60 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Front Door Secret.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.CdnFrontDoorSecretName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Front Door Secret.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.CdnFrontDoorSecretName,
+				},
 
-			"profile_name": {
-				Description:  "The name of the Front Door Profile within which the Front Door Secret exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FrontDoorName,
-			},
+				"profile_name": {
+					Description:  "The name of the Front Door Profile within which the Front Door Secret exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FrontDoorName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			// Computed
-			"cdn_frontdoor_profile_id": {
-				Description: "The ID of the Front Door Profile within which this Front Door Secret exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				// Computed
+				"cdn_frontdoor_profile_id": {
+					Description: "The ID of the Front Door Profile within which this Front Door Secret exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"secret": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"customer_certificate": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"expiration_date": {
-										Description: "The Key Vault Certificate expiration date.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+				"secret": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"customer_certificate": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"expiration_date": {
+											Description: "The Key Vault Certificate expiration date.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"key_vault_certificate_id": {
-										Description: "The Key Vault Certificate ID.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+										"key_vault_certificate_id": {
+											Description: "The Key Vault Certificate ID.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"subject_alternative_names": {
-										Description: "One or more `subject alternative names` contained within the Key Vault Certificate.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"subject_alternative_names": {
+											Description: "One or more `subject alternative names` contained within the Key Vault Certificate.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
 									},
 								},
@@ -86,8 +88,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

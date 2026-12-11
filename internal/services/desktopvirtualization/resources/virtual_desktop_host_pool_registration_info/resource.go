@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(hostpoolRegistrationInfoCustomDiff),
 
-		Schema: virtualDesktopHostPoolRegistrationInfoSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualDesktopHostPoolRegistrationInfoSchema),
 	}
 }

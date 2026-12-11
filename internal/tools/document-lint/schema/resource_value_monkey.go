@@ -29,7 +29,7 @@ func init() {
 }
 
 func (r *Resource) FindAllInSlicePropByMonkey() {
-	for name, item := range r.Schema.Schema {
+	for name, item := range r.Schema.SchemaMap() {
 		r.InSlicePropByMonkey(name, item)
 	}
 }

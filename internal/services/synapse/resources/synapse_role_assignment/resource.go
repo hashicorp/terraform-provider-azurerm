@@ -34,6 +34,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: synapseRoleAssignmentSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(synapseRoleAssignmentSchema),
 	}
 }

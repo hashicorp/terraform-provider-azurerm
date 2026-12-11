@@ -25,21 +25,23 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Storage Sync Group.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.StorageSyncName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Storage Sync Group.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.StorageSyncName,
+				},
 
-			"storage_sync_id": {
-				Description:  "The resource ID of the Storage Sync where this Storage Sync Group is.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: storagesyncservicesresource.ValidateStorageSyncServiceID,
-			},
-		},
+				"storage_sync_id": {
+					Description:  "The resource ID of the Storage Sync where this Storage Sync Group is.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: storagesyncservicesresource.ValidateStorageSyncServiceID,
+				},
+			}
+		}),
 	}
 }
 

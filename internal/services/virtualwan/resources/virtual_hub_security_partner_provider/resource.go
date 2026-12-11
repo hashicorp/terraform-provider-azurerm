@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: virtualHubSecurityPartnerProviderSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualHubSecurityPartnerProviderSchema),
 	}
 }

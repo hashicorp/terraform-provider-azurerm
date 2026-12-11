@@ -36,7 +36,7 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&azurefirewalls.AzureFirewallId{}),
 		},
 
-		Schema: firewallSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(firewallSchema),
 	}
 
 	return &resource

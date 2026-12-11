@@ -40,6 +40,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.NotificationHubAuthorizationRuleResourceV0ToV1{},
 		}),
 
-		Schema: notificationHubAuthorizationRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(notificationHubAuthorizationRuleSchema),
 	}
 }

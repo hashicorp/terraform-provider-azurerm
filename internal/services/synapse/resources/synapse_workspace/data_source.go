@@ -28,31 +28,33 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Synapse Workspace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.WorkspaceName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"connectivity_endpoints": {
-				Description: "A map of Connectivity endpoints for this Synapse Workspace.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Synapse Workspace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.WorkspaceName,
 				},
-			},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"location": commonschema.LocationComputed(),
+
+				"connectivity_endpoints": {
+					Description: "A map of Connectivity endpoints for this Synapse Workspace.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

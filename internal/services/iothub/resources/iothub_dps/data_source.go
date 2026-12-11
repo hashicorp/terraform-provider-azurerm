@@ -28,44 +28,46 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Iot Device Provisioning Service resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.IoTHubName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Iot Device Provisioning Service resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.IoTHubName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"allocation_policy": {
-				Description: "The allocation policy of the IoT Device Provisioning Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"allocation_policy": {
+					Description: "The allocation policy of the IoT Device Provisioning Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"device_provisioning_host_name": {
-				Description: "The device endpoint of the IoT Device Provisioning Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"device_provisioning_host_name": {
+					Description: "The device endpoint of the IoT Device Provisioning Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"id_scope": {
-				Description: "The unique identifier of the IoT Device Provisioning Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"id_scope": {
+					Description: "The unique identifier of the IoT Device Provisioning Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"service_operations_host_name": {
-				Description: "The service endpoint of the IoT Device Provisioning Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"service_operations_host_name": {
+					Description: "The service endpoint of the IoT Device Provisioning Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

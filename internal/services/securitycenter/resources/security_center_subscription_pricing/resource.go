@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.SubscriptionPricingV0ToV1{},
 		}),
 
-		Schema: securityCenterSubscriptionPricingSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(securityCenterSubscriptionPricingSchema),
 	}
 }

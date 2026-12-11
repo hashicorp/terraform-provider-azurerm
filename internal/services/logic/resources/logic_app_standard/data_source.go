@@ -34,201 +34,203 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Logic App.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.LogicAppStandardName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"app_service_plan_id": {
-				Description: "The ID of the App Service Plan.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"app_settings": {
-				Description: "A map of key-value pairs for [App Settings](https://learn.microsoft.com/azure/azure-functions/functions-app-settings) and custom values.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Logic App.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.LogicAppStandardName,
 				},
-			},
 
-			"use_extension_bundle": {
-				Description: "Whether the Logic App uses the bundled extension package.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"bundle_version": {
-				Description: "Controls the allowed range for bundle versions.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"client_affinity_enabled": {
-				Description: "Whether the Logic App sends session affinity cookies, which route client requests in the same session to the same instance.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"app_service_plan_id": {
+					Description: "The ID of the App Service Plan.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"client_certificate_mode": {
-				Description: "The mode of the Logic App's client certificates requirement for incoming requests.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"app_settings": {
+					Description: "A map of key-value pairs for [App Settings](https://learn.microsoft.com/azure/azure-functions/functions-app-settings) and custom values.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"enabled": {
-				Description: "Whether the Logic App is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"use_extension_bundle": {
+					Description: "Whether the Logic App uses the bundled extension package.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"ftp_publish_basic_authentication_enabled": {
-				Description: "Whether the default FTP basic authentication publishing profile is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"bundle_version": {
+					Description: "Controls the allowed range for bundle versions.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"https_only": {
-				Description: "Whether the Logic App can only be accessed via HTTPS.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"client_affinity_enabled": {
+					Description: "Whether the Logic App sends session affinity cookies, which route client requests in the same session to the same instance.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"client_certificate_mode": {
+					Description: "The mode of the Logic App's client certificates requirement for incoming requests.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"scm_publish_basic_authentication_enabled": {
-				Description: "Whether the default SCM basic authentication publishing profile is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"enabled": {
+					Description: "Whether the Logic App is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"site_config": schemaLogicAppStandardSiteConfigDataSource(),
+				"ftp_publish_basic_authentication_enabled": {
+					Description: "Whether the default FTP basic authentication publishing profile is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"connection_string": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+				"https_only": {
+					Description: "Whether the Logic App can only be accessed via HTTPS.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-						"type": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-						"value": {
-							Type:      pluginsdk.TypeString,
-							Computed:  true,
-							Sensitive: true,
+				"scm_publish_basic_authentication_enabled": {
+					Description: "Whether the default SCM basic authentication publishing profile is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"site_config": schemaLogicAppStandardSiteConfigDataSource(),
+
+				"connection_string": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+
+							"type": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+
+							"value": {
+								Type:      pluginsdk.TypeString,
+								Computed:  true,
+								Sensitive: true,
+							},
 						},
 					},
 				},
-			},
 
-			"storage_account_name": {
-				Description: "The backend Storage Account name which will be used by this Logic App (e.g. for Stateful workflows data).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_account_name": {
+					Description: "The backend Storage Account name which will be used by this Logic App (e.g. for Stateful workflows data).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"storage_account_access_key": {
-				Description: "The access key which will be used to access the backend Storage Account for the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"storage_account_access_key": {
+					Description: "The access key which will be used to access the backend Storage Account for the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"storage_key_vault_secret_id": {
-				Description: "The Key Vault Secret ID, optionally including version, that contains the connection string to the backend Storage Account for the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_key_vault_secret_id": {
+					Description: "The Key Vault Secret ID, optionally including version, that contains the connection string to the backend Storage Account for the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"storage_account_share_name": {
-				Description: "The name of the share used by the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_account_share_name": {
+					Description: "The name of the share used by the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"version": {
-				Description: "The runtime version associated with the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"version": {
+					Description: "The runtime version associated with the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"custom_domain_verification_id": {
-				Description: "The custom domain verification of the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"custom_domain_verification_id": {
+					Description: "The custom domain verification of the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"default_hostname": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"default_hostname": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"kind": {
-				Description: "The kind of the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"kind": {
+					Description: "The kind of the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"outbound_ip_addresses": {
-				Description: "The outbound IP addresses of the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"outbound_ip_addresses": {
+					Description: "The outbound IP addresses of the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"possible_outbound_ip_addresses": {
-				Description: "The possible outbound IP addresses of the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"possible_outbound_ip_addresses": {
+					Description: "The possible outbound IP addresses of the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"public_network_access": {
-				Description: "Whether Public Network Access is enabled.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"public_network_access": {
+					Description: "Whether Public Network Access is enabled.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"virtual_network_subnet_id": {
-				Description: "The subnet ID for the Logic App.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"virtual_network_subnet_id": {
+					Description: "The subnet ID for the Logic App.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"site_credential": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"username": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"password": {
-							Type:      pluginsdk.TypeString,
-							Computed:  true,
-							Sensitive: true,
+				"site_credential": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"username": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"password": {
+								Type:      pluginsdk.TypeString,
+								Computed:  true,
+								Sensitive: true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

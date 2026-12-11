@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(45 * time.Minute),
 		},
 
-		Schema: sshPublicKeySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(sshPublicKeySchema),
 	}
 }

@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&workspaces.WorkspaceId{}),
 		},
 
-		Schema: databricksWorkspaceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(databricksWorkspaceResourceSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
@@ -148,8 +148,15 @@ func RegisterResource() *pluginsdk.Resource {
 		),
 	}
 
+	return resource
+}
+
+// databricksWorkspaceResourceSchema is the schema with the fields that are removed in 6.0.
+func databricksWorkspaceResourceSchema() map[string]*pluginsdk.Schema {
+	s := databricksWorkspaceSchema()
+
 	if !features.SixPointOh() {
-		resource.Schema["managed_services_cmk_key_vault_id"] = &pluginsdk.Schema{
+		s["managed_services_cmk_key_vault_id"] = &pluginsdk.Schema{
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateKeyVaultID,
@@ -160,7 +167,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Deprecated: "`managed_services_cmk_key_vault_id` has been deprecated and will be removed in v6.0 of the AzureRM provider. This property is no longer required for cross-subscription scenarios.",
 		}
 
-		resource.Schema["managed_disk_cmk_key_vault_id"] = &pluginsdk.Schema{
+		s["managed_disk_cmk_key_vault_id"] = &pluginsdk.Schema{
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateKeyVaultID,
@@ -172,5 +179,5 @@ func RegisterResource() *pluginsdk.Resource {
 		}
 	}
 
-	return resource
+	return s
 }

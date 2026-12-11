@@ -27,57 +27,59 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Guest Configuration Assignment.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Guest Configuration Assignment.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"virtual_machine_name": {
-				Description: "Only retrieve Policy Set Definitions from this Management Group.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"virtual_machine_name": {
+					Description: "Only retrieve Policy Set Definitions from this Management Group.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"content_hash": {
-				Description: "The content hash for the Guest Configuration package.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"content_hash": {
+					Description: "The content hash for the Guest Configuration package.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"content_uri": {
-				Description: "The content URI where the Guest Configuration package is stored.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"content_uri": {
+					Description: "The content URI where the Guest Configuration package is stored.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"assignment_hash": {
-				Description: "Combined hash of the configuration package and parameters.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"assignment_hash": {
+					Description: "Combined hash of the configuration package and parameters.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"compliance_status": {
-				Description: "A value indicating compliance status of the machine for the assigned guest configuration.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"compliance_status": {
+					Description: "A value indicating compliance status of the machine for the assigned guest configuration.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"latest_report_id": {
-				Description: "The ID of the latest report for the guest configuration assignment.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"latest_report_id": {
+					Description: "The ID of the latest report for the guest configuration assignment.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"last_compliance_status_checked": {
-				Description: "Date and time, in RFC3339 format, when the machine's compliance status was last checked.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"last_compliance_status_checked": {
+					Description: "Date and time, in RFC3339 format, when the machine's compliance status was last checked.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

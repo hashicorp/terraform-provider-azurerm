@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(12 * time.Hour),
 		},
 
-		Schema: cdnEndpointCustomDomainSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnEndpointCustomDomainSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			if helpers.IsCdnFullyRetired() {

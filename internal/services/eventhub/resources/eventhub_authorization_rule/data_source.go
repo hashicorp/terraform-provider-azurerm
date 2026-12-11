@@ -28,57 +28,59 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: helpers.EventHubAuthorizationRuleSchemaFrom(map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the EventHub Authorization Rule resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ValidateEventHubAuthorizationRuleName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return helpers.EventHubAuthorizationRuleSchemaFrom(map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the EventHub Authorization Rule resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ValidateEventHubAuthorizationRuleName(),
+				},
 
-			"namespace_name": {
-				Description:  "The name of the grandparent EventHub Namespace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ValidateEventHubNamespaceName(),
-			},
+				"namespace_name": {
+					Description:  "The name of the grandparent EventHub Namespace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ValidateEventHubNamespaceName(),
+				},
 
-			"eventhub_name": {
-				Description:  "The name of the EventHub.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ValidateEventHubName(),
-			},
+				"eventhub_name": {
+					Description:  "The name of the EventHub.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ValidateEventHubName(),
+				},
 
-			"primary_key": {
-				Description: "The Primary Key for the Event Hubs Authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_key": {
+					Description: "The Primary Key for the Event Hubs Authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_key": {
-				Description: "The Secondary Key for the Event Hubs Authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_key": {
+					Description: "The Secondary Key for the Event Hubs Authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string": {
-				Description: "The Primary Connection String for the Event Hubs Authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string": {
+					Description: "The Primary Connection String for the Event Hubs Authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The Secondary Connection String for the Event Hubs Authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_connection_string": {
+					Description: "The Secondary Connection String for the Event Hubs Authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+			})
 		}),
 	}
 }

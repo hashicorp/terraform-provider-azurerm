@@ -27,37 +27,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"storage_table_id": {
-				Description:  "The Storage Table ID where the entity exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: tables.ValidateTableID,
-			},
-
-			"partition_key": {
-				Description:  "The key for the partition where the entity will be retrieved.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"row_key": {
-				Description:  "The key for the row where the entity will be retrieved.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"entity": {
-				Description: "A map of key/value pairs that describe the entity to be stored in the Storage Table.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"storage_table_id": {
+					Description:  "The Storage Table ID where the entity exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: tables.ValidateTableID,
 				},
-			},
-		},
+
+				"partition_key": {
+					Description:  "The key for the partition where the entity will be retrieved.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+
+				"row_key": {
+					Description:  "The key for the row where the entity will be retrieved.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+
+				"entity": {
+					Description: "A map of key/value pairs that describe the entity to be stored in the Storage Table.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+			}
+		}),
 	}
 }
 

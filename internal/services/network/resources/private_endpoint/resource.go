@@ -35,7 +35,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(60 * time.Minute),
 		},
 
-		Schema: privateEndpointSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(privateEndpointSchema),
 		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 			rawConfig := d.GetRawConfig()
 			if d.Id() != "" && d.HasChange("ip_version_type") && rawConfig.IsKnown() && !rawConfig.IsNull() && rawConfig.GetAttr("ip_version_type").IsKnown() {

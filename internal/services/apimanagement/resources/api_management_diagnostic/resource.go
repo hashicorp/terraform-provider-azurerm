@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: apiManagementDiagnosticSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementDiagnosticSchema),
 
 		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, i any) error {
 			if _, n := d.GetChange("operation_name_format"); n != "" {

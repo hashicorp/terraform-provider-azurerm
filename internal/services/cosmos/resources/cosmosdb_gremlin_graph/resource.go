@@ -38,7 +38,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: cosmosdbGremlinGraphSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cosmosdbGremlinGraphSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// `analytical_storage_ttl` can't be disabled once it's enabled

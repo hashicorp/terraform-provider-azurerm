@@ -31,34 +31,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the existing Disk Encryption Set.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the existing Disk Encryption Set.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"auto_key_rotation_enabled": {
-				Description: "Whether the Azure Disk Encryption Set Key is automatically rotated to latest version.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"auto_key_rotation_enabled": {
+					Description: "Whether the Azure Disk Encryption Set Key is automatically rotated to latest version.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"key_vault_key_url": {
-				Description: "The URL for the Key Vault Key or Key Vault Secret that is currently being used by the service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_vault_key_url": {
+					Description: "The URL for the Key Vault Key or Key Vault Secret that is currently being used by the service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

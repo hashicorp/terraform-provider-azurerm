@@ -34,94 +34,96 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"location": {
-				Description: "The Azure location to filter the list of Public Maintenance Configurations against.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				StateFunc:   location.StateFunc,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"location": {
+					Description: "The Azure location to filter the list of Public Maintenance Configurations against.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					StateFunc:   location.StateFunc,
+				},
 
-			"scope": {
-				Description: "The scope to filter the list of Public Maintenance Configurations against.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				ValidateFunc: validation.StringInSlice([]string{
-					string(publicmaintenanceconfigurations.MaintenanceScopeExtension),
-					string(publicmaintenanceconfigurations.MaintenanceScopeHost),
-					string(publicmaintenanceconfigurations.MaintenanceScopeInGuestPatch),
-					string(publicmaintenanceconfigurations.MaintenanceScopeOSImage),
-					string(publicmaintenanceconfigurations.MaintenanceScopeSQLDB),
-					string(publicmaintenanceconfigurations.MaintenanceScopeSQLManagedInstance),
-				}, false),
-			},
+				"scope": {
+					Description: "The scope to filter the list of Public Maintenance Configurations against.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					ValidateFunc: validation.StringInSlice([]string{
+						string(publicmaintenanceconfigurations.MaintenanceScopeExtension),
+						string(publicmaintenanceconfigurations.MaintenanceScopeHost),
+						string(publicmaintenanceconfigurations.MaintenanceScopeInGuestPatch),
+						string(publicmaintenanceconfigurations.MaintenanceScopeOSImage),
+						string(publicmaintenanceconfigurations.MaintenanceScopeSQLDB),
+						string(publicmaintenanceconfigurations.MaintenanceScopeSQLManagedInstance),
+					}, false),
+				},
 
-			"recur_every": {
-				Description: "The recurring window to filter the list of Public Maintenance Configurations against.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				ValidateFunc: validation.StringInSlice([]string{
-					recurMondayToThursday,
-					recurFridayToSunday,
-				}, false),
-			},
+				"recur_every": {
+					Description: "The recurring window to filter the list of Public Maintenance Configurations against.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					ValidateFunc: validation.StringInSlice([]string{
+						recurMondayToThursday,
+						recurFridayToSunday,
+					}, false),
+				},
 
-			"configs": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Public Maintenance Configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"configs": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Public Maintenance Configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"id": {
-							Description: "The ID of the Public Maintenance Configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"id": {
+								Description: "The ID of the Public Maintenance Configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"location": {
-							Description: "The Azure location of the Public Maintenance Configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"location": {
+								Description: "The Azure location of the Public Maintenance Configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"description": {
-							Description: "A description of the Public Maintenance Configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"description": {
+								Description: "A description of the Public Maintenance Configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"duration": {
-							Description: "The duration of the Public Maintenance Configuration window.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"duration": {
+								Description: "The duration of the Public Maintenance Configuration window.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"maintenance_scope": {
-							Description: "The scope of the Public Maintenance Configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"maintenance_scope": {
+								Description: "The scope of the Public Maintenance Configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"time_zone": {
-							Description: "The time zone for the maintenance window.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"time_zone": {
+								Description: "The time zone for the maintenance window.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"recur_every": {
-							Description: "The rate at which a maintenance window is expected to recur.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"recur_every": {
+								Description: "The rate at which a maintenance window is expected to recur.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

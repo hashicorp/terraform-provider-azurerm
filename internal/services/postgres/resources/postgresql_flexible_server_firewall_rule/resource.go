@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&firewallrules.FirewallRuleId{}),
 		},
 
-		Schema: postgresqlFlexibleServerFirewallRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(postgresqlFlexibleServerFirewallRuleSchema),
 	}
 }

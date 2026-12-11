@@ -26,43 +26,45 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the DNS PTR Record.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the DNS PTR Record.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"zone_name": {
-				Description: "The DNS Zone where the resource exists.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"zone_name": {
+					Description: "The DNS Zone where the resource exists.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"records": {
-				Description: "List of Fully Qualified Domain Names.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"records": {
+					Description: "List of Fully Qualified Domain Names.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"ttl": {
-				Description: "The Time To Live (TTL) of the DNS record in seconds.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"ttl": {
+					Description: "The Time To Live (TTL) of the DNS record in seconds.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"fqdn": {
-				Description: "The FQDN of the DNS PTR Record.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdn": {
+					Description: "The FQDN of the DNS PTR Record.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -25,51 +25,53 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Data Share Data Lake Gen2 Dataset.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DataSetName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Data Share Data Lake Gen2 Dataset.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DataSetName(),
+				},
 
-			"share_id": {
-				Description:  "The resource ID of the Data Share where this Data Share Data Lake Gen2 Dataset should be created.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: share.ValidateShareID,
-			},
+				"share_id": {
+					Description:  "The resource ID of the Data Share where this Data Share Data Lake Gen2 Dataset should be created.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: share.ValidateShareID,
+				},
 
-			"storage_account_id": {
-				Description: "The resource ID of the Storage Account of the Data Lake file system to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_account_id": {
+					Description: "The resource ID of the Storage Account of the Data Lake file system to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"file_system_name": {
-				Description: "The name of the Data Lake file system to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"file_system_name": {
+					Description: "The name of the Data Lake file system to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"file_path": {
-				Description: "The path of the file in the Data Lake file system to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"file_path": {
+					Description: "The path of the file in the Data Lake file system to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"folder_path": {
-				Description: "The folder path in the Data Lake file system to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"folder_path": {
+					Description: "The folder path in the Data Lake file system to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The name of the Data Share Dataset.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"display_name": {
+					Description: "The name of the Data Share Dataset.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

@@ -28,75 +28,77 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": {
-				Description: "The location of the Resource Group in which the ServiceBus Namespace exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": {
+					Description: "The location of the Resource Group in which the ServiceBus Namespace exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku": {
-				Description: "The Tier used for the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku": {
+					Description: "The Tier used for the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"capacity": {
-				Description: "The capacity of the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"capacity": {
+					Description: "The capacity of the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"premium_messaging_partitions": {
-				Description: "The messaging partitions of the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"premium_messaging_partitions": {
+					Description: "The messaging partitions of the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"default_primary_connection_string": {
-				Description: "The primary connection string for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_primary_connection_string": {
+					Description: "The primary connection string for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_secondary_connection_string": {
-				Description: "The secondary connection string for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_secondary_connection_string": {
+					Description: "The secondary connection string for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_primary_key": {
-				Description: "The primary access key for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_primary_key": {
+					Description: "The primary access key for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_secondary_key": {
-				Description: "The secondary access key for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_secondary_key": {
+					Description: "The secondary access key for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"endpoint": {
-				Description: "The URL to access the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"endpoint": {
+					Description: "The URL to access the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.NotificationHubNamespaceResourceV0ToV1{},
 		}),
 
-		Schema: notificationHubNamespaceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(notificationHubNamespaceSchema),
 	}
 }

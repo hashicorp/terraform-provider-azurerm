@@ -35,7 +35,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: dataFactoryLinkedServiceSftpSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataFactoryLinkedServiceSftpSchema),
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 				authCombinations := map[string]string{

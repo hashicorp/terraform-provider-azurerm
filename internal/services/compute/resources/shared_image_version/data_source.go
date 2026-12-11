@@ -31,91 +31,93 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Image Version.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SharedImageVersionName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Image Version.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SharedImageVersionName,
+				},
 
-			"gallery_name": {
-				Description:  "The name of the Shared Image Gallery in which the Shared Image exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SharedImageGalleryName,
-			},
+				"gallery_name": {
+					Description:  "The name of the Shared Image Gallery in which the Shared Image exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SharedImageGalleryName,
+				},
 
-			"image_name": {
-				Description:  "The name of the Shared Image in which this Version exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SharedImageName,
-			},
+				"image_name": {
+					Description:  "The name of the Shared Image in which this Version exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SharedImageName,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"managed_image_id": {
-				Description: "The ID of the Managed Image which was the source of this Shared Image Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"managed_image_id": {
+					Description: "The ID of the Managed Image which was the source of this Shared Image Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"os_disk_snapshot_id": {
-				Description: "The ID of the OS disk snapshot which was the source of this Shared Image Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"os_disk_snapshot_id": {
+					Description: "The ID of the OS disk snapshot which was the source of this Shared Image Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"os_disk_image_size_gb": {
-				Description: "The size of the OS disk snapshot (in Gigabytes) which was the source of this Shared Image Version.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"os_disk_image_size_gb": {
+					Description: "The size of the OS disk snapshot (in Gigabytes) which was the source of this Shared Image Version.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"sort_versions_by_semver": {
-				Description: "Sort available versions taking SemVer versioning scheme into account.",
-				Type:        pluginsdk.TypeBool,
-				Optional:    true,
-				Default:     false,
-			},
+				"sort_versions_by_semver": {
+					Description: "Sort available versions taking SemVer versioning scheme into account.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     false,
+				},
 
-			"target_region": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The Azure Region in which this Image Version exists.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"target_region": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The Azure Region in which this Image Version exists.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"regional_replica_count": {
-							Description: "The number of replicas of the Image Version to be created per region.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"regional_replica_count": {
+								Description: "The number of replicas of the Image Version to be created per region.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"storage_account_type": {
-							Description: "The Storage Account type for the image version.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"storage_account_type": {
+								Description: "The Storage Account type for the image version.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"exclude_from_latest": {
-				Description: "Whether this Image Version is excluded from the `latest` filter.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"exclude_from_latest": {
+					Description: "Whether this Image Version is excluded from the `latest` filter.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

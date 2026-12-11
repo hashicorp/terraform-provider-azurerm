@@ -28,82 +28,84 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			// Required
-			"name": {
-				Description:  "The name of this Confidential Ledger.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ConfidentialLedgerName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				// Required
+				"name": {
+					Description:  "The name of this Confidential Ledger.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ConfidentialLedgerName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			// Computed
-			"azuread_based_service_principal": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"ledger_role_name": {
-							Description: "The Ledger Role to grant this AzureAD Service Principal.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"principal_id": {
-							Description: "The Principal ID of the AzureAD Service Principal.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"tenant_id": {
-							Description: "The Tenant ID for this AzureAD Service Principal.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				// Computed
+				"azuread_based_service_principal": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"ledger_role_name": {
+								Description: "The Ledger Role to grant this AzureAD Service Principal.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"principal_id": {
+								Description: "The Principal ID of the AzureAD Service Principal.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"tenant_id": {
+								Description: "The Tenant ID for this AzureAD Service Principal.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"certificate_based_security_principal": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"ledger_role_name": {
-							Description: "The Ledger Role to grant this Certificate Security Principal.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"pem_public_key": {
-							Description: "The public key, in PEM format, of the certificate used by this identity to authenticate with the Confidential Ledger.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"certificate_based_security_principal": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"ledger_role_name": {
+								Description: "The Ledger Role to grant this Certificate Security Principal.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"pem_public_key": {
+								Description: "The public key, in PEM format, of the certificate used by this identity to authenticate with the Confidential Ledger.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"ledger_type": {
-				Description: "The type of Confidential Ledger.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"ledger_type": {
+					Description: "The type of Confidential Ledger.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"identity_service_endpoint": {
-				Description: "The Identity Service Endpoint for this Confidential Ledger.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"ledger_endpoint": {
-				Description: "The Endpoint for this Confidential Ledger.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"identity_service_endpoint": {
+					Description: "The Identity Service Endpoint for this Confidential Ledger.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"ledger_endpoint": {
+					Description: "The Endpoint for this Confidential Ledger.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

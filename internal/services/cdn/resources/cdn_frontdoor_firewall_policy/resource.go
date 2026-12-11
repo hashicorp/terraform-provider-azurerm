@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(6 * time.Hour),
 		},
 
-		Schema: cdnFrontdoorFirewallPolicySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorFirewallPolicySchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, diff *pluginsdk.ResourceDiff, v any) error {

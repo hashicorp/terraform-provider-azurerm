@@ -30,113 +30,115 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the API Management API.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ApiManagementApiName,
-			},
-
-			"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"revision": {
-				Description:  "The Revision of the API Management API.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"description": {
-				Description: "A description of the API Management API, which may include HTML formatting tags.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"display_name": {
-				Description: "The display name of the API.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"is_current": {
-				Description: "Whether this is the current API Revision.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"is_online": {
-				Description: "Whether this API Revision is online/accessible via the Gateway.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"path": {
-				Description: "The Path for this API Management API.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"protocols": {
-				Description: "A list of protocols the operations in this API can be invoked.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the API Management API.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ApiManagementApiName,
 				},
-			},
 
-			"service_url": {
-				Description: "Absolute URL of the backend service implementing this API.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
 
-			"soap_pass_through": {
-				Description: "Whether this API exposes a SOAP frontend, rather than an HTTP frontend.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"subscription_key_parameter_names": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"header": {
-							Description: "The name of the HTTP Header which should be used for the Subscription Key.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"query": {
-							Description: "The name of the QueryString parameter which should be used for the Subscription Key.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"revision": {
+					Description:  "The Revision of the API Management API.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+
+				"description": {
+					Description: "A description of the API Management API, which may include HTML formatting tags.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"display_name": {
+					Description: "The display name of the API.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"is_current": {
+					Description: "Whether this is the current API Revision.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"is_online": {
+					Description: "Whether this API Revision is online/accessible via the Gateway.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"path": {
+					Description: "The Path for this API Management API.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"protocols": {
+					Description: "A list of protocols the operations in this API can be invoked.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"service_url": {
+					Description: "Absolute URL of the backend service implementing this API.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"soap_pass_through": {
+					Description: "Whether this API exposes a SOAP frontend, rather than an HTTP frontend.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"subscription_key_parameter_names": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"header": {
+								Description: "The name of the HTTP Header which should be used for the Subscription Key.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"query": {
+								Description: "The name of the QueryString parameter which should be used for the Subscription Key.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"subscription_required": {
-				Description: "Whether this API requires a subscription key.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"subscription_required": {
+					Description: "Whether this API requires a subscription key.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"version": {
-				Description: "The Version number of this API, if this API is versioned.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"version": {
+					Description: "The Version number of this API, if this API is versioned.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"version_set_id": {
-				Description: "The ID of the Version Set which this API is associated with.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"version_set_id": {
+					Description: "The ID of the Version Set which this API is associated with.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

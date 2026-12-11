@@ -29,60 +29,62 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The Name of the NAT Gateway.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.NatGatewayName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"idle_timeout_in_minutes": {
-				Description: "The idle timeout in minutes which is used for the NAT Gateway.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"public_ip_address_ids": {
-				Description: "A list of existing Public IP Address resource IDs which the NAT Gateway is using.",
-				Type:        pluginsdk.TypeList,
-				Optional:    true,
-				Computed:    true, // azignore:AZS007 - pre-existing violation
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The Name of the NAT Gateway.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.NatGatewayName,
 				},
-			},
 
-			"public_ip_prefix_ids": {
-				Description: "A list of existing Public IP Prefix resource IDs which the NAT Gateway is using.",
-				Type:        pluginsdk.TypeList,
-				Optional:    true,
-				Computed:    true, // azignore:AZS007 - pre-existing violation
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+
+				"location": commonschema.LocationComputed(),
+
+				"idle_timeout_in_minutes": {
+					Description: "The idle timeout in minutes which is used for the NAT Gateway.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
 				},
-			},
 
-			"resource_guid": {
-				Description: "The Resource GUID of the NAT Gateway.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"public_ip_address_ids": {
+					Description: "A list of existing Public IP Address resource IDs which the NAT Gateway is using.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
+					Computed:    true, // azignore:AZS007 - pre-existing violation
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"sku_name": {
-				Description: "The SKU used by the NAT Gateway.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"public_ip_prefix_ids": {
+					Description: "A list of existing Public IP Prefix resource IDs which the NAT Gateway is using.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
+					Computed:    true, // azignore:AZS007 - pre-existing violation
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"zones": commonschema.ZonesMultipleComputed(),
+				"resource_guid": {
+					Description: "The Resource GUID of the NAT Gateway.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"sku_name": {
+					Description: "The SKU used by the NAT Gateway.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"zones": commonschema.ZonesMultipleComputed(),
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

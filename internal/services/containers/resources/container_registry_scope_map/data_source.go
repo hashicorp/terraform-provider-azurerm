@@ -27,32 +27,34 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Container Registry token.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-			"container_registry_name": {
-				Description:  "The Name of the Container Registry where the token exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ContainerRegistryName,
-			},
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-			"description": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-			"actions": {
-				Description: "The actions for the Scope Map.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Container Registry token.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
-		},
+				"container_registry_name": {
+					Description:  "The Name of the Container Registry where the token exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ContainerRegistryName,
+				},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"description": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+				"actions": {
+					Description: "The actions for the Scope Map.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+			}
+		}),
 	}
 }
 

@@ -28,53 +28,55 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Virtual Hub.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.VirtualHubName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"address_prefix": {
-				Description: "The Address Prefix used for this Virtual Hub.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"virtual_wan_id": {
-				Description: "The ID of the Virtual WAN within which the Virtual Hub exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"virtual_router_asn": {
-				Description: "The Autonomous System Number of the Virtual Hub BGP router.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"virtual_router_ips": {
-				Description: "The IP addresses of the Virtual Hub BGP router.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Virtual Hub.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.VirtualHubName,
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"default_route_table_id": {
-				Description: "The ID of the default Route Table in the Virtual Hub.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"location": commonschema.LocationComputed(),
+
+				"address_prefix": {
+					Description: "The Address Prefix used for this Virtual Hub.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"virtual_wan_id": {
+					Description: "The ID of the Virtual WAN within which the Virtual Hub exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"virtual_router_asn": {
+					Description: "The Autonomous System Number of the Virtual Hub BGP router.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"virtual_router_ips": {
+					Description: "The IP addresses of the Virtual Hub BGP router.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"tags": commonschema.TagsDataSource(),
+
+				"default_route_table_id": {
+					Description: "The ID of the default Route Table in the Virtual Hub.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

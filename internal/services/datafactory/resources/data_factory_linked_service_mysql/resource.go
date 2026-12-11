@@ -34,7 +34,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: dataFactoryLinkedServiceMysqlSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataFactoryLinkedServiceMysqlSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, i any) error {
 			// No state yet, a new resource being created.

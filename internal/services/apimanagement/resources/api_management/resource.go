@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(3 * time.Hour),
 		},
 
-		Schema: resourceApiManagementSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceApiManagementSchema),
 
 		// we can only change `virtual_network_type` from None to Internal Or External, Else the subnet can not be destroyed cause “InUseSubnetCannotBeDeleted” for 3 hours
 		// we can not change the subnet from subnet1 to subnet2 either, Else the subnet1 can not be destroyed cause “InUseSubnetCannotBeDeleted” for 3 hours

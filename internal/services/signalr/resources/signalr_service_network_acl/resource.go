@@ -43,6 +43,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: signalrServiceNetworkAclSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(signalrServiceNetworkAclSchema),
 	}
 }

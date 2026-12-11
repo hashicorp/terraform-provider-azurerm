@@ -24,112 +24,114 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Backend Address Pool.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.NoZeroValues,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Backend Address Pool.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.NoZeroValues,
+				},
 
-			"loadbalancer_id": {
-				Description:  "The ID of the Load Balancer in which the Backend Address Pool exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: loadbalancers.ValidateLoadBalancerID,
-			},
+				"loadbalancer_id": {
+					Description:  "The ID of the Load Balancer in which the Backend Address Pool exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: loadbalancers.ValidateLoadBalancerID,
+				},
 
-			"backend_address": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Backend Address.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"backend_address": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Backend Address.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"virtual_network_id": {
-							Description: "The ID of the Virtual Network where the Backend Address of the Load Balancer exists.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"virtual_network_id": {
+								Description: "The ID of the Virtual Network where the Backend Address of the Load Balancer exists.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"ip_address": {
-							Description: "The Static IP address for this Load Balancer within the Virtual Network.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"ip_address": {
+								Description: "The Static IP address for this Load Balancer within the Virtual Network.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"inbound_nat_rule_port_mapping": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"inbound_nat_rule_name": {
-										Description: "The name of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"frontend_port": {
-										Description: "The Frontend Port of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
-									},
-									"backend_port": {
-										Description: "The Backend Port of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
+							"inbound_nat_rule_port_mapping": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"inbound_nat_rule_name": {
+											Description: "The name of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"frontend_port": {
+											Description: "The Frontend Port of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
+										"backend_port": {
+											Description: "The Backend Port of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool Address.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"backend_ip_configurations": {
-				Description: "A list of references to IP addresses defined in network interfaces.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"backend_ip_configurations": {
+					Description: "A list of references to IP addresses defined in network interfaces.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"load_balancing_rules": {
-				Description: "A list of the Load Balancing Rules associated with this Backend Address Pool.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"load_balancing_rules": {
+					Description: "A list of the Load Balancing Rules associated with this Backend Address Pool.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"outbound_rules": {
-				Description: "A list of the Load Balancing Outbound Rules associated with this Backend Address Pool.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"outbound_rules": {
+					Description: "A list of the Load Balancing Outbound Rules associated with this Backend Address Pool.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"inbound_nat_rules": {
-				Description: "A list of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"inbound_nat_rules": {
+					Description: "A list of the Load Balancing Inbound NAT Rules associated with this Backend Address Pool.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

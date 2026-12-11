@@ -29,27 +29,29 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Dedicated Host.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DedicatedHostName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Dedicated Host.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DedicatedHostName(),
+				},
 
-			"dedicated_host_group_name": {
-				Description:  "The name of the Dedicated Host Group the Dedicated Host is located in.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DedicatedHostGroupName(),
-			},
+				"dedicated_host_group_name": {
+					Description:  "The name of the Dedicated Host Group the Dedicated Host is located in.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DedicatedHostGroupName(),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

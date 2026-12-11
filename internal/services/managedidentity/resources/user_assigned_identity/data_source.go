@@ -29,44 +29,46 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the User Assigned Identity.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringLenBetween(3, 128),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the User Assigned Identity.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringLenBetween(3, 128),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"principal_id": {
-				Description: "The Service Principal ID of the User Assigned Identity.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"principal_id": {
+					Description: "The Service Principal ID of the User Assigned Identity.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"client_id": {
-				Description: "The Client ID of the User Assigned Identity.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"client_id": {
+					Description: "The Client ID of the User Assigned Identity.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tenant_id": {
-				Description: "The Tenant ID of the User Assigned Identity.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"tenant_id": {
+					Description: "The Tenant ID of the User Assigned Identity.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"isolation_scope": {
-				Description: "The isolation scope for the User Assigned Identity.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"isolation_scope": {
+					Description: "The isolation scope for the User Assigned Identity.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

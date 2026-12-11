@@ -28,23 +28,25 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Site Recovery Replication Fabric.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Site Recovery Replication Fabric.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"recovery_vault_name": {
-				Description:  "The name of the Recovery Services Vault that the Site Recovery Replication Fabric is associated with.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.RecoveryServicesVaultName,
-			},
-			"location": commonschema.LocationComputed(),
-		},
+				"recovery_vault_name": {
+					Description:  "The name of the Recovery Services Vault that the Site Recovery Replication Fabric is associated with.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.RecoveryServicesVaultName,
+				},
+				"location": commonschema.LocationComputed(),
+			}
+		}),
 	}
 }
 

@@ -37,7 +37,7 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.SnapshotV0ToV1{},
 		}),
 
-		Schema: snapshotSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(snapshotSchema),
 
 		// Encryption Settings cannot be disabled once enabled
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(

@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: streamAnalyticsFunctionJavascriptUdfSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(streamAnalyticsFunctionJavascriptUdfSchema),
 	}
 }

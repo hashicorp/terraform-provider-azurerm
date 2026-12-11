@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: apiManagementIdentityProviderAadb2cSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementIdentityProviderAadb2cSchema),
 	}
 }

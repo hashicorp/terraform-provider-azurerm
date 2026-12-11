@@ -75,7 +75,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(60 * time.Minute),
 		},
 
-		Schema: storageAccountSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageAccountResourceSchema),
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 				if d.HasChange("account_kind") {
@@ -199,8 +199,15 @@ func RegisterResource() *pluginsdk.Resource {
 		),
 	}
 
+	return r
+}
+
+// storageAccountResourceSchema is the schema with the fields that are removed in 6.0.
+func storageAccountResourceSchema() map[string]*pluginsdk.Schema {
+	s := storageAccountSchema()
+
 	if !features.SixPointOh() {
-		r.Schema["account_kind"] = &pluginsdk.Schema{
+		s["account_kind"] = &pluginsdk.Schema{
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			Default:  string(storageaccounts.KindStorageVTwo),
@@ -221,7 +228,7 @@ func RegisterResource() *pluginsdk.Resource {
 			),
 		}
 
-		r.Schema["public_network_access_enabled"] = &pluginsdk.Schema{
+		s["public_network_access_enabled"] = &pluginsdk.Schema{
 			Type:     pluginsdk.TypeBool,
 			Optional: true,
 			// Note: O+C because in 5.x this value may be affected by `public_network_access`
@@ -230,7 +237,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Deprecated:    "`public_network_access_enabled` has been deprecated in favour of `public_network_access` and will be removed in v6.0 of the AzureRM provider",
 		}
 
-		r.Schema["public_network_access"] = &pluginsdk.Schema{
+		s["public_network_access"] = &pluginsdk.Schema{
 			Type:     pluginsdk.TypeString,
 			Optional: true,
 			// Note: O+C because in 5.x this value may be affected by `public_network_access_enabled`
@@ -240,5 +247,5 @@ func RegisterResource() *pluginsdk.Resource {
 		}
 	}
 
-	return r
+	return s
 }

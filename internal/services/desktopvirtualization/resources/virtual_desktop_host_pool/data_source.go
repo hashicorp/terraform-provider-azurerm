@@ -28,126 +28,128 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Virtual Desktop Host Pool to retrieve.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Virtual Desktop Host Pool to retrieve.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"type": {
-				Description: "The type of the Virtual Desktop Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"type": {
+					Description: "The type of the Virtual Desktop Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"load_balancer_type": {
-				Description: "The type of load balancing performed by the Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"load_balancer_type": {
+					Description: "The type of load balancing performed by the Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"friendly_name": {
-				Description: "The friendly name for the Virtual Desktop Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"friendly_name": {
+					Description: "The friendly name for the Virtual Desktop Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"description": {
-				Description: "The description for the Virtual Desktop Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "The description for the Virtual Desktop Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"validate_environment": {
-				Description: "Returns `true` if the Host Pool is in Validation mode.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"validate_environment": {
+					Description: "Returns `true` if the Host Pool is in Validation mode.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"custom_rdp_properties": {
-				Description: "The custom RDP properties string for the Virtual Desktop Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"custom_rdp_properties": {
+					Description: "The custom RDP properties string for the Virtual Desktop Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"personal_desktop_assignment_type": {
-				Description: "The type of personal desktop assignment in use by the Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"personal_desktop_assignment_type": {
+					Description: "The type of personal desktop assignment in use by the Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"maximum_sessions_allowed": {
-				Description: "The maximum number of users that can have concurrent sessions on a session host.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"maximum_sessions_allowed": {
+					Description: "The maximum number of users that can have concurrent sessions on a session host.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"start_vm_on_connect": {
-				Description: "Returns `true` if the Start VM on Connection Feature is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"start_vm_on_connect": {
+					Description: "Returns `true` if the Start VM on Connection Feature is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"preferred_app_group_type": {
-				Description: "The preferred Application Group type for the Virtual Desktop Host Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"preferred_app_group_type": {
+					Description: "The preferred Application Group type for the Virtual Desktop Host Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"scheduled_agent_updates": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"enabled": {
-							Description: "Whether scheduled updates of the AVD agent components (RDAgent, Geneva Monitoring agent, and side-by-side stack) are enabled on session hosts.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+				"scheduled_agent_updates": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"enabled": {
+								Description: "Whether scheduled updates of the AVD agent components (RDAgent, Geneva Monitoring agent, and side-by-side stack) are enabled on session hosts.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"timezone": {
-							Description: "The time zone in which the agent update schedule will apply.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"timezone": {
+								Description: "The time zone in which the agent update schedule will apply.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"use_session_host_timezone": {
-							Description: "Whether scheduled agent updates are applied based on the timezone of the affected session host.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"use_session_host_timezone": {
+								Description: "Whether scheduled agent updates are applied based on the timezone of the affected session host.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"schedule": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"day_of_week": {
-										Description: "The day of the week on which agent updates should be performed.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+							"schedule": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"day_of_week": {
+											Description: "The day of the week on which agent updates should be performed.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"hour_of_day": {
-										Description: "The hour of day the update window should start.",
-										Type:        pluginsdk.TypeInt,
-										Computed:    true,
+										"hour_of_day": {
+											Description: "The hour of day the update window should start.",
+											Type:        pluginsdk.TypeInt,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -21,48 +21,50 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Management Template.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.StringInSlice([]string{
-					"Key Management",
-					"Secret Management",
-					"Certificate Management",
-					"Key & Secret Management",
-					"Key & Certificate Management",
-					"Secret & Certificate Management",
-					"Key, Secret, & Certificate Management",
-				}, false),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Management Template.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.StringInSlice([]string{
+						"Key Management",
+						"Secret Management",
+						"Certificate Management",
+						"Key & Secret Management",
+						"Key & Certificate Management",
+						"Secret & Certificate Management",
+						"Key, Secret, & Certificate Management",
+					}, false),
+				},
 
-			// Computed
-			"certificate_permissions": {
-				Description: "The certificate permissions for the access policy.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				// Computed
+				"certificate_permissions": {
+					Description: "The certificate permissions for the access policy.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-			"key_permissions": {
-				Description: "The key permissions for the access policy.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"key_permissions": {
+					Description: "The key permissions for the access policy.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-			"secret_permissions": {
-				Description: "The secret permissions for the access policy.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"secret_permissions": {
+					Description: "The secret permissions for the access policy.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

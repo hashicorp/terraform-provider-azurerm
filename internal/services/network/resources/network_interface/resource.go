@@ -38,18 +38,25 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: networkInterfaceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(networkInterfaceResourceSchema),
 	}
 
+	return r
+}
+
+// networkInterfaceResourceSchema is the schema with the fields that are removed in 6.0.
+func networkInterfaceResourceSchema() map[string]*pluginsdk.Schema {
+	s := networkInterfaceSchema()
+
 	if !features.SixPointOh() {
-		r.Schema["auxiliary_mode"] = &pluginsdk.Schema{
+		s["auxiliary_mode"] = &pluginsdk.Schema{
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringInSlice(networkinterfaces.PossibleValuesForNetworkInterfaceAuxiliaryMode(), false),
 			RequiredWith: []string{"auxiliary_sku"},
 		}
 
-		r.Schema["auxiliary_sku"] = &pluginsdk.Schema{
+		s["auxiliary_sku"] = &pluginsdk.Schema{
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringInSlice(networkinterfaces.PossibleValuesForNetworkInterfaceAuxiliarySku(), false),
@@ -57,5 +64,5 @@ func RegisterResource() *pluginsdk.Resource {
 		}
 	}
 
-	return r
+	return s
 }

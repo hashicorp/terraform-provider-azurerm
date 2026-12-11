@@ -39,6 +39,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.BlobInventoryPolicyV0ToV1{},
 		}),
 
-		Schema: storageBlobInventoryPolicySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageBlobInventoryPolicySchema),
 	}
 }

@@ -27,30 +27,32 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Management Group Template Deployment.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.TemplateDeploymentName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Management Group Template Deployment.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.TemplateDeploymentName,
+				},
 
-			"management_group_id": {
-				Description:  "The ID of the Management Group to which this template was applied.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: mgValidate.ManagementGroupID,
-			},
+				"management_group_id": {
+					Description:  "The ID of the Management Group to which this template was applied.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: mgValidate.ManagementGroupID,
+				},
 
-			// Computed
-			"output_content": {
-				Description: "The JSON Content of the Outputs of the ARM Template Deployment.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				// NOTE:  outputs can be strings, ints, objects etc - whilst using a nested object was considered
-				// parsing the JSON using `jsondecode` allows the users to interact with/map objects as required
-			},
-		},
+				// Computed
+				"output_content": {
+					Description: "The JSON Content of the Outputs of the ARM Template Deployment.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					// NOTE:  outputs can be strings, ints, objects etc - whilst using a nested object was considered
+					// parsing the JSON using `jsondecode` allows the users to interact with/map objects as required
+				},
+			}
+		}),
 	}
 }
 

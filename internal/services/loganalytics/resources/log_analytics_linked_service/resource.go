@@ -33,7 +33,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: resourceLogAnalyticsLinkedServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceLogAnalyticsLinkedServiceSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			if d.HasChange("read_access_id") {

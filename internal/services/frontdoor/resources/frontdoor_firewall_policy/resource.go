@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: frontdoorFirewallPolicySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(frontdoorFirewallPolicySchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			if helpers.IsFrontDoorFullyRetired() {

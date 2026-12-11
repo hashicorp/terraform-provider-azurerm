@@ -28,182 +28,184 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"peering_type": {
-				Description:  "The type of the ExpressRoute Circuit Peering.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringInSlice(expressroutecircuitpeerings.PossibleValuesForExpressRoutePeeringType(), false),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"peering_type": {
+					Description:  "The type of the ExpressRoute Circuit Peering.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringInSlice(expressroutecircuitpeerings.PossibleValuesForExpressRoutePeeringType(), false),
+				},
 
-			"express_route_circuit_name": {
-				Description:  "The name of the ExpressRoute Circuit in which to create the Peering.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+				"express_route_circuit_name": {
+					Description:  "The name of the ExpressRoute Circuit in which to create the Peering.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"primary_peer_address_prefix": {
-				Description: "The primary peer address prefix.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"primary_peer_address_prefix": {
+					Description: "The primary peer address prefix.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"secondary_peer_address_prefix": {
-				Description: "The secondary peer address prefix.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"secondary_peer_address_prefix": {
+					Description: "The secondary peer address prefix.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"ipv4_enabled": {
-				Description: "Whether IPv4 is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"ipv4_enabled": {
+					Description: "Whether IPv4 is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"ipv6": {
-				Description: "A block describing the IPv6 configuration, if enabled.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"microsoft_peering": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"advertised_public_prefixes": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+				"ipv6": {
+					Description: "A block describing the IPv6 configuration, if enabled.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"microsoft_peering": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"advertised_public_prefixes": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
-									},
 
-									"customer_asn": {
-										Type:     pluginsdk.TypeInt,
-										Computed: true,
-									},
+										"customer_asn": {
+											Type:     pluginsdk.TypeInt,
+											Computed: true,
+										},
 
-									"routing_registry_name": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
+										"routing_registry_name": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 
-									"advertised_communities": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"advertised_communities": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
 									},
 								},
 							},
-						},
 
-						"primary_peer_address_prefix": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"primary_peer_address_prefix": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"secondary_peer_address_prefix": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"secondary_peer_address_prefix": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
+							"enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 
-						"route_filter_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-					},
-				},
-			},
-
-			"microsoft_peering_config": {
-				Description: "A block describing the Microsoft Peering configuration, if applicable.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"advertised_public_prefixes": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
-
-						"customer_asn": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
-
-						"routing_registry_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-
-						"advertised_communities": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"route_filter_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
 							},
 						},
 					},
 				},
-			},
 
-			"vlan_id": {
-				Description: "The VLAN ID used for this peering.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"microsoft_peering_config": {
+					Description: "A block describing the Microsoft Peering configuration, if applicable.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"advertised_public_prefixes": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-			"shared_key": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+							"customer_asn": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-			"peer_asn": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
-			},
+							"routing_registry_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-			"azure_asn": {
-				Description: "The ASN used by Azure for the peering.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+							"advertised_communities": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+						},
+					},
+				},
 
-			"primary_azure_port": {
-				Description: "The primary port used by Azure for this peering.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"vlan_id": {
+					Description: "The VLAN ID used for this peering.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"secondary_azure_port": {
-				Description: "The secondary port used by Azure for this peering.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"shared_key": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"route_filter_id": {
-				Description: "The ID of the Route Filter.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"peer_asn": {
+					Type:     pluginsdk.TypeInt,
+					Computed: true,
+				},
 
-			"gateway_manager_etag": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-		},
+				"azure_asn": {
+					Description: "The ASN used by Azure for the peering.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"primary_azure_port": {
+					Description: "The primary port used by Azure for this peering.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_azure_port": {
+					Description: "The secondary port used by Azure for this peering.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"route_filter_id": {
+					Description: "The ID of the Route Filter.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"gateway_manager_etag": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+			}
+		}),
 	}
 }
 

@@ -19,7 +19,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: helpers.DatasourceAutomationVariableCommonSchema(pluginsdk.TypeInt),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return helpers.DatasourceAutomationVariableCommonSchema(pluginsdk.TypeInt)
+		}),
 	}
 }
 

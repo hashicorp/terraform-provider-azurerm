@@ -24,62 +24,64 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the ServiceBus Namespace Authorization Rule.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the ServiceBus Namespace Authorization Rule.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"namespace_id": {
-				Description:  "The ID of the ServiceBus Namespace where the Service Bus Namespace Authorization Rule exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: namespaces.ValidateNamespaceID,
-			},
+				"namespace_id": {
+					Description:  "The ID of the ServiceBus Namespace where the Service Bus Namespace Authorization Rule exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: namespaces.ValidateNamespaceID,
+				},
 
-			"primary_key": {
-				Description: "The primary access key for the authorization rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_key": {
+					Description: "The primary access key for the authorization rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string": {
-				Description: "The primary connection string for the authorization rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string": {
+					Description: "The primary connection string for the authorization rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_key": {
-				Description: "The secondary access key for the authorization rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_key": {
+					Description: "The secondary access key for the authorization rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The secondary connection string for the authorization rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_connection_string": {
+					Description: "The secondary connection string for the authorization rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string_alias": {
-				Description: "The alias Primary Connection String for the ServiceBus Namespace, if the namespace is Geo DR paired.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string_alias": {
+					Description: "The alias Primary Connection String for the ServiceBus Namespace, if the namespace is Geo DR paired.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string_alias": {
-				Description: "The alias Secondary Connection String for the ServiceBus Namespace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"secondary_connection_string_alias": {
+					Description: "The alias Secondary Connection String for the ServiceBus Namespace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

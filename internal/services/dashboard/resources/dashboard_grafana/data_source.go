@@ -30,101 +30,103 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "Name of the grafana dashboard.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile(`^[a-zA-Z][-a-zA-Z\d]{0,21}[a-zA-Z\d]$`),
-					`The name length must be from 2 to 23 characters. The name can only contain letters, numbers and dashes, and it must begin with a letter and end with a letter or digit.`,
-				),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "Name of the grafana dashboard.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.StringMatch(
+						regexp.MustCompile(`^[a-zA-Z][-a-zA-Z\d]{0,21}[a-zA-Z\d]$`),
+						`The name length must be from 2 to 23 characters. The name can only contain letters, numbers and dashes, and it must begin with a letter and end with a letter or digit.`,
+					),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"api_key_enabled": {
-				Description: "Whether the API key setting of the Grafana instance is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"api_key_enabled": {
+					Description: "Whether the API key setting of the Grafana instance is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"auto_generated_domain_name_label_scope": {
-				Description: "Scope for DNS deterministic name hash calculation.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"auto_generated_domain_name_label_scope": {
+					Description: "Scope for DNS deterministic name hash calculation.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"deterministic_outbound_ip_enabled": {
-				Description: "Whether the Grafana instance uses deterministic outbound IPs.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"deterministic_outbound_ip_enabled": {
+					Description: "Whether the Grafana instance uses deterministic outbound IPs.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"azure_monitor_workspace_integrations": {
-				Description: "Integrations for Azure Monitor Workspace.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"resource_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"azure_monitor_workspace_integrations": {
+					Description: "Integrations for Azure Monitor Workspace.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"resource_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityOptionalForceNew(),
+				"identity": commonschema.SystemOrUserAssignedIdentityOptionalForceNew(),
 
-			"public_network_access_enabled": {
-				Description: "Whether public endpoint access is allowed for this server.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"grafana_major_version": {
-				Description: "Major version of Grafana instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"grafana_version": {
-				Description: "The full Grafana software semantic version deployed.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"outbound_ips": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"public_network_access_enabled": {
+					Description: "Whether public endpoint access is allowed for this server.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
 				},
-			},
 
-			"endpoint": {
-				Description: "The endpoint of the Grafana instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"grafana_major_version": {
+					Description: "Major version of Grafana instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku": {
-				Description: "The name of the SKU used for the Grafana instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"grafana_version": {
+					Description: "The full Grafana software semantic version deployed.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"zone_redundancy_enabled": {
-				Description: "The zone redundancy setting of the Grafana instance.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"outbound_ips": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"endpoint": {
+					Description: "The endpoint of the Grafana instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"sku": {
+					Description: "The name of the SKU used for the Grafana instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"zone_redundancy_enabled": {
+					Description: "The zone redundancy setting of the Grafana instance.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

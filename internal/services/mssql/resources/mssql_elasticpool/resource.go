@@ -37,7 +37,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: mssqlElasticpoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(mssqlElasticpoolSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			func(ctx context.Context, diff *pluginsdk.ResourceDiff, v any) error {

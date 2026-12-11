@@ -29,39 +29,41 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Shared Image Gallery.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SharedImageGalleryName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Shared Image Gallery.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SharedImageGalleryName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"description": {
-				Description: "A description for the Shared Image Gallery.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "A description for the Shared Image Gallery.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"image_names": {
-				Description: "A list of Shared Image names within this Shared Image Gallery.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"image_names": {
+					Description: "A list of Shared Image names within this Shared Image Gallery.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"unique_name": {
-				Description: "The unique name assigned to the Shared Image Gallery.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"unique_name": {
+					Description: "The unique name assigned to the Shared Image Gallery.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

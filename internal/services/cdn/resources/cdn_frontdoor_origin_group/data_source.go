@@ -27,97 +27,99 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Front Door Origin Group.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FrontDoorOriginGroupName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Front Door Origin Group.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FrontDoorOriginGroupName,
+				},
 
-			"profile_name": {
-				Description:  "The name of the Front Door Profile within which Front Door Origin Group exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FrontDoorName,
-			},
+				"profile_name": {
+					Description:  "The name of the Front Door Profile within which Front Door Origin Group exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FrontDoorName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			// Computed
-			"cdn_frontdoor_profile_id": {
-				Description: "The ID of the Front Door Profile within which this Front Door Origin Group exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				// Computed
+				"cdn_frontdoor_profile_id": {
+					Description: "The ID of the Front Door Profile within which this Front Door Origin Group exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"health_probe": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"interval_in_seconds": {
-							Description: "The number of seconds between health probes.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"path": {
-							Description: "The path relative to the origin that is used to determine the health of the origin.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"protocol": {
-							Description: "The protocol to use for health probe.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"health_probe": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"interval_in_seconds": {
+								Description: "The number of seconds between health probes.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"path": {
+								Description: "The path relative to the origin that is used to determine the health of the origin.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"protocol": {
+								Description: "The protocol to use for health probe.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"request_type": {
-							Description: "The type of health probe request that is made.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"request_type": {
+								Description: "The type of health probe request that is made.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"load_balancing": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"additional_latency_in_milliseconds": {
-							Description: "The additional latency in milliseconds for probes to fall into the lowest latency bucket.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"load_balancing": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"additional_latency_in_milliseconds": {
+								Description: "The additional latency in milliseconds for probes to fall into the lowest latency bucket.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"sample_size": {
-							Description: "The number of samples to consider for load balancing decisions.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"sample_size": {
+								Description: "The number of samples to consider for load balancing decisions.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"successful_samples_required": {
-							Description: "The number of samples within the sample period that must succeed.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+							"successful_samples_required": {
+								Description: "The number of samples within the sample period that must succeed.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"restore_traffic_time_to_healed_or_new_endpoint_in_minutes": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
-			},
+				"restore_traffic_time_to_healed_or_new_endpoint_in_minutes": {
+					Type:     pluginsdk.TypeInt,
+					Computed: true,
+				},
 
-			"session_affinity_enabled": {
-				Description: "Whether session affinity is enabled on this host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-		},
+				"session_affinity_enabled": {
+					Description: "Whether session affinity is enabled on this host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

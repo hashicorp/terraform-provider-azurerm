@@ -26,46 +26,48 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Private DNS CNAME Record.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Private DNS CNAME Record.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"zone_name": {
-				Description: "The Private DNS Zone where the resource exists.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"zone_name": {
+					Description: "The Private DNS Zone where the resource exists.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"record": {
-				Description: "The target of the CNAME.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"record": {
+					Description: "The target of the CNAME.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"ttl": {
-				Description: "The Time To Live (TTL) of the Private DNS record in seconds.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"ttl": {
+					Description: "The Time To Live (TTL) of the Private DNS record in seconds.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"fqdn": {
-				Description: "The FQDN of the Private DNS CNAME Record.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdn": {
+					Description: "The FQDN of the Private DNS CNAME Record.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"target_resource_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"target_resource_id": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

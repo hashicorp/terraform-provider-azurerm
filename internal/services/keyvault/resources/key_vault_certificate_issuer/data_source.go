@@ -26,63 +26,65 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
-			"name": {
-				Description:  "The name of the Key Vault Certificate Issuer.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.CertificateIssuerName,
-			},
+				"name": {
+					Description:  "The name of the Key Vault Certificate Issuer.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.CertificateIssuerName,
+				},
 
-			"provider_name": {
-				Description: "The name of the third-party Certificate Issuer.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"provider_name": {
+					Description: "The name of the third-party Certificate Issuer.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"account_id": {
-				Description: "The account number with the third-party Certificate Issuer.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"account_id": {
+					Description: "The account number with the third-party Certificate Issuer.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"org_id": {
-				Description: "The organization ID with the third-party Certificate Issuer.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"org_id": {
+					Description: "The organization ID with the third-party Certificate Issuer.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"admin": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"email_address": {
-							Description: "E-mail address of the admin.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"first_name": {
-							Description: "First name of the admin.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"last_name": {
-							Description: "Last name of the admin.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"phone": {
-							Description: "Phone number of the admin.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"admin": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"email_address": {
+								Description: "E-mail address of the admin.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"first_name": {
+								Description: "First name of the admin.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"last_name": {
+								Description: "Last name of the admin.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"phone": {
+								Description: "Phone number of the admin.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

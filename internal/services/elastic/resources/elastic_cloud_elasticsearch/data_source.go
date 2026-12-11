@@ -29,121 +29,123 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			// Required
-			"name": {
-				Description:  "The name of the Elasticsearch resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ElasticsearchName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				// Required
+				"name": {
+					Description:  "The name of the Elasticsearch resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ElasticsearchName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			// Computed
-			"location": commonschema.LocationComputed(),
+				// Computed
+				"location": commonschema.LocationComputed(),
 
-			"sku_name": {
-				Description: "The name of the SKU used for this Elasticsearch.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The name of the SKU used for this Elasticsearch.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"elastic_cloud_email_address": {
-				Description: "The Email Address which is associated with this Elasticsearch account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"elastic_cloud_email_address": {
+					Description: "The Email Address which is associated with this Elasticsearch account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"monitoring_enabled": {
-				Description: "Whether monitoring is enabled on this Elasticsearch.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"monitoring_enabled": {
+					Description: "Whether monitoring is enabled on this Elasticsearch.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"logs": {
-				Type:     pluginsdk.TypeList,
-				Optional: true,
-				Computed: true, // azignore:AZS007 - pre-existing violation
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"filtering_tag": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"name": {
-										Description: "The name (key) of the Tag which should be filtered.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"value": {
-										Description: "The value of the Tag which should be filtered.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"action": {
-										Description: "The type of action which is taken when the Tag matches the `name` and `value`.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+				"logs": {
+					Type:     pluginsdk.TypeList,
+					Optional: true,
+					Computed: true, // azignore:AZS007 - pre-existing violation
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"filtering_tag": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"name": {
+											Description: "The name (key) of the Tag which should be filtered.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"value": {
+											Description: "The value of the Tag which should be filtered.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"action": {
+											Description: "The type of action which is taken when the Tag matches the `name` and `value`.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
 
-						"send_azuread_logs": {
-							Description: "Whether the AzureAD Logs are sent to the Elasticsearch cluster.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"send_azuread_logs": {
+								Description: "Whether the AzureAD Logs are sent to the Elasticsearch cluster.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"send_activity_logs": {
-							Description: "Whether the Azure Activity Logs are sent to the Elasticsearch cluster.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"send_activity_logs": {
+								Description: "Whether the Azure Activity Logs are sent to the Elasticsearch cluster.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"send_subscription_logs": {
-							Description: "Whether the Azure Subscription Logs are sent to the Elasticsearch cluster.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+							"send_subscription_logs": {
+								Description: "Whether the Azure Subscription Logs are sent to the Elasticsearch cluster.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"elastic_cloud_deployment_id": {
-				Description: "The ID of the Deployment within Elastic Cloud.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"elastic_cloud_sso_default_url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-			"elastic_cloud_user_id": {
-				Description: "The ID of the User Account within Elastic Cloud.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"elasticsearch_service_url": {
-				Description: "The URL to the Elasticsearch Service associated with this Elasticsearch.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"kibana_service_url": {
-				Description: "The URL to the Kibana Dashboard associated with this Elasticsearch.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"kibana_sso_uri": {
-				Description: "The URI used for SSO to the Kibana Dashboard associated with this Elasticsearch.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"elastic_cloud_deployment_id": {
+					Description: "The ID of the Deployment within Elastic Cloud.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"elastic_cloud_sso_default_url": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+				"elastic_cloud_user_id": {
+					Description: "The ID of the User Account within Elastic Cloud.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"elasticsearch_service_url": {
+					Description: "The URL to the Elasticsearch Service associated with this Elasticsearch.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"kibana_service_url": {
+					Description: "The URL to the Kibana Dashboard associated with this Elasticsearch.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"kibana_sso_uri": {
+					Description: "The URI used for SSO to the Kibana Dashboard associated with this Elasticsearch.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

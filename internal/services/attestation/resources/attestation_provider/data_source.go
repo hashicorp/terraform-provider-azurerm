@@ -29,54 +29,56 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this Attestation Provider.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this Attestation Provider.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"attestation_uri": {
-				Description: "The (Endpoint|URI) of the Attestation Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"attestation_uri": {
+					Description: "The (Endpoint|URI) of the Attestation Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"trust_model": {
-				Description: "Trust model used for the Attestation Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"trust_model": {
+					Description: "Trust model used for the Attestation Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sev_snp_policy_base64": {
-				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sev_snp_policy_base64": {
+					Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"open_enclave_policy_base64": {
-				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"sgx_enclave_policy_base64": {
-				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"open_enclave_policy_base64": {
+					Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"sgx_enclave_policy_base64": {
+					Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tpm_policy_base64": {
-				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"tpm_policy_base64": {
+					Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

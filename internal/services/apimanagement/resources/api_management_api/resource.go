@@ -37,7 +37,7 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.ApiV0ToV1{},
 		}),
 
-		Schema: apiManagementApiSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementApiSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {

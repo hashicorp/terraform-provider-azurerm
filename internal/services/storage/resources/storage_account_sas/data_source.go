@@ -30,173 +30,175 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"connection_string": {
-				Description: "The connection string for the Storage Account to which this SAS applies. Typically directly from the `primary_connection_string` attribute of a terraform created `azurerm_storage_account` resource.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				Sensitive:   true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"connection_string": {
+					Description: "The connection string for the Storage Account to which this SAS applies. Typically directly from the `primary_connection_string` attribute of a terraform created `azurerm_storage_account` resource.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					Sensitive:   true,
+				},
 
-			"https_only": {
-				Description: "Only permit `https` access. If `false`, both `http` and `https` are permitted.",
-				Type:        pluginsdk.TypeBool,
-				Optional:    true,
-				Default:     true,
-			},
+				"https_only": {
+					Description: "Only permit `https` access. If `false`, both `http` and `https` are permitted.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     true,
+				},
 
-			"ip_addresses": {
-				Description: "IP address, or a range of IP addresses, from which to accept requests. When specifying a range, the range is inclusive.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				ValidateFunc: validation.Any(
-					validation.IsIPv4Address,
-					validation.IsIPv4Range,
-				),
-			},
+				"ip_addresses": {
+					Description: "IP address, or a range of IP addresses, from which to accept requests. When specifying a range, the range is inclusive.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					ValidateFunc: validation.Any(
+						validation.IsIPv4Address,
+						validation.IsIPv4Range,
+					),
+				},
 
-			"signed_version": {
-				Description: "The signed storage service version to use to authorize requests made with this account SAS.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				Default:     sasSignedVersion,
-			},
+				"signed_version": {
+					Description: "The signed storage service version to use to authorize requests made with this account SAS.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					Default:     sasSignedVersion,
+				},
 
-			"resource_types": {
-				Type:     pluginsdk.TypeList,
-				Required: true,
-				MaxItems: 1,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"service": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
-						},
+				"resource_types": {
+					Type:     pluginsdk.TypeList,
+					Required: true,
+					MaxItems: 1,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"service": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 
-						"container": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
-						},
+							"container": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 
-						"object": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
+							"object": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 						},
 					},
 				},
-			},
 
-			"services": {
-				Type:     pluginsdk.TypeList,
-				Required: true,
-				MaxItems: 1,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"blob": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
-						},
+				"services": {
+					Type:     pluginsdk.TypeList,
+					Required: true,
+					MaxItems: 1,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"blob": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 
-						"queue": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
-						},
+							"queue": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 
-						"table": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
-						},
+							"table": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 
-						"file": {
-							Type:     pluginsdk.TypeBool,
-							Required: true,
-						},
-					},
-				},
-			},
-
-			// Always in UTC and must be ISO-8601 format
-			"start": {
-				Description:  "The starting time and date of validity of this SAS.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.ISO8601DateTime,
-			},
-
-			// Always in UTC and must be ISO-8601 format
-			"expiry": {
-				Description:  "The expiration time and date of this SAS.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.ISO8601DateTime,
-			},
-
-			"permissions": {
-				Type:     pluginsdk.TypeList,
-				Optional: true,
-				MaxItems: 1,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"read": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"write": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"delete": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"list": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"add": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"create": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"update": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"process": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"tag": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
-
-						"filter": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
+							"file": {
+								Type:     pluginsdk.TypeBool,
+								Required: true,
+							},
 						},
 					},
 				},
-			},
 
-			"sas": {
-				Description: "The computed Account Shared Access Signature (SAS).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				// Always in UTC and must be ISO-8601 format
+				"start": {
+					Description:  "The starting time and date of validity of this SAS.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.ISO8601DateTime,
+				},
+
+				// Always in UTC and must be ISO-8601 format
+				"expiry": {
+					Description:  "The expiration time and date of this SAS.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.ISO8601DateTime,
+				},
+
+				"permissions": {
+					Type:     pluginsdk.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"read": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"write": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"delete": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"list": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"add": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"create": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"update": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"process": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"tag": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+
+							"filter": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
+						},
+					},
+				},
+
+				"sas": {
+					Description: "The computed Account Shared Access Signature (SAS).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

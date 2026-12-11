@@ -47,11 +47,18 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&workspaces.WorkspaceId{}),
 		},
 
-		Schema: databricksWorkspaceRootDbfsCustomerManagedKeySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(databricksWorkspaceRootDbfsCustomerManagedKeyResourceSchema),
 	}
 
+	return r
+}
+
+// databricksWorkspaceRootDbfsCustomerManagedKeyResourceSchema is the schema with the fields that are removed in 6.0.
+func databricksWorkspaceRootDbfsCustomerManagedKeyResourceSchema() map[string]*pluginsdk.Schema {
+	s := databricksWorkspaceRootDbfsCustomerManagedKeySchema()
+
 	if !features.SixPointOh() {
-		r.Schema["key_vault_id"] = &pluginsdk.Schema{
+		s["key_vault_id"] = &pluginsdk.Schema{
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateKeyVaultID,
@@ -63,5 +70,5 @@ func RegisterResource() *pluginsdk.Resource {
 		}
 	}
 
-	return r
+	return s
 }

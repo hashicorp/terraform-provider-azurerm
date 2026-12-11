@@ -51,6 +51,6 @@ func RegisterResource() *pluginsdk.Resource {
 			}),
 		),
 
-		Schema: appConfigurationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(appConfigurationSchema),
 	}
 }

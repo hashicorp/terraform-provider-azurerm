@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: webPubsubSharedPrivateLinkResourceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(webPubsubSharedPrivateLinkResourceSchema),
 	}
 }

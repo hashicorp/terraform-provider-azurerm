@@ -27,82 +27,84 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Virtual Network.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Virtual Network.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"lab_name": {
-				Description:  "The name of the Dev Test Lab.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DevTestLabName(),
-			},
+				"lab_name": {
+					Description:  "The name of the Dev Test Lab.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DevTestLabName(),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"unique_identifier": {
-				Description: "The unique immutable identifier of the Virtual Network.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"unique_identifier": {
+					Description: "The unique immutable identifier of the Virtual Network.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"allowed_subnets": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"allow_public_ip": {
-							Description: "Whether this subnet allows public IP addresses.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"lab_subnet_name": {
-							Description: "The name of the subnet.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"resource_id": {
-							Description: "The resource identifier for the subnet.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"allowed_subnets": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"allow_public_ip": {
+								Description: "Whether this subnet allows public IP addresses.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"lab_subnet_name": {
+								Description: "The name of the subnet.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"resource_id": {
+								Description: "The resource identifier for the subnet.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"subnet_overrides": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"lab_subnet_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"resource_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"use_in_vm_creation_permission": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"use_public_ip_address_permission": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"virtual_network_pool_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"subnet_overrides": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"lab_subnet_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"resource_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"use_in_vm_creation_permission": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"use_public_ip_address_permission": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"virtual_network_pool_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

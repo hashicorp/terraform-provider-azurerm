@@ -37,7 +37,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(6 * time.Hour),
 		},
 
-		Schema: resourceFrontDoorSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceFrontDoorSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(frontDoorCustomizeDiff),
 	}

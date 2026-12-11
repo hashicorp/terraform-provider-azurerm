@@ -31,37 +31,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Backup Vault.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile("^[-a-zA-Z0-9]{2,50}$"),
-					"DataProtection BackupVault name must be 2 - 50 characters long, contain only letters, numbers and hyphens.).",
-				),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Backup Vault.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.StringMatch(
+						regexp.MustCompile("^[-a-zA-Z0-9]{2,50}$"),
+						"DataProtection BackupVault name must be 2 - 50 characters long, contain only letters, numbers and hyphens.).",
+					),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"datastore_type": {
-				Description: "The type of the data store.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"datastore_type": {
+					Description: "The type of the data store.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"redundancy": {
-				Description: "The backup storage redundancy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"redundancy": {
+					Description: "The backup storage redundancy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

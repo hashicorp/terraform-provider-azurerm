@@ -27,44 +27,46 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Maps Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AccountName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Maps Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AccountName(),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"sku_name": {
-				Description: "The SKU of the Azure Maps Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU of the Azure Maps Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
+				"tags": commonschema.Tags(),
 
-			"x_ms_client_id": {
-				Description: "A unique identifier for the Maps Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"x_ms_client_id": {
+					Description: "A unique identifier for the Maps Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"primary_access_key": {
-				Description: "The primary key used to authenticate and authorize access to the Maps REST APIs.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_access_key": {
+					Description: "The primary key used to authenticate and authorize access to the Maps REST APIs.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_access_key": {
-				Description: "The primary key used to authenticate and authorize access to the Maps REST APIs. The second key is given to provide seamless key regeneration.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"secondary_access_key": {
+					Description: "The primary key used to authenticate and authorize access to the Maps REST APIs. The second key is given to provide seamless key regeneration.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 
