@@ -150,8 +150,15 @@ func subnetSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"ip_address_pool": {
-			Type:         pluginsdk.TypeList,
-			Optional:     true,
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			// `addressPrefixes` and `ipamPoolPrefixAllocations` cannot both be specified when creating a
+			// Subnet, so an IP Address Management Pool can only be allocated to an existing address range
+			// outside of Terraform (e.g. in the Portal or an ARM template, when its Virtual Network is
+			// associated with the pool). Computed so that such an allocation is preserved rather than
+			// planned for removal when `ip_address_pool` has never been configured, consistent with the
+			// behaviour of ARM templates. Changing `address_prefixes` still removes the allocation.
+			Computed:     true,
 			MaxItems:     1,
 			ExactlyOneOf: []string{"address_prefixes", "ip_address_pool"},
 			Elem: &pluginsdk.Resource{

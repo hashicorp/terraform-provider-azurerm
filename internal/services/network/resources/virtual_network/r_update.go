@@ -58,6 +58,13 @@ func resourceVirtualNetworkUpdate(d *pluginsdk.ResourceData, meta any) error {
 				payload.Properties.AddressSpace = &virtualnetworks.AddressSpace{}
 			}
 			payload.Properties.AddressSpace.AddressPrefixes = pluginsdk.ExpandStringSlice(v)
+
+			// since `ip_address_pool` is Computed, removing the block in favour of `address_space` doesn't
+			// register as a change to it, so the pool association is removed here instead
+			rawIpAddressPool := d.GetRawConfig().AsValueMap()["ip_address_pool"]
+			if rawIpAddressPool.IsNull() || (rawIpAddressPool.IsKnown() && len(rawIpAddressPool.AsValueSlice()) == 0) {
+				payload.Properties.AddressSpace.IPamPoolPrefixAllocations = nil
+			}
 		} else {
 			payload.Properties.AddressSpace.AddressPrefixes = nil
 		}

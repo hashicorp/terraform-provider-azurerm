@@ -126,6 +126,15 @@ func resourceSubnetUpdate(d *pluginsdk.ResourceData, meta any) error {
 			props.AddressPrefixes = pluginsdk.ExpandStringSlice(addressPrefixesRaw)
 			props.AddressPrefix = nil
 		}
+
+		if len(addressPrefixesRaw) > 0 {
+			// since `ip_address_pool` is Computed, removing the block in favour of `address_prefixes` doesn't
+			// register as a change to it, so the pool allocation is removed here instead
+			rawIpAddressPool := d.GetRawConfig().AsValueMap()["ip_address_pool"]
+			if rawIpAddressPool.IsNull() || (rawIpAddressPool.IsKnown() && len(rawIpAddressPool.AsValueSlice()) == 0) {
+				props.IPamPoolPrefixAllocations = nil
+			}
+		}
 	}
 
 	if d.HasChange("ip_address_pool") {
