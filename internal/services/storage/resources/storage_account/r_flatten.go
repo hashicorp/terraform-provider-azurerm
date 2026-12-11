@@ -248,7 +248,7 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 			return fmt.Errorf("retrieving share properties for %s: %+v", id, err)
 		}
 
-		shareProperties = flattenAccountShareProperties(shareProps.Model)
+		shareProperties = flattenAccountShareProperties(shareProps.Model, d)
 	}
 	if err := d.Set("share_properties", shareProperties); err != nil {
 		return fmt.Errorf("setting `share_properties` for %s: %+v", id, err)
@@ -517,15 +517,16 @@ func flattenAccountBlobPropertiesCorsRule(input *blobservices.CorsRules) []any {
 	return corsRules
 }
 
-func flattenAccountShareProperties(input *fileservices.FileServiceProperties) []any {
+func flattenAccountShareProperties(input *fileservices.FileServiceProperties, d *pluginsdk.ResourceData) []any {
 	output := make([]any, 0)
 
 	if input != nil {
 		if props := input.Properties; props != nil {
 			output = append(output, map[string]any{
-				"cors_rule":        flattenAccountSharePropertiesCorsRule(props.Cors),
-				"retention_policy": flattenAccountShareDeleteRetentionPolicy(props.ShareDeleteRetentionPolicy),
-				"smb":              flattenAccountSharePropertiesSMB(props.ProtocolSettings),
+				"cors_rule":                         flattenAccountSharePropertiesCorsRule(props.Cors),
+				"nfs_encryption_in_transit_enabled": flattenAccountSharePropertiesNfsEncryptionInTransitEnabled(props.ProtocolSettings),
+				"retention_policy":                  flattenAccountShareDeleteRetentionPolicy(props.ShareDeleteRetentionPolicy),
+				"smb":                               flattenAccountSharePropertiesSMB(props.ProtocolSettings, d),
 			})
 		}
 	}
@@ -553,6 +554,14 @@ func flattenAccountSharePropertiesCorsRule(input *fileservices.CorsRules) []any 
 	return corsRules
 }
 
+func flattenAccountSharePropertiesNfsEncryptionInTransitEnabled(input *fileservices.ProtocolSettings) bool {
+	if input == nil || input.Nfs == nil || input.Nfs.EncryptionInTransit == nil {
+		return false
+	}
+
+	return pointer.From(input.Nfs.EncryptionInTransit.Required)
+}
+
 func flattenAccountShareDeleteRetentionPolicy(input *fileservices.DeleteRetentionPolicy) []any {
 	output := make([]any, 0)
 
@@ -572,7 +581,7 @@ func flattenAccountShareDeleteRetentionPolicy(input *fileservices.DeleteRetentio
 	return output
 }
 
-func flattenAccountSharePropertiesSMB(input *fileservices.ProtocolSettings) []any {
+func flattenAccountSharePropertiesSMB(input *fileservices.ProtocolSettings, d *pluginsdk.ResourceData) []any {
 	if input == nil || input.Smb == nil {
 		return []any{}
 	}
@@ -602,7 +611,13 @@ func flattenAccountSharePropertiesSMB(input *fileservices.ProtocolSettings) []an
 		multichannelEnabled = *input.Smb.Multichannel.Enabled
 	}
 
-	if len(versions) == 0 && len(authenticationMethods) == 0 && len(kerberosTicketEncryption) == 0 && len(channelEncryption) == 0 && (input.Smb.Multichannel == nil || input.Smb.Multichannel.Enabled == nil) {
+	encryptionInTransitEnabled := false
+	if input.Smb.EncryptionInTransit != nil {
+		encryptionInTransitEnabled = pointer.From(input.Smb.EncryptionInTransit.Required)
+	}
+
+	_, smbOk := d.GetOk("share_properties.0.smb")
+	if len(versions) == 0 && len(authenticationMethods) == 0 && len(kerberosTicketEncryption) == 0 && len(channelEncryption) == 0 && (input.Smb.Multichannel == nil || input.Smb.Multichannel.Enabled == nil) && (input.Smb.EncryptionInTransit == nil || input.Smb.EncryptionInTransit.Required == nil || (!pointer.From(input.Smb.EncryptionInTransit.Required) && !smbOk)) {
 		return []any{}
 	}
 
@@ -610,6 +625,7 @@ func flattenAccountSharePropertiesSMB(input *fileservices.ProtocolSettings) []an
 		map[string]any{
 			"authentication_types":            authenticationMethods,
 			"channel_encryption_type":         channelEncryption,
+			"encryption_in_transit_enabled":   encryptionInTransitEnabled,
 			"kerberos_ticket_encryption_type": kerberosTicketEncryption,
 			"multichannel_enabled":            multichannelEnabled,
 			"versions":                        versions,
