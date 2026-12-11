@@ -207,14 +207,19 @@ func flattenKubernetesClusterAdvancedNetworking(advancedNetworking *managedclust
 	}
 
 	securityEnabled := false
+	advancedNetworkPolicies := ""
 	if advancedNetworking.Security != nil {
 		securityEnabled = pointer.From(advancedNetworking.Security.Enabled)
+		if advancedNetworking.Security.AdvancedNetworkPolicies != nil {
+			advancedNetworkPolicies = string(*advancedNetworking.Security.AdvancedNetworkPolicies)
+		}
 	}
 
 	return []any{
 		map[string]any{
 			"observability_enabled": observabilityEnabled,
 			"security_enabled":      securityEnabled,
+			"policy":                advancedNetworkPolicies,
 		},
 	}
 }
