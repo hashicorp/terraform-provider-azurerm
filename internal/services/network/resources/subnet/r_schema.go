@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/serviceendpointpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +21,7 @@ import (
 )
 
 func subnetSchema() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	s := map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name of the subnet.",
 			Type:        pluginsdk.TypeString,
@@ -127,19 +128,9 @@ func subnetSchema() map[string]*pluginsdk.Schema {
 								"actions": {
 									Description: "A list of Actions which should be delegated. This list is specific to the service to delegate to.",
 									Type:        pluginsdk.TypeSet,
-									Optional:    true,
+									Computed:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
-										ValidateFunc: validation.StringInSlice([]string{
-											"Microsoft.Network/networkinterfaces/*",
-											"Microsoft.Network/publicIPAddresses/join/action",
-											"Microsoft.Network/publicIPAddresses/read",
-											"Microsoft.Network/virtualNetworks/read",
-											"Microsoft.Network/virtualNetworks/subnets/action",
-											"Microsoft.Network/virtualNetworks/subnets/join/action",
-											"Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action",
-											"Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action",
-										}, false),
 									},
 								},
 							},
@@ -251,4 +242,32 @@ func subnetSchema() map[string]*pluginsdk.Schema {
 			Computed: true,
 		},
 	}
+
+	if !features.SixPointOh() {
+		delegation := s["delegation"].Elem.(*pluginsdk.Resource)
+		serviceDelegation := delegation.Schema["service_delegation"].Elem.(*pluginsdk.Resource)
+
+		serviceDelegation.Schema["actions"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			// Note: O+C because Azure ignores configured values and returns the actions fixed by the delegated service, so omitting this would otherwise cause a persistent diff
+			Computed:   true,
+			Deprecated: "`delegation.service_delegation.actions` will become read-only in v6.0 of the AzureRM Provider, since this property is read-only in the Azure API and any configured value is ignored",
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+				ValidateFunc: validation.StringInSlice([]string{
+					"Microsoft.Network/networkinterfaces/*",
+					"Microsoft.Network/publicIPAddresses/join/action",
+					"Microsoft.Network/publicIPAddresses/read",
+					"Microsoft.Network/virtualNetworks/read",
+					"Microsoft.Network/virtualNetworks/subnets/action",
+					"Microsoft.Network/virtualNetworks/subnets/join/action",
+					"Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action",
+					"Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action",
+				}, false),
+			},
+		}
+	}
+
+	return s
 }
