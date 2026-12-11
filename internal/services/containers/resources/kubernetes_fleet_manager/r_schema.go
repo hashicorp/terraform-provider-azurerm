@@ -6,6 +6,7 @@ package kubernetes_fleet_manager
 import (
 	"context"
 	"errors"
+	"fmt"
 	"regexp"
 	"time"
 
@@ -121,37 +122,16 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				return nil
 			}
 
-			rawConfig := metadata.ResourceDiff.GetRawConfig()
-			if !rawConfig.IsKnown() || rawConfig.IsNull() {
+			var model KubernetesFleetManagerResourceSchema
+			if err := metadata.DecodeDiff(&model); err != nil {
+				return fmt.Errorf("decoding: %+v", err)
+			}
+
+			if len(model.HubProfile) == 0 || len(model.HubProfile[0].ApiServerAccessProfile) == 0 || !model.HubProfile[0].ApiServerAccessProfile[0].PrivateClusterEnabled {
 				return nil
 			}
 
-			hubProfiles := rawConfig.GetAttr("hub_profile")
-			if !hubProfiles.IsKnown() || hubProfiles.IsNull() || hubProfiles.LengthInt() == 0 {
-				return nil
-			}
-
-			hubProfile := hubProfiles.AsValueSlice()[0]
-			if !hubProfile.IsKnown() || hubProfile.IsNull() {
-				return nil
-			}
-
-			accessProfiles := hubProfile.GetAttr("api_server_access_profile")
-			if !accessProfiles.IsKnown() || accessProfiles.IsNull() || accessProfiles.LengthInt() == 0 {
-				return nil
-			}
-
-			accessProfile := accessProfiles.AsValueSlice()[0]
-			if !accessProfile.IsKnown() || accessProfile.IsNull() {
-				return nil
-			}
-
-			privateClusterEnabled := accessProfile.GetAttr("private_cluster_enabled")
-			if !privateClusterEnabled.IsKnown() || privateClusterEnabled.IsNull() || !privateClusterEnabled.True() {
-				return nil
-			}
-
-			if dnsPrefix := hubProfile.GetAttr("dns_prefix"); dnsPrefix.IsKnown() && !dnsPrefix.IsNull() && dnsPrefix.AsString() != "" {
+			if model.HubProfile[0].DnsPrefix != "" {
 				return errors.New("`hub_profile.dns_prefix` cannot be set when `api_server_access_profile.private_cluster_enabled` is true")
 			}
 
@@ -159,26 +139,34 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				return nil
 			}
 
+			if len(model.HubProfile[0].AgentProfile) > 0 && model.HubProfile[0].AgentProfile[0].SubnetId != "" {
+				return nil
+			}
+
+			rawConfig := metadata.ResourceDiff.GetRawConfig()
+			if !rawConfig.IsKnown() || rawConfig.IsNull() {
+				return nil
+			}
+			hubProfiles := rawConfig.GetAttr("hub_profile")
+			if !hubProfiles.IsKnown() || hubProfiles.IsNull() || hubProfiles.LengthInt() == 0 {
+				return nil
+			}
+			hubProfile := hubProfiles.AsValueSlice()[0]
+			if !hubProfile.IsKnown() || hubProfile.IsNull() {
+				return nil
+			}
 			agentProfiles := hubProfile.GetAttr("agent_profile")
 			if !agentProfiles.IsKnown() {
 				return nil
 			}
-
-			if agentProfiles.IsNull() || agentProfiles.LengthInt() == 0 {
-				return errors.New("`hub_profile.agent_profile.subnet_id` is required when creating a private Fleet hub")
+			if !agentProfiles.IsNull() && agentProfiles.LengthInt() > 0 {
+				agentProfile := agentProfiles.AsValueSlice()[0]
+				if !agentProfile.IsKnown() || (!agentProfile.IsNull() && !agentProfile.GetAttr("subnet_id").IsKnown()) {
+					return nil
+				}
 			}
 
-			agentProfile := agentProfiles.AsValueSlice()[0]
-			if !agentProfile.IsKnown() || agentProfile.IsNull() {
-				return nil
-			}
-
-			subnetId := agentProfile.GetAttr("subnet_id")
-			if subnetId.IsKnown() && (subnetId.IsNull() || subnetId.AsString() == "") {
-				return errors.New("`hub_profile.agent_profile.subnet_id` is required when creating a private Fleet hub")
-			}
-
-			return nil
+			return errors.New("`hub_profile.agent_profile.subnet_id` is required when creating a private Fleet hub")
 		},
 	}
 }
