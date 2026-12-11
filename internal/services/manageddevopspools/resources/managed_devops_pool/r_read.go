@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2026-06-02/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	manageddevopspoolsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/helpers"
@@ -39,6 +39,11 @@ func (Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
+			var config ManagedDevOpsPoolModel
+			if err := metadata.Decode(&config); err != nil {
+				return fmt.Errorf("decoding: %+v", err)
+			}
+
 			state := ManagedDevOpsPoolModel{
 				Name:              id.PoolName,
 				ResourceGroupName: id.ResourceGroupName,
@@ -49,15 +54,23 @@ func (Resource) Read() sdk.ResourceFunc {
 				state.Tags = pointer.From(model.Tags)
 
 				if model.Identity != nil {
-					flattenedIdentity, err := identity.FlattenUserAssignedMapToModel(model.Identity)
+					flattenedIdentity, err := identity.FlattenLegacySystemAndUserAssignedMapToModel(model.Identity)
 					if err != nil {
 						return fmt.Errorf("flattening `identity`: %+v", err)
 					}
-					state.Identity = *flattenedIdentity
+
+					if len(flattenedIdentity) > 0 {
+						state.Identity = []identity.ModelUserAssigned{
+							{
+								Type:        flattenedIdentity[0].Type,
+								IdentityIds: flattenedIdentity[0].IdentityIds,
+							},
+						}
+					}
 				}
 
 				if props := model.Properties; props != nil {
-					devCenterProjectId, err := projects.ParseProjectID(props.DevCenterProjectResourceId)
+					devCenterProjectId, err := projects.ParseProjectID(pointer.From(props.DevCenterProjectResourceId))
 					if err != nil {
 						return err
 					}
@@ -76,6 +89,10 @@ func (Resource) Read() sdk.ResourceFunc {
 					if organizationProfile := props.OrganizationProfile; organizationProfile != nil {
 						if azureDevOpsOrganization, ok := organizationProfile.(pools.AzureDevOpsOrganizationProfile); ok {
 							state.AzureDevOpsOrganization = flattenAzureDevOpsOrganizationToModel(azureDevOpsOrganization)
+							// `permissionProfile` is not returned via `GET` request, hence state `Permission` is assigned config value to avoid perpetual change
+							if len(config.AzureDevOpsOrganization) > 0 && len(config.AzureDevOpsOrganization[0].Permission) > 0 {
+								state.AzureDevOpsOrganization[0].Permission = config.AzureDevOpsOrganization[0].Permission
+							}
 						}
 					}
 
