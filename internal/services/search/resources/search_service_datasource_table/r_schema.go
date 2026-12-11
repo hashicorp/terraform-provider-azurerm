@@ -34,7 +34,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: searchValidate.SearchServiceEndpoint,
 		},
 
-		"table_name": {
+		"storage_table_name": {
 			Description:  "The name of the Azure Table Storage table from which to read data.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,

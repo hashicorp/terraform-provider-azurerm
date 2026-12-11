@@ -224,7 +224,7 @@ provider "azurerm" {
 resource "azurerm_search_service_datasource_table" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
-  table_name                   = azurerm_storage_table.test.name
+  storage_table_name           = azurerm_storage_table.test.name
   connection_string_wo         = azurerm_storage_account.test.primary_connection_string
   connection_string_wo_version = 1
 
@@ -240,7 +240,7 @@ func (r SearchServiceDatasourceTableResource) requiresImport(data acceptance.Tes
 resource "azurerm_search_service_datasource_table" "import" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
-  table_name                   = azurerm_storage_table.test.name
+  storage_table_name           = azurerm_storage_table.test.name
   connection_string_wo         = azurerm_storage_account.test.primary_connection_string
   connection_string_wo_version = 1
 }
@@ -263,7 +263,7 @@ resource "azurerm_storage_table" "test2" {
 resource "azurerm_search_service_datasource_table" "test" {
   name                         = "acctestds%[2]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
-  table_name                   = azurerm_storage_table.test2.name
+  storage_table_name           = azurerm_storage_table.test2.name
   table_query                  = "PartitionKey eq 'test'"
   connection_string_wo         = azurerm_storage_account.test.primary_connection_string
   connection_string_wo_version = 1
@@ -334,7 +334,7 @@ provider "azurerm" {
 resource "azurerm_search_service_datasource_table" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
-  table_name                   = azurerm_storage_table.test.name
+  storage_table_name           = azurerm_storage_table.test.name
   connection_string_wo         = azurerm_storage_account.test.primary_connection_string
   connection_string_wo_version = 1
 
@@ -378,7 +378,7 @@ resource "azurerm_role_assignment" "app_keyvault" {
 resource "azurerm_search_service_datasource_table" "test" {
   name                         = "acctestds%[2]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
-  table_name                   = azurerm_storage_table.test.name
+  storage_table_name           = azurerm_storage_table.test.name
   connection_string_wo         = azurerm_storage_account.test.primary_connection_string
   connection_string_wo_version = 1
 
@@ -439,7 +439,7 @@ ephemeral "azurerm_key_vault_secret" "wo_test" {
 resource "azurerm_search_service_datasource_table" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
-  table_name                   = azurerm_storage_table.test.name
+  storage_table_name           = azurerm_storage_table.test.name
   connection_string_wo         = ephemeral.azurerm_key_vault_secret.wo_test.value
   connection_string_wo_version = %d
 

@@ -43,9 +43,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: `model` was nil", *resourceId)
 			}
 
+			if resp.Model.Type != datasources.SearchIndexerDataSourceTypeAzuretable {
+				return fmt.Errorf("updating %s: expected `type` to be `%s` but got `%s`", *resourceId, datasources.SearchIndexerDataSourceTypeAzuretable, resp.Model.Type)
+			}
+
 			existing := *resp.Model
-			if metadata.ResourceData.HasChange("table_name") {
-				existing.Container.Name = state.TableName
+			if metadata.ResourceData.HasChange("storage_table_name") {
+				existing.Container.Name = state.StorageTableName
 			}
 
 			if metadata.ResourceData.HasChange("table_query") {

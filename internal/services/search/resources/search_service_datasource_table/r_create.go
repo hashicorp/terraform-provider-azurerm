@@ -56,7 +56,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Name: model.Name,
 				Type: datasources.SearchIndexerDataSourceTypeAzuretable,
 				Container: datasources.SearchIndexerDataContainer{
-					Name: model.TableName,
+					Name: model.StorageTableName,
 				},
 				Credentials: datasources.DataSourceCredentials{
 					ConnectionString: pointer.To(woConnectionString.AsString()),

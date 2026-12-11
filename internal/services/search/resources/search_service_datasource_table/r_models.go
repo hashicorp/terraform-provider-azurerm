@@ -8,7 +8,7 @@ import "github.com/hashicorp/terraform-provider-azurerm/internal/services/search
 type SearchServiceDatasourceTableModel struct {
 	Name                      string                                      `tfschema:"name"`
 	SearchServiceEndpoint     string                                      `tfschema:"search_service_endpoint"`
-	TableName                 string                                      `tfschema:"table_name"`
+	StorageTableName          string                                      `tfschema:"storage_table_name"`
 	ConnectionStringWOVersion int64                                       `tfschema:"connection_string_wo_version"`
 	Description               string                                      `tfschema:"description"`
 	TableQuery                string                                      `tfschema:"table_query"`

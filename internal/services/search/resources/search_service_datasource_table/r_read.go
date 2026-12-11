@@ -40,7 +40,11 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			if respModel := resp.Model; respModel != nil {
-				state.TableName = respModel.Container.Name
+				if respModel.Type != datasources.SearchIndexerDataSourceTypeAzuretable {
+					return fmt.Errorf("retrieving %s: expected `type` to be `%s` but got `%s`", *resourceId, datasources.SearchIndexerDataSourceTypeAzuretable, respModel.Type)
+				}
+
+				state.StorageTableName = respModel.Container.Name
 				state.TableQuery = pointer.From(respModel.Container.Query)
 				state.Description = pointer.From(respModel.Description)
 				if policy, ok := respModel.DataDeletionDetectionPolicy.(datasources.SoftDeleteColumnDeletionDetectionPolicy); ok {

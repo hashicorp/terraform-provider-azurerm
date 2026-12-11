@@ -42,7 +42,7 @@ resource "azurerm_storage_table" "example" {
 resource "azurerm_search_service_datasource_table" "example" {
   name                         = "example-search-service-datasource-table"
   search_service_endpoint      = azurerm_search_service.example.endpoint
-  table_name                   = azurerm_storage_table.example.name
+  storage_table_name           = azurerm_storage_table.example.name
   connection_string_wo         = azurerm_storage_account.example.primary_connection_string
   connection_string_wo_version = 1
 }
@@ -62,11 +62,13 @@ The following arguments are supported:
 
 * `connection_string_wo` - (Required, Write-Only) The connection string to the Azure Table Storage account.
 
+~> **Note:** `connection_string_wo` must be in one of the following formats: `ResourceId=<resource ID>;`, `DefaultEndpointsProtocol=https;AccountName=<account name>;AccountKey=<account key>;`, or `TableEndpoint=<table endpoint URI>;SharedAccessSignature=<shared access signature>;`.
+
 * `connection_string_wo_version` - (Required) An integer value used to trigger an update for `connection_string_wo`.
 
 ~> **Note:** `connection_string_wo_version` must be `1` or greater and should be incremented when updating `connection_string_wo`.
 
-* `table_name` - (Required) The name of the Azure Table Storage table from which to read data.
+* `storage_table_name` - (Required) The name of the Azure Table Storage table from which to read data.
 
 * `description` - (Optional) A description for this Search Service Table Data Source.
 
