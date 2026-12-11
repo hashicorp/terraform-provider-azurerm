@@ -35,7 +35,10 @@ func resourceSubnetRouteTableAssociationRead(d *pluginsdk.ResourceData, meta any
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	model := resp.Model
+	return resourceSubnetRouteTableAssociationFlatten(d, id, resp.Model)
+}
+
+func resourceSubnetRouteTableAssociationFlatten(d *pluginsdk.ResourceData, id *commonids.SubnetId, model *subnets.Subnet) error {
 	if model == nil {
 		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
@@ -55,5 +58,5 @@ func resourceSubnetRouteTableAssociationRead(d *pluginsdk.ResourceData, meta any
 	d.Set("subnet_id", model.Id)
 	d.Set("route_table_id", routeTable.Id)
 
-	return nil
+	return pluginsdk.SetResourceIdentityData(d, id)
 }
