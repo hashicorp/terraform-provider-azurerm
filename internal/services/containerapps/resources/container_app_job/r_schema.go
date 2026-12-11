@@ -36,9 +36,11 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"workload_profile_name": {
-			Description:  "The name of the workload profile to use for the Container App Job.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
+			Description: "The name of the workload profile to use for the Container App Job.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// Note: O+C because Azure defaults to Consumption in workload profiles environments but returns null in Consumption-only environments.
+			Computed:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
