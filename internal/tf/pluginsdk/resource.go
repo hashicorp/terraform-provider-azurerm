@@ -15,6 +15,8 @@ type (
 	Resource               = schema.Resource
 	ResourceData           = schema.ResourceData
 	ResourceDiff           = schema.ResourceDiff
+	ResourceIdentity       = schema.ResourceIdentity
+	ResourceImporter       = schema.ResourceImporter
 	SchemaDiffSuppressFunc = schema.SchemaDiffSuppressFunc
 	StateUpgrader          = schema.StateUpgrader
 	SchemaValidateFunc     = func(any, string) ([]string, []error)
