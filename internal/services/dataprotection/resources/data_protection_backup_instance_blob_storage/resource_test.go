@@ -114,7 +114,18 @@ func TestAccDataProtectionBackupInstanceBlobStorage_hybridPolicyNoContainers(t *
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config:      r.hybridNoContainers(data),
-			ExpectError: regexp.MustCompile("backup policy has a vault default retention set; storage_account_container_names cannot be empty"),
+			ExpectError: regexp.MustCompile("`storage_account_container_names` must be specified when the backup policy has `vault_default_retention_duration` set"),
+		},
+	})
+}
+
+func TestAccDataProtectionBackupInstanceBlobStorage_vaultOnlyPolicyNoContainers(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_data_protection_backup_instance_blob_storage", "test")
+	r := DataProtectionBackupInstanceBlobStorageResource{}
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.vaultOnlyNoContainers(data),
+			ExpectError: regexp.MustCompile("`storage_account_container_names` must be specified when the backup policy has `vault_default_retention_duration` set"),
 		},
 	})
 }
@@ -338,6 +349,29 @@ resource "azurerm_data_protection_backup_instance_blob_storage" "test" {
   depends_on = [azurerm_role_assignment.test]
 }
 `, template, data.RandomInteger)
+}
+
+func (r DataProtectionBackupInstanceBlobStorageResource) vaultOnlyNoContainers(data acceptance.TestData) string {
+	template := r.template(data)
+	return fmt.Sprintf(`
+%s
+resource "azurerm_data_protection_backup_policy_blob_storage" "vault_only" {
+  name                             = "acctest-dbp-vault-%d"
+  vault_id                         = azurerm_data_protection_backup_vault.test.id
+  backup_repeating_time_intervals  = ["R/2024-05-08T11:30:00+00:00/P1W"]
+  vault_default_retention_duration = "P7D"
+}
+
+resource "azurerm_data_protection_backup_instance_blob_storage" "test" {
+  name               = "acctest-dbi-%d"
+  location           = azurerm_resource_group.test.location
+  vault_id           = azurerm_data_protection_backup_vault.test.id
+  storage_account_id = azurerm_storage_account.test.id
+  backup_policy_id   = azurerm_data_protection_backup_policy_blob_storage.vault_only.id
+
+  depends_on = [azurerm_role_assignment.test]
+}
+`, template, data.RandomInteger, data.RandomInteger)
 }
 
 func (r DataProtectionBackupInstanceBlobStorageResource) completeUpdate(data acceptance.TestData) string {

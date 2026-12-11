@@ -6,7 +6,6 @@ package data_protection_backup_instance_blob_storage
 import (
 	"errors"
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -64,20 +63,13 @@ func resourceDataProtectionBackupInstanceBlobStorageCreateUpdate(d *schema.Resou
 	// need to know if the backup policy is hybrid or vault type; see https://github.com/hashicorp/terraform-provider-azurerm/issues/15844 for partial discussion
 	policyInfoResp, err := policyClient.BackupPoliciesGet(ctx, *policyId)
 	if err != nil {
-		if response.WasNotFound(policyInfoResp.HttpResponse) {
-			log.Printf("[DEBUG] %s does not exist", policyId)
-			return nil
-		}
 		return fmt.Errorf("retrieving %s: %+v", policyId, err)
 	}
 	vaultDefaultRetentionDurationSet := false
 	if policyInfoResp.Model != nil {
 		if policyInfoResp.Model.Properties != nil {
 			if props, ok := policyInfoResp.Model.Properties.(basebackuppolicyresources.BackupPolicy); ok {
-				vaultDefaultRetentionDuration := helpers.FlattenBackupPolicyBlobStorageDefaultRetentionRuleDuration(props.PolicyRules, basebackuppolicyresources.DataStoreTypesVaultStore)
-				if vaultDefaultRetentionDuration != nil {
-					vaultDefaultRetentionDurationSet = true
-				}
+				vaultDefaultRetentionDurationSet = helpers.FlattenBackupPolicyBlobStorageDefaultRetentionRuleDuration(props.PolicyRules, basebackuppolicyresources.DataStoreTypesVaultStore) != ""
 			}
 		}
 	}
@@ -108,8 +100,8 @@ func resourceDataProtectionBackupInstanceBlobStorageCreateUpdate(d *schema.Resou
 				},
 			},
 		}
-	} else if vaultDefaultRetentionDurationSet && len(v.([]any)) == 0 {
-		return fmt.Errorf("backup policy has a vault default retention set; storage_account_container_names cannot be empty")
+	} else if vaultDefaultRetentionDurationSet {
+		return errors.New("`storage_account_container_names` must be specified when the backup policy has `vault_default_retention_duration` set")
 	}
 
 	if d.IsNewResource() {

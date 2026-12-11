@@ -7,11 +7,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
 )
 
-func FlattenBackupPolicyBlobStorageDefaultRetentionRuleDuration(input []basebackuppolicyresources.BasePolicyRule, dsType basebackuppolicyresources.DataStoreTypes) any {
-	if input == nil {
-		return nil
-	}
-
+func FlattenBackupPolicyBlobStorageDefaultRetentionRuleDuration(input []basebackuppolicyresources.BasePolicyRule, dsType basebackuppolicyresources.DataStoreTypes) string {
 	for _, item := range input {
 		if retentionRule, ok := item.(basebackuppolicyresources.AzureRetentionRule); ok && retentionRule.IsDefault != nil && *retentionRule.IsDefault {
 			if len(retentionRule.Lifecycles) > 0 {
@@ -23,5 +19,6 @@ func FlattenBackupPolicyBlobStorageDefaultRetentionRuleDuration(input []baseback
 			}
 		}
 	}
-	return nil
+
+	return ""
 }
