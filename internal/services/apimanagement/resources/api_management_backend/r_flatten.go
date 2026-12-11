@@ -4,6 +4,7 @@
 package api_management_backend
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -60,38 +61,43 @@ func flattenApiManagementBackendCircuitBreakerFailureCondition(input *backend.Ci
 	return append(results, result)
 }
 
-func flattenApiManagementBackendCredentials(input *backend.BackendCredentialsContract) []any {
+func flattenApiManagementBackendCredentials(input *backend.BackendCredentialsContract, existingParameter string, existingHeader map[string]any, existingQuery map[string]any) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
 	}
 	result := make(map[string]any)
-	result["authorization"] = flattenApiManagementBackendCredentialsAuthorization(input.Authorization)
+	result["authorization"] = flattenApiManagementBackendCredentialsAuthorization(input.Authorization, existingParameter)
 	if input.Certificate != nil {
 		result["certificate"] = *input.Certificate
 	}
-	result["header"] = flattenApiManagementBackendCredentialsObject(input.Header)
-	result["query"] = flattenApiManagementBackendCredentialsObject(input.Query)
+	result["header"] = flattenApiManagementBackendCredentialsObject(input.Header, existingHeader)
+	result["query"] = flattenApiManagementBackendCredentialsObject(input.Query, existingQuery)
 	return append(results, result)
 }
 
-func flattenApiManagementBackendCredentialsObject(input *map[string][]string) map[string]any {
+func flattenApiManagementBackendCredentialsObject(input *map[string][]string, existing map[string]any) map[string]any {
 	results := make(map[string]any)
+	maps.Copy(results, existing)
 	if input == nil {
 		return results
 	}
+	// the API returns the keys with null values, so the values from config/state are preserved unless the API returns one
 	for k, v := range *input {
-		results[k] = strings.Join(v, ",")
+		if joined := strings.Join(v, ","); joined != "" {
+			results[k] = joined
+		}
 	}
 	return results
 }
 
-func flattenApiManagementBackendCredentialsAuthorization(input *backend.BackendAuthorizationHeaderCredentials) []any {
+func flattenApiManagementBackendCredentialsAuthorization(input *backend.BackendAuthorizationHeaderCredentials, existingParameter string) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
 	}
 	result := make(map[string]any)
+	result["parameter"] = existingParameter
 	if parameter := input.Parameter; parameter != "" {
 		result["parameter"] = parameter
 	}
@@ -101,12 +107,13 @@ func flattenApiManagementBackendCredentialsAuthorization(input *backend.BackendA
 	return append(results, result)
 }
 
-func flattenApiManagementBackendProxy(input *backend.BackendProxyContract) []any {
+func flattenApiManagementBackendProxy(input *backend.BackendProxyContract, existingPassword string) []any {
 	results := make([]any, 0)
 	if input == nil {
 		return results
 	}
 	result := make(map[string]any)
+	result["password"] = existingPassword
 	if password := input.Password; password != nil {
 		result["password"] = *password
 	}
