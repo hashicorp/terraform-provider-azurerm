@@ -33,15 +33,20 @@ func resourceVmwarePrivateCloudRead(d *pluginsdk.ResourceData, meta any) error {
 		if response.WasNotFound(resp.HttpResponse) {
 			log.Printf("[INFO] %s was not found - removing from state", *id)
 			d.SetId("")
-			return nil
+			return pluginsdk.SetResourceIdentityData(d, id)
 		}
 
 		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
+
+	return resourceVmwarePrivateCloudFlatten(d, id, resp.Model)
+}
+
+func resourceVmwarePrivateCloudFlatten(d *pluginsdk.ResourceData, id *privateclouds.PrivateCloudId, model *privateclouds.PrivateCloud) error {
 	d.Set("name", id.PrivateCloudName)
 	d.Set("resource_group_name", id.ResourceGroupName)
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		d.Set("location", location.NormalizeNilable(model.Location))
 		props := model.Properties
 

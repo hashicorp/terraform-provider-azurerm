@@ -87,5 +87,8 @@ func resourceVmwarePrivateCloudCreate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	d.SetId(id.ID())
+	if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
+		return err
+	}
 	return resourceVmwarePrivateCloudRead(d, meta)
 }
