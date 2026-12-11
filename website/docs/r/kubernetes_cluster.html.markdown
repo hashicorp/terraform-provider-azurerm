@@ -567,6 +567,10 @@ A `node_network_profile` block supports the following:
 
 * `application_security_group_ids` - (Optional) A list of Application Security Group IDs which should be associated with this Node Pool.
 
+* `dranet_managed_enabled` - (Optional) Whether AKS manages DRANET for this Node Pool. Defaults to `false`.
+
+-> **Note:** `dranet_managed_enabled` cannot be set to `true` when `network_plugin` is `none` in `network_profile` or `mode` is `Auto` in `node_provisioning_profile`. Managed DRANET requires Kubernetes `1.35` or later and an RDMA-capable VM size. See the [AKS managed DRANET documentation](https://learn.microsoft.com/azure/aks/managed-support-for-dranet) for supported node pools and workload requirements.
+
 * `node_public_ip_tags` - (Optional) Specifies a mapping of tags to the instance-level public IPs. Changing this forces a new resource to be created.
 
 ---

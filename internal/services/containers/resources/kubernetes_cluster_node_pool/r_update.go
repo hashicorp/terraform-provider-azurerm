@@ -201,7 +201,19 @@ func resourceKubernetesClusterNodePoolUpdate(d *pluginsdk.ResourceData, meta any
 	}
 
 	if d.HasChange("node_network_profile") {
-		props.NetworkProfile = expandAgentPoolNetworkProfile(d.Get("node_network_profile").([]any))
+		networkProfile := expandAgentPoolNetworkProfile(d.Get("node_network_profile").([]any))
+
+		// DRANET has to be explicitly set to `Unmanaged` to disable it
+		if !d.Get("node_network_profile.0.dranet_managed_enabled").(bool) && props.NetworkProfile != nil && props.NetworkProfile.Dranet != nil && pointer.From(props.NetworkProfile.Dranet.Mode) == agentpools.DRANETModeManaged {
+			if networkProfile == nil {
+				networkProfile = &agentpools.AgentPoolNetworkProfile{}
+			}
+			networkProfile.Dranet = &agentpools.DRANETProfile{
+				Mode: pointer.To(agentpools.DRANETModeUnmanaged),
+			}
+		}
+
+		props.NetworkProfile = networkProfile
 	}
 
 	if d.HasChange("security") {
