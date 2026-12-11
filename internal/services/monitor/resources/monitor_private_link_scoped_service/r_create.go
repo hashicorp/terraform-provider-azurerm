@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2019-10-17-preview/privatelinkscopedresources"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2021-07-01-preview/privatelinkscopesapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -20,11 +21,30 @@ import (
 
 func resourceMonitorPrivateLinkScopedServiceCreate(d *pluginsdk.ResourceData, meta any) error {
 	subscriptionId := account.From(meta).SubscriptionId
+	resourceGroupName := d.Get("resource_group_name").(string)
+	scopeName := d.Get("scope_name").(string)
+	if scopeResourceGroupName, ok := d.GetOk("scope_resource_group_name"); ok {
+		resourceGroupName = scopeResourceGroupName.(string)
+	}
+	if scopeSubscriptionId, ok := d.GetOk("scope_subscription_id"); ok {
+		subscriptionId = scopeSubscriptionId.(string)
+	}
 	client := monitorclient.From(meta).PrivateLinkScopedResourcesClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
 
-	id := privatelinkscopedresources.NewScopedResourceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("scope_name").(string), d.Get("name").(string))
+	if scopeIdRaw, ok := d.GetOk("scope_resource_id"); ok {
+		scopeId, err := privatelinkscopesapis.ParsePrivateLinkScopeID(scopeIdRaw.(string))
+		if err != nil {
+			return fmt.Errorf("parsing scope ID: %+v", err)
+		}
+
+		subscriptionId = scopeId.SubscriptionId
+		resourceGroupName = scopeId.ResourceGroupName
+		scopeName = scopeId.PrivateLinkScopeName
+	}
+
+	id := privatelinkscopedresources.NewScopedResourceID(subscriptionId, resourceGroupName, scopeName, d.Get("name").(string))
 
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
