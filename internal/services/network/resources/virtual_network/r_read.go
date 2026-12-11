@@ -4,12 +4,12 @@
 package virtual_network
 
 import (
-	"bytes"
 	"cmp"
 	"context"
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -47,39 +47,99 @@ func resourceVirtualNetworkRead(d *pluginsdk.ResourceData, meta any) error {
 	return nil
 }
 
-func resourceVirtualNetworkSchemaSubnetHash(v any) int {
-	m, ok := v.(map[string]any)
-	if !ok {
-		return 0
+func resourceVirtualNetworkSchemaSubnetHash(subnetResource *pluginsdk.Resource) pluginsdk.SchemaSetFunc {
+	baseHash := pluginsdk.HashResource(subnetResource)
+
+	return func(v any) int {
+		m, ok := v.(map[string]any)
+		if !ok {
+			return 0
+		}
+
+		// Sort service endpoints by (service, network_identifier) so their order doesn't affect the set hash.
+		if endpoints, ok := m["service_endpoint"].([]any); ok && len(endpoints) > 1 {
+			sorted := slices.Clone(endpoints)
+			slices.SortFunc(sorted, compareServiceEndpointMaps)
+
+			m = maps.Clone(m)
+			m["service_endpoint"] = sorted
+		}
+
+		return baseHash(m)
+	}
+}
+
+// virtualNetworkSubnetServiceEndpointDiffSuppress suppresses reorder-only diffs on
+// `subnet.<hash>.service_endpoint` when diffSet runs its `all = true` pass (e.g. when a sibling subnet changes).
+func virtualNetworkSubnetServiceEndpointDiffSuppress(k, _, _ string, d *pluginsdk.ResourceData) bool {
+	if d == nil {
+		return false
 	}
 
-	// sort service endpoints (by service then identifier) so their order doesn't affect the hash
-	if endpoints, ok := m["service_endpoint"].([]any); ok && len(endpoints) > 1 {
-		sorted := slices.Clone(endpoints) // avoid changing original slice
-		slices.SortFunc(sorted, func(a, b any) int {
-			aMap, _ := a.(map[string]any)
-			bMap, _ := b.(map[string]any)
-
-			aService, _ := aMap["service"].(string)
-			bService, _ := bMap["service"].(string)
-			aNetworkId, _ := aMap["network_identifier"].(string)
-			bNetworkId, _ := bMap["network_identifier"].(string)
-
-			return cmp.Or(
-				strings.Compare(aService, bService),
-				strings.Compare(aNetworkId, bNetworkId),
-			)
-		})
-
-		m = maps.Clone(m) // avoid changing original map
-		m["service_endpoint"] = sorted
+	// k is of the form "subnet.<hash>.service_endpoint.<idx>.<field>" or "subnet.<hash>.service_endpoint.#"
+	parts := strings.Split(k, ".")
+	if len(parts) < 3 || parts[0] != "subnet" || parts[2] != "service_endpoint" {
+		return false
 	}
 
-	// Use default hash from sdkV2
-	var buf bytes.Buffer
-	pluginsdk.SerializeResourceForHash(&buf, m, resourceVirtualNetworkSchema()["subnet"].Elem.(*pluginsdk.Resource))
+	hash, err := strconv.Atoi(parts[1])
+	if err != nil {
+		return false
+	}
 
-	return pluginsdk.HashString(buf.String())
+	// Read from the top-level "subnet" set rather than "subnet.<hash>.service_endpoint":
+	// d.GetChange on a removed set element's sub-key falls back to state via ReadFieldMerge,
+	// which would falsely suppress removal of the old set element and leave a corrupt partial subnet.
+	oldRaw, newRaw := d.GetChange("subnet")
+	oldSet, okOld := oldRaw.(*pluginsdk.Set)
+	newSet, okNew := newRaw.(*pluginsdk.Set)
+	if !okOld || !okNew {
+		return false
+	}
+
+	findEndpointsByHash := func(s *pluginsdk.Set) ([]any, bool) {
+		for _, elem := range s.List() {
+			if s.F(elem) == hash {
+				m, ok := elem.(map[string]any)
+				if !ok {
+					return nil, false
+				}
+				endpoints, ok := m["service_endpoint"].([]any)
+				return endpoints, ok
+			}
+		}
+		return nil, false
+	}
+
+	oldList, foundOld := findEndpointsByHash(oldSet)
+	newList, foundNew := findEndpointsByHash(newSet)
+	if !foundOld || !foundNew || len(oldList) == 0 || len(oldList) != len(newList) {
+		return false
+	}
+
+	oldSorted := slices.Clone(oldList)
+	newSorted := slices.Clone(newList)
+	slices.SortFunc(oldSorted, compareServiceEndpointMaps)
+	slices.SortFunc(newSorted, compareServiceEndpointMaps)
+
+	return slices.EqualFunc(oldSorted, newSorted, func(a, b any) bool {
+		return compareServiceEndpointMaps(a, b) == 0
+	})
+}
+
+func compareServiceEndpointMaps(a, b any) int {
+	aMap, _ := a.(map[string]any)
+	bMap, _ := b.(map[string]any)
+
+	aService, _ := aMap["service"].(string)
+	bService, _ := bMap["service"].(string)
+	aNetworkId, _ := aMap["network_identifier"].(string)
+	bNetworkId, _ := bMap["network_identifier"].(string)
+
+	return cmp.Or(
+		strings.Compare(aService, bService),
+		strings.Compare(aNetworkId, bNetworkId),
+	)
 }
 
 func getExistingSubnet(ctx context.Context, client virtualnetworks.VirtualNetworksClient, id commonids.VirtualNetworkId, subnetName string) (*virtualnetworks.Subnet, error) {
