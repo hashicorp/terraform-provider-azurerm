@@ -5,13 +5,12 @@ package dynatrace_tag_rules
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dynatrace/2023-04-27/monitors"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "Name of the Dynatrace tag rules.",
 			Type:         pluginsdk.TypeString,
@@ -34,7 +33,7 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 			Optional:    true,
 			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"send_azure_active_directory_logs_enabled": {
 						Description: "Send Azure Active Directory logs.",
 						Type:        pluginsdk.TypeBool,
@@ -61,7 +60,7 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"action": {
 									Description: "Action of the filtering tag.",
 									Type:        pluginsdk.TypeString,
@@ -98,13 +97,13 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 			Optional:    true,
 			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"filtering_tag": {
 						Description: "Filtering tag for the metric rule.",
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"action": {
 									Description: "Action of the filtering tag.",
 									Type:        pluginsdk.TypeString,
@@ -143,6 +142,6 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

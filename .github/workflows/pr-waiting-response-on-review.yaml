@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   add-or-remove-waiting-response:
+    name: add-or-remove-waiting-response
     runs-on: ubuntu-latest
     outputs:
       ghrepo: ${{ steps.env_vars.outputs.ghrepo }}
@@ -47,15 +48,17 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
   add-waiting-response:
+    name: add-waiting-response
     needs: add-or-remove-waiting-response
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
+      pull-requests: write # adds the waiting-response label
     if: needs.add-or-remove-waiting-response.outputs.artifact_outcome == 'success' && needs.add-or-remove-waiting-response.outputs.action == 'add-waiting-response'
     steps:
       - run: |
-          curl -X POST -H "Accept: application/vnd.github+json" -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHOWNER}/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHREPO}/issues/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_PRNUMBER}/labels" -d '{"labels":["waiting-response"]}'
+          curl -X POST -H "Accept: application/vnd.github+json" -H "Authorization: token ${GITHUB_TOKEN}" "https://api.github.com/repos/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHOWNER}/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHREPO}/issues/${NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_PRNUMBER}/labels" -d '{"labels":["waiting-response"]}'
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHOWNER: ${{ needs.add-or-remove-waiting-response.outputs.ghowner }}
           NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_GHREPO: ${{ needs.add-or-remove-waiting-response.outputs.ghrepo }}
           NEEDS_ADD_OR_REMOVE_WAITING_RESPONSE_OUTPUTS_PRNUMBER: ${{ needs.add-or-remove-waiting-response.outputs.prnumber }}
@@ -65,8 +68,8 @@ jobs:
     if: needs.add-or-remove-waiting-response.outputs.artifact_outcome == 'success' && needs.add-or-remove-waiting-response.outputs.action == 'remove-waiting-response'
     uses: $/.github/workflows/issue-remove-label.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow removes the label
+      pull-requests: write # the called workflow removes the label
     with:
       label-name: "waiting-response"
       issue-number: ${{ needs.add-or-remove-waiting-response.outputs.prnumber }}

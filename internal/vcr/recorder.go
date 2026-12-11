@@ -180,7 +180,7 @@ func GetRecorder(testName string, subscriptionId string) (*recorder.Recorder, er
 		}, recorder.BeforeSaveHook),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create recorder for %s: %+v", testName, err)
+		return nil, fmt.Errorf("creating recorder for %s: %+v", testName, err)
 	}
 
 	recorders[testName] = r
@@ -196,7 +196,7 @@ func StopRecorder(testName string) error {
 		err := r.Stop()
 		delete(recorders, testName)
 		if err != nil {
-			return fmt.Errorf("failed to stop recorder for %s: %+v", testName, err)
+			return fmt.Errorf("stopping recorder for %s: %+v", testName, err)
 		}
 	}
 	return nil

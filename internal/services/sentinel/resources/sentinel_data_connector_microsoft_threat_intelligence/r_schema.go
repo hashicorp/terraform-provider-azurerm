@@ -5,13 +5,12 @@ package sentinel_data_connector_microsoft_threat_intelligence
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2023-09-01/workspaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (s Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (s Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name which should be used for this Microsoft Threat Intelligence Data Connector.",
 			Type:         pluginsdk.TypeString,
@@ -48,6 +47,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (s Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (s Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

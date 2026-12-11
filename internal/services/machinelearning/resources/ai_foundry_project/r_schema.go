@@ -16,9 +16,10 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this AI Foundry Project.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_-]{2,32}$"),
 				"AI Services Project name must be 2 - 32 characters long, contain only letters, numbers and hyphens.",
@@ -28,6 +29,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"ai_services_hub_id": {
+			Description:  "The AI Foundry ID under which this Project should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -37,14 +39,16 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"identity": commonschema.SystemAssignedUserAssignedIdentityOptional(),
 
 		"high_business_impact_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether High Business Impact (HBI) should be enabled. Enabling this setting will reduce diagnostic data collected by the service.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 			// NOTE: O+C creating a project that has encryption enabled with system assigned identity will set this property to true
 			Computed: true,
 			ForceNew: true,
 		},
 
 		"primary_user_assigned_identity": {
+			Description:  "The User Assigned Identity ID that represents the AI Foundry Hub identity. This must be set when enabling encryption with a User Assigned Identity.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateUserAssignedIdentityID,
@@ -52,12 +56,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
+			Description:  "The description of this AI Foundry Project.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"friendly_name": {
+			Description:  "The display name of this AI Foundry Project.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -70,8 +76,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"project_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The immutable project ID associated with this AI Foundry Project.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

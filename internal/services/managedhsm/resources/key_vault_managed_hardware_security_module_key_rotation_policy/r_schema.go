@@ -11,12 +11,14 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"managed_hsm_key_id": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The ID of the Managed HSM Key.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"expire_after": {
+			Description:  "The expiration duration on a newly rotated key as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations). The minimum duration is `P28D`.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.ISO8601DurationBetween("P28D", "P100Y"),
@@ -24,6 +26,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		// notify not supported in HSM Key, only rotate is supported
 		"time_after_creation": {
+			Description:  "Rotate automatically at a duration after key creation as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations).",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.ISO8601DurationBetween("P28D", "P100Y"),
@@ -34,6 +37,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"time_before_expiry": {
+			Description:  "Rotate automatically at a duration before key expiry as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations).",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.ISO8601Duration,
