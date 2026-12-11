@@ -99,6 +99,28 @@ func TestAccMonitorAlertProcessingRuleActionGroup_update(t *testing.T) {
 	})
 }
 
+func TestAccMonitorAlertProcessingRuleActionGroup_nameWithSpaces(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_monitor_alert_processing_rule_action_group", "test")
+	r := MonitorAlertProcessingRuleActionGroupResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.nameWithSpaces(data, "before"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.nameWithSpaces(data, "after"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func (r MonitorAlertProcessingRuleActionGroupResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := alertprocessingrules.ParseActionRuleID(state.ID)
 	if err != nil {
@@ -274,6 +296,34 @@ resource "azurerm_monitor_alert_processing_rule_action_group" "test" {
   }
 }
 `, r.template(data), data.RandomInteger)
+}
+
+func (MonitorAlertProcessingRuleActionGroupResource) nameWithSpaces(data acceptance.TestData, description string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctest-rg-aprag-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_monitor_action_group" "test" {
+  name                = "acctest-ag-%[1]d"
+  resource_group_name = azurerm_resource_group.test.name
+  short_name          = "acctest-ag"
+}
+
+resource "azurerm_monitor_alert_processing_rule_action_group" "test" {
+  name                 = "acctest Monitor Rule %[1]d"
+  resource_group_name  = azurerm_resource_group.test.name
+  add_action_group_ids = [azurerm_monitor_action_group.test.id]
+  scopes               = [azurerm_resource_group.test.id]
+  description          = "%[3]s"
+  enabled              = false
+}
+`, data.RandomInteger, data.Locations.Primary, description)
 }
 
 func (MonitorAlertProcessingRuleActionGroupResource) template(data acceptance.TestData) string {

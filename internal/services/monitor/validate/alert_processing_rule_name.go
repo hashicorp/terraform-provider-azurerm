@@ -10,5 +10,5 @@ import (
 )
 
 func AlertProcessingRuleName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^([a-zA-Z\d])[a-zA-Z\d-_]*$`), "should begin with a letter or number, contain only letters, numbers, underscores and hyphens")(i, k)
+	return validation.StringMatch(regexp.MustCompile(`^[a-zA-Z\d]([a-zA-Z\d _-]*[a-zA-Z\d_-])?$`), "should begin with a letter or number, contain only letters, numbers, spaces, underscores and hyphens, and not end with a space")(i, k)
 }

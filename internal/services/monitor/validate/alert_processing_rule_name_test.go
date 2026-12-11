@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// Names with embedded spaces must be accepted without admitting whitespace-only names or names Azure trims.
 func TestAlertProcessingRuleName(t *testing.T) {
 	testData := []struct {
 		input    string
@@ -46,6 +47,38 @@ func TestAlertProcessingRuleName(t *testing.T) {
 			// basic example, end with hyphen
 			input:    "ab-",
 			expected: true,
+		},
+		{
+			input:    "My Alert Processing Rule",
+			expected: true,
+		},
+		{
+			input:    "a  b",
+			expected: true,
+		},
+		{
+			input:    "a _-",
+			expected: true,
+		},
+		{
+			input:    " ",
+			expected: false,
+		},
+		{
+			input:    " a",
+			expected: false,
+		},
+		{
+			input:    "a ",
+			expected: false,
+		},
+		{
+			input:    "a\tb",
+			expected: false,
+		},
+		{
+			input:    "a\nb",
+			expected: false,
 		},
 		{
 			// can not contain '+'
