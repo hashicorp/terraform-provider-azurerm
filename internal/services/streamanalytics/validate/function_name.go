@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func FunctionName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9-]{3,63}$`), "contain only letters, numbers and hyphens. The value must be between 3 and 63 characters long")(v, k)
+	return validation.StringMatch(`^[a-zA-Z0-9-]{3,63}$`, "contain only letters, numbers and hyphens. The value must be between 3 and 63 characters long")(v, k)
 }

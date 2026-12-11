@@ -5,7 +5,6 @@ package data_protection_backup_vault
 
 import (
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -37,7 +36,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile("^[-a-zA-Z0-9]{2,50}$"),
+					"^[-a-zA-Z0-9]{2,50}$",
 					"DataProtection BackupVault name must be 2 - 50 characters long, contain only letters, numbers and hyphens.).",
 				),
 			},

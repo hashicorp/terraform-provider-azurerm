@@ -5,7 +5,6 @@ package mssql_virtual_machine
 
 import (
 	"math"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -211,7 +210,7 @@ func mssqlVirtualMachineSchema() map[string]*pluginsdk.Schema {
 									Type:        pluginsdk.TypeString,
 									Required:    true,
 									ValidateFunc: validation.StringMatch(
-										regexp.MustCompile("^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$"),
+										"^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$",
 										"duration must match the format HH:mm",
 									),
 								},

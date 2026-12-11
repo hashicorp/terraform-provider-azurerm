@@ -4,8 +4,6 @@
 package virtual_network
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ddosprotectionplans"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipampools"
@@ -153,7 +151,7 @@ func resourceVirtualNetworkSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^[1-9]\d*$`),
+							`^[1-9]\d*$`,
 							"`number_of_ip_addresses` must be a string that represents a positive number",
 						),
 					},

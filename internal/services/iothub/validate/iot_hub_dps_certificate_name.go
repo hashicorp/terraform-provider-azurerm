@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -13,6 +11,6 @@ func IoTHubDpsCertificateName(v any, k string) (warnings []string, errors []erro
 	return validation.All(
 		validation.StringIsNotEmpty,
 		validation.StringLenBetween(1, 64),
-		validation.StringMatch(regexp.MustCompile(`^[0-9a-zA-Z-._]+$`), "may only contain alphanumeric characters or the following: -._"),
+		validation.StringMatch(`^[0-9a-zA-Z-._]+$`, "may only contain alphanumeric characters or the following: -._"),
 	)(v, k)
 }

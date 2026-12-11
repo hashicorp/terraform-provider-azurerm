@@ -4,14 +4,12 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func PrivateConnectionResourceAlias(input any, key string) ([]string, []error) {
 	return validation.StringMatch(
-		regexp.MustCompile(`\.azure\.privatelinkservice$`),
+		`\.azure\.privatelinkservice$`,
 		"expected to have suffix `.azure.privatelinkservice`",
 	)(input, key)
 }

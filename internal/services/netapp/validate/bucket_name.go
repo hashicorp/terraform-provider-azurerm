@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -17,10 +15,10 @@ import (
 func BucketName(v any, k string) ([]string, []error) {
 	return validation.All(
 		validation.StringLenBetween(3, 63),
-		validation.StringMatch(regexp.MustCompile(`^[a-z0-9.\-]+$`), "must contain only lowercase letters, numbers, hyphens or periods"),
-		validation.StringMatch(regexp.MustCompile(`^[a-z0-9]`), "must start with a lowercase letter or number"),
-		validation.StringMatch(regexp.MustCompile(`[a-z0-9]$`), "must end with a lowercase letter or number"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`\.\.|\.\-|\-\.`), `must not contain consecutive periods or ".-" / "-." sequences`),
-		validation.StringDoesNotMatch(regexp.MustCompile(`^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$`), "must not be formatted as an IPv4 address"),
+		validation.StringMatch(`^[a-z0-9.\-]+$`, "must contain only lowercase letters, numbers, hyphens or periods"),
+		validation.StringMatch(`^[a-z0-9]`, "must start with a lowercase letter or number"),
+		validation.StringMatch(`[a-z0-9]$`, "must end with a lowercase letter or number"),
+		validation.StringDoesNotMatch(`\.\.|\.\-|\-\.`, `must not contain consecutive periods or ".-" / "-." sequences`),
+		validation.StringDoesNotMatch(`^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$`, "must not be formatted as an IPv4 address"),
 	)(v, k)
 }

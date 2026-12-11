@@ -4,8 +4,6 @@
 package key_vault_managed_hardware_security_module_role_assignment
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-04-01/roledefinitions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/managedhsms"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -35,7 +33,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringMatch(regexp.MustCompile(`^(/|/keys|/keys/.+)$`), "scope should be one of `/`, `/keys', `/keys/<key_name>`"),
+			ValidateFunc: validation.StringMatch(`^(/|/keys|/keys/.+)$`, "scope should be one of `/`, `/keys', `/keys/<key_name>`"),
 		},
 
 		"role_definition_id": {

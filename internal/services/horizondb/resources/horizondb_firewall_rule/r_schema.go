@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"net/netip"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -26,7 +25,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ForceNew:    true,
 			ValidateFunc: validation.All(
 				validation.StringLenBetween(1, 80),
-				validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9][-a-zA-Z0-9]*[a-zA-Z0-9]$`), "must contain only alphanumeric characters and hyphens and start and end with an alphanumeric character"),
+				validation.StringMatch(`^[a-zA-Z0-9][-a-zA-Z0-9]*[a-zA-Z0-9]$`, "must contain only alphanumeric characters and hyphens and start and end with an alphanumeric character"),
 			),
 		},
 

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func PublicIpDomainNameLabel(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[a-z][a-z0-9-]{1,61}[a-z0-9]$`), "must contain only lowercase alphanumeric characters, numbers and hyphens. It must start with a letter, end only with a number or letter and not exceed 63 characters in length")(v, k)
+	return validation.StringMatch(`^[a-z][a-z0-9-]{1,61}[a-z0-9]$`, "must contain only lowercase alphanumeric characters, numbers and hyphens. It must start with a letter, end only with a number or letter and not exceed 63 characters in length")(v, k)
 }

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ContainerRegistryWebhookServiceUri(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^https?://[^\s]+$`), "must start with http:// or https:// and must not contain whitespaces")(v, k)
+	return validation.StringMatch(`^https?://[^\s]+$`, "must start with http:// or https:// and must not contain whitespaces")(v, k)
 }

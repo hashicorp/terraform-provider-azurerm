@@ -4,8 +4,6 @@
 package ai_foundry_project
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
@@ -21,7 +19,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_-]{2,32}$"),
+				"^[a-zA-Z0-9][a-zA-Z0-9_-]{2,32}$",
 				"AI Services Project name must be 2 - 32 characters long, contain only letters, numbers and hyphens.",
 			),
 		},

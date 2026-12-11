@@ -5,7 +5,6 @@ package dashboard_grafana
 
 import (
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -36,7 +35,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile(`^[a-zA-Z][-a-zA-Z\d]{0,21}[a-zA-Z\d]$`),
+					`^[a-zA-Z][-a-zA-Z\d]{0,21}[a-zA-Z\d]$`,
 					`The name length must be from 2 to 23 characters. The name can only contain letters, numbers and dashes, and it must begin with a letter and end with a letter or digit.`,
 				),
 			},

@@ -6,7 +6,6 @@ package dev_test_virtual_network
 import (
 	"fmt"
 	"log"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
@@ -62,7 +61,7 @@ func resourceArmDevTestVirtualNetworkRead(d *pluginsdk.ResourceData, meta any) e
 
 func ValidateDevTestVirtualNetworkName() pluginsdk.SchemaValidateFunc {
 	return validation.StringMatch(
-		regexp.MustCompile("^[A-Za-z0-9_-]+$"),
+		"^[A-Za-z0-9_-]+$",
 		"Virtual Network Name can only include alphanumeric characters, underscores, hyphens.",
 	)
 }

@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -23,13 +21,13 @@ func LinuxComputerName(i any, k string, maxLength int, allowDashSuffix bool) (wa
 	validator := validation.All(
 		validation.StringIsNotWhiteSpace,
 		validation.StringLenBetween(1, maxLength),
-		validation.StringDoesNotMatch(regexp.MustCompile(`^_`), "cannot begin with an underscore"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`\.$`), "cannot end with a period"),
+		validation.StringDoesNotMatch(`^_`, "cannot begin with an underscore"),
+		validation.StringDoesNotMatch(`\.$`, "cannot end with a period"),
 		// Linux host name cannot contain the following characters
 		validation.StringDoesNotContainAny(`\/"[]:|<>+=;,?*@&~!#$%^()_{}'`),
 	)
 	if !allowDashSuffix {
-		validator = validation.All(validator, validation.StringDoesNotMatch(regexp.MustCompile(`-$`), "cannot end with a dash"))
+		validator = validation.All(validator, validation.StringDoesNotMatch(`-$`, "cannot end with a dash"))
 	}
 
 	return validator(i, k)

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func BackupPolicyMySQLFlexibleServerName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile("^[-a-zA-Z0-9]{3,150}$"), "must be 3 - 150 characters long, contain only letters, numbers and hyphens")(i, k)
+	return validation.StringMatch("^[-a-zA-Z0-9]{3,150}$", "must be 3 - 150 characters long, contain only letters, numbers and hyphens")(i, k)
 }

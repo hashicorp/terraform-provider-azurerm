@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func FirewallRuleName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[^<>*%&:\\/?]{0,127}[^.<>*%&:\\/?]$`), "can't contain '<,>,*,%,&,:,\\,/,?', can't end with '.', and must be between 1 and 128 characters long")(i, k)
+	return validation.StringMatch(`^[^<>*%&:\\/?]{0,127}[^.<>*%&:\\/?]$`, "can't contain '<,>,*,%,&,:,\\,/,?', can't end with '.', and must be between 1 and 128 characters long")(i, k)
 }

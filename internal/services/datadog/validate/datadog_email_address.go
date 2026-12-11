@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func DatadogMonitorsEmailAddress(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}$`), "expected value not match regular expression")(i, k)
+	return validation.StringMatch(`^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}$`, "expected value not match regular expression")(i, k)
 }

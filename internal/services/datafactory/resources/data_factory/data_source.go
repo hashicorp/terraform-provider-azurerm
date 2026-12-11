@@ -5,7 +5,6 @@ package data_factory
 
 import (
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -37,7 +36,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile(`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`),
+					`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`,
 					`Invalid name for Data Factory, see https://learn.microsoft.com/azure/data-factory/naming-rules`,
 				),
 			},

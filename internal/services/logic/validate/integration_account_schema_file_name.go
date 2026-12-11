@@ -4,12 +4,10 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func IntegrationAccountSchemaFileName() pluginsdk.SchemaValidateFunc {
-	return validation.StringMatch(regexp.MustCompile(`\.xsd$`), "must end with `.xsd`")
+	return validation.StringMatch(`\.xsd$`, "must end with `.xsd`")
 }

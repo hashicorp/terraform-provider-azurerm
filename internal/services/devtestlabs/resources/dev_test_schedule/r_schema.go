@@ -4,8 +4,6 @@
 package dev_test_schedule
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/schedules"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
@@ -65,7 +63,7 @@ func devTestScheduleSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^(0[0-9]|1[0-9]|2[0-3]|[0-9])[0-5][0-9]$"),
+							"^(0[0-9]|1[0-9]|2[0-3]|[0-9])[0-5][0-9]$",
 							"Time of day must match the format HHmm where HH is 00-23 and mm is 00-59",
 						),
 					},
@@ -103,7 +101,7 @@ func devTestScheduleSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^(0[0-9]|1[0-9]|2[0-3]|[0-9])[0-5][0-9]$"),
+							"^(0[0-9]|1[0-9]|2[0-3]|[0-9])[0-5][0-9]$",
 							"Time of day must match the format HHmm where HH is 00-23 and mm is 00-59",
 						),
 					},

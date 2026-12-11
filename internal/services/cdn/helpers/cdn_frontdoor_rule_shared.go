@@ -6,7 +6,6 @@ package helpers
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -250,7 +249,7 @@ func FlattenCdnFrontDoorRuleConditionOperator(input string, negated bool) string
 // Validation
 
 func ValidateCdnFrontDoorRuleName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[a-zA-Z][\da-zA-Z]{0,259}$`), "must be between 1 and 260 characters in length, begin with a letter and may contain only letters and numbers")(v, k)
+	return validation.StringMatch(`^[a-zA-Z][\da-zA-Z]{0,259}$`, "must be between 1 and 260 characters in length, begin with a letter and may contain only letters and numbers")(v, k)
 }
 
 func ValidateCdnFrontDoorRuleActionCounts(urlRewriteCount, urlRedirectCount, routeConfigurationOverrideCount, totalCount int) error {
@@ -308,7 +307,7 @@ func ValidateCdnFrontDoorUrlRedirectActionQueryString(i any, k string) (_ []stri
 	// NOTE: the 2048 character limit matches the service code validation logic for this field
 	return validation.All(
 		validation.StringIsNotEmpty,
-		validation.StringDoesNotMatch(regexp.MustCompile(`^\?`), "must not start with the '?' character, it will be automatically added by Frontdoor"),
+		validation.StringDoesNotMatch(`^\?`, "must not start with the '?' character, it will be automatically added by Frontdoor"),
 		validation.StringLenBetween(1, 2048),
 	)(i, k)
 }

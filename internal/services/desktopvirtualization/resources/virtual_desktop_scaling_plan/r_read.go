@@ -6,7 +6,6 @@ package virtual_desktop_scaling_plan
 import (
 	"fmt"
 	"log"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -129,5 +128,5 @@ func flattenScalingHostpoolReference(input *[]scalingplan.ScalingHostPoolReferen
 }
 
 func validateTime() pluginsdk.SchemaValidateFunc {
-	return validation.StringMatch(regexp.MustCompile(`^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$`), `The time must be in the format HH:MM.`)
+	return validation.StringMatch(`^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$`, `The time must be in the format HH:MM.`)
 }

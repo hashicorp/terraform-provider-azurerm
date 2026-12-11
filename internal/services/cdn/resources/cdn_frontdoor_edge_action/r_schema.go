@@ -4,8 +4,6 @@
 package cdn_frontdoor_edge_action
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -19,7 +17,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z0-9]{1,50}$`),
+				`^[a-zA-Z0-9]{1,50}$`,
 				"`name` must be between 1 and 50 characters in length and may only contain letters and numbers",
 			),
 		},

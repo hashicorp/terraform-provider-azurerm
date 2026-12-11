@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
@@ -25,7 +24,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z](?:[a-zA-Z0-9-]{0,254}[a-zA-Z0-9])?$`),
+				`^[a-zA-Z](?:[a-zA-Z0-9-]{0,254}[a-zA-Z0-9])?$`,
 				"`name` must be 1-256 characters, starting with a letter, and using only letters, numbers, or hyphens",
 			),
 		},
@@ -37,7 +36,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[A-Za-z0-9-._]{1,256}$`),
+				`^[A-Za-z0-9-._]{1,256}$`,
 				"`display_name` must be 1-256 characters and can only contain letters, numbers, hyphens, periods, and underscores",
 			),
 		},

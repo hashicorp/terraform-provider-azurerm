@@ -4,15 +4,13 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ClusterPrincipalAssignmentName(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringDoesNotMatch(regexp.MustCompile(`^[\s]+$`), "must not consist of whitespaces only"),
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9\s.-]+$`), "may only contain alphanumeric characters, whitespaces, dashes and dots"),
+		validation.StringDoesNotMatch(`^[\s]+$`, "must not consist of whitespaces only"),
+		validation.StringMatch(`^[a-zA-Z0-9\s.-]+$`, "may only contain alphanumeric characters, whitespaces, dashes and dots"),
 		validation.StringLenBetween(0, 260),
 	)(v, k)
 }

@@ -4,8 +4,6 @@
 package eventgrid_topic
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventgrid/2025-02-15/topics"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,7 +20,7 @@ func eventgridTopicSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.All(
 				validation.StringIsNotEmpty,
 				validation.StringMatch(
-					regexp.MustCompile("^[-a-zA-Z0-9]{3,50}$"),
+					"^[-a-zA-Z0-9]{3,50}$",
 					"EventGrid topic name must be 3 - 50 characters long, contain only letters, numbers and hyphens.",
 				),
 			),

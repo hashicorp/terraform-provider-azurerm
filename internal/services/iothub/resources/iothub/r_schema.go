@@ -4,8 +4,6 @@
 package iothub
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	eventhubValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/validate"
@@ -307,7 +305,7 @@ func iothubSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^[-_.a-zA-Z0-9]{1,64}$"),
+							"^[-_.a-zA-Z0-9]{1,64}$",
 							"Route Name name can only include alphanumeric characters, periods, underscores, hyphens, has a maximum length of 64 characters, and must be unique.",
 						),
 					},
@@ -364,7 +362,7 @@ func iothubSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile("^[-_.a-zA-Z0-9]{1,64}$"),
+							"^[-_.a-zA-Z0-9]{1,64}$",
 							"Enrichment Key name can only include alphanumeric characters, periods, underscores, hyphens, has a maximum length of 64 characters, and must be unique.",
 						),
 					},

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func StatusCodeRange(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[0-9]+-[0-9]+$`), "expected an integer range within the format of `XXX-XXX`")(i, k)
+	return validation.StringMatch(`^[0-9]+-[0-9]+$`, "expected an integer range within the format of `XXX-XXX`")(i, k)
 }

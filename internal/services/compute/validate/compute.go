@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -13,7 +11,7 @@ import (
 func SharedImageGalleryName(v any, k string) (warnings []string, errors []error) {
 	// Image gallery name accepts only alphanumeric, dots and underscores in the name (no dashes)
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9._]+$`), "can only contain alphanumeric, full stops and underscores"),
+		validation.StringMatch(`^[A-Za-z0-9._]+$`, "can only contain alphanumeric, full stops and underscores"),
 		validation.StringLenBetween(1, 80),
 	)(v, k)
 }
@@ -21,15 +19,15 @@ func SharedImageGalleryName(v any, k string) (warnings []string, errors []error)
 func SharedImageName(v any, k string) (warnings []string, errors []error) {
 	// different from the shared image gallery name
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9._-]+$`), "can only contain alphanumeric, full stops, dashes and underscores"),
+		validation.StringMatch(`^[A-Za-z0-9._-]+$`, "can only contain alphanumeric, full stops, dashes and underscores"),
 		validation.StringLenBetween(1, 80),
 	)(v, k)
 }
 
 func SharedImageIdentifierAttribute(maxLength int) func(any, string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9._-]+$`), "can only contain alphanumeric, full stops, dashes and underscores"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`\.$`), "cannot end with a full stop"),
+		validation.StringMatch(`^[A-Za-z0-9._-]+$`, "can only contain alphanumeric, full stops, dashes and underscores"),
+		validation.StringDoesNotMatch(`\.$`, "cannot end with a full stop"),
 		validation.StringLenBetween(1, maxLength),
 	)
 }
@@ -38,13 +36,13 @@ func SharedImageVersionName(v any, k string) (warnings []string, errors []error)
 	// "latest" and "recent" are valid in addition to the version number format
 	return validation.Any(
 		validation.StringInSlice([]string{"latest", "recent"}, false),
-		validation.StringMatch(regexp.MustCompile(`^([0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10})$`), "expected to be in the format `1.2.3`, `latest`, or `recent`"),
+		validation.StringMatch(`^([0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10})$`, "expected to be in the format `1.2.3`, `latest`, or `recent`"),
 	)(v, k)
 }
 
 func GalleryApplicationName(v any, k string) (warnings []string, errors []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9._-]+$`), "can only contain alphanumeric, full stops, dashes and underscores"),
+		validation.StringMatch(`^[A-Za-z0-9._-]+$`, "can only contain alphanumeric, full stops, dashes and underscores"),
 		validation.StringLenBetween(1, 80),
 	)(v, k)
 }
@@ -53,7 +51,7 @@ func GalleryApplicationVersionName(v any, k string) (warnings []string, errors [
 	// "latest" and "recent" are valid in addition to the version number format
 	return validation.Any(
 		validation.StringInSlice([]string{"latest", "recent"}, false),
-		validation.StringMatch(regexp.MustCompile(`^([0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10})$`), "expected to be in the format `1.2.3`, `latest`, or `recent`"),
+		validation.StringMatch(`^([0-9]{1,10}\.[0-9]{1,10}\.[0-9]{1,10})$`, "expected to be in the format `1.2.3`, `latest`, or `recent`"),
 	)(v, k)
 }
 

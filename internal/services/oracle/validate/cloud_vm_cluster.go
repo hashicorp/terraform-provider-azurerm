@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/cloudvmclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -13,8 +11,8 @@ import (
 func CloudVMClusterName(i any, k string) ([]string, []error) {
 	return validation.All(
 		validation.StringLenBetween(1, 255),
-		validation.StringMatch(regexp.MustCompile(`^[\p{L}_]`), "must start with a letter or underscore (_)"),
-		validation.StringDoesNotMatch(regexp.MustCompile("--"), "must not contain any consecutive hyphers (--)"),
+		validation.StringMatch(`^[\p{L}_]`, "must start with a letter or underscore (_)"),
+		validation.StringDoesNotMatch("--", "must not contain any consecutive hyphers (--)"),
 	)(i, k)
 }
 
@@ -27,5 +25,5 @@ func LicenseModel(i any, k string) ([]string, []error) {
 }
 
 func SystemVersion(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`(?:19|22|23|24|25)\.[0-9]+(\.[0-9]+)*|[0-9]+(\.[0-9]+)*`), "must match one of the following patterns: (?:19|22|23|24|25).[0-9]+(.[0-9]+)* or [0-9]+(.[0-9]+)*")(i, k)
+	return validation.StringMatch(`(?:19|22|23|24|25)\.[0-9]+(\.[0-9]+)*|[0-9]+(\.[0-9]+)*`, "must match one of the following patterns: (?:19|22|23|24|25).[0-9]+(.[0-9]+)* or [0-9]+(.[0-9]+)*")(i, k)
 }

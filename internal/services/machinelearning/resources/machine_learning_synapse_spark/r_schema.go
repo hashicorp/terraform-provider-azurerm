@@ -4,8 +4,6 @@
 package machine_learning_synapse_spark
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/machinelearningservices/2025-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/validate"
@@ -21,7 +19,7 @@ func machineLearningSynapseSparkSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9-]{2,16}$`),
+				`^[a-zA-Z][a-zA-Z0-9-]{2,16}$`,
 				"It can include letters, digits and dashes. It must start with a letter, end with a letter or digit, and be between 2 and 16 characters in length.",
 			),
 		},
