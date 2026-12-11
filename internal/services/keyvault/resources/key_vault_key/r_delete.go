@@ -25,7 +25,7 @@ func resourceKeyVaultKeyDelete(d *pluginsdk.ResourceData, meta any) error {
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
+	id, err := keyvault.ParseNestedItemID(d.Id(), keyvault.VersionTypeAny, keyvault.NestedItemTypeKey)
 	if err != nil {
 		return err
 	}
