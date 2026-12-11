@@ -161,8 +161,10 @@ func expandAccountActiveDirectoryProperties(input []any) *storageaccounts.Active
 	m := input[0].(map[string]any)
 
 	output := &storageaccounts.ActiveDirectoryProperties{
-		DomainGuid: pointer.To(m["domain_guid"].(string)),
 		DomainName: pointer.To(m["domain_name"].(string)),
+	}
+	if v := m["domain_guid"].(string); v != "" {
+		output.DomainGuid = pointer.To(v)
 	}
 	if v := m["storage_sid"]; v != "" {
 		output.AzureStorageSid = pointer.To(v.(string))
