@@ -710,6 +710,12 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 			Default:     false,
 		},
 
+		"geo_priority_replication_enabled": {
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
+			Default:  false,
+		},
+
 		"large_file_share_enabled": {
 			Description: "Whether Large File Shares are Enabled.",
 			Type:        pluginsdk.TypeBool,
