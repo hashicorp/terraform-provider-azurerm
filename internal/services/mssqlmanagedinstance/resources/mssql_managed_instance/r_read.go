@@ -52,10 +52,10 @@ func (r Resource) Read() sdk.ResourceFunc {
 					Identity:          r.flattenIdentity(existing.Model.Identity),
 					Tags:              pointer.From(existing.Model.Tags),
 
-					// This value is not returned, so we'll just set whatever is in the state/config
-					AdministratorLoginPassword: state.AdministratorLoginPassword,
-					// This value is not returned, so we'll just set whatever is in the state/config
-					DnsZonePartnerId: state.DnsZonePartnerId,
+					// Preserve the configuration values that Azure does not return.
+					AdministratorLoginPassword:          state.AdministratorLoginPassword,
+					AdministratorLoginPasswordWOVersion: state.AdministratorLoginPasswordWOVersion,
+					DnsZonePartnerId:                    state.DnsZonePartnerId,
 				}
 
 				if sku := existing.Model.Sku; sku != nil {
