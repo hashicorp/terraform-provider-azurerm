@@ -46,6 +46,7 @@ func resourceApiConnectionCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 	location := location.Normalize(managedAppId.LocationName)
 	model := connections.ApiConnectionDefinition{
+		Kind:     pointer.To(d.Get("kind").(string)),
 		Location: pointer.To(location),
 		Properties: &connections.ApiConnectionDefinitionProperties{
 			Api: &connections.ApiReference{
