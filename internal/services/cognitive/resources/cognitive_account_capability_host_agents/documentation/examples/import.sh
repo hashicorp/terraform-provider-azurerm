@@ -1,0 +1,1 @@
+terraform import azurerm_cognitive_account_capability_host_agents.example "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-resources/providers/Microsoft.CognitiveServices/accounts/example-cognitive-account/capabilityHosts/default"
