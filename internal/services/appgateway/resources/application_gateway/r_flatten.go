@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"strings"
 )
 
 func resourceApplicationGatewaySetFlatten(d *pluginsdk.ResourceData, id *applicationgateways.ApplicationGatewayId, model *applicationgateways.ApplicationGateway) error {
@@ -832,7 +833,10 @@ func flattenApplicationGatewayProbes(input *[]applicationgateways.ApplicationGat
 			}
 
 			matches := make([]any, 0)
-			if match := props.Match; match != nil {
+			protocol := string(pointer.From(props.Protocol))
+			isTcpTlsProtocol := strings.EqualFold(protocol, string(applicationgateways.ApplicationGatewayProtocolTcp)) ||
+				strings.EqualFold(protocol, string(applicationgateways.ApplicationGatewayProtocolTls))
+			if match := props.Match; match != nil && !isTcpTlsProtocol {
 				matchConfig := map[string]any{}
 				if body := match.Body; body != nil {
 					matchConfig["body"] = *body
