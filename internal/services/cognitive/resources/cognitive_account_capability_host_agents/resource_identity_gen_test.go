@@ -35,7 +35,7 @@ func TestAccCognitiveAccountCapabilityHostAgents_resourceIdentity(t *testing.T) 
 				customstatecheck.ExpectStateContainsIdentityValueAtPath("azurerm_cognitive_account_capability_host_agents.test", tfjsonpath.New("subscription_id"), tfjsonpath.New("cognitive_account_id")),
 			},
 		},
-		data.ImportBlockWithResourceIdentityStep(true),
-		data.ImportBlockWithIDStep(true),
+		data.ImportBlockWithResourceIdentityStep(false),
+		data.ImportBlockWithIDStep(false),
 	}, false)
 }
