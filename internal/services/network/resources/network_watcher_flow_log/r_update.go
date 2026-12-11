@@ -52,6 +52,10 @@ func resourceNetworkWatcherFlowLogUpdate(d *pluginsdk.ResourceData, meta any) er
 		payload.Properties.Enabled = pointer.To(d.Get("enabled").(bool))
 	}
 
+	if d.HasChange("filtering_criteria") {
+		payload.Properties.EnabledFilteringCriteria = pointer.To(d.Get("filtering_criteria").(string))
+	}
+
 	if d.HasChange("retention_policy") {
 		payload.Properties.RetentionPolicy = expandNetworkWatcherFlowLogRetentionPolicy(d.Get("retention_policy").([]any))
 	}
