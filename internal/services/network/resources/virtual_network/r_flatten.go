@@ -38,6 +38,10 @@ func resourceVirtualNetworkFlatten(d *pluginsdk.ResourceData, id commonids.Virtu
 				return fmt.Errorf("setting `advertised_gateway_prefixes`: %+v", err)
 			}
 
+			if err := d.Set("advertised_gateway_ip_address_pool", flattenVirtualNetworkAdvertisedGatewayIPAddressPool(props.SummarizedGatewayPrefixes)); err != nil {
+				return fmt.Errorf("setting `advertised_gateway_ip_address_pool`: %+v", err)
+			}
+
 			if space := props.AddressSpace; space != nil {
 				if err := d.Set("address_space", space.AddressPrefixes); err != nil {
 					return fmt.Errorf("setting `address_space`: %+v", err)
@@ -95,6 +99,25 @@ func flattenVirtualNetworkIPAddressPool(input *[]virtualnetworks.IPamPoolPrefixA
 		output := map[string]any{
 			"number_of_ip_addresses":        pointer.From(v.NumberOfIPAddresses),
 			"allocated_ip_address_prefixes": pointer.From(v.AllocatedAddressPrefixes),
+		}
+		if v.Pool != nil {
+			output["id"] = pointer.From(v.Pool.Id)
+		}
+		outputs = append(outputs, output)
+	}
+
+	return outputs
+}
+
+func flattenVirtualNetworkAdvertisedGatewayIPAddressPool(input *virtualnetworks.AddressSpace) []any {
+	outputs := make([]any, 0)
+	if input == nil || input.IPamPoolPrefixAllocations == nil {
+		return outputs
+	}
+
+	for _, v := range *input.IPamPoolPrefixAllocations {
+		output := map[string]any{
+			"number_of_ip_addresses": pointer.From(v.NumberOfIPAddresses),
 		}
 		if v.Pool != nil {
 			output["id"] = pointer.From(v.Pool.Id)

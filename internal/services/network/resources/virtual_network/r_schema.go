@@ -57,11 +57,40 @@ func resourceVirtualNetworkSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 
+		"advertised_gateway_ip_address_pool": {
+			Description:   "The Network Manager IP Address Management (IPAM) Pools from which prefixes are allocated for Azure gateways to advertise to on-premises networks. Only one allocation of each IP type (IPv4 or IPv6) is allowed.",
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      2,
+			ConflictsWith: []string{"advertised_gateway_prefixes"},
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"id": {
+						Description:  "The ID of the Network Manager IP Address Management (IPAM) Pool.",
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: ipampools.ValidateIPamPoolID,
+					},
+
+					"number_of_ip_addresses": {
+						Description: "The number of IP addresses to allocate from the IP Address Management (IPAM) Pool for advertisement.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
+						ValidateFunc: validation.StringMatch(
+							regexp.MustCompile(`^[1-9]\d*$`),
+							"`number_of_ip_addresses` must be a string that represents a positive number",
+						),
+					},
+				},
+			},
+		},
+
 		"advertised_gateway_prefixes": {
-			Description: "A set of CIDR prefixes that Azure gateways advertise to on-premises networks.",
-			Type:        pluginsdk.TypeSet,
-			Optional:    true,
-			MinItems:    1,
+			Description:   "A set of CIDR prefixes that Azure gateways advertise to on-premises networks.",
+			Type:          pluginsdk.TypeSet,
+			Optional:      true,
+			MinItems:      1,
+			ConflictsWith: []string{"advertised_gateway_ip_address_pool"},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.IsCIDR,
