@@ -24,9 +24,12 @@ func expandLogRules(input []any) *tagrules.LogRules {
 }
 
 func expandMetricRules(input []any) *tagrules.MetricRules {
-	if len(input) == 0 {
+	// An empty `metric {}` block is passed in as a single nil element, which means
+	// "no metric filtering", the same as an omitted block.
+	if len(input) == 0 || input[0] == nil {
 		return nil
 	}
+
 	v := input[0].(map[string]any)
 	filteringTag := v["filter"].([]any)
 
