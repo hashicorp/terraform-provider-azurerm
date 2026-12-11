@@ -54,6 +54,22 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 * `default_data_collection_rule_id` - The ID of the managed default Data Collection Rule created with the Azure Monitor Workspace.
 
+* `private_endpoint_connections` - A list of `private_endpoint_connections` blocks as defined below.
+
+---
+
+A `private_endpoint_connections` block exports the following:
+
+* `id` - The ID of the private endpoint connection.
+
+* `name` - The name of the private endpoint connection.
+
+* `group_ids` - A list of group IDs (also known as subresource names) that the private endpoint connection allows access to.
+
+-> **Note:** The `id` of a private endpoint connection does not match the ID of the private endpoint that requested it. To identify a connection, use both `id` and `group_ids`.
+
+-> **Note:** Private endpoint connections are created by Azure after the private endpoint, so they only appear in the state after the workspace is read again, for example by running `terraform refresh`. Use the `azurerm_monitor_workspace` data source with a `depends_on` for the private endpoint to read them in the same run.
+
 ## Timeouts
 
 The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:

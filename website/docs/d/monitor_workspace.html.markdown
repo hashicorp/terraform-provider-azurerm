@@ -45,7 +45,21 @@ output "query_endpoint" {
 
 - `default_data_collection_rule_id` - The ID of the managed default Data Collection Rule created with the Azure Monitor Workspace.
 
+- `private_endpoint_connections` - A list of `private_endpoint_connections` blocks as defined below.
+
 - `tags` - A mapping of tags that are assigned to the Workspace.
+
+---
+
+A `private_endpoint_connections` block exports the following:
+
+- `id` - The ID of the private endpoint connection.
+
+- `name` - The name of the private endpoint connection.
+
+- `group_ids` - A list of group IDs (also known as subresource names) that the private endpoint connection allows access to.
+
+-> **Note:** The `id` of a private endpoint connection does not match the ID of the private endpoint that requested it. To identify a connection, use both `id` and `group_ids`.
 
 ## Timeouts
 
