@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/backupshorttermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/elasticpools"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/geobackuppolicies"
@@ -25,6 +24,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/replicationlinks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/transparentdataencryptions"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2026-08-01-preview/backupshorttermretentionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
@@ -471,6 +471,12 @@ func resourceMsSqlDatabaseUpdate(d *pluginsdk.ResourceData, meta any) error {
 		v := d.Get("short_term_retention_policy")
 		backupShortTermPolicyProps := ExpandShortTermRetentionPolicy(v.([]any))
 		if backupShortTermPolicyProps != nil {
+			if d.HasChange("short_term_retention_policy.0.immutability_locked") && pointer.From(backupShortTermPolicyProps.LockImmutability) {
+				if err := validateShortTermRetentionImmutabilityLock(ctx, shortTermRetentionClient, id); err != nil {
+					return err
+				}
+			}
+
 			backupShortTermPolicy := backupshorttermretentionpolicies.BackupShortTermRetentionPolicy{}
 
 			if !isDwSku {

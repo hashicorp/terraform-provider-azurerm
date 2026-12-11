@@ -4,9 +4,13 @@
 package mssql_database
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/backupshorttermretentionpolicies"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/longtermretentionpolicies"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2026-08-01-preview/backupshorttermretentionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -87,6 +91,12 @@ func ShortTermRetentionPolicySchema() *pluginsdk.Schema {
 					Optional:     true,
 					Computed:     true, // azignore:AZS007 - pre-existing violation
 					ValidateFunc: validation.IntInSlice([]int{12, 24}),
+				},
+				"immutability_locked": {
+					Description: "Whether to lock the immutability of backups governed by this short term retention policy.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     false,
 				},
 			},
 		},
@@ -179,13 +189,17 @@ func ExpandShortTermRetentionPolicy(input []any) *backupshorttermretentionpolici
 		props.DiffBackupIntervalInHours = pointer.To(backupshorttermretentionpolicies.DiffBackupIntervalInHours(int64(v.(int))))
 	}
 
+	if v, ok := policy["immutability_locked"].(bool); ok {
+		props.LockImmutability = pointer.To(v)
+	}
+
 	return &props
 }
 
 func FlattenShortTermRetentionPolicy(input *backupshorttermretentionpolicies.BackupShortTermRetentionPolicy) []any {
 	result := make([]any, 0)
 
-	if input == nil {
+	if input == nil || input.Properties == nil {
 		return result
 	}
 
@@ -200,7 +214,27 @@ func FlattenShortTermRetentionPolicy(input *backupshorttermretentionpolicies.Bac
 		output["backup_interval_in_hours"] = pointer.From(input.Properties.DiffBackupIntervalInHours)
 	}
 
+	output["immutability_locked"] = pointer.From(input.Properties.ImmutabilityStatus) == backupshorttermretentionpolicies.ImmutabilityStatusLocked
+
 	result = append(result, output)
 
 	return result
+}
+
+func validateShortTermRetentionImmutabilityLock(ctx context.Context, client *backupshorttermretentionpolicies.BackupShortTermRetentionPoliciesClient, id commonids.SqlDatabaseId) error {
+	shortTermPolicy, err := client.Get(ctx, id)
+	if err != nil {
+		return fmt.Errorf("retrieving Short Term Retention Policies for %s: %+v", id, err)
+	}
+
+	var immutabilityStatus backupshorttermretentionpolicies.ImmutabilityStatus
+	if shortTermPolicy.Model != nil && shortTermPolicy.Model.Properties != nil {
+		immutabilityStatus = pointer.From(shortTermPolicy.Model.Properties.ImmutabilityStatus)
+	}
+
+	if immutabilityStatus != backupshorttermretentionpolicies.ImmutabilityStatusEnabled {
+		return fmt.Errorf("`short_term_retention_policy.0.immutability_locked` cannot be set to `true` when `immutabilityStatus` is `%s` (must be `%s`)", immutabilityStatus, backupshorttermretentionpolicies.ImmutabilityStatusEnabled)
+	}
+
+	return nil
 }
