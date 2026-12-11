@@ -47,6 +47,14 @@ func TestSearchDatasourceCosmosDBConnectionString(t *testing.T) {
 			Input: "AccountEndpoint=https://mycosmos.documents.azure.com;Database=mydb;",
 			Valid: false,
 		},
+		{
+			Input: "ResourceId=/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.DocumentDB/databaseAccounts/cosmos;Database=mydb;AccountEndpoint=https://mycosmos.documents.azure.com",
+			Valid: false,
+		},
+		{
+			Input: "ResourceId=/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.DocumentDB/databaseAccounts/cosmos;Database=mydb;AccountKey=abc123==",
+			Valid: false,
+		},
 	}
 
 	for _, tc := range cases {

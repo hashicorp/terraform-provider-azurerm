@@ -15,8 +15,13 @@ func SearchDatasourceCosmosDBConnectionString(v any, k string) (warnings []strin
 		return warnings, errors
 	}
 
-	isResourceId := strings.Contains(value, "ResourceId=") && strings.Contains(value, "Database=")
-	isAccountKey := strings.Contains(value, "AccountEndpoint=") && strings.Contains(value, "AccountKey=") && strings.Contains(value, "Database=")
+	hasResourceId := strings.Contains(value, "ResourceId=")
+	hasDatabase := strings.Contains(value, "Database=")
+	hasAccountEndpoint := strings.Contains(value, "AccountEndpoint=")
+	hasAccountKey := strings.Contains(value, "AccountKey=")
+
+	isResourceId := hasResourceId && hasDatabase && !hasAccountEndpoint && !hasAccountKey
+	isAccountKey := hasAccountEndpoint && hasAccountKey && hasDatabase && !hasResourceId
 
 	if !isResourceId && !isAccountKey {
 		errors = append(errors, fmt.Errorf("`%s` must be in one of the following formats: "+

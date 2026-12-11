@@ -80,7 +80,7 @@ The following arguments are supported:
 
 * `connection_string_wo` - (Required, Write-Only) The connection string to the Azure Cosmos DB for NoSQL account.
 
-~> **Note:** Supported formats are `AccountEndpoint=https://[your account name].documents.azure.com;AccountKey=[your account key];Database=[your database id]` or a managed identity connection string such as `ResourceId=[resource ID string];Database=[your database id];IdentityAuthType=AccessToken`.
+~> **Note:** Supported formats are semicolon-separated (`;`) key-value pairs in one of the following forms: `AccountEndpoint=https://[your account name].documents.azure.com;AccountKey=[your account key];Database=[your database id]` or a managed identity connection string such as `ResourceId=[resource ID string];Database=[your database id];` (optionally with `IdentityAuthType=AccessToken;`). `ResourceId` cannot be combined with `AccountEndpoint` or `AccountKey`.
 
 * `connection_string_wo_version` - (Required) An integer value used to trigger an update for `connection_string_wo`.
 
