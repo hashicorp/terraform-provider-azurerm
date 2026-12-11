@@ -43,6 +43,7 @@ import (
 	botclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/client"
 	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	chaosstudioclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/chaosstudio/client"
+	cloudhealthclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cloudhealth/client"
 	codesigningclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/codesigning/client"
 	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
@@ -180,6 +181,7 @@ var (
 	_ botclient.Provider                               = (*Client)(nil)
 	_ cdnclient.Provider                               = (*Client)(nil)
 	_ chaosstudioclient.Provider                       = (*Client)(nil)
+	_ cloudhealthclient.Provider                       = (*Client)(nil)
 	_ codesigningclient.Provider                       = (*Client)(nil)
 	_ cognitiveclient.Provider                         = (*Client)(nil)
 	_ communicationclient.Provider                     = (*Client)(nil)
@@ -388,6 +390,10 @@ func (client *Client) CdnClient() *cdnclient.Client {
 
 func (client *Client) ChaosStudioClient() *chaosstudioclient.AutoClient {
 	return client.ChaosStudio
+}
+
+func (client *Client) CloudHealthClient() *cloudhealthclient.Client {
+	return client.CloudHealth
 }
 
 func (client *Client) CodeSigningClient() *codesigningclient.Client {
