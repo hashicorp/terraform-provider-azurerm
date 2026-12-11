@@ -44,6 +44,7 @@ env:
 
 jobs:
   release:
+    name: release
     runs-on: ubuntu-latest
     steps:
       - name: "bob - setup"
@@ -58,14 +59,15 @@ jobs:
           INPUTS_RELEASE_VERSION: ${{ inputs.release-version }}
           INPUTS_GIT_COMMIT_SHA: ${{ inputs.git-commit-sha }}
           INPUTS_RELEASE_BRANCH: ${{ inputs.release-branch }}
+          INPUTS_RELEASE_CHANNEL: ${{ inputs.release-channel }}
         run: |
           bob trigger-promotion \
-            -product-name ${{ env.product_name }} \
+            -product-name "${product_name}" \
             -org hashicorp \
-            -repo ${{ env.repo_name }} \
+            -repo "${repo_name}" \
             -product-version "${INPUTS_RELEASE_VERSION}" \
             -sha "${INPUTS_GIT_COMMIT_SHA}" \
             -branch "${INPUTS_RELEASE_BRANCH}" \
-            -slack-channel ${{ env.slack_channel }} \
-            -environment ${{ env.deployment_environment_name }} \
-            ${{ inputs.release-channel }}
+            -slack-channel "${slack_channel}" \
+            -environment "${deployment_environment_name}" \
+            "${INPUTS_RELEASE_CHANNEL}"

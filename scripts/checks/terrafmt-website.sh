@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 echo "==> Checking documentation terraform blocks are formatted..."
 
 if ! terrafmt diff -c -q -p "*.html.markdown" ./website; then

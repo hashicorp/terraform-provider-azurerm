@@ -18,7 +18,6 @@
 #
 #   // lintignore: gradually-deprecated
 
-
 # Checks if a given line in a file is ignored using `lintignore: <rule>`
 # Arguments:
 #   $1: file path
@@ -32,7 +31,7 @@ function is_ignored {
   local line_content="$4"
 
   # If line_content is not provided, read it from the file
-  if [ -z "$line_content" ]; then
+  if [[ -z "$line_content" ]]; then
     line_content=$(sed -n "${line_num}p" "$file")
   fi
 
@@ -42,6 +41,7 @@ function is_ignored {
   fi
 
   # Check if the preceding line exists and contains lintignore:<rule>
+  # shellcheck disable=SC2292 # [ ] refuses a line number that is not a number, where [[ ]] would work it out as arithmetic
   if [ "$line_num" -gt 1 ]; then
     local prev_line_num=$((line_num - 1))
     local prev_line
@@ -64,12 +64,12 @@ function filter_violations {
   local rule="$2"
   local has_unignored=1
 
-  if [ -z "$results" ]; then
+  if [[ -z "$results" ]]; then
     return 1
   fi
 
   while IFS= read -r line; do
-    [ -z "$line" ] && continue
+    [[ -z "$line" ]] && continue
     # Extract file, line number, and content
     # Format is file:line:content
     local file
@@ -90,16 +90,16 @@ function filter_violations {
       echo "$line"
       has_unignored=0
     fi
-  done <<< "$results"
+  done <<<"$results"
 
   return "$has_unignored"
 }
 
-
 function runGraduallyDeprecatedFunctions {
   echo "==> Checking for use of gradually deprecated functions..."
 
-  IFS=$'\n' read -r -d '' -a flist < <(git diff --diff-filter=AMRC origin/main --name-only --merge-base)
+  changed=$(git diff --diff-filter=AMRC origin/main --name-only --merge-base)
+  IFS=$'\n' read -r -d '' -a flist <<<"$changed"
 
   for f in "${flist[@]}"; do
     # Only check Go files
@@ -109,11 +109,11 @@ function runGraduallyDeprecatedFunctions {
 
     # check for new combined CreateUpdate methods
     line=$(grep -H -n "Create:.*CreateUpdate," "$f" -m1)
-    if [ "$line" != "" ];
-    then
+    if [[ "$line" != "" ]]; then
       unignored=$(filter_violations "$line" "gradually-deprecated")
-      if [ -n "$unignored" ]; then
-        git diff --diff-filter=AMC origin/main -U0 "$f" | grep -q "+.*Create:.*CreateUpdate," && {
+      if [[ -n "$unignored" ]]; then
+        added=$(git diff --diff-filter=AMC origin/main -U0 "$f")
+        grep -q "+.*Create:.*CreateUpdate," <<<"$added" && {
           echo "$unignored"
           echo "New Resources should no longer use combined CreateUpdate methods, please"
           echo "split these into two separate Create and Update methods."
@@ -131,25 +131,26 @@ function runGraduallyDeprecatedFunctions {
     toSkip=false
     for e in "${exceptions[@]}"; do
       isThisException=$(echo "$f" | grep "$e")
-      if [ "$isThisException" != "" ] ; then
+      if [[ "$isThisException" != "" ]]; then
         toSkip=true
       fi
     done
-    if [ "$toSkip" = false ];
-    then
+    if [[ "$toSkip" = false ]]; then
       # check for d.Get inside Delete
-      deleteFuncName=$(grep -o "Delete: .*," "$f" -m1 | grep -o " .*Delete"| tr -d " ")
-      if [ "$deleteFuncName" != "" ];
-      then
-        deleteMethod=$(cat -n "$f" | sed -n -e "/func $deleteFuncName.*$/,/[[:digit:]]*\treturn nil/{ /func $deleteFuncName$/d; /[[:digit:]]*\treturn nil/d; p; }")
+      deleteFuncName=$(grep -o "Delete: .*," "$f" -m1)
+      deleteFuncName=$(grep -o " .*Delete" <<<"$deleteFuncName")
+      deleteFuncName=${deleteFuncName// /}
+      numbered=$(cat -n "$f")
+
+      if [[ "$deleteFuncName" != "" ]]; then
+        deleteMethod=$(sed -n -e "/func $deleteFuncName.*$/,/[[:digit:]]*\treturn nil/{ /func $deleteFuncName$/d; /[[:digit:]]*\treturn nil/d; p; }" <<<"$numbered")
         foundGet=$(echo "$deleteMethod" | grep "d\.Get(.*)" -m1)
-        if [ "$foundGet" != "" ];
-        then
+        if [[ "$foundGet" != "" ]]; then
           line_num=$(echo "$foundGet" | awk '{print $1}')
           # shellcheck disable=SC2001
           content=$(echo "$foundGet" | sed 's/^[[:space:]]*[0-9]*[[:space:]]*//')
           unignored=$(filter_violations "$f:$line_num:$content" "gradually-deprecated")
-          if [ -n "$unignored" ]; then
+          if [[ -n "$unignored" ]]; then
             echo "$f $foundGet"
             echo "Please do not use 'd.Get' within the Delete function as this does not work as expected in Delete"
             exit 1
@@ -158,15 +159,14 @@ function runGraduallyDeprecatedFunctions {
       else
         # check for Get in typed resource
         deleteFuncName=" Delete() sdk.ResourceFunc "
-        deleteMethod=$(cat -n "$f" | sed -n -e "/$deleteFuncName.*$/,/[[:digit:]]*\t\t\treturn nil/{ /$deleteFuncName.*$/d; /[[:digit:]]*\t\t\treturn nil/d; p; }")
+        deleteMethod=$(sed -n -e "/$deleteFuncName.*$/,/[[:digit:]]*\t\t\treturn nil/{ /$deleteFuncName.*$/d; /[[:digit:]]*\t\t\treturn nil/d; p; }" <<<"$numbered")
         foundGet=$(echo "$deleteMethod" | grep "metadata.ResourceData.Get" -m1)
-        if [ "$foundGet" != "" ];
-        then
+        if [[ "$foundGet" != "" ]]; then
           line_num=$(echo "$foundGet" | awk '{print $1}')
           # shellcheck disable=SC2001
           content=$(echo "$foundGet" | sed 's/^[[:space:]]*[0-9]*[[:space:]]*//')
           unignored=$(filter_violations "$f:$line_num:$content" "gradually-deprecated")
-          if [ -n "$unignored" ]; then
+          if [[ -n "$unignored" ]]; then
             echo "$f $foundGet"
             echo "Please do not use 'metadata.ResourceData.Get' within the Delete function as this does not work as expected in Delete"
             exit 1
@@ -176,9 +176,9 @@ function runGraduallyDeprecatedFunctions {
 
       # Resource IDs shouldn't be compared by using a.ID() == b.ID() - but instead use the resourceids.Match method
       violations=$(grep -H -n ".ID() ==" "$f")
-      if [ -n "$violations" ]; then
+      if [[ -n "$violations" ]]; then
         unignored=$(filter_violations "$violations" "gradually-deprecated")
-        if [ -n "$unignored" ]; then
+        if [[ -n "$unignored" ]]; then
           echo "Resource IDs should not be compared by using a.ID() == b.ID(), but instead use 'resourceids.Match(a, b)"
           echo "which can be found in the Go package 'github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids'."
           echo "These can be found in:"
@@ -193,9 +193,9 @@ function runGraduallyDeprecatedFunctions {
 
       # Ensure the Test Configuration doesn't use the Client ID
       violations=$(grep -H -n "os.Getenv(\"ARM_CLIENT_ID\")" "$f")
-      if [ -n "$violations" ]; then
+      if [[ -n "$violations" ]]; then
         unignored=$(filter_violations "$violations" "gradually-deprecated")
-        if [ -n "$unignored" ]; then
+        if [[ -n "$unignored" ]]; then
           echo "A usage of 'os.Getenv('ARM_CLIENT_ID') has been detected in:"
           echo "$unignored"
           echo ""
@@ -208,9 +208,9 @@ function runGraduallyDeprecatedFunctions {
 
       # Ensure the Test Configuration doesn't use the Client Secret
       violations=$(grep -H -n "os.Getenv(\"ARM_CLIENT_SECRET\")" "$f")
-      if [ -n "$violations" ]; then
+      if [[ -n "$violations" ]]; then
         unignored=$(filter_violations "$violations" "gradually-deprecated")
-        if [ -n "$unignored" ]; then
+        if [[ -n "$unignored" ]]; then
           echo "A usage of 'os.Getenv('ARM_CLIENT_SECRET') has been detected in:"
           echo "$unignored"
           echo ""
@@ -223,9 +223,9 @@ function runGraduallyDeprecatedFunctions {
 
       # Ensure the Test Configuration doesn't use the Client Secret
       violations=$(grep -H -n "os.Getenv(\"ARM_CLIENT_SECRET_ALT\")" "$f")
-      if [ -n "$violations" ]; then
+      if [[ -n "$violations" ]]; then
         unignored=$(filter_violations "$violations" "gradually-deprecated")
-        if [ -n "$unignored" ]; then
+        if [[ -n "$unignored" ]]; then
           echo "A usage of 'os.Getenv('ARM_CLIENT_SECRET_ALT') has been detected in:"
           echo "$unignored"
           echo ""
@@ -241,8 +241,7 @@ function runGraduallyDeprecatedFunctions {
 }
 
 function main {
-  if [ "$GITHUB_ACTIONS_STAGE" == "UNIT_TESTS" ];
-  then
+  if [[ "$GITHUB_ACTIONS_STAGE" == "UNIT_TESTS" ]]; then
     echo "Skipping - the Gradually Deprecated check is separate in Github Actions"
     echo "so this can be skipped as a part of the build process."
     exit 0

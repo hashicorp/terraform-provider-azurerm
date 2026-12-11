@@ -4,7 +4,6 @@
 package azure_front_door_cache_purge_test
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"testing"
@@ -12,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 type AzureFrontDoorCachePurgeAction struct{}
@@ -30,8 +28,7 @@ func TestAccAzureFrontDoorCachePurgeAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cdn_front_door_cache_purge", "test")
 	a := AzureFrontDoorCachePurgeAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -50,8 +47,7 @@ func TestAccAzureFrontDoorCachePurgeAction_complete(t *testing.T) {
 	a := AzureFrontDoorCachePurgeAction{}
 	a.preCheck(t)
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},

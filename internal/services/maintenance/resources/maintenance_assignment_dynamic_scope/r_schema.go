@@ -14,6 +14,7 @@ import (
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Dynamic Maintenance Assignment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"maintenance_configuration_id": {
+			Description:      "The ID of the Maintenance Configuration Resource.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -35,6 +37,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"locations": {
+						Description:  "A list of locations to scope the query to.",
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
 						AtLeastOneOf: []string{"filter.0.locations", "filter.0.os_types", "filter.0.resource_groups", "filter.0.resource_types", "filter.0.tags"},
@@ -43,6 +46,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"os_types": {
+						Description:  "A list of allowed operating systems.",
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
 						AtLeastOneOf: []string{"filter.0.locations", "filter.0.os_types", "filter.0.resource_groups", "filter.0.resource_types", "filter.0.tags"},
@@ -55,6 +59,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"resource_groups": {
+						Description:  "A list of allowed Resource Groups.",
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
 						AtLeastOneOf: []string{"filter.0.locations", "filter.0.os_types", "filter.0.resource_groups", "filter.0.resource_types", "filter.0.tags"},
@@ -63,6 +68,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"resource_types": {
+						Description:  "A list of allowed resources.",
 						Type:         pluginsdk.TypeList,
 						Optional:     true,
 						AtLeastOneOf: []string{"filter.0.locations", "filter.0.os_types", "filter.0.resource_groups", "filter.0.resource_types", "filter.0.tags"},
@@ -81,13 +87,15 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"tag": {
+									Description:  "The tag to filter by.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"values": {
-									Type:     pluginsdk.TypeList,
-									Required: true,
+									Description: "A list of values the defined tag can have.",
+									Type:        pluginsdk.TypeList,
+									Required:    true,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
@@ -97,6 +105,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"tag_filter": {
+						Description:  "Filter VMs by `Any` or `All` specified tags.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      configurationassignments.TagOperatorsAny,

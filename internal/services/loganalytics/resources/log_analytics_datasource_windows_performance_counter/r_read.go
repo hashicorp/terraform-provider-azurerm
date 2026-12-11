@@ -44,12 +44,12 @@ func resourceLogAnalyticsDataSourceWindowsPerformanceCounterRead(d *pluginsdk.Re
 		if props := model.Properties; props != nil {
 			propStr, err := pluginsdk.FlattenJsonToString(props.(map[string]any))
 			if err != nil {
-				return fmt.Errorf("failed to flatten properties map to json: %+v", err)
+				return fmt.Errorf("flattening properties map to json: %+v", err)
 			}
 
 			prop := &dataSourceWindowsPerformanceCounterProperty{}
 			if err := json.Unmarshal([]byte(propStr), &prop); err != nil {
-				return fmt.Errorf("failed to decode properties json: %+v", err)
+				return fmt.Errorf("decoding properties json: %+v", err)
 			}
 
 			d.Set("counter_name", prop.CounterName)
