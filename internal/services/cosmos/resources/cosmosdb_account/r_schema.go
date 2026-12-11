@@ -619,6 +619,34 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Sensitive:   true,
 		},
 
+		"primary_cassandra_connection_string": {
+			Description: "Primary Cassandra connection string for the CosmosDB Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
+		},
+
+		"secondary_cassandra_connection_string": {
+			Description: "Secondary Cassandra connection string for the CosmosDB Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
+		},
+
+		"primary_readonly_cassandra_connection_string": {
+			Description: "Primary readonly Cassandra connection string for the CosmosDB Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
+		},
+
+		"secondary_readonly_cassandra_connection_string": {
+			Description: "Secondary readonly Cassandra connection string for the CosmosDB Account.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
+		},
+
 		"tags": commonschema.Tags(),
 	}
 }

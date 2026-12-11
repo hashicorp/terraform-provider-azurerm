@@ -753,7 +753,20 @@ func TestAccCosmosDBAccount_capabilities_EnableAggregationPipeline(t *testing.T)
 }
 
 func TestAccCosmosDBAccount_capabilities_EnableCassandra(t *testing.T) {
-	testAccCosmosDBAccount_capabilitiesWith(t, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"})
+	data := acceptance.BuildTestData(t, "azurerm_cosmosdb_account", "test")
+	r := CosmosDBAccountResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}),
+			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
+				checkAccCosmosDBAccount_cassandra(data),
+			),
+		},
+		data.ImportStep(),
+	})
 }
 
 func TestAccCosmosDBAccount_capabilities_EnableGremlin(t *testing.T) {
@@ -2729,6 +2742,15 @@ func checkAccCosmosDBAccount_sql(data acceptance.TestData) acceptance.TestCheckF
 		check.That(data.ResourceName).Key("secondary_sql_connection_string").Exists(),
 		check.That(data.ResourceName).Key("primary_readonly_sql_connection_string").Exists(),
 		check.That(data.ResourceName).Key("secondary_readonly_sql_connection_string").Exists(),
+	)
+}
+
+func checkAccCosmosDBAccount_cassandra(data acceptance.TestData) acceptance.TestCheckFunc {
+	return acceptance.ComposeTestCheckFunc(
+		check.That(data.ResourceName).Key("primary_cassandra_connection_string").Exists(),
+		check.That(data.ResourceName).Key("secondary_cassandra_connection_string").Exists(),
+		check.That(data.ResourceName).Key("primary_readonly_cassandra_connection_string").Exists(),
+		check.That(data.ResourceName).Key("secondary_readonly_cassandra_connection_string").Exists(),
 	)
 }
 
