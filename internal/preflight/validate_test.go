@@ -5,7 +5,9 @@ package preflight_test
 
 import (
 	"context"
+	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"strings"
@@ -13,8 +15,11 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-06-01/policyassignments"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -25,8 +30,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk/sdktest"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"golang.org/x/oauth2"
 )
+
+// Built-in policy definitions
+const appServiceAppsShouldUseASKUThatSupportsPrivateLink = "/providers/Microsoft.Authorization/policyDefinitions/546fe8d2-368d-4029-a418-6af48a7f61e5"
 
 func TestAccPreflight_validateResource(t *testing.T) {
 	if os.Getenv("TF_ACC") == "" {
@@ -40,30 +50,66 @@ func TestAccPreflight_validateResource(t *testing.T) {
 		t.Fatalf("diags had error!")
 	}
 	client := p.Meta().(sdk.ClientProvider)
+	skuPolicyResourceGroup := fmt.Sprintf("acctestRG-preflight-%d", time.Now().UnixNano())
 
 	cases := []struct {
-		Name        string
-		Location    string
-		ID          resourceids.ResourceId
-		APIVersion  string
-		Properties  any
-		ExpectError bool
+		Name          string
+		Location      string
+		ID            resourceids.ResourceId
+		APIVersion    string
+		RequestBody   any
+		ExpectError   bool
+		ErrorContains string
+		BeforeTest    func(*testing.T)
 	}{
 		{
 			Name:        "valid_webapp",
-			Location:    "westeurope",
+			Location:    "northeurope",
 			ID:          pointer.To(commonids.NewAppServiceID(account.From(client).SubscriptionId, "testResourceGroup", "testSiteName")),
 			APIVersion:  "2024-11-01",
-			Properties:  testdata.WebAppExample(account.From(client).SubscriptionId),
+			RequestBody: testdata.WebAppExample(account.From(client).SubscriptionId),
+			ExpectError: false,
+		},
+		{
+			Name:        "valid_vnet",
+			Location:    "northeurope",
+			ID:          pointer.To(commonids.NewVirtualNetworkID(account.From(client).SubscriptionId, "testResourceGroup", "testVirtualValid")),
+			APIVersion:  "2024-01-01",
+			RequestBody: testdata.VirtualNetworkExample(),
 			ExpectError: false,
 		},
 		{
 			Name:        "invalid_vnet_missing_required_property",
-			Location:    "westeurope",
+			Location:    "northeurope",
 			ID:          pointer.To(commonids.NewVirtualNetworkID(account.From(client).SubscriptionId, "testResourceGroup", "testVirtualValid")),
 			APIVersion:  "2024-01-01",
-			Properties:  testdata.VirtualNetworkExampleMissingRequiredProperty(account.From(client).SubscriptionId),
+			RequestBody: testdata.VirtualNetworkExampleMissingRequiredProperty(),
 			ExpectError: true,
+		},
+		{
+			Name:        "service_plan_p0v4_allowed_by_private_link_sku_policy",
+			Location:    "westus2",
+			ID:          pointer.To(commonids.NewAppServicePlanID(account.From(client).SubscriptionId, skuPolicyResourceGroup, "preflight-p0v4")),
+			APIVersion:  "2023-12-01",
+			RequestBody: testdata.AppServicePlanP0V4Example(),
+			ExpectError: false,
+			BeforeTest: func(t *testing.T) {
+				groupID := setupResourceGroup(t, client, skuPolicyResourceGroup, "westus2")
+				assignPolicy(t, client, groupID, appServiceAppsShouldUseASKUThatSupportsPrivateLink, fmt.Sprintf("preflight-sku-%d", time.Now().UnixNano()), nil)
+			},
+		},
+		{
+			Name:          "service_plan_f1_denied_by_private_link_sku_policy",
+			Location:      "westus2",
+			ID:            pointer.To(commonids.NewAppServicePlanID(account.From(client).SubscriptionId, skuPolicyResourceGroup, "preflight-f1")),
+			APIVersion:    "2023-12-01",
+			RequestBody:   testdata.AppServicePlanF1Example(),
+			ExpectError:   true,
+			ErrorContains: appServiceAppsShouldUseASKUThatSupportsPrivateLink,
+			BeforeTest: func(t *testing.T) {
+				groupID := setupResourceGroup(t, client, skuPolicyResourceGroup, "westus2")
+				assignPolicy(t, client, groupID, appServiceAppsShouldUseASKUThatSupportsPrivateLink, fmt.Sprintf("preflight-sku-%d", time.Now().UnixNano()), nil)
+			},
 		},
 	}
 
@@ -73,20 +119,82 @@ func TestAccPreflight_validateResource(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.Name, func(t *testing.T) {
-			request, err := preflight.NewValidationRequest(pointer.To(tc.Location), tc.ID, tc.APIVersion, tc.Properties)
+			if tc.BeforeTest != nil {
+				tc.BeforeTest(t)
+			}
+			testCtx, testCancel := context.WithTimeout(context.Background(), 5*time.Minute)
+			defer testCancel()
+			request, err := preflight.NewValidationRequest(pointer.To(tc.Location), tc.ID, tc.APIVersion, tc.RequestBody)
 			if err != nil {
 				t.Fatalf("building validation request: %s", err)
 			}
 
-			err = request.ValidateResource(ctx, metadata)
+			err = request.ValidateResource(testCtx, metadata)
 			if err != nil && !tc.ExpectError {
 				t.Fatalf("expected no error, got: %s", err)
 			}
 			if err == nil && tc.ExpectError {
 				t.Fatalf("expected an error but got none")
 			}
+			if err != nil && tc.ErrorContains != "" && !strings.Contains(err.Error(), tc.ErrorContains) {
+				t.Fatalf("expected error containing %q, got: %s", tc.ErrorContains, err)
+			}
 		})
 	}
+}
+
+func setupResourceGroup(t *testing.T, client sdk.ClientProvider, resourceGroupName, location string) commonids.ResourceGroupId {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	groupID := commonids.NewResourceGroupID(account.From(client).SubscriptionId, resourceGroupName)
+	existing, err := resourceclient.From(client).ResourceGroupsClient.Get(ctx, groupID)
+	if err == nil {
+		return groupID
+	}
+	if !response.WasNotFound(existing.HttpResponse) {
+		t.Fatalf("checking resource group: %s", err)
+	}
+	if _, err := resourceclient.From(client).ResourceGroupsClient.CreateOrUpdate(ctx, groupID, resourcegroups.ResourceGroup{Location: location}); err != nil {
+		t.Fatalf("creating resource group: %s", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer cancel()
+		if err := resourceclient.From(client).ResourceGroupsClient.DeleteThenPoll(ctx, groupID, resourcegroups.DefaultDeleteOperationOptions()); err != nil {
+			t.Errorf("deleting test resource group: %s", err)
+		}
+	})
+	return groupID
+}
+
+func assignPolicy(t *testing.T, client sdk.ClientProvider, groupID commonids.ResourceGroupId, policyDefinitionID, assignmentName string, parameters map[string]policyassignments.ParameterValuesValue) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	assignmentID := policyassignments.NewScopedPolicyAssignmentID(groupID.ID(), assignmentName)
+	assignmentParameters := map[string]policyassignments.ParameterValuesValue{
+		"effect": {Value: pointer.To[any]("Deny")},
+	}
+	maps.Copy(assignmentParameters, parameters)
+	assignment := policyassignments.PolicyAssignment{
+		Properties: &policyassignments.PolicyAssignmentProperties{
+			PolicyDefinitionId: pointer.To(policyDefinitionID),
+			Scope:              pointer.To(assignmentID.Scope),
+			EnforcementMode:    pointer.To(policyassignments.EnforcementModeDefault),
+			Parameters:         pointer.To(assignmentParameters),
+		},
+	}
+	if _, err := policyclient.From(client).AssignmentsClient.Create(ctx, assignmentID, assignment); err != nil {
+		t.Fatalf("creating policy assignment: %s", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer cancel()
+		if resp, err := policyclient.From(client).AssignmentsClient.Delete(ctx, assignmentID); err != nil && !response.WasNotFound(resp.HttpResponse) {
+			t.Errorf("deleting policy assignment: %s", err)
+		}
+	})
 }
 
 // preflightMeta is what this test hands to the validation: the shared stand-in, plus the preflight client the validation asks for.
