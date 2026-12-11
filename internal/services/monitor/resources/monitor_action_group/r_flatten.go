@@ -7,7 +7,9 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2022-08-08/automationaccount"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-01-01/actiongroupsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -44,7 +46,12 @@ func resourceMonitorActionGroupFlatten(d *pluginsdk.ResourceData, id *actiongrou
 				return fmt.Errorf("setting `webhook_receiver`: %+v", err)
 			}
 
-			if err = d.Set("automation_runbook_receiver", flattenMonitorActionGroupAutomationRunbookReceiver(props.AutomationRunbookReceivers)); err != nil {
+			automationRunbookReceivers, err := flattenMonitorActionGroupAutomationRunbookReceiver(props.AutomationRunbookReceivers)
+			if err != nil {
+				return err
+			}
+
+			if err = d.Set("automation_runbook_receiver", automationRunbookReceivers); err != nil {
 				return fmt.Errorf("setting `automation_runbook_receiver`: %+v", err)
 			}
 
@@ -56,7 +63,12 @@ func resourceMonitorActionGroupFlatten(d *pluginsdk.ResourceData, id *actiongrou
 				return fmt.Errorf("setting `logic_app_receiver`: %+v", err)
 			}
 
-			if err = d.Set("azure_function_receiver", flattenMonitorActionGroupAzureFunctionReceiver(props.AzureFunctionReceivers)); err != nil {
+			azureFunctionReceivers, err := flattenMonitorActionGroupAzureFunctionReceiver(props.AzureFunctionReceivers)
+			if err != nil {
+				return err
+			}
+
+			if err = d.Set("azure_function_receiver", azureFunctionReceivers); err != nil {
 				return fmt.Errorf("setting `azure_function_receiver`: %+v", err)
 			}
 			if err = d.Set("arm_role_receiver", flattenMonitorActionGroupRoleReceiver(props.ArmRoleReceivers)); err != nil {
@@ -180,16 +192,21 @@ func flattenMonitorActionGroupSecureWebHookReceiver(receiver actiongroupsapis.We
 	}
 }
 
-func flattenMonitorActionGroupAutomationRunbookReceiver(receivers *[]actiongroupsapis.AutomationRunbookReceiver) []any {
+func flattenMonitorActionGroupAutomationRunbookReceiver(receivers *[]actiongroupsapis.AutomationRunbookReceiver) ([]any, error) {
 	result := make([]any, 0)
 	if receivers != nil {
 		for _, receiver := range *receivers {
+			automationAccountId, err := automationaccount.ParseAutomationAccountIDInsensitively(receiver.AutomationAccountId)
+			if err != nil {
+				return nil, err
+			}
+
 			val := make(map[string]any)
 			if receiver.Name != nil {
 				val["name"] = *receiver.Name
 			}
 
-			val["automation_account_id"] = receiver.AutomationAccountId
+			val["automation_account_id"] = automationAccountId.ID()
 			val["runbook_name"] = receiver.RunbookName
 			val["webhook_resource_id"] = receiver.WebhookResourceId
 			val["is_global_runbook"] = receiver.IsGlobalRunbook
@@ -203,7 +220,7 @@ func flattenMonitorActionGroupAutomationRunbookReceiver(receivers *[]actiongroup
 			result = append(result, val)
 		}
 	}
-	return result
+	return result, nil
 }
 
 func flattenMonitorActionGroupVoiceReceiver(receivers *[]actiongroupsapis.VoiceReceiver) []any {
@@ -241,14 +258,19 @@ func flattenMonitorActionGroupLogicAppReceiver(receivers *[]actiongroupsapis.Log
 	return result
 }
 
-func flattenMonitorActionGroupAzureFunctionReceiver(receivers *[]actiongroupsapis.AzureFunctionReceiver) []any {
+func flattenMonitorActionGroupAzureFunctionReceiver(receivers *[]actiongroupsapis.AzureFunctionReceiver) ([]any, error) {
 	result := make([]any, 0)
 	if receivers != nil {
 		for _, receiver := range *receivers {
+			functionAppId, err := commonids.ParseFunctionAppIDInsensitively(receiver.FunctionAppResourceId)
+			if err != nil {
+				return nil, err
+			}
+
 			val := make(map[string]any)
 
 			val["name"] = receiver.Name
-			val["function_app_resource_id"] = receiver.FunctionAppResourceId
+			val["function_app_resource_id"] = functionAppId.ID()
 			val["function_name"] = receiver.FunctionName
 			val["http_trigger_url"] = receiver.HTTPTriggerURL
 
@@ -258,7 +280,7 @@ func flattenMonitorActionGroupAzureFunctionReceiver(receivers *[]actiongroupsapi
 			result = append(result, val)
 		}
 	}
-	return result
+	return result, nil
 }
 
 func flattenMonitorActionGroupRoleReceiver(receivers *[]actiongroupsapis.ArmRoleReceiver) []any {
