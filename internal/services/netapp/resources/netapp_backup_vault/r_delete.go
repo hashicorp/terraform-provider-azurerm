@@ -38,7 +38,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 
 				// DeleteThenPoll cannot be used due to potential race condition where the backup started when the volume got deleted but it takes time for it to show up within the vault
 				// This will be handled by waitForBackupVaultDeletion and operation will be retried if needed
-				if _, err := vaultClient.Delete(ctx, pointer.From(id)); err != nil {
+				if _, err := vaultClient.Delete(ctx, pointer.From(id)); err != nil { // azignore:AZR017 - waitForBackupVaultDeletion waits, and the delete is tried again when a backup shows up late
 					return fmt.Errorf("deleting %s: %+v", id, err)
 				}
 
@@ -57,7 +57,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err // If it's a different error, return it immediately
 			}
 
-			return errors.New("failed to delete backup vault after 5 attempts")
+			return errors.New("deleting backup vault: gave up after 5 attempts")
 		},
 	}
 }

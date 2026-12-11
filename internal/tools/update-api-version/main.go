@@ -117,7 +117,7 @@ func updateImportsWithinDirectory(serviceName string, oldApiVersion string, newA
 
 		var buf bytes.Buffer
 		if err = format.Node(&buf, fileSet, file); err != nil {
-			return fmt.Errorf("error formatting new code: %w", err)
+			return fmt.Errorf("formatting new code: %w", err)
 		}
 		_ = os.WriteFile(fileName, buf.Bytes(), 0o600)
 	}

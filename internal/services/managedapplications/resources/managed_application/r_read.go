@@ -39,7 +39,7 @@ func resourceManagedApplicationRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("failed to read Managed Application %s: %+v", id, err)
+		return fmt.Errorf("reading Managed Application %s: %+v", id, err)
 	}
 
 	d.Set("name", id.ApplicationName)
