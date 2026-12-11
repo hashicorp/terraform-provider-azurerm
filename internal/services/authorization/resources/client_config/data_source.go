@@ -46,6 +46,11 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
+
+			"principal_type": {
+				Type:     pluginsdk.TypeString,
+				Computed: true,
+			},
 		},
 	}
 }
@@ -54,12 +59,13 @@ func dataSourceArmClientConfigRead(d *pluginsdk.ResourceData, meta any) error {
 	_, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id := fmt.Sprintf("clientConfigs/clientId=%s;objectId=%s;subscriptionId=%s;tenantId=%s", account.From(meta).ClientId, account.From(meta).ObjectId, account.From(meta).SubscriptionId, account.From(meta).TenantId)
+	id := fmt.Sprintf("clientConfigs/clientId=%s;objectId=%s;subscriptionId=%s;tenantId=%s;principalType=%s", account.From(meta).ClientId, account.From(meta).ObjectId, account.From(meta).SubscriptionId, account.From(meta).TenantId, account.From(meta).PrincipalType)
 	d.SetId(base64.StdEncoding.EncodeToString([]byte(id)))
 	d.Set("client_id", account.From(meta).ClientId)
 	d.Set("object_id", account.From(meta).ObjectId)
 	d.Set("subscription_id", account.From(meta).SubscriptionId)
 	d.Set("tenant_id", account.From(meta).TenantId)
+	d.Set("principal_type", account.From(meta).PrincipalType)
 
 	return nil
 }

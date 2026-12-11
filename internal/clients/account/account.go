@@ -17,6 +17,7 @@ type ResourceManagerAccount struct {
 	ObjectId       string
 	SubscriptionId string
 	TenantId       string
+	PrincipalType  string
 
 	AuthenticatedAsAServicePrincipal bool
 	RegisteredResourceProviders      resourceproviders.ResourceProviders
