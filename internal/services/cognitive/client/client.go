@@ -6,10 +6,12 @@ package client
 import (
 	"fmt"
 
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/accountcapabilityhost"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/accountconnectionresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesaccounts"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesprojects"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/deployments"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/projectcapabilityhost"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/projectconnectionresource"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/raiblocklists"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/raipolicies"
@@ -18,15 +20,23 @@ import (
 
 type Client struct {
 	ProjectsClient                  *cognitiveservicesprojects.CognitiveServicesProjectsClient
+	AccountCapabilityHostClient     *accountcapabilityhost.AccountCapabilityHostClient
 	AccountConnectionResourceClient *accountconnectionresource.AccountConnectionResourceClient
 	AccountsClient                  *cognitiveservicesaccounts.CognitiveServicesAccountsClient
 	DeploymentsClient               *deployments.DeploymentsClient
+	ProjectCapabilityHostClient     *projectcapabilityhost.ProjectCapabilityHostClient
 	ProjectConnectionResourceClient *projectconnectionresource.ProjectConnectionResourceClient
 	RaiBlocklistsClient             *raiblocklists.RaiBlocklistsClient
 	RaiPoliciesClient               *raipolicies.RaiPoliciesClient
 }
 
 func NewClient(o *common.ClientOptions) (*Client, error) {
+	accountCapabilityHostClient, err := accountcapabilityhost.NewAccountCapabilityHostClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Account Capability Host client: %+v", err)
+	}
+	o.Configure(accountCapabilityHostClient.Client, o.Authorizers.ResourceManager)
+
 	accountConnectionResourceClient, err := accountconnectionresource.NewAccountConnectionResourceClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
 		return nil, fmt.Errorf("building Account Connection client: %+v", err)
@@ -44,6 +54,12 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		return nil, fmt.Errorf("building Deployments client: %+v", err)
 	}
 	o.Configure(deploymentsClient.Client, o.Authorizers.ResourceManager)
+
+	projectCapabilityHostClient, err := projectcapabilityhost.NewProjectCapabilityHostClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Project Capability Host client: %+v", err)
+	}
+	o.Configure(projectCapabilityHostClient.Client, o.Authorizers.ResourceManager)
 
 	projectConnectionResourceClient, err := projectconnectionresource.NewProjectConnectionResourceClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
@@ -71,9 +87,11 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 
 	return &Client{
 		ProjectsClient:                  projectsClient,
+		AccountCapabilityHostClient:     accountCapabilityHostClient,
 		AccountConnectionResourceClient: accountConnectionResourceClient,
 		AccountsClient:                  accountsClient,
 		DeploymentsClient:               deploymentsClient,
+		ProjectCapabilityHostClient:     projectCapabilityHostClient,
 		ProjectConnectionResourceClient: projectConnectionResourceClient,
 		RaiBlocklistsClient:             raiBlobklistsClient,
 		RaiPoliciesClient:               raiPoliciesClient,
