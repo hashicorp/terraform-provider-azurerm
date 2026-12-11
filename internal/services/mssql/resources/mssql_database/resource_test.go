@@ -16,6 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-uuid"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -440,6 +442,48 @@ func TestAccMsSqlDatabase_createSecondaryMode(t *testing.T) {
 			),
 		},
 		data.ImportStep("sample_name", "create_mode", "creation_source_database_id"),
+	})
+}
+
+func TestAccMsSqlDatabase_secondaryTypeUpdate(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_database", "secondary")
+	r := MssqlDatabaseResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.secondaryType(data, "Geo"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("secondary_type").HasValue("Geo"),
+			),
+		},
+		data.ImportStep("sample_name", "license_type"),
+		{
+			Config: r.secondaryType(data, "Standby"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("secondary_type").HasValue("Standby"),
+			),
+		},
+		data.ImportStep("sample_name", "license_type"),
+		{
+			Config: r.secondaryType(data, "Geo"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("secondary_type").HasValue("Geo"),
+			),
+		},
+		data.ImportStep("sample_name", "license_type"),
+		{
+			Config:             r.secondaryType(data, "Named"),
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionReplace),
+				},
+			},
+		},
 	})
 }
 
@@ -1936,7 +1980,7 @@ resource "azurerm_mssql_database" "secondary" {
 `, r.complete(data), data.RandomInteger, data.Locations.Secondary, tag)
 }
 
-func (r MssqlDatabaseResource) scaleReplicaSet(data acceptance.TestData, sku string) string {
+func (r MssqlDatabaseResource) replicaSetTemplate(data acceptance.TestData, sku string) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -1962,6 +2006,12 @@ resource "azurerm_mssql_server" "secondary" {
   administrator_login          = "mradministrator"
   administrator_login_password = "thisIsDog12"
 }
+`, r.template(data), data.RandomInteger, data.Locations.Secondary, sku)
+}
+
+func (r MssqlDatabaseResource) scaleReplicaSet(data acceptance.TestData, sku string) string {
+	return fmt.Sprintf(`
+%[1]s
 
 resource "azurerm_mssql_database" "secondary" {
   name                        = "acctest-db-%[2]d"
@@ -1969,9 +2019,23 @@ resource "azurerm_mssql_database" "secondary" {
   create_mode                 = "Secondary"
   creation_source_database_id = azurerm_mssql_database.primary.id
 
-  sku_name = "%[4]s"
+  sku_name = "%[3]s"
 }
-`, r.template(data), data.RandomInteger, data.Locations.Secondary, sku)
+`, r.replicaSetTemplate(data, sku), data.RandomInteger, sku)
+}
+
+func (r MssqlDatabaseResource) secondaryType(data acceptance.TestData, secondaryType string) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_mssql_database" "secondary" {
+  name                        = "acctest-db-%[2]d"
+  server_id                   = azurerm_mssql_server.secondary.id
+  create_mode                 = "Secondary"
+  creation_source_database_id = azurerm_mssql_database.primary.id
+  secondary_type              = "%[3]s"
+}
+`, r.replicaSetTemplate(data, "GP_Gen5_2"), data.RandomInteger, secondaryType)
 }
 
 func (r MssqlDatabaseResource) scaleReplicaSetWithFailovergroup(data acceptance.TestData, sku string, size int) string {

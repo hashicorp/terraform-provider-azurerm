@@ -253,7 +253,11 @@ The following arguments are supported:
 
 * `zone_redundant` - (Optional) Whether or not this database is zone redundant, which means the replicas of this database will be spread across multiple availability zones. This property is only settable for Premium and Business Critical databases.
 
-* `secondary_type` - (Optional) How do you want your replica to be made? Valid values include `Geo`, `Named` and `Standby`. Defaults to `Geo`. Changing this forces a new resource to be created.
+* `secondary_type` - (Optional) The type of database replica. Possible values are `Geo`, `Named`, and `Standby`. Defaults to `Geo` for replicas.
+
+~> **Note:** Converting an existing replica between `Geo` and `Standby` is subject to [Azure's standby replica limitations](https://learn.microsoft.com/azure/azure-sql/database/standby-replica-how-to-configure#limitations).
+
+!> **Note:** Changing `secondary_type` to or from `Named` forces a new database to be created.
 
 * `tags` - (Optional) A mapping of tags to assign to the resource.
 

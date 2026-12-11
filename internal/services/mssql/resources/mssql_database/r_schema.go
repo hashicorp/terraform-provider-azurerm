@@ -391,7 +391,6 @@ func resourceMsSqlDatabaseSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			// Note: O+C because it has defaulted to Geo for replicas but not all databases are replicas.
 			Computed:     true,
-			ForceNew:     true,
 			ValidateFunc: validation.StringInSlice(databases.PossibleValuesForSecondaryType(), false),
 		},
 
