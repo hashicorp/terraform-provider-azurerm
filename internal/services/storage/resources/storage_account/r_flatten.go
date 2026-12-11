@@ -194,6 +194,10 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 			return fmt.Errorf("setting `sas_policy`: %+v", err)
 		}
 
+		if err := d.Set("key_policy", flattenAccountKeyPolicy(props.KeyPolicy)); err != nil {
+			return fmt.Errorf("setting `key_policy`: %+v", err)
+		}
+
 		supportLevel = helpers.AvailableFunctionalityForAccount(accountKind, accountTier, accountReplicationType)
 	}
 
@@ -624,6 +628,18 @@ func flattenAccountSASPolicy(input *storageaccounts.SasPolicy) []any {
 		output = append(output, map[string]any{
 			"expiration_action": string(input.ExpirationAction),
 			"expiration_period": input.SasExpirationPeriod,
+		})
+	}
+
+	return output
+}
+
+func flattenAccountKeyPolicy(input *storageaccounts.KeyPolicy) []any {
+	output := make([]any, 0)
+
+	if input != nil {
+		output = append(output, map[string]any{
+			"expiration_period_in_days": input.KeyExpirationPeriodInDays,
 		})
 	}
 

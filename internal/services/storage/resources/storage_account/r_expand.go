@@ -515,6 +515,17 @@ func expandAccountSASPolicy(input []any) *storageaccounts.SasPolicy {
 	}
 }
 
+func expandAccountKeyPolicy(input []any) *storageaccounts.KeyPolicy {
+	if len(input) == 0 {
+		return nil
+	}
+
+	raw := input[0].(map[string]any)
+	return &storageaccounts.KeyPolicy{
+		KeyExpirationPeriodInDays: int64(raw["expiration_period_in_days"].(int)),
+	}
+}
+
 func expandEdgeZone(input string) *edgezones.Model {
 	normalized := edgezones.Normalize(input)
 	if normalized == "" {

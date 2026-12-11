@@ -206,6 +206,9 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		// TODO: Currently, there is no way to represent a `null` value in the payload - instead it will be omitted, `sas_policy` can not be disabled once enabled.
 		props.SasPolicy = expandAccountSASPolicy(d.Get("sas_policy").([]any))
 	}
+	if d.HasChange("key_policy") {
+		props.KeyPolicy = expandAccountKeyPolicy(d.Get("key_policy").([]any))
+	}
 	if d.HasChange("sftp_enabled") {
 		props.IsSftpEnabled = pointer.To(d.Get("sftp_enabled").(bool))
 	}
