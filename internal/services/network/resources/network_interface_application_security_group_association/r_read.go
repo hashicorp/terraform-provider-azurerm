@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
+	"strings"
 )
 
 func resourceNetworkInterfaceApplicationSecurityGroupAssociationRead(d *pluginsdk.ResourceData, meta any) error {
@@ -47,7 +48,7 @@ func resourceNetworkInterfaceApplicationSecurityGroupAssociationRead(d *pluginsd
 		info := helpers.ParseFieldsFromNetworkInterface(*nicProps)
 		exists := false
 		for _, groupId := range info.ApplicationSecurityGroupIDs {
-			if groupId == id.Second.ID() {
+			if strings.EqualFold(groupId, id.Second.ID()) {
 				exists = true
 			}
 		}
