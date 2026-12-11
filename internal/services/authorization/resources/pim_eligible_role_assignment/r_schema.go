@@ -5,7 +5,7 @@ package pim_eligible_role_assignment
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 	"time"
@@ -192,15 +192,15 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			roleDefinitionId := rd.Get("role_definition_id").(string)
 			scope := rd.Get("scope").(string)
 			if strings.HasPrefix(roleDefinitionId, "/providers") && strings.HasPrefix(scope, "/subscriptions") {
-				return errors.New("when `scope` is a subscription or resource, `role_definition_id` must include the subscription id part")
+				return fmt.Errorf("when `scope` is a subscription or resource, `role_definition_id` must include the subscription id part, got %q", roleDefinitionId)
 			}
 
 			if strings.HasPrefix(roleDefinitionId, "/subscriptions") && strings.HasPrefix(scope, "/providers/Microsoft.Management/managementGroups") {
-				return errors.New("when `scope` is a management group, `role_definition_id` must NOT include the subscription id part")
+				return fmt.Errorf("when `scope` is a management group, `role_definition_id` must NOT include the subscription id part, got %q", roleDefinitionId)
 			}
 
 			return nil
 		},
-		Timeout: 30 * time.Minute,
+		Timeout: 5 * time.Minute,
 	}
 }

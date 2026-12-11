@@ -171,7 +171,6 @@ terraform import azurerm_pim_eligible_role_assignment.example /subscriptions/000
 * for scope `Subscription`, `Resource Group`, or any type of `Resource`, the role definition id format is `/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000000`
 * for scope `Management Group`, the role definition id format is `/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000000`
 
-
 ## API Providers
 <!-- This section is generated, changes will be overwritten -->
 This resource uses the following Azure API Providers:
