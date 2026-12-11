@@ -29,16 +29,20 @@ func resourceNetworkWatcherRead(d *pluginsdk.ResourceData, meta any) error {
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			d.SetId("")
-			return nil
+			return pluginsdk.SetResourceIdentityData(d, id)
 		}
 
 		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
+	return resourceNetworkWatcherFlatten(d, id, resp.Model)
+}
+
+func resourceNetworkWatcherFlatten(d *pluginsdk.ResourceData, id *networkwatchers.NetworkWatcherId, model *networkwatchers.NetworkWatcher) error {
 	d.Set("name", id.NetworkWatcherName)
 	d.Set("resource_group_name", id.ResourceGroupName)
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		d.Set("location", location.NormalizeNilable(model.Location))
 
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {
