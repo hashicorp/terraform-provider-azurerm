@@ -13,18 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -57,8 +48,8 @@ func RegisterResource() *pluginsdk.Resource {
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// Removing existing zones is currently not supported for Virtual Machine Scale Sets
 			pluginsdk.ForceNewIfChange("zones", func(ctx context.Context, old, new, meta any) bool {
-				oldZones := zones.ExpandUntyped(old.(*schema.Set).List())
-				newZones := zones.ExpandUntyped(new.(*schema.Set).List())
+				oldZones := zones.ExpandUntyped(old.(*pluginsdk.Set).List())
+				newZones := zones.ExpandUntyped(new.(*pluginsdk.Set).List())
 
 				for _, ov := range oldZones {
 					found := slices.Contains(newZones, ov)

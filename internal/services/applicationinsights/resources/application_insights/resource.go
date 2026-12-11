@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/resources/application_insights/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +22,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Delete:      resourceApplicationInsightsDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&componentsapis.ComponentId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&componentsapis.ComponentId{}),
 		},
 

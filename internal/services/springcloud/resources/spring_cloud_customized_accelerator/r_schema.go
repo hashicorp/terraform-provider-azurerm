@@ -6,12 +6,11 @@ package spring_cloud_customized_accelerator
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (s Resource) Arguments() map[string]*schema.Schema {
+func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name which should be used for this Spring Cloud Customized Accelerator.",
@@ -148,8 +147,8 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 			Description: "A list of accelerator tags.",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
-			Elem: &schema.Schema{
-				Type:         schema.TypeString,
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 		},
@@ -185,6 +184,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (s Resource) Attributes() map[string]*schema.Schema {
+func (s Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
 }

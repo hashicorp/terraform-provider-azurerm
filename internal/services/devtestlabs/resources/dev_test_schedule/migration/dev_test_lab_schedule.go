@@ -7,9 +7,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/schedules"
-	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -48,9 +46,15 @@ func devTestLabScheduleSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 			Required: true,
 		},
 
-		"location": commonschema.Location(),
+		"location": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
-		"resource_group_name": azure.SchemaResourceGroupNameDiffSuppress(),
+		"resource_group_name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
 		"lab_name": {
 			Type:     pluginsdk.TypeString,
@@ -140,6 +144,12 @@ func devTestLabScheduleSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"tags": commonschema.Tags(),
+		"tags": {
+			Type:     pluginsdk.TypeMap,
+			Optional: true,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+			},
+		},
 	}
 }

@@ -33,7 +33,7 @@ func resourceManagedApplicationCreate(d *pluginsdk.ResourceData, meta any) error
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("failed to check for presence of %s: %+v", id, err)
+				return fmt.Errorf("checking for presence of %s: %+v", id, err)
 			}
 		}
 		if !response.WasNotFound(existing.HttpResponse) {

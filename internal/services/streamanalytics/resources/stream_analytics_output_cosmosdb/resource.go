@@ -43,8 +43,12 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 
 		client := streamanalyticsclient.From(metadata.Client).OutputsClient
 		resp, err := client.Get(ctx, *id)
-		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
+		if err != nil {
 			return fmt.Errorf("reading %s: %+v", *id, err)
+		}
+
+		if resp.Model == nil || resp.Model.Properties == nil {
+			return fmt.Errorf("reading %s: `model` or `properties` was nil", *id)
 		}
 
 		props := resp.Model.Properties

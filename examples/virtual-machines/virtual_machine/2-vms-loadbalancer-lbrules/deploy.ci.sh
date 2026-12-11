@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 set -o errexit -o nounset
 
 docker run --rm -it \
@@ -10,7 +9,7 @@ docker run --rm -it \
   -e ARM_CLIENT_SECRET \
   -e ARM_SUBSCRIPTION_ID \
   -e ARM_TENANT_ID \
-  -v $(pwd):/data \
+  -v "$PWD:/data" \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \
   -c "cd /data; \
@@ -32,7 +31,7 @@ docker run --rm -it \
   -e ARM_CLIENT_SECRET \
   -e ARM_SUBSCRIPTION_ID \
   -e ARM_TENANT_ID \
-  -v $(pwd):/data \
+  -v "$PWD:/data" \
   --workdir=/data \
   --entrypoint "/bin/sh" \
   hashicorp/terraform:light \
