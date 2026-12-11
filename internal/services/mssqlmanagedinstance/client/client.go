@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstancevulnerabilityassessments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedserversecurityalertpolicies"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servertrustgroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/startstopmanagedinstanceschedules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/common"
 )
@@ -35,6 +36,7 @@ type Client struct {
 	ManagedInstanceFailoverGroupsClient              *instancefailovergroups.InstanceFailoverGroupsClient
 	ManagedInstanceKeysClient                        *managedinstancekeys.ManagedInstanceKeysClient
 	ManagedInstanceStartStopSchedulesClient          *startstopmanagedinstanceschedules.StartStopManagedInstanceSchedulesClient
+	ServerTrustGroupsClient                          *servertrustgroups.ServerTrustGroupsClient
 
 	options *common.ClientOptions
 }
@@ -112,6 +114,12 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 	}
 	o.Configure(managedInstanceStartStopSchedulesClient.Client, o.Authorizers.ResourceManager)
 
+	serverTrustGroupsClient, err := servertrustgroups.NewServerTrustGroupsClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Server Trust Groups Client: %+v", err)
+	}
+	o.Configure(serverTrustGroupsClient.Client, o.Authorizers.ResourceManager)
+
 	return &Client{
 		ManagedDatabasesClient:                           managedDatabasesClient,
 		ManagedInstanceAdministratorsClient:              managedInstancesAdministratorsClient,
@@ -125,6 +133,7 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		ManagedInstanceVulnerabilityAssessmentsClient:    managedInstanceVulnerabilityAssessmentsClient,
 		ManagedInstancesClient:                           managedInstancesClient,
 		ManagedInstanceStartStopSchedulesClient:          managedInstanceStartStopSchedulesClient,
+		ServerTrustGroupsClient:                          serverTrustGroupsClient,
 
 		options: o,
 	}, nil

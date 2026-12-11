@@ -1182,6 +1182,7 @@ github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/serverdnsalias
 github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/serverkeys
 github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers
 github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/serversecurityalertpolicies
+github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servertrustgroups
 github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servervulnerabilityassessments
 github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentssettings
 github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/startstopmanagedinstanceschedules
