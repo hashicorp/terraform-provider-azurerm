@@ -17,7 +17,7 @@ type RedHatHcpOpenShiftNodePoolModel struct {
 	AutoScaling               []HcpOpenShiftNodePoolAutoscaling `tfschema:"auto_scaling"`
 	Version                   []HcpOpenShiftNodePoolVersion     `tfschema:"version"`
 	Labels                    map[string]string                 `tfschema:"labels"`
-	Taints                    []HcpOpenShiftNodePoolTaint       `tfschema:"taints"`
+	Taints                    []HcpOpenShiftNodePoolTaint       `tfschema:"taint"`
 	Tags                      map[string]string                 `tfschema:"tags"`
 }
 
@@ -43,7 +43,7 @@ type HcpOpenShiftNodePoolOsDisk struct {
 	SizeInGb               int64  `tfschema:"size_in_gb"`
 	DiskStorageAccountType string `tfschema:"disk_storage_account_type"`
 	DiskType               string `tfschema:"disk_type"`
-	EncryptionSetId        string `tfschema:"encryption_set_id"`
+	DiskEncryptionSetId    string `tfschema:"disk_encryption_set_id"`
 }
 
 type HcpOpenShiftNodePoolTaint struct {

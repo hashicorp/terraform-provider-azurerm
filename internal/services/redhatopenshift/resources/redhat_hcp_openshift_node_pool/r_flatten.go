@@ -64,20 +64,20 @@ func flattenHcpOpenShiftNodePool(id nodepools.NodePoolId, input nodepools.NodePo
 			}
 		}
 		if disk := props.Platform.OsDisk; disk != nil {
-			encryptionSetId := pointer.From(disk.EncryptionSetId)
-			if encryptionSetId != "" {
-				parsed, err := commonids.ParseDiskEncryptionSetIDInsensitively(encryptionSetId)
+			diskEncryptionSetId := pointer.From(disk.EncryptionSetId)
+			if diskEncryptionSetId != "" {
+				parsed, err := commonids.ParseDiskEncryptionSetIDInsensitively(diskEncryptionSetId)
 				if err != nil {
 					return nil, err
 				}
-				encryptionSetId = parsed.ID()
+				diskEncryptionSetId = parsed.ID()
 			}
 			platform.OsDisk = []HcpOpenShiftNodePoolOsDisk{
 				{
 					SizeInGb:               pointer.From(disk.SizeGiB),
 					DiskStorageAccountType: pointer.FromEnum(disk.DiskStorageAccountType),
 					DiskType:               pointer.FromEnum(disk.DiskType),
-					EncryptionSetId:        encryptionSetId,
+					DiskEncryptionSetId:    diskEncryptionSetId,
 				},
 			}
 		}

@@ -55,7 +55,7 @@ func TestAccRedhatHcpOpenshiftNodePool_platform(t *testing.T) {
 				check.That(data.ResourceName).Key("platform.0.encryption_at_host_enabled").HasValue("true"),
 				check.That(data.ResourceName).Key("platform.0.os_disk.0.disk_storage_account_type").HasValue("Premium_LRS"),
 				check.That(data.ResourceName).Key("platform.0.os_disk.0.disk_type").HasValue("Managed"),
-				check.That(data.ResourceName).Key("platform.0.os_disk.0.encryption_set_id").MatchesOtherKey(check.That("azurerm_disk_encryption_set.test").Key("id")),
+				check.That(data.ResourceName).Key("platform.0.os_disk.0.disk_encryption_set_id").MatchesOtherKey(check.That("azurerm_disk_encryption_set.test").Key("id")),
 				check.That(data.ResourceName).Key("platform.0.os_disk.0.size_in_gb").HasValue("128"),
 			),
 		},
@@ -285,7 +285,7 @@ resource "azurerm_redhat_hcp_openshift_node_pool" "test" {
     os_disk {
       disk_storage_account_type = "Premium_LRS"
       disk_type                 = "Managed"
-      encryption_set_id         = azurerm_disk_encryption_set.test.id
+      disk_encryption_set_id    = azurerm_disk_encryption_set.test.id
       size_in_gb                = 128
     }
   }

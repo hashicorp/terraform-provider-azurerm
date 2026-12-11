@@ -12,12 +12,15 @@ func expandHcpOpenShiftClusterApi(input []HcpOpenShiftClusterApiProfile) *hcpope
 	if len(input) == 0 {
 		return nil
 	}
+
 	result := &hcpopenshiftclusters.ApiProfile{
 		Visibility: pointer.ToEnum[hcpopenshiftclusters.Visibility](input[0].Visibility),
 	}
+
 	if len(input[0].AuthorizedCidrs) > 0 {
 		result.AuthorizedCidrs = pointer.To(input[0].AuthorizedCidrs)
 	}
+
 	return result
 }
 
@@ -25,6 +28,7 @@ func expandHcpOpenShiftClusterAutoscaling(input []HcpOpenShiftClusterAutoscaling
 	if len(input) == 0 {
 		return nil
 	}
+
 	return &hcpopenshiftclusters.ClusterAutoscalingProfile{
 		MaxNodesTotal:               pointer.To(input[0].MaxNodesTotal),
 		MaxPodGracePeriodSeconds:    pointer.To(input[0].MaxPodGracePeriodSeconds),
@@ -37,6 +41,7 @@ func expandHcpOpenShiftClusterDns(input []HcpOpenShiftClusterDnsProfile) *hcpope
 	if len(input) == 0 {
 		return nil
 	}
+
 	return &hcpopenshiftclusters.DnsProfile{
 		BaseDomainPrefix: pointer.To(input[0].BaseDomainPrefix),
 	}
@@ -46,6 +51,7 @@ func expandHcpOpenShiftClusterNetwork(input []HcpOpenShiftClusterNetworkProfile)
 	if len(input) == 0 {
 		return nil
 	}
+
 	return &hcpopenshiftclusters.NetworkProfile{
 		NetworkType: pointer.ToEnum[hcpopenshiftclusters.NetworkType](input[0].NetworkType),
 		PodCidr:     pointer.To(input[0].PodCidr),
@@ -59,6 +65,7 @@ func expandHcpOpenShiftClusterIngress(input []HcpOpenShiftClusterIngressProfile)
 	if len(input) == 0 {
 		return nil
 	}
+
 	return &hcpopenshiftclusters.IngressProfile{
 		Type: pointer.ToEnum[hcpopenshiftclusters.IngressType](input[0].Type),
 	}
@@ -68,6 +75,7 @@ func expandHcpOpenShiftClusterPlatform(input []HcpOpenShiftClusterPlatformProfil
 	if len(input) == 0 {
 		return hcpopenshiftclusters.PlatformProfile{}
 	}
+
 	result := hcpopenshiftclusters.PlatformProfile{
 		ContainerRegistry:       expandHcpOpenShiftClusterContainerRegistry(input[0].ContainerRegistry),
 		SubnetId:                input[0].SubnetId,
@@ -76,9 +84,11 @@ func expandHcpOpenShiftClusterPlatform(input []HcpOpenShiftClusterPlatformProfil
 		NetworkSecurityGroupId:  input[0].NetworkSecurityGroupId,
 		OperatorsAuthentication: expandHcpOpenShiftClusterOperatorsAuthentication(input[0].OperatorsAuthentication),
 	}
-	if input[0].ManagedResourceGroup != "" {
-		result.ManagedResourceGroup = pointer.To(input[0].ManagedResourceGroup)
+
+	if input[0].ManagedResourceGroupName != "" {
+		result.ManagedResourceGroup = pointer.To(input[0].ManagedResourceGroupName)
 	}
+
 	return result
 }
 
@@ -86,22 +96,26 @@ func expandHcpOpenShiftClusterContainerRegistry(input []HcpOpenShiftClusterConta
 	if len(input) == 0 {
 		return nil
 	}
+
 	return &hcpopenshiftclusters.ContainerRegistryProfile{
-		ManagedIdentity: pointer.To(input[0].ManagedIdentity),
+		ManagedIdentity: pointer.To(input[0].UserAssignedIdentityId),
 	}
 }
 
 func expandHcpOpenShiftClusterOperatorsAuthentication(input []HcpOpenShiftClusterOperatorsAuthentication) hcpopenshiftclusters.OperatorsAuthenticationProfile {
 	result := hcpopenshiftclusters.OperatorsAuthenticationProfile{}
+
 	if len(input) == 0 || len(input[0].UserAssignedIdentities) == 0 {
 		return result
 	}
+
 	identities := input[0].UserAssignedIdentities[0]
 	result.UserAssignedIdentities = hcpopenshiftclusters.UserAssignedIdentitiesProfile{
 		ControlPlaneOperators:  identities.ControlPlaneOperators,
 		DataPlaneOperators:     identities.DataPlaneOperators,
-		ServiceManagedIdentity: identities.ServiceManagedIdentity,
+		ServiceManagedIdentity: identities.ServiceUserAssignedIdentityId,
 	}
+
 	return result
 }
 
@@ -109,6 +123,7 @@ func expandHcpOpenShiftClusterImageRegistry(input []HcpOpenShiftClusterImageRegi
 	if len(input) == 0 {
 		return nil
 	}
+
 	return &hcpopenshiftclusters.ClusterImageRegistryProfile{
 		State: pointer.ToEnum[hcpopenshiftclusters.ClusterImageRegistryState](input[0].State),
 	}
@@ -118,6 +133,7 @@ func expandHcpOpenShiftClusterVersion(input []HcpOpenShiftClusterVersionProfile)
 	if len(input) == 0 {
 		return hcpopenshiftclusters.VersionProfile{}
 	}
+
 	return hcpopenshiftclusters.VersionProfile{
 		Id:           input[0].Id,
 		ChannelGroup: pointer.To(input[0].ChannelGroup),
@@ -126,12 +142,14 @@ func expandHcpOpenShiftClusterVersion(input []HcpOpenShiftClusterVersionProfile)
 
 func expandHcpOpenShiftClusterImageDigestMirrors(input []HcpOpenShiftClusterImageDigestMirror) *[]hcpopenshiftclusters.ImageDigestMirror {
 	result := make([]hcpopenshiftclusters.ImageDigestMirror, 0, len(input))
+
 	for _, item := range input {
 		result = append(result, hcpopenshiftclusters.ImageDigestMirror{
 			Source:  item.Source,
 			Mirrors: item.Mirrors,
 		})
 	}
+
 	return &result
 }
 
@@ -139,26 +157,31 @@ func expandHcpOpenShiftClusterEtcd(input []HcpOpenShiftClusterEtcdProfile) *hcpo
 	if len(input) == 0 || len(input[0].DataEncryption) == 0 {
 		return nil
 	}
+
 	dataEncryption := input[0].DataEncryption[0]
 	result := &hcpopenshiftclusters.EtcdProfile{
 		DataEncryption: &hcpopenshiftclusters.EtcdDataEncryptionProfile{
 			KeyManagementMode: hcpopenshiftclusters.EtcdDataEncryptionKeyManagementModeType(dataEncryption.KeyManagementMode),
 		},
 	}
+
 	if len(dataEncryption.CustomerManaged) > 0 {
 		customerManaged := dataEncryption.CustomerManaged[0]
 		result.DataEncryption.CustomerManaged = &hcpopenshiftclusters.CustomerManagedEncryptionProfile{
 			EncryptionType: pointer.ToEnum[hcpopenshiftclusters.CustomerManagedEncryptionType](customerManaged.EncryptionType),
 		}
-		if len(customerManaged.Kms) > 0 {
-			kms := customerManaged.Kms[0]
+
+		if len(customerManaged.KeyManagementService) > 0 {
+			kms := customerManaged.KeyManagementService[0]
 			result.DataEncryption.CustomerManaged.Kms = &hcpopenshiftclusters.KmsEncryptionProfile{
 				VaultName:  kms.VaultName,
 				Visibility: hcpopenshiftclusters.KeyVaultVisibility(kms.Visibility),
 			}
+
 			if kms.KeyVaultType != "" {
 				result.DataEncryption.CustomerManaged.Kms.KeyVaultType = pointer.ToEnum[hcpopenshiftclusters.KmsKeyVaultType](kms.KeyVaultType)
 			}
+
 			if len(kms.ActiveKey) > 0 {
 				result.DataEncryption.CustomerManaged.Kms.ActiveKey = hcpopenshiftclusters.KmsKey{
 					Name:    kms.ActiveKey[0].Name,
@@ -167,5 +190,6 @@ func expandHcpOpenShiftClusterEtcd(input []HcpOpenShiftClusterEtcdProfile) *hcpo
 			}
 		}
 	}
+
 	return result
 }

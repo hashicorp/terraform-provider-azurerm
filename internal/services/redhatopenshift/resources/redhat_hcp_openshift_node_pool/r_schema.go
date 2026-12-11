@@ -53,12 +53,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			),
 		},
 
-		"redhat_hcp_openshift_cluster_id": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: hcpopenshiftclusters.ValidateHcpOpenShiftClusterID,
-		},
+		"redhat_hcp_openshift_cluster_id": commonschema.ResourceIDReferenceRequiredForceNew(
+			&hcpopenshiftclusters.HcpOpenShiftClusterId{},
+			"Azure Red Hat OpenShift with Hosted Control Planes cluster",
+		),
 
 		"platform": {
 			Type:     pluginsdk.TypeList,
@@ -73,6 +71,11 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
+								"disk_encryption_set_id": {
+									Type:         pluginsdk.TypeString,
+									Optional:     true,
+									ValidateFunc: commonids.ValidateDiskEncryptionSetID,
+								},
 								"disk_storage_account_type": {
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
@@ -84,11 +87,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Optional:     true,
 									Default:      nodepools.OsDiskTypeManaged,
 									ValidateFunc: validation.StringInSlice(nodepools.PossibleValuesForOsDiskType(), false),
-								},
-								"encryption_set_id": {
-									Type:         pluginsdk.TypeString,
-									Optional:     true,
-									ValidateFunc: commonids.ValidateDiskEncryptionSetID,
 								},
 								"size_in_gb": {
 									Type:         pluginsdk.TypeInt,
@@ -209,7 +207,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			ConflictsWith: []string{"auto_scaling"},
 		},
 
-		"taints": {
+		"taint": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
 			Elem: &pluginsdk.Resource{

@@ -57,8 +57,8 @@ func expandHcpOpenShiftNodePool(input RedHatHcpOpenShiftNodePoolModel, parentLoc
 		if disk.DiskType != "" {
 			props.Platform.OsDisk.DiskType = pointer.ToEnum[nodepools.OsDiskType](disk.DiskType)
 		}
-		if disk.EncryptionSetId != "" {
-			props.Platform.OsDisk.EncryptionSetId = pointer.To(disk.EncryptionSetId)
+		if disk.DiskEncryptionSetId != "" {
+			props.Platform.OsDisk.EncryptionSetId = pointer.To(disk.DiskEncryptionSetId)
 		}
 	}
 	labels := make([]nodepools.Label, 0, len(input.Labels))

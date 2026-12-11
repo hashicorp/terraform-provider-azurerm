@@ -69,10 +69,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("autoscaling") {
 				parameters.Properties.Autoscaling = expandHcpOpenShiftClusterAutoscaling(state.Autoscaling)
 			}
-			if metadata.ResourceData.HasChange("etcd.0.data_encryption.0.customer_managed.0.kms.0.active_key.0.version") {
+			if metadata.ResourceData.HasChange("etcd.0.data_encryption.0.customer_managed.0.key_management_service.0.active_key.0.version") {
 				parameters.Properties.Etcd = expandHcpOpenShiftClusterEtcd(state.Etcd)
 			}
-			if metadata.ResourceData.HasChange("image_digest_mirrors") {
+			if metadata.ResourceData.HasChange("image_digest_mirror") {
 				parameters.Properties.ImageDigestMirrors = expandHcpOpenShiftClusterImageDigestMirrors(state.ImageDigestMirrors)
 			}
 			if metadata.ResourceData.HasChange("node_drain_timeout_in_minutes") {

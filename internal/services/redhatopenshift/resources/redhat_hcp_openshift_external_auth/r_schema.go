@@ -6,8 +6,10 @@ package redhat_hcp_openshift_external_auth
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/externalauths"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/hcpopenshiftclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -49,18 +51,19 @@ func (Resource) CustomizeDiff() sdk.ResourceFunc {
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			Type:     pluginsdk.TypeString,
+			Required: true,
+			ForceNew: true,
+			ValidateFunc: validation.StringMatch(
+				regexp.MustCompile(`^[a-zA-Z]([-a-zA-Z0-9]{0,13}[a-zA-Z0-9])?$`),
+				"must begin with a letter, end with a letter or number, contain only letters, numbers and hyphens, and be between 1 and 15 characters in length",
+			),
 		},
 
-		"redhat_hcp_openshift_cluster_id": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ForceNew:     true,
-			ValidateFunc: hcpopenshiftclusters.ValidateHcpOpenShiftClusterID,
-		},
+		"redhat_hcp_openshift_cluster_id": commonschema.ResourceIDReferenceRequiredForceNew(
+			&hcpopenshiftclusters.HcpOpenShiftClusterId{},
+			"Azure Red Hat OpenShift with Hosted Control Planes cluster",
+		),
 
 		"claim": {
 			Type:     pluginsdk.TypeList,
@@ -86,8 +89,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"prefix": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Type:         pluginsdk.TypeString,
+									Optional:     true,
+									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"prefix_policy": {
 									Type:     pluginsdk.TypeString,
@@ -110,8 +114,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"prefix": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Type:         pluginsdk.TypeString,
+									Optional:     true,
+									ValidateFunc: validation.StringIsNotEmpty,
 								},
 							}},
 						},
@@ -154,11 +159,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MinItems: 1,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
-				"url": {
-					Type:         pluginsdk.TypeString,
-					Required:     true,
-					ValidateFunc: validation.IsURLWithHTTPS,
-				},
 				"audiences": {
 					Type:     pluginsdk.TypeList,
 					Required: true,
@@ -168,6 +168,11 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
+				},
+				"url": {
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.IsURLWithHTTPS,
 				},
 				"ca": {
 					Type:     pluginsdk.TypeString,
@@ -186,6 +191,24 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					Required:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
 				},
+				"component": {
+					Type:     pluginsdk.TypeList,
+					Required: true,
+					MinItems: 1,
+					MaxItems: 1,
+					Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
+						"auth_client_namespace": {
+							Type:         pluginsdk.TypeString,
+							Required:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+						"name": {
+							Type:         pluginsdk.TypeString,
+							Required:     true,
+							ValidateFunc: validation.StringIsNotEmpty,
+						},
+					}},
+				},
 				"type": {
 					Type:         pluginsdk.TypeString,
 					Required:     true,
@@ -198,24 +221,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
-				},
-				"component": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MinItems: 1,
-					MaxItems: 1,
-					Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:         pluginsdk.TypeString,
-							Required:     true,
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-						"auth_client_namespace": {
-							Type:         pluginsdk.TypeString,
-							Required:     true,
-							ValidateFunc: validation.StringIsNotEmpty,
-						},
-					}},
 				},
 			}},
 		},

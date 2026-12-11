@@ -30,6 +30,11 @@ func TestAccRedhatHcpOpenshiftCluster_basic(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("crypto_restrictions").HasValue(""),
+				check.That(data.ResourceName).Key("network.0.network_type").HasValue("OVNKubernetes"),
+				check.That(data.ResourceName).Key("network.0.pod_cidr").HasValue("10.128.0.0/14"),
+				check.That(data.ResourceName).Key("network.0.service_cidr").HasValue("172.30.0.0/16"),
+				check.That(data.ResourceName).Key("network.0.machine_cidr").HasValue("10.0.0.0/16"),
+				check.That(data.ResourceName).Key("network.0.host_prefix").HasValue("23"),
 			),
 		},
 		data.ImportStep(),
@@ -93,7 +98,7 @@ func TestAccRedhatHcpOpenshiftCluster_customManagedResourceGroup(t *testing.T) {
 			Config: r.customManagedResourceGroup(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("platform.0.managed_resource_group").HasValue(fmt.Sprintf("acctestManagedRG-%d", data.RandomInteger)),
+				check.That(data.ResourceName).Key("platform.0.managed_resource_group_name").HasValue(fmt.Sprintf("acctestManagedRG-%d", data.RandomInteger)),
 			),
 		},
 		data.ImportStep(),
@@ -141,7 +146,7 @@ func TestAccRedhatHcpOpenshiftCluster_containerRegistryIdentity(t *testing.T) {
 			Config: r.containerRegistryIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
+				check.That(data.ResourceName).Key("platform.0.container_registry.0.user_assigned_identity_id").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
 			),
 		},
 		data.ImportStep(),
@@ -201,11 +206,11 @@ func TestAccRedhatHcpOpenshiftCluster_imageDigestMirrors(t *testing.T) {
 			Config: r.imageDigestMirrors(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("image_digest_mirrors.#").HasValue("1"),
-				check.That(data.ResourceName).Key("image_digest_mirrors.0.source").HasValue("quay.io/example/app"),
-				check.That(data.ResourceName).Key("image_digest_mirrors.0.mirrors.#").HasValue("2"),
-				check.That(data.ResourceName).Key("image_digest_mirrors.0.mirrors.0").HasValue("mirror1.example.com/example/app"),
-				check.That(data.ResourceName).Key("image_digest_mirrors.0.mirrors.1").HasValue("mirror2.example.com/example/app"),
+				check.That(data.ResourceName).Key("image_digest_mirror.#").HasValue("1"),
+				check.That(data.ResourceName).Key("image_digest_mirror.0.source").HasValue("quay.io/example/app"),
+				check.That(data.ResourceName).Key("image_digest_mirror.0.mirrors.#").HasValue("2"),
+				check.That(data.ResourceName).Key("image_digest_mirror.0.mirrors.0").HasValue("mirror1.example.com/example/app"),
+				check.That(data.ResourceName).Key("image_digest_mirror.0.mirrors.1").HasValue("mirror2.example.com/example/app"),
 			),
 		},
 		data.ImportStep(),
@@ -221,7 +226,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Config: r.containerRegistryIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
+				check.That(data.ResourceName).Key("platform.0.container_registry.0.user_assigned_identity_id").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
 				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("0"),
 			),
 		},
@@ -230,7 +235,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Config: r.containerRegistryIdentityUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry_updated").Key("id")),
+				check.That(data.ResourceName).Key("platform.0.container_registry.0.user_assigned_identity_id").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry_updated").Key("id")),
 				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("30"),
 			),
 		},
@@ -239,7 +244,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Config: r.containerRegistryIdentityUpdateTags(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry_updated").Key("id")),
+				check.That(data.ResourceName).Key("platform.0.container_registry.0.user_assigned_identity_id").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry_updated").Key("id")),
 				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("30"),
 				check.That(data.ResourceName).Key("tags.environment").HasValue("updated"),
 			),
@@ -249,7 +254,7 @@ func TestAccRedhatHcpOpenshiftCluster_update(t *testing.T) {
 			Config: r.containerRegistryIdentity(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("platform.0.container_registry.0.managed_identity").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
+				check.That(data.ResourceName).Key("platform.0.container_registry.0.user_assigned_identity_id").MatchesOtherKey(check.That("azurerm_user_assigned_identity.container_registry").Key("id")),
 				check.That(data.ResourceName).Key("node_drain_timeout_in_minutes").HasValue("0"),
 			),
 		},
@@ -290,8 +295,6 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
 
   ingress {}
 
-  network {}
-
   version {
     id = "4.22"
   }
@@ -301,7 +304,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -327,7 +330,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -376,7 +379,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "import" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -398,7 +401,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "import" {
       user_assigned_identities {
         control_plane_operators  = azurerm_redhat_hcp_openshift_cluster.test.platform.0.operators_authentication.0.user_assigned_identities.0.control_plane_operators
         data_plane_operators     = azurerm_redhat_hcp_openshift_cluster.test.platform.0.operators_authentication.0.user_assigned_identities.0.data_plane_operators
-        service_managed_identity = azurerm_redhat_hcp_openshift_cluster.test.platform.0.operators_authentication.0.user_assigned_identities.0.service_managed_identity
+        service_user_assigned_identity_id = azurerm_redhat_hcp_openshift_cluster.test.platform.0.operators_authentication.0.user_assigned_identities.0.service_user_assigned_identity_id
       }
     }
   }
@@ -443,7 +446,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -469,7 +472,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -518,7 +521,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -544,7 +547,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -592,7 +595,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -606,10 +609,10 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
   }
 
   platform {
-    managed_resource_group     = "acctestManagedRG-%[2]d"
-    subnet_id                  = azurerm_subnet.worker_subnet.id
-    vnet_integration_subnet_id = azurerm_subnet.vnet_integration_subnet.id
-    network_security_group_id  = azurerm_network_security_group.test.id
+    managed_resource_group_name = "acctestManagedRG-%[2]d"
+    subnet_id                   = azurerm_subnet.worker_subnet.id
+    vnet_integration_subnet_id   = azurerm_subnet.vnet_integration_subnet.id
+    network_security_group_id   = azurerm_network_security_group.test.id
 
     operators_authentication {
       user_assigned_identities {
@@ -619,7 +622,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -669,7 +672,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -695,7 +698,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -747,7 +750,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -773,7 +776,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -843,7 +846,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -862,7 +865,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
     network_security_group_id  = azurerm_network_security_group.test.id
 
     container_registry {
-      managed_identity = azurerm_user_assigned_identity.container_registry.id
+      user_assigned_identity_id = azurerm_user_assigned_identity.container_registry.id
     }
 
     operators_authentication {
@@ -873,7 +876,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -930,7 +933,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -956,7 +959,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -1049,7 +1052,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -1068,7 +1071,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
     network_security_group_id  = azurerm_network_security_group.test.id
 
     container_registry {
-      managed_identity = azurerm_user_assigned_identity.container_registry_updated.id
+      user_assigned_identity_id = azurerm_user_assigned_identity.container_registry_updated.id
     }
 
     operators_authentication {
@@ -1079,7 +1082,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -1176,7 +1179,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -1195,7 +1198,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
     network_security_group_id  = azurerm_network_security_group.test.id
 
     container_registry {
-      managed_identity = azurerm_user_assigned_identity.container_registry_updated.id
+      user_assigned_identity_id = azurerm_user_assigned_identity.container_registry_updated.id
     }
 
     operators_authentication {
@@ -1206,7 +1209,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -1272,7 +1275,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -1298,7 +1301,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }
@@ -1337,7 +1340,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
 
   network {}
 
-  image_digest_mirrors {
+  image_digest_mirror {
     source = "quay.io/example/app"
     mirrors = [
       "mirror1.example.com/example/app",
@@ -1354,7 +1357,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -1380,7 +1383,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }

@@ -48,12 +48,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			}
 
 			encryptionTypePath := customerManagedPath + ".0.encryption_type"
-			kmsPath := customerManagedPath + ".0.kms"
-			if len(customerManaged) > 0 && diff.NewValueKnown(encryptionTypePath) && diff.NewValueKnown(kmsPath) {
+			keyManagementServicePath := customerManagedPath + ".0.key_management_service"
+			if len(customerManaged) > 0 && diff.NewValueKnown(encryptionTypePath) && diff.NewValueKnown(keyManagementServicePath) {
 				encryptionType := diff.Get(encryptionTypePath).(string)
-				kms := diff.Get(kmsPath).([]any)
-				if encryptionType == string(hcpopenshiftclusters.CustomerManagedEncryptionTypeKMS) && len(kms) == 0 {
-					return fmt.Errorf("`%s` is required when `%s` is `KMS`", kmsPath, encryptionTypePath)
+				keyManagementService := diff.Get(keyManagementServicePath).([]any)
+				if encryptionType == string(hcpopenshiftclusters.CustomerManagedEncryptionTypeKMS) && len(keyManagementService) == 0 {
+					return fmt.Errorf("`%s` is required when `%s` is `KMS`", keyManagementServicePath, encryptionTypePath)
 				}
 			}
 
@@ -84,6 +84,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
+					"max_node_provision_time_seconds": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						Default:      900,
+						ValidateFunc: validation.IntAtLeast(0),
+					},
 					"max_nodes_total": {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
@@ -94,12 +100,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      600,
-						ValidateFunc: validation.IntAtLeast(0),
-					},
-					"max_node_provision_time_seconds": {
-						Type:         pluginsdk.TypeInt,
-						Optional:     true,
-						Default:      900,
 						ValidateFunc: validation.IntAtLeast(0),
 					},
 					"pod_priority_threshold": {
@@ -159,31 +159,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Default:      string(hcpopenshiftclusters.CustomerManagedEncryptionTypeKMS),
 												ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForCustomerManagedEncryptionType(), false),
 											},
-											"kms": {
+											"key_management_service": {
 												Type:     pluginsdk.TypeList,
 												Optional: true,
 												MaxItems: 1,
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
-														"key_vault_type": {
-															Type:         pluginsdk.TypeString,
-															Optional:     true,
-															ForceNew:     true,
-															Default:      string(hcpopenshiftclusters.KmsKeyVaultTypeKeyVault),
-															ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForKmsKeyVaultType(), false),
-														},
-														"vault_name": {
-															Type:         pluginsdk.TypeString,
-															Required:     true,
-															ForceNew:     true,
-															ValidateFunc: validation.StringLenBetween(1, 255),
-														},
-														"visibility": {
-															Type:         pluginsdk.TypeString,
-															Required:     true,
-															ForceNew:     true,
-															ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForKeyVaultVisibility(), false),
-														},
 														"active_key": {
 															Type:     pluginsdk.TypeList,
 															Required: true,
@@ -203,6 +184,25 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 																	},
 																},
 															},
+														},
+														"vault_name": {
+															Type:         pluginsdk.TypeString,
+															Required:     true,
+															ForceNew:     true,
+															ValidateFunc: validation.StringLenBetween(1, 255),
+														},
+														"visibility": {
+															Type:         pluginsdk.TypeString,
+															Required:     true,
+															ForceNew:     true,
+															ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForKeyVaultVisibility(), false),
+														},
+														"key_vault_type": {
+															Type:         pluginsdk.TypeString,
+															Optional:     true,
+															ForceNew:     true,
+															Default:      string(hcpopenshiftclusters.KmsKeyVaultTypeKeyVault),
+															ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForKmsKeyVaultType(), false),
 														},
 													},
 												},
@@ -236,94 +236,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 
-		"network": {
-			Type:     pluginsdk.TypeList,
-			Required: true,
-			ForceNew: true,
-			MaxItems: 1,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"network_type": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      hcpopenshiftclusters.NetworkTypeOVNKubernetes,
-						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForNetworkType(), false),
-					},
-					"pod_cidr": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "10.128.0.0/14",
-						ValidateFunc: validation.IsCIDRIPv4,
-					},
-					"service_cidr": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "172.30.0.0/16",
-						ValidateFunc: validation.IsCIDRIPv4,
-					},
-					"machine_cidr": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "10.0.0.0/16",
-						ValidateFunc: validation.IsCIDRIPv4,
-					},
-					"host_prefix": {
-						Type:         pluginsdk.TypeInt,
-						Optional:     true,
-						Default:      23,
-						ValidateFunc: validation.IntBetween(0, 32),
-					},
-				},
-			},
-		},
-
 		"platform": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
-					"container_registry": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
-						MaxItems: 1,
-						Elem: &pluginsdk.Resource{
-							Schema: map[string]*pluginsdk.Schema{
-								"managed_identity": {
-									Type:         pluginsdk.TypeString,
-									Required:     true,
-									ValidateFunc: commonids.ValidateUserAssignedIdentityID,
-								},
-							},
-						},
-					},
-					"managed_resource_group": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						// NOTE: O+C - If this field is omitted, Azure returns a randomly generated value.
-						Computed:     true,
-						ForceNew:     true,
-						ValidateFunc: validation.StringIsNotEmpty,
-					},
-					"subnet_id": {
-						Type:         pluginsdk.TypeString,
-						Required:     true,
-						ForceNew:     true,
-						ValidateFunc: commonids.ValidateSubnetID,
-					},
-					"vnet_integration_subnet_id": {
-						Type:         pluginsdk.TypeString,
-						Required:     true,
-						ForceNew:     true,
-						ValidateFunc: commonids.ValidateSubnetID,
-					},
-					"outbound_type": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						ForceNew:     true,
-						Default:      string(hcpopenshiftclusters.OutboundTypeLoadBalancer),
-						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForOutboundType(), false),
-					},
 					"network_security_group_id": {
 						Type:         pluginsdk.TypeString,
 						Required:     true,
@@ -358,7 +276,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 													ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 												},
 											},
-											"service_managed_identity": {
+											"service_user_assigned_identity_id": {
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ValidateFunc: commonids.ValidateUserAssignedIdentityID,
@@ -368,6 +286,47 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 							},
 						},
+					},
+					"subnet_id": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ForceNew:     true,
+						ValidateFunc: commonids.ValidateSubnetID,
+					},
+					"vnet_integration_subnet_id": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ForceNew:     true,
+						ValidateFunc: commonids.ValidateSubnetID,
+					},
+					"container_registry": {
+						Type:     pluginsdk.TypeList,
+						Optional: true,
+						MaxItems: 1,
+						Elem: &pluginsdk.Resource{
+							Schema: map[string]*pluginsdk.Schema{
+								"user_assigned_identity_id": {
+									Type:         pluginsdk.TypeString,
+									Required:     true,
+									ValidateFunc: commonids.ValidateUserAssignedIdentityID,
+								},
+							},
+						},
+					},
+					"managed_resource_group_name": {
+						Type:     pluginsdk.TypeString,
+						Optional: true,
+						// NOTE: O+C - If this field is omitted, Azure returns a randomly generated value.
+						Computed:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+					"outbound_type": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ForceNew:     true,
+						Default:      string(hcpopenshiftclusters.OutboundTypeLoadBalancer),
+						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForOutboundType(), false),
 					},
 					"issuer_url": {
 						Type:     pluginsdk.TypeString,
@@ -414,17 +373,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
-					"url": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
-					},
-					"visibility": {
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						ForceNew:     true,
-						Default:      hcpopenshiftclusters.VisibilityPublic,
-						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForVisibility(), false),
-					},
 					"authorized_cidrs": {
 						Type:     pluginsdk.TypeSet,
 						Optional: true,
@@ -434,6 +382,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.IsCIDRIPv4,
 						},
+					},
+					"visibility": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ForceNew:     true,
+						Default:      hcpopenshiftclusters.VisibilityPublic,
+						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForVisibility(), false),
+					},
+					"url": {
+						Type:     pluginsdk.TypeString,
+						Computed: true,
 					},
 				},
 			},
@@ -457,10 +416,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
-					"base_domain": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
-					},
 					"base_domain_prefix": {
 						Type:     pluginsdk.TypeString,
 						Optional: true,
@@ -474,21 +429,20 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							),
 						),
 					},
+					"base_domain": {
+						Type:     pluginsdk.TypeString,
+						Computed: true,
+					},
 				},
 			},
 		},
 
-		"image_digest_mirrors": {
+		"image_digest_mirror": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MaxItems: 240,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
-					"source": {
-						Type:         pluginsdk.TypeString,
-						Required:     true,
-						ValidateFunc: validation.StringLenBetween(1, 255),
-					},
 					"mirrors": {
 						Type:     pluginsdk.TypeList,
 						Required: true,
@@ -498,6 +452,59 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringLenBetween(1, 255),
 						},
+					},
+					"source": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: validation.StringLenBetween(1, 255),
+					},
+				},
+			},
+		},
+
+		"network": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			// NOTE: O+C - If this block is omitted, Azure returns the default values for each of the nested fields.
+			Computed: true,
+			ForceNew: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"host_prefix": {
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						Default:      23,
+						ValidateFunc: validation.IntBetween(0, 32),
+						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
+					},
+					"machine_cidr": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      "10.0.0.0/16",
+						ValidateFunc: validation.IsCIDRIPv4,
+						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
+					},
+					"network_type": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      hcpopenshiftclusters.NetworkTypeOVNKubernetes,
+						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForNetworkType(), false),
+						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
+					},
+					"pod_cidr": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      "10.128.0.0/14",
+						ValidateFunc: validation.IsCIDRIPv4,
+						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
+					},
+					"service_cidr": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						Default:      "172.30.0.0/16",
+						ValidateFunc: validation.IsCIDRIPv4,
+						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
 					},
 				},
 			},

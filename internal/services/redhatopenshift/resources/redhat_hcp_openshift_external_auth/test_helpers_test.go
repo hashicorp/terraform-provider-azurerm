@@ -364,7 +364,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
       key_management_mode = "CustomerManaged"
 
       customer_managed {
-        kms {
+        key_management_service {
           vault_name = azurerm_key_vault.test.name
           visibility = "Public"
 
@@ -390,7 +390,7 @@ resource "azurerm_redhat_hcp_openshift_cluster" "test" {
         data_plane_operators = {
           for name, identity in local.data_plane_operators : name => identity.id
         }
-        service_managed_identity = azurerm_user_assigned_identity.service.id
+        service_user_assigned_identity_id = azurerm_user_assigned_identity.service.id
       }
     }
   }

@@ -160,14 +160,14 @@ func flattenHcpOpenShiftClusterPlatform(input *hcpopenshiftclusters.PlatformProf
 
 	return []HcpOpenShiftClusterPlatformProfile{
 		{
-			ContainerRegistry:       containerRegistry,
-			ManagedResourceGroup:    pointer.From(input.ManagedResourceGroup),
-			SubnetId:                subnetId.ID(),
-			VnetIntegrationSubnetId: vnetIntegrationSubnetId.ID(),
-			OutboundType:            pointer.FromEnum(input.OutboundType),
-			NetworkSecurityGroupId:  networkSecurityGroupId.ID(),
-			OperatorsAuthentication: operatorsAuthentication,
-			IssuerUrl:               input.IssuerURL,
+			ContainerRegistry:        containerRegistry,
+			ManagedResourceGroupName: pointer.From(input.ManagedResourceGroup),
+			SubnetId:                 subnetId.ID(),
+			VnetIntegrationSubnetId:  vnetIntegrationSubnetId.ID(),
+			OutboundType:             pointer.FromEnum(input.OutboundType),
+			NetworkSecurityGroupId:   networkSecurityGroupId.ID(),
+			OperatorsAuthentication:  operatorsAuthentication,
+			IssuerUrl:                input.IssuerURL,
 		},
 	}, nil
 }
@@ -183,7 +183,7 @@ func flattenHcpOpenShiftClusterContainerRegistry(input *hcpopenshiftclusters.Con
 	}
 	return []HcpOpenShiftClusterContainerRegistryProfile{
 		{
-			ManagedIdentity: id.ID(),
+			UserAssignedIdentityId: id.ID(),
 		},
 	}, nil
 }
@@ -203,7 +203,7 @@ func flattenHcpOpenShiftClusterOperatorsAuthentication(input *hcpopenshiftcluste
 		return nil, fmt.Errorf("parsing `data_plane_operators`: %+v", err)
 	}
 
-	serviceManagedIdentity, err := commonids.ParseUserAssignedIdentityIDInsensitively(input.UserAssignedIdentities.ServiceManagedIdentity)
+	serviceUserAssignedIdentityId, err := commonids.ParseUserAssignedIdentityIDInsensitively(input.UserAssignedIdentities.ServiceManagedIdentity)
 	if err != nil {
 		return nil, err
 	}
@@ -212,9 +212,9 @@ func flattenHcpOpenShiftClusterOperatorsAuthentication(input *hcpopenshiftcluste
 		{
 			UserAssignedIdentities: []HcpOpenShiftClusterUserAssignedIdentities{
 				{
-					ControlPlaneOperators:  controlPlaneOperators,
-					DataPlaneOperators:     dataPlaneOperators,
-					ServiceManagedIdentity: serviceManagedIdentity.ID(),
+					ControlPlaneOperators:         controlPlaneOperators,
+					DataPlaneOperators:            dataPlaneOperators,
+					ServiceUserAssignedIdentityId: serviceUserAssignedIdentityId.ID(),
 				},
 			},
 		},
@@ -287,7 +287,7 @@ func flattenHcpOpenShiftClusterEtcd(input *hcpopenshiftclusters.EtcdProfile) []H
 			EncryptionType: pointer.FromEnum(customerManaged.EncryptionType),
 		}
 		if customerManaged.Kms != nil {
-			flattenedCustomerManaged.Kms = []HcpOpenShiftClusterKmsEncryption{
+			flattenedCustomerManaged.KeyManagementService = []HcpOpenShiftClusterKmsEncryption{
 				{
 					VaultName:    customerManaged.Kms.VaultName,
 					KeyVaultType: pointer.FromEnum(customerManaged.Kms.KeyVaultType),

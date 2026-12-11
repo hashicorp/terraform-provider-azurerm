@@ -59,7 +59,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("node_drain_timeout_in_minutes") {
 				parameters.Properties.NodeDrainTimeoutMinutes = expanded.Properties.NodeDrainTimeoutMinutes
 			}
-			if metadata.ResourceData.HasChange("taints") {
+			if metadata.ResourceData.HasChange("taint") {
 				parameters.Properties.Taints = expanded.Properties.Taints
 			}
 			if metadata.ResourceData.HasChange("version") {

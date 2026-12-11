@@ -24,7 +24,7 @@ type RedHatHcpOpenShiftClusterModel struct {
 	Platform                  []HcpOpenShiftClusterPlatformProfile       `tfschema:"platform"`
 	Autoscaling               []HcpOpenShiftClusterAutoscalingProfile    `tfschema:"autoscaling"`
 	Etcd                      []HcpOpenShiftClusterEtcdProfile           `tfschema:"etcd"`
-	ImageDigestMirrors        []HcpOpenShiftClusterImageDigestMirror     `tfschema:"image_digest_mirrors"`
+	ImageDigestMirrors        []HcpOpenShiftClusterImageDigestMirror     `tfschema:"image_digest_mirror"`
 	NodeDrainTimeoutInMinutes int64                                      `tfschema:"node_drain_timeout_in_minutes"`
 	ClusterImageRegistry      []HcpOpenShiftClusterImageRegistryProfile  `tfschema:"cluster_image_registry"`
 	CryptoRestrictions        string                                     `tfschema:"crypto_restrictions"`
@@ -59,18 +59,18 @@ type HcpOpenShiftClusterIngressProfile struct {
 }
 
 type HcpOpenShiftClusterPlatformProfile struct {
-	ContainerRegistry       []HcpOpenShiftClusterContainerRegistryProfile `tfschema:"container_registry"`
-	ManagedResourceGroup    string                                        `tfschema:"managed_resource_group"`
-	SubnetId                string                                        `tfschema:"subnet_id"`
-	VnetIntegrationSubnetId string                                        `tfschema:"vnet_integration_subnet_id"`
-	OutboundType            string                                        `tfschema:"outbound_type"`
-	NetworkSecurityGroupId  string                                        `tfschema:"network_security_group_id"`
-	OperatorsAuthentication []HcpOpenShiftClusterOperatorsAuthentication  `tfschema:"operators_authentication"`
-	IssuerUrl               string                                        `tfschema:"issuer_url"`
+	ContainerRegistry        []HcpOpenShiftClusterContainerRegistryProfile `tfschema:"container_registry"`
+	ManagedResourceGroupName string                                        `tfschema:"managed_resource_group_name"`
+	SubnetId                 string                                        `tfschema:"subnet_id"`
+	VnetIntegrationSubnetId  string                                        `tfschema:"vnet_integration_subnet_id"`
+	OutboundType             string                                        `tfschema:"outbound_type"`
+	NetworkSecurityGroupId   string                                        `tfschema:"network_security_group_id"`
+	OperatorsAuthentication  []HcpOpenShiftClusterOperatorsAuthentication  `tfschema:"operators_authentication"`
+	IssuerUrl                string                                        `tfschema:"issuer_url"`
 }
 
 type HcpOpenShiftClusterContainerRegistryProfile struct {
-	ManagedIdentity string `tfschema:"managed_identity"`
+	UserAssignedIdentityId string `tfschema:"user_assigned_identity_id"`
 }
 
 type HcpOpenShiftClusterOperatorsAuthentication struct {
@@ -78,9 +78,9 @@ type HcpOpenShiftClusterOperatorsAuthentication struct {
 }
 
 type HcpOpenShiftClusterUserAssignedIdentities struct {
-	ControlPlaneOperators  map[string]string `tfschema:"control_plane_operators"`
-	DataPlaneOperators     map[string]string `tfschema:"data_plane_operators"`
-	ServiceManagedIdentity string            `tfschema:"service_managed_identity"`
+	ControlPlaneOperators         map[string]string `tfschema:"control_plane_operators"`
+	DataPlaneOperators            map[string]string `tfschema:"data_plane_operators"`
+	ServiceUserAssignedIdentityId string            `tfschema:"service_user_assigned_identity_id"`
 }
 
 type HcpOpenShiftClusterAutoscalingProfile struct {
@@ -100,8 +100,8 @@ type HcpOpenShiftClusterEtcdDataEncryptionProfile struct {
 }
 
 type HcpOpenShiftClusterCustomerManagedEncryption struct {
-	EncryptionType string                             `tfschema:"encryption_type"`
-	Kms            []HcpOpenShiftClusterKmsEncryption `tfschema:"kms"`
+	EncryptionType       string                             `tfschema:"encryption_type"`
+	KeyManagementService []HcpOpenShiftClusterKmsEncryption `tfschema:"key_management_service"`
 }
 
 type HcpOpenShiftClusterKmsEncryption struct {

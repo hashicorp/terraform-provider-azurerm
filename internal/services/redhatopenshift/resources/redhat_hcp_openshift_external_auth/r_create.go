@@ -25,12 +25,15 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if err := metadata.Decode(&config); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
+
 			parent, err := hcpopenshiftclusters.ParseHcpOpenShiftClusterID(config.ClusterId)
 			if err != nil {
 				return err
 			}
+
 			id := externalauths.NewExternalAuthID(parent.SubscriptionId, parent.ResourceGroupName, parent.HcpOpenShiftClusterName, config.Name)
 			client := redhatopenshiftclient.From(metadata.Client).ExternalAuthsClient
+
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
@@ -40,13 +43,16 @@ func (r Resource) Create() sdk.ResourceFunc {
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
 			}
+
 			parameters, err := expandHcpOpenShiftExternalAuth(config)
 			if err != nil {
 				return err
 			}
+
 			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, *parameters, metadata.SetIDAndIdentityCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
+
 			metadata.SetID(id)
 			return pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id)
 		},
