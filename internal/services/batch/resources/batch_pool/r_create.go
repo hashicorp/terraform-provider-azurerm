@@ -183,8 +183,8 @@ func expandBatchPoolScaleSettings(d *pluginsdk.ResourceData) (*pool.ScaleSetting
 		}
 
 		fixedScaleSettings := fixedScale[0].(map[string]any)
-		targetDedicatedNodes := int32(fixedScaleSettings["target_dedicated_nodes"].(int))
-		targetLowPriorityNodes := int32(fixedScaleSettings["target_low_priority_nodes"].(int))
+		targetDedicatedNodes := int32(fixedScaleSettings["target_dedicated_nodes"].(int))      //nolint:gosec // the schema limits this to 0-2000
+		targetLowPriorityNodes := int32(fixedScaleSettings["target_low_priority_nodes"].(int)) //nolint:gosec // the schema limits this to 0-1000
 
 		scaleSettings.FixedScale = &pool.FixedScaleSettings{
 			NodeDeallocationOption: pointer.ToEnum[pool.ComputeNodeDeallocationOption](fixedScaleSettings["node_deallocation_method"].(string)),

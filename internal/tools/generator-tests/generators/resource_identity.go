@@ -144,7 +144,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 
 	if err := argSet.Parse(args); err != nil {
 		errs = append(errs, err)
-		return
+		return errs
 	}
 
 	d.ParentResource = strings.TrimPrefix(d.ParentResource, "azurerm_")
@@ -217,7 +217,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 				d.PropertyNameMap[v[0]] = v[1]
 			default:
 				errs = append(errs, fmt.Errorf("invalid property name: %s", property))
-				return
+				return errs
 			}
 		}
 	}
@@ -230,7 +230,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			vParts := strings.Split(v, ":")
 			if len(vParts) != 2 {
 				errs = append(errs, fmt.Errorf("invalid property format in compare-values: '%s'", v))
-				return
+				return errs
 			}
 
 			name := vParts[0]
@@ -361,11 +361,11 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			}
 		} else if len(d.PropertyNameMap) == 0 && d.ParentID == "" && d.CompareValues == "" {
 			errs = append(errs, fmt.Errorf("neither -properties, -id, -parent-id, -compare-values nor $GOFILE AST inference succeeded: %w", err))
-			return
+			return errs
 		}
 	} else if len(d.PropertyNameMap) == 0 && d.ParentID == "" && d.CompareValues == "" {
 		errs = append(errs, errors.New("neither -properties, -id, -parent-id, -compare-values nor $GOFILE were provided to determine identity properties"))
-		return
+		return errs
 	}
 
 	if len(d.BasicTestParams) > 0 {
@@ -384,7 +384,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 			vParts := strings.Split(v, ":")
 			if len(vParts) != 2 {
 				errs = append(errs, fmt.Errorf("invalid property format in known-values: '%s'", v))
-				return
+				return errs
 			}
 
 			name := vParts[0]
@@ -396,7 +396,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 		}
 	}
 
-	return
+	return errs
 }
 
 func isRefactoredSubpackage(dir string) bool {
@@ -506,7 +506,7 @@ func (d *resourceIdentityData) exec() error {
 	if d.RewriteTag {
 		goFile := os.Getenv("GOFILE")
 		if goFile != "" {
-			content, err := os.ReadFile(goFile)
+			content, err := os.ReadFile(goFile) //nolint:gosec // internal tool, works on the file it was pointed at
 			if err != nil {
 				return fmt.Errorf("reading %s for self-healing: %w", goFile, err)
 			}
@@ -545,12 +545,12 @@ func (d *resourceIdentityData) exec() error {
 			reTrailing := regexp.MustCompile(`(go run \S*generator-tests resourceidentity.*?)[ \t]+\n`)
 			newContent = reTrailing.ReplaceAllString(newContent, "$1\n")
 
-			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil {
+			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil { //nolint:gosec // internal tool, works on the file it was pointed at
 				return fmt.Errorf("writing %s for self-healing: %w", goFile, err)
 			}
 
 			// Run gofumpt
-			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile)
+			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile) //nolint:gosec // internal tool, formats the file it was pointed at
 			if err := cmd.Run(); err != nil {
 				return fmt.Errorf("running gofumpt on %s: %w", goFile, err)
 			}

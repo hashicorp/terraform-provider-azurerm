@@ -6,6 +6,7 @@ package helpers
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/Azure/go-autorest/autorest"
@@ -67,7 +68,7 @@ func AppConfigurationGetKeyRefreshFunc(ctx context.Context, client *appconfigura
 	return func() (any, string, error) {
 		res, err := client.GetKeyValue(ctx, key, label, "", "", "", []appconfiguration.KeyValueFields{})
 		if err != nil {
-			if v, ok := err.(autorest.DetailedError); ok {
+			if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 				if response.WasForbidden(v.Response) {
 					return "Forbidden", "Forbidden", nil
 				}

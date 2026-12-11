@@ -94,7 +94,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				if config.KeyType != string(keyvault.JSONWebKeyTypeRSAHSM) && config.KeyType != string(keyvault.JSONWebKeyTypeOctHSM) {
 					return errors.New("`key_type` must be `RSA-HSM` or `oct-HSM` when `key_size` is set")
 				}
-				parameters.KeySize = pointer.To(int32(config.KeySize))
+				parameters.KeySize = pointer.To(int32(config.KeySize)) //nolint:gosec // the schema limits this to what fits in 32 bits
 			}
 
 			if config.NotBeforeDate != "" {

@@ -116,7 +116,7 @@ func TestAccAzureRMStorageShareFile_update(t *testing.T) {
 }
 
 func TestAccAzureRMStorageShareFile_withFile(t *testing.T) {
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}
@@ -159,7 +159,7 @@ func TestAccAzureRMStorageShareFile_withSourceContent(t *testing.T) {
 }
 
 func TestAccAzureRMStorageShareFile_withEmptyFile(t *testing.T) {
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}

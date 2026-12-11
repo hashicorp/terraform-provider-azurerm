@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/Azure/go-autorest/autorest"
@@ -76,14 +77,14 @@ func (k Resource) Create() sdk.ResourceFunc {
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				kv, err := client.GetKeyValue(ctx, model.Key, model.Label, "", "", "", []appconfiguration.KeyValueFields{})
 				if err != nil {
-					if v, ok := err.(autorest.DetailedError); ok {
+					if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 						if !response.WasNotFound(v.Response) {
 							return fmt.Errorf("checking for presence of existing %s: %+v", nestedItemId, err)
 						}
 					} else {
 						return fmt.Errorf("while checking for key's %q existence: %+v", model.Key, err)
 					}
-				} else if kv.StatusCode == 200 {
+				} else if kv.StatusCode == http.StatusOK {
 					return tf.ImportAsExistsError(k.ResourceType(), nestedItemId.ID())
 				}
 			}

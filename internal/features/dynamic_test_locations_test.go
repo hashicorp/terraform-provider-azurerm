@@ -4,7 +4,6 @@
 package features
 
 import (
-	"os"
 	"testing"
 )
 
@@ -49,7 +48,7 @@ func TestDynamicTestLocations(t *testing.T) {
 	for _, v := range testData {
 		t.Logf("[DEBUG] Test %q..", v.name)
 
-		os.Setenv("ARM_PROVIDER_DYNAMIC_TEST", v.value)
+		t.Setenv("ARM_PROVIDER_DYNAMIC_TEST", v.value)
 		actual := UseDynamicTestLocations()
 		if v.expected != actual {
 			t.Fatalf("Expected %t but got %t", v.expected, actual)

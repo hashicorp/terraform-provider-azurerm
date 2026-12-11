@@ -28,7 +28,7 @@ func expandSpringCloudNetwork(input []any) *appplatform.NetworkProfile {
 	}
 	if readTimeoutInSeconds := v["read_timeout_seconds"].(int); readTimeoutInSeconds != 0 {
 		network.IngressConfig = &appplatform.IngressConfig{
-			ReadTimeoutInSeconds: pointer.To(int32(readTimeoutInSeconds)),
+			ReadTimeoutInSeconds: pointer.To(int32(readTimeoutInSeconds)), //nolint:gosec // the schema limits this to what fits in 32 bits
 		}
 	}
 	if serviceRuntimeNetworkResourceGroup := v["service_runtime_network_resource_group"].(string); serviceRuntimeNetworkResourceGroup != "" {

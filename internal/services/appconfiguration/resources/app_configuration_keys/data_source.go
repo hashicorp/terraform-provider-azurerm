@@ -6,6 +6,7 @@ package app_configuration_keys
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -178,7 +179,7 @@ func (k DataSource) Read() sdk.ResourceFunc {
 
 			iter, err := client.GetKeyValuesComplete(ctx, model.Key, model.Label, "", "", []appconfiguration.KeyValueFields{})
 			if err != nil {
-				if v, ok := err.(autorest.DetailedError); ok {
+				if v, ok := errors.AsType[autorest.DetailedError](err); ok {
 					if response.WasNotFound(v.Response) {
 						return fmt.Errorf("key %s was not found", model.Key)
 					}

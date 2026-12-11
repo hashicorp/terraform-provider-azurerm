@@ -68,7 +68,7 @@ func getOidcToken(d *ProviderModel) (*string, error) {
 
 	if getEnvBoolIfValueAbsent(d.UseAKSWorkloadIdentity, "ARM_USE_AKS_WORKLOAD_IDENTITY") && os.Getenv("AZURE_FEDERATED_TOKEN_FILE") != "" {
 		path := os.Getenv("AZURE_FEDERATED_TOKEN_FILE")
-		fileTokenRaw, err := os.ReadFile(path)
+		fileTokenRaw, err := os.ReadFile(path) //nolint:gosec // the path comes from the user's own environment
 		if err != nil {
 			return nil, fmt.Errorf("reading OIDC Token from file %q provided by AKS Workload Identity: %+v", path, err)
 		}
@@ -156,7 +156,7 @@ func getEnvBoolOrDefault(val types.Bool, envVar string, def bool) bool {
 
 // getEnvListOfStringsIfAbsent returns a []string for the types.List, or the contents of the supplied Environment
 // Variable `envVar` if set. If the separator is an empty string, then "," will be used as a default.
-func getEnvListOfStringsIfAbsent(val types.List, envVar string, separator string) []string {
+func getEnvListOfStringsIfAbsent(ctx context.Context, val types.List, envVar string, separator string) []string {
 	result := make([]string, 0)
 	if separator == "" {
 		separator = ","
@@ -169,7 +169,7 @@ func getEnvListOfStringsIfAbsent(val types.List, envVar string, separator string
 	}
 
 	// we can skip the diags here as failing to decode into the result will return an empty list anyway
-	val.ElementsAs(context.Background(), &result, false)
+	val.ElementsAs(ctx, &result, false)
 
 	return result
 }

@@ -326,7 +326,7 @@ func (r ExtendedLocationCustomLocationResource) generateKey() (string, string, e
 }
 
 func (r ExtendedLocationCustomLocationResource) getCredentials(t *testing.T) (credential, privateKey, publicKey string) {
-	credential = fmt.Sprintf("P@$$w0rd%d!", rand.Intn(10000))
+	credential = fmt.Sprintf("P@$$w0rd%d!", rand.Intn(10000)) //nolint:gosec // throwaway password for a test machine
 	privateKey, publicKey, err := r.generateKey()
 	if err != nil {
 		t.Fatalf("failed to generate key: %+v", err)

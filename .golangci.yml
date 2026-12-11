@@ -20,6 +20,7 @@ linters:
     - asciicheck                # ensure code does not contain non-ASCII identifiers
     - azproviderlint            # custom azurerm provider checks (AZR/AZS/AZT), module plugin - see .tools/.custom-gcl.yml
     - bidichk                   # checks for dangerous unicode character sequences
+    - contextcheck              # finds calls that start a new context rather than passing on the one they were given
     - copyloopvar               # detects redundant x := x copies of loop variables (unnecessary since Go 1.22)
     - decorder                  # check declaration order and count of types, constants, variables and functions
     - depguard                  # stops packages being imported where they should not be - see settings below
@@ -27,15 +28,19 @@ linters:
     - durationcheck             # check for common mistakes when working with time.Duration
     - errcheck                  # checking for unchecked errors
     - errname                   # checks sentinel errors are named ErrFoo and error types FooError
+    - errorlint                 # finds error checks that stop working once the error is wrapped (== and type assertions) - see settings below
     - fatcontext                # detects nested contexts accidentally rebuilt in loops and function literals
     - gocheckcompilerdirectives # checks //go: compiler directive comments are valid
     - gocritic                  # linter for Go source code that specializes in simplifying code
+    - gosec                     # security checks: weak cryptography, injection, unsafe file handling - see settings below
     - govet                     # reports suspicious constructs, roughly the same as 'go vet'
+    - iface                     # finds interfaces that are identical, unused, or only returned where the concrete type would do
     - ineffassign               # detects when assignments to existing variables are not used
     - makezero                  # finds slices created with non-zero length that are later appended to (leaving zero-value elements)
     - mirror                    # reports mismatched bytes/strings function pairs causing needless conversions
     - misspell                  # finds commonly misspelled English words
     - modernize                 # suggests modern Go idioms (range-over-int, slices/maps/strings helpers), autofixable - see settings below
+    - nakedret                  # finds a bare return at the end of a long function with named results
     - nilerr                    # finds code that returns nil after it checks that the error is not nil
     - nilnesserr                # finds code that checks one error but mistakenly returns a different nil error
     - noctx                     # finds http requests and exec commands made without a context.Context
@@ -47,9 +52,12 @@ linters:
     - staticcheck               # checks rules from staticcheck (not the same thing as the staticcheck binary)
     - tagalign                  # checks struct tags are aligned and sorted (json/tfschema/computed first, per settings below)
     - tfproviderlint            # terraform provider checks (AT/R/S/V + extended X*), module plugin - see .tools/.custom-gcl.yml
+    - tparallel                 # finds tests that call t.Parallel() but whose subtests do not, or the other way round
     - unconvert                 # checks for unnecessary type conversions
     - unparam                   # reports unused function parameters
     - unused                    # checks Go code for unused constants, variables, functions and types
+    - usestdlibvars             # uses the standard library's names for values it already names, e.g. http.StatusOK rather than 200
+    - usetesting                # uses the testing package's own helpers, e.g. t.TempDir() for temporary files and t.Setenv() for environment variables
     - wastedassign              # finds wasted assignment statements
     - whitespace                # checks for unnecessary newlines at the start and end of functions, if, for, etc.
 
@@ -89,6 +97,17 @@ linters:
         - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).SetNewComputed
         - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceData).Set
         - io.Close
+    errorlint:
+      errorf: false # would ask for %w in every fmt.Errorf, which changes what callers can match on - not something to do wholesale
+    gosec:
+      excludes: # every other rule is on - https://github.com/securego/gosec/blob/master/RULES.md
+        - G101 # hardcoded credentials: what it finds are throwaway test passwords
+        - G104 # unchecked errors: errcheck does this
+        - G204 # running a command built from variables: the internal tools run gofmt, goimports and git
+        - G301 # directory permissions: the internal generators write source files anyone may read
+        - G302 # file permissions on open or chmod: as above
+        - G304 # file path from a variable: the provider and its tools read the files they are pointed at
+        - G306 # file permissions on write: as above
     govet:
       enable:
         - nilness # reports impossible/redundant nil comparisons and nil pointer dereferences

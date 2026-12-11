@@ -105,5 +105,5 @@ func main() {
 	mux.HandleFunc(providerjson.DumpSchema, data.DumpAllSchema)
 
 	log.Printf("starting api service on localhost:%d", *apiPort)
-	log.Println(http.ListenAndServe(fmt.Sprintf(":%d", *apiPort), mux))
+	log.Println(http.ListenAndServe(fmt.Sprintf(":%d", *apiPort), mux)) //nolint:gosec // internal tool that serves the schema locally
 }

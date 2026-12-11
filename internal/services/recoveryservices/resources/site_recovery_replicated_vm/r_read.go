@@ -218,7 +218,7 @@ func waitForReplicationToBeHealthy(ctx context.Context, d *pluginsdk.ResourceDat
 	log.Printf("Waiting for Site Recover to replicate VM.")
 	stateConf := &pluginsdk.StateChangeConf{
 		Target:       []string{"Protected"},
-		Refresh:      waitForReplicationToBeHealthyRefreshFunc(d, meta),
+		Refresh:      waitForReplicationToBeHealthyRefreshFunc(d, meta), //nolint:contextcheck // each poll makes its own context with the resource's read timeout
 		PollInterval: time.Minute,
 	}
 

@@ -4,6 +4,8 @@
 package cdn_endpoint
 
 import (
+	"math"
+
 	"github.com/Azure/azure-sdk-for-go/services/cdn/mgmt/2020-09-01/cdn" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/helpers"
@@ -73,19 +75,21 @@ func cdnEndpointSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"http_port": {
-						Description: "The HTTP port of the origin.",
-						Type:        pluginsdk.TypeInt,
-						Optional:    true,
-						ForceNew:    true,
-						Default:     80,
+						Description:  "The HTTP port of the origin.",
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						ForceNew:     true,
+						Default:      80,
+						ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 					},
 
 					"https_port": {
-						Description: "The HTTPS port of the origin.",
-						Type:        pluginsdk.TypeInt,
-						Optional:    true,
-						ForceNew:    true,
-						Default:     443,
+						Description:  "The HTTPS port of the origin.",
+						Type:         pluginsdk.TypeInt,
+						Optional:     true,
+						ForceNew:     true,
+						Default:      443,
+						ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 					},
 				},
 			},

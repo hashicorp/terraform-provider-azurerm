@@ -89,7 +89,7 @@ func (ListResource) List(ctx context.Context, request list.ListRequest, stream *
 			rd := RegisterResource().Data(&terraform.InstanceState{})
 			rd.SetId(id.ID())
 
-			if err := resourceServiceBusNamespaceFlatten(listCtx, rd, id, &ns, namespacesClient, namespaceAuthClient); err != nil {
+			if err := resourceServiceBusNamespaceFlatten(listCtx, rd, id, &ns, namespacesClient, namespaceAuthClient); err != nil { //nolint:contextcheck // starts a new context on purpose: the results are read after List has returned
 				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", serviceBusNamespaceResourceName), err)
 				return
 			}

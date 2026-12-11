@@ -21,7 +21,7 @@ func TestClusterStatePoller_Success(t *testing.T) {
 
 	mockClient := &mockRedisEnterpriseClient{
 		getResponse: &redisenterprise.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &redisenterprise.Cluster{
 				Properties: &redisenterprise.ClusterCreateProperties{
 					ResourceState: pointer.To(redisenterprise.ResourceStateRunning),
@@ -65,7 +65,7 @@ func TestClusterStatePoller_InProgress(t *testing.T) {
 
 			mockClient := &mockRedisEnterpriseClient{
 				getResponse: &redisenterprise.GetOperationResponse{
-					HttpResponse: &http.Response{StatusCode: 200},
+					HttpResponse: &http.Response{StatusCode: http.StatusOK},
 					Model: &redisenterprise.Cluster{
 						Properties: &redisenterprise.ClusterCreateProperties{
 							ResourceState: new(tc.state),
@@ -101,7 +101,7 @@ func TestClusterStatePoller_UnexpectedState(t *testing.T) {
 
 	mockClient := &mockRedisEnterpriseClient{
 		getResponse: &redisenterprise.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &redisenterprise.Cluster{
 				Properties: &redisenterprise.ClusterCreateProperties{
 					ResourceState: pointer.ToEnum[redisenterprise.ResourceState]("UnexpectedState"),
@@ -232,7 +232,7 @@ func (m *statefulMockClient) Get(ctx context.Context, id redisenterprise.RedisEn
 	}
 
 	return redisenterprise.GetOperationResponse{
-		HttpResponse: &http.Response{StatusCode: 200},
+		HttpResponse: &http.Response{StatusCode: http.StatusOK},
 		Model: &redisenterprise.Cluster{
 			Properties: &redisenterprise.ClusterCreateProperties{
 				ResourceState: new(state),

@@ -71,12 +71,12 @@ func expandAzureRmCdnEndpointOrigins(d *pluginsdk.ResourceData) []cdn.DeepCreate
 
 		if v, ok := data["https_port"]; ok {
 			port := v.(int)
-			origin.HTTPSPort = pointer.To(int32(port))
+			origin.HTTPSPort = pointer.To(int32(port)) //nolint:gosec // the schema limits this to what fits in 32 bits
 		}
 
 		if v, ok := data["http_port"]; ok {
 			port := v.(int)
-			origin.HTTPPort = pointer.To(int32(port))
+			origin.HTTPPort = pointer.To(int32(port)) //nolint:gosec // the schema limits this to what fits in 32 bits
 		}
 
 		origins = append(origins, origin)

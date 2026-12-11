@@ -21,7 +21,7 @@ func TestDatabaseStatePoller_Success(t *testing.T) {
 
 	mockClient := &mockDatabasesClient{
 		getResponse: &databases.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &databases.Database{
 				Properties: &databases.DatabaseCreateProperties{
 					ResourceState: pointer.To(databases.ResourceStateRunning),
@@ -67,7 +67,7 @@ func TestDatabaseStatePoller_InProgress(t *testing.T) {
 
 			mockClient := &mockDatabasesClient{
 				getResponse: &databases.GetOperationResponse{
-					HttpResponse: &http.Response{StatusCode: 200},
+					HttpResponse: &http.Response{StatusCode: http.StatusOK},
 					Model: &databases.Database{
 						Properties: &databases.DatabaseCreateProperties{
 							ResourceState: new(tc.state),
@@ -103,7 +103,7 @@ func TestDatabaseStatePoller_UnexpectedState(t *testing.T) {
 
 	mockClient := &mockDatabasesClient{
 		getResponse: &databases.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &databases.Database{
 				Properties: &databases.DatabaseCreateProperties{
 					ResourceState: pointer.ToEnum[databases.ResourceState]("UnexpectedState"),
@@ -234,7 +234,7 @@ func (m *statefulMockDatabaseClient) Get(ctx context.Context, id databases.Datab
 	}
 
 	return databases.GetOperationResponse{
-		HttpResponse: &http.Response{StatusCode: 200},
+		HttpResponse: &http.Response{StatusCode: http.StatusOK},
 		Model: &databases.Database{
 			Properties: &databases.DatabaseCreateProperties{
 				ResourceState: new(state),

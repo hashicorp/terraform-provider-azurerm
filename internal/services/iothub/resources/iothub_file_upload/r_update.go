@@ -79,7 +79,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("max_delivery_count") {
-				messagingEndpoint.MaxDeliveryCount = pointer.To(int32(state.MaxDeliveryCount))
+				messagingEndpoint.MaxDeliveryCount = pointer.To(int32(state.MaxDeliveryCount)) //nolint:gosec // the schema limits this to 1-100
 			}
 
 			if metadata.ResourceData.HasChange("authentication_type") {

@@ -68,7 +68,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 		listResults = resp.Items
 	}
 
-	stream.Results = func(push func(list.ListResult) bool) {
+	stream.Results = func(push func(list.ListResult) bool) { //nolint:contextcheck // starts a new context on purpose: the results are read after List has returned
 		// TODO - Do we need to handle limiting the results to ListRequest.Limit?
 		variableTimeout := time.Duration(5*len(listResults)) * time.Minute
 		ctx, cancel := context.WithTimeout(context.Background(), variableTimeout)

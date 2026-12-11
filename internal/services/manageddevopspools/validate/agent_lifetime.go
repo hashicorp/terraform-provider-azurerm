@@ -49,7 +49,7 @@ func parseTimeSpan(s string) (days, hours, minutes, seconds int, err error) {
 		days, err = strconv.Atoi(before)
 		if err != nil || days < 0 {
 			err = fmt.Errorf("value %q has invalid days component", s)
-			return
+			return days, hours, minutes, seconds, err
 		}
 		timePart = after
 	}
@@ -57,26 +57,26 @@ func parseTimeSpan(s string) (days, hours, minutes, seconds int, err error) {
 	parts := strings.Split(timePart, ":")
 	if len(parts) != 3 {
 		err = fmt.Errorf("value %q does not match expected format dd.hh:mm:ss or hh:mm:ss", s)
-		return
+		return days, hours, minutes, seconds, err
 	}
 
 	hours, err = strconv.Atoi(parts[0])
 	if err != nil || hours < 0 {
 		err = fmt.Errorf("value %q has invalid hours component", s)
-		return
+		return days, hours, minutes, seconds, err
 	}
 
 	minutes, err = strconv.Atoi(parts[1])
 	if err != nil || minutes < 0 {
 		err = fmt.Errorf("value %q has invalid minutes component", s)
-		return
+		return days, hours, minutes, seconds, err
 	}
 
 	seconds, err = strconv.Atoi(parts[2])
 	if err != nil || seconds < 0 {
 		err = fmt.Errorf("value %q has invalid seconds component", s)
-		return
+		return days, hours, minutes, seconds, err
 	}
 
-	return
+	return days, hours, minutes, seconds, err
 }

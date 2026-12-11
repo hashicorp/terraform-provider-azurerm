@@ -13,6 +13,7 @@ const (
 	SpecialBytes = "!@#$%^()"
 )
 
+//nolint:gosec // throwaway password for a test machine
 func generateRandomPassword(n int) string {
 	b := make([]byte, n)
 	for i := range b {

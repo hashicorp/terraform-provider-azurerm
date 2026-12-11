@@ -104,7 +104,7 @@ func BuildTestData(t *testing.T, resourceType string, resourceLabel string) Test
 		// deterministic relative to each other as well.
 		h := fnv.New64a()
 		h.Write([]byte(t.Name()))
-		rng := rand.New(rand.NewSource(int64(h.Sum64())))
+		rng := rand.New(rand.NewSource(int64(h.Sum64()))) //nolint:gosec // repeatable numbers for test names, not a secret
 		randomInt = vcrRandTimeInt(t.Name())
 		randomString = vcrRandString(rng, 5)
 	} else {
@@ -189,7 +189,7 @@ func randString(strlen int) string {
 func randStringFromCharSet(strlen int, charSet string) string {
 	result := make([]byte, strlen)
 	for i := range strlen {
-		result[i] = charSet[rand.Intn(len(charSet))]
+		result[i] = charSet[rand.Intn(len(charSet))] //nolint:gosec // random characters for a test name, not a secret
 	}
 	return string(result)
 }

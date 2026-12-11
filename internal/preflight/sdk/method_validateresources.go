@@ -33,11 +33,11 @@ func (c PreflightClient) ValidateResources(ctx context.Context, input ResourceVa
 
 	req, err := c.Client.NewRequest(ctx, opts)
 	if err != nil {
-		return
+		return result, err
 	}
 
 	if err = req.Marshal(input); err != nil {
-		return
+		return result, err
 	}
 
 	var resp *client.Response
@@ -47,14 +47,14 @@ func (c PreflightClient) ValidateResources(ctx context.Context, input ResourceVa
 		result.HttpResponse = resp.Response
 	}
 	if err != nil {
-		return
+		return result, err
 	}
 
 	var model ResourceValidationResponse
 	result.Model = &model
 	if err = resp.Unmarshal(result.Model); err != nil {
-		return
+		return result, err
 	}
 
-	return
+	return result, err
 }

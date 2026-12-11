@@ -516,5 +516,5 @@ resource "azurerm_workloads_sap_single_node_virtual_instance" "test" {
 
 func SAPSingleNodeVirtualInstanceNameSuffix() int {
 	rand.NewSource(time.Now().UnixNano())
-	return rand.Intn(90) + 10
+	return rand.Intn(90) + 10 //nolint:gosec // random number for a test name, not a secret
 }

@@ -60,7 +60,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			messagingEndpointProperties["fileNotifications"] = &devices.MessagingEndpointProperties{
 				LockDurationAsIso8601: pointer.To(state.LockDuration),
-				MaxDeliveryCount:      pointer.To(int32(state.MaxDeliveryCount)),
+				MaxDeliveryCount:      pointer.To(int32(state.MaxDeliveryCount)), //nolint:gosec // the schema limits this to 1-100
 				TTLAsIso8601:          pointer.To(state.DefaultTTL),
 			}
 

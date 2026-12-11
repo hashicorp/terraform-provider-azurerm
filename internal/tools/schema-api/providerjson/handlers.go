@@ -27,7 +27,7 @@ func (p *ProviderJSON) DataSourcesHandler(w http.ResponseWriter, req *http.Reque
 	data, err := resourceFromRaw(p.DataSourcesMap[ds])
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
-		log.Println(fmt.Fprintf(w, "[{\"error\": \"Could not process ProviderSchema for %q from provider: %+v\"}]", ds, err))
+		log.Println(fmt.Fprintf(w, "[{\"error\": \"Could not process ProviderSchema for %q from provider: %+v\"}]", ds, err)) //nolint:gosec // internal tool that serves the schema locally
 	} else if err := json.NewEncoder(w).Encode(data); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		log.Println(fmt.Fprintf(w, "Marshall error: %+v", err))
@@ -42,7 +42,7 @@ func (p *ProviderJSON) ResourcesHandler(w http.ResponseWriter, req *http.Request
 	data, err := resourceFromRaw(p.ResourcesMap[ds])
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
-		log.Println(fmt.Fprintf(w, "[{\"error\": \"Could not process ProviderSchema for %q from provider: %+v\"}]", ds, err))
+		log.Println(fmt.Fprintf(w, "[{\"error\": \"Could not process ProviderSchema for %q from provider: %+v\"}]", ds, err)) //nolint:gosec // internal tool that serves the schema locally
 	} else if err := json.NewEncoder(w).Encode(data); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		log.Println(fmt.Fprintf(w, "Marshall error: %+v", err))

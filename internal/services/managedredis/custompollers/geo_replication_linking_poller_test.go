@@ -19,7 +19,7 @@ func TestGeoReplicationPoller_Success(t *testing.T) {
 
 	mockClient := &mockDatabasesClient{
 		getResponse: &databases.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &databases.Database{
 				Properties: &databases.DatabaseCreateProperties{
 					GeoReplication: &databases.DatabasePropertiesGeoReplication{
@@ -70,7 +70,7 @@ func TestGeoReplicationPoller_InProgress(t *testing.T) {
 
 	mockClient := &mockDatabasesClient{
 		getResponse: &databases.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &databases.Database{
 				Properties: &databases.DatabaseCreateProperties{
 					GeoReplication: &databases.DatabasePropertiesGeoReplication{
@@ -117,7 +117,7 @@ func TestGeoReplicationPoller_GeoReplicationNil(t *testing.T) {
 
 	mockClient := &mockDatabasesClient{
 		getResponse: &databases.GetOperationResponse{
-			HttpResponse: &http.Response{StatusCode: 200},
+			HttpResponse: &http.Response{StatusCode: http.StatusOK},
 			Model: &databases.Database{
 				Properties: &databases.DatabaseCreateProperties{
 					GeoReplication: nil,

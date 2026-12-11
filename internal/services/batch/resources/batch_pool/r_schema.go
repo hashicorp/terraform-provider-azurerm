@@ -4,6 +4,7 @@
 package batch_pool
 
 import (
+	"math"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -505,7 +506,7 @@ func batchPoolSchema() map[string]*pluginsdk.Schema {
 												Type:         pluginsdk.TypeInt,
 												Required:     true,
 												ForceNew:     true,
-												ValidateFunc: validation.IntAtLeast(150),
+												ValidateFunc: validation.IntBetween(150, math.MaxInt32),
 											},
 											"access": {
 												Description:  "The action that should be taken for a specified IP address, subnet range or tag.",

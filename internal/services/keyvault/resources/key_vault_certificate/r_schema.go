@@ -4,6 +4,8 @@
 package key_vault_certificate
 
 import (
+	"math"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
@@ -156,14 +158,16 @@ func keyVaultCertificateSchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"days_before_expiry": {
-												Description: "The number of days before the Certificate expires that the action associated with this Trigger should run.",
-												Type:        pluginsdk.TypeInt,
-												Optional:    true,
+												Description:  "The number of days before the Certificate expires that the action associated with this Trigger should run.",
+												Type:         pluginsdk.TypeInt,
+												Optional:     true,
+												ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 											},
 											"lifetime_percentage": {
-												Description: "The percentage at which during the Certificates Lifetime the action associated with this Trigger should run.",
-												Type:        pluginsdk.TypeInt,
-												Optional:    true,
+												Description:  "The percentage at which during the Certificates Lifetime the action associated with this Trigger should run.",
+												Type:         pluginsdk.TypeInt,
+												Optional:     true,
+												ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 											},
 										},
 									},
@@ -270,9 +274,10 @@ func keyVaultCertificateSchema() map[string]*pluginsdk.Schema {
 									},
 								},
 								"validity_in_months": {
-									Description: "The Certificates Validity Period in Months.",
-									Type:        pluginsdk.TypeInt,
-									Required:    true,
+									Description:  "The Certificates Validity Period in Months.",
+									Type:         pluginsdk.TypeInt,
+									Required:     true,
+									ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 								},
 							},
 						},

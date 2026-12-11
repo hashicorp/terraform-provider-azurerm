@@ -110,7 +110,7 @@ func flattenMHSMNetworkAcls(acl *managedhsms.MHSMNetworkRuleSet) []any {
 func securityDomainDownload(ctx context.Context, sdClient *kv74.HSMSecurityDomainClient, keyClient kv74.BaseClient, vaultBaseUrl string, certIds []any, quorum int) (encDataStr string, err error) {
 	var param kv74.CertificateInfoObject
 
-	param.Required = pointer.To(int32(quorum))
+	param.Required = pointer.To(int32(quorum)) //nolint:gosec // the schema limits this to 2-10
 	certs := make([]kv74.SecurityDomainJSONWebKey, 0, len(certIds))
 	for _, certID := range certIds {
 		certIDStr, ok := certID.(string)

@@ -67,7 +67,7 @@ func Apply(findings []Finding) ([]AppliedRename, error) {
 		}
 
 		if text != string(content) {
-			if err := os.WriteFile(file, []byte(text), info.Mode().Perm()); err != nil {
+			if err := os.WriteFile(file, []byte(text), info.Mode().Perm()); err != nil { //nolint:gosec // internal tool, rewrites the files it was asked to fix
 				return applied, fmt.Errorf("writing %s: %w", file, err)
 			}
 		}

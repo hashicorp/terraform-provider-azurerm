@@ -36,7 +36,7 @@ func resourceSpringCloudJavaDeploymentUpdate(d *pluginsdk.ResourceData, meta any
 	}
 
 	if d.HasChange("instance_count") {
-		existing.Sku.Capacity = pointer.To(int32(d.Get("instance_count").(int)))
+		existing.Sku.Capacity = pointer.To(int32(d.Get("instance_count").(int))) //nolint:gosec // the schema limits this to 1-500
 	}
 
 	if d.HasChange("cpu") {
