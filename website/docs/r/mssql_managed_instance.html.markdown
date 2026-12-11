@@ -10,7 +10,7 @@ description: |-
 
 Manages a Microsoft SQL Azure Managed Instance.
 
-~> **Note:** All arguments including the administrator login and password will be stored in the raw state as plain-text. [Read more about sensitive data in state](/docs/state/sensitive-data.html).
+~> **Note:** Terraform stores `administrator_login_password` in state as plain text. With Terraform 1.11 or later, use `administrator_login_password_wo` with an ephemeral password to keep the value out of plan and state files. [Read more about write-only arguments](https://developer.hashicorp.com/terraform/language/manage-sensitive-data/write-only).
 
 ~> **Note:** SQL Managed Instance needs permission to read Azure Active Directory when configuring the AAD administrator. [Read more about provisioning AAD administrators](https://learn.microsoft.com/azure/azure-sql/database/authentication-aad-configure?view=azuresql#provision-azure-ad-admin-sql-managed-instance).
 
@@ -231,9 +231,13 @@ The following arguments are supported:
 
 * `administrator_login` - (Optional) The administrator login name for the new SQL Managed Instance. Changing this forces a new resource to be created.
 
-* `administrator_login_password` - (Optional) The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx)
+* `administrator_login_password` - (Optional) The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).
 
-~> **Note:** Unless `azure_active_directory_administrator.azuread_authentication_only_enabled` is set to `true`, `administrator_login` and `administrator_login_password` are required.
+* `administrator_login_password_wo` - (Optional, Write-Only) The password associated with the `administrator_login` user. Requires `administrator_login_password_wo_version` and conflicts with `administrator_login_password`. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).
+
+* `administrator_login_password_wo_version` - (Optional) A positive integer used to trigger an update to `administrator_login_password_wo`. Increment this value to rotate the password.
+
+~> **Note:** Unless `azure_active_directory_administrator.azuread_authentication_only_enabled` is set to `true`, `administrator_login` and one of `administrator_login_password` or `administrator_login_password_wo` are required.
 
 * `azure_active_directory_administrator` - (Optional) An `azure_active_directory_administrator` block as defined below.
 
@@ -289,7 +293,7 @@ An `azure_active_directory_administrator` block supports the following:
 
 * `principal_type` - (Required) The principal type of the Azure AD Administrator of this SQL Managed Instance. Possible values are `Application`, `Group`, `User`.
 
-* `azuread_authentication_only_enabled` - (Optional) Specifies whether only Azure AD authentication can be used to log in to this SQL Managed Instance. When `true`, the `administrator_login` and `administrator_login_password` properties can be omitted. Defaults to `false`.
+* `azuread_authentication_only_enabled` - (Optional) Specifies whether only Azure AD authentication can be used to log in to this SQL Managed Instance. When `true`, the SQL administrator login and password can be omitted. Defaults to `false`.
 
 * `tenant_id` - (Optional) The tenant id of the Azure AD Administrator of this SQL Managed Instance. Should be specified if the Azure AD Administrator is homed in a different tenant to the SQL Managed Instance.
 

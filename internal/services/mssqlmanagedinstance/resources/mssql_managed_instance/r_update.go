@@ -83,8 +83,11 @@ func (r Resource) Update() sdk.ResourceFunc {
 				props.VCores = pointer.To(state.VCores)
 			}
 
-			if metadata.ResourceData.HasChange("administrator_login_password") {
-				props.AdministratorLoginPassword = pointer.To(state.AdministratorLoginPassword)
+			if metadata.ResourceData.HasChanges("administrator_login_password", "administrator_login_password_wo_version") {
+				props.AdministratorLoginPassword, err = administratorLoginPassword(metadata.ResourceData, state.AdministratorLoginPassword)
+				if err != nil {
+					return err
+				}
 			}
 
 			if metadata.ResourceData.HasChange("identity") {

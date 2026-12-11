@@ -107,18 +107,37 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Computed:     true,
 			ForceNew:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
-			RequiredWith: []string{"administrator_login", "administrator_login_password"},
 			AtLeastOneOf: []string{"administrator_login", "azure_active_directory_administrator"},
 		},
 
 		"administrator_login_password": {
-			Description:  "The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
-			Type:         pluginsdk.TypeString,
+			Description:   "The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			Sensitive:     true,
+			ValidateFunc:  validation.StringIsNotEmpty,
+			RequiredWith:  []string{"administrator_login"},
+			ConflictsWith: []string{"administrator_login_password_wo"},
+			AtLeastOneOf:  []string{"administrator_login_password", "administrator_login_password_wo", "azure_active_directory_administrator"},
+		},
+
+		"administrator_login_password_wo": {
+			Description:   "The write-only password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			Sensitive:     true,
+			WriteOnly:     true,
+			ValidateFunc:  validation.StringIsNotEmpty,
+			RequiredWith:  []string{"administrator_login", "administrator_login_password_wo_version"},
+			ConflictsWith: []string{"administrator_login_password"},
+		},
+
+		"administrator_login_password_wo_version": {
+			Description:  "Increment this integer to update `administrator_login_password_wo`.",
+			Type:         pluginsdk.TypeInt,
 			Optional:     true,
-			Sensitive:    true,
-			ValidateFunc: validation.StringIsNotEmpty,
-			RequiredWith: []string{"administrator_login", "administrator_login_password"},
-			AtLeastOneOf: []string{"administrator_login_password", "azure_active_directory_administrator"},
+			ValidateFunc: validation.IntAtLeast(1),
+			RequiredWith: []string{"administrator_login_password_wo"},
 		},
 
 		"azure_active_directory_administrator": {
@@ -149,7 +168,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"azuread_authentication_only_enabled": {
-						Description: "Whether only Azure AD authentication can be used to log in to this SQL Managed Instance. When `true`, the `administrator_login` and `administrator_login_password` properties can be omitted.",
+						Description: "Whether only Azure AD authentication can be used to log in to this SQL Managed Instance. When `true`, the SQL administrator login and password can be omitted.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
@@ -344,10 +363,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			authOnlyEnabled := rd.Get("azure_active_directory_administrator.0.azuread_authentication_only_enabled").(bool)
 			rawConfig := rd.GetRawConfig().AsValueMap()
 			adminLogin := rawConfig["administrator_login"]
-			adminPassword := rawConfig["administrator_login_password"]
+			if aadAdminOk && !authOnlyEnabled && adminLogin.IsNull() {
+				return errors.New("`administrator_login` is required when `azuread_authentication_only_enabled` is false")
+			}
 
-			if aadAdminOk && !authOnlyEnabled && (adminLogin.IsNull() || adminPassword.IsNull()) {
-				return errors.New("`administrator_login` and `administrator_login_password` are required when `azuread_authentication_only_enabled` is false")
+			if !adminLogin.IsNull() && rawConfig["administrator_login_password"].IsNull() && rawConfig["administrator_login_password_wo"].IsNull() {
+				return errors.New("either `administrator_login_password` or `administrator_login_password_wo` is required when `administrator_login` is set")
 			}
 
 			// Unknown values can come from expressions and may later resolve to null, so only
