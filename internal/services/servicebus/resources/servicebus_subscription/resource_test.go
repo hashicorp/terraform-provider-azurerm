@@ -97,6 +97,21 @@ func TestAccServiceBusSubscription_defaultTtl(t *testing.T) {
 	})
 }
 
+func TestAccServiceBusSubscription_durationsInLongForm(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_servicebus_subscription", "test")
+	r := ServiceBusSubscriptionResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.durationsInLongForm(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccServiceBusSubscription_updateEnableBatched(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_servicebus_subscription", "test")
 	r := ServiceBusSubscriptionResource{}
@@ -348,6 +363,11 @@ resource "azurerm_servicebus_subscription" "import" {
 func (ServiceBusSubscriptionResource) withDefaultTtl(data acceptance.TestData) string {
 	return fmt.Sprintf(testAccServiceBusSubscription_tfTemplate, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger,
 		"default_message_ttl = \"PT1H\"\n")
+}
+
+func (ServiceBusSubscriptionResource) durationsInLongForm(data acceptance.TestData) string {
+	return fmt.Sprintf(testAccServiceBusSubscription_tfTemplate, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger,
+		"lock_duration = \"P0DT0H3M0S\"\nauto_delete_on_idle = \"P0DT0H10M0S\"\ndefault_message_ttl = \"PT60M\"\n")
 }
 
 func (ServiceBusSubscriptionResource) updateEnableBatched(data acceptance.TestData) string {

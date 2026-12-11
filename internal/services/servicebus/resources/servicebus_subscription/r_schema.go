@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/topics"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -31,24 +32,27 @@ func resourceServicebusSubscriptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"auto_delete_on_idle": {
-			Description: "The idle interval after which the subscription is automatically deleted as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations). The minimum duration is `5` minutes or `PT5M`.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
-			Default:     "P10675199DT2H48M5.4775807S", // Never
+			Description:      "The idle interval after which the subscription is automatically deleted as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations). The minimum duration is `5` minutes or `PT5M`.",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			Default:          "P10675199DT2H48M5.4775807S", // Never
+			DiffSuppressFunc: suppress.ISO8601Duration,
 		},
 
 		"default_message_ttl": {
-			Description: "This is the duration after which the message expires, starting from when the message is sent to Service Bus. This is the value used when TimeToLive is not set on a message itself.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
-			Default:     "P10675199DT2H48M5.4775807S", // Unbounded
+			Description:      "This is the duration after which the message expires, starting from when the message is sent to Service Bus. This is the value used when TimeToLive is not set on a message itself.",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			Default:          "P10675199DT2H48M5.4775807S", // Unbounded
+			DiffSuppressFunc: suppress.ISO8601Duration,
 		},
 
 		"lock_duration": {
-			Description: "The lock duration for the subscription as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations).",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
-			Default:     "PT1M", // 1 minute
+			Description:      "The lock duration for the subscription as an [ISO 8601 duration](https://en.wikipedia.org/wiki/ISO_8601#Durations).",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			Default:          "PT1M", // 1 minute
+			DiffSuppressFunc: suppress.ISO8601Duration,
 		},
 
 		"dead_lettering_on_message_expiration": {
