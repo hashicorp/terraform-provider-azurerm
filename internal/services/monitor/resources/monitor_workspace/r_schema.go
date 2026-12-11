@@ -51,5 +51,38 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
+		"private_endpoint_connections": privateEndpointConnectionsSchema(),
+	}
+}
+
+func privateEndpointConnectionsSchema() *pluginsdk.Schema {
+	return &pluginsdk.Schema{
+		Description: "The private endpoint connections of the Azure Monitor Workspace.",
+		Type:        pluginsdk.TypeList,
+		Computed:    true,
+		Elem: &pluginsdk.Resource{
+			Schema: map[string]*pluginsdk.Schema{
+				"id": {
+					Description: "The ID of the private endpoint connection.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"name": {
+					Description: "The name of the private endpoint connection.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"group_ids": {
+					Description: "The group IDs (also known as subresource names) the private endpoint connection allows access to.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+			},
+		},
 	}
 }

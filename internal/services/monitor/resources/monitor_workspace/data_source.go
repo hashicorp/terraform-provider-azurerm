@@ -25,14 +25,15 @@ type DataSource struct{}
 var _ sdk.DataSource = DataSource{}
 
 type WorkspaceDataSourceModel struct {
-	Name                            string            `tfschema:"name"`
-	ResourceGroupName               string            `tfschema:"resource_group_name"`
-	QueryEndpoint                   string            `tfschema:"query_endpoint"`
-	PublicNetworkAccessEnabled      bool              `tfschema:"public_network_access_enabled"`
-	DefaultDataCollectionEndpointId string            `tfschema:"default_data_collection_endpoint_id"`
-	DefaultDataCollectionRuleId     string            `tfschema:"default_data_collection_rule_id"`
-	Location                        string            `tfschema:"location"`
-	Tags                            map[string]string `tfschema:"tags"`
+	Name                            string                           `tfschema:"name"`
+	ResourceGroupName               string                           `tfschema:"resource_group_name"`
+	QueryEndpoint                   string                           `tfschema:"query_endpoint"`
+	PublicNetworkAccessEnabled      bool                             `tfschema:"public_network_access_enabled"`
+	DefaultDataCollectionEndpointId string                           `tfschema:"default_data_collection_endpoint_id"`
+	DefaultDataCollectionRuleId     string                           `tfschema:"default_data_collection_rule_id"`
+	Location                        string                           `tfschema:"location"`
+	Tags                            map[string]string                `tfschema:"tags"`
+	PrivateEndpointConnections      []PrivateEndpointConnectionModel `tfschema:"private_endpoint_connections"`
 }
 
 func (d DataSource) ModelObject() any {
@@ -85,6 +86,8 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Computed:    true,
 		},
 
+		"private_endpoint_connections": privateEndpointConnectionsSchema(),
+
 		"tags": commonschema.TagsDataSource(),
 	}
 }
@@ -113,6 +116,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 			var enablePublicNetWorkAccess bool
 			var loc, queryEndpoint, defaultDataCollectionEndpointId, defaultDataCollectionRuleId string
 			var tag map[string]string
+			var privateEndpointConnections []PrivateEndpointConnectionModel
 
 			if model := resp.Model; model != nil {
 				loc = location.Normalize(model.Location)
@@ -133,6 +137,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 							defaultDataCollectionRuleId = *props.DefaultIngestionSettings.DataCollectionRuleResourceId
 						}
 					}
+
+					privateEndpointConnections = flattenPrivateEndpointConnections(props.PrivateEndpointConnections)
 				}
 			}
 
@@ -145,6 +151,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				QueryEndpoint:                   queryEndpoint,
 				DefaultDataCollectionEndpointId: defaultDataCollectionEndpointId,
 				DefaultDataCollectionRuleId:     defaultDataCollectionRuleId,
+				PrivateEndpointConnections:      privateEndpointConnections,
 				ResourceGroupName:               id.ResourceGroupName,
 				Tags:                            tag,
 			})

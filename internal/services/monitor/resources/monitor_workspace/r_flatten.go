@@ -40,6 +40,8 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *azuremonitorworkspa
 					state.DefaultDataCollectionRuleId = *properties.DefaultIngestionSettings.DataCollectionRuleResourceId
 				}
 			}
+
+			state.PrivateEndpointConnections = flattenPrivateEndpointConnections(properties.PrivateEndpointConnections)
 		}
 	}
 
@@ -48,4 +50,23 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id *azuremonitorworkspa
 	}
 
 	return metadata.Encode(&state)
+}
+
+func flattenPrivateEndpointConnections(input *[]azuremonitorworkspaces.PrivateEndpointConnection) []PrivateEndpointConnectionModel {
+	results := make([]PrivateEndpointConnectionModel, 0)
+
+	for _, item := range pointer.From(input) {
+		result := PrivateEndpointConnectionModel{
+			Id:   pointer.From(item.Id),
+			Name: pointer.From(item.Name),
+		}
+
+		if props := item.Properties; props != nil {
+			result.GroupIds = pointer.From(props.GroupIds)
+		}
+
+		results = append(results, result)
+	}
+
+	return results
 }
