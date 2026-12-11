@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 
+	"context"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/topics"
 	servicebusclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/client"
@@ -33,10 +34,14 @@ func resourceServiceBusTopicAuthorizationRuleRead(d *pluginsdk.ResourceData, met
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
+	return resourceServiceBusTopicAuthorizationRuleFlatten(ctx, client, d, id, resp.Model, true)
+}
+
+func resourceServiceBusTopicAuthorizationRuleFlatten(ctx context.Context, client *topics.TopicsClient, d *pluginsdk.ResourceData, id *topics.TopicAuthorizationRuleId, model *topics.SBAuthorizationRule, includeResource bool) error {
 	d.Set("name", id.AuthorizationRuleName)
 	d.Set("topic_id", topics.NewTopicID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, id.TopicName).ID())
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		if props := model.Properties; props != nil {
 			listen, send, manage := flattenTopicAuthorizationRuleRights(&props.Rights)
 			d.Set("listen", listen)
@@ -45,21 +50,23 @@ func resourceServiceBusTopicAuthorizationRuleRead(d *pluginsdk.ResourceData, met
 		}
 	}
 
-	keysResp, err := client.ListKeys(ctx, *id)
-	if err != nil {
-		return fmt.Errorf("listing keys for %s: %+v", id, err)
+	if includeResource {
+		keysResp, err := client.ListKeys(ctx, *id)
+		if err != nil {
+			return fmt.Errorf("listing keys for %s: %+v", id, err)
+		}
+
+		if model := keysResp.Model; model != nil {
+			d.Set("primary_key", model.PrimaryKey)
+			d.Set("primary_connection_string", model.PrimaryConnectionString)
+			d.Set("secondary_key", model.SecondaryKey)
+			d.Set("secondary_connection_string", model.SecondaryConnectionString)
+			d.Set("primary_connection_string_alias", model.AliasPrimaryConnectionString)
+			d.Set("secondary_connection_string_alias", model.AliasSecondaryConnectionString)
+		}
 	}
 
-	if model := keysResp.Model; model != nil {
-		d.Set("primary_key", model.PrimaryKey)
-		d.Set("primary_connection_string", model.PrimaryConnectionString)
-		d.Set("secondary_key", model.SecondaryKey)
-		d.Set("secondary_connection_string", model.SecondaryConnectionString)
-		d.Set("primary_connection_string_alias", model.AliasPrimaryConnectionString)
-		d.Set("secondary_connection_string_alias", model.AliasSecondaryConnectionString)
-	}
-
-	return nil
+	return pluginsdk.SetResourceIdentityData(d, id)
 }
 
 func flattenTopicAuthorizationRuleRights(rights *[]topics.AccessRights) (listen, send, manage bool) {
