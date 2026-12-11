@@ -49,6 +49,24 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if _, err := client.Update(ctx, *id, parameters, ipampools.DefaultUpdateOperationOptions()); err != nil {
 				return fmt.Errorf("updating %s: %+v", id, err)
 			}
+
+			// Azure rejects CIDR shrinkage combined with other property changes, so update prefixes separately after PATCH.
+			if metadata.ResourceData.HasChange("address_prefixes") {
+				existing, err := client.Get(ctx, *id)
+				if err != nil {
+					return fmt.Errorf("retrieving %s: %+v", *id, err)
+				}
+				if existing.Model == nil {
+					return fmt.Errorf("retrieving %s: `model` was nil", *id)
+				}
+
+				existing.Model.Properties.AddressPrefixes = model.AddressPrefixes
+
+				if err := client.CreateThenPoll(ctx, *id, *existing.Model, ipampools.DefaultCreateOperationOptions()); err != nil {
+					return fmt.Errorf("updating %s: %+v", id, err)
+				}
+			}
+
 			return nil
 		},
 	}
