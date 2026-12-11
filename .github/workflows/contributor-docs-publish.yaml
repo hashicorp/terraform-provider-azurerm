@@ -44,7 +44,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      pages: write
+      pages: write # publishes the docs to GitHub Pages
       id-token: write # GitHub Pages checks the upload came from this repository
     environment:
       name: github-pages
