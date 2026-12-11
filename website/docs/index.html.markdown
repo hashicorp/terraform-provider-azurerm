@@ -208,6 +208,10 @@ For some advanced scenarios, such as where more granular permissions are necessa
 
 It's also possible to use multiple Provider blocks within a single Terraform configuration, for example, to work with resources across multiple Subscriptions - more information can be found [in the documentation for Providers](https://developer.hashicorp.com/terraform/language/block/provider#multiple-provider-configurations).
 
+## Memory Use
+
+Each provider block runs as its own process. To trade CPU for memory, set the `ARM_GOGC` Environment Variable to a whole number below `100`, the default. At `50`, the AzureRM Provider uses about 5 MiB less memory and about 30% more CPU as it starts. It works like Go's `GOGC` Environment Variable, but only applies to the AzureRM Provider.
+
 ## Features
 
 The `features` block allows configuring the behaviour of the Azure Provider, more information can be found on [the dedicated page for the `features` block](guides/features-block.html).
