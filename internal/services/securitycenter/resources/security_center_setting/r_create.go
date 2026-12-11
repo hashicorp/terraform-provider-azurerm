@@ -74,6 +74,6 @@ func expandSecurityCenterSetting(name settings.SettingName, enabled bool) (setti
 			},
 		}, nil
 	default:
-		return nil, fmt.Errorf("failed to deduce the kind from its name %q", name)
+		return nil, fmt.Errorf("deducing the kind from the name %q: unknown name", name)
 	}
 }

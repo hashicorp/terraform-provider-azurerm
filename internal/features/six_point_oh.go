@@ -14,7 +14,7 @@ import (
 // This can be used for the following scenarios:
 //   - Signify resources which will be Deprecated in 6.0, but not Removed (which will happen in a later release).
 //   - For properties undergoing a rename, where the renamed property will only be introduced in the next release
-func DeprecatedInSixPointOh(deprecationMessage string) string {
+func DeprecatedInSixPointOh(deprecationMessage string) string { //nolint:deadcode // kept for resources to use
 	if !SixPointOh() {
 		return ""
 	}

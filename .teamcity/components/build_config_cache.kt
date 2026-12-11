@@ -26,8 +26,8 @@ class buildCacheConfiguration(environment: String, vcsRootId: String) {
                 step(ScriptBuildStep {
                     name = "Compile Test Binary"
                     scriptContent = """
-                        mkdir -p %env.GOCACHE%
-                        mkdir -p %env.GOMODCACHE%
+                        mkdir -p "${'$'}GOCACHE"
+                        mkdir -p "${'$'}GOMODCACHE"
                         go test -c -o test-binary
                     """.trimIndent()
                 })

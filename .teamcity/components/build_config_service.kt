@@ -26,9 +26,9 @@ class serviceDetails(name: String, displayName: String, environment: String, vcs
                 SetBuildStartTime()
                 ConfigureGoEnv()
                 DownloadTerraformBinary()
-                DownloadTerraformProviders(packageName)
-                PrepareGoCache(packageName)
-                RunAcceptanceTests(packageName)
+                DownloadTerraformProviders()
+                PrepareGoCache()
+                RunAcceptanceTests()
                 PostTestResultsToGitHubPullRequest()
             }
 
@@ -53,6 +53,8 @@ class serviceDetails(name: String, displayName: String, environment: String, vcs
                 BuildStartTime()
                 text("DAYS_OF_WEEK", daysOfWeek)
                 text("DISABLE_TRIGGERS", disableTriggers.toString())
+                scriptVariable("DAYS_OF_WEEK")
+                scriptVariable("DISABLE_TRIGGERS")
                 text("env.SCHEDULE_MATCHES", "true")
                 text("env.IS_NIGHTLY_RUN", "false")
             }

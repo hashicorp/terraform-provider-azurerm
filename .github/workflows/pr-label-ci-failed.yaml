@@ -7,12 +7,14 @@ on:
   check_suite:
     types: [completed]
 
-permissions:
-  pull-requests: write
+permissions: {}
 
 jobs:
   label-ci-status:
+    name: label-ci-status
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write # adds or removes the ci-failed label
     # Only run for PRs, not pushes to branches
     if: github.event.check_suite.pull_requests[0] != null
     steps:

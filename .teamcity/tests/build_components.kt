@@ -33,7 +33,7 @@ class BuildComponentsTests {
         val content = scriptStep.scriptContent ?: ""
         assertTrue(
             "CheckScheduleConstraints script should check DISABLE_TRIGGERS",
-            content.contains("%DISABLE_TRIGGERS%")
+            content.contains("\$DISABLE_TRIGGERS")
         )
         assertTrue(
             "CheckScheduleConstraints script should set SCHEDULE_MATCHES to false when triggers are disabled",

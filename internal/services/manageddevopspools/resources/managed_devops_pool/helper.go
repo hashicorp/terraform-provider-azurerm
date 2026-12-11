@@ -36,6 +36,7 @@ func manualResourcePredictionSchema(parentPath string) *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"time_zone_name": {
+					Description:  "The time zone for the predictions data to be provisioned at.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					Default:      "UTC",
@@ -43,6 +44,7 @@ func manualResourcePredictionSchema(parentPath string) *pluginsdk.Schema {
 				},
 
 				"all_week_schedule": {
+					Description:  "A number of agents available 24/7 all week.",
 					Type:         pluginsdk.TypeInt,
 					Optional:     true,
 					ValidateFunc: validation.IntAtLeast(1),
@@ -86,6 +88,7 @@ func automaticResourcePredictionSchema(parentPath string) *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"prediction_preference": {
+					Description:  "The desired balance between cost and performance.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					Default:      string(pools.PredictionPreferenceBalanced),
@@ -105,8 +108,9 @@ func dayScheduleSchemaOptional(atLeastOneOf []string, conflictsWith ...string) *
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"time": {
-					Type:     pluginsdk.TypeString,
-					Required: true,
+					Description: "The time of day at which the agent count changes, in 24-hour format `HH:MM:SS`.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 					ValidateFunc: validation.StringMatch(
 						regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$`),
 						"must be a valid 24-hour time in format HH:MM:SS",
@@ -114,6 +118,7 @@ func dayScheduleSchemaOptional(atLeastOneOf []string, conflictsWith ...string) *
 				},
 
 				"count": {
+					Description:  "The number of standby agents to provision at this time.",
 					Type:         pluginsdk.TypeInt,
 					Required:     true,
 					ValidateFunc: validation.IntAtLeast(0),
@@ -130,13 +135,15 @@ func dayScheduleSchemaComputed() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"time": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The time of day at which the agent count changes, in 24-hour format `HH:MM:SS`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 
 				"count": {
-					Type:     pluginsdk.TypeInt,
-					Computed: true,
+					Description: "The number of standby agents provisioned at this time.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
 				},
 			},
 		},
@@ -150,13 +157,15 @@ func manualResourcePredictionSchemaComputed() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"time_zone_name": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The time zone for the predictions data to be provisioned at.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 
 				"all_week_schedule": {
-					Type:     pluginsdk.TypeInt,
-					Computed: true,
+					Description: "A number of agents available 24/7 all week.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
 				},
 
 				"sunday_schedule": dayScheduleSchemaComputed(),
@@ -184,8 +193,9 @@ func automaticResourcePredictionSchemaComputed() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"prediction_preference": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The desired balance between cost and performance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 			},
 		},
