@@ -780,6 +780,12 @@ A `nat_gateway_profile` block supports the following:
 
 * `managed_outbound_ip_count` - (Optional) Count of desired managed outbound IPs for the managed nat gateway. Must be between `1` and `16` inclusive.
 
+* `sku` - (Optional) The SKU of the managed NAT Gateway. Possible values are `Standard` and `StandardV2`. Defaults to `StandardV2` where available in the region, otherwise `Standard`.
+
+~> **Note:** `sku` can only be specified when `outbound_type` is set to `managedNATGateway`.
+
+~> **Note:** Changing `sku` from `Standard` to `StandardV2` is supported in place. Changing `sku` from `StandardV2` to `Standard` forces a new resource to be created.
+
 ---
 
 A `bootstrap_profile` block supports the following:
