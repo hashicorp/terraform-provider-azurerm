@@ -19,14 +19,12 @@ class pullRequest(displayName: String, environment: String, vcsRootId : String) 
             }
 
             steps {
-                var packageName = "\"%SERVICES%\""
-
                 SetBuildStartTime()
                 ConfigureGoEnv()
                 DownloadTerraformBinary()
-                DownloadTerraformProviders(packageName)
-                PrepareGoCache(packageName)
-                RunAcceptanceTestsForPullRequest(packageName)
+                DownloadTerraformProviders()
+                PrepareGoCache()
+                RunAcceptanceTestsForPullRequest()
                 PostTestResultsToGitHubPullRequest()
             }
 
@@ -49,6 +47,7 @@ class pullRequest(displayName: String, environment: String, vcsRootId : String) 
                 BuildStartTime()
 
                 text("SERVICES", "portal")
+                WorkingDirectory("%SERVICES%")
                 text("env.SCHEDULE_MATCHES", "true")
             }
         }

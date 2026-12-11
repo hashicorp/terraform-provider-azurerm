@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routetables"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/serviceendpointpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/validate"
@@ -43,7 +42,7 @@ func subnetSchema() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			MinItems:    1,
-			DiffSuppressFunc: func(_, old, new string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(_, old, new string, d *pluginsdk.ResourceData) bool {
 				// If `ip_address_pool` is used instead of `address_prefixes` there is a perpetual diff
 				// due to the API returning a CIDR range provisioned by the IP Address Management Pool.
 				// Note: using `GetRawConfig` to avoid suppressing a diff if a user updates from `ip_address_pool` to `address_prefixes`.

@@ -4,7 +4,6 @@
 package cognitive_account_project_connection_entra_id_test
 
 import (
-	"context"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -17,18 +16,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func TestAccCognitiveAccountProjectConnectionEntraID_list(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_project_connection_entra_id", "test")
 	r := CognitiveAccountProjectConnectionEntraIdResource{}
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.basicList(data),
