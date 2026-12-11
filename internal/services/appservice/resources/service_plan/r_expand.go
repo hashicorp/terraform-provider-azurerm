@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/appserviceplans"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/appserviceplans"
 )
 
 func expandCreateForServicePlan(servicePlan ServicePlanModel) (appserviceplans.AppServicePlan, error) {
