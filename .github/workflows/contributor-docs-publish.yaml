@@ -10,27 +10,46 @@ on:
     paths:
       - '.github/workflows/contributor-docs-publish.yaml'
       - 'contributing/**'
+      - 'mkdocs.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: 'contributor-docs-publish'
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Publish Contributor GitHub Pages
+    name: Build Contributor Docs
     runs-on: ubuntu-latest
-    permissions:
-      contents: write # mkdocs-deploy-gh-pages pushes the gh-pages branch
-      deployments: write # publishes the docs to GitHub Pages
-      pages: write # publishes the docs to GitHub Pages
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # the site is handed to GitHub Pages as an upload rather than pushed to a branch, so this workflow needs no write access to the repository
+      - name: Build the site
+        run: docker run --rm --volume "$PWD:/docs" squidfunk/mkdocs-material@sha256:fd13d78a4b1da637405c0336c9f0a4e0594b59271df106bd9cd64cae56cd1f38 build --config-file mkdocs.yml # 9.8.2
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    name: Publish Contributor GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publishes the docs to GitHub Pages
+      id-token: write # GitHub Pages checks the upload came from this repository
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish
-        uses: mhausenblas/mkdocs-deploy-gh-pages@d77dd03172e96abbcdb081d8c948224762033653 # 1.26
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CONFIG_FILE: mkdocs.yml
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
