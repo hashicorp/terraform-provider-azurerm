@@ -48,6 +48,7 @@ type DiskVolumeConfiguration struct {
 
 type VirtualMachineConfiguration struct {
 	ImageReference []ImageReference `tfschema:"image"`
+	SourceImageId  string           `tfschema:"source_image_id"`
 	OSProfile      []OSProfile      `tfschema:"os_profile"`
 	VmSize         string           `tfschema:"virtual_machine_size"`
 }
