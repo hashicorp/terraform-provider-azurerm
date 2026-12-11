@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/resources/managed_lustre_file_system"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storagecache/resources/managed_lustre_file_system_auto_export_job"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -51,6 +52,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		managed_lustre_file_system.Resource{},
+		managed_lustre_file_system_auto_export_job.Resource{},
 	}
 }
 
