@@ -6,33 +6,32 @@ package data_factory_linked_custom_service
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
-	"github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory"
 )
 
 func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryclient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServicesClient
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
-	id, err := parse.LinkedServiceID(d.Id())
+	id, err := linkedservices.ParseLinkedServiceID(d.Id())
 	if err != nil {
 		return err
 	}
 
-	resp, err := client.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := client.Get(ctx, *id, linkedservices.DefaultGetOperationOptions())
 	if err != nil {
-		if response.WasNotFound(resp.Response.Response) {
+		if response.WasNotFound(resp.HttpResponse) {
 			d.SetId("")
 			return nil
 		}
@@ -40,26 +39,31 @@ func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta 
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	d.Set("name", id.Name)
-	d.Set("data_factory_id", factories.NewFactoryID(subscriptionId, id.ResourceGroup, id.FactoryName).ID())
+	d.Set("name", id.LinkedServiceName)
+	d.Set("data_factory_id", factories.NewFactoryID(subscriptionId, id.ResourceGroupName, id.FactoryName).ID())
 
-	byteArr, err := json.Marshal(resp.Properties)
-	if err != nil {
-		return err
+	if resp.HttpResponse == nil || resp.HttpResponse.Body == nil {
+		return fmt.Errorf("retrieving %s: response body was nil", id)
 	}
 
-	var m map[string]*json.RawMessage
-	if err = json.Unmarshal(byteArr, &m); err != nil {
-		return err
+	// The SDK restores the response body after decoding. Read it directly to
+	// preserve additional_properties discarded by typed models for known service types.
+	var payload struct {
+		Properties map[string]*json.RawMessage `json:"properties"`
 	}
+	if err := json.NewDecoder(resp.HttpResponse.Body).Decode(&payload); err != nil {
+		return fmt.Errorf("decoding properties for %s: %+v", id, err)
+	}
+
+	m := payload.Properties
 
 	description := ""
 	if v, ok := m["description"]; ok && v != nil {
 		if err := json.Unmarshal(*v, &description); err != nil {
 			return err
 		}
-		delete(m, "description")
 	}
+	delete(m, "description")
 	d.Set("description", description)
 
 	t := ""
@@ -67,8 +71,8 @@ func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta 
 		if err := json.Unmarshal(*v, &t); err != nil {
 			return err
 		}
-		delete(m, "type")
 	}
+	delete(m, "type")
 	d.Set("type", t)
 
 	annotations := make([]any, 0)
@@ -76,29 +80,29 @@ func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta 
 		if err := json.Unmarshal(*v, &annotations); err != nil {
 			return err
 		}
-		delete(m, "annotations")
 	}
+	delete(m, "annotations")
 	d.Set("annotations", annotations)
 
-	parameters := make(map[string]*datafactory.ParameterSpecification)
+	parameters := make(map[string]linkedservices.ParameterSpecification)
 	if v, ok := m["parameters"]; ok && v != nil {
 		if err := json.Unmarshal(*v, &parameters); err != nil {
 			return err
 		}
-		delete(m, "parameters")
 	}
-	if err := d.Set("parameters", helpers.FlattenLinkedServiceParameters(parameters)); err != nil {
+	delete(m, "parameters")
+	if err := d.Set("parameters", flattenLinkedServiceParameters(parameters)); err != nil {
 		return fmt.Errorf("setting `parameters`: %+v", err)
 	}
 
-	var integrationRuntime *datafactory.IntegrationRuntimeReference
+	var integrationRuntime *linkedservices.IntegrationRuntimeReference
 	if v, ok := m["connectVia"]; ok && v != nil {
-		integrationRuntime = &datafactory.IntegrationRuntimeReference{}
+		integrationRuntime = &linkedservices.IntegrationRuntimeReference{}
 		if err := json.Unmarshal(*v, &integrationRuntime); err != nil {
 			return err
 		}
-		delete(m, "connectVia")
 	}
+	delete(m, "connectVia")
 	if err := d.Set("integration_runtime", flattenDataFactoryLinkedServiceIntegrationRuntimeV2(integrationRuntime)); err != nil {
 		return fmt.Errorf("setting `integration_runtime`: %+v", err)
 	}
@@ -119,15 +123,35 @@ func resourceDataFactoryLinkedCustomServiceRead(d *pluginsdk.ResourceData, meta 
 	return nil
 }
 
-func flattenDataFactoryLinkedServiceIntegrationRuntimeV2(input *datafactory.IntegrationRuntimeReference) []any {
+func flattenDataFactoryLinkedServiceIntegrationRuntimeV2(input *linkedservices.IntegrationRuntimeReference) []any {
 	if input == nil {
 		return []any{}
 	}
 
 	return []any{
 		map[string]any{
-			"name":       pointer.From(input.ReferenceName),
-			"parameters": input.Parameters,
+			"name":       input.ReferenceName,
+			"parameters": pointer.From(input.Parameters),
 		},
 	}
+}
+
+func flattenLinkedServiceParameters(input map[string]linkedservices.ParameterSpecification) map[string]any {
+	output := make(map[string]any)
+
+	for k, v := range input {
+		if v.DefaultValue == nil {
+			continue
+		}
+
+		val, ok := (*v.DefaultValue).(string)
+		if !ok {
+			log.Printf("[DEBUG] Skipping parameter %q since it's not a string", k)
+			continue
+		}
+
+		output[k] = val
+	}
+
+	return output
 }
