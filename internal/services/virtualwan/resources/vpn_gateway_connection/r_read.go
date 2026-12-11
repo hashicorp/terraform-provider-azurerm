@@ -55,11 +55,13 @@ func resourceVpnGatewayConnectionResourceRead(d *pluginsdk.ResourceData, meta an
 			d.Set("internet_security_enabled", pointer.From(props.EnableInternetSecurity))
 
 			if err := d.Set("routing", flattenVpnGatewayConnectionRoutingConfiguration(props.RoutingConfiguration)); err != nil {
-				return fmt.Errorf(`setting "routing": %+v`, err)
+				return fmt.Errorf("setting `routing`: %+v", err)
 			}
 
-			if err := d.Set("vpn_link", flattenVpnGatewayConnectionVpnSiteLinkConnections(props.VpnLinkConnections)); err != nil {
-				return fmt.Errorf(`setting "vpn_link": %+v`, err)
+			if vpnLink, err := flattenVpnGatewayConnectionVpnSiteLinkConnections(ctx, client, props.VpnLinkConnections); err != nil {
+				return fmt.Errorf("flattening `vpn_link`: %v", err)
+			} else if err := d.Set("vpn_link", vpnLink); err != nil {
+				return fmt.Errorf("setting `vpn_link`: %+v", err)
 			}
 
 			if err := d.Set("traffic_selector_policy", flattenVpnGatewayConnectionTrafficSelectorPolicy(props.TrafficSelectorPolicies)); err != nil {
