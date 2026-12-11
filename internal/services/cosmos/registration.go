@@ -12,6 +12,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_cassandra_datacenter"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_cassandra_keyspace"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_cassandra_table"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_fleet"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_fleetspace"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_gremlin_database"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_gremlin_graph"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/resources/cosmosdb_mongo_collection"
@@ -54,6 +56,8 @@ func (r Registration) DataSources() []sdk.DataSource {
 
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
+		cosmosdb_fleet.Resource{},
+		cosmosdb_fleetspace.Resource{},
 		cosmosdb_mongo_role_definition.Resource{},
 		cosmosdb_mongo_user_definition.Resource{},
 		cosmosdb_postgresql_cluster.Resource{},
@@ -128,5 +132,8 @@ func (r Registration) EphemeralResources() []func() ephemeral.EphemeralResource 
 }
 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
-	return []sdk.FrameworkListWrappedResource{}
+	return []sdk.FrameworkListWrappedResource{
+		cosmosdb_fleet.ListResource{},
+		cosmosdb_fleetspace.ListResource{},
+	}
 }
