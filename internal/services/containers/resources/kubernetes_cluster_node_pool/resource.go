@@ -95,6 +95,28 @@ func RegisterResource() *pluginsdk.Resource {
 
 				return nil
 			},
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
+				rawConfig := d.GetRawConfig()
+				if !rawConfig.IsKnown() || rawConfig.IsNull() {
+					return nil
+				}
+
+				rawMessage := rawConfig.GetAttr("message_of_the_day")
+				if !rawMessage.IsKnown() || rawMessage.IsNull() || rawMessage.AsString() == "" {
+					return nil
+				}
+
+				rawOSType := rawConfig.GetAttr("os_type")
+				if !rawOSType.IsKnown() || rawOSType.IsNull() {
+					return nil
+				}
+
+				if rawOSType.AsString() != string(agentpools.OSTypeLinux) {
+					return errors.New("`message_of_the_day` can only be configured when `os_type` is set to `Linux`")
+				}
+
+				return nil
+			},
 		),
 	}
 }
