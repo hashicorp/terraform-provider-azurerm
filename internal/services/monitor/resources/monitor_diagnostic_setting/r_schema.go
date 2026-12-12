@@ -6,6 +6,7 @@ package monitor_diagnostic_setting
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2021-11-01/authorizationrulesnamespaces"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2021-11-01/eventhubs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	eventhubValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/eventhub/validate"
@@ -43,10 +44,13 @@ func monitorDiagnosticSettingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"eventhub_authorization_rule_id": {
-			Description:  "The ID of an Event Hub Namespace Authorization Rule used to send Diagnostics Data.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ValidateFunc: authorizationrulesnamespaces.ValidateAuthorizationRuleID,
+			Description: "The ID of an Event Hub Namespace or Event Hub Authorization Rule used to send Diagnostics Data.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ValidateFunc: validation.Any(
+				authorizationrulesnamespaces.ValidateAuthorizationRuleID,
+				eventhubs.ValidateEventhubAuthorizationRuleID,
+			),
 			AtLeastOneOf: []string{"eventhub_authorization_rule_id", "log_analytics_workspace_id", "storage_account_id", "partner_solution_id"},
 		},
 
