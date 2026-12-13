@@ -7,8 +7,8 @@
 # fetched: the first build on an agent compiles everything, later builds only what has changed.
 #
 # Nothing in here fails the build.
-
-SERVICE_PATH="%SERVICE_PATH%"
+#
+# Parameters are read from the environment rather than pasted in by TeamCity - see scriptVariable() in build_components.kt.
 
 GO_CACHE="$(go env GOCACHE)"
 # compiled packages which no build has used for this many days are deleted
