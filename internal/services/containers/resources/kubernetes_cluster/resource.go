@@ -191,7 +191,7 @@ func RegisterResource() *pluginsdk.Resource {
 				return old == string(managedclusters.ManagedClusterNATGatewaySkuStandardVTwo) &&
 					new == string(managedclusters.ManagedClusterNATGatewaySkuStandard)
 			}),
-			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 				networkProfiles := d.GetRawConfig().GetAttr("network_profile")
 				if !networkProfiles.IsKnown() || networkProfiles.IsNull() || networkProfiles.LengthInt() == 0 {
 					return nil
