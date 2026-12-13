@@ -1,9 +1,59 @@
 #!/bin/bash
 
 # Everything this needs is read from the environment rather than pasted in by TeamCity - see scriptVariable() in build_components.kt.
-# ConfigureAzureSpecificTestParameters() in build_azure.kt defines most of it.
-#
-# BUILD_START_TIME is set in the first build step: $(date +%s)
+# ConfigureGitHubCommentParameters() in build_azure.kt defines it.
+
+# Resolve the triggering TestAcc build via the TeamCity REST API so this reporter
+# build never checks out untrusted PR code and TestAcc builds never hold GIT_PAT
+# or TEAMCITY_TOKEN.
+TRIGGERED_JSON=$(curl -sS -f -L \
+  -H "Authorization: Bearer $TEAMCITY_TOKEN" \
+  -H "Accept: application/json" \
+  "$TEAMCITY_SERVER_URL/app/rest/builds/id:$REPORTER_BUILD_ID?fields=triggered(build(id,buildTypeId,branchName,properties(property(name,value)),revisions(revision(version))))")
+
+if [[ -z "$TRIGGERED_JSON" ]]; then
+  echo "Failed to fetch triggering build metadata for reporter build $REPORTER_BUILD_ID."
+  exit 1
+fi
+
+BUILD_ID=$(echo "$TRIGGERED_JSON" | jq -r '.triggered.build.id // empty')
+BUILD_TYPE_ID=$(echo "$TRIGGERED_JSON" | jq -r '.triggered.build.buildTypeId // empty')
+TEAMCITY_BUILD_BRANCH=$(echo "$TRIGGERED_JSON" | jq -r '.triggered.build.branchName // empty')
+BUILD_VCS_NUMBER=$(echo "$TRIGGERED_JSON" | jq -r '.triggered.build.revisions.revision[0].version // empty')
+
+if [[ -z "$BUILD_ID" ]] || [[ -z "$BUILD_TYPE_ID" ]]; then
+  echo "Reporter build $REPORTER_BUILD_ID was not triggered by a finished build — skipping."
+  exit 0
+fi
+
+get_triggered_prop() {
+  local name="$1"
+  jq -r --arg name "$name" \
+    'first(.triggered.build.properties.property[]? | select(.name == $name) | .value) // empty' <<<"$TRIGGERED_JSON"
+}
+
+POST_GITHUB_COMMENT=$(get_triggered_prop "POST_GITHUB_COMMENT")
+if [[ -z "$POST_GITHUB_COMMENT" ]]; then
+  POST_GITHUB_COMMENT=$(get_triggered_prop "env.POST_GITHUB_COMMENT")
+fi
+
+TRACKING_ID=$(get_triggered_prop "TRACKING_ID")
+if [[ -z "$TRACKING_ID" ]] || [[ "$TRACKING_ID" = "0" ]]; then
+  TRACKING_ID=$(get_triggered_prop "env.TRACKING_ID")
+fi
+
+# BUILD_START_TIME is set in the test build's first step: $(date +%s). Whoever starts that build can set it too, and the sum further down
+# would run a command hidden in it, so anything but a number is replaced.
+BUILD_START_TIME=$(get_triggered_prop "env.BUILD_START_TIME")
+if [[ ! "$BUILD_START_TIME" =~ ^[0-9]+$ ]]; then
+  BUILD_START_TIME=$(date +%s)
+fi
+
+BETA_VERSION_ENV_VAR=$(get_triggered_prop "env.BETA_VERSION_ENV_VAR")
+BETA_MODE_ENABLED=""
+if [[ -n "$BETA_VERSION_ENV_VAR" ]]; then
+  BETA_MODE_ENABLED=$(get_triggered_prop "$BETA_VERSION_ENV_VAR")
+fi
 
 # Builds triggered outside of /test (TeamCity UI, tctest without --properties) have no
 # TRACKING_ID and inherit the "0" default. Since one test run is now split into several
@@ -431,9 +481,8 @@ if [[ "$TRACKING_ID" != "0" ]]; then
   TRACKING_COMMENT="<!-- tracking-id:${TRACKING_ID} -->"
 fi
 
-BETA_ENV_VAR_NAME="${BETA_VERSION_ENV_VAR#env.}"
 BETA_MODE_MESSAGE=""
-if [[ "${!BETA_ENV_VAR_NAME}" == "true" ]]; then
+if [[ "$BETA_MODE_ENABLED" == "true" ]]; then
   BETA_MODE_MESSAGE="**Testing in Beta version enabled**
   "
 fi
