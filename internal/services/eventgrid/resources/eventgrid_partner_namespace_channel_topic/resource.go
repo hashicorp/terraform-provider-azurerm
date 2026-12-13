@@ -24,6 +24,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_eventgrid_partner_namespace_channel_topic"
 }
 
+func (r Resource) Description() string {
+	return "Manages an Event Grid Partner Namespace Channel for a Partner Topic."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return channels.ValidateChannelID
 }
