@@ -4,14 +4,17 @@
 package iothub_endpoint_servicebus_topic
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,11 +22,11 @@ import (
 )
 
 func resourceIotHubEndpointServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).IoTHub.ResourceClient
-	subscriptionId := meta.(*clients.Client).IoTHub.ResourceClient.SubscriptionID
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := iothubclient.From(meta).ResourceClient
+	subscriptionId := iothubclient.From(meta).ResourceClient.SubscriptionID
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
-	subscriptionID := meta.(*clients.Client).Account.SubscriptionId
+	subscriptionID := account.From(meta).SubscriptionId
 
 	endpointRG := d.Get("resource_group_name").(string)
 
@@ -69,14 +72,14 @@ func resourceIotHubEndpointServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData
 		if v, ok := d.GetOk("connection_string"); ok {
 			topicEndpoint.ConnectionString = pointer.To(v.(string))
 		} else {
-			return fmt.Errorf("`connection_string` must be specified when `authentication_type` is `keyBased`")
+			return errors.New("`connection_string` must be specified when `authentication_type` is `keyBased`")
 		}
 	} else {
 		if v, ok := d.GetOk("endpoint_uri"); ok {
 			topicEndpoint.EndpointURI = pointer.To(v.(string))
 			topicEndpoint.EntityPath = pointer.To(d.Get("entity_path").(string))
 		} else {
-			return fmt.Errorf("`endpoint_uri` and `entity_path` must be specified when `authentication_type` is `identityBased`")
+			return errors.New("`endpoint_uri` and `entity_path` must be specified when `authentication_type` is `identityBased`")
 		}
 
 		if v, ok := d.GetOk("identity_id"); ok {
@@ -106,7 +109,7 @@ func resourceIotHubEndpointServiceBusTopicCreateUpdate(d *pluginsdk.ResourceData
 		if existingEndpointName := existingEndpoint.Name; existingEndpointName != nil {
 			if strings.EqualFold(*existingEndpointName, id.EndpointName) {
 				if d.IsNewResource() {
-					if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+					if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 						return tf.ImportAsExistsError("azurerm_iothub_endpoint_servicebus_topic", id.ID())
 					}
 				}

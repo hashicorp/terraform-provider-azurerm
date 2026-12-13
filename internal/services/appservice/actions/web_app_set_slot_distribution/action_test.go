@@ -14,8 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 )
 
 type WebAppSetSlotDistributionAction struct{}
@@ -24,8 +24,7 @@ func TestAccWebAppSetSlotDistributionAction_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_web_app_set_slot_distribution", "test")
 	a := WebAppSetSlotDistributionAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -48,8 +47,7 @@ func TestAccWebAppSetSlotDistributionAction_multiRule(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_web_app_set_slot_distribution", "test")
 	a := WebAppSetSlotDistributionAction{}
 
-	resource.ParallelTest(t, resource.TestCase{
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
@@ -68,7 +66,7 @@ func TestAccWebAppSetSlotDistributionAction_multiRule(t *testing.T) {
 	})
 }
 
-func (WebAppSetSlotDistributionAction) checkValidRuleExist(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+func (WebAppSetSlotDistributionAction) checkValidRuleExist(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 	id, err := commonids.ParseWebAppID(state.ID)
 	if err != nil {
 		return err
@@ -80,7 +78,7 @@ func (WebAppSetSlotDistributionAction) checkValidRuleExist(ctx context.Context, 
 		defer cancel()
 	}
 
-	client := clients.AppService.WebAppsClient
+	client := appserviceclient.From(clients).WebAppsClient
 
 	resp, err := client.GetConfiguration(ctx, *id)
 	if err != nil {

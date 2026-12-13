@@ -5,16 +5,16 @@ package site_recovery_hyperv_network_mapping
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservices/2025-08-01/vaults"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (s Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (s Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the HyperV network mapping.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +22,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"recovery_vault_id": {
+			Description:  "The ID of the Recovery Services Vault where the HyperV network mapping should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +30,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"source_system_center_virtual_machine_manager_name": {
+			Description:  "The name of source System Center Virtual Machine Manager where the source network exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -36,6 +38,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"source_network_name": {
+			Description:      "The Name of the primary network.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -44,6 +47,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"target_network_id": {
+			Description:      "The ID of the recovery network.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -53,6 +57,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (s Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (s Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

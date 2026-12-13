@@ -15,14 +15,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/restorabledroppeddatabases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/servers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/sqlvulnerabilityassessmentssettings"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceData, id *commonids.SqlServerId, model *servers.Server, metaClient *clients.Client) error {
-	connectionClient := metaClient.MSSQL.ServerConnectionPoliciesClient
-	restorableDroppedDatabasesClient := metaClient.MSSQL.RestorableDroppedDatabasesClient
-	vaClient := metaClient.MSSQL.SqlVulnerabilityAssessmentSettingsClient
+func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceData, id *commonids.SqlServerId, model *servers.Server, metaClient sdk.ClientProvider) error {
+	connectionClient := mssqlclient.From(metaClient).ServerConnectionPoliciesClient
+	restorableDroppedDatabasesClient := mssqlclient.From(metaClient).RestorableDroppedDatabasesClient
+	vaClient := mssqlclient.From(metaClient).SqlVulnerabilityAssessmentSettingsClient
 
 	d.Set("name", id.ServerName)
 	d.Set("resource_group_name", id.ResourceGroupName)
@@ -79,7 +80,7 @@ func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 
 	connection, err := connectionClient.Get(ctx, pointer.From(id))
 	if err != nil {
-		return fmt.Errorf("retrieving SQL Server Blob Connection Policy %s: %v ", id, err)
+		return fmt.Errorf("retrieving SQL Server Blob Connection Policy %s: %+v ", id, err)
 	}
 
 	if model := connection.Model; model != nil && model.Properties != nil {
@@ -88,7 +89,7 @@ func resourceMssqlServerSetFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 
 	restorableListPage, err := restorableDroppedDatabasesClient.ListByServerComplete(ctx, pointer.From(id))
 	if err != nil {
-		return fmt.Errorf("listing SQL Server Restorable Dropped Databases %s: %v", id, err)
+		return fmt.Errorf("listing SQL Server Restorable Dropped Databases %s: %+v", id, err)
 	}
 
 	if err := d.Set("restorable_dropped_database_ids", flattenSqlServerRestorableDatabases(restorableListPage)); err != nil {

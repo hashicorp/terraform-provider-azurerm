@@ -13,19 +13,20 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/resources/oracle_autonomous_database"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type AdbsRegularResource struct{}
 
-func (a AdbsRegularResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (a AdbsRegularResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := autonomousdatabases.ParseAutonomousDatabaseID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Oracle.OracleClient.AutonomousDatabases.Get(ctx, *id)
+	resp, err := oracleclient.From(client).OracleClient.AutonomousDatabases.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving adbs %s: %+v", id, err)
 	}

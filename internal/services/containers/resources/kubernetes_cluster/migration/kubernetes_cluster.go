@@ -8,7 +8,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -43,7 +42,7 @@ func (k KubernetesClusterV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"location": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 		},
 
@@ -430,8 +429,8 @@ func (k KubernetesClusterV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 					"ultra_ssd_enabled": {
 						Type:     pluginsdk.TypeBool,
-						Default:  false,
 						Optional: true,
+						Default:  false,
 					},
 
 					"vnet_subnet_id": {
@@ -779,8 +778,8 @@ func (k KubernetesClusterV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 		"kubelet_identity": {
 			Type:     pluginsdk.TypeList,
-			Computed: true,
 			Optional: true,
+			Computed: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_id": {
@@ -1266,7 +1265,7 @@ func (k KubernetesClusterV1ToV2) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"location": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 		},
 
@@ -1653,8 +1652,8 @@ func (k KubernetesClusterV1ToV2) Schema() map[string]*pluginsdk.Schema {
 
 					"ultra_ssd_enabled": {
 						Type:     pluginsdk.TypeBool,
-						Default:  false,
 						Optional: true,
+						Default:  false,
 					},
 
 					"vnet_subnet_id": {
@@ -2002,8 +2001,8 @@ func (k KubernetesClusterV1ToV2) Schema() map[string]*pluginsdk.Schema {
 
 		"kubelet_identity": {
 			Type:     pluginsdk.TypeList,
-			Computed: true,
 			Optional: true,
+			Computed: true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_id": {
@@ -2521,8 +2520,8 @@ func (k KubernetesClusterV1ToV2) Schema() map[string]*pluginsdk.Schema {
 					"no_proxy": {
 						Type:     pluginsdk.TypeSet,
 						Optional: true,
-						Elem: &schema.Schema{
-							Type: schema.TypeString,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
 						},
 					},
 					"trusted_ca": {

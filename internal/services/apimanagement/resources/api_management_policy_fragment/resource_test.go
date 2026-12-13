@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/policyfragment"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -73,7 +74,7 @@ func TestAccApiManagementPolicyFragment_updateDescriptionAndFormat(t *testing.T)
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the import reads the policy as `xml`, so `rawxml` would not match
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -90,7 +91,7 @@ func TestAccApiManagementPolicyFragment_rawxml(t *testing.T) {
 	r := ApiManagementPolicyFragmentResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the import reads the policy as `xml`, so `rawxml` would not match
 			Config: r.rawxml(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -101,13 +102,13 @@ func TestAccApiManagementPolicyFragment_rawxml(t *testing.T) {
 	})
 }
 
-func (ApiManagementPolicyFragmentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementPolicyFragmentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := policyfragment.ParsePolicyFragmentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.PolicyFragmentClient.Get(ctx, *id, policyfragment.DefaultGetOperationOptions())
+	resp, err := apimanagementclient.From(clients).PolicyFragmentClient.Get(ctx, *id, policyfragment.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

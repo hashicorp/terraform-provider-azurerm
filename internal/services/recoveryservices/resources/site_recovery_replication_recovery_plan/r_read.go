@@ -11,9 +11,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/edgezones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryplans"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -23,7 +23,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.RecoveryServices.ReplicationRecoveryPlansClient
+			client := recoveryservicesclient.From(metadata.Client).ReplicationRecoveryPlansClient
 
 			id, err := replicationrecoveryplans.ParseReplicationRecoveryPlanID(metadata.ResourceData.Id())
 			if err != nil {
@@ -73,16 +73,18 @@ func (r Resource) Read() sdk.ResourceFunc {
 // we do not split action into three different schema because all actions should keep the order from user.
 func replicationRecoveryPlanActionSchema() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Schema: map[string]*schema.Schema{
+		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "Name of the Action.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"type": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "Type of the action detail.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 				ValidateFunc: validation.StringInSlice([]string{
 					"AutomationRunbookActionDetails",
 					"ManualActionDetails",
@@ -91,8 +93,9 @@ func replicationRecoveryPlanActionSchema() *pluginsdk.Resource {
 			},
 
 			"fail_over_directions": {
-				Type:     pluginsdk.TypeSet,
-				Required: true,
+				Description: "Directions of fail over.",
+				Type:        pluginsdk.TypeSet,
+				Required:    true,
 				Elem: &pluginsdk.Schema{
 					Type:         pluginsdk.TypeString,
 					ValidateFunc: validation.StringInSlice(replicationrecoveryplans.PossibleValuesForPossibleOperationsDirections(), false),
@@ -100,8 +103,9 @@ func replicationRecoveryPlanActionSchema() *pluginsdk.Resource {
 			},
 
 			"fail_over_types": {
-				Type:     pluginsdk.TypeSet,
-				Required: true,
+				Description: "Types of fail over.",
+				Type:        pluginsdk.TypeSet,
+				Required:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 					ValidateFunc: validation.StringInSlice([]string{
@@ -113,24 +117,28 @@ func replicationRecoveryPlanActionSchema() *pluginsdk.Resource {
 			},
 
 			"runbook_id": {
+				Description:  "ID of runbook.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: azure.ValidateResourceID,
 			},
 
 			"fabric_location": {
+				Description:  "The fabric location of runbook or script. It must not be specified when `type` is `ManualActionDetails`.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringInSlice(replicationrecoveryplans.PossibleValuesForRecoveryPlanActionLocation(), false),
 			},
 
 			"manual_action_instruction": {
+				Description:  "Instructions of manual action.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"script_path": {
+				Description:  "Path of action script.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -147,7 +155,8 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"primary_zone": {
-					Type:         schema.TypeString,
+					Description:  "The Availability Zone in which the VM is located.",
+					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ForceNew:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -155,7 +164,8 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 				},
 
 				"recovery_zone": {
-					Type:         schema.TypeString,
+					Description:  "The Availability Zone in which the VM is recovered.",
+					Type:         pluginsdk.TypeString,
 					Optional:     true,
 					ForceNew:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -163,7 +173,8 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 				},
 
 				"primary_edge_zone": {
-					Type:             schema.TypeString,
+					Description:      "The Edge Zone within the Azure Region where the VM exists.",
+					Type:             pluginsdk.TypeString,
 					Optional:         true,
 					ForceNew:         true,
 					ValidateFunc:     validation.StringIsNotEmpty,
@@ -173,7 +184,8 @@ func replicationRecoveryPlanA2ASchema() *pluginsdk.Schema {
 				},
 
 				"recovery_edge_zone": {
-					Type:             schema.TypeString,
+					Description:      "The Edge Zone within the Azure Region where the VM is recovered.",
+					Type:             pluginsdk.TypeString,
 					Optional:         true,
 					ForceNew:         true,
 					ValidateFunc:     validation.StringIsNotEmpty,

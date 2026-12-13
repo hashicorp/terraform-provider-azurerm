@@ -5,11 +5,11 @@ package eventhub
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/eventhubs"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -25,7 +25,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Update:      resourceEventHubUpdate,
 		Delete:      resourceEventHubDelete,
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&eventhubs.EventhubId{}),
 		},
 
@@ -50,7 +50,7 @@ func RegisterResource() *pluginsdk.Resource {
 					destinationMap := destination.AsValueSlice()[0].AsValueMap()
 					authType := destinationMap["storage_authentication_type"]
 					if authType.IsKnown() && !authType.IsNull() && authType.AsString() == string(eventhubs.CaptureIdentityTypeUserAssigned) && destinationMap["storage_authentication_id"].IsNull() {
-						return fmt.Errorf("`storage_authentication_id` must be specified when `storage_authentication_type` is set to `UserAssigned`")
+						return errors.New("`storage_authentication_id` must be specified when `storage_authentication_type` is set to `UserAssigned`")
 					}
 				}
 			}

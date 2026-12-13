@@ -4,19 +4,21 @@
 package resource_group_template_deployment
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/deployments"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceGroupTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Resource.LegacyDeploymentsClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := resourceclient.From(meta).LegacyDeploymentsClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := deployments.ParseResourceGroupProviderDeploymentID(d.Id())
@@ -33,12 +35,12 @@ func resourceGroupTemplateDeploymentResourceDelete(d *pluginsdk.ResourceData, me
 		return fmt.Errorf("retrieving Template Deployment %q (Resource Group %q): %+v", id.DeploymentName, id.ResourceGroupName, err)
 	}
 	if template.Properties == nil {
-		return fmt.Errorf("`properties` was nil for template`")
+		return errors.New("`properties` was nil for template`")
 	}
 
-	deleteItemsInTemplate := meta.(*clients.Client).Features.TemplateDeployment.DeleteNestedItemsDuringDeletion
+	deleteItemsInTemplate := features.From(meta).TemplateDeployment.DeleteNestedItemsDuringDeletion
 	if deleteItemsInTemplate {
-		resourceClient := meta.(*clients.Client).Resource
+		resourceClient := resourceclient.From(meta)
 		log.Printf("[DEBUG] Removing items provisioned by the Template Deployment %q (Resource Group %q)..", id.DeploymentName, id.ResourceGroupName)
 		if err := deleteItemsProvisionedByTemplate(ctx, resourceClient, *template.Properties, id.SubscriptionId); err != nil {
 			return fmt.Errorf("removing items provisioned by this Template Deployment: %+v", err)

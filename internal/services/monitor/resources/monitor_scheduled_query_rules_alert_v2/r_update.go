@@ -5,19 +5,21 @@ package monitor_scheduled_query_rules_alert_v2
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-03-15-preview/scheduledqueryrules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Monitor.ScheduledQueryRulesV2Client
+			client := monitorclient.From(metadata.Client).ScheduledQueryRulesV2Client
 
 			id, err := scheduledqueryrules.ParseScheduledQueryRuleID(metadata.ResourceData.Id())
 			if err != nil {
@@ -78,7 +80,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("mute_actions_after_alert_duration") {
 				if resourceModel.MuteActionsDuration != "" {
 					if resourceModel.AutoMitigate {
-						return fmt.Errorf("auto mitigation must be disabled when mute action duration is set")
+						return errors.New("auto mitigation must be disabled when mute action duration is set")
 					}
 					model.Properties.MuteActionsDuration = &resourceModel.MuteActionsDuration
 				} else {

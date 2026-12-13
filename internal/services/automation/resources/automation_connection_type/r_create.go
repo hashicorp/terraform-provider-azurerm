@@ -12,21 +12,24 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/automationaccount"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/connectiontype"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 )
 
 func (m Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Automation.ConnectionType
-			connClient := metadata.Client.Automation.AutomationAccount
+			client := automationclient.From(metadata.Client).ConnectionType
+			connClient := automationclient.From(metadata.Client).AutomationAccount
 
 			var model AutomationConnectionTypeModel
 			if err := metadata.Decode(&model); err != nil {
 				return err
 			}
-			subscriptionID := metadata.Client.Account.SubscriptionId
+			subscriptionID := clientsaccount.From(metadata.Client).SubscriptionId
 
 			accountID := automationaccount.NewAutomationAccountID(subscriptionID, model.ResourceGroup, model.AutomationAccountName)
 			account, err := connClient.Get(ctx, accountID)
@@ -39,11 +42,11 @@ func (m Resource) Create() sdk.ResourceFunc {
 
 			id := connectiontype.NewConnectionTypeID(accountID.SubscriptionId, model.ResourceGroup, model.AutomationAccountName, model.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if !response.WasNotFound(existing.HttpResponse) {
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %v", id, err)
+						return fmt.Errorf("retrieving %s: %+v", id, err)
 					}
 					return metadata.ResourceRequiresImport(m.ResourceType(), id)
 				}
@@ -63,7 +66,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 				}
 			}
 			if _, err = client.CreateOrUpdate(ctx, id, param); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)

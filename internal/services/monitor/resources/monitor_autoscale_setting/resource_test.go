@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2022-10-01/autoscalesettings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -74,6 +75,7 @@ func TestAccMonitorAutoScaleSetting_multipleProfiles(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.1.name").HasValue("secondary"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -137,6 +139,7 @@ func TestAccMonitorAutoScaleSetting_update(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.capacity.0.default").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.capacity(data, 2, 4, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -148,6 +151,7 @@ func TestAccMonitorAutoScaleSetting_update(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.capacity.0.default").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.capacity(data, 2, 45, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -159,6 +163,7 @@ func TestAccMonitorAutoScaleSetting_update(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.capacity.0.default").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -179,6 +184,7 @@ func TestAccMonitorAutoScaleSetting_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRules(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -192,6 +198,7 @@ func TestAccMonitorAutoScaleSetting_multipleRules(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -210,6 +217,7 @@ func TestAccMonitorAutoScaleSetting_customEmails(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.0.email.0.custom_emails.0").HasValue(fmt.Sprintf("acctest1-%d@example.com", data.RandomInteger)),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.emailUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -221,6 +229,7 @@ func TestAccMonitorAutoScaleSetting_customEmails(t *testing.T) {
 				check.That(data.ResourceName).Key("notification.0.email.0.custom_emails.1").HasValue(fmt.Sprintf("acctest2-%d@example.com", data.RandomInteger)),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -262,6 +271,7 @@ func TestAccMonitorAutoScaleSetting_recurrenceUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.recurrence.0.minutes.0").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.recurrenceUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -275,6 +285,7 @@ func TestAccMonitorAutoScaleSetting_recurrenceUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("profile.0.recurrence.0.minutes.0").HasValue("15"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -334,13 +345,13 @@ func TestAccMonitorAutoScaleSetting_multipleRulesDimensions(t *testing.T) {
 	})
 }
 
-func (t MonitorAutoScaleSettingResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t MonitorAutoScaleSettingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := autoscalesettings.ParseAutoScaleSettingID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Monitor.AutoscaleSettingsClient.Get(ctx, *id)
+	resp, err := monitorclient.From(clients).AutoscaleSettingsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading (%s): %+v", *id, err)
 	}

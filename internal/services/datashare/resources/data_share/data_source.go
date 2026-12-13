@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/account"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/share"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/synchronizationsetting"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	datashareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datashare/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -90,10 +91,10 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceDataShareRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataShare.SharesClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	syncClient := meta.(*clients.Client).DataShare.SynchronizationClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := datashareclient.From(meta).SharesClient
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	syncClient := datashareclient.From(meta).SynchronizationClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

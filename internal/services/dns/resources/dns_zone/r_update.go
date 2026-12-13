@@ -5,6 +5,7 @@ package dns_zone
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,14 +14,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/zones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Dns.Zones
-			recordSetsClient := metadata.Client.Dns.RecordSets
+			client := dnsclient.From(metadata.Client).Zones
+			recordSetsClient := dnsclient.From(metadata.Client).RecordSets
 
 			var model DnsZoneResourceModel
 			if err := metadata.Decode(&model); err != nil {
@@ -83,7 +85,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 
 				if len(id.DnsZoneName+strings.TrimSuffix(*rsParameters.Properties.SOARecord.Email, ".")) > 253 {
-					return fmt.Errorf("`email` which is concatenated with DNS Zone `name` cannot exceed 253 characters excluding a trailing period")
+					return errors.New("`email` which is concatenated with DNS Zone `name` cannot exceed 253 characters excluding a trailing period")
 				}
 
 				soaRecordId := recordsets.NewRecordTypeID(id.SubscriptionId, id.ResourceGroupName, id.DnsZoneName, recordsets.RecordTypeSOA, "@")

@@ -7,7 +7,6 @@ import (
 	"context"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -23,12 +22,12 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 		},
 
 		"location": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 		},
 
@@ -727,8 +726,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 					"login": {
 						Type:     pluginsdk.TypeList,
-						MaxItems: 1,
 						Required: true,
+						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"logout_endpoint": {
@@ -800,10 +799,10 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"require_https": {
+						Description: "Whether HTTPS should be required on connections.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     true,
-						Description: "Whether HTTPS should be required on connections.",
 					},
 
 					"http_route_api_prefix": {
@@ -889,9 +888,9 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"last_execution_time": {
+									Description: "The time the backup was last attempted.",
 									Type:        pluginsdk.TypeString,
 									Computed:    true,
-									Description: "The time the backup was last attempted.",
 								},
 							},
 						},
@@ -901,17 +900,17 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"builtin_logging_enabled": {
+			Description: "Whether built in logging should be enabled. Configures `AzureWebJobsDashboard` app setting based on the configured storage setting.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     true,
-			Description: "Whether built in logging should be enabled. Configures `AzureWebJobsDashboard` app setting based on the configured storage setting.",
 		},
 
 		"client_certificate_enabled": {
+			Description: "Whether the Function App should use Client Certificates.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Default:     false,
-			Description: "Whether the Function App should use Client Certificates.",
 		},
 
 		"client_certificate_mode": {
@@ -980,28 +979,28 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"identity": {
-			Type:     schema.TypeList,
+			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MaxItems: 1,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Required: true,
 					},
 					"identity_ids": {
-						Type:     schema.TypeSet,
+						Type:     pluginsdk.TypeSet,
 						Optional: true,
-						Elem: &schema.Schema{
-							Type: schema.TypeString,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
 						},
 					},
 					"principal_id": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 					"tenant_id": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 				},
@@ -1118,7 +1117,7 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 									Type:     pluginsdk.TypeList,
 									Optional: true,
 									Elem: &pluginsdk.Resource{
-										Schema: map[string]*schema.Schema{
+										Schema: map[string]*pluginsdk.Schema{
 											"registry_url": {
 												Type:     pluginsdk.TypeString,
 												Required: true,
@@ -1162,7 +1161,7 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 						Optional: true,
 						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"disk_quota_mb": {
 									Type:     pluginsdk.TypeInt,
 									Optional: true,
@@ -1242,21 +1241,21 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 								"action": {
 									Type:     pluginsdk.TypeString,
-									Default:  "Allow",
 									Optional: true,
+									Default:  "Allow",
 								},
 
 								"headers": {
 									Type:       pluginsdk.TypeList,
-									MaxItems:   1,
 									Optional:   true,
+									MaxItems:   1,
 									ConfigMode: pluginsdk.SchemaConfigModeAttr,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"x_forwarded_host": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1264,8 +1263,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_forwarded_for": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1273,8 +1272,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_azure_fdid": { // Front Door ID (UUID)
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1296,10 +1295,10 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"scm_use_main_ip_restriction": {
+						Description: "Whether the Linux Function App `ip_restriction` configuration should be used for the SCM also.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
-						Description: "Whether the Linux Function App `ip_restriction` configuration should be used for the SCM also.",
 					},
 
 					"scm_ip_restriction": {
@@ -1336,21 +1335,21 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 								"action": {
 									Type:     pluginsdk.TypeString,
-									Default:  "Allow",
 									Optional: true,
+									Default:  "Allow",
 								},
 
 								"headers": {
 									Type:       pluginsdk.TypeList,
-									MaxItems:   1,
 									Optional:   true,
+									MaxItems:   1,
 									ConfigMode: pluginsdk.SchemaConfigModeAttr,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"x_forwarded_host": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1358,8 +1357,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_forwarded_for": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1367,8 +1366,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_azure_fdid": { // Front Door ID (UUID)
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1527,8 +1526,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 				Schema: map[string]*pluginsdk.Schema{
 					"app_setting_names": {
 						Type:     pluginsdk.TypeList,
-						MinItems: 1,
 						Optional: true,
+						MinItems: 1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
@@ -1536,8 +1535,8 @@ func (l LinuxFunctionAppV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 					"connection_string_names": {
 						Type:     pluginsdk.TypeList,
-						MinItems: 1,
 						Optional: true,
+						MinItems: 1,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},

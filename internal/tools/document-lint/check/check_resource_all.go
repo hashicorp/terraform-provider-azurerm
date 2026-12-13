@@ -35,10 +35,10 @@ func (d *DiffResult) FixDocuments() (err error) {
 	for _, r := range d.result {
 		fix := NewFixer(r)
 		if err = fix.TryFix(); err != nil {
-			return fmt.Errorf("when try fix document: %v", err)
+			return fmt.Errorf("when try fix document: %+v", err)
 		}
 		if err = fix.WriteBack(); err != nil {
-			return fmt.Errorf("when write back: %v", err)
+			return fmt.Errorf("when write back: %+v", err)
 		}
 	}
 	return nil

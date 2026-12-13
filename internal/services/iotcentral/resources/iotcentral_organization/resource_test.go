@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/iotcentral/2021-11-01-preview/apps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -66,6 +67,7 @@ func TestAccIoTCentralOrganization_updateDisplayName(t *testing.T) {
 				check.That(data.ResourceName).Key("display_name").HasValue("Org basic"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicUpdatedDisplayName(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -77,7 +79,7 @@ func TestAccIoTCentralOrganization_updateDisplayName(t *testing.T) {
 	})
 }
 
-func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.OrganizationID(state.ID)
 	if err != nil {
 		return nil, err
@@ -88,12 +90,16 @@ func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients *clien
 		return nil, err
 	}
 
-	app, err := clients.IoTCentral.AppsClient.Get(ctx, *appId)
-	if err != nil || app.Model == nil {
+	app, err := iotcentralclient.From(clients).AppsClient.Get(ctx, *appId)
+	if err != nil {
 		return nil, fmt.Errorf("checking for the presence of existing %q: %+v", appId, err)
 	}
 
-	orgClient, err := clients.IoTCentral.OrganizationsClient(ctx, *app.Model.Properties.Subdomain)
+	if app.Model == nil {
+		return nil, fmt.Errorf("checking for the presence of existing %q: `model` was nil", appId)
+	}
+
+	orgClient, err := iotcentralclient.From(clients).OrganizationsClient(ctx, *app.Model.Properties.Subdomain)
 	if err != nil {
 		return nil, fmt.Errorf("creating organization client: %+v", err)
 	}
@@ -103,7 +109,7 @@ func (IoTCentralOrganizationResource) Exists(ctx context.Context, clients *clien
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
-	return pointer.To(resp.ID != nil || *resp.ID == ""), nil
+	return pointer.To(resp.ID != nil && *resp.ID != ""), nil
 }
 
 func (r IoTCentralOrganizationResource) basic(data acceptance.TestData) string {

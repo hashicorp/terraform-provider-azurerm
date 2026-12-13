@@ -19,7 +19,7 @@ func resourceArmLoadBalancerBackendAddressPoolFlatten(d *pluginsdk.ResourceData,
 	if model != nil {
 		if properties := model.Properties; properties != nil {
 			if err := d.Set("tunnel_interface", flattenGatewayLoadBalancerTunnelInterfaces(properties.TunnelInterfaces)); err != nil {
-				return fmt.Errorf("setting `tunnel_interface`: %v", err)
+				return fmt.Errorf("setting `tunnel_interface`: %+v", err)
 			}
 
 			var backendIPConfigurations []string
@@ -32,7 +32,7 @@ func resourceArmLoadBalancerBackendAddressPoolFlatten(d *pluginsdk.ResourceData,
 				}
 			}
 			if err := d.Set("backend_ip_configurations", backendIPConfigurations); err != nil {
-				return fmt.Errorf("setting `backend_ip_configurations`: %v", err)
+				return fmt.Errorf("setting `backend_ip_configurations`: %+v", err)
 			}
 
 			d.Set("synchronous_mode", pointer.From(properties.SyncMode))
@@ -53,7 +53,7 @@ func resourceArmLoadBalancerBackendAddressPoolFlatten(d *pluginsdk.ResourceData,
 				}
 			}
 			if err := d.Set("load_balancing_rules", loadBalancingRules); err != nil {
-				return fmt.Errorf("setting `load_balancing_rules`: %v", err)
+				return fmt.Errorf("setting `load_balancing_rules`: %+v", err)
 			}
 
 			var outboundRules []string
@@ -66,7 +66,7 @@ func resourceArmLoadBalancerBackendAddressPoolFlatten(d *pluginsdk.ResourceData,
 				}
 			}
 			if err := d.Set("outbound_rules", outboundRules); err != nil {
-				return fmt.Errorf("setting `outbound_rules`: %v", err)
+				return fmt.Errorf("setting `outbound_rules`: %+v", err)
 			}
 
 			var inboundNATRules []string
@@ -79,7 +79,7 @@ func resourceArmLoadBalancerBackendAddressPoolFlatten(d *pluginsdk.ResourceData,
 				}
 			}
 			if err := d.Set("inbound_nat_rules", inboundNATRules); err != nil {
-				return fmt.Errorf("setting `inbound_nat_rules`: %v", err)
+				return fmt.Errorf("setting `inbound_nat_rules`: %+v", err)
 			}
 		}
 	}

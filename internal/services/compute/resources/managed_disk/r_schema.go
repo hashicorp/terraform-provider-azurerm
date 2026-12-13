@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/diskaccesses"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-07-03/galleryimageversions"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
@@ -59,12 +58,12 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 			Description: "Logical Sector Size.",
 			Type:        pluginsdk.TypeInt,
 			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
 			ForceNew:    true,
 			ValidateFunc: validation.IntInSlice([]int{
 				512,
 				4096,
 			}),
-			Computed: true, // azignore:AZS007 - pre-existing violation
 		},
 
 		"optimized_frequent_attach_enabled": {
@@ -183,13 +182,13 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"disk_encryption_set_id": {
-			Description: "The ID of a Disk Encryption Set which should be used to encrypt this Managed Disk.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
+			Description:  "The ID of a Disk Encryption Set which should be used to encrypt this Managed Disk.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.AsGeneratedID(commonids.ParseDiskEncryptionSetIDInsensitively),
 			// TODO: make this case-sensitive once this bug in the Azure API has been fixed:
 			//    https://github.com/Azure/azure-rest-api-specs/issues/8132
 			DiffSuppressFunc: suppress.CaseDifference,
-			ValidateFunc:     validation.AsGeneratedID(commonids.ParseDiskEncryptionSetIDInsensitively),
 			ConflictsWith:    []string{"secure_vm_disk_encryption_set_id"},
 		},
 
@@ -203,13 +202,13 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringInSlice(disks.PossibleValuesForNetworkAccessPolicy(), false),
 		},
 		"disk_access_id": {
-			Description: "The ID of the Disk Access resource for using Private Endpoints on disks.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
+			Description:  "The ID of the Disk Access resource for using Private Endpoints on disks.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: diskaccesses.ValidateDiskAccessID,
 			// TODO: make this case-sensitive once this bug in the Azure API has been fixed:
 			//    https://github.com/Azure/azure-rest-api-specs/issues/14192
 			DiffSuppressFunc: suppress.CaseDifference,
-			ValidateFunc:     diskaccesses.ValidateDiskAccessID,
 		},
 
 		"public_network_access_enabled": {
@@ -228,7 +227,7 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 
 		"max_shares": {
 			Description:  "The maximum number of VMs that can attach to the disk at the same time. Value greater than one indicates a disk that can be mounted on multiple VMs at the same time.",
-			Type:         schema.TypeInt,
+			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
 			ValidateFunc: validation.IntBetween(2, 10),

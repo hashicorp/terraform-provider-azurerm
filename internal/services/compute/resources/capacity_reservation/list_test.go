@@ -4,7 +4,6 @@
 package capacity_reservation_test
 
 import (
-	"context"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -15,7 +14,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func TestAccCapacityReservation_listByCapacityReservationGroupID(t *testing.T) {
@@ -23,11 +21,10 @@ func TestAccCapacityReservation_listByCapacityReservationGroupID(t *testing.T) {
 	r := CapacityReservationResource{}
 	listResourceAddress := "azurerm_capacity_reservation.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.basicList(data),

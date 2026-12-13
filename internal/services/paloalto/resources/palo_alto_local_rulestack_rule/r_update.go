@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/localrulestackresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/schema"
 )
 
@@ -22,8 +23,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.PaloAlto.LocalRulesResources
-			rulestackClient := metadata.Client.PaloAlto.LocalRulestackResources
+			client := paloaltoclient.From(metadata.Client).LocalRulesResources
+			rulestackClient := paloaltoclient.From(metadata.Client).LocalRulestackResources
 
 			model := LocalRuleModel{}
 
@@ -138,7 +139,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				ruleEntry.Properties.Tags = expandTagsForRule(model.Tags)
 			}
 
-			if _, err = client.LocalRulesCreateOrUpdate(ctx, *id, ruleEntry); err != nil {
+			if err = client.LocalRulesCreateOrUpdateThenPoll(ctx, *id, ruleEntry); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 

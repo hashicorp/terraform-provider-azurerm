@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/deviceprovisioningservices/2022-02-05/iotdpsresource"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -46,38 +47,38 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"primary_key": {
 				Description: "The primary key used to create the authentication token.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"primary_connection_string": {
 				Description: "The primary connection string of the Shared Access Policy.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"secondary_key": {
 				Description: "The secondary key used to create the authentication token.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"secondary_connection_string": {
 				Description: "The secondary connection string of the Shared Access Policy.",
 				Type:        pluginsdk.TypeString,
-				Sensitive:   true,
 				Computed:    true,
+				Sensitive:   true,
 			},
 		},
 	}
 }
 
 func dataSourceIotHubDPSSharedAccessPolicyRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).IoTHub.DPSResourceClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := iothubclient.From(meta).DPSResourceClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewProvisioningServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("iothub_dps_name").(string))

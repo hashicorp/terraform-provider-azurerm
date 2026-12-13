@@ -6,7 +6,6 @@ package subscription_policy_exemption
 import (
 	"github.com/Azure/azure-sdk-for-go/services/preview/resources/mgmt/2021-06-01-preview/policy" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -16,6 +15,7 @@ import (
 func subscriptionPolicyExemptionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Policy Exemption.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,6 +23,7 @@ func subscriptionPolicyExemptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"subscription_id": {
+			Description:  "The Subscription ID where the Policy Exemption should be applied.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -30,41 +31,47 @@ func subscriptionPolicyExemptionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"exemption_category": {
-			Type:         schema.TypeString,
+			Description:  "The category of this policy exemption.",
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInEnumSlice(policy.PossibleExemptionCategoryValues(), false),
 		},
 
 		"policy_assignment_id": {
-			Type:         schema.TypeString,
+			Description:  "The ID of the Policy Assignment to be exempted at the specified Scope.",
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.PolicyAssignmentID,
 		},
 
 		"display_name": {
-			Type:         schema.TypeString,
+			Description:  "A friendly display name to use for this Policy Exemption.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringLenBetween(1, 128),
 		},
 
 		"description": {
-			Type:         schema.TypeString,
+			Description:  "A description to use for this Policy Exemption.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringLenBetween(1, 512),
 		},
 
 		"policy_definition_reference_ids": {
-			Type:     schema.TypeList,
-			Optional: true,
-			Elem: &schema.Schema{
-				Type:         schema.TypeString,
+			Description: "The policy definition reference ID list when the associated policy assignment is an assignment of a Policy Set Definition.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 		},
 
 		"expires_on": {
-			Type:         schema.TypeString,
+			Description:  "The expiration date and time in UTC ISO 8601 format of this policy exemption.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.ISO8601DateTime,
 		},

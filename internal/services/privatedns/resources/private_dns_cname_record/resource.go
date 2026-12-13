@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatedns"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,14 +16,15 @@ const azurePrivateDnsCNameRecordResourceName = "azurerm_private_dns_cname_record
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourcePrivateDnsCNameRecordCreateUpdate,
-		Read:   resourcePrivateDnsCNameRecordRead,
-		Update: resourcePrivateDnsCNameRecordCreateUpdate,
-		Delete: resourcePrivateDnsCNameRecordDelete,
+		Description: "Enables you to manage DNS CNAME Records within Azure Private DNS.",
+		Create:      resourcePrivateDnsCNameRecordCreateUpdate,
+		Read:        resourcePrivateDnsCNameRecordRead,
+		Update:      resourcePrivateDnsCNameRecordCreateUpdate,
+		Delete:      resourcePrivateDnsCNameRecordDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentityThen(&privatedns.RecordTypeId{}, resourcePrivateDnsCNameRecordImporter),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&privatedns.RecordTypeId{}),
 		},
 

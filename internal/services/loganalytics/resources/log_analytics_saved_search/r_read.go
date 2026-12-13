@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/savedsearches"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogAnalyticsSavedSearchRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).LogAnalytics.SavedSearchesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := loganalyticsclient.From(meta).SavedSearchesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 	id, err := savedsearches.ParseSavedSearchID(d.Id())
 	if err != nil {
@@ -30,7 +30,7 @@ func resourceLogAnalyticsSavedSearchRead(d *pluginsdk.ResourceData, meta any) er
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("name", id.SavedSearchId)
@@ -46,8 +46,8 @@ func resourceLogAnalyticsSavedSearchRead(d *pluginsdk.ResourceData, meta any) er
 		d.Set("function_alias", pointer.From(props.FunctionAlias))
 
 		functionParams := make([]string, 0)
-		if props.FunctionParameters != nil {
-			functionParams = strings.Split(*props.FunctionParameters, ", ")
+		if v := pointer.From(props.FunctionParameters); v != "" {
+			functionParams = strings.Split(v, ", ")
 		}
 		d.Set("function_parameters", functionParams)
 
@@ -58,16 +58,4 @@ func resourceLogAnalyticsSavedSearchRead(d *pluginsdk.ResourceData, meta any) er
 	}
 
 	return nil
-}
-
-func flattenSavedSearchTag(input *[]savedsearches.Tag) map[string]any {
-	results := make(map[string]any)
-	if input == nil {
-		return results
-	}
-
-	for _, item := range *input {
-		results[item.Name] = item.Value
-	}
-	return results
 }

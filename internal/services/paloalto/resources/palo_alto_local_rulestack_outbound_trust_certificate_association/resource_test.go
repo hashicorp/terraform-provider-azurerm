@@ -13,15 +13,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/certificateobjectlocalrulestackresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	paloaltoclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/paloalto/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LocalRulestackOutboundTrustCertificateResource struct{}
+type PaloAltoLocalRulestackOutboundTrustCertificateAssociationResource struct{}
 
 func TestAccLocalRulestackOutboundTrustCertificateResource_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_palo_alto_local_rulestack_outbound_trust_certificate_association", "test")
-	r := LocalRulestackOutboundTrustCertificateResource{}
+	r := PaloAltoLocalRulestackOutboundTrustCertificateAssociationResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -34,13 +35,13 @@ func TestAccLocalRulestackOutboundTrustCertificateResource_basic(t *testing.T) {
 	})
 }
 
-func (r LocalRulestackOutboundTrustCertificateResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PaloAltoLocalRulestackOutboundTrustCertificateAssociationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := certificateobjectlocalrulestackresources.ParseLocalRulestackCertificateID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.PaloAlto.CertificateObjectLocalRulestackResources.CertificateObjectLocalRulestackGet(ctx, *id)
+	resp, err := paloaltoclient.From(client).CertificateObjectLocalRulestackResources.CertificateObjectLocalRulestackGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
@@ -51,7 +52,7 @@ func (r LocalRulestackOutboundTrustCertificateResource) Exists(ctx context.Conte
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r LocalRulestackOutboundTrustCertificateResource) basic(data acceptance.TestData) string {
+func (r PaloAltoLocalRulestackOutboundTrustCertificateAssociationResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -66,7 +67,7 @@ resource "azurerm_palo_alto_local_rulestack_outbound_trust_certificate_associati
 `, r.template(data))
 }
 
-func (r LocalRulestackOutboundTrustCertificateResource) template(data acceptance.TestData) string {
+func (r PaloAltoLocalRulestackOutboundTrustCertificateAssociationResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-PAN-%[1]d"

@@ -13,8 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	managementGroupParse "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -82,7 +83,7 @@ func TestAccAzureRMManagementGroupPolicyExemption_update(t *testing.T) {
 	})
 }
 
-func (r ManagementGroupPolicyExemptionResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ManagementGroupPolicyExemptionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.ResourcePolicyExemptionID(state.ID)
 	if err != nil {
 		return nil, err
@@ -93,7 +94,7 @@ func (r ManagementGroupPolicyExemptionResource) Exists(ctx context.Context, clie
 		return nil, err
 	}
 
-	resp, err := client.Policy.ExemptionsClient.Get(ctx, managementGroupId.ID(), id.Name)
+	resp, err := policyclient.From(client).ExemptionsClient.Get(ctx, managementGroupId.ID(), id.Name)
 	if err != nil {
 		if !response.WasNotFound(resp.Response.Response) {
 			return pointer.To(false), nil

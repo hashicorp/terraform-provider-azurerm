@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/deployments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -54,13 +55,13 @@ func TestAccTenantTemplateDeployment_empty(t *testing.T) {
 	})
 }
 
-func (t TenantTemplateDeploymentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t TenantTemplateDeploymentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := deployments.ParseProviderDeploymentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Resource.LegacyDeploymentsClient.GetAtTenantScope(ctx, id.DeploymentName)
+	resp, err := resourceclient.From(clients).LegacyDeploymentsClient.GetAtTenantScope(ctx, id.DeploymentName)
 	if err != nil {
 		return nil, fmt.Errorf("reading Tenant Template Deployment (%s): %+v", id, err)
 	}

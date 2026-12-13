@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/consumption/2019-10-01/budgets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	consumptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/consumption/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -89,9 +90,9 @@ func (br ConsumptionBudgetBaseResource) Arguments(fields map[string]*pluginsdk.S
 		"etag": { // TODO 6.0: this should probably be computed only?
 			Description: "The ETag of the Consumption Budget.",
 			Type:        pluginsdk.TypeString,
-			Computed:    true,
+			Optional:    true,
 			// Note: O+C because Azure will always return a new value for this
-			Optional: true,
+			Computed: true,
 		},
 
 		"amount": {
@@ -131,8 +132,8 @@ func (br ConsumptionBudgetBaseResource) Arguments(fields map[string]*pluginsdk.S
 								"values": {
 									Description: "A list of values for the column.",
 									Type:        pluginsdk.TypeList,
-									MinItems:    1,
 									Required:    true,
+									MinItems:    1,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.StringIsNotEmpty,
@@ -249,8 +250,8 @@ func (br ConsumptionBudgetBaseResource) Arguments(fields map[string]*pluginsdk.S
 			Description:  "The time covered by a budget. Tracking of the amount will be reset based on the time grain.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			Default:      string(budgets.TimeGrainTypeMonthly),
 			ForceNew:     true,
+			Default:      string(budgets.TimeGrainTypeMonthly),
 			ValidateFunc: validation.StringInSlice(budgets.PossibleValuesForTimeGrainType(), false),
 		},
 
@@ -265,8 +266,8 @@ func (br ConsumptionBudgetBaseResource) Arguments(fields map[string]*pluginsdk.S
 						Description:  "The start date for the budget. The start date must be first of the month and should be less than the end date. Budget start date must be on or after June 1, 2017. Future start date should not be more than twelve months. Past start date should be selected within the timegrain period.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validate.ConsumptionBudgetTimePeriodStartDate,
 						ForceNew:     true,
+						ValidateFunc: validate.ConsumptionBudgetTimePeriodStartDate,
 					},
 					"end_date": {
 						Description:  "The end date for the budget. If not set this will be 10 years after the start date.",
@@ -295,7 +296,7 @@ func (br ConsumptionBudgetBaseResource) DeleteFunc() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Consumption.BudgetsClient
+			client := consumptionclient.From(metadata.Client).BudgetsClient
 			id, err := budgets.ParseScopedBudgetID(metadata.ResourceData.Id())
 			if err != nil {
 				return err

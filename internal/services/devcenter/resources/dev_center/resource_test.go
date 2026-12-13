@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/devcenters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type DevCenterTestResource struct{}
+type DevCenterResource struct{}
 
 func TestAccDevCenter_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_center", "test")
-	r := DevCenterTestResource{}
+	r := DevCenterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func TestAccDevCenter_basic(t *testing.T) {
 
 func TestAccDevCenter_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_center", "test")
-	r := DevCenterTestResource{}
+	r := DevCenterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -50,7 +51,7 @@ func TestAccDevCenter_requiresImport(t *testing.T) {
 
 func TestAccDevCenter_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_center", "test")
-	r := DevCenterTestResource{}
+	r := DevCenterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -65,7 +66,7 @@ func TestAccDevCenter_complete(t *testing.T) {
 
 func TestAccDevCenter_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_center", "test")
-	r := DevCenterTestResource{}
+	r := DevCenterResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -92,13 +93,13 @@ func TestAccDevCenter_update(t *testing.T) {
 	})
 }
 
-func (r DevCenterTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DevCenterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := devcenters.ParseDevCenterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DevCenter.V20250201.DevCenters.Get(ctx, *id)
+	resp, err := devcenterclient.From(clients).V20250201.DevCenters.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -106,7 +107,7 @@ func (r DevCenterTestResource) Exists(ctx context.Context, clients *clients.Clie
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r DevCenterTestResource) basic(data acceptance.TestData) string {
+func (r DevCenterResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -122,7 +123,7 @@ resource "azurerm_dev_center" "test" {
 `, r.template(data))
 }
 
-func (r DevCenterTestResource) requiresImport(data acceptance.TestData) string {
+func (r DevCenterResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -134,7 +135,7 @@ resource "azurerm_dev_center" "import" {
 `, r.basic(data))
 }
 
-func (r DevCenterTestResource) complete(data acceptance.TestData) string {
+func (r DevCenterResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -159,7 +160,7 @@ resource "azurerm_dev_center" "test" {
 `, r.template(data))
 }
 
-func (r DevCenterTestResource) template(data acceptance.TestData) string {
+func (r DevCenterResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 variable "primary_location" {
   default = %q

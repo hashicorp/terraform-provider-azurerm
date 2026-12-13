@@ -16,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redisenterprise/2025-07-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redisenterprise/2025-07-01/redisenterprise"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -251,9 +253,9 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			clusterClient := metadata.Client.ManagedRedis.Client
-			dbClient := metadata.Client.ManagedRedis.DatabaseClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			clusterClient := managedredisclient.From(metadata.Client).Client
+			dbClient := managedredisclient.From(metadata.Client).DatabaseClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ManagedRedisDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -303,7 +305,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				if props := model.Properties; props != nil {
 					databaseId, err := redisenterprise.ParseDatabaseID(pointer.From(model.Id))
 					if err != nil {
-						return fmt.Errorf("parsing Managed Redis Database ID %q: %+v", pointer.From(model.Id), err)
+						return err
 					}
 
 					defaultDb := DefaultDatabaseDataSourceModel{

@@ -7,14 +7,14 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/integrationaccountcertificates"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogicAppIntegrationAccountCertificateDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Logic.IntegrationAccountCertificateClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := logicclient.From(meta).IntegrationAccountCertificateClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := integrationaccountcertificates.ParseCertificateID(d.Id())
