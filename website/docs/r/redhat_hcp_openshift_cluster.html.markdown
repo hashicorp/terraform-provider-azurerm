@@ -386,7 +386,7 @@ output "console_url" {
 
 The following arguments are supported:
 
-* `name` - (Required) The name which should be used for this Azure Red Hat OpenShift with Hosted Control Planes Cluster. Must be between 1 and 54 characters, begin with a letter, end with a letter or number, and contain only letters, numbers and hyphens. Changing this forces a new resource to be created.
+* `name` - (Required) The name of the Azure Red Hat OpenShift with Hosted Control Planes Cluster to create. Must be between 1 and 54 characters, begin with a letter, end with a letter or number, and contain only letters, numbers and hyphens. Changing this forces a new resource to be created.
 
 * `resource_group_name` - (Required) The name of the Resource Group where the Azure Red Hat OpenShift with Hosted Control Planes Cluster should exist. Changing this forces a new resource to be created.
 
@@ -474,7 +474,7 @@ A `customer_managed` block supports the following:
 
 A `data_encryption` block supports the following:
 
-* `key_management_mode` - (Required) Specify the key management strategy used for the encryption key that encrypts the ETCD data. The only possible value is `CustomerManaged`. Changing this forces a new resource to be created.
+* `key_management_mode` - (Required) Specifies the key management strategy used for the encryption key that encrypts the ETCD data. The only possible value is `CustomerManaged`. Changing this forces a new resource to be created.
 
 * `customer_managed` - (Optional) A `customer_managed` block as defined above. Required when `key_management_mode` is `CustomerManaged` and must not be set for any other mode.
 
@@ -516,7 +516,7 @@ A `ingress` block supports the following:
 
 A `key_management_service` block supports the following:
 
-* `active_key` - (Required) A `active_key` block as defined above.
+* `active_key` - (Required) An `active_key` block as defined above.
 
 * `vault_name` - (Required) The name of the keyvault that contains the secret. Changing this forces a new resource to be created.
 
@@ -528,13 +528,13 @@ A `key_management_service` block supports the following:
 
 A `network` block supports the following:
 
-* `host_prefix` - (Optional) Network host prefix. Must be between `0` and `32`. Defaults to `23`. Changing this forces a new resource to be created.
+* `host_prefix` - (Optional) The network host prefix. Must be between `0` and `32`. Defaults to `23`. Changing this forces a new resource to be created.
 
 * `machine_cidr` - (Optional) The IPv4 CIDR block from which to assign machine IP addresses. Defaults to `10.0.0.0/16`. Changing this forces a new resource to be created.
 
 * `network_type` - (Optional) The main controller responsible for rendering the core networking components. Possible values are `OVNKubernetes` and `Other`. Defaults to `OVNKubernetes`. Changing this forces a new resource to be created.
 
-* `pod_cidr` - (Optional) The IPv4 CIDR of the pod IP addresses. Defaults to `10.128.0.0/14`. Changing this forces a new resource to be created.
+* `pod_cidr` - (Optional) The IPv4 CIDR for Pod IP addresses. Defaults to `10.128.0.0/14`. Changing this forces a new resource to be created.
 
 * `service_cidr` - (Optional) The IPv4 CIDR block for assigned service IPs. Defaults to `172.30.0.0/16`. Changing this forces a new resource to be created.
 
@@ -548,11 +548,11 @@ A `operators_authentication` block supports the following:
 
 A `platform` block supports the following:
 
-* `network_security_group_id` - (Required) Resource Id for the NSG (network security group) attached to the cluster subnet. Note that NSGs cannot be reused for other ARO-HCP clusters. Changing this forces a new resource to be created.
+* `network_security_group_id` - (Required) The Azure resource ID of the NSG (network security group) attached to the cluster subnet. Note that this NSG must not be reused for other ARO HCP clusters. Changing this forces a new resource to be created.
 
 * `operators_authentication` - (Required) A `operators_authentication` block as defined above.
 
-* `subnet_id` - (Required) The Azure resource ID of the worker subnet. Note that a subnet cannot be reused between ARO-HCP Clusters. Changing this forces a new resource to be created.
+* `subnet_id` - (Required) The Azure resource ID of the worker subnet. Note that this subnet must not be reused for other ARO HCP Clusters. Changing this forces a new resource to be created.
 
 * `vnet_integration_subnet_id` - (Required) The Azure resource ID of a subnet that enables direct, private network connectivity between the hosted control plane and your cluster's nodes. This subnet must be dedicated to ARO HCP and cannot be shared with the cluster subnet or any node pool subnets. Changing this forces a new resource to be created.
 
@@ -560,15 +560,15 @@ A `platform` block supports the following:
 
 * `managed_resource_group_name` - (Optional) The name of the resource group to put cluster resources in. If not specified then a unique name is generated from the pattern `aro-hcp-<clusterName>-<UUID>`, where `clusterName` means the `hcpOpenShiftClusters` resource name (up to 45 characters) followed by a 16-byte universally unique identifier per RFC 4122. Changing this forces a new resource to be created.
 
-* `outbound_type` - (Optional) The core outgoing configuration. The only possible value is `LoadBalancer`. Defaults to `LoadBalancer`. Changing this forces a new resource to be created.
+* `outbound_type` - (Optional) The core outbound configuration. The only possible value is `LoadBalancer`. Defaults to `LoadBalancer`. Changing this forces a new resource to be created.
 
 ---
 
 A `user_assigned_identities` block supports the following:
 
-* `control_plane_operators` - (Required) A mapping of operator names to the Azure User-Assigned Managed Identity resource IDs leveraged for the Control Plane operators of the cluster. The set of required managed identities is dependent on the Cluster's OpenShift version.
+* `control_plane_operators` - (Required) A mapping of operator names to the Azure User-Assigned Managed Identity resource IDs leveraged for the Control Plane operators of the cluster. The set of required managed identities is dependent on the cluster's OpenShift version.
 
-* `data_plane_operators` - (Required) A mapping of operator names to the Azure User-Assigned Managed Identity resource IDs leveraged for the Data Plane operators of the cluster. The set of required managed identities is dependent on the Cluster's OpenShift version.
+* `data_plane_operators` - (Required) A mapping of operator names to the Azure User-Assigned Managed Identity resource IDs leveraged for the Data Plane operators of the cluster. The set of required managed identities is dependent on the cluster's OpenShift version.
 
 * `service_user_assigned_identity_id` - (Required) The Azure resource ID of an Azure User-Assigned Managed Identity whose purpose is to perform service level actions.
 

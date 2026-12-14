@@ -270,7 +270,7 @@ func (t RedhatHcpOpenshiftClusterResource) Exists(ctx context.Context, clients s
 
 	resp, err := redhatopenshiftclient.From(clients).HcpOpenShiftClustersClient.Get(ctx, *id)
 	if err != nil {
-		return nil, fmt.Errorf("reading Red Hat HCP OpenShift Cluster (%s): %+v", id.String(), err)
+		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
 	return pointer.To(resp.Model != nil), nil

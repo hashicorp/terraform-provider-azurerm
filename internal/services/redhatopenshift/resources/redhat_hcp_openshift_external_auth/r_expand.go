@@ -4,69 +4,65 @@
 package redhat_hcp_openshift_external_auth
 
 import (
-	"errors"
-
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/externalauths"
 )
 
-func expandHcpOpenShiftExternalAuth(input RedHatHcpOpenShiftExternalAuthModel) (*externalauths.ExternalAuth, error) {
-	if len(input.Issuer) != 1 || len(input.Claim) != 1 || len(input.Claim[0].Mappings) != 1 || len(input.Claim[0].Mappings[0].Username) != 1 {
-		return nil, errors.New("expanding external auth: exactly one `issuer`, `claim`, `claim.mappings` and `claim.mappings.username` block is required")
+func expandHcpOpenShiftExternalAuthIssuer(input []HcpOpenShiftExternalAuthIssuer) externalauths.TokenIssuerProfile {
+	if len(input) == 0 {
+		return externalauths.TokenIssuerProfile{}
 	}
 
-	issuer := input.Issuer[0]
-	mappings := input.Claim[0].Mappings[0]
+	result := externalauths.TokenIssuerProfile{
+		Url:       input[0].Url,
+		Audiences: input[0].Audiences,
+	}
+
+	if input[0].CertificatePem != "" {
+		result.Ca = pointer.To(input[0].CertificatePem)
+	}
+
+	return result
+}
+
+func expandHcpOpenShiftExternalAuthClaim(input []HcpOpenShiftExternalAuthClaim) externalauths.ExternalAuthClaimProfile {
+	if len(input) == 0 {
+		return externalauths.ExternalAuthClaimProfile{}
+	}
+
+	mappings := input[0].Mappings[0]
 	username := mappings.Username[0]
 
-	if username.PrefixPolicy == string(externalauths.UsernameClaimPrefixPolicyPrefix) && username.Prefix == "" {
-		return nil, errors.New("`claim.0.mappings.0.username.0.prefix` is required when `claim.0.mappings.0.username.0.prefix_policy` is `Prefix`")
-	}
-
-	properties := &externalauths.ExternalAuthProperties{
-		Issuer: externalauths.TokenIssuerProfile{
-			Url:       issuer.Url,
-			Audiences: issuer.Audiences,
-		},
-		Claim: externalauths.ExternalAuthClaimProfile{
-			Mappings: externalauths.TokenClaimMappingsProfile{
-				Username: externalauths.UsernameClaimProfile{
-					Claim:        username.Claim,
-					PrefixPolicy: pointer.To(externalauths.UsernameClaimPrefixPolicyNone),
-				},
+	result := externalauths.ExternalAuthClaimProfile{
+		Mappings: externalauths.TokenClaimMappingsProfile{
+			Username: externalauths.UsernameClaimProfile{
+				Claim:        username.Claim,
+				PrefixPolicy: pointer.To(externalauths.UsernameClaimPrefixPolicyNone),
 			},
 		},
 	}
 
-	if issuer.Ca != "" {
-		properties.Issuer.Ca = pointer.To(issuer.Ca)
-	}
-
 	if username.Prefix != "" {
-		properties.Claim.Mappings.Username.Prefix = pointer.To(username.Prefix)
+		result.Mappings.Username.Prefix = pointer.To(username.Prefix)
 	}
 
 	if username.PrefixPolicy != "" {
-		properties.Claim.Mappings.Username.PrefixPolicy = pointer.ToEnum[externalauths.UsernameClaimPrefixPolicy](username.PrefixPolicy)
+		result.Mappings.Username.PrefixPolicy = pointer.ToEnum[externalauths.UsernameClaimPrefixPolicy](username.PrefixPolicy)
 	}
 
 	if len(mappings.Groups) > 0 {
 		groups := mappings.Groups[0]
-		properties.Claim.Mappings.Groups = &externalauths.GroupClaimProfile{
+		result.Mappings.Groups = &externalauths.GroupClaimProfile{
 			Claim: groups.Claim,
 		}
 
 		if groups.Prefix != "" {
-			properties.Claim.Mappings.Groups.Prefix = pointer.To(groups.Prefix)
+			result.Mappings.Groups.Prefix = pointer.To(groups.Prefix)
 		}
 	}
 
-	rules := make([]externalauths.TokenClaimValidationRule, 0, len(input.Claim[0].ValidationRules))
-	for _, rule := range input.Claim[0].ValidationRules {
-		if rule.Type == string(externalauths.TokenValidationRuleTypeRequiredClaim) && len(rule.RequiredClaim) != 1 {
-			return nil, errors.New("expanding `claim.validation_rule.required_claim`: exactly one block is required when `type` is `RequiredClaim`")
-		}
-
+	rules := make([]externalauths.TokenClaimValidationRule, 0, len(input[0].ValidationRules))
+	for _, rule := range input[0].ValidationRules {
 		validationRule := externalauths.TokenClaimValidationRule{
 			Type: pointer.ToEnum[externalauths.TokenValidationRuleType](rule.Type),
 		}
@@ -81,14 +77,14 @@ func expandHcpOpenShiftExternalAuth(input RedHatHcpOpenShiftExternalAuthModel) (
 		rules = append(rules, validationRule)
 	}
 
-	properties.Claim.ValidationRules = &rules
+	result.ValidationRules = &rules
 
-	clients := make([]externalauths.ExternalAuthClientProfile, 0, len(input.Clients))
-	for _, client := range input.Clients {
-		if len(client.Component) != 1 {
-			return nil, errors.New("expanding `client.component`: exactly one block is required")
-		}
+	return result
+}
 
+func expandHcpOpenShiftExternalAuthClients(input []HcpOpenShiftExternalAuthClient) *[]externalauths.ExternalAuthClientProfile {
+	clients := make([]externalauths.ExternalAuthClientProfile, 0, len(input))
+	for _, client := range input {
 		scopes := append([]string{}, client.ExtraScopes...)
 		clients = append(clients, externalauths.ExternalAuthClientProfile{
 			ClientId:    client.ClientId,
@@ -101,9 +97,5 @@ func expandHcpOpenShiftExternalAuth(input RedHatHcpOpenShiftExternalAuthModel) (
 		})
 	}
 
-	properties.Clients = &clients
-
-	return &externalauths.ExternalAuth{
-		Properties: properties,
-	}, nil
+	return &clients
 }

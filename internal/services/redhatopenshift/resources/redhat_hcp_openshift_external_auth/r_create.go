@@ -44,12 +44,15 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			parameters, err := expandHcpOpenShiftExternalAuth(config)
-			if err != nil {
-				return err
+			parameters := externalauths.ExternalAuth{
+				Properties: &externalauths.ExternalAuthProperties{
+					Issuer:  expandHcpOpenShiftExternalAuthIssuer(config.Issuer),
+					Claim:   expandHcpOpenShiftExternalAuthClaim(config.Claim),
+					Clients: expandHcpOpenShiftExternalAuthClients(config.Clients),
+				},
 			}
 
-			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, *parameters, metadata.SetIDAndIdentityCallback(&id)); err != nil {
+			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, parameters, metadata.SetIDAndIdentityCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/nodepools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	redhatopenshiftclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redhatopenshift/client"
@@ -39,34 +40,32 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: `properties` was nil", id)
 			}
 
-			expanded, err := expandHcpOpenShiftNodePool(config, existing.Model.Location)
-			if err != nil {
-				return err
-			}
-
 			parameters := *existing.Model
 			parameters.SystemData = nil
 			parameters.Properties.ProvisioningState = nil
 			parameters.Properties.Status = nil
 
 			if metadata.ResourceData.HasChanges("auto_scaling", "replicas") {
-				parameters.Properties.AutoScaling = expanded.Properties.AutoScaling
-				parameters.Properties.Replicas = expanded.Properties.Replicas
+				parameters.Properties.AutoScaling = expandHcpOpenShiftNodePoolAutoScaling(config.AutoScaling)
+				parameters.Properties.Replicas = nil
+				if len(config.AutoScaling) == 0 {
+					parameters.Properties.Replicas = pointer.To(config.Replicas)
+				}
 			}
 			if metadata.ResourceData.HasChange("labels") {
-				parameters.Properties.Labels = expanded.Properties.Labels
+				parameters.Properties.Labels = expandHcpOpenShiftNodePoolLabels(config.Labels)
 			}
 			if metadata.ResourceData.HasChange("node_drain_timeout_in_minutes") {
-				parameters.Properties.NodeDrainTimeoutMinutes = expanded.Properties.NodeDrainTimeoutMinutes
+				parameters.Properties.NodeDrainTimeoutMinutes = pointer.To(config.NodeDrainTimeoutInMinutes)
 			}
 			if metadata.ResourceData.HasChange("taint") {
-				parameters.Properties.Taints = expanded.Properties.Taints
+				parameters.Properties.Taints = expandHcpOpenShiftNodePoolTaints(config.Taints)
 			}
 			if metadata.ResourceData.HasChange("version") {
-				parameters.Properties.Version = expanded.Properties.Version
+				parameters.Properties.Version = expandHcpOpenShiftNodePoolVersion(config.Version)
 			}
 			if metadata.ResourceData.HasChange("tags") {
-				parameters.Tags = expanded.Tags
+				parameters.Tags = pointer.To(config.Tags)
 			}
 
 			if err := client.CreateOrUpdateThenPoll(ctx, *id, parameters); err != nil {

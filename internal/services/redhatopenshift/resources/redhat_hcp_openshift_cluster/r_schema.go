@@ -65,9 +65,10 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the Azure Red Hat OpenShift with Hosted Control Planes Cluster to create. Must be between 1 and 54 characters, begin with a letter, end with a letter or number, and contain only letters, numbers and hyphens.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[a-zA-Z]([-a-zA-Z0-9]{0,52}[a-zA-Z0-9])?$`),
 				"must begin with a letter, end with a letter or number, contain only letters, numbers and hyphens, and be between 1 and 54 characters in length",
@@ -85,27 +86,31 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"max_node_provision_time_seconds": {
+						Description:  "The maximum time to wait for node provisioning before considering the provisioning to be unsuccessful.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      900,
 						ValidateFunc: validation.IntAtLeast(0),
 					},
 					"max_nodes_total": {
+						Description:  "The maximum allowable number of nodes. The autoscaler will not grow the cluster beyond this number.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      0,
 						ValidateFunc: validation.IntAtLeast(0),
 					},
 					"max_pod_grace_period_seconds": {
+						Description:  "The maximum amount of time in seconds to wait for graceful pod termination before scaling down a NodePool.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      600,
 						ValidateFunc: validation.IntAtLeast(0),
 					},
 					"pod_priority_threshold": {
-						Type:     pluginsdk.TypeInt,
-						Optional: true,
-						Default:  -10,
+						Description: "Enables users to schedule \"best-effort\" pods, which shouldn't trigger autoscaler actions, but only run when there are spare resources available.",
+						Type:        pluginsdk.TypeInt,
+						Optional:    true,
+						Default:     -10,
 					},
 				},
 			},
@@ -119,6 +124,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"state": {
+						Description:  "The desired ImageStream-backed cluster image registry installation mode. Possible values are `Enabled` and `Disabled`. `Enabled` means the ImageStream-backed image registry will be run as pods on worker nodes in the cluster. `Disabled` means the ImageStream-backed image registry will not be present in the cluster.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      string(hcpopenshiftclusters.ClusterImageRegistryStateEnabled),
@@ -141,6 +147,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"key_management_mode": {
+									Description:  "Specifies the key management strategy used for the encryption key that encrypts the ETCD data.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ForceNew:     true,
@@ -153,6 +160,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"encryption_type": {
+												Description:  "The encryption type used.",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ForceNew:     true,
@@ -172,12 +180,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															Elem: &pluginsdk.Resource{
 																Schema: map[string]*pluginsdk.Schema{
 																	"name": {
+																		Description:  "The name of the keyvault key used for encryption/decryption.",
 																		Type:         pluginsdk.TypeString,
 																		Required:     true,
 																		ForceNew:     true,
 																		ValidateFunc: validation.StringLenBetween(1, 255),
 																	},
 																	"version": {
+																		Description:  "The version of the key to use.",
 																		Type:         pluginsdk.TypeString,
 																		Required:     true,
 																		ValidateFunc: validation.StringLenBetween(1, 255),
@@ -186,18 +196,21 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															},
 														},
 														"vault_name": {
+															Description:  "The name of the keyvault that contains the secret.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
 															ValidateFunc: validation.StringLenBetween(1, 255),
 														},
 														"visibility": {
+															Description:  "The visibility of the keyvault that contains the secret.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
 															ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForKeyVaultVisibility(), false),
 														},
 														"key_vault_type": {
+															Description:  "The type of keyvault used for KMS encryption.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -227,6 +240,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
+						Description:  "The type of the default cluster ingress.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      hcpopenshiftclusters.IngressTypePublic,
@@ -243,6 +257,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"network_security_group_id": {
+						Description:  "The Azure resource ID of the NSG (network security group) attached to the cluster subnet. Note that this NSG must not be reused for other ARO HCP clusters.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
@@ -261,22 +276,25 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"control_plane_operators": {
-												Type:     pluginsdk.TypeMap,
-												Required: true,
+												Description: "A mapping of operator names to the Azure User-Assigned Managed Identity resource IDs leveraged for the Control Plane operators of the cluster. The set of required managed identities is dependent on the cluster's OpenShift version.",
+												Type:        pluginsdk.TypeMap,
+												Required:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 												},
 											},
 											"data_plane_operators": {
-												Type:     pluginsdk.TypeMap,
-												Required: true,
+												Description: "A mapping of operator names to the Azure User-Assigned Managed Identity resource IDs leveraged for the Data Plane operators of the cluster. The set of required managed identities is dependent on the cluster's OpenShift version.",
+												Type:        pluginsdk.TypeMap,
+												Required:    true,
 												Elem: &pluginsdk.Schema{
 													Type:         pluginsdk.TypeString,
 													ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 												},
 											},
 											"service_user_assigned_identity_id": {
+												Description:  "The Azure resource ID of an Azure User-Assigned Managed Identity whose purpose is to perform service level actions.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ValidateFunc: commonids.ValidateUserAssignedIdentityID,
@@ -288,12 +306,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"subnet_id": {
+						Description:  "The Azure resource ID of the worker subnet. Note that this subnet must not be reused for other ARO HCP clusters.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
 						ValidateFunc: commonids.ValidateSubnetID,
 					},
 					"vnet_integration_subnet_id": {
+						Description:  "The Azure resource ID of a subnet that enables direct, private network connectivity between the hosted control plane and your cluster's nodes. This subnet must be dedicated to ARO HCP and cannot be shared with the cluster subnet or any node pool subnets.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ForceNew:     true,
@@ -306,6 +326,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"user_assigned_identity_id": {
+									Description:  "The Azure resource ID of the user-assigned managed identity used for container registry image pulls.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: commonids.ValidateUserAssignedIdentityID,
@@ -314,14 +335,16 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"managed_resource_group_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of the resource group to put cluster resources in. If not specified then a unique name is generated from the pattern `aro-hcp-<clusterName>-<UUID>`, where `clusterName` means the `hcpOpenShiftClusters` resource name (up to 45 characters) followed by a 16-byte universally unique identifier per RFC 4122.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						// NOTE: O+C - If this field is omitted, Azure returns a randomly generated value.
 						Computed:     true,
 						ForceNew:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 					"outbound_type": {
+						Description:  "The core outbound configuration.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
@@ -329,8 +352,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForOutboundType(), false),
 					},
 					"issuer_url": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The OIDC issuer URL of the cluster.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -343,17 +367,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The desired X.Y version of the cluster control plane.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringMatch(
 							regexp.MustCompile(`^\d+\.\d+$`),
 							"must be in the format `X.Y` (for example, `4.20`)",
 						),
 					},
 					"channel_group": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
-						Default:  "stable",
+						Description: "The name of the set to which this version belongs. Each version belongs to only a single set.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Default:     "stable",
 						ValidateFunc: validation.StringInSlice([]string{
 							"nightly",
 							"candidate",
@@ -374,16 +400,18 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"authorized_cidrs": {
-						Type:     pluginsdk.TypeSet,
-						Optional: true,
-						MinItems: 1,
-						MaxItems: 500,
+						Description: "The list of authorized IPv4 CIDR blocks allowed to access the API server.",
+						Type:        pluginsdk.TypeSet,
+						Optional:    true,
+						MinItems:    1,
+						MaxItems:    500,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.IsCIDRIPv4,
 						},
 					},
 					"visibility": {
+						Description:  "The internet visibility of the OpenShift API server.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
@@ -391,17 +419,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringInSlice(hcpopenshiftclusters.PossibleValuesForVisibility(), false),
 					},
 					"url": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The URL endpoint of the OpenShift API server.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"crypto_restrictions": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			ForceNew: true,
+			Description: "Cryptographic restrictions for kernel and userspace libraries.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(hcpopenshiftclusters.CryptoRestrictionsFIPS),
 			}, false),
@@ -417,8 +447,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"base_domain_prefix": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The base domain prefix for the cluster ingress. Must be between 1 and 15 characters, begin with a lowercase letter, end with a lowercase letter or number, and contain only lowercase letters, numbers and hyphens. It will be used to configure ingress in the cluster through the subdomain \"BaseDomainPrefix.BaseDomain\".",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 						// NOTE: O+C - If this field is omitted, Azure returns a randomly generated value.
 						Computed: true,
 						ValidateFunc: validation.All(
@@ -430,8 +461,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						),
 					},
 					"base_domain": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The base domain of the cluster.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -444,16 +476,18 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"mirrors": {
-						Type:     pluginsdk.TypeList,
-						Required: true,
-						MinItems: 1,
-						MaxItems: 255,
+						Description: "A list of locations that may also contain the same images. Images can be pulled from these mirrors only if they are referenced by their digests. The mirrored location is obtained by replacing the part of the input reference that matches `source` by the mirrors entry. The order of mirrors in this list is treated as the user's desired priority, while `source` is by default considered lower priority than all mirrors. If all image pulls from the mirror list fail, the image will continue to be pulled from the repository in the pull spec. Other cluster configuration may impact the exact order mirrors are contacted in, or some mirrors may be contacted in parallel, so this should be considered a preference rather than a guarantee of ordering. Each entry uses one of the following formats: `host[:port]`, `host[:port]/namespace[/namespace...]` or `host[:port]/namespace[/namespace...]/repo`.",
+						Type:        pluginsdk.TypeList,
+						Required:    true,
+						MinItems:    1,
+						MaxItems:    255,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringLenBetween(1, 255),
 						},
 					},
 					"source": {
+						Description:  "The repository that users refer to, e.g. in image pull specifications. Setting `source` to a registry hostname, e.g. `docker.io`, `quay.io`, or `registry.redhat.io`, will match the image pull specification of the corresponding registry. Uses one of the following formats: `host[:port]`, `host[:port]/namespace[/namespace...]`, `host[:port]/namespace[/namespace...]/repo` or `[*.]host`.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringLenBetween(1, 255),
@@ -472,6 +506,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"host_prefix": {
+						Description:  "The network host prefix.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      23,
@@ -479,6 +514,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
 					},
 					"machine_cidr": {
+						Description:  "The IPv4 CIDR block from which to assign machine IP addresses.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      "10.0.0.0/16",
@@ -486,6 +522,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
 					},
 					"network_type": {
+						Description:  "The main controller responsible for rendering the core networking components. ",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      hcpopenshiftclusters.NetworkTypeOVNKubernetes,
@@ -493,6 +530,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
 					},
 					"pod_cidr": {
+						Description:  "The IPv4 CIDR for Pod IP addresses.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      "10.128.0.0/14",
@@ -500,6 +538,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						AtLeastOneOf: []string{"network.0.network_type", "network.0.pod_cidr", "network.0.service_cidr", "network.0.machine_cidr", "network.0.host_prefix"},
 					},
 					"service_cidr": {
+						Description:  "The IPv4 CIDR block for assigned service IPs.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Default:      "172.30.0.0/16",
@@ -511,6 +550,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"node_drain_timeout_in_minutes": {
+			Description:  "The grace period for how long Pod Disruption Budget-protected workloads will be respected during any node draining operation. After this grace period, any workloads protected by Pod Disruption Budgets that have not been successfully drained from a node will be forcibly evicted. This is especially relevant to cluster upgrades. Valid values are in minutes and from `0` to `10080` minutes (1 week). `0` means that the NodePool can be drained without any time limitation. This value is used as a default for all NodePools. It can be overridden by specifying `node_drain_timeout_in_minutes` for a given NodePool.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      0,
@@ -524,8 +564,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"console_url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The cluster web console URL endpoint.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

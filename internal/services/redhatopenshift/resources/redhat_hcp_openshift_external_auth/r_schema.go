@@ -51,9 +51,10 @@ func (Resource) CustomizeDiff() sdk.ResourceFunc {
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the external authentication provider.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[a-zA-Z]([-a-zA-Z0-9]{0,13}[a-zA-Z0-9])?$`),
 				"must begin with a letter, end with a letter or number, contain only letters, numbers and hyphens, and be between 1 and 15 characters in length",
@@ -84,18 +85,21 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							MaxItems: 1,
 							Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 								"claim": {
+									Description:  "The token claim used as the username.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"prefix": {
+									Description:  "The prefix applied to usernames.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"prefix_policy": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
+									Description: "The username prefix policy.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
 									ValidateFunc: validation.StringInSlice([]string{
 										string(externalauths.UsernameClaimPrefixPolicyNoPrefix),
 										string(externalauths.UsernameClaimPrefixPolicyPrefix),
@@ -109,11 +113,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							MaxItems: 1,
 							Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 								"claim": {
+									Description:  "The token claim used for group membership.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"prefix": {
+									Description:  "The prefix applied to group names.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
@@ -127,6 +133,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					Optional: true,
 					Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 						"type": {
+							Description:  "The validation rule type.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: validation.StringInSlice(externalauths.PossibleValuesForTokenValidationRuleType(), false),
@@ -137,11 +144,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							MaxItems: 1,
 							Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 								"claim": {
+									Description:  "The name of the required token claim.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 								"required_value": {
+									Description:  "The value the claim must have.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
@@ -160,23 +169,26 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 				"audiences": {
-					Type:     pluginsdk.TypeList,
-					Required: true,
-					MinItems: 1,
-					MaxItems: 10,
+					Description: "A list of accepted token audiences.",
+					Type:        pluginsdk.TypeList,
+					Required:    true,
+					MinItems:    1,
+					MaxItems:    10,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 				},
 				"url": {
+					Description:  "The HTTPS URL of the token issuer.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.IsURLWithHTTPS,
 				},
-				"ca": {
-					Type:     pluginsdk.TypeString,
-					Optional: true,
+				"certificate_pem": {
+					Description: "The PEM-encoded certificate authority bundle used to validate the token issuer's TLS certificate.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
 				},
 			}},
 		},
@@ -187,6 +199,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MaxItems: 20,
 			Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 				"client_id": {
+					Description:  "The client ID registered with the identity provider.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -198,11 +211,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					MaxItems: 1,
 					Elem: &pluginsdk.Resource{Schema: map[string]*pluginsdk.Schema{
 						"auth_client_namespace": {
+							Description:  "The namespace of the authentication client.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 						"name": {
+							Description:  "The name of the cluster component using the client.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
@@ -210,13 +225,15 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					}},
 				},
 				"type": {
+					Description:  "The client type.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringInSlice(externalauths.PossibleValuesForExternalAuthClientType(), false),
 				},
 				"extra_scopes": {
-					Type:     pluginsdk.TypeList,
-					Optional: true,
+					Description: "A list of additional scopes to request from the identity provider.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.StringIsNotEmpty,

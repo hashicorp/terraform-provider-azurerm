@@ -39,42 +39,19 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: `properties` was nil", id)
 			}
 
-			expanded, err := expandHcpOpenShiftExternalAuth(config)
-			if err != nil {
-				return err
-			}
-
 			parameters := *existing.Model
 			parameters.SystemData = nil
 			parameters.Properties.ProvisioningState = nil
 			parameters.Properties.Status = nil
 
-			if metadata.ResourceData.HasChange("issuer.0.url") {
-				parameters.Properties.Issuer.Url = expanded.Properties.Issuer.Url
+			if metadata.ResourceData.HasChange("issuer") {
+				parameters.Properties.Issuer = expandHcpOpenShiftExternalAuthIssuer(config.Issuer)
 			}
-			if metadata.ResourceData.HasChange("issuer.0.audiences") {
-				parameters.Properties.Issuer.Audiences = expanded.Properties.Issuer.Audiences
-			}
-			if metadata.ResourceData.HasChange("issuer.0.ca") {
-				parameters.Properties.Issuer.Ca = expanded.Properties.Issuer.Ca
-			}
-			if metadata.ResourceData.HasChange("claim.0.mappings.0.username.0.claim") {
-				parameters.Properties.Claim.Mappings.Username.Claim = expanded.Properties.Claim.Mappings.Username.Claim
-			}
-			if metadata.ResourceData.HasChange("claim.0.mappings.0.username.0.prefix") {
-				parameters.Properties.Claim.Mappings.Username.Prefix = expanded.Properties.Claim.Mappings.Username.Prefix
-			}
-			if metadata.ResourceData.HasChange("claim.0.mappings.0.username.0.prefix_policy") {
-				parameters.Properties.Claim.Mappings.Username.PrefixPolicy = expanded.Properties.Claim.Mappings.Username.PrefixPolicy
-			}
-			if metadata.ResourceData.HasChange("claim.0.mappings.0.groups") {
-				parameters.Properties.Claim.Mappings.Groups = expanded.Properties.Claim.Mappings.Groups
-			}
-			if metadata.ResourceData.HasChange("claim.0.validation_rule") {
-				parameters.Properties.Claim.ValidationRules = expanded.Properties.Claim.ValidationRules
+			if metadata.ResourceData.HasChange("claim") {
+				parameters.Properties.Claim = expandHcpOpenShiftExternalAuthClaim(config.Claim)
 			}
 			if metadata.ResourceData.HasChange("client") {
-				parameters.Properties.Clients = expanded.Properties.Clients
+				parameters.Properties.Clients = expandHcpOpenShiftExternalAuthClients(config.Clients)
 			}
 
 			if err := client.CreateOrUpdateThenPoll(ctx, *id, parameters); err != nil {

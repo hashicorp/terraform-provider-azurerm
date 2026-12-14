@@ -4,6 +4,8 @@
 package redhat_hcp_openshift_node_pool
 
 import (
+	"fmt"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/hcpopenshiftclusters"
@@ -12,86 +14,122 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func (r Resource) flatten(metadata sdk.ResourceMetaData, id nodepools.NodePoolId, model nodepools.NodePool) error {
-	state, err := flattenHcpOpenShiftNodePool(id, model)
-	if err != nil {
-		return err
+func (r Resource) flatten(metadata sdk.ResourceMetaData, id nodepools.NodePoolId, model *nodepools.NodePool) error {
+	parent := hcpopenshiftclusters.NewHcpOpenShiftClusterID(id.SubscriptionId, id.ResourceGroupName, id.HcpOpenShiftClusterName)
+	state := RedHatHcpOpenShiftNodePoolModel{
+		Name:      id.NodePoolName,
+		ClusterId: parent.ID(),
+		Labels:    make(map[string]string),
 	}
+
+	if model != nil {
+		state.Tags = pointer.From(model.Tags)
+
+		if props := model.Properties; props != nil {
+			platform, err := flattenHcpOpenShiftNodePoolPlatform(props.Platform)
+			if err != nil {
+				return fmt.Errorf("flattening `platform`: %+v", err)
+			}
+
+			state.Platform = platform
+			state.AutoRepairEnabled = pointer.From(props.AutoRepair)
+			state.Replicas = pointer.From(props.Replicas)
+			state.NodeDrainTimeoutInMinutes = pointer.From(props.NodeDrainTimeoutMinutes)
+			state.AutoScaling = flattenHcpOpenShiftNodePoolAutoScaling(props.AutoScaling)
+			state.Version = flattenHcpOpenShiftNodePoolVersion(props.Version)
+			state.Labels = flattenHcpOpenShiftNodePoolLabels(props.Labels)
+			state.Taints = flattenHcpOpenShiftNodePoolTaints(props.Taints)
+		}
+	}
+
 	if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id); err != nil {
 		return err
 	}
-	return metadata.Encode(state)
+
+	return metadata.Encode(&state)
 }
 
-func flattenHcpOpenShiftNodePool(id nodepools.NodePoolId, input nodepools.NodePool) (*RedHatHcpOpenShiftNodePoolModel, error) {
-	parent := hcpopenshiftclusters.NewHcpOpenShiftClusterID(id.SubscriptionId, id.ResourceGroupName, id.HcpOpenShiftClusterName)
-	state := &RedHatHcpOpenShiftNodePoolModel{
-		Name:      id.NodePoolName,
-		ClusterId: parent.ID(),
-		Tags:      pointer.From(input.Tags),
-		Labels:    make(map[string]string),
+func flattenHcpOpenShiftNodePoolPlatform(input nodepools.NodePoolPlatformProfile) ([]HcpOpenShiftNodePoolPlatform, error) {
+	platform := HcpOpenShiftNodePoolPlatform{
+		VMSize:                  input.VMSize,
+		AvailabilityZone:        pointer.From(input.AvailabilityZone),
+		EncryptionAtHostEnabled: pointer.From(input.EnableEncryptionAtHost),
 	}
-	if props := input.Properties; props != nil {
-		platform := HcpOpenShiftNodePoolPlatform{
-			VMSize:                  props.Platform.VMSize,
-			AvailabilityZone:        pointer.From(props.Platform.AvailabilityZone),
-			EncryptionAtHostEnabled: pointer.From(props.Platform.EnableEncryptionAtHost),
+
+	if subnet := pointer.From(input.SubnetId); subnet != "" {
+		parsed, err := commonids.ParseSubnetIDInsensitively(subnet)
+		if err != nil {
+			return nil, err
 		}
-		state.AutoRepairEnabled = pointer.From(props.AutoRepair)
-		state.Replicas = pointer.From(props.Replicas)
-		state.NodeDrainTimeoutInMinutes = pointer.From(props.NodeDrainTimeoutMinutes)
-		if subnet := pointer.From(props.Platform.SubnetId); subnet != "" {
-			parsed, err := commonids.ParseSubnetIDInsensitively(subnet)
+		platform.SubnetId = parsed.ID()
+	}
+
+	if disk := input.OsDisk; disk != nil {
+		diskEncryptionSetId := pointer.From(disk.EncryptionSetId)
+		if diskEncryptionSetId != "" {
+			parsed, err := commonids.ParseDiskEncryptionSetIDInsensitively(diskEncryptionSetId)
 			if err != nil {
 				return nil, err
 			}
-			platform.SubnetId = parsed.ID()
+			diskEncryptionSetId = parsed.ID()
 		}
-		if props.AutoScaling != nil {
-			state.AutoScaling = []HcpOpenShiftNodePoolAutoscaling{
-				{
-					Min: pointer.From(props.AutoScaling.Min),
-					Max: pointer.From(props.AutoScaling.Max),
-				},
-			}
-		}
-		if props.Version != nil {
-			state.Version = []HcpOpenShiftNodePoolVersion{
-				{
-					Id:           props.Version.Id,
-					ChannelGroup: pointer.From(props.Version.ChannelGroup),
-				},
-			}
-		}
-		if disk := props.Platform.OsDisk; disk != nil {
-			diskEncryptionSetId := pointer.From(disk.EncryptionSetId)
-			if diskEncryptionSetId != "" {
-				parsed, err := commonids.ParseDiskEncryptionSetIDInsensitively(diskEncryptionSetId)
-				if err != nil {
-					return nil, err
-				}
-				diskEncryptionSetId = parsed.ID()
-			}
-			platform.OsDisk = []HcpOpenShiftNodePoolOsDisk{
-				{
-					SizeInGb:               pointer.From(disk.SizeGiB),
-					DiskStorageAccountType: pointer.FromEnum(disk.DiskStorageAccountType),
-					DiskType:               pointer.FromEnum(disk.DiskType),
-					DiskEncryptionSetId:    diskEncryptionSetId,
-				},
-			}
-		}
-		state.Platform = []HcpOpenShiftNodePoolPlatform{platform}
-		for _, label := range pointer.From(props.Labels) {
-			state.Labels[label.Key] = pointer.From(label.Value)
-		}
-		for _, taint := range pointer.From(props.Taints) {
-			state.Taints = append(state.Taints, HcpOpenShiftNodePoolTaint{
-				Key:    taint.Key,
-				Value:  pointer.From(taint.Value),
-				Effect: string(taint.Effect),
-			})
+		platform.OsDisk = []HcpOpenShiftNodePoolOsDisk{
+			{
+				SizeInGb:               pointer.From(disk.SizeGiB),
+				DiskStorageAccountType: pointer.FromEnum(disk.DiskStorageAccountType),
+				DiskType:               pointer.FromEnum(disk.DiskType),
+				DiskEncryptionSetId:    diskEncryptionSetId,
+			},
 		}
 	}
-	return state, nil
+
+	return []HcpOpenShiftNodePoolPlatform{platform}, nil
+}
+
+func flattenHcpOpenShiftNodePoolAutoScaling(input *nodepools.NodePoolAutoScaling) []HcpOpenShiftNodePoolAutoscaling {
+	if input == nil {
+		return nil
+	}
+
+	return []HcpOpenShiftNodePoolAutoscaling{
+		{
+			Min: pointer.From(input.Min),
+			Max: pointer.From(input.Max),
+		},
+	}
+}
+
+func flattenHcpOpenShiftNodePoolVersion(input *nodepools.NodePoolVersionProfile) []HcpOpenShiftNodePoolVersion {
+	if input == nil {
+		return nil
+	}
+
+	return []HcpOpenShiftNodePoolVersion{
+		{
+			Id:           input.Id,
+			ChannelGroup: pointer.From(input.ChannelGroup),
+		},
+	}
+}
+
+func flattenHcpOpenShiftNodePoolLabels(input *[]nodepools.Label) map[string]string {
+	labels := make(map[string]string)
+	for _, label := range pointer.From(input) {
+		labels[label.Key] = pointer.From(label.Value)
+	}
+
+	return labels
+}
+
+func flattenHcpOpenShiftNodePoolTaints(input *[]nodepools.Taint) []HcpOpenShiftNodePoolTaint {
+	var taints []HcpOpenShiftNodePoolTaint
+	for _, taint := range pointer.From(input) {
+		taints = append(taints, HcpOpenShiftNodePoolTaint{
+			Key:    taint.Key,
+			Value:  pointer.From(taint.Value),
+			Effect: string(taint.Effect),
+		})
+	}
+
+	return taints
 }

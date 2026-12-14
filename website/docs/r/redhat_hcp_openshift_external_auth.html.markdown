@@ -73,9 +73,9 @@ The following arguments are supported:
 
 An `issuer` block supports the following:
 
+* `audiences` - (Required) A list of accepted token audiences.
 * `url` - (Required) The HTTPS URL of the token issuer.
-* `audiences` - (Required) A non-empty list of accepted token audiences.
-* `ca` - (Optional) The certificate authority bundle used to validate the token issuer's TLS certificate.
+* `certificate_pem` - (Optional) The PEM-encoded certificate authority bundle used to validate the token issuer's TLS certificate.
 
 ---
 

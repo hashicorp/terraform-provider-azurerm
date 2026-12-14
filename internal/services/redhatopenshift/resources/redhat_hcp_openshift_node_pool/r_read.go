@@ -22,17 +22,17 @@ func (r Resource) Read() sdk.ResourceFunc {
 			if err != nil {
 				return err
 			}
+
 			resp, err := redhatopenshiftclient.From(metadata.Client).NodePoolsClient.Get(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
+
 				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
-			if resp.Model == nil {
-				return fmt.Errorf("retrieving %s: `model` was nil", id)
-			}
-			return r.flatten(metadata, *id, *resp.Model)
+
+			return r.flatten(metadata, *id, resp.Model)
 		},
 	}
 }

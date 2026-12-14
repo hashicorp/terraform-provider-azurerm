@@ -16,9 +16,9 @@ type RedHatHcpOpenShiftExternalAuthModel struct {
 }
 
 type HcpOpenShiftExternalAuthIssuer struct {
-	Url       string   `tfschema:"url"`
-	Audiences []string `tfschema:"audiences"`
-	Ca        string   `tfschema:"ca"`
+	Url            string   `tfschema:"url"`
+	Audiences      []string `tfschema:"audiences"`
+	CertificatePem string   `tfschema:"certificate_pem"`
 }
 
 type HcpOpenShiftExternalAuthClaim struct {

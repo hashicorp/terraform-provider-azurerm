@@ -79,7 +79,7 @@ func (ListResource) List(ctx context.Context, request list.ListRequest, stream *
 			}
 			meta := sdk.NewResourceMetaData(metadata.Client, r)
 			meta.SetID(id)
-			if err := r.flatten(meta, *id, externalAuth); err != nil {
+			if err := r.flatten(meta, *id, &externalAuth); err != nil {
 				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", r.ResourceType()), err)
 				return
 			}

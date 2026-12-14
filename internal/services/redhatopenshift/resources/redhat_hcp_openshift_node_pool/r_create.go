@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/hcpopenshiftclusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/nodepools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -25,12 +27,15 @@ func (r Resource) Create() sdk.ResourceFunc {
 			if err := metadata.Decode(&config); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
+
 			parent, err := hcpopenshiftclusters.ParseHcpOpenShiftClusterID(config.ClusterId)
 			if err != nil {
 				return err
 			}
+
 			id := nodepools.NewNodePoolID(parent.SubscriptionId, parent.ResourceGroupName, parent.HcpOpenShiftClusterName, config.Name)
 			client := redhatopenshiftclient.From(metadata.Client).NodePoolsClient
+
 			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
@@ -40,23 +45,34 @@ func (r Resource) Create() sdk.ResourceFunc {
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
 			}
+
 			cluster, err := redhatopenshiftclient.From(metadata.Client).HcpOpenShiftClustersClient.Get(ctx, *parent)
 			if err != nil {
-				return fmt.Errorf("retrieving parent %s: %+v", parent, err)
+				return fmt.Errorf("retrieving %s: %+v", parent, err)
 			}
-			if cluster.Model == nil {
-				return fmt.Errorf("retrieving parent %s: `model` was nil", parent)
+
+			parameters := nodepools.NodePool{
+				Location: location.Normalize(cluster.Model.Location),
+				Properties: &nodepools.NodePoolProperties{
+					AutoRepair:              pointer.To(config.AutoRepairEnabled),
+					AutoScaling:             expandHcpOpenShiftNodePoolAutoScaling(config.AutoScaling),
+					Labels:                  expandHcpOpenShiftNodePoolLabels(config.Labels),
+					NodeDrainTimeoutMinutes: pointer.To(config.NodeDrainTimeoutInMinutes),
+					Platform:                expandHcpOpenShiftNodePoolPlatform(config.Platform),
+					Taints:                  expandHcpOpenShiftNodePoolTaints(config.Taints),
+					Version:                 expandHcpOpenShiftNodePoolVersion(config.Version),
+				},
+				Tags: pointer.To(config.Tags),
 			}
-			parameters, err := expandHcpOpenShiftNodePool(config, cluster.Model.Location)
-			if err != nil {
-				return err
+
+			if len(config.AutoScaling) == 0 && !metadata.ResourceData.GetRawConfig().GetAttr("replicas").IsNull() {
+				parameters.Properties.Replicas = pointer.To(config.Replicas)
 			}
-			if metadata.ResourceData.GetRawConfig().GetAttr("replicas").IsNull() {
-				parameters.Properties.Replicas = nil
-			}
-			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, *parameters, metadata.SetIDAndIdentityCallback(&id)); err != nil {
+
+			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, parameters, metadata.SetIDAndIdentityCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
+
 			metadata.SetID(id)
 			return pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id)
 		},

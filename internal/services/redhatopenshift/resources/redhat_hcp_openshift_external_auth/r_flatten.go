@@ -4,8 +4,6 @@
 package redhat_hcp_openshift_external_auth
 
 import (
-	"fmt"
-
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/externalauths"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redhatopenshift/2026-10-01/hcpopenshiftclusters"
@@ -13,35 +11,40 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func (r Resource) flatten(metadata sdk.ResourceMetaData, id externalauths.ExternalAuthId, model externalauths.ExternalAuth) error {
-	state, err := flattenHcpOpenShiftExternalAuth(id, model)
-	if err != nil {
-		return err
+func (r Resource) flatten(metadata sdk.ResourceMetaData, id externalauths.ExternalAuthId, model *externalauths.ExternalAuth) error {
+	parent := hcpopenshiftclusters.NewHcpOpenShiftClusterID(id.SubscriptionId, id.ResourceGroupName, id.HcpOpenShiftClusterName)
+	state := RedHatHcpOpenShiftExternalAuthModel{
+		Name:      id.ExternalAuthName,
+		ClusterId: parent.ID(),
 	}
+
+	if model != nil {
+		if props := model.Properties; props != nil {
+			state.Issuer = flattenHcpOpenShiftExternalAuthIssuer(props.Issuer)
+			state.Claim = flattenHcpOpenShiftExternalAuthClaim(props.Claim)
+			state.Clients = flattenHcpOpenShiftExternalAuthClients(props.Clients)
+		}
+	}
+
 	if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id); err != nil {
 		return err
 	}
-	return metadata.Encode(state)
+
+	return metadata.Encode(&state)
 }
 
-func flattenHcpOpenShiftExternalAuth(id externalauths.ExternalAuthId, input externalauths.ExternalAuth) (*RedHatHcpOpenShiftExternalAuthModel, error) {
-	if input.Properties == nil {
-		return nil, fmt.Errorf("retrieving %s: `properties` was nil", id)
-	}
-	parent := hcpopenshiftclusters.NewHcpOpenShiftClusterID(id.SubscriptionId, id.ResourceGroupName, id.HcpOpenShiftClusterName)
-	properties := input.Properties
-	state := &RedHatHcpOpenShiftExternalAuthModel{
-		Name:      id.ExternalAuthName,
-		ClusterId: parent.ID(),
-		Issuer: []HcpOpenShiftExternalAuthIssuer{
-			{
-				Url:       properties.Issuer.Url,
-				Audiences: properties.Issuer.Audiences,
-				Ca:        pointer.From(properties.Issuer.Ca),
-			},
+func flattenHcpOpenShiftExternalAuthIssuer(input externalauths.TokenIssuerProfile) []HcpOpenShiftExternalAuthIssuer {
+	return []HcpOpenShiftExternalAuthIssuer{
+		{
+			Url:            input.Url,
+			Audiences:      input.Audiences,
+			CertificatePem: pointer.From(input.Ca),
 		},
 	}
-	username := properties.Claim.Mappings.Username
+}
+
+func flattenHcpOpenShiftExternalAuthClaim(input externalauths.ExternalAuthClaimProfile) []HcpOpenShiftExternalAuthClaim {
+	username := input.Mappings.Username
 	prefixPolicy := ""
 	if v := pointer.FromEnum(username.PrefixPolicy); v != string(externalauths.UsernameClaimPrefixPolicyNone) {
 		prefixPolicy = v
@@ -56,7 +59,7 @@ func flattenHcpOpenShiftExternalAuth(id externalauths.ExternalAuthId, input exte
 			},
 		},
 	}
-	if groups := properties.Claim.Mappings.Groups; groups != nil {
+	if groups := input.Mappings.Groups; groups != nil {
 		mappings.Groups = []HcpOpenShiftExternalAuthGroups{
 			{
 				Claim:  groups.Claim,
@@ -64,10 +67,11 @@ func flattenHcpOpenShiftExternalAuth(id externalauths.ExternalAuthId, input exte
 			},
 		}
 	}
+
 	claim := HcpOpenShiftExternalAuthClaim{
 		Mappings: []HcpOpenShiftExternalAuthMappings{mappings},
 	}
-	for _, rule := range pointer.From(properties.Claim.ValidationRules) {
+	for _, rule := range pointer.From(input.ValidationRules) {
 		validationRule := HcpOpenShiftExternalAuthValidationRule{
 			Type: pointer.FromEnum(rule.Type),
 		}
@@ -81,9 +85,14 @@ func flattenHcpOpenShiftExternalAuth(id externalauths.ExternalAuthId, input exte
 		}
 		claim.ValidationRules = append(claim.ValidationRules, validationRule)
 	}
-	state.Claim = []HcpOpenShiftExternalAuthClaim{claim}
-	for _, client := range pointer.From(properties.Clients) {
-		state.Clients = append(state.Clients, HcpOpenShiftExternalAuthClient{
+
+	return []HcpOpenShiftExternalAuthClaim{claim}
+}
+
+func flattenHcpOpenShiftExternalAuthClients(input *[]externalauths.ExternalAuthClientProfile) []HcpOpenShiftExternalAuthClient {
+	var clients []HcpOpenShiftExternalAuthClient
+	for _, client := range pointer.From(input) {
+		clients = append(clients, HcpOpenShiftExternalAuthClient{
 			ClientId:    client.ClientId,
 			Type:        string(client.Type),
 			ExtraScopes: pointer.From(client.ExtraScopes),
@@ -95,5 +104,6 @@ func flattenHcpOpenShiftExternalAuth(id externalauths.ExternalAuthId, input exte
 			},
 		})
 	}
-	return state, nil
+
+	return clients
 }

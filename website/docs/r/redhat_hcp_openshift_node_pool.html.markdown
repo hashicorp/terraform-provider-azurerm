@@ -45,9 +45,9 @@ The following arguments are supported:
 * `platform` - (Required) A `platform` block as defined below.
 * `auto_repair_enabled` - (Optional) Whether automatic node repair is enabled. Defaults to `true`. Changing this forces a new resource to be created.
 * `auto_scaling` - (Optional) An `auto_scaling` block as defined below. Conflicts with `replicas`.
-* `labels` - (Optional) A mapping of Kubernetes labels assigned to nodes.
+* `labels` - (Optional) A mapping of Kubernetes labels to assign to nodes.
 * `node_drain_timeout_in_minutes` - (Optional) The node drain timeout in minutes, between `0` and `10080`. Defaults to `0`.
-* `replicas` - (Optional) The number of nodes. Conflicts with `auto_scaling`. When omitted, the value is determined by the service.
+* `replicas` - (Optional) The number of nodes. Conflicts with `auto_scaling`.
 * `taint` - (Optional) One or more `taint` blocks as defined below.
 * `version` - (Optional) A `version` block as defined below. When omitted, the value is determined by the service.
 * `tags` - (Optional) A mapping of tags assigned to the resource.
@@ -65,7 +65,7 @@ An `os_disk` block supports the following:
 
 * `disk_storage_account_type` - (Optional) The storage account type. Possible values are `Premium_LRS`, `Standard_LRS`, and `StandardSSD_LRS`. Defaults to `Premium_LRS`.
 * `disk_type` - (Optional) The disk type. Possible values are `Managed` and `Ephemeral`. Defaults to `Managed`.
-* `disk_encryption_set_id` - (Optional) The disk encryption set ID.
+* `disk_encryption_set_id` - (Optional) The Azure resource ID of the disk encryption set to use.
 * `size_in_gb` - (Optional) The OS disk size in GiB, at least `1`. Defaults to `64`.
 
 ---
