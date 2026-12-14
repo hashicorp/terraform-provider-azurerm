@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package oracle
+package oracle_network_anchor
 
 import (
 	"context"
@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-//go:generate go run ../../tools/generator-tests resourceidentity
+//go:generate go run ../../../../tools/generator-tests resourceidentity
 
 var (
 	_ sdk.ResourceWithUpdate   = NetworkAnchorResource{}
