@@ -90,6 +90,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 		container_registry_cache_rule.DataSource{},
 		kubernetes_automatic_cluster.DataSource{},
 		kubernetes_fleet_manager.DataSource{},
+		kubernetes_managed_namespace.DataSource{},
 		kubernetes_node_pool_snapshot.DataSource{},
 	}
 	dataSources = append(dataSources, r.autoRegistration.DataSources()...)

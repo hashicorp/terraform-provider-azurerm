@@ -61,6 +61,14 @@ The following arguments are supported:
 
 * `resource_quota` - (Required) A `resource_quota` block as defined below.
 
+* `adoption_policy` - (Optional) What happens if a Kubernetes namespace with the same name already exists in the cluster. Possible values are `Always`, `IfIdentical`, and `Never`. Defaults to `Never`.
+
+* `annotations` - (Optional) A mapping of annotations to assign to the managed namespace.
+
+* `delete_policy` - (Optional) Whether the Kubernetes namespace is deleted or kept when the managed namespace is deleted. Possible values are `Delete` and `Keep`. Defaults to `Keep`.
+
+ * `network_policy` - (Optional) A `network_policy` block as defined below.
+
 ---
 
 * `tags` - (Optional) A mapping of tags which should be assigned to the Kubernetes Managed Namespace.
@@ -76,6 +84,13 @@ A `resource_quota` block supports the following:
 * `memory_limit` - (Required) The memory limit for the Managed Namespace.
 
 * `memory_request` - (Required) The memory request for the Managed Namespace
+
+---
+
+A `network_policy` block supports the following:
+
+`egress` - (Optional) The egress policy for the namespace. Possible values are `AllowAll`, `AllowSameNamespace`, and `DenyAll`. Defaults to `AllowAll`.
+`ingress` - (Optional) The ingress policy for the namespace. Possible values are `AllowAll`, `AllowSameNamespace`, and `DenyAll`. Defaults to `AllowSameNamespace`.
 
 ## Attributes Reference
 
