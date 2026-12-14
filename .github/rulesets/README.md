@@ -19,6 +19,6 @@ GitHub does not let the GitHub Actions app be listed, so a workflow's own token 
 
 ## Changing it
 
-To look an ID up: `gh api orgs/hashicorp/teams/terraform-azure --jq .id` for a team, `gh api apps/dependabot --jq .id` for an app, `gh api users/hc-github-team-tf-azure --jq .id` for an account.
+To look an ID up: `gh api orgs/hashicorp/teams/terraform-azure --jq .id` for a team, `gh api apps/dependabot --jq .id` for an app.
 
 Any other account that pushes here from a workflow needs listing the same way before this is switched on, or it stops working.
