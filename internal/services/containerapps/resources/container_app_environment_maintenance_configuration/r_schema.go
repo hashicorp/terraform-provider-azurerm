@@ -32,17 +32,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						ValidateFunc: validation.StringInSlice(maintenanceconfigurations.PossibleValuesForWeekDay(), false),
 						Description:  "The day of the week for the maintenance window. Possible values are `Friday`, `Monday`, `Saturday`, `Sunday`, `Thursday`, `Tuesday`, and `Wednesday`.",
 					},
-					"start_hour_in_utc": {
-						Type:         pluginsdk.TypeInt,
-						Required:     true,
-						ValidateFunc: validation.IntBetween(0, 23),
-						Description:  "The start hour of the maintenance window in UTC. Possible values range between `0` and `23`.",
-					},
+
 					"duration_in_hours": {
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(8, 24),
 						Description:  "The duration of the maintenance window in hours. Possible values range between `8` and `24`.",
+					},
+
+					"start_hour_in_utc": {
+						Type:         pluginsdk.TypeInt,
+						Required:     true,
+						ValidateFunc: validation.IntBetween(0, 23),
+						Description:  "The start hour of the maintenance window in UTC. Possible values range between `0` and `23`.",
 					},
 				},
 			},

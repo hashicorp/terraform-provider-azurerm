@@ -84,9 +84,6 @@ func (r ContainerAppEnvironmentMaintenanceConfigurationResource) Exists(ctx cont
 		}
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
-	if response.WasNotFound(resp.HttpResponse) {
-		return pointer.To(false), nil
-	}
 
 	return pointer.To(true), nil
 }
