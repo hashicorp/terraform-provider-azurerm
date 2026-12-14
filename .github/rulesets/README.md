@@ -17,8 +17,6 @@ Only the team and Dependabot can create a branch here, push to one or delete one
 
 GitHub does not let the GitHub Actions app be listed, so a workflow's own token cannot push a branch here. The contributor docs are published to GitHub Pages as an upload for that reason, not from a branch.
 
-The team's service account, `hc-github-team-tf-azure`, is not listed, because nothing it runs pushes a branch here any more. If that changes, give it a second ruleset covering only the branch names it needs, and exclude those names from this one.
-
 ## Changing it
 
 To look an ID up: `gh api orgs/hashicorp/teams/terraform-azure --jq .id` for a team, `gh api apps/dependabot --jq .id` for an app, `gh api users/hc-github-team-tf-azure --jq .id` for an account.
