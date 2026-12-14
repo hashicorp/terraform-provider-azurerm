@@ -15,8 +15,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceazureadonlyauthentications"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -85,6 +87,17 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			if metadata.ResourceData.HasChange("administrator_login_password") {
 				props.AdministratorLoginPassword = pointer.To(state.AdministratorLoginPassword)
+			}
+
+			if metadata.ResourceData.HasChange("administrator_login_password_wo_version") {
+				woPassword, err := pluginsdk.GetWriteOnly(metadata.ResourceData, "administrator_login_password_wo", cty.String)
+				if err != nil {
+					return err
+				}
+
+				if !woPassword.IsNull() {
+					props.AdministratorLoginPassword = pointer.To(woPassword.AsString())
+				}
 			}
 
 			if metadata.ResourceData.HasChange("identity") {
