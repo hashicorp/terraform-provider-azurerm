@@ -41,7 +41,7 @@ func resourceCdnFrontDoorRuleSetCreate(d *pluginsdk.ResourceData, meta any) erro
 		}
 	}
 
-	if _, err = client.Create(ctx, id, rulesets.RuleSet{}); err != nil {
+	if err = client.CreateThenPoll(ctx, id, rulesets.RuleSet{}); err != nil {
 		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 

@@ -29,7 +29,7 @@ type versionException struct {
 func ParseHistoricalExceptions(path string) ([]Version, error) {
 	yaml, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
+		return nil, fmt.Errorf("reading file: %w", err)
 	}
 	return parseExceptions(yaml, true)
 }
@@ -37,7 +37,7 @@ func ParseHistoricalExceptions(path string) ([]Version, error) {
 func ParseExceptions(path string) ([]Version, error) {
 	yaml, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
+		return nil, fmt.Errorf("reading file: %w", err)
 	}
 	return parseExceptions(yaml, false)
 }
@@ -45,7 +45,7 @@ func ParseExceptions(path string) ([]Version, error) {
 func parseExceptions(yamlBytes []byte, isHistorical bool) ([]Version, error) {
 	exceptions := []versionException{}
 	if err := yaml.Unmarshal(yamlBytes, &exceptions); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal yaml: %w", err)
+		return nil, fmt.Errorf("unmarshalling yaml: %w", err)
 	}
 
 	if !sort.SliceIsSorted(exceptions, func(i int, j int) bool {

@@ -26,7 +26,7 @@ func InferIdentityProperties(filePath string) (*InferredIdentity, error) {
 	fset := token.NewFileSet()
 	node, err := parser.ParseFile(fset, filePath, nil, parser.ParseComments)
 	if err != nil {
-		return nil, fmt.Errorf("failed to parse %s: %w", filePath, err)
+		return nil, fmt.Errorf("parsing %s: %w", filePath, err)
 	}
 
 	importsMap := make(map[string]string)
@@ -129,12 +129,12 @@ func findProviderRoot(startDir string) (string, error) {
 		var err error
 		startDir, err = os.Getwd()
 		if err != nil {
-			return "", fmt.Errorf("failed to get current working directory: %w", err)
+			return "", fmt.Errorf("getting current working directory: %w", err)
 		}
 	}
 	dir, err := filepath.Abs(startDir)
 	if err != nil {
-		return "", fmt.Errorf("failed to resolve absolute path for %s: %w", startDir, err)
+		return "", fmt.Errorf("resolving absolute path for %s: %w", startDir, err)
 	}
 
 	for {
@@ -160,7 +160,7 @@ func resolveIdentityStruct(pkgName, typeName string, importsMap map[string]strin
 	// Map common identity packages to their relative paths in the vendor folder
 	providerRoot, err := findProviderRoot("")
 	if err != nil {
-		return nil, fmt.Errorf("failed to determine provider root: %w", err)
+		return nil, fmt.Errorf("determining provider root: %w", err)
 	}
 	var pkgPath string
 
@@ -185,7 +185,7 @@ func resolveIdentityStruct(pkgName, typeName string, importsMap map[string]strin
 	fset := token.NewFileSet()
 	entries, err := os.ReadDir(pkgPath)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read directory %s: %w", pkgPath, err)
+		return nil, fmt.Errorf("reading directory %s: %w", pkgPath, err)
 	}
 
 	var files []*ast.File

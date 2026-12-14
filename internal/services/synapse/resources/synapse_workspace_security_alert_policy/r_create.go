@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSynapseWorkspaceSecurityAlertPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSynapseWorkspaceSecurityAlertPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every workspace already has a policy, this sets it
 	client := synapseclient.From(meta).WorkspaceSecurityAlertPolicyClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

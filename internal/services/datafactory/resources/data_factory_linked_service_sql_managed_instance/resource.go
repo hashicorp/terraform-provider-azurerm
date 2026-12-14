@@ -9,12 +9,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ServicePrincipalKey struct {
-	LinkedServiceName string `tfschema:"linked_service_name"`
-	SecretName        string `tfschema:"secret_name"`
-	SecretVersion     string `tfschema:"secret_version"`
-}
-
 type Resource struct{}
 
 var _ sdk.ResourceWithUpdate = Resource{}

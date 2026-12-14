@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 echo "==> Checking acceptance test terraform blocks are formatted..."
 
 if ! terrafmt diff -c -q -f -p "*_test.go" ./internal; then

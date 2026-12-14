@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceFrontDoorCustomHTTPSConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceFrontDoorCustomHTTPSConfigurationCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a setting of the frontend endpoint, which always has one
 	client := frontdoorclient.From(meta).FrontDoorsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

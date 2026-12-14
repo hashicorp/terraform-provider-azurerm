@@ -6,7 +6,6 @@ package stream_analytics_job
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/streamingjobs"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -118,7 +117,7 @@ func streamAnalyticsJobSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"authentication_mode": {
 						Description: "The authentication mode of the Storage Account.",
 						Type:        pluginsdk.TypeString,

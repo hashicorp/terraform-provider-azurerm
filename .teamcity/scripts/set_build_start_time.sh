@@ -1,3 +1,4 @@
 #!/bin/bash
 
-echo "##teamcity[setParameter name='env.BUILD_START_TIME' value='$(date +%s)']"
+now="$(date +%s)"
+echo "##teamcity[setParameter name='env.BUILD_START_TIME' value='$now']"

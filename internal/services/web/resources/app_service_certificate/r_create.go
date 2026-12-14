@@ -83,7 +83,7 @@ func resourceAppServiceCertificateCreate(d *pluginsdk.ResourceData, meta any) er
 		certificate.Properties.KeyVaultSecretName = pointer.To(parsedSecretId.Name)
 	}
 
-	if _, err := client.CreateOrUpdate(ctx, id, certificate); err != nil {
+	if err := client.CreateOrUpdateThenPoll(ctx, id, certificate); err != nil {
 		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 

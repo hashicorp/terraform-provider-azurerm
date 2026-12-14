@@ -134,58 +134,57 @@ func flattenVirtualNetworkEncryption(encryption *virtualnetworks.VirtualNetworkE
 	}
 }
 
-func flattenVirtualNetworkSubnets(input *[]virtualnetworks.Subnet) (*pluginsdk.Set, error) {
-	results := &pluginsdk.Set{
-		F: resourceAzureSubnetHash,
+func flattenVirtualNetworkSubnets(subnets *[]virtualnetworks.Subnet) ([]any, error) {
+	results := make([]any, 0)
+	if subnets == nil {
+		return results, nil
 	}
 
-	if subnets := input; subnets != nil {
-		for _, subnet := range *input {
-			output := map[string]any{}
+	for _, subnet := range *subnets {
+		output := map[string]any{}
 
-			if id := subnet.Id; id != nil {
-				output["id"] = *id
-			}
-
-			if name := subnet.Name; name != nil {
-				output["name"] = *name
-			}
-
-			if props := subnet.Properties; props != nil {
-				if nsg := props.NetworkSecurityGroup; nsg != nil {
-					if nsg.Id != nil {
-						output["security_group"] = *nsg.Id
-					}
-				}
-
-				if props.AddressPrefixes == nil {
-					if props.AddressPrefix != nil && len(*props.AddressPrefix) > 0 {
-						output["address_prefixes"] = []string{*props.AddressPrefix}
-					} else {
-						output["address_prefixes"] = []string{}
-					}
-				} else {
-					output["address_prefixes"] = props.AddressPrefixes
-				}
-				output["delegation"] = flattenVirtualNetworkSubnetDelegation(props.Delegations)
-				output["default_outbound_access_enabled"] = pointer.From(props.DefaultOutboundAccess)
-				output["private_endpoint_network_policies"] = pointer.FromEnum(props.PrivateEndpointNetworkPolicies)
-				output["private_link_service_network_policies_enabled"] = strings.EqualFold(pointer.FromEnum(props.PrivateLinkServiceNetworkPolicies), string(virtualnetworks.VirtualNetworkPrivateEndpointNetworkPoliciesEnabled))
-				routeTableId := ""
-				if props.RouteTable != nil && props.RouteTable.Id != nil {
-					id, err := routetables.ParseRouteTableID(*props.RouteTable.Id)
-					if err != nil {
-						return nil, err
-					}
-					routeTableId = id.ID()
-				}
-				output["route_table_id"] = routeTableId
-				output["service_endpoint"] = flattenVirtualNetworkSubnetServiceEndpoint(props.ServiceEndpoints)
-				output["service_endpoint_policy_ids"] = flattenVirtualNetworkSubnetServiceEndpointPolicies(props.ServiceEndpointPolicies)
-			}
-
-			results.Add(output)
+		if id := subnet.Id; id != nil {
+			output["id"] = *id
 		}
+
+		if name := subnet.Name; name != nil {
+			output["name"] = *name
+		}
+
+		if props := subnet.Properties; props != nil {
+			if nsg := props.NetworkSecurityGroup; nsg != nil {
+				if nsg.Id != nil {
+					output["security_group"] = *nsg.Id
+				}
+			}
+
+			if props.AddressPrefixes == nil {
+				if props.AddressPrefix != nil && len(*props.AddressPrefix) > 0 {
+					output["address_prefixes"] = []string{*props.AddressPrefix}
+				} else {
+					output["address_prefixes"] = []string{}
+				}
+			} else {
+				output["address_prefixes"] = props.AddressPrefixes
+			}
+			output["delegation"] = flattenVirtualNetworkSubnetDelegation(props.Delegations)
+			output["default_outbound_access_enabled"] = pointer.From(props.DefaultOutboundAccess)
+			output["private_endpoint_network_policies"] = pointer.FromEnum(props.PrivateEndpointNetworkPolicies)
+			output["private_link_service_network_policies_enabled"] = strings.EqualFold(pointer.FromEnum(props.PrivateLinkServiceNetworkPolicies), string(virtualnetworks.VirtualNetworkPrivateEndpointNetworkPoliciesEnabled))
+			routeTableId := ""
+			if props.RouteTable != nil && props.RouteTable.Id != nil {
+				id, err := routetables.ParseRouteTableID(*props.RouteTable.Id)
+				if err != nil {
+					return nil, err
+				}
+				routeTableId = id.ID()
+			}
+			output["route_table_id"] = routeTableId
+			output["service_endpoint"] = flattenVirtualNetworkSubnetServiceEndpoint(props.ServiceEndpoints)
+			output["service_endpoint_policy_ids"] = flattenVirtualNetworkSubnetServiceEndpointPolicies(props.ServiceEndpointPolicies)
+		}
+
+		results = append(results, output)
 	}
 
 	return results, nil

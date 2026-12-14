@@ -12,12 +12,13 @@ permissions: {}
 
 jobs:
   comment:
+    name: comment
     if: github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      pull-requests: write
-      issues: write
+      pull-requests: write # comments on the PR and labels it
+      issues: write # comments on the PR and labels it
     steps:
       - name: Download check failure artifacts
         id: download
@@ -189,12 +190,13 @@ jobs:
             }
 
   remove-label:
+    name: remove-label
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      pull-requests: write
-      issues: write
+      pull-requests: write # removes the missing-changelog-entry label
+      issues: write # removes the missing-changelog-entry label
     steps:
       - name: Download check artifacts
         id: download
