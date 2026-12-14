@@ -107,18 +107,36 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Computed:     true,
 			ForceNew:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
-			RequiredWith: []string{"administrator_login", "administrator_login_password"},
 			AtLeastOneOf: []string{"administrator_login", "azure_active_directory_administrator"},
 		},
 
 		"administrator_login_password": {
-			Description:  "The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
-			Type:         pluginsdk.TypeString,
+			Description:   "The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			Sensitive:     true,
+			ValidateFunc:  validation.StringIsNotEmpty,
+			RequiredWith:  []string{"administrator_login", "administrator_login_password"},
+			AtLeastOneOf:  []string{"administrator_login_password", "administrator_login_password_wo", "azure_active_directory_administrator"},
+			ConflictsWith: []string{"administrator_login_password_wo"},
+		},
+
+		"administrator_login_password_wo": {
+			Description:   "The write-only password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			WriteOnly:     true,
+			RequiredWith:  []string{"administrator_login", "administrator_login_password_wo", "administrator_login_password_wo_version"},
+			AtLeastOneOf:  []string{"administrator_login_password", "administrator_login_password_wo", "azure_active_directory_administrator"},
+			ConflictsWith: []string{"administrator_login_password"},
+		},
+
+		"administrator_login_password_wo_version": {
+			Description:  "An integer value used to trigger an update for `administrator_login_password_wo`. This property should be incremented when updating `administrator_login_password_wo`.",
+			Type:         pluginsdk.TypeInt,
 			Optional:     true,
-			Sensitive:    true,
-			ValidateFunc: validation.StringIsNotEmpty,
-			RequiredWith: []string{"administrator_login", "administrator_login_password"},
-			AtLeastOneOf: []string{"administrator_login_password", "azure_active_directory_administrator"},
+			RequiredWith: []string{"administrator_login_password_wo"},
+			ValidateFunc: validation.IntAtLeast(1),
 		},
 
 		"azure_active_directory_administrator": {
@@ -345,9 +363,14 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			rawConfig := rd.GetRawConfig().AsValueMap()
 			adminLogin := rawConfig["administrator_login"]
 			adminPassword := rawConfig["administrator_login_password"]
+			adminPasswordWO := rawConfig["administrator_login_password_wo"]
 
-			if aadAdminOk && !authOnlyEnabled && (adminLogin.IsNull() || adminPassword.IsNull()) {
-				return errors.New("`administrator_login` and `administrator_login_password` are required when `azuread_authentication_only_enabled` is false")
+			if aadAdminOk && !authOnlyEnabled && (adminLogin.IsNull() || (adminPassword.IsNull() && adminPasswordWO.IsNull())) {
+				return errors.New("`administrator_login` and either `administrator_login_password` or `administrator_login_password_wo` are required when `azuread_authentication_only_enabled` is false")
+			}
+
+			if !adminLogin.IsNull() && adminPassword.IsNull() && adminPasswordWO.IsNull() {
+				return errors.New("`administrator_login_password` or `administrator_login_password_wo` must be set when `administrator_login` is specified")
 			}
 
 			// Unknown values can come from expressions and may later resolve to null, so only
