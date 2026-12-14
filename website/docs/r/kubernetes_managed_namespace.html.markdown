@@ -63,9 +63,9 @@ The following arguments are supported:
 
 * `adoption_policy` - (Optional) What happens if a Kubernetes namespace with the same name already exists in the cluster. Possible values are `Always`, `IfIdentical`, and `Never`. Defaults to `Never`.
 
-* `annotations` - (Optional) A mapping of annotations to assign to the managed namespace.
+* `annotations` - (Optional) A mapping of annotations which should be assigned to the Kubernetes Managed Namespace.
 
-* `delete_policy` - (Optional) Whether the Kubernetes namespace is deleted or kept when the managed namespace is deleted. Possible values are `Delete` and `Keep`. Defaults to `Keep`.
+* `delete_policy` - (Optional) Whether the Kubernetes namespace is deleted or kept when the Kubernetes Managed Namespace is deleted. Possible values are `Delete` and `Keep`. Defaults to `Keep`.
 
  * `network_policy` - (Optional) A `network_policy` block as defined below.
 

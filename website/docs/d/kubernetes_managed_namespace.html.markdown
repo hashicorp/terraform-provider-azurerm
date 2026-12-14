@@ -68,13 +68,13 @@ A `network_policy` block exports the following:
 
 A `resource_quota` block exports the following:
 
-* `cpu_limit` - The CPU limit of the namespace.
+* `cpu_limit` - The CPU limit of the Managed Namespace.
 
-* `cpu_request` - The CPU request of the namespace.
+* `cpu_request` - The CPU request of the Managed Namespace.
 
-* `memory_limit` - The memory limit of the namespace.
+* `memory_limit` - The memory limit of the Managed Namespace.
 
-* `memory_request` - The memory request of the namespace.
+* `memory_request` - The memory request of the Managed Namespace.
 
 ## Timeouts
 

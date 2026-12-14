@@ -53,8 +53,8 @@ func (KubernetesManagedNamespaceDataSource) basic(data acceptance.TestData) stri
 %s
 
 data "azurerm_kubernetes_managed_namespace" "test" {
-name                  = azurerm_kubernetes_managed_namespace.test.name
-kubernetes_cluster_id = azurerm_kubernetes_managed_namespace.test.kubernetes_cluster_id
+  name                  = azurerm_kubernetes_managed_namespace.test.name
+  kubernetes_cluster_id = azurerm_kubernetes_managed_namespace.test.kubernetes_cluster_id
 }
 `, KubernetesManagedNamespaceResource{}.complete(data))
 }
