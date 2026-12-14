@@ -30,3 +30,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r Resource) ResourceType() string {
 	return "azurerm_federated_identity_credential"
 }
+
+func (r Resource) Description() string {
+	return "Manages a Federated Identity Credential."
+}

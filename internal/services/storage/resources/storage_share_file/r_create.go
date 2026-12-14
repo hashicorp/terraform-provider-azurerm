@@ -83,7 +83,7 @@ func resourceStorageShareFileCreate(d *pluginsdk.ResourceData, meta any) error {
 		// Azure uses a Base64 encoded representation of the standard MD5 sum of the file
 		contentMD5, err := helpers.ConvertHexToBase64Encoding(v.(string))
 		if err != nil {
-			return fmt.Errorf("failed to hex decode then base64 encode `content_md5` value: %+v", err)
+			return fmt.Errorf("hex decoding then base64 encoding `content_md5` value: %+v", err)
 		}
 		input.ContentMD5 = &contentMD5
 	}

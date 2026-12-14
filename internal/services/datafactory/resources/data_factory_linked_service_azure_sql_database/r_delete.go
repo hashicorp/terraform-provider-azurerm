@@ -6,28 +6,24 @@ package data_factory_linked_service_azure_sql_database
 import (
 	"fmt"
 
-	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
 	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDataFactoryLinkedServiceAzureSQLDatabaseDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := datafactoryclient.From(meta).LinkedServiceClient
+	client := datafactoryclient.From(meta).LinkedServicesClient
 	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
-	id, err := parse.LinkedServiceID(d.Id())
+	id, err := linkedservices.ParseLinkedServiceID(d.Id())
 	if err != nil {
 		return err
 	}
 
-	resp, err := client.Delete(ctx, id.ResourceGroup, id.FactoryName, id.Name)
-	if err != nil {
-		if !response.WasNotFound(resp.Response) {
-			return fmt.Errorf("deleting Data Factory Azure SQL Database %s: %+v", *id, err)
-		}
+	if _, err := client.Delete(ctx, *id); err != nil {
+		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
 	return nil

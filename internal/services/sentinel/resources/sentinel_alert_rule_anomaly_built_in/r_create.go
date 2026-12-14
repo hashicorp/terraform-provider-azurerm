@@ -16,7 +16,7 @@ import (
 	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - built-in rules always exist, this turns one on or off
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
