@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/helpers"
@@ -37,8 +38,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 			var state AutonomousDatabaseCloneFromDatabaseResourceModel
 
-			if v, ok := metadata.ResourceData.GetOk("refreshable_model"); ok {
-				state.RefreshableModel = v.(string)
+			if !features.SixPointOh() {
+				state.RefreshableModel = metadata.ResourceData.Get("refreshable_model").(string)
 			}
 
 			if model := resp.Model; model != nil {

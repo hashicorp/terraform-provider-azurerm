@@ -5,20 +5,29 @@ package oracle_autonomous_database_clone_from_database
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
+var errRefreshableModelUnsupported = errors.New("remove `refreshable_model` because Oracle Database@Azure does not support refreshable clones")
+
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	// Clearing a value saved by an older provider must not replace the clone.
+	suppressRefreshableModelRemoval := func(_, _, newValue string, _ *pluginsdk.ResourceData) bool {
+		return newValue == ""
+	}
+
+	args := map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name which should be used for this autonomous database clone from database.",
 			Type:         pluginsdk.TypeString,
@@ -41,14 +50,15 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ForceNew:     true,
 			ValidateFunc: validation.StringInSlice(autonomousdatabases.PossibleValuesForCloneType(), false),
 		},
-		//  clone from database specific optional fields
-
 		"refreshable_model": {
-			Description:  "The refreshable model for the clone.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ForceNew:     true,
-			ValidateFunc: validation.StringInSlice(autonomousdatabases.PossibleValuesForRefreshableModelType(), false),
+			Description:      "Oracle Database@Azure does not support refreshable clones. Omit this argument.",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			ForceNew:         true,
+			DiffSuppressFunc: suppressRefreshableModelRemoval,
+			ValidateFunc: func(_ interface{}, _ string) ([]string, []error) {
+				return nil, []error{errRefreshableModelUnsupported}
+			},
 		},
 
 		// Required (inherited from base)
@@ -209,6 +219,20 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.TagsForceNew(),
 	}
+
+	if !features.SixPointOh() {
+		args["refreshable_model"] = &pluginsdk.Schema{
+			Description:      "Oracle Database@Azure does not support refreshable clones. Omit this argument.",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			ForceNew:         true,
+			Deprecated:       "Oracle Database@Azure does not support refreshable clones. Remove this argument before upgrading to v6.0 of the AzureRM Provider.",
+			DiffSuppressFunc: suppressRefreshableModelRemoval,
+			ValidateFunc:     validation.StringInSlice(autonomousdatabases.PossibleValuesForRefreshableModelType(), false),
+		}
+	}
+
+	return args
 }
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {

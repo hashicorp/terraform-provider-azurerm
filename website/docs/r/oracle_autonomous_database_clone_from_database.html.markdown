@@ -122,7 +122,7 @@ The following arguments are supported:
 
 * `customer_contacts` - (Optional) Specifies a list of customer contacts as email addresses. Changing this forces a new Autonomous Database Clone to be created.
 
-* `refreshable_model` - (Optional) The refreshable model for the clone. Possible values are `Automatic` and `Manual`. Changing this forces a new Autonomous Database Clone to be created.
+* `refreshable_model` - (Optional) Deprecated. Oracle Database@Azure does not support refreshable clones. Omit this argument. AzureRM v6.0 rejects it.
 
 * `subnet_id` - (Optional) The ID of the subnet the resource is associated with. Changing this forces a new Autonomous Database Clone to be created.
 
