@@ -10,8 +10,7 @@ import (
 type MsSqlManagedInstanceModel struct {
 	AdministratorLogin                  string                              `tfschema:"administrator_login"`
 	AdministratorLoginPassword          string                              `tfschema:"administrator_login_password"`
-	AdministratorLoginPasswordWO        string                              `tfschema:"administrator_login_password_wo"`
-	AdministratorLoginPasswordWOVersion int                                 `tfschema:"administrator_login_password_wo_version"`
+	AdministratorLoginPasswordWOVersion int64                               `tfschema:"administrator_login_password_wo_version"`
 	Collation                           string                              `tfschema:"collation"`
 	DnsZonePartnerId                    string                              `tfschema:"dns_zone_partner_id"`
 	DnsZone                             string                              `tfschema:"dns_zone"`
