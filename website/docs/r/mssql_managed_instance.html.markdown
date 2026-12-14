@@ -233,7 +233,13 @@ The following arguments are supported:
 
 * `administrator_login_password` - (Optional) The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx)
 
-~> **Note:** Unless `azure_active_directory_administrator.azuread_authentication_only_enabled` is set to `true`, `administrator_login` and `administrator_login_password` are required.
+* `administrator_login_password_wo` - (Optional) The write-only password associated with the `administrator_login` user. Conflicts with `administrator_login_password`. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx). Requires `administrator_login_password_wo_version` to be set.
+
+* `administrator_login_password_wo_version` - (Optional) An integer value used to trigger an update for `administrator_login_password_wo`. This property should be incremented when updating `administrator_login_password_wo`.
+
+~> **Note:** `administrator_login_password_wo` is a [write-only argument](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) and requires Terraform 1.11 or later.
+
+~> **Note:** Unless `azure_active_directory_administrator.azuread_authentication_only_enabled` is set to `true`, `administrator_login` and either `administrator_login_password` or `administrator_login_password_wo` are required.
 
 * `azure_active_directory_administrator` - (Optional) An `azure_active_directory_administrator` block as defined below.
 
