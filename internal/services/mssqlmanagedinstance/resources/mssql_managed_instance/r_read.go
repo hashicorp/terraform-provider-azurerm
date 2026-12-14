@@ -54,6 +54,8 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					// This value is not returned, so we'll just set whatever is in the state/config
 					AdministratorLoginPassword: state.AdministratorLoginPassword,
+					// Write-only values are never persisted, but the trigger attribute must be kept to avoid a perma-diff
+					AdministratorLoginPasswordWOVersion: state.AdministratorLoginPasswordWOVersion,
 					// This value is not returned, so we'll just set whatever is in the state/config
 					DnsZonePartnerId: state.DnsZonePartnerId,
 				}
