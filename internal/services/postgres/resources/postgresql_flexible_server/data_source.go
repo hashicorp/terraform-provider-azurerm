@@ -12,15 +12,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2025-08-01/servers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmPostgresqlFlexibleServerRead,
+		Description: "Use this data source to access information about an existing PostgreSQL Flexible Server.",
+		Read:        dataSourceArmPostgresqlFlexibleServerRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,8 +30,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of this PostgreSQL Flexible Server.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -37,48 +40,57 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"administrator_login": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Administrator login for the PostgreSQL Flexible Server.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"auto_grow_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether the storage auto grow for PostgreSQL Flexible Server is enabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"sku_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The SKU Name for the PostgreSQL Flexible Server. The name of the SKU, follows the `tier` + `name` pattern (e.g. `B_Standard_B1ms`, `GP_Standard_D2s_v3`, `MO_Standard_E4s_v3`).",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"storage_mb": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The max storage allowed for the PostgreSQL Flexible Server.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"version": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The version of PostgreSQL Flexible Server to use.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"delegated_subnet_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the Virtual Network subnet to create the PostgreSQL Flexible Server.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"backup_retention_days": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The backup retention days for the PostgreSQL Flexible Server.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"fqdn": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The FQDN of the PostgreSQL Flexible Server.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"public_network_access_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether public network access is enabled.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -89,13 +101,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"mode": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The high availability mode of the PostgreSQL Flexible Server.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 
 						"standby_availability_zone": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Availability Zone of the standby Flexible Server.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
@@ -107,9 +121,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmPostgresqlFlexibleServerRead(d *pluginsdk.ResourceData, meta any) error {
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	client := meta.(*clients.Client).Postgres.FlexibleServersClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	subscriptionId := account.From(meta).SubscriptionId
+	client := postgresclient.From(meta).FlexibleServersClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)

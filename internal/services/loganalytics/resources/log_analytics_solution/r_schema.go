@@ -5,7 +5,6 @@ package log_analytics_solution
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -13,9 +12,10 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (s Resource) Arguments() map[string]*schema.Schema {
+func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"solution_name": {
+			Description:  "The name of the solution to be deployed. See [here for options](https://learn.microsoft.com/azure/log-analytics/log-analytics-add-solutions).",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,6 +23,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"workspace_name": {
+			Description:  "The full name of the Log Analytics Workspace with which the solution will be linked.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -30,6 +31,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"workspace_resource_id": {
+			Description:      "The full resource ID of the Log Analytics Workspace with which the solution will be linked.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -73,6 +75,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (s Resource) Attributes() map[string]*schema.Schema {
+func (s Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
 }

@@ -7,17 +7,17 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema {
-	return map[string]*schema.Schema{
+	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     schema.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Backup Policy Blob Storage.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile("^[-a-zA-Z0-9]{3,150}$"),
 				"DataProtection BackupPolicy name must be 3 - 150 characters long, contain only letters, numbers and hyphens.",
@@ -25,31 +25,35 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"vault_id": {
-			Type:         schema.TypeString,
+			Description:  "The ID of the Backup Vault within which the Backup Policy Blob Storage should exist.",
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: basebackuppolicyresources.ValidateBackupVaultID,
 		},
 
 		"backup_repeating_time_intervals": {
-			Type:     schema.TypeList,
-			Optional: true,
-			ForceNew: true,
-			MinItems: 1,
-			Elem: &schema.Schema{
-				Type: schema.TypeString,
+			Description: "A list of repeating time interval. It should follow `ISO 8601` repeating time interval.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			ForceNew:    true,
+			MinItems:    1,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"operational_default_retention_duration": {
-			Type:         schema.TypeString,
+			Description:  "The duration of operational default retention rule. It should follow `ISO 8601` duration format.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			AtLeastOneOf: []string{"operational_default_retention_duration", "vault_default_retention_duration"},
 			ValidateFunc: validation.ISO8601Duration,
+			AtLeastOneOf: []string{"operational_default_retention_duration", "vault_default_retention_duration"},
 		},
 
 		"time_zone": {
+			Description:  "The Time Zone which should be used by the backup schedule.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -57,12 +61,13 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"vault_default_retention_duration": {
-			Type:         schema.TypeString,
+			Description:  "The duration of vault default retention rule. It should follow `ISO 8601` duration format.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			AtLeastOneOf: []string{"operational_default_retention_duration", "vault_default_retention_duration"},
-			RequiredWith: []string{"backup_repeating_time_intervals"},
 			ValidateFunc: validation.ISO8601Duration,
+			RequiredWith: []string{"backup_repeating_time_intervals"},
+			AtLeastOneOf: []string{"operational_default_retention_duration", "vault_default_retention_duration"},
 		},
 
 		"retention_rule": {
@@ -73,9 +78,10 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
-						ForceNew: true,
+						Description: "The name which should be used for this retention rule.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
+						ForceNew:    true,
 					},
 
 					"criteria": {
@@ -86,19 +92,21 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"absolute_criteria": {
-									Type:     pluginsdk.TypeString,
-									Optional: true,
-									ForceNew: true,
+									Description: "These values mean the first successful backup of the day/week/month/year.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
+									ForceNew:    true,
 									ValidateFunc: validation.StringInSlice(
 										basebackuppolicyresources.PossibleValuesForAbsoluteMarker(), false,
 									),
 								},
 
 								"days_of_month": {
-									Type:     pluginsdk.TypeSet,
-									Optional: true,
-									ForceNew: true,
-									MinItems: 1,
+									Description: "`0` for last day within the month.",
+									Type:        pluginsdk.TypeSet,
+									Optional:    true,
+									ForceNew:    true,
+									MinItems:    1,
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeInt,
 										ValidateFunc: validation.Any(
@@ -119,10 +127,11 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 								},
 
 								"months_of_year": {
-									Type:     pluginsdk.TypeSet,
-									Optional: true,
-									ForceNew: true,
-									MinItems: 1,
+									Description: "When this property is specified, exactly one of the following must also be set: `days_of_month`, `days_of_week`.",
+									Type:        pluginsdk.TypeSet,
+									Optional:    true,
+									ForceNew:    true,
+									MinItems:    1,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.IsMonth(false),
@@ -130,10 +139,11 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 								},
 
 								"scheduled_backup_times": {
-									Type:     pluginsdk.TypeSet,
-									Optional: true,
-									ForceNew: true,
-									MinItems: 1,
+									Description: "A list of backup times for backup in the `RFC3339` format.",
+									Type:        pluginsdk.TypeSet,
+									Optional:    true,
+									ForceNew:    true,
+									MinItems:    1,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.IsRFC3339Time,
@@ -141,10 +151,11 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 								},
 
 								"weeks_of_month": {
-									Type:     pluginsdk.TypeSet,
-									Optional: true,
-									ForceNew: true,
-									MinItems: 1,
+									Description: "When this property is specified, exactly one of the following must also be set: `days_of_month`, `days_of_week`.",
+									Type:        pluginsdk.TypeSet,
+									Optional:    true,
+									ForceNew:    true,
+									MinItems:    1,
 									Elem: &pluginsdk.Schema{
 										Type:         pluginsdk.TypeString,
 										ValidateFunc: validation.StringInSlice(basebackuppolicyresources.PossibleValuesForWeekNumber(), false),
@@ -162,9 +173,10 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"data_store_type": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
-									ForceNew: true,
+									Description: "The type of data store.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
+									ForceNew:    true,
 									ValidateFunc: validation.StringInSlice([]string{
 										// confirmed with the service team that currently only `VaultStore` is supported.
 										// However, since `ArchiveStore` may be supported in the future, it is open to user specification.
@@ -173,6 +185,7 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 								},
 
 								"duration": {
+									Description:  "The retention duration up to which the backups are to be retained in the data stores. It should follow `ISO 8601` duration format.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ForceNew:     true,
@@ -183,9 +196,10 @@ func dataProtectionBackupPolicyBlobStorageSchema() map[string]*pluginsdk.Schema 
 					},
 
 					"priority": {
-						Type:     pluginsdk.TypeInt,
-						Required: true,
-						ForceNew: true,
+						Description: "The priority of the rule. The priority number must be unique for each rule. The lower the priority number, the higher the priority of the rule.",
+						Type:        pluginsdk.TypeInt,
+						Required:    true,
+						ForceNew:    true,
 					},
 				},
 			},

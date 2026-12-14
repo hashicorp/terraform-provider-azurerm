@@ -11,16 +11,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type LinkedServicePostgreSQLResource struct{}
+type DataFactoryLinkedServicePostgresqlResource struct{}
 
 func TestAccDataFactoryLinkedServicePostgreSQL_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_postgresql", "test")
-	r := LinkedServicePostgreSQLResource{}
+	r := DataFactoryLinkedServicePostgresqlResource{}
 
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -31,7 +32,7 @@ func TestAccDataFactoryLinkedServicePostgreSQL_regressionTest(t *testing.T) {
 
 func TestAccDataFactoryLinkedServicePostgreSQL_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_postgresql", "test")
-	r := LinkedServicePostgreSQLResource{}
+	r := DataFactoryLinkedServicePostgresqlResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -46,7 +47,7 @@ func TestAccDataFactoryLinkedServicePostgreSQL_basic(t *testing.T) {
 
 func TestAccDataFactoryLinkedServicePostgreSQL_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_data_factory_linked_service_postgresql", "test")
-	r := LinkedServicePostgreSQLResource{}
+	r := DataFactoryLinkedServicePostgresqlResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -59,6 +60,7 @@ func TestAccDataFactoryLinkedServicePostgreSQL_update(t *testing.T) {
 				check.That(data.ResourceName).Key("description").HasValue("test description"),
 			),
 		},
+		data.ImportStep("connection_string"),
 		{
 			Config: r.update2(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -73,13 +75,13 @@ func TestAccDataFactoryLinkedServicePostgreSQL_update(t *testing.T) {
 	})
 }
 
-func (t LinkedServicePostgreSQLResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t DataFactoryLinkedServicePostgresqlResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.LinkedServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
+	resp, err := datafactoryclient.From(clients).LinkedServiceClient.Get(ctx, id.ResourceGroup, id.FactoryName, id.Name, "")
 	if err != nil {
 		return nil, fmt.Errorf("reading Data Factory PostgreSQL (%s): %+v", *id, err)
 	}
@@ -87,7 +89,7 @@ func (t LinkedServicePostgreSQLResource) Exists(ctx context.Context, clients *cl
 	return pointer.To(resp.ID != nil), nil
 }
 
-func (LinkedServicePostgreSQLResource) basic(data acceptance.TestData) string {
+func (DataFactoryLinkedServicePostgresqlResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -112,7 +114,7 @@ resource "azurerm_data_factory_linked_service_postgresql" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServicePostgreSQLResource) update1(data acceptance.TestData) string {
+func (DataFactoryLinkedServicePostgresqlResource) update1(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -149,7 +151,7 @@ resource "azurerm_data_factory_linked_service_postgresql" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
 }
 
-func (LinkedServicePostgreSQLResource) update2(data acceptance.TestData) string {
+func (DataFactoryLinkedServicePostgresqlResource) update2(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

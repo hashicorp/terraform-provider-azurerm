@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/containerapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/parse"
 )
@@ -23,7 +24,7 @@ func (a Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.ContainerAppClient
+			client := containerappsclient.From(metadata.Client).ContainerAppClient
 
 			id, err := parse.ContainerAppCustomDomainID(metadata.ResourceData.Id())
 			if err != nil {
@@ -64,9 +65,13 @@ func (a Resource) Delete() sdk.ResourceFunc {
 
 			// Delta-updates need the secrets back from the list API, or we'll end up removing them or erroring out.
 			secretsResp, err := client.ListSecrets(ctx, containerAppId)
-			if err != nil || secretsResp.Model == nil {
+			if err != nil {
 				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
 					return fmt.Errorf("retrieving secrets for update for %s: %+v", containerAppId, err)
+				}
+			} else if secretsResp.Model == nil {
+				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
+					return fmt.Errorf("retrieving secrets for update for %s: `model` was nil", containerAppId)
 				}
 			}
 			model.Properties.Configuration.Secrets = helpers.UnpackContainerSecretsCollection(secretsResp.Model)

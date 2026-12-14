@@ -12,12 +12,12 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/attestation/2020-10-01/attestationproviders"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
+	attestationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/kermit/sdk/attestation/2022-08-01/attestation"
 )
 
-func resourceAttestationProviderFlatten(ctx context.Context, attestationClients *client.Client, d *pluginsdk.ResourceData, id *attestationproviders.AttestationProvidersId, model *attestationproviders.AttestationProviders, includeResource bool) error {
+func resourceAttestationProviderFlatten(ctx context.Context, attestationClients *attestationclient.Client, d *pluginsdk.ResourceData, id *attestationproviders.AttestationProvidersId, model *attestationproviders.AttestationProviders, includeResource bool) error {
 	d.Set("name", id.AttestationProviderName)
 	d.Set("resource_group_name", id.ResourceGroupName)
 

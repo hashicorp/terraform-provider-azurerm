@@ -5,15 +5,15 @@ package log_analytics_cluster
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (l Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (l Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Log Analytics Cluster.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +27,7 @@ func (l Resource) Arguments() map[string]*schema.Schema {
 		"identity": commonschema.SystemOrUserAssignedIdentityRequiredForceNew(),
 
 		"size_gb": {
+			Description:  "The capacity of the Log Analytics Cluster is specified in GB/day.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      100,
@@ -37,11 +38,12 @@ func (l Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (l Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (l Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"cluster_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The GUID of the cluster.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

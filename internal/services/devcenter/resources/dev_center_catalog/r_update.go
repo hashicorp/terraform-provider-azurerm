@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/catalogs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -21,10 +22,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := metadata.Client.DevCenter.V20250201.Catalogs
+			client := devcenterclient.From(metadata.Client).V20250201.Catalogs
 			id, err := catalogs.ParseDevCenterCatalogID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parsing catalog id: %+v", err)
+				return err
 			}
 
 			resp, err := client.Get(ctx, *id)
@@ -45,7 +46,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				properties.Properties.AdoGit = expandCatalogProperties(model.CatalogAdoGit)
 			}
 
-			if _, err := client.CreateOrUpdate(ctx, *id, *properties); err != nil {
+			if err := client.CreateOrUpdateThenPoll(ctx, *id, *properties); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 

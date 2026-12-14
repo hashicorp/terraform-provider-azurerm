@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/webhooks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -57,6 +58,7 @@ func TestAccContainerRegistryWebhook_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.label").HasValue("test"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -66,6 +68,7 @@ func TestAccContainerRegistryWebhook_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.ENV").HasValue("prod"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -76,10 +79,16 @@ func TestAccContainerRegistryWebhook_actions(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.actions(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.actionsUpdate(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -97,6 +106,7 @@ func TestAccContainerRegistryWebhook_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("enabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.statusUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -104,6 +114,7 @@ func TestAccContainerRegistryWebhook_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("disabled"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -119,6 +130,7 @@ func TestAccContainerRegistryWebhook_serviceUri(t *testing.T) {
 				check.That(data.ResourceName).Key("service_uri").HasValue("https://mywebhookreceiver.example/mytag"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.serviceUriUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -126,6 +138,7 @@ func TestAccContainerRegistryWebhook_serviceUri(t *testing.T) {
 				check.That(data.ResourceName).Key("service_uri").HasValue("https://my.webhookreceiver.example/mytag/2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -141,6 +154,7 @@ func TestAccContainerRegistryWebhook_scope(t *testing.T) {
 				check.That(data.ResourceName).Key("scope").HasValue("mytag:*"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.scopeUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -148,6 +162,7 @@ func TestAccContainerRegistryWebhook_scope(t *testing.T) {
 				check.That(data.ResourceName).Key("scope").HasValue("mytag:4"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -164,6 +179,7 @@ func TestAccContainerRegistryWebhook_customHeaders(t *testing.T) {
 				check.That(data.ResourceName).Key("custom_headers.Content-Type").HasValue("application/json"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.customHeadersUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -173,6 +189,7 @@ func TestAccContainerRegistryWebhook_customHeaders(t *testing.T) {
 				check.That(data.ResourceName).Key("custom_headers.Accept-Charset").HasValue("utf-8"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -634,13 +651,13 @@ resource "azurerm_container_registry_webhook" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.Locations.Primary)
 }
 
-func (t ContainerRegistryWebhookResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ContainerRegistryWebhookResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := webhooks.ParseWebHookID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Containers.ContainerRegistryClient.WebHooks.Get(ctx, *id)
+	resp, err := containersclient.From(clients).ContainerRegistryClient.WebHooks.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

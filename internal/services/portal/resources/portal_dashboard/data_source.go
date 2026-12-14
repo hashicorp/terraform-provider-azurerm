@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/portal/2019-01-01-preview/dashboard"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	portalclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/portal/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -25,7 +26,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourcePortalDashboardRead,
+		Description: "Use this data source to access information about an existing shared dashboard in the Azure Portal.",
+		Read:        dataSourcePortalDashboardRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -33,12 +35,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the shared Azure Portal Dashboard.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validate.DashboardName,
 				ExactlyOneOf: []string{"name", "display_name"},
 			},
 			"display_name": {
+				Description:  "The display name of the shared Azure Portal Dashboard.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -47,10 +51,11 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 			"location":            commonschema.LocationComputed(),
 			"dashboard_properties": {
-				Type:      pluginsdk.TypeString,
-				Optional:  true,
-				Computed:  true, // azignore:AZS007 - pre-existing violation
-				StateFunc: pluginsdk.NormalizeJson,
+				Description: "JSON data representing dashboard body.",
+				Type:        pluginsdk.TypeString,
+				Optional:    true,
+				Computed:    true, // azignore:AZS007 - pre-existing violation
+				StateFunc:   pluginsdk.NormalizeJson,
 			},
 			"tags": commonschema.TagsDataSource(),
 		},
@@ -58,9 +63,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourcePortalDashboardRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Portal.DashboardsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := portalclient.From(meta).DashboardsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	displayName := d.Get("display_name")

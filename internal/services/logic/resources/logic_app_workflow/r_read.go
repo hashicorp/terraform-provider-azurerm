@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflows"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogicAppWorkflowRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Logic.WorkflowClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := logicclient.From(meta).WorkflowClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := workflows.ParseWorkflowID(d.Id())
@@ -99,7 +99,7 @@ func resourceLogicAppWorkflowRead(d *pluginsdk.ResourceData, meta any) error {
 						// We will need to make use of the definition of the parameters in order to properly flatten the value of the parameters being set (for kinds of types).
 						parameters, err := flattenLogicAppWorkflowParameters(d, props.Parameters, p.(map[string]any))
 						if err != nil {
-							return fmt.Errorf("flattening `parameters`: %v", err)
+							return fmt.Errorf("flattening `parameters`: %+v", err)
 						}
 						if err := d.Set("parameters", parameters); err != nil {
 							return fmt.Errorf("setting `parameters`: %+v", err)

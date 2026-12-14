@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/runbook"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -39,12 +41,14 @@ var _ sdk.DataSource = DataSource{}
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Automation Runbook.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.RunbookName(),
 		},
 
 		"automation_account_name": {
+			Description:  "The name of the Automation Account the runbook belongs to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.AutomationAccount(),
@@ -59,33 +63,39 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The description of the Runbook.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"log_progress": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "The Progress log option of the Runbook.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"log_verbose": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "The Verbose log option of the Runbook.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"runbook_type": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The type of Runbook.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"log_activity_trace_level": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The activity-level tracing of the Runbook.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"content": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The content of the Runbook.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -100,12 +110,16 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_automation_runbook"
 }
 
+func (d DataSource) Description() string {
+	return "Use this data source to access information about an existing Automation Runbook."
+}
+
 func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Automation.Runbook
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := automationclient.From(metadata.Client).Runbook
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state AutomationRunbookDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/digitaltwins/2023-01-31/digitaltwinsinstance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	digitaltwinsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -164,13 +165,13 @@ func TestAccDigitalTwinsInstance_identityUserAssigned(t *testing.T) {
 	})
 }
 
-func (DigitalTwinsInstanceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DigitalTwinsInstanceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := digitaltwinsinstance.ParseDigitalTwinsInstanceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DigitalTwins.InstanceClient.DigitalTwinsGet(ctx, *id)
+	resp, err := digitaltwinsclient.From(clients).InstanceClient.DigitalTwinsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

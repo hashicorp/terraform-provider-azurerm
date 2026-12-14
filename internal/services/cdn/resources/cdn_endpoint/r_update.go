@@ -11,16 +11,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/endpoints"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tags"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceCdnEndpointUpdate(d *pluginsdk.ResourceData, meta any) error {
-	endpointsClient := meta.(*clients.Client).Cdn.EndpointsClient
-	profilesClient := meta.(*clients.Client).Cdn.ProfilesClient
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	endpointsClient := cdnclient.From(meta).EndpointsClient
+	profilesClient := cdnclient.From(meta).ProfilesClient
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := endpoints.ParseEndpointID(d.Id())
@@ -121,7 +121,7 @@ func resourceCdnEndpointUpdate(d *pluginsdk.ResourceData, meta any) error {
 			deliveryRulesRaw := d.Get("delivery_rule").([]any)
 			deliveryPolicy, err := expandArmCdnEndpointDeliveryPolicy(globalDeliveryRulesRaw, deliveryRulesRaw)
 			if err != nil {
-				return fmt.Errorf("expanding `global_delivery_rule` or `delivery_rule`: %s", err)
+				return fmt.Errorf("expanding `global_delivery_rule` or `delivery_rule`: %+v", err)
 			}
 
 			if profile.Sku.Name != cdn.SkuNameStandardMicrosoft && len(*deliveryPolicy.Rules) > 0 {

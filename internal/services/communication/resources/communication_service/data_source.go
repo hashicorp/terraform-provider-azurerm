@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/communication/2026-03-18/communicationservices"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	communicationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/communication/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -38,6 +40,7 @@ type CommunicationServiceDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Communication Service.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.CommunicationServiceName,
@@ -50,43 +53,50 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"data_location": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The location where the Communication Service stores its data at rest.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"primary_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The primary connection string of the Communication Service.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"primary_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The primary key of the Communication Service.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"secondary_connection_string": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The secondary connection string of the Communication Service.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"secondary_key": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "The secondary key of the Communication Service.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
 
 		"hostname": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The hostname of the Communication Service.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"immutable_resource_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The immutable resource ID of the Communication Service.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -99,12 +109,16 @@ func (DataSource) ResourceType() string {
 	return "azurerm_communication_service"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Communication Service."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Communication.ServiceClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := communicationclient.From(metadata.Client).ServiceClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state CommunicationServiceDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

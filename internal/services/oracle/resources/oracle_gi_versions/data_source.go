@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/giversions"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -33,15 +35,15 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"location": commonschema.Location(),
 		"shape": {
+			Description:  "The model name of the Cloud Exadata Infrastructure resource. This is used to filter out the available GI versions compatible with the given model.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringInSlice(giversions.PossibleValuesForSystemShapes(), false),
-			Description:  "Filter the versions by system shape. Possible values are 'ExaDbXS', 'Exadata.X9M', and 'Exadata.X11M'.",
 		},
 		"zone": {
+			Description: "The Azure zone for the Cloud Exadata Infrastructure, used to filter the available GI versions within a given zone.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
-			Description: "Filter the versions by zone",
 		},
 	}
 }
@@ -49,8 +51,9 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"versions": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "A list of valid GI software versions.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -66,6 +69,10 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_oracle_gi_versions"
 }
 
+func (d DataSource) Description() string {
+	return "This data source provides the list of GI Versions in Oracle Cloud Infrastructure Database service."
+}
+
 func (d DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return giversions.ValidateGiVersionID
 }
@@ -74,8 +81,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Oracle.OracleClient.GiVersions
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := oracleclient.From(metadata.Client).OracleClient.GiVersions
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state GiVersionsModel
 			if err := metadata.Decode(&state); err != nil {

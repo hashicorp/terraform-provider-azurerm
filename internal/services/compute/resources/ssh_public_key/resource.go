@@ -10,20 +10,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSshPublicKeyCreate,
-		Read:   resourceSshPublicKeyRead,
-		Update: resourceSshPublicKeyUpdate,
-		Delete: resourceSshPublicKeyDelete,
+		Description: "Manages an SSH Public Key.",
+		Create:      resourceSshPublicKeyCreate,
+		Read:        resourceSshPublicKeyRead,
+		Update:      resourceSshPublicKeyUpdate,
+		Delete:      resourceSshPublicKeyDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := sshpublickeys.ParseSshPublicKeyID(id)

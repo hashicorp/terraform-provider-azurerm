@@ -12,7 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2023-07-01/cacherules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -25,13 +27,17 @@ func (DataSource) ResourceType() string {
 	return "azurerm_container_registry_cache_rule"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Container Registry Cache Rule."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Containers.CacheRulesClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := containersclient.From(metadata.Client).CacheRulesClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state ContainerRegistryCacheRuleDataSourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -85,11 +91,13 @@ func (DataSource) ModelObject() any {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Container Registry Cache Rule. Only Alphanumeric characters allowed.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.ContainerRegistryCacheRuleName,
 		},
 		"container_registry_id": {
+			Description:  "The ID of the container registry where the cache rule should apply.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: registries.ValidateRegistryID,
@@ -100,17 +108,20 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"credential_set_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ARM resource ID of the credential store which is associated with the cache rule.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"source_repo": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The name of the source repository path.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"target_repo": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The name of the new repository path to store artifacts.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

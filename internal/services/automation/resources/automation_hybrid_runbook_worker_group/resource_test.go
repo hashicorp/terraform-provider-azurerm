@@ -12,19 +12,20 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/hybridrunbookworkergroup"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/resources/automation_hybrid_runbook_worker_group"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type HybridRunbookWorkerGroupResource struct{}
 
-func (a HybridRunbookWorkerGroupResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (a HybridRunbookWorkerGroupResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := hybridrunbookworkergroup.ParseHybridRunbookWorkerGroupID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Automation.HybridRunbookWorkerGroup.Get(ctx, *id)
+	resp, err := automationclient.From(client).HybridRunbookWorkerGroup.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving HybridRunbookWorkerGroup %s: %+v", id, err)
 	}
@@ -117,6 +118,7 @@ func TestAccHybridRunbookWorkerGroup_basic(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

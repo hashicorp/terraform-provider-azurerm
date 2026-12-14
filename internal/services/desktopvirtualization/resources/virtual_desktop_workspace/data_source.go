@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/workspace"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	desktopvirtualizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/desktopvirtualization/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -40,9 +42,14 @@ func (d DataSource) ResourceType() string {
 	return "azurerm_virtual_desktop_workspace"
 }
 
+func (d DataSource) Description() string {
+	return "Use this data source to access information about an existing Virtual Desktop Workspace."
+}
+
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Virtual Desktop Workspace to retrieve.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.WorkspaceName,
@@ -57,18 +64,21 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"friendly_name": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The friendly name for the Virtual Desktop Workspace.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The description for the Virtual Desktop Workspace.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether public network access is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -79,8 +89,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DesktopVirtualization.WorkspacesClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := desktopvirtualizationclient.From(metadata.Client).WorkspacesClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DesktopVirtualizationWorkspaceModel
 			if err := metadata.Decode(&state); err != nil {
