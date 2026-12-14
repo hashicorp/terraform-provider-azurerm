@@ -10,7 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2026-06-02/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	manageddevopspoolsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/manageddevopspools/client"
 )
@@ -50,11 +50,14 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if err != nil {
 					return fmt.Errorf("expanding `identity`: %+v", err)
 				}
-				payload.Identity = expandedIdentity
+				payload.Identity = pointer.To(identity.LegacySystemAndUserAssignedMap{
+					Type:        expandedIdentity.Type,
+					IdentityIds: expandedIdentity.IdentityIds,
+				})
 			}
 
 			if metadata.ResourceData.HasChange("dev_center_project_id") {
-				payload.Properties.DevCenterProjectResourceId = config.DevCenterProjectId
+				payload.Properties.DevCenterProjectResourceId = pointer.To(config.DevCenterProjectId)
 			}
 
 			if metadata.ResourceData.HasChange("maximum_concurrency") {

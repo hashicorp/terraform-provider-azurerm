@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2026-06-02/pools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -57,9 +57,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 			payload := pools.Pool{
 				Name:     pointer.To(config.Name),
 				Location: config.Location,
-				Identity: expandedIdentity,
+				Identity: pointer.To(identity.LegacySystemAndUserAssignedMap{
+					Type:        expandedIdentity.Type,
+					IdentityIds: expandedIdentity.IdentityIds,
+				}),
 				Properties: &pools.PoolProperties{
-					DevCenterProjectResourceId: config.DevCenterProjectId,
+					DevCenterProjectResourceId: pointer.To(config.DevCenterProjectId),
 					MaximumConcurrency:         config.MaximumConcurrency,
 					AgentProfile:               agentProfile,
 					OrganizationProfile:        expandAzureDevOpsOrganizationModel(config.AzureDevOpsOrganization),
