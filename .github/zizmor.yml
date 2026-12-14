@@ -1,0 +1,63 @@
+# Settings for zizmor, which audits the workflows here (make zizmor).
+rules:
+  # only these actions may be used, so a PR that adds another fails until it is listed here on purpose
+  forbidden-uses:
+    config:
+      allow:
+        - actions/cache
+        - actions/cache/*
+        - actions/checkout
+        - actions/download-artifact
+        - actions/github-script
+        - actions/labeler
+        - actions/setup-go
+        - actions/setup-java
+        - actions/stale
+        - actions/upload-artifact
+        - azure/login
+        - bflad/action-milestone-comment
+        - dawidd6/action-download-artifact
+        - dessant/lock-threads
+        - dorny/paths-filter
+        - github/issue-labeler
+        - golang/govulncheck-action
+        - hashicorp/action-setup-bob
+        - hashicorp/actions-generate-metadata
+        - hashicorp/actions-go-build
+        - hashicorp/actions-set-product-version
+        - marocchino/sticky-pull-request-comment
+        - mhausenblas/mkdocs-deploy-gh-pages
+
+  # strict mode wants every workflow to cancel an older run when a newer one starts. PR checks do. these must not:
+  concurrency-limits:
+    ignore:
+      # each run answers one event (a comment, a review, a label, a finished check), and cancelling it would drop that event
+      - changelog-check-add-comment-on-failure.yml
+      - changelog-entry-add-to-pr.yml
+      - changelog-entry-read-on-comment.yml
+      - issue-comment-created.yaml
+      - issue-opened.yaml
+      - milestone-closed.yaml
+      - milestone-link.yaml
+      - pr-assign-reviewer.yaml
+      - pr-changed.yaml
+      - pr-label-ci-failed.yaml
+      - pr-label-size.yaml
+      - pr-label-type.yaml
+      - pr-reviewed.yaml
+      - pr-waiting-response-on-ci-fail.yaml
+      - pr-waiting-response-on-review.yaml
+      - teamcity-remove-label-on-commit.yaml
+      - teamcity-run-tests-on-comment.yaml
+      # a release, a docs publish or a bot's PR that is cut off half way is left half done
+      - auto-pr-go-azure-sdk.yaml
+      - auto-pr-pandora.yaml
+      - build.yml
+      - contributor-docs-publish.yaml
+      - milestone-increment.yaml
+      - provider-release.yml
+      # scheduled housekeeping, which works through a list and should finish it
+      - issue-lock-threads.yaml
+      - pr-close-failing-ci.yaml
+      - pr-close-inactive-drafts.yaml
+      - pr-comment-stale.yaml

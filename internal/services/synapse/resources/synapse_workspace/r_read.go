@@ -137,7 +137,7 @@ func waitSynapseWorkspaceCMKState(ctx context.Context, client *synapse.Workspace
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+		return fmt.Errorf("waiting for %s to update: %+v", id, err)
 	}
 	return nil
 }
@@ -174,7 +174,7 @@ func waitSynapseWorkspaceProvisioningState(ctx context.Context, client *synapse.
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("failed waiting for updating %s: %+v", id, err)
+		return fmt.Errorf("waiting for %s to update: %+v", id, err)
 	}
 	return nil
 }

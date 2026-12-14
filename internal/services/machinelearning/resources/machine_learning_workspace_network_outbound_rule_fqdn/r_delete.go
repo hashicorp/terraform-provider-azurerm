@@ -24,13 +24,8 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			future, err := client.SettingsRuleDelete(ctx, *id)
-			if err != nil {
-				return fmt.Errorf("deleting Machine Learning Workspace FQDN Network Outbound Rule %q (Resource Group %q, Workspace %q): %+v", id.OutboundRuleName, id.ResourceGroupName, id.WorkspaceName, err)
-			}
-
-			if err = future.Poller.PollUntilDone(ctx); err != nil {
-				return fmt.Errorf("waiting for deletion of Machine Learning Workspace FQDN Network Outbound Rule %q (Resource Group %q, Workspace %q): %+v", id.OutboundRuleName, id.ResourceGroupName, id.WorkspaceName, err)
+			if err := client.SettingsRuleDeleteThenPoll(ctx, *id); err != nil {
+				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 
 			return nil
