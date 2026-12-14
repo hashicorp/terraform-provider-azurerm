@@ -13,13 +13,15 @@ on:  # zizmor: ignore[dangerous-triggers]
     types:
       - completed
 
-permissions:
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   assign_reviewer:
+    name: assign_reviewer
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # assigns the reviewer to the PR
+      pull-requests: write # assigns the reviewer to the PR
     steps:
       - name: Get Artifact
         id: get_artifact

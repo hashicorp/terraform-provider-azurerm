@@ -28,19 +28,19 @@ WARNING_MARKER="<!-- ci-failure-warning -->"
 # is not something the contributor can fix.
 MONITORED_CHECKS=(
   # pr-checks-combined.yaml
-  "build"                      # Build
-  "copyright"                  # Copyright Headers
-  "deadcode"                   # Dead Code Check - TODO: drop once it is folded into golangci-lint
-  "depscheck"                  # Vendor Dependencies Check
-  "document-validate"          # Document Validation
-  "gencheck"                   # Generation Check
-  "golangci-lint"              # GoLangCI Linting
-  "quick-checks"               # Quick Checks (gofmt/gofumpt/terrafmt)
-  "shellcheck"                 # ShellCheck Scripts
-  "typos"                      # Spelling
-  "unit-tests"                 # Unit Tests
-  "validate-examples"          # Validate Examples
-  "website-lint"               # Website Linting
+  "build"             # Build
+  "copyright"         # Copyright Headers
+  "deadcode"          # Dead Code Check - TODO: drop once it is folded into golangci-lint
+  "depscheck"         # Vendor Dependencies Check
+  "document-validate" # Document Validation
+  "gencheck"          # Generation Check
+  "golangci-lint"     # GoLangCI Linting
+  "quick-checks"      # Quick Checks (gofmt/gofumpt/terrafmt)
+  "shellcheck"        # Shell Scripts and Makefile (shellcheck, shfmt and checkmake)
+  "typos"             # Spelling
+  "unit-tests"        # Unit Tests
+  "validate-examples" # Validate Examples
+  "website-lint"      # Website Linting
   # standalone pr-check-*.yaml workflows
   "check"                      # Enforce List Resource for New Resources
   "detect"                     # Breaking Schema Changes
@@ -60,14 +60,16 @@ is_monitored_check() {
   return 1
 }
 
-while getopts o:r:t:l flag
-do
+while getopts o:r:t:l flag; do
   case "${flag}" in
-    o) owner=${OPTARG};;
-    r) repo=${OPTARG};;
-    t) token=${OPTARG};;
-    l) DRY_RUN=false;;
-    *) echo "Usage: $0 -o owner -r repo [-t token] [-l]"; exit 1;;
+    o) owner=${OPTARG} ;;
+    r) repo=${OPTARG} ;;
+    t) token=${OPTARG} ;;
+    l) DRY_RUN=false ;;
+    *)
+      echo "Usage: $0 -o owner -r repo [-t token] [-l]"
+      exit 1
+      ;;
   esac
 done
 
@@ -108,9 +110,11 @@ while :; do
     break
   fi
 
+  page_prs=$(jq -c '.[]' <<<"$prs_json")
+
   while IFS= read -r pr; do
     all_prs+=("$pr")
-  done < <(echo "$prs_json" | jq -c '.[]')
+  done <<<"$page_prs"
 
   page=$((page + 1))
 done
@@ -145,6 +149,7 @@ check_ci_status() {
   failed_statuses=$(echo "$status_json" | jq -r '.statuses[] | select(.state == "failure" or .state == "error") | .context' 2>/dev/null || true)
   while IFS= read -r ctx; do
     [[ -z "$ctx" ]] && continue
+    # shellcheck disable=SC2310 # a yes or no question, so it is meant to be asked in a condition
     is_monitored_check "$ctx" || continue
     has_failure=true
     local ts
@@ -159,7 +164,7 @@ check_ci_status() {
     else
       failed_names="$ctx"
     fi
-  done <<< "$failed_statuses"
+  done <<<"$failed_statuses"
 
   # Check check runs (checks API) with pagination, filtered to monitored checks
   local check_page=1
@@ -182,6 +187,7 @@ check_ci_status() {
     failed_run_names=$(echo "$check_runs_json" | jq -r '.check_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .name')
     while IFS= read -r run_name; do
       [[ -z "$run_name" ]] && continue
+      # shellcheck disable=SC2310 # a yes or no question, so it is meant to be asked in a condition
       is_monitored_check "$run_name" || continue
       has_failure=true
 
@@ -198,7 +204,7 @@ check_ci_status() {
       else
         failed_names="$run_name"
       fi
-    done <<< "$failed_run_names"
+    done <<<"$failed_run_names"
 
     if [[ "$page_count" -lt 100 ]]; then
       break
@@ -217,58 +223,58 @@ check_ci_status() {
 get_check_guidance() {
   local check_name=$1
   case "$check_name" in
-    depscheck|"Vendor Dependencies Check")
+    depscheck | "Vendor Dependencies Check")
       echo "Run \`make depscheck\`. Do not modify files in the \`vendor/\` directory directly - instead update dependencies in \`go.mod\` and run \`go mod vendor\`."
       ;;
-    website-lint|"Website Linting")
+    website-lint | "Website Linting")
       echo "Run \`make website-lint\` and \`make document-validate\` locally. Check your documentation files under \`website/\` for formatting issues."
       ;;
-    gencheck|"Generation Check")
+    gencheck | "Generation Check")
       echo "Run \`make generate\` to regenerate any auto-generated code, then commit the changes."
       ;;
-    deadcode|"Dead Code Check")
+    deadcode | "Dead Code Check")
       echo "Run \`make deadcode\` until it passes to remove code nothing uses, then commit the changes. Mark code that should stay with \`//nolint:deadcode\`."
       ;;
-    golangci-lint|"GoLangCI Linting")
+    golangci-lint | "GoLangCI Linting")
       echo "Run the Go linter locally with \`make lint\` and fix any reported issues (\`make lint-fix\` fixes most of them)."
       ;;
-    detect|"Breaking Schema Changes")
+    detect | "Breaking Schema Changes")
       echo "Your changes contain breaking schema changes. Please review the [breaking changes guide](contributing/topics/guide-breaking-changes.md) and ensure any breaking changes are behind the appropriate feature flag."
       ;;
-    unit-tests|"Unit Tests")
+    unit-tests | "Unit Tests")
       echo "Run \`make test\` locally to reproduce and fix the failing unit tests."
       ;;
-    test|"Check for new usages of deprecated functionality")
+    test | "Check for new usages of deprecated functionality")
       echo "Your changes introduce new usages of deprecated functions or patterns. Check the job output for which ones and use the recommended replacement instead."
       ;;
-    shellcheck|"ShellCheck Scripts")
-      echo "Run \`make shellcheck\` to check shell scripts for issues."
+    shellcheck | "Shell Scripts and Makefile")
+      echo "Run \`make shellcheck\` to check shell scripts for issues, \`make shfmt-fix\` to format them and \`make checkmake\` to check the GNUmakefile."
       ;;
-    validate-examples|"Validate Examples")
+    validate-examples | "Validate Examples")
       echo "Run \`make validate-examples\` to check that your example configurations are valid."
       ;;
-    preview-api-version-linter|"Preview API Version Linter")
+    preview-api-version-linter | "Preview API Version Linter")
       echo "Check that any API version references are not using preview versions unless explicitly required."
       ;;
-    build|"Build")
+    build | "Build")
       echo "Run \`make build\` locally to find and fix the compilation errors."
       ;;
-    copyright|"Copyright Headers")
+    copyright | "Copyright Headers")
       echo "Run \`make copyright-fix\` locally to add the missing copyright headers, then commit the result."
       ;;
-    document-validate|"Document Validation")
+    document-validate | "Document Validation")
       echo "Run \`make document-validate\` locally to check the website documentation against the resource schemas (\`make document-fix\` fixes most issues)."
       ;;
-    quick-checks|"Quick Checks")
+    quick-checks | "Quick Checks")
       echo "Run \`make quick-checks\` locally to check formatting (gofmt/gofumpt) and terraform blocks (terrafmt). \`make lint-fix\` fixes formatting issues automatically."
       ;;
-    typos|"Spelling")
+    typos | "Spelling")
       echo "Run \`make typos\` locally to reproduce and \`make typos-fix\` to fix the spelling errors."
       ;;
-    check|"Enforce List Resource for New Resources")
+    check | "Enforce List Resource for New Resources")
       echo "New resources must include a list implementation (\`*_resource_list.go\`). See the [list resource guide](contributing/topics/guide-list-resource.md), or explain in the PR why listing is not possible so a maintainer can apply the \`allow-without-list\` label."
       ;;
-    provider-tests|"Provider Tests")
+    provider-tests | "Provider Tests")
       echo "The provider-level acceptance tests failed. Run \`make testacc TEST=./internal/provider TESTARGS=\"-run '^TestAcc'\"\` locally to reproduce."
       ;;
     *)
@@ -288,7 +294,7 @@ build_guidance() {
   local guidance=$'\n\n**Failing checks and how to fix them:**\n'
   local seen=""
 
-  IFS=',' read -ra checks <<< "$failed_checks"
+  IFS=',' read -ra checks <<<"$failed_checks"
   for check in "${checks[@]}"; do
     # Deduplicate
     if echo "$seen" | grep -qF "|${check}|"; then
@@ -368,7 +374,7 @@ for pr in "${all_prs[@]}"; do
   # Handle both GNU date (Linux) and BSD date (macOS)
   failed_epoch=$(date -d "$ci_failed_since" +%s 2>/dev/null || date -jf "%Y-%m-%dT%H:%M:%SZ" "$ci_failed_since" +%s 2>/dev/null || date -jf "%Y-%m-%dT%T%z" "$ci_failed_since" +%s)
   now_epoch=$(date -u +%s)
-  days_since=$(( (now_epoch - failed_epoch) / 86400 ))
+  days_since=$(((now_epoch - failed_epoch) / 86400))
 
   echo "  ↳ CI failing since: ${ci_failed_since} (${days_since} days)"
   if [[ -n "$ci_failed_checks" ]]; then
@@ -399,14 +405,14 @@ Thank you for your understanding!"
         -H "Authorization: Bearer $token" \
         -H "X-GitHub-Api-Version: 2022-11-28" \
         "${API_BASE}/issues/${pr_number}/comments" \
-        -d "$json_payload" > /dev/null
+        -d "$json_payload" >/dev/null
 
       curl -s -L -X PATCH \
         -H "Accept: application/vnd.github+json" \
         -H "Authorization: Bearer $token" \
         -H "X-GitHub-Api-Version: 2022-11-28" \
         "${API_BASE}/pulls/${pr_number}" \
-        -d '{"state":"closed"}' > /dev/null
+        -d '{"state":"closed"}' >/dev/null
       echo "  ↳ Closed and commented"
     else
       echo "  ↳ (dry run - would close and comment)"
@@ -439,7 +445,7 @@ If you need help, please leave a comment and we will do our best to assist. Than
         -H "Authorization: Bearer $token" \
         -H "X-GitHub-Api-Version: 2022-11-28" \
         "${API_BASE}/issues/${pr_number}/comments" \
-        -d "$json_payload" > /dev/null
+        -d "$json_payload" >/dev/null
       echo "  ↳ Warning comment posted"
     else
       echo "  ↳ (dry run - would post warning comment)"
