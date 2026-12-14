@@ -126,6 +126,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			WriteOnly:     true,
+			ValidateFunc:  validation.StringIsNotEmpty,
 			RequiredWith:  []string{"administrator_login", "administrator_login_password_wo", "administrator_login_password_wo_version"},
 			AtLeastOneOf:  []string{"administrator_login_password", "administrator_login_password_wo", "azure_active_directory_administrator"},
 			ConflictsWith: []string{"administrator_login_password"},
