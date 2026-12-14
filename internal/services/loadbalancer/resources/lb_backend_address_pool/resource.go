@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,12 +16,13 @@ const backendAddressPoolResourceName = "azurerm_lb_backend_address_pool"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceArmLoadBalancerBackendAddressPoolCreateUpdate,
-		Update: resourceArmLoadBalancerBackendAddressPoolCreateUpdate,
-		Read:   resourceArmLoadBalancerBackendAddressPoolRead,
-		Delete: resourceArmLoadBalancerBackendAddressPoolDelete,
+		Description: "Manages a Load Balancer Backend Address Pool.",
+		Create:      resourceArmLoadBalancerBackendAddressPoolCreateUpdate,
+		Update:      resourceArmLoadBalancerBackendAddressPoolCreateUpdate,
+		Read:        resourceArmLoadBalancerBackendAddressPoolRead,
+		Delete:      resourceArmLoadBalancerBackendAddressPoolDelete,
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&loadbalancers.LoadBalancerBackendAddressPoolId{}),
 		},
 

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/containerapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -398,6 +399,7 @@ func TestAccContainerAppResource_removeDaprAppPort(t *testing.T) {
 		{
 			Config: r.completeUpdate_withNoDaprAppPort(data, "rev2"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("dapr.0.app_port").HasValue("0"),
 			),
 		},
@@ -643,13 +645,13 @@ func TestAccContainerAppResource_ingressStickySessionsSticky(t *testing.T) {
 	})
 }
 
-func (r ContainerAppResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ContainerAppResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := containerapps.ParseContainerAppID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.ContainerApps.ContainerAppClient.Get(ctx, *id)
+	resp, err := containerappsclient.From(client).ContainerAppClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

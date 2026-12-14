@@ -16,13 +16,14 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/devcenters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devcenter/2025-02-01/projects"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devcenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devcenter/client"
 )
 
 func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DevCenter.V20250201.Projects
+			client := devcenterclient.From(metadata.Client).V20250201.Projects
 			schema := DevCenterProjectResourceSchema{}
 
 			id, err := projects.ParseProjectID(metadata.ResourceData.Id())
@@ -46,7 +47,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 				identity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 				if err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				schema.Identity = pointer.From(identity)
 

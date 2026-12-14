@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2025-08-01/servers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,10 +24,11 @@ var postgresqlFlexibleServerResourceName = "azurerm_postgresql_flexible_server"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourcePostgresqlFlexibleServerCreate,
-		Read:   resourcePostgresqlFlexibleServerRead,
-		Update: resourcePostgresqlFlexibleServerUpdate,
-		Delete: resourcePostgresqlFlexibleServerDelete,
+		Description: "Manages a PostgreSQL Flexible Server.",
+		Create:      resourcePostgresqlFlexibleServerCreate,
+		Read:        resourcePostgresqlFlexibleServerRead,
+		Update:      resourcePostgresqlFlexibleServerUpdate,
+		Delete:      resourcePostgresqlFlexibleServerDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(1 * time.Hour),
@@ -160,7 +161,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 				if diff.Get("storage_type").(string) == string(servers.StorageTypePremiumVTwoLRS) {
 					version := diff.Get("version").(string)
-					if version == string(servers.PostgresMajorVersionOneOne) || version == string(servers.PostgresMajorVersionOneTwo) || version == string(servers.PostgresMajorVersionOneThree) {
+					if version == postgresqlVersion11 || version == postgresqlVersion12 || version == postgresqlVersion13 {
 						return fmt.Errorf("PostgreSQL version `%s` is not supported when `storage_type` is `PremiumV2_LRS`", version)
 					}
 
@@ -240,7 +241,7 @@ func RegisterResource() *pluginsdk.Resource {
 				versionOld, versionNew := diff.GetChange("version")
 				// version should be set since cluster only support pg17+
 				if version, err := strconv.ParseInt(versionNew.(string), 10, 32); err != nil {
-					return fmt.Errorf("parsing `version` %q: %v", versionNew.(string), err)
+					return fmt.Errorf("parsing `version` %q: %+v", versionNew.(string), err)
 				} else if version < 17 {
 					return errors.New("`cluster` is only supported for PostgreSQL major version 17 or above")
 				}

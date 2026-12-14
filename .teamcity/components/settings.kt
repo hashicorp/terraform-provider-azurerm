@@ -52,7 +52,7 @@ var serviceTestConfigurationOverrides = mapOf(
         "apimanagement" to testConfiguration(locationOverride = LocationConfiguration("germanywestcentral", "eastus2", "westus2", false)),
 
         // App Service Plans for Linux are currently unavailable in WestUS2
-        "appservice" to testConfiguration(daysOfWeek = "2,4,6", locationOverride = LocationConfiguration("germanywestcentral", "westus2", "eastus2", false), maxConcurrentBuilds = 1),
+        "appservice" to testConfiguration(daysOfWeek = "2,4,6", locationOverride = LocationConfiguration("germanywestcentral", "westeurope", "eastus2", false), maxConcurrentBuilds = 1),
 
         // Arc Kubernetes Provisioned Cluster is only available in certain locations
         "arckubernetes" to testConfiguration(locationOverride = LocationConfiguration("australiaeast", "eastus", "westeurope", true)),
@@ -80,7 +80,7 @@ var serviceTestConfigurationOverrides = mapOf(
         "cognitive" to testConfiguration(daysOfWeek = "2,4,6", locationOverride = LocationConfiguration("westeurope", "eastus", "southcentralus", true)),
 
         // Cosmos is only available in certain locations
-        "cosmos" to testConfiguration(locationOverride = LocationConfiguration("westus", "northeurope", "eastus2", true)),
+        "cosmos" to testConfiguration(locationOverride = LocationConfiguration("westus", "eastus", "eastus2", true)),
 
         // Confidential Ledger
         "confidentialledger" to testConfiguration(parallelism = 1, locationOverride = LocationConfiguration("eastus","southeastasia","westeurope", false)),
@@ -121,6 +121,9 @@ var serviceTestConfigurationOverrides = mapOf(
 
         // HSM has low quota and potentially slow recycle time, Only run on Mondays
         "hsm" to testConfiguration(parallelism = 1, daysOfWeek = "1"),
+
+        // HorizonDB is only available in certain locations
+        "horizondb" to testConfiguration(locationOverride = LocationConfiguration("koreacentral", "japaneast", "eastus", false)),
 
         // IoT Central is only available in certain locations
         "iotcentral" to testConfiguration(locationOverride = LocationConfiguration("westeurope", "southeastasia", "eastus2", false)),

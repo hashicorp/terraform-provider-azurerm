@@ -16,8 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -140,11 +140,10 @@ func TestAccIotHubDeviceUpdateInstance_writeOnlyConnectionString(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_iothub_device_update_instance", "test")
 	r := IotHubDeviceUpdateInstanceResource{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.writeOnlyPassword(data, "azurerm_storage_account.test.primary_connection_string", 1),
@@ -164,11 +163,10 @@ func TestAccIotHubDeviceUpdateInstance_updateToWriteOnlyConnectionString(t *test
 	data := acceptance.BuildTestData(t, "azurerm_iothub_device_update_instance", "test")
 	r := IotHubDeviceUpdateInstanceResource{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.complete(data),
@@ -189,13 +187,13 @@ func TestAccIotHubDeviceUpdateInstance_updateToWriteOnlyConnectionString(t *test
 	})
 }
 
-func (r IotHubDeviceUpdateInstanceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r IotHubDeviceUpdateInstanceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := deviceupdates.ParseInstanceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.IoTHub.DeviceUpdatesClient
+	client := iothubclient.From(clients).DeviceUpdatesClient
 	resp, err := client.InstancesGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {

@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/zones"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -33,14 +35,20 @@ func (DataSource) ResourceType() string {
 	return "azurerm_dns_zone"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing DNS Zone."
+}
+
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the DNS Zone.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 
 		"resource_group_name": {
+			Description: "The name of the Resource Group where the DNS Zone exists. If the Name of the Resource Group is not provided, the first DNS Zone from the list of DNS Zones in your subscription that matches `name` will be returned.",
 			// TODO: we need a CommonSchema type for this which doesn't have ForceNew
 			Type:     pluginsdk.TypeString,
 			Optional: true,
@@ -52,20 +60,23 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"number_of_record_sets": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "The number of records already in the zone.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"max_number_of_record_sets": {
-			Type:     pluginsdk.TypeInt,
-			Computed: true,
+			Description: "Maximum number of Records in the zone.",
+			Type:        pluginsdk.TypeInt,
+			Computed:    true,
 		},
 
 		"name_servers": {
-			Type:     pluginsdk.TypeSet,
-			Computed: true,
-			Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			Set:      pluginsdk.HashString,
+			Description: "A list of values that make up the NS record for the zone.",
+			Type:        pluginsdk.TypeSet,
+			Computed:    true,
+			Set:         pluginsdk.HashString,
+			Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -85,8 +96,8 @@ func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Dns.Zones
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := dnsclient.From(metadata.Client).Zones
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DnsZoneDataResourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -162,7 +173,7 @@ func findZone(ctx context.Context, client *zones.ZonesClient, subscriptionId, na
 
 	id, err := zones.ParseDnsZoneIDInsensitively(*found.Id)
 	if err != nil {
-		return nil, nil, fmt.Errorf("parsing %q as a DNS Zone ID: %+v", *found.Id, err)
+		return nil, nil, err
 	}
 	return &found, &id.ResourceGroupName, nil
 }

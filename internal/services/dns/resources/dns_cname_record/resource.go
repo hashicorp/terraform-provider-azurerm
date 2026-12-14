@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/recordsets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/resources/dns_cname_record/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,10 +18,11 @@ const azureDnsCNameRecordResourceName = "azurerm_dns_cname_record"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDnsCNameRecordCreate,
-		Read:   resourceDnsCNameRecordRead,
-		Update: resourceDnsCNameRecordUpdate,
-		Delete: resourceDnsCNameRecordDelete,
+		Description: "Enables you to manage DNS CNAME Records within Azure DNS.",
+		Create:      resourceDnsCNameRecordCreate,
+		Read:        resourceDnsCNameRecordRead,
+		Update:      resourceDnsCNameRecordUpdate,
+		Delete:      resourceDnsCNameRecordDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&recordsets.RecordTypeId{}),
 		},
 

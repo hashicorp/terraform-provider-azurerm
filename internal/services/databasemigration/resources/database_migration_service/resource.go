@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datamigration/2021-06-30/serviceresource"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,13 +14,14 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDatabaseMigrationServiceCreate,
-		Read:   resourceDatabaseMigrationServiceRead,
-		Update: resourceDatabaseMigrationServiceUpdate,
-		Delete: resourceDatabaseMigrationServiceDelete,
+		Description: "Manages an Azure Database Migration Service.",
+		Create:      resourceDatabaseMigrationServiceCreate,
+		Read:        resourceDatabaseMigrationServiceRead,
+		Update:      resourceDatabaseMigrationServiceUpdate,
+		Delete:      resourceDatabaseMigrationServiceDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&serviceresource.ServiceId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&serviceresource.ServiceId{}),
 		},
 

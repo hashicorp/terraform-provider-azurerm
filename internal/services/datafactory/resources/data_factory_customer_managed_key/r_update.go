@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 )
 
@@ -20,7 +21,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.DataFactory.Factories
+			client := datafactoryclient.From(metadata.Client).Factories
 
 			var customerManagedKey DataFactoryCustomerManagedKeyModel
 			if err := metadata.Decode(&customerManagedKey); err != nil {
@@ -50,7 +51,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("customer_managed_key_id") {
 				keyVaultKey, err := keyvault.ParseNestedItemID(customerManagedKey.CustomerManagedKeyID, keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey)
 				if err != nil {
-					return fmt.Errorf("could not parse Key Vault Key ID: %+v", err)
+					return err
 				}
 				encryption.VaultBaseURL = keyVaultKey.KeyVaultBaseURL
 				encryption.KeyName = keyVaultKey.Name

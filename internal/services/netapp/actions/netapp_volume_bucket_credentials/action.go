@@ -11,11 +11,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/framework/typehelpers"
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/buckets"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/action/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 )
 
 type Action struct {
@@ -44,9 +46,9 @@ func (a *Action) Schema(_ context.Context, _ action.SchemaRequest, response *act
 		MarkdownDescription: "Generates an S3 access key / secret key pair for an Azure NetApp Files Volume Bucket and stores it in the Azure Key Vault configured on the parent bucket.",
 		Attributes: map[string]schema.Attribute{
 			"bucket_id": schema.StringAttribute{
-				Required:            true,
 				Description:         "The ARM ID of the NetApp Volume Bucket the credentials apply to.",
 				MarkdownDescription: "The ARM ID of the NetApp Volume Bucket the credentials apply to.",
+				Required:            true,
 				Validators: []validator.String{
 					typehelpers.WrappedStringValidator{
 						Func: buckets.ValidateBucketID,
@@ -55,22 +57,23 @@ func (a *Action) Schema(_ context.Context, _ action.SchemaRequest, response *act
 			},
 
 			"key_pair_expiry_days": schema.Int64Attribute{
+				Description:         "Number of days the generated key pair is valid for.",
+				MarkdownDescription: "Number of days the generated key pair is valid for.",
 				Required:            true,
-				Description:         "Number of days the generated key pair is valid for. Must be at least `1`.",
-				MarkdownDescription: "Number of days the generated key pair is valid for. Must be at least `1`.",
+				Validators:          []validator.Int64{int64validator.AtLeast(1)},
 			},
 
 			"timeout": schema.StringAttribute{
+				Description:         "Timeout duration for the bucket credentials generation to complete. Defaults to `1h`.", // azignore:AZS014 - an action cannot set a Default in its schema
+				MarkdownDescription: "Timeout duration for the bucket credentials generation to complete. Defaults to `1h`.", // azignore:AZS014 - an action cannot set a Default in its schema
 				Optional:            true,
-				Description:         "Timeout duration for the bucket credentials generation to complete. Defaults to `1h`.",
-				MarkdownDescription: "Timeout duration for the bucket credentials generation to complete. Defaults to `1h`.",
 			},
 		},
 	}
 }
 
 func (a *Action) Invoke(ctx context.Context, request action.InvokeRequest, response *action.InvokeResponse) {
-	client := a.Client.NetApp.BucketsClient
+	client := netappclient.From(a.Client).BucketsClient
 
 	model := NetAppVolumeBucketCredentialsActionModel{}
 
@@ -94,7 +97,7 @@ func (a *Action) Invoke(ctx context.Context, request action.InvokeRequest, respo
 
 	id, err := buckets.ParseBucketID(model.BucketID.ValueString())
 	if err != nil {
-		sdk.SetResponseErrorDiagnostic(response, fmt.Sprintf("parsing bucket id %s", model.BucketID.ValueString()), err)
+		sdk.SetResponseErrorDiagnostic(response, "parsing bucket id "+model.BucketID.ValueString(), err)
 		return
 	}
 

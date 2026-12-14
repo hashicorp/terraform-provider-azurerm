@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/loadtestservice/2025-09-01/playwrightworkspaces"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadtestserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadtestservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -35,8 +37,9 @@ type PlaywrightWorkspaceDataSourceModel struct {
 func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of this Playwright Workspace.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[a-zA-Z0-9-]{3,24}$`),
 				"length of `name` must be between 3 and 24 characters (inclusive) and contain only numbers, letters, and hyphens (-)"),
@@ -51,13 +54,15 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"location": commonschema.LocationComputed(),
 
 		"dataplane_uri": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The data plane service API URI of the Playwright Workspace.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"uuid": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID in GUID format of the Playwright Workspace.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -72,12 +77,16 @@ func (DataSource) ResourceType() string {
 	return "azurerm_playwright_workspace"
 }
 
+func (DataSource) Description() string {
+	return "Use this data source to access information about an existing Playwright Workspace."
+}
+
 func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.LoadTestService.PlaywrightWorkspacesClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := loadtestserviceclient.From(metadata.Client).PlaywrightWorkspacesClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state PlaywrightWorkspaceDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

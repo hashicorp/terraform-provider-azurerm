@@ -5,14 +5,14 @@ package dynatrace_tag_rules
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dynatrace/2023-04-27/monitors"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "Name of the Dynatrace tag rules.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +20,7 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"monitor_id": {
+			Description:  "Name of the Dynatrace monitor.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,37 +28,43 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"log_rule": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Description: "Set of rules for sending logs for the Monitor resource.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"send_azure_active_directory_logs_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Send Azure Active Directory logs.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"send_activity_logs_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Send Activity logs.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"send_subscription_logs_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Send Subscription logs.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"filtering_tag": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "Filtering tag for the log rule.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"action": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
+									Description: "Action of the filtering tag.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
 										"Include",
 										"Exclude",
@@ -65,12 +72,14 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 								},
 
 								"name": {
+									Description:  "Name of the filtering tag.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"value": {
+									Description:  "Value of the filtering tag.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
@@ -83,19 +92,22 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"metric_rule": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Description: "Set of rules for sending metrics for the Monitor resource.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			MaxItems:    1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"filtering_tag": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
+						Description: "Filtering tag for the metric rule.",
+						Type:        pluginsdk.TypeList,
+						Optional:    true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"action": {
-									Type:     pluginsdk.TypeString,
-									Required: true,
+									Description: "Action of the filtering tag.",
+									Type:        pluginsdk.TypeString,
+									Required:    true,
 									ValidateFunc: validation.StringInSlice([]string{
 										"Include",
 										"Exclude",
@@ -103,12 +115,14 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 								},
 
 								"name": {
+									Description:  "Name of the filtering tag.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
 								},
 
 								"value": {
+									Description:  "Value of the filtering tag.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ValidateFunc: validation.StringIsNotEmpty,
@@ -117,9 +131,10 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 						},
 					},
 					"sending_metrics_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "If sending metrics is enabled.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 				},
 			},
@@ -127,6 +142,6 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

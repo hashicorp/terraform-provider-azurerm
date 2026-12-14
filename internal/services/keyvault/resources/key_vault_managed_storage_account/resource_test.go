@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -173,7 +175,7 @@ provider "azurerm" {
 provider "azuread" {}
 
 data "azuread_service_principal" "test" {
-  # https://docs.microsoft.com/azure/key-vault/secrets/overview-storage-keys-powershell#service-principal-application-id
+  # https://learn.microsoft.com/azure/key-vault/secrets/overview-storage-keys-powershell#service-principal-application-id
   # application_id = "cfa8b339-82a2-471a-a3c9-0fc0be7a4093"
   display_name = "Azure Key Vault"
 }
@@ -273,8 +275,8 @@ resource "azurerm_key_vault" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString, data.RandomString)
 }
 
-func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	subscriptionId := client.Account.SubscriptionId
+func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	subscriptionId := account.From(client).SubscriptionId
 
 	id, err := keyvault.ParseNestedItemID(state.ID, keyvault.VersionTypeAny, keyvault.NestedItemTypeStorage)
 	if err != nil {
@@ -282,21 +284,29 @@ func (KeyVaultManagedStorageAccountResource) Exists(ctx context.Context, client 
 	}
 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
-	keyVaultIdRaw, err := client.KeyVault.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
-	if err != nil || keyVaultIdRaw == nil {
+	keyVaultIdRaw, err := keyvaultclient.From(client).KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
+	if err != nil {
 		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+	}
+
+	if keyVaultIdRaw == nil {
+		return nil, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: `keyVaultIdRaw` was nil", id.KeyVaultBaseURL)
 	}
 	keyVaultId, err := commonids.ParseKeyVaultID(*keyVaultIdRaw)
 	if err != nil {
 		return nil, err
 	}
 
-	ok, err := client.KeyVault.Exists(ctx, *keyVaultId)
-	if err != nil || !ok {
-		return nil, fmt.Errorf("checking if key vault %q for Managed Storage Account %q in Vault at url %q exists: %v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
+	ok, err := keyvaultclient.From(client).Exists(ctx, *keyVaultId)
+	if err != nil {
+		return nil, fmt.Errorf("checking if key vault %q for Managed Storage Account %q in Vault at url %q exists: %+v", *keyVaultId, id.Name, id.KeyVaultBaseURL, err)
 	}
 
-	resp, err := client.KeyVault.ManagementClient.GetStorageAccount(ctx, id.KeyVaultBaseURL, id.Name)
+	if !ok {
+		return nil, fmt.Errorf("key vault %q for Managed Storage Account %q in Vault at url %q was not found", *keyVaultId, id.Name, id.KeyVaultBaseURL)
+	}
+
+	resp, err := keyvaultclient.From(client).ManagementClient.GetStorageAccount(ctx, id.KeyVaultBaseURL, id.Name)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Key Vault Managed Storage Account %q: %+v", state.ID, err)
 	}

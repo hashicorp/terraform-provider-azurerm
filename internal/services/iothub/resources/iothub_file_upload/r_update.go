@@ -5,6 +5,7 @@ package iothub_file_upload
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	devices "github.com/jackofallops/kermit/sdk/iothub/2022-04-30-preview/iothub" // azignore:AZG010 - package name does not match its path
 )
@@ -19,7 +21,7 @@ import (
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.IoTHub.ResourceClient
+			client := iothubclient.From(metadata.Client).ResourceClient
 
 			var state IotHubFileUploadResourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -95,7 +97,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("identity_id") {
 				if state.IdentityId != "" {
 					if state.AuthenticationType != string(devices.AuthenticationTypeIdentityBased) {
-						return fmt.Errorf("`identity_id` can only be specified when `authentication_type` is `identityBased`")
+						return errors.New("`identity_id` can only be specified when `authentication_type` is `identityBased`")
 					}
 					storageEndpoint.Identity = &devices.ManagedIdentity{
 						UserAssignedIdentity: pointer.To(state.IdentityId),

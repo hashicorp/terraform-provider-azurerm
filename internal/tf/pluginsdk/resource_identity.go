@@ -101,13 +101,15 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 		return fmt.Errorf("getting identity: %+v", err)
 	}
 
-	identityString := "/"
+	var identityBuilder strings.Builder
+	identityBuilder.WriteString("/")
+
 	segments := id.Segments()
 	numSegments := len(segments)
 	for idx, segment := range segments {
 		switch segment.Type {
 		case resourceids.StaticSegmentType, resourceids.ResourceProviderSegmentType:
-			identityString += pointer.From(segment.FixedValue) + "/"
+			identityBuilder.WriteString(pointer.From(segment.FixedValue) + "/")
 		}
 
 		if SegmentTypeSupported(segment.Type) {
@@ -128,18 +130,18 @@ func ValidateResourceIdentityData(d *schema.ResourceData, id resourceids.Resourc
 			}
 
 			if err := identity.Set(name, value); err != nil {
-				return fmt.Errorf("error setting id: %+v", err)
+				return fmt.Errorf("setting id: %+v", err)
 			}
 
-			identityString += value + "/"
+			identityBuilder.WriteString(value + "/")
 		}
 	}
 
-	identityString = strings.TrimRight(identityString, "/")
+	identityString := strings.TrimRight(identityBuilder.String(), "/")
 
 	parser := resourceids.NewParserFromResourceIdType(id)
 	if _, err := parser.Parse(identityString, true); err != nil {
-		return fmt.Errorf("parsing after building Resource ID: %s", err)
+		return fmt.Errorf("parsing after building Resource ID: %+v", err)
 	}
 
 	d.SetId(identityString)
@@ -165,7 +167,7 @@ func resourceIdentityData(identity *schema.IdentityData, id resourceids.Resource
 	parser := resourceids.NewParserFromResourceIdType(id)
 	parsed, err := parser.Parse(id.ID(), true)
 	if err != nil {
-		return fmt.Errorf("parsing resource ID: %s", err)
+		return fmt.Errorf("parsing resource ID: %+v", err)
 	}
 
 	segments := id.Segments()

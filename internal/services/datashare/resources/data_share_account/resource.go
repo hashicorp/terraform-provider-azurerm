@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datashare/2019-11-01/account"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDataShareAccountCreate,
-		Read:   resourceDataShareAccountRead,
-		Update: resourceDataShareAccountUpdate,
-		Delete: resourceDataShareAccountDelete,
+		Description: "Manages a Data Share Account.",
+		Create:      resourceDataShareAccountCreate,
+		Read:        resourceDataShareAccountRead,
+		Update:      resourceDataShareAccountUpdate,
+		Delete:      resourceDataShareAccountDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -28,7 +28,7 @@ func RegisterResource() *pluginsdk.Resource {
 		},
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&account.AccountId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&account.AccountId{}),
 		},
 

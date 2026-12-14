@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/resources/key_vault/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -18,14 +17,15 @@ var keyVaultResourceName = "azurerm_key_vault"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceKeyVaultCreate,
-		Read:   resourceKeyVaultRead,
-		Update: resourceKeyVaultUpdate,
-		Delete: resourceKeyVaultDelete,
+		Description: "Manages a Key Vault.",
+		Create:      resourceKeyVaultCreate,
+		Read:        resourceKeyVaultRead,
+		Update:      resourceKeyVaultUpdate,
+		Delete:      resourceKeyVaultDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.KeyVaultId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.KeyVaultId{}),
 		},
 

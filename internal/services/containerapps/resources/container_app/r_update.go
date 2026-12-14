@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/containerapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/helpers"
 )
 
@@ -22,7 +23,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.ContainerAppClient
+			client := containerappsclient.From(metadata.Client).ContainerAppClient
 
 			id, err := containerapps.ParseContainerAppID(metadata.ResourceData.Id())
 			if err != nil {
@@ -41,8 +42,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			model := existing.Model
 
-			if model.Properties == nil {
-				return fmt.Errorf("retrieving properties for %s for update: %+v", *id, err)
+			if model == nil || model.Properties == nil {
+				return fmt.Errorf("retrieving properties for %s for update: `properties` was nil", *id)
 			}
 
 			if model.Properties.Configuration == nil {
@@ -51,9 +52,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			// Delta-updates need the secrets back from the list API, or we'll end up removing them or erroring out.
 			secretsResp, err := client.ListSecrets(ctx, *id)
-			if err != nil || secretsResp.Model == nil {
+			if err != nil {
 				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
 					return fmt.Errorf("retrieving secrets for update for %s: %+v", *id, err)
+				}
+			} else if secretsResp.Model == nil {
+				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
+					return fmt.Errorf("retrieving secrets for update for %s: `model` was nil", *id)
 				}
 			}
 			model.Properties.Configuration.Secrets = helpers.UnpackContainerSecretsCollection(secretsResp.Model)

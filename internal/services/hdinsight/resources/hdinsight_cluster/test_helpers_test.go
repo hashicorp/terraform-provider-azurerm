@@ -12,19 +12,20 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hdinsightclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type HDInsightHBaseClusterResource struct{}
 
-func (r HDInsightHBaseClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r HDInsightHBaseClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseHDInsightClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HDInsight.Clusters.Get(ctx, *id)
+	resp, err := hdinsightclient.From(clients).Clusters.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading HBase %s: %+v", id, err)
 	}
@@ -184,13 +185,13 @@ resource "azurerm_storage_container" "test" {
 
 type HDInsightHadoopClusterResource struct{}
 
-func (r HDInsightHadoopClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r HDInsightHadoopClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseHDInsightClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HDInsight.Clusters.Get(ctx, *id)
+	resp, err := hdinsightclient.From(clients).Clusters.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Hadoop %s: %+v", id, err)
 	}
@@ -350,13 +351,13 @@ resource "azurerm_storage_container" "test" {
 
 type HDInsightInteractiveQueryClusterResource struct{}
 
-func (r HDInsightInteractiveQueryClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r HDInsightInteractiveQueryClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseHDInsightClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HDInsight.Clusters.Get(ctx, *id)
+	resp, err := hdinsightclient.From(clients).Clusters.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading HDInsight Interactive Query Cluster (%s): %+v", id.String(), err)
 	}
@@ -515,13 +516,13 @@ resource "azurerm_storage_container" "test" {
 
 type HDInsightKafkaClusterResource struct{}
 
-func (r HDInsightKafkaClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r HDInsightKafkaClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseHDInsightClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HDInsight.Clusters.Get(ctx, *id)
+	resp, err := hdinsightclient.From(clients).Clusters.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Kafka %s: %+v", id, err)
 	}
@@ -751,13 +752,13 @@ resource "azurerm_storage_container" "test" {
 
 type HDInsightSparkClusterResource struct{}
 
-func (r HDInsightSparkClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r HDInsightSparkClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseHDInsightClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HDInsight.Clusters.Get(ctx, *id)
+	resp, err := hdinsightclient.From(clients).Clusters.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Spark %s: %+v", id, err)
 	}

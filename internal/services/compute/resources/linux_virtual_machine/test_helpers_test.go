@@ -11,14 +11,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type ImageResource struct{}
 
-func (ImageResource) generalizeVirtualMachine() func(context.Context, *clients.Client, *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (ImageResource) generalizeVirtualMachine() func(context.Context, sdk.ClientProvider, *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 		if err != nil {
 			return err
@@ -31,12 +32,12 @@ func (ImageResource) generalizeVirtualMachine() func(context.Context, *clients.C
 		}
 
 		log.Printf("[DEBUG] Deallocating VM..")
-		if err := client.Compute.VirtualMachinesClient.DeallocateThenPoll(ctx, *id, virtualmachines.DefaultDeallocateOperationOptions()); err != nil {
+		if err := computeclient.From(client).VirtualMachinesClient.DeallocateThenPoll(ctx, *id, virtualmachines.DefaultDeallocateOperationOptions()); err != nil {
 			return fmt.Errorf("Bad: deallocating %s: %+v", *id, err)
 		}
 
 		log.Printf("[DEBUG] Generalizing VM..")
-		if _, err = client.Compute.VirtualMachinesClient.Generalize(ctx, *id); err != nil {
+		if _, err = computeclient.From(client).VirtualMachinesClient.Generalize(ctx, *id); err != nil {
 			return fmt.Errorf("Bad: Generalizing %s: %+v", *id, err)
 		}
 
@@ -44,7 +45,7 @@ func (ImageResource) generalizeVirtualMachine() func(context.Context, *clients.C
 	}
 }
 
-func (ImageResource) virtualMachineExists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (ImageResource) virtualMachineExists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	id, err := virtualmachines.ParseVirtualMachineID(state.ID)
 	if err != nil {
 		return err
@@ -55,7 +56,7 @@ func (ImageResource) virtualMachineExists(ctx context.Context, client *clients.C
 		ctx, cancel = context.WithTimeout(ctx, 5*time.Minute)
 		defer cancel()
 	}
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx, *id, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx, *id, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return fmt.Errorf("%s does not exist", *id)

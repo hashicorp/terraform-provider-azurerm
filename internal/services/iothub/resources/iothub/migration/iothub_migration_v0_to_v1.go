@@ -7,8 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,21 +22,21 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"location": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
 
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
 
 		"sku": {
 			Type:     pluginsdk.TypeList,
-			MaxItems: 1,
 			Required: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -94,8 +92,8 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 		"file_upload": {
 			Type:     pluginsdk.TypeList,
-			MaxItems: 1,
 			Optional: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"connection_string": {
@@ -214,7 +212,10 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Optional: true,
 					},
 
-					"resource_group_name": commonschema.ResourceGroupNameOptional(),
+					"resource_group_name": {
+						Type:     pluginsdk.TypeString,
+						Optional: true,
+					},
 				},
 			},
 		},
@@ -239,11 +240,11 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Default:  "true",
 					},
 					"endpoint_names": {
-						Type: pluginsdk.TypeList,
+						Type:     pluginsdk.TypeList,
+						Required: true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
-						Required: true,
 					},
 					"enabled": {
 						Type:     pluginsdk.TypeBool,
@@ -254,11 +255,11 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"enrichment": {
-			Type: pluginsdk.TypeList,
-			// Currently only 10 enrichments is allowed for standard or basic tier, 2 for Free tier.
-			MaxItems: 10,
+			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Computed: true,
+			// Currently only 10 enrichments is allowed for standard or basic tier, 2 for Free tier.
+			MaxItems: 10,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"key": {
@@ -270,11 +271,11 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 						Required: true,
 					},
 					"endpoint_names": {
-						Type: pluginsdk.TypeList,
+						Type:     pluginsdk.TypeList,
+						Required: true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
-						Required: true,
 					},
 				},
 			},
@@ -282,9 +283,9 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 		"fallback_route": {
 			Type:     pluginsdk.TypeList,
-			MaxItems: 1,
 			Optional: true,
 			Computed: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"source": {
@@ -293,7 +294,7 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 					},
 					"condition": {
 						// The condition is a string value representing device-to-cloud message routes query expression
-						// https://docs.microsoft.com/azure/iot-hub/iot-hub-devguide-query-language#device-to-cloud-message-routes-query-expressions
+						// https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-query-language#device-to-cloud-message-routes-query-expressions
 						Type:     pluginsdk.TypeString,
 						Optional: true,
 						Default:  "true",
@@ -356,8 +357,8 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		"cloud_to_device": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
-			MaxItems: 1,
 			Computed: true,
+			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"max_delivery_count": {
@@ -441,28 +442,28 @@ func (s IoTHubV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"identity": {
-			Type:     schema.TypeList,
+			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MaxItems: 1,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Required: true,
 					},
 					"identity_ids": {
-						Type:     schema.TypeSet,
+						Type:     pluginsdk.TypeSet,
 						Optional: true,
-						Elem: &schema.Schema{
-							Type: schema.TypeString,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
 						},
 					},
 					"principal_id": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 					"tenant_id": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 				},

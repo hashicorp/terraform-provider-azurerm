@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/file/shares"
 )
@@ -19,11 +19,11 @@ func StorageShareDataPlaneID(input any, key string) (warnings []string, errors [
 		return
 	}
 
-	if client.StorageDomainSuffix == nil {
+	if storageclient.StorageDomainSuffix == nil {
 		return validation.IsURLWithPath(input, key)
 	}
 
-	if _, err := shares.ParseShareID(v, *client.StorageDomainSuffix); err != nil {
+	if _, err := shares.ParseShareID(v, *storageclient.StorageDomainSuffix); err != nil {
 		errors = append(errors, err)
 	}
 

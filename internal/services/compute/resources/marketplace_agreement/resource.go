@@ -10,19 +10,12 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMarketplaceAgreementCreate,
-		Read:   resourceMarketplaceAgreementRead,
-		Delete: resourceMarketplaceAgreementDelete,
+		Description: "Allows accepting the Legal Terms for a Marketplace Image.",
+		Create:      resourceMarketplaceAgreementCreate,
+		Read:        resourceMarketplaceAgreementRead,
+		Delete:      resourceMarketplaceAgreementDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := agreements.ParsePlanID(id)
 			return err

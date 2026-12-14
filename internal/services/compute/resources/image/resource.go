@@ -10,20 +10,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceImageCreateUpdate,
-		Read:   resourceImageRead,
-		Update: resourceImageCreateUpdate,
-		Delete: resourceImageDelete,
+		Description: "Manages a custom Virtual Machine image that can be used to create Virtual Machines.",
+		Create:      resourceImageCreateUpdate,
+		Read:        resourceImageRead,
+		Update:      resourceImageCreateUpdate,
+		Delete:      resourceImageDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := images.ParseImageID(id)
 			return err

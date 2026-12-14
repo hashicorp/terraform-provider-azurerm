@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/keyvault/2026-02-01/vaults"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -23,7 +24,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceKeyVaultRead,
+		Description: "Use this data source to access information about an existing Key Vault.",
+		Read:        dataSourceKeyVaultRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,6 +33,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Key Vault.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.VaultName,
@@ -41,18 +44,21 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"sku_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Name of the SKU used for this Key Vault.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"vault_uri": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URI of the vault for performing operations on keys and secrets.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tenant_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Azure Active Directory Tenant ID used for authenticating requests to the Key Vault.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"access_policy": {
@@ -61,41 +67,48 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"tenant_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Azure Active Directory Tenant ID used to authenticate requests for this Key Vault.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"object_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "An Object ID of a User, Service Principal or Security Group.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"application_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "The Object ID of an Azure Active Directory Application.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 						"certificate_permissions": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of certificate permissions applicable to this Access Policy.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"key_permissions": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of key permissions applicable to this Access Policy.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"secret_permissions": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of secret permissions applicable to this Access Policy.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 						"storage_permissions": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "A list of storage permissions applicable to this Access Policy.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
@@ -105,23 +118,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"enabled_for_deployment": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Azure Virtual Machines can retrieve certificates stored as secrets from the Key Vault.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"enabled_for_disk_encryption": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Azure Disk Encryption can retrieve secrets from the Key Vault.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"enabled_for_template_deployment": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Azure Resource Manager can retrieve secrets from the Key Vault.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"rbac_authorization_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Role Based Access Control (RBAC) for authorization of data actions is enabled on this Key Vault.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"network_acls": {
@@ -156,13 +173,15 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"purge_protection_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether purge protection is enabled on this Key Vault.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"public_network_access_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether public network access is enabled on this Key Vault.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -171,9 +190,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).KeyVault.VaultsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := keyvaultclient.From(meta).VaultsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewKeyVaultID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -206,7 +225,7 @@ func dataSourceKeyVaultRead(d *pluginsdk.ResourceData, meta any) error {
 
 		d.Set("vault_uri", props.VaultUri)
 		if props.VaultUri != nil {
-			meta.(*clients.Client).KeyVault.AddToCache(id, *props.VaultUri)
+			keyvaultclient.From(meta).AddToCache(id, *props.VaultUri)
 		}
 
 		skuName := ""

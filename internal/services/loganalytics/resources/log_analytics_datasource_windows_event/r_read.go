@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/datasources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceLogAnalyticsDataSourceWindowsEventRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).LogAnalytics.DataSourcesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := loganalyticsclient.From(meta).DataSourcesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := datasources.ParseDataSourceID(d.Id())
@@ -44,12 +44,12 @@ func resourceLogAnalyticsDataSourceWindowsEventRead(d *pluginsdk.ResourceData, m
 		if props := resp.Model.Properties; props != nil {
 			propStr, err := pluginsdk.FlattenJsonToString(props.(map[string]any))
 			if err != nil {
-				return fmt.Errorf("failed to flatten properties map to json: %+v", err)
+				return fmt.Errorf("flattening properties map to json: %+v", err)
 			}
 
 			prop := dataSourceWindowsEvent{}
 			if err := json.Unmarshal([]byte(propStr), &prop); err != nil {
-				return fmt.Errorf("failed to decode properties json: %+v", err)
+				return fmt.Errorf("decoding properties json: %+v", err)
 			}
 
 			d.Set("event_log_name", prop.EventLogName)

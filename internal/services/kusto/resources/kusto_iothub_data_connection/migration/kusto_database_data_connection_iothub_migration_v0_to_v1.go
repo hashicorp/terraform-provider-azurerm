@@ -8,7 +8,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kusto/2024-04-13/dataconnections"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -23,13 +22,13 @@ func (s KustoDatabaseDataConnectionIotHub0ToV1) Schema() map[string]*pluginsdk.S
 		},
 
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
 
 		"location": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
@@ -66,20 +65,20 @@ func (s KustoDatabaseDataConnectionIotHub0ToV1) Schema() map[string]*pluginsdk.S
 
 		"table_name": {
 			Type:     pluginsdk.TypeString,
-			ForceNew: true,
 			Optional: true,
+			ForceNew: true,
 		},
 
 		"mapping_rule_name": {
 			Type:     pluginsdk.TypeString,
-			ForceNew: true,
 			Optional: true,
+			ForceNew: true,
 		},
 
 		"data_format": {
 			Type:     pluginsdk.TypeString,
-			ForceNew: true,
 			Optional: true,
+			ForceNew: true,
 		},
 
 		"database_routing_type": {

@@ -12,18 +12,13 @@ import (
 	"github.com/jackofallops/kermit/sdk/datafactory/2018-06-01/datafactory"
 )
 
-type ServicePrincipalKey struct {
-	LinkedServiceName string `tfschema:"linked_service_name"`
-	SecretName        string `tfschema:"secret_name"`
-	SecretVersion     string `tfschema:"secret_version"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceDataFactoryLinkedServiceBlobStorageCreateUpdate,
-		Read:   resourceDataFactoryLinkedServiceBlobStorageRead,
-		Update: resourceDataFactoryLinkedServiceBlobStorageCreateUpdate,
-		Delete: resourceDataFactoryLinkedServiceBlobStorageDelete,
+		Description: "Manages a Linked Service (connection) between an Azure Blob Storage Account and Azure Data Factory.",
+		Create:      resourceDataFactoryLinkedServiceBlobStorageCreateUpdate,
+		Read:        resourceDataFactoryLinkedServiceBlobStorageRead,
+		Update:      resourceDataFactoryLinkedServiceBlobStorageCreateUpdate,
+		Delete:      resourceDataFactoryLinkedServiceBlobStorageDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := parse.LinkedServiceID(id)

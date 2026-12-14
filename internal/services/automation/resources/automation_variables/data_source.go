@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/variable"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -35,6 +36,10 @@ var _ sdk.DataSource = DataSource{}
 
 func (v DataSource) ResourceType() string {
 	return "azurerm_automation_variables"
+}
+
+func (v DataSource) Description() string {
+	return "Use this data source to get all variables in an Automation Account."
 }
 
 func (v DataSource) ModelObject() any {
@@ -129,7 +134,7 @@ func (v DataSource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.Automation.Variable
+			client := automationclient.From(metadata.Client).Variable
 
 			variableList, err := client.ListByAutomationAccountComplete(ctx, pointer.From(automationAccountId))
 			if err != nil {

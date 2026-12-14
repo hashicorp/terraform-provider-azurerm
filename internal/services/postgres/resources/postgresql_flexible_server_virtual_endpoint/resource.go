@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2025-08-01/virtualendpoints"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/resources/postgresql_flexible_server_virtual_endpoint/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -23,6 +23,10 @@ var _ sdk.ResourceWithStateMigration = Resource{}
 
 func (r Resource) ResourceType() string {
 	return "azurerm_postgresql_flexible_server_virtual_endpoint"
+}
+
+func (r Resource) Description() string {
+	return "Allows you to create a Virtual Endpoint associated with a Postgres Flexible Replica."
 }
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
