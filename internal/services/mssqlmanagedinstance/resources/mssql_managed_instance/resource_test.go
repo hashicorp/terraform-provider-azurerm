@@ -15,9 +15,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
 	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
@@ -46,10 +49,24 @@ func TestAccMsSqlManagedInstance_writeOnlyAdministratorLoginPassword(t *testing.
 	r := MsSqlManagedInstanceResource{}
 
 	resource.ParallelTest(t, resource.TestCase{
+		PreCheck: func() { acceptance.PreCheck(t) },
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+		ExternalProviders: map[string]resource.ExternalProvider{
+			"time": {
+				VersionConstraint: "=0.13.1",
+				Source:            "registry.terraform.io/hashicorp/time",
+			},
+		},
+		CheckDestroy: func(s *terraform.State) error {
+			client, err := testclient.BuildWithTestName(t.Name())
+			if err != nil {
+				return fmt.Errorf("building client: %+v", err)
+			}
+			return helpers.CheckDestroyedFunc(client, r, data.ResourceType, data.ResourceName)(s)
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: r.administratorLoginPasswordWriteOnly(data, "7h1515K4711-secret", 1),
@@ -70,10 +87,24 @@ func TestAccMsSqlManagedInstance_updateToWriteOnlyAdministratorLoginPassword(t *
 	r := MsSqlManagedInstanceResource{}
 
 	resource.ParallelTest(t, resource.TestCase{
+		PreCheck: func() { acceptance.PreCheck(t) },
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+		ExternalProviders: map[string]resource.ExternalProvider{
+			"time": {
+				VersionConstraint: "=0.13.1",
+				Source:            "registry.terraform.io/hashicorp/time",
+			},
+		},
+		CheckDestroy: func(s *terraform.State) error {
+			client, err := testclient.BuildWithTestName(t.Name())
+			if err != nil {
+				return fmt.Errorf("building client: %+v", err)
+			}
+			return helpers.CheckDestroyedFunc(client, r, data.ResourceType, data.ResourceName)(s)
+		},
 		Steps: []resource.TestStep{
 			{
 				Config: r.basic(data),
