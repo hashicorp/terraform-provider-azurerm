@@ -8,7 +8,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -79,7 +78,7 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 				"GZRS",
 				"RAGZRS",
 			}, false),
-			DiffSuppressFunc: func(_, _, n string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(_, _, n string, d *pluginsdk.ResourceData) bool {
 				// Migration of a storage account to/from zonal can take days
 				// so the provider doesn't poll and wait for it to complete.
 				// While in queue for migration/actively migrating, the Storage Account will return the old `account_replication_type`
