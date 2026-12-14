@@ -9,10 +9,12 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/certificates"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 )
@@ -36,6 +38,17 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			id := certificates.NewCertificateID(account.From(metadata.Client).SubscriptionId, envId.ResourceGroupName, envId.ManagedEnvironmentName, cert.Name)
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+				existing, err := client.Get(ctx, id)
+				if err != nil && !response.WasNotFound(existing.HttpResponse) {
+					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
+				}
+
+				if !response.WasNotFound(existing.HttpResponse) {
+					return metadata.ResourceRequiresImport(r.ResourceType(), id)
+				}
+			}
+
 			env, err := environmentsClient.Get(ctx, *envId)
 			if err != nil {
 				return fmt.Errorf("reading %s for %s: %+v", *envId, id, err)

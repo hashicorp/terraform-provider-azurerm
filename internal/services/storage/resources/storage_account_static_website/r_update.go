@@ -43,8 +43,12 @@ func (a Resource) Update() sdk.ResourceFunc {
 			}
 
 			props, err := client.GetServiceProperties(ctx, id.StorageAccountName)
-			if err != nil || props.StaticWebsite == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving static website properties for %s: %+v", *id, err)
+			}
+
+			if props.StaticWebsite == nil {
+				return fmt.Errorf("retrieving static website properties for %s: `staticWebsite` was nil", *id)
 			}
 
 			properties := accounts.StorageServiceProperties{

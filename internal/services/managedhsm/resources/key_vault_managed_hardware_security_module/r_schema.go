@@ -15,6 +15,7 @@ import (
 func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Key Vault Managed Hardware Security Module.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,18 +27,20 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		"location": commonschema.Location(),
 
 		"sku_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the SKU used for this Key Vault Managed Hardware Security Module.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(managedhsms.ManagedHsmSkuNameStandardBOne),
 			}, false),
 		},
 
 		"admin_object_ids": {
-			Type:     pluginsdk.TypeSet,
-			Required: true,
-			ForceNew: true,
+			Description: "A list of administrators object IDs for the Key Vault Managed Hardware Security Module.",
+			Type:        pluginsdk.TypeSet,
+			Required:    true,
+			ForceNew:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.IsUUID,
@@ -45,6 +48,7 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"tenant_id": {
+			Description:  "The Azure Active Directory Tenant ID that should be used for authenticating requests to the Key Vault Managed Hardware Security Module.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -52,12 +56,14 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"purge_protection_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
+			Description: "Whether purge protection is enabled for this Key Vault Managed Hardware Security Module.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
 		},
 
 		"soft_delete_retention_days": {
+			Description:  "The number of days that items should be retained for once soft-deleted.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
@@ -66,14 +72,16 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"hsm_uri": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URI of the Key Vault Managed Hardware Security Module, used for performing operations on keys.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether traffic from public networks is permitted.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"network_acls": {
@@ -89,6 +97,7 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 						ValidateFunc: validation.StringInSlice(managedhsms.PossibleValuesForNetworkRuleAction(), false),
 					},
 					"bypass": {
+						Description:  "Which traffic can bypass the network rules.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(managedhsms.PossibleValuesForNetworkRuleBypassOptions(), false),
@@ -98,6 +107,7 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"security_domain_key_vault_certificate_ids": {
+			Description:  "A list of Key Vault certificates resource IDs (minimum of three and up to a maximum of 10) to activate this Managed HSM. For more information, see [activate-your-managed-hsm](https://learn.microsoft.com/azure/key-vault/managed-hsm/quick-create-cli#activate-your-managed-hsm).",
 			Type:         pluginsdk.TypeList,
 			Optional:     true,
 			MinItems:     3,
@@ -110,6 +120,7 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"security_domain_quorum": {
+			Description:  "The minimum number of shares required to decrypt the security domain for recovery.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ValidateFunc: validation.IntBetween(2, 10),
@@ -117,9 +128,10 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"security_domain_encrypted_data": {
-			Type:      pluginsdk.TypeString,
-			Computed:  true,
-			Sensitive: true,
+			Description: "This attribute can be used for disaster recovery or when creating another Managed HSM that shares the same security domain.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+			Sensitive:   true,
 		},
 
 		// https://github.com/Azure/azure-rest-api-specs/issues/13365

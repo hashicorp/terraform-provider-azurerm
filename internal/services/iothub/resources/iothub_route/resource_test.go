@@ -83,8 +83,12 @@ func (t IotHubRouteResource) Exists(ctx context.Context, clients sdk.ClientProvi
 	iothubName := id.IotHubName
 
 	resp, err := iothubclient.From(clients).ResourceClient.Get(ctx, resourceGroup, iothubName)
-	if err != nil || resp.Properties == nil || resp.Properties.Routing == nil {
+	if err != nil {
 		return nil, fmt.Errorf("reading IotHuB Route (%s): %+v", id, err)
+	}
+
+	if resp.Properties == nil || resp.Properties.Routing == nil {
+		return nil, fmt.Errorf("reading IotHuB Route (%s): `properties` or `routing` was nil", id)
 	}
 
 	if routes := resp.Properties.Routing.Routes; routes != nil {

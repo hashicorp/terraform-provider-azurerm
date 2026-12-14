@@ -32,6 +32,9 @@ type resourceBase interface {
 	// that's a story for another day.
 	resourceWithPluginSdkSchema
 
+	// Description provides the top-level resource description.
+	Description() string
+
 	// ModelObject is an instance of the object the Schema is decoded/encoded into
 	ModelObject() any
 
@@ -39,7 +42,7 @@ type resourceBase interface {
 	ResourceType() string
 }
 
-// A Data Source is an object which looks up information about an existing resource and returns
+// DataSource is an object which looks up information about an existing resource and returns
 // this information for use elsewhere
 //
 // Notably not all Terraform Resources/Azure API's make sense as a Data Source - this information
@@ -170,7 +173,7 @@ type ResourceWithCustomizeDiff interface {
 // ResourceWithConfigValidation is an optional interface
 // Resources implementing this interface will have a write-only attribute that requires
 // this specific validation
-type ResourceWithConfigValidation interface {
+type ResourceWithConfigValidation interface { //nolint:deadcode // kept for resources to implement
 	Resource
 
 	ValidateRawResourceConfig() []schema.ValidateRawResourceConfigFunc

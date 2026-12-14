@@ -25,7 +25,7 @@ func GetWriteOnly(d *ResourceData, attributePath string, attributeType cty.Type)
 }
 
 // GetWriteOnlyFromDiff gets a write only attribute from the diff, checking that it is of an expected type and subsequently returns it
-func GetWriteOnlyFromDiff(d *ResourceDiff, attributePath string, attributeType cty.Type) (*cty.Value, error) {
+func GetWriteOnlyFromDiff(d *ResourceDiff, attributePath string, attributeType cty.Type) (*cty.Value, error) { //nolint:deadcode // kept for resources to use
 	value, diags := d.GetRawConfigAt(ctyhelpers.ConstructCtyPath(attributePath))
 	if diags.HasError() {
 		return nil, fmt.Errorf("retrieving write-only attribute `%s`: %+v", attributePath, diags)

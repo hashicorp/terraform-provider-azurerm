@@ -65,9 +65,13 @@ func (a Resource) Delete() sdk.ResourceFunc {
 
 			// Delta-updates need the secrets back from the list API, or we'll end up removing them or erroring out.
 			secretsResp, err := client.ListSecrets(ctx, containerAppId)
-			if err != nil || secretsResp.Model == nil {
+			if err != nil {
 				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
 					return fmt.Errorf("retrieving secrets for update for %s: %+v", containerAppId, err)
+				}
+			} else if secretsResp.Model == nil {
+				if !response.WasStatusCode(secretsResp.HttpResponse, http.StatusNoContent) {
+					return fmt.Errorf("retrieving secrets for update for %s: `model` was nil", containerAppId)
 				}
 			}
 			model.Properties.Configuration.Secrets = helpers.UnpackContainerSecretsCollection(secretsResp.Model)

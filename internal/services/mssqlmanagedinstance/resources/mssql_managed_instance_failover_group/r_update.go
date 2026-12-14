@@ -45,8 +45,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			instancesClient := mssqlmanagedinstanceclient.From(metadata.Client).ManagedInstancesClientForSubscription(partnerId.SubscriptionId)
 			partner, err := instancesClient.Get(ctx, partnerId.ResourceGroupName, partnerId.ManagedInstanceName, "")
-			if err != nil || partner.Location == nil || *partner.Location == "" {
+			if err != nil {
 				return fmt.Errorf("checking for existence and region of Partner of %q: %+v", id, err)
+			}
+
+			if partner.Location == nil || *partner.Location == "" {
+				return fmt.Errorf("checking for existence and region of Partner of %q: `location` was nil or empty", id)
 			}
 
 			readOnlyFailoverPolicy := instancefailovergroups.ReadOnlyEndpointFailoverPolicyDisabled
