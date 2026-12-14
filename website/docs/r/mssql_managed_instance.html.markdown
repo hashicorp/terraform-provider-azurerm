@@ -233,7 +233,7 @@ The following arguments are supported:
 
 * `administrator_login_password` - (Optional) The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx)
 
-* `administrator_login_password_wo` - (Optional) The write-only password associated with the `administrator_login` user. Conflicts with `administrator_login_password`. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx). Requires `administrator_login_password_wo_version` to be set.
+* `administrator_login_password_wo` - (Optional, Write-Only) The write-only password associated with the `administrator_login` user. Conflicts with `administrator_login_password`. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx). Requires `administrator_login_password_wo_version` to be set.
 
 * `administrator_login_password_wo_version` - (Optional) An integer value used to trigger an update for `administrator_login_password_wo`. This property should be incremented when updating `administrator_login_password_wo`.
 
