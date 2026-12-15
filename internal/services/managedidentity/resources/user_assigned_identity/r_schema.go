@@ -14,15 +14,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"location": commonschema.Location(),
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of this User Assigned Identity.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"isolation_scope": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The isolation scope for the User Assigned Identity.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				// `None` is not exposed
 				string(identities.IsolationScopeRegional),
@@ -36,16 +38,19 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"client_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the app associated with the Identity.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"principal_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Service Principal object associated with the created Identity.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"tenant_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Tenant which the Identity belongs to.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

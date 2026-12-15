@@ -6,12 +6,11 @@ package spring_cloud_configuration_service
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (s Resource) Arguments() map[string]*schema.Schema {
+func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name which should be used for this Spring Cloud Configuration Service.",
@@ -146,6 +145,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (s Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (s Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

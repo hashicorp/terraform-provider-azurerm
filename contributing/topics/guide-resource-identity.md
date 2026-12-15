@@ -121,7 +121,7 @@ To add Resource Identity to an untyped resource, follow the steps below.
             }),
 
             // We will be including the new `Identity` field
-            Identity: &schema.ResourceIdentity{
+            Identity: &pluginsdk.ResourceIdentity{
                 SchemaFunc: pluginsdk.GenerateIdentitySchema(&examplepackage.ExampleId{}),
             },
 
@@ -149,7 +149,7 @@ To add Resource Identity to an untyped resource, follow the steps below.
                 Importer: pluginsdk.ImporterValidatingIdentity(&examplepackage.ExampleId{}),
 
                 // We will be including the new `Identity` field
-                Identity: &schema.ResourceIdentity{
+                Identity: &pluginsdk.ResourceIdentity{
                     SchemaFunc: pluginsdk.GenerateIdentitySchema(&examplepackage.ExampleId{}),
                 },
 

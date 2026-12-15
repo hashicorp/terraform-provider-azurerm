@@ -18,6 +18,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_machine_learning_registry"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Machine Learning Registry."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return registrymanagement.ValidateRegistryID
 }

@@ -28,7 +28,7 @@ func resourceArmSignalRServiceDelete(d *pluginsdk.ResourceData, meta any) error 
 	defer locks.UnlockByID(id.ID())
 
 	// @tombuildsstuff: we can't use DeleteThenPoll here since the API returns a 404 on the Future in time
-	future, err := client.Delete(ctx, *id)
+	future, err := client.Delete(ctx, *id) // azignore:AZR017 - the wait can end in a 404 once it is deleted, which the ThenPoll form reports as an error
 	if err != nil {
 		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}

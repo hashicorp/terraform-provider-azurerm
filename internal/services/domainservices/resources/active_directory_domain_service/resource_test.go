@@ -99,6 +99,7 @@ func TestAccActiveDirectoryDomainService_updateWithDatasource(t *testing.T) {
 				check.That(replicaSetResourceName).Key("service_status").HasValue("Running"),
 			),
 		},
+		data.ImportStep("secure_ldap.0.pfx_certificate", "secure_ldap.0.pfx_certificate_password"),
 
 		{
 			Config: r.dataSource(data),

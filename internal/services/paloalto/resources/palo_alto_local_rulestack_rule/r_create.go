@@ -121,7 +121,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				props.Protocol = pointer.To(model.Protocol)
 			}
 
-			if _, err := client.LocalRulesCreateOrUpdate(ctx, id, localrulesresources.LocalRulesResource{Properties: props}); err != nil {
+			if err := client.LocalRulesCreateOrUpdateThenPoll(ctx, id, localrulesresources.LocalRulesResource{Properties: props}); err != nil {
 				return err
 			}
 

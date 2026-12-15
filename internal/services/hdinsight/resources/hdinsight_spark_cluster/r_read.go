@@ -124,7 +124,7 @@ func resourceHDInsightSparkClusterRead(d *pluginsdk.ResourceData, meta any) erro
 			}
 
 			if err := d.Set("compute_isolation", helpers.FlattenHDInsightComputeIsolationProperties(props.ComputeIsolationProperties)); err != nil {
-				return fmt.Errorf("failed setting `compute_isolation`: %+v", err)
+				return fmt.Errorf("setting `compute_isolation`: %+v", err)
 			}
 
 			d.Set("https_endpoint", helpers.FindHDInsightConnectivityEndpoint("HTTPS", props.ConnectivityEndpoints))

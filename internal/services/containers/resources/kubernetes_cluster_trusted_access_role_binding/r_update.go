@@ -40,7 +40,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			r.mapKubernetesClusterTrustedAccessRoleBindingResourceSchemaToTrustedAccessRoleBinding(config, &payload)
 
-			if _, err := client.RoleBindingsCreateOrUpdate(ctx, *id, payload); err != nil {
+			if err := client.RoleBindingsCreateOrUpdateThenPoll(ctx, *id, payload); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
