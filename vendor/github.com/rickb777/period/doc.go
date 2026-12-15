@@ -16,7 +16,7 @@
 //   - [period.ISOString] is a string holding an ISO-8601 period
 //   - [period.Period] containing seven numbers: years, months, weeks, days, hours, minutes and seconds
 //
-// These can be converted to the other.
+// These two can be converted from one to the other.
 //
 // The period defined in this API is specified by ISO-8601, but that uses the term 'duration'
 // instead; see https://en.wikipedia.org/wiki/ISO_8601#Durations. In Go, [time.Duration] and

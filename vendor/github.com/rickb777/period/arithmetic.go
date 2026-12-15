@@ -6,10 +6,10 @@ package period
 
 import (
 	"errors"
-	"math"
+	"math/big"
 	"time"
 
-	"github.com/govalues/decimal"
+	"github.com/asp24/decimal"
 )
 
 // AddTo adds the period to a time, returning the result.
@@ -203,9 +203,16 @@ func (period Period) Duration() (time.Duration, bool) {
 		return 0, true
 	}
 	daysE9, ok1 := totalDaysApproxE9(period)
-	ymwd := time.Duration(daysE9 * secondsPerDay)
 	hms, ok2 := totalHrMinSec(period)
-	return sign * (ymwd + hms), ymwd == 0 && ok1 && ok2
+	ymwd := daysE9 * secondsPerDay
+	if ymwd/secondsPerDay != daysE9 {
+		return 0, false
+	}
+	total, ok3 := sumTotal(ymwd, int64(hms))
+	if !ok3 {
+		return 0, false
+	}
+	return sign * time.Duration(total), ymwd == 0 && ok1 && ok2
 }
 
 func totalDaysApproxE9(period Period) (int64, bool) {
@@ -241,20 +248,29 @@ func fieldDuration(field decimal.Decimal, factor int64) (int64, bool) {
 	if field.Coef() == 0 {
 		return 0, true
 	}
-
-	for i := field.Scale(); i > 0; i-- {
-		factor /= 10
-	}
 	if factor <= 0 {
 		return 0, false
 	}
 
-	coef := field.Coef()
-	if coef > uint64(math.MaxInt64)/uint64(factor) {
+	// coef * factor / 10^scale. Dividing the factor alone truncates it to 0
+	// once the scale passes the factor's trailing zeros, and the coefficient
+	// is discarded with it. 10.1234567891 seconds became 0.
+	prod := new(big.Int).Mul(
+		new(big.Int).SetUint64(field.Coef()),
+		big.NewInt(factor),
+	)
+	exact := true
+	if scale := field.Scale(); scale > 0 {
+		div := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(scale)), nil)
+		q, rem := new(big.Int).QuoRem(prod, div, new(big.Int))
+		prod = q
+		exact = rem.Sign() == 0
+	}
+	if !prod.IsInt64() || prod.Sign() == 0 {
 		return 0, false
 	}
 
-	return int64(field.Sign()) * int64(coef) * factor, true
+	return int64(field.Sign()) * prod.Int64(), exact
 }
 
 func wholeCalendarValues(period Period) bool {

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/govalues/decimal"
+	"github.com/asp24/decimal"
 )
 
 // Period holds a period of time as a set of decimal numbers, one for each field in the ISO-8601
@@ -29,6 +29,9 @@ import (
 // more-significant fields to have fractional values too.
 //
 // Instances are immutable.
+//
+// The zero value is a zero period, but there exist un-normalised values representing zero
+// time that are not equal to the zero value, so IsZero should be used when necessary.
 type Period struct {
 	years, months, weeks, days, hours, minutes, seconds decimal.Decimal
 
@@ -36,7 +39,8 @@ type Period struct {
 	neg bool
 }
 
-// Zero is the zero period.
+// Zero is the zero period. Generally, [period.IsZero] should be used to test for zero values
+// instead of simple equality tests (e.g. don't use `myPeriod == period.Zero`).
 var Zero = Period{}
 
 //-------------------------------------------------------------------------------------------------
@@ -188,21 +192,28 @@ func Between(t1, t2 time.Time) Period {
 
 //-------------------------------------------------------------------------------------------------
 
-// IsZero returns true if applied to a period of zero length.
+// IsZero returns true if applied to a period of zero length. This operates correctly even when
+// any of the fields has a non-zero scale, as in "P0.0Y". Therefore, this method should be
+// used instead of double-equals comparison with [period.Zero].
 func (period Period) IsZero() bool {
-	period.neg = false
-	return period == Zero
+	return period.years.IsZero() &&
+		period.months.IsZero() &&
+		period.weeks.IsZero() &&
+		period.days.IsZero() &&
+		period.hours.IsZero() &&
+		period.minutes.IsZero() &&
+		period.seconds.IsZero()
 }
 
 // Sign returns 1 if the period is positive, -1 if it is negative, or zero otherwise.
 func (period Period) Sign() int {
 	switch {
+	case period.IsZero():
+		return 0
 	case period.neg:
 		return -1
-	case period != Zero:
-		return 1
 	default:
-		return 0
+		return 1
 	}
 }
 
@@ -236,13 +247,21 @@ func (period Period) Negate() Period {
 // OnlyYMWD returns the period with only the year, month, week and day fields.
 // The hour, minute and second fields are zeroed.
 func (period Period) OnlyYMWD() Period {
-	return Period{neg: period.neg, years: period.years, months: period.months, weeks: period.weeks, days: period.days}
+	p := Period{neg: period.neg, years: period.years, months: period.months, weeks: period.weeks, days: period.days}
+	if p.IsZero() {
+		return Zero
+	}
+	return p
 }
 
 // OnlyHMS returns the period with only the hour, minute and second fields.
 // The year, month, week and day fields are zeroed.
 func (period Period) OnlyHMS() Period {
-	return Period{neg: period.neg, hours: period.hours, minutes: period.minutes, seconds: period.seconds}
+	p := Period{neg: period.neg, hours: period.hours, minutes: period.minutes, seconds: period.seconds}
+	if p.IsZero() {
+		return Zero
+	}
+	return p
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -401,22 +420,34 @@ func (period Period) SetInt(value int, field Designator) Period {
 //
 // A panic arises if the field is unknown.
 func (period Period) SetField(value decimal.Decimal, field Designator) (Period, error) {
+	// A period has a single sign, so replace the field magnitude and then
+	// restore the sign of the period.
+	if period.neg {
+		value = value.Abs()
+	}
 	switch field {
 	case Year:
-		return NewDecimal(value, period.months, period.weeks, period.days, period.hours, period.minutes, period.seconds)
+		return period.withSign(NewDecimal(value, period.months, period.weeks, period.days, period.hours, period.minutes, period.seconds))
 	case Month:
-		return NewDecimal(period.years, value, period.weeks, period.days, period.hours, period.minutes, period.seconds)
+		return period.withSign(NewDecimal(period.years, value, period.weeks, period.days, period.hours, period.minutes, period.seconds))
 	case Week:
-		return NewDecimal(period.years, period.months, value, period.days, period.hours, period.minutes, period.seconds)
+		return period.withSign(NewDecimal(period.years, period.months, value, period.days, period.hours, period.minutes, period.seconds))
 	case Day:
-		return NewDecimal(period.years, period.months, period.weeks, value, period.hours, period.minutes, period.seconds)
+		return period.withSign(NewDecimal(period.years, period.months, period.weeks, value, period.hours, period.minutes, period.seconds))
 	case Hour:
-		return NewDecimal(period.years, period.months, period.weeks, period.days, value, period.minutes, period.seconds)
+		return period.withSign(NewDecimal(period.years, period.months, period.weeks, period.days, value, period.minutes, period.seconds))
 	case Minute:
-		return NewDecimal(period.years, period.months, period.weeks, period.days, period.hours, value, period.seconds)
+		return period.withSign(NewDecimal(period.years, period.months, period.weeks, period.days, period.hours, value, period.seconds))
 	case Second:
-		return NewDecimal(period.years, period.months, period.weeks, period.days, period.hours, period.minutes, value)
+		return period.withSign(NewDecimal(period.years, period.months, period.weeks, period.days, period.hours, period.minutes, value))
 	}
 
 	panic(field)
+}
+
+func (period Period) withSign(p Period, err error) (Period, error) {
+	if period.neg && !p.IsZero() {
+		p = p.Negate()
+	}
+	return p, err
 }
