@@ -86,6 +86,8 @@ The following arguments are supported:
 
 * `sql_integrated_change_tracking_enabled` - (Optional) Specifies whether SQL integrated change tracking is enabled for change detection. Conflicts with `high_water_mark_column_name` and `soft_delete_column_name`.
 
+~> **Note:** When `sql_integrated_change_tracking_enabled` is set to `true`, SQL Change Tracking must already be enabled on both the Azure SQL Database and the target table specified by `table_or_view_name` (which must exist and have a single-valued, non-clustered primary key).
+
 ---
 
 An `encryption_key` block supports the following:

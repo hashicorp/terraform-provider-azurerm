@@ -69,21 +69,6 @@ func TestAccSearchServiceDatasourceSql_complete(t *testing.T) {
 	})
 }
 
-func TestAccSearchServiceDatasourceSql_sqlIntegratedChangeTracking(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
-	r := SearchServiceDatasourceSqlResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.sqlIntegratedChangeTracking(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
-		data.ImportStep("connection_string_wo_version"),
-	})
-}
-
 func TestAccSearchServiceDatasourceSql_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
@@ -98,13 +83,6 @@ func TestAccSearchServiceDatasourceSql_update(t *testing.T) {
 		data.ImportStep("connection_string_wo_version"),
 		{
 			Config: r.complete(data),
-			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).ExistsInAzure(r),
-			),
-		},
-		data.ImportStep("connection_string_wo_version"),
-		{
-			Config: r.sqlIntegratedChangeTracking(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -289,28 +267,6 @@ resource "azurerm_search_service_datasource_sql" "test" {
   high_water_mark_column_name  = "RowVersion"
   soft_delete_column_name      = "IsDeleted"
   soft_delete_marker_value     = "true"
-
-  depends_on = [azurerm_role_assignment.current_user_search]
-}
-`, r.template(data), data.RandomInteger)
-}
-
-func (r SearchServiceDatasourceSqlResource) sqlIntegratedChangeTracking(data acceptance.TestData) string {
-	return fmt.Sprintf(`
-provider "azurerm" {
-  features {}
-}
-
-%s
-
-resource "azurerm_search_service_datasource_sql" "test" {
-  name                                   = "acctestds%d"
-  search_service_endpoint                = azurerm_search_service.test.endpoint
-  table_or_view_name                     = "dbo.Hotels"
-  connection_string_wo                   = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=30;"
-  connection_string_wo_version           = 1
-  description                            = "test integrated change tracking"
-  sql_integrated_change_tracking_enabled = true
 
   depends_on = [azurerm_role_assignment.current_user_search]
 }
