@@ -107,7 +107,7 @@ func keyVaultManagedHardwareSecurityModuleSchema() map[string]*pluginsdk.Schema 
 		},
 
 		"security_domain_key_vault_certificate_ids": {
-			Description:  "A list of Key Vault certificates resource IDs (minimum of three and up to a maximum of 10) to activate this Managed HSM. For more information, see [activate-your-managed-hsm](https://learn.microsoft.com/azure/key-vault/managed-hsm/quick-create-cli#activate-your-managed-hsm).",
+			Description:  "A list of Key Vault Certificates resource IDs (minimum of three and up to a maximum of 10) to activate this Managed HSM. For more information, see [activate-your-managed-hsm](https://learn.microsoft.com/azure/key-vault/managed-hsm/quick-create-cli#activate-your-managed-hsm).",
 			Type:         pluginsdk.TypeList,
 			Optional:     true,
 			MinItems:     3,
