@@ -6,7 +6,6 @@ package site_recovery_protection_container_mapping
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotectioncontainermappings"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -68,7 +67,7 @@ func siteRecoveryProtectionContainerMappingSchema() map[string]*pluginsdk.Schema
 			MinItems: 1,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"automation_account_id": {
 						Description:  "The Automation Account ID which holds the automatic update runbook and authenticates to Azure resources.",
 						Type:         pluginsdk.TypeString,
