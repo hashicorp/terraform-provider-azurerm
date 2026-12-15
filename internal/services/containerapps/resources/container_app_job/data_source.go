@@ -150,9 +150,6 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("reading %s: %+v", id, err)
 			}
 
-			state.Name = id.JobName
-			state.ResourceGroup = id.ResourceGroupName
-
 			if model := existing.Model; model != nil {
 				state.Location = location.Normalize(model.Location)
 				state.Tags = tags.Flatten(model.Tags)
