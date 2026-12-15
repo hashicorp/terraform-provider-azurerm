@@ -4,7 +4,6 @@
 package api_management_backend
 
 import (
-	"maps"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -78,15 +77,16 @@ func flattenApiManagementBackendCredentials(input *backend.BackendCredentialsCon
 
 func flattenApiManagementBackendCredentialsObject(input *map[string][]string, existing map[string]any) map[string]any {
 	results := make(map[string]any)
-	maps.Copy(results, existing)
 	if input == nil {
 		return results
 	}
-	// the API returns the keys with null values, so the values from config/state are preserved unless the API returns one
+	// the API returns the keys but not their values, so fall back to the value in state
 	for k, v := range *input {
-		if joined := strings.Join(v, ","); joined != "" {
-			results[k] = joined
+		value := strings.Join(v, ",")
+		if value == "" {
+			value, _ = existing[k].(string)
 		}
+		results[k] = value
 	}
 	return results
 }
