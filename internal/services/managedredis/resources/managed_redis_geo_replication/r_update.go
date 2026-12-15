@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package managed_redis_geo_replication
@@ -10,13 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redisenterprise/2025-07-01/redisenterprise"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ManagedRedis.DatabaseClient
+			client := managedredisclient.From(metadata.Client).DatabaseClient
 
 			clusterId, err := redisenterprise.ParseRedisEnterpriseID(metadata.ResourceData.Id())
 			if err != nil {

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package azuresdkhacks
@@ -67,7 +67,7 @@ func (c ManagedEnvironmentsClient) Update(ctx context.Context, id managedenviron
 }
 
 func (c ManagedEnvironmentsClient) UpdateThenPoll(ctx context.Context, id managedenvironments.ManagedEnvironmentId, input ManagedEnvironment) error {
-	result, err := c.Update(ctx, id, input)
+	result, err := c.Update(ctx, id, input) // azignore:AZR017 - this is UpdateThenPoll itself
 	if err != nil {
 		return fmt.Errorf("performing Update: %+v", err)
 	}

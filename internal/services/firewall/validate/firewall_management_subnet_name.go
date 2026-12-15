@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -12,7 +12,7 @@ import (
 func FirewallManagementSubnetName(v any, k string) (warnings []string, errors []error) {
 	parsed, err := commonids.ParseSubnetID(v.(string))
 	if err != nil {
-		errors = append(errors, fmt.Errorf("parsing %q: %+v", v.(string), err))
+		errors = append(errors, err)
 		return warnings, errors
 	}
 

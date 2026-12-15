@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package batch_application_test
@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/application"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -59,6 +60,7 @@ func TestAccBatchApplication_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.template(data, fmt.Sprintf(`display_name = "%s"`, displayName)),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -66,6 +68,7 @@ func TestAccBatchApplication_update(t *testing.T) {
 				check.That(data.ResourceName).Key("display_name").HasValue(displayName),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -84,13 +87,13 @@ func TestAccBatchApplication_complete(t *testing.T) {
 	})
 }
 
-func (t BatchApplicationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t BatchApplicationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := application.ParseApplicationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Batch.ApplicationClient.Get(ctx, *id)
+	resp, err := batchclient.From(clients).ApplicationClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s", *id)
 	}

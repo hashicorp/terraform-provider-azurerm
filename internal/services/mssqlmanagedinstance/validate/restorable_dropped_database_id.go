@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -17,7 +17,7 @@ func RestorableDatabaseID(i any, k string) (warnings []string, errors []error) {
 	}
 
 	if _, err := parse.RestorableDroppedDatabaseID(v); err != nil {
-		errors = append(errors, fmt.Errorf("cannot parse %q as a MsSql Managed Instance Restorable Database resource id: %v", k, err))
+		errors = append(errors, fmt.Errorf("cannot parse %q as a MsSql Managed Instance Restorable Database resource id: %+v", k, err))
 	}
 
 	return warnings, errors

@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package orchestrated_virtual_machine_scale_set
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"time"
@@ -12,25 +13,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceOrchestratedVirtualMachineScaleSetCreate,
-		Read:   resourceOrchestratedVirtualMachineScaleSetRead,
-		Update: resourceOrchestratedVirtualMachineScaleSetUpdate,
-		Delete: resourceOrchestratedVirtualMachineScaleSetDelete,
+		Description: "Manages an Orchestrated Virtual Machine Scale Set in Flexible Orchestration Mode.",
+		Create:      resourceOrchestratedVirtualMachineScaleSetCreate,
+		Read:        resourceOrchestratedVirtualMachineScaleSetRead,
+		Update:      resourceOrchestratedVirtualMachineScaleSetUpdate,
+		Delete:      resourceOrchestratedVirtualMachineScaleSetDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := commonids.ParseVirtualMachineScaleSetID(id)
@@ -55,8 +48,8 @@ func RegisterResource() *pluginsdk.Resource {
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// Removing existing zones is currently not supported for Virtual Machine Scale Sets
 			pluginsdk.ForceNewIfChange("zones", func(ctx context.Context, old, new, meta any) bool {
-				oldZones := zones.ExpandUntyped(old.(*schema.Set).List())
-				newZones := zones.ExpandUntyped(new.(*schema.Set).List())
+				oldZones := zones.ExpandUntyped(old.(*pluginsdk.Set).List())
+				newZones := zones.ExpandUntyped(new.(*pluginsdk.Set).List())
 
 				for _, ov := range oldZones {
 					found := slices.Contains(newZones, ov)
@@ -80,7 +73,7 @@ func RegisterResource() *pluginsdk.Resource {
 					}
 				} else {
 					if hasSkuName && skuName == SkuNameMix {
-						return fmt.Errorf("`sku_profile` must be configured when `sku_name` is set to `Mix`")
+						return errors.New("`sku_profile` must be configured when `sku_name` is set to `Mix`")
 					}
 				}
 
@@ -152,23 +145,25 @@ func RegisterResource() *pluginsdk.Resource {
 					auxiliarySku := raw["auxiliary_sku"].(string)
 
 					if auxiliaryMode != "" && auxiliarySku == "" {
-						return fmt.Errorf("when `auxiliary_mode` is set, `auxiliary_sku` must also be set")
+						return errors.New("when `auxiliary_mode` is set, `auxiliary_sku` must also be set")
 					}
 
 					if auxiliarySku != "" && auxiliaryMode == "" {
-						return fmt.Errorf("when `auxiliary_sku` is set, `auxiliary_mode` must also be set")
+						return errors.New("when `auxiliary_sku` is set, `auxiliary_mode` must also be set")
 					}
 
 					if auxiliaryMode != "" {
 						networkApiVersion := virtualmachinescalesets.NetworkApiVersion(diff.Get("network_api_version").(string))
 						if networkApiVersion == virtualmachinescalesets.NetworkApiVersionTwoZeroTwoZeroNegativeOneOneNegativeZeroOne {
-							return fmt.Errorf("`auxiliary_mode` and `auxiliary_sku` can be set only when `network_api_version` is later than `2020-11-01`")
+							return errors.New("`auxiliary_mode` and `auxiliary_sku` can be set only when `network_api_version` is later than `2020-11-01`")
 						}
 					}
 				}
 
 				return nil
 			}),
+
+			pluginsdk.CustomizeDiffShim(helpers.OrchestratedVirtualMachineScaleSetAutomaticZoneRebalancingCustomizeDiff),
 		),
 	}
 }

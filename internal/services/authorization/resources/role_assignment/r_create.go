@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package role_assignment
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -11,28 +12,30 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-04-01/roleassignments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2022-05-01-preview/roledefinitions"
-	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error {
-	roleAssignmentsClient := meta.(*clients.Client).Authorization.ScopedRoleAssignmentsClient
-	roleDefinitionsClient := meta.(*clients.Client).Authorization.ScopedRoleDefinitionsClient
-	subscriptionClient := meta.(*clients.Client).Subscription.SubscriptionsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	roleAssignmentsClient := authorizationclient.From(meta).ScopedRoleAssignmentsClient
+	roleDefinitionsClient := authorizationclient.From(meta).ScopedRoleDefinitionsClient
+	subscriptionClient := subscriptionclient.From(meta).SubscriptionsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
 	scope := d.Get("scope").(string)
 	scopeId, err := commonids.ParseScopeID(scope)
 	if err != nil {
-		return fmt.Errorf("parsing %s: %+v", scopeId, err)
+		return err
 	}
 
 	var roleDefinitionId string
@@ -58,12 +61,10 @@ func resourceArmRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error 
 	principalId := d.Get("principal_id").(string)
 
 	if name == "" {
-		generatedUUID, err := uuid.GenerateUUID()
+		name, err = parse.RoleAssignmentName(scopeId.Scope, principalId, roleDefinitionId)
 		if err != nil {
-			return fmt.Errorf("generating UUID for Role Assignment: %+v", err)
+			return fmt.Errorf("generating role assignment name: %+v", err)
 		}
-
-		name = generatedUUID
 	}
 
 	tenantId := ""
@@ -82,7 +83,7 @@ func resourceArmRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error 
 		options.TenantId = pointer.To(tenantId)
 	}
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := roleAssignmentsClient.Get(ctx, id.ScopedId, options)
 		if err != nil && !response.WasNotFound(existing.HttpResponse) {
 			return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
@@ -117,7 +118,7 @@ func resourceArmRoleAssignmentCreate(d *pluginsdk.ResourceData, meta any) error 
 		props.Condition = pointer.To(condition)
 		props.ConditionVersion = pointer.To("2.0")
 	case conditionVersion != "":
-		return fmt.Errorf("`condition_version` should not be set without `condition`")
+		return errors.New("`condition_version` should not be set without `condition`")
 	}
 
 	skipPrincipalCheck := d.Get("skip_service_principal_aad_check").(bool)

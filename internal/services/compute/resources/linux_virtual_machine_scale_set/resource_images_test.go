@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package linux_virtual_machine_scale_set_test
@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/marketplaceordering/2015-06-01/agreements"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -59,7 +61,7 @@ func TestAccLinuxVirtualMachineScaleSet_imagesFromCapturedVirtualMachineImage(t 
 	r := LinuxVirtualMachineScaleSetResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// provision a Virtual Machine and capture two images from its managed OS disk
 			Config: r.imagesFromVirtualMachinePrerequisitesWithImage(data),
 		},
@@ -159,7 +161,7 @@ func TestAccLinuxVirtualMachineScaleSet_imagesPlan(t *testing.T) {
 	sku := "jenkins-with-centos-77-cw"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.empty(),
 			Check: acceptance.ComposeTestCheckFunc(
 				data.CheckWithClientWithoutResource(r.cancelExistingAgreement(publisher, offer, sku)),
@@ -736,9 +738,9 @@ provider "azurerm" {
 }
 
 func (r LinuxVirtualMachineScaleSetResource) cancelExistingAgreement(publisher string, offer string, sku string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		client := clients.Compute.MarketplaceAgreementsClient
-		subscriptionId := clients.Account.SubscriptionId
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		client := computeclient.From(clients).MarketplaceAgreementsClient
+		subscriptionId := account.From(clients).SubscriptionId
 		ctx, cancel := context.WithDeadline(ctx, time.Now().Add(15*time.Minute))
 		defer cancel()
 

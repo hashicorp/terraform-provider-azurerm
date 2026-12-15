@@ -1,10 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package arc_kubernetes_flux_configuration
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2025-04-01/fluxconfiguration"
@@ -20,7 +20,7 @@ func flattenArcAzureBlobDefinitionModel(input *fluxconfiguration.AzureBlobDefini
 
 	accountId, err := accounts.ParseAccountID(pointer.From(input.Url), storageDomainSuffix)
 	if err != nil {
-		return nil, fmt.Errorf("parsing account %q: %+v", pointer.From(input.Url), err)
+		return nil, err
 	}
 
 	id := containers.NewContainerID(*accountId, pointer.From(input.ContainerName))
@@ -165,7 +165,7 @@ func flattenRepositoryRefDefinitionModel(input *fluxconfiguration.RepositoryRefD
 		referenceType = FluxGitReferenceTag
 		referenceValue = *input.Tag
 	default:
-		return "", "", fmt.Errorf("failed to retrieve git reference")
+		return "", "", errors.New("retrieving git reference: none was set")
 	}
 
 	return referenceType, referenceValue, nil

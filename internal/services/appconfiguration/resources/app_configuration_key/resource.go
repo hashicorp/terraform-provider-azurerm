@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package app_configuration_key
@@ -17,6 +17,10 @@ var _ sdk.ResourceWithStateMigration = Resource{}
 
 func (k Resource) ResourceType() string {
 	return "azurerm_app_configuration_key"
+}
+
+func (k Resource) Description() string {
+	return "Manages an Azure App Configuration Key."
 }
 
 func (k Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {

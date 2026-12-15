@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_web_test
@@ -13,14 +13,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2022-06-15/webtestsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsWebTestsCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.WebTestsClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).WebTestsClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	appInsightsId, err := componentsapis.ParseComponentID(d.Get("application_insights_id").(string))
@@ -30,7 +31,7 @@ func resourceApplicationInsightsWebTestsCreate(d *pluginsdk.ResourceData, meta a
 
 	id := webtestsapis.NewWebTestID(appInsightsId.SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.WebTestsGet(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -49,7 +50,7 @@ func resourceApplicationInsightsWebTestsCreate(d *pluginsdk.ResourceData, meta a
 	// user-supplied tags map before sending the request. It is generally undocumented but can be seen in
 	// https://learn.microsoft.com/azure/azure-monitor/app/availability?tabs=standard
 	t := d.Get("tags").(map[string]any)
-	tagKey := fmt.Sprintf("hidden-link:%s", appInsightsId.ID())
+	tagKey := "hidden-link:" + appInsightsId.ID()
 	t[tagKey] = "Resource"
 
 	webTest := webtestsapis.WebTest{

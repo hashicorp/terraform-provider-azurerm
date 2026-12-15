@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/types"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 )
 
 // ApplyStep returns a Test Step which applies a Configuration and then check that the
@@ -65,7 +65,7 @@ func (td TestData) DisappearsStep(data DisappearsStepData) resource.TestStep {
 	}
 }
 
-type ClientCheckFunc func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error
+type ClientCheckFunc func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error
 
 // CheckWithClient returns a TestCheckFunc which will call a ClientCheckFunc
 // with the provider context and clients
@@ -87,7 +87,7 @@ func (td TestData) CheckWithClientForResource(check ClientCheckFunc, resourceNam
 			if err != nil {
 				return fmt.Errorf("building client: %+v", err)
 			}
-			return check(client.StopContext, client, rs.Primary)
+			return check(client.ClientStopContext(), client, rs.Primary)
 		},
 	)
 }
@@ -101,7 +101,7 @@ func (td TestData) CheckWithClientWithoutResource(check ClientCheckFunc) resourc
 			if err != nil {
 				return fmt.Errorf("building client: %+v", err)
 			}
-			return check(client.StopContext, client, nil)
+			return check(client.ClientStopContext(), client, nil)
 		},
 	)
 }

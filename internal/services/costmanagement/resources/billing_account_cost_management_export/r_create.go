@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package billing_account_cost_management_export
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -12,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/costmanagement/2025-03-01/exports"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/helpers"
 )
 
@@ -20,7 +23,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.CostManagement.ExportClient
+			client := costmanagementclient.From(metadata.Client).ExportClient
 
 			var config BillingAccountCostManagementExportModel
 			if err := metadata.Decode(&config); err != nil {
@@ -29,7 +32,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := exports.NewScopedExportID(config.BillingAccountId, config.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id, exports.DefaultGetOperationOptions())
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -47,12 +50,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("expanding `export_data_storage_location`: %+v", err)
 			}
 			if deliveryInfo == nil {
-				return fmt.Errorf("`export_data_storage_location` was empty")
+				return errors.New("`export_data_storage_location` was empty")
 			}
 
 			definition := helpers.ExpandExportDataOptionsFromModel(config.ExportDataOptions)
 			if definition == nil {
-				return fmt.Errorf("`export_data_options` was empty")
+				return errors.New("`export_data_options` was empty")
 			}
 
 			status := exports.StatusTypeActive

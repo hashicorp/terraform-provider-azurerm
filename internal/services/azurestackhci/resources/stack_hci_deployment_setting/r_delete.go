@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package stack_hci_deployment_setting
@@ -18,13 +18,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/extendedlocation/2021-08-15/customlocations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resourceconnector/2022-10-27/appliances"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	arcresourcebridgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arcresourcebridge/client"
+	azurestackhciclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/azurestackhci/client"
+	extendedlocationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/extendedlocation/client"
 )
 
 func (Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 1 * time.Hour,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AzureStackHCI.DeploymentSettings
+			client := azurestackhciclient.From(metadata.Client).DeploymentSettings
 
 			id, err := deploymentsettings.ParseDeploymentSettingID(metadata.ResourceData.Id())
 			if err != nil {
@@ -44,10 +47,10 @@ func (Resource) Delete() sdk.ResourceFunc {
 				return fmt.Errorf("deleting %s: %+v", id, err)
 			}
 
-			applianceName := fmt.Sprintf("%s-arcbridge", id.ClusterName)
+			applianceName := id.ClusterName + "-arcbridge"
 			applianceId := appliances.NewApplianceID(id.SubscriptionId, id.ResourceGroupName, applianceName)
 
-			applianceClient := metadata.Client.ArcResourceBridge.AppliancesClient
+			applianceClient := arcresourcebridgeclient.From(metadata.Client).AppliancesClient
 			if err := applianceClient.DeleteThenPoll(ctx, applianceId); err != nil {
 				return fmt.Errorf("deleting Arc Resource Bridge Appliance generated during deployment: deleting %s: %+v", applianceId, err)
 			}
@@ -64,7 +67,7 @@ func (Resource) Delete() sdk.ResourceFunc {
 
 				// we need to delete the Storage Paths before the Custom Location, otherwise the Custom Location cannot be deleted if there is any Resource in it
 
-				storageContainerClient := metadata.Client.AzureStackHCI.StorageContainers
+				storageContainerClient := azurestackhciclient.From(metadata.Client).StorageContainers
 				resourceGroupId := commonids.NewResourceGroupID(id.SubscriptionId, id.ResourceGroupName)
 				storageContainers, err := storageContainerClient.ListComplete(ctx, resourceGroupId)
 				if err != nil {
@@ -77,7 +80,7 @@ func (Resource) Delete() sdk.ResourceFunc {
 					if v.Id != nil && v.ExtendedLocation != nil && v.ExtendedLocation.Name != nil && strings.EqualFold(*v.ExtendedLocation.Name, customLocationId.ID()) && v.Name != nil && storageContainerNamePattern.MatchString(*v.Name) {
 						storageContainerId, err := storagecontainers.ParseStorageContainerIDInsensitively(*v.Id)
 						if err != nil {
-							return fmt.Errorf("parsing the Stack HCI Storage Path ID generated during deployment: %+v", err)
+							return err
 						}
 
 						if err := storageContainerClient.DeleteThenPoll(ctx, *storageContainerId); err != nil {
@@ -86,7 +89,7 @@ func (Resource) Delete() sdk.ResourceFunc {
 					}
 				}
 
-				customLocationsClient := metadata.Client.ExtendedLocation.CustomLocationsClient
+				customLocationsClient := extendedlocationclient.From(metadata.Client).CustomLocationsClient
 				if err := customLocationsClient.DeleteThenPoll(ctx, customLocationId); err != nil {
 					return fmt.Errorf("deleting the Custom Location generated during deployment: deleting %s: %+v", customLocationId, err)
 				}

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package role_management_policy_test
@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/resources/role_management_policy"
 )
@@ -180,15 +181,15 @@ func TestAccRoleManagementPolicy_resource(t *testing.T) {
 	})
 }
 
-func (RoleManagementPolicyResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
-	client := clients.Authorization.RoleManagementPoliciesClient
+func (RoleManagementPolicyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) (*bool, error) {
+	client := authorizationclient.From(clients).RoleManagementPoliciesClient
 
 	id, err := parse.RoleManagementPolicyID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	policyId, err := role_management_policy.FindRoleManagementPolicyId(ctx, clients.Authorization.RoleManagementPoliciesClient, id.Scope, id.RoleDefinitionId)
+	policyId, err := role_management_policy.FindRoleManagementPolicyId(ctx, authorizationclient.From(clients).RoleManagementPoliciesClient, id.Scope, id.RoleDefinitionId)
 	if err != nil {
 		return nil, err
 	}

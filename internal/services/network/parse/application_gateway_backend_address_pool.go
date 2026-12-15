@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -18,22 +18,6 @@ type ApplicationGatewayBackendAddressPoolId struct {
 	ResourceGroupName      string
 	ApplicationGatewayName string
 	BackendAddressPoolName string
-}
-
-// ApplicationGatewayBackendAddressPoolID parses 'input' into a ApplicationGatewayBackendAddressPoolId
-func ApplicationGatewayBackendAddressPoolID(input string) (*ApplicationGatewayBackendAddressPoolId, error) {
-	parser := resourceids.NewParserFromResourceIdType(&ApplicationGatewayBackendAddressPoolId{})
-	parsed, err := parser.Parse(input, false)
-	if err != nil {
-		return nil, fmt.Errorf("parsing %q: %+v", input, err)
-	}
-
-	id := ApplicationGatewayBackendAddressPoolId{}
-	if err := id.FromParseResult(*parsed); err != nil {
-		return nil, err
-	}
-
-	return &id, nil
 }
 
 func (id *ApplicationGatewayBackendAddressPoolId) FromParseResult(input resourceids.ParseResult) error {

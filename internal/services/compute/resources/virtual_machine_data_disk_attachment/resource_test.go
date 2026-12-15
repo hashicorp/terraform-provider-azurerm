@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package virtual_machine_data_disk_attachment_test
@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -121,6 +122,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingCaching(t *testing.T) {
 				check.That(data.ResourceName).Key("caching").HasValue("None"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.readOnly(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -128,6 +130,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingCaching(t *testing.T) {
 				check.That(data.ResourceName).Key("caching").HasValue("ReadOnly"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.readWrite(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -135,6 +138,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingCaching(t *testing.T) {
 				check.That(data.ResourceName).Key("caching").HasValue("ReadWrite"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -149,6 +153,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingWriteAccelerator(t *testing
 				check.That(data.ResourceName).Key("write_accelerator_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.writeAccelerator(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -156,6 +161,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingWriteAccelerator(t *testing
 				check.That(data.ResourceName).Key("write_accelerator_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.writeAccelerator(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -163,6 +169,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingWriteAccelerator(t *testing
 				check.That(data.ResourceName).Key("write_accelerator_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -189,7 +196,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineExtension(t *testing.
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_data_disk_attachment", "test")
 	r := VirtualMachineDataDiskAttachmentResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.virtualMachineExtensionPrep(data),
 		},
 		{
@@ -200,6 +207,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineExtension(t *testing.
 				check.That(data.ResourceName).Key("managed_disk_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -207,7 +215,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineApplication(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_data_disk_attachment", "test")
 	r := VirtualMachineDataDiskAttachmentResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.virtualMachineApplicationPrep(data),
 		},
 		{
@@ -219,6 +227,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineApplication(t *testin
 				check.That("azurerm_linux_virtual_machine.test").Key("gallery_application.0.order").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -229,6 +238,9 @@ func TestAccVirtualMachineDataDiskAttachment_importImplicitDataDisk(t *testing.T
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.importImplicitDataDisk(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		{
 			ResourceName:  data.ResourceName,
@@ -239,14 +251,14 @@ func TestAccVirtualMachineDataDiskAttachment_importImplicitDataDisk(t *testing.T
 	})
 }
 
-func (t VirtualMachineDataDiskAttachmentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t VirtualMachineDataDiskAttachmentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DataDiskID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	virtualMachineId := virtualmachines.NewVirtualMachineID(id.SubscriptionId, id.ResourceGroup, id.VirtualMachineName)
-	resp, err := clients.Compute.VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Data Disk Attachment %q for %s: %+v", *id, virtualMachineId, err)
 	}
@@ -271,14 +283,14 @@ func (t VirtualMachineDataDiskAttachmentResource) Exists(ctx context.Context, cl
 	return pointer.To(disk != nil), nil
 }
 
-func (VirtualMachineDataDiskAttachmentResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VirtualMachineDataDiskAttachmentResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.DataDiskID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	virtualMachineId := virtualmachines.NewVirtualMachineID(id.SubscriptionId, id.ResourceGroup, id.VirtualMachineName)
-	resp, err := client.Compute.VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
+	resp, err := computeclient.From(client).VirtualMachinesClient.Get(ctx, virtualMachineId, virtualmachines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Data Disk Attachment %q for %s: %+v", *id, virtualMachineId, err)
 	}
@@ -301,7 +313,7 @@ func (VirtualMachineDataDiskAttachmentResource) Destroy(ctx context.Context, cli
 			// fixes #1600
 			model.Resources = nil
 
-			if err := client.Compute.VirtualMachinesClient.CreateOrUpdateThenPoll(ctx, virtualMachineId, *model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
+			if err := computeclient.From(client).VirtualMachinesClient.CreateOrUpdateThenPoll(ctx, virtualMachineId, *model, virtualmachines.DefaultCreateOrUpdateOperationOptions()); err != nil {
 				return nil, fmt.Errorf("updating Virtual Machine %q: %+v", id, err)
 			}
 		}
@@ -785,11 +797,10 @@ resource "azurerm_storage_container" "test" {
 }
 
 resource "azurerm_storage_blob" "test" {
-  name                   = "scripts"
-  storage_account_name   = azurerm_storage_account.test.name
-  storage_container_name = azurerm_storage_container.test.name
-  type                   = "Block"
-  source_content         = "exit 0"
+  name                 = "scripts"
+  storage_container_id = azurerm_storage_container.test.id
+  type                 = "Block"
+  source_content       = "exit 0"
 }
 
 resource "azurerm_gallery_application_version" "test" {
@@ -851,7 +862,7 @@ resource "azurerm_linux_virtual_machine" "test" {
   location              = azurerm_resource_group.test.location
   resource_group_name   = azurerm_resource_group.test.name
   network_interface_ids = [azurerm_network_interface.test.id]
-  size                  = "Standard_F4"
+  size                  = "Standard_D2s_v5"
 
   source_image_reference {
     publisher = "Canonical"

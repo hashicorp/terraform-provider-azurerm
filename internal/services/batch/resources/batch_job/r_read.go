@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package batch_job
@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/batchaccount"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/parse"
 )
 
@@ -26,11 +27,11 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return err
 			}
 
-			endpoint, err := r.GetEndpoint(ctx, metadata.Client.Batch.AccountClient, batchaccount.NewBatchAccountID(id.SubscriptionId, id.ResourceGroup, id.BatchAccountName))
+			endpoint, err := r.GetEndpoint(ctx, batchclient.From(metadata.Client).AccountClient, batchaccount.NewBatchAccountID(id.SubscriptionId, id.ResourceGroup, id.BatchAccountName))
 			if err != nil {
 				return err
 			}
-			client := metadata.Client.Batch.JobsClient.Clone(endpoint)
+			client := batchclient.From(metadata.Client).JobsClient.Clone(endpoint)
 
 			idSDK := jobs.NewJobID(endpoint, id.Name)
 			resp, err := client.JobGet(ctx, idSDK, jobs.DefaultJobGetOperationOptions())
@@ -76,7 +77,7 @@ func (r Resource) flattenEnvironmentSettings(input *[]jobs.EnvironmentSetting) m
 func (r Resource) GetEndpoint(ctx context.Context, client *batchaccount.BatchAccountClient, accountID batchaccount.BatchAccountId) (string, error) {
 	account, err := client.Get(ctx, accountID)
 	if err != nil {
-		return "", fmt.Errorf("retrieving %s: %v", accountID, err)
+		return "", fmt.Errorf("retrieving %s: %+v", accountID, err)
 	}
 
 	endpoint := ""

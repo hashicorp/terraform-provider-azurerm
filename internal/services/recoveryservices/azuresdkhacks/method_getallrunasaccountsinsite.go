@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package azuresdkhacks
@@ -40,7 +40,7 @@ func (c RunAsAccountsClient) GetAllRunAsAccountsInSite(ctx context.Context, id r
 			http.StatusOK,
 		},
 		HttpMethod: http.MethodGet,
-		Path:       fmt.Sprintf("%s/runAsAccounts", id.ID()),
+		Path:       id.ID() + "/runAsAccounts",
 	}
 
 	req, err := c.Client.NewRequest(ctx, opts)

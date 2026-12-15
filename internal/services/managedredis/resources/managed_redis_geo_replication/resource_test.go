@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package managed_redis_geo_replication_test
@@ -14,13 +14,24 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redisenterprise/2025-07-01/redisenterprise"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managedredisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 const defaultDatabaseName = "default"
 
 type ManagedRedisGeoReplicationResource struct{}
+
+func TestAccManagedRedisGeoReplication_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_managed_redis_geo_replication", "test")
+	r := ManagedRedisGeoReplicationResource{}
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccManagedRedisGeoReplication_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_managed_redis_geo_replication", "test")
@@ -95,7 +106,7 @@ func TestAccManagedRedisGeoReplication_linkedManagedRedisIdsCannotContainSelf(t 
 	})
 }
 
-func (r ManagedRedisGeoReplicationResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ManagedRedisGeoReplicationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	clusterId, err := redisenterprise.ParseRedisEnterpriseID(state.ID)
 	if err != nil {
 		return nil, err
@@ -103,7 +114,7 @@ func (r ManagedRedisGeoReplicationResource) Exists(ctx context.Context, client *
 
 	dbId := databases.NewDatabaseID(clusterId.SubscriptionId, clusterId.ResourceGroupName, clusterId.RedisEnterpriseName, defaultDatabaseName)
 
-	resp, err := client.ManagedRedis.DatabaseClient.Get(ctx, dbId)
+	resp, err := managedredisclient.From(client).DatabaseClient.Get(ctx, dbId)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", dbId, err)
 	}

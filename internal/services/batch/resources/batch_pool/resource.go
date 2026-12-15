@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package batch_pool
@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	resource := &pluginsdk.Resource{
-		Create: resourceBatchCreate,
-		Read:   resourceBatchPoolRead,
-		Update: resourceBatchUpdate,
-		Delete: resourceBatchPoolDelete,
+		Description: "Manages an Azure Batch pool.",
+		Create:      resourceBatchCreate,
+		Read:        resourceBatchPoolRead,
+		Update:      resourceBatchUpdate,
+		Delete:      resourceBatchPoolDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Schema: batchPoolSchema(),
 	}
 
-	resource.Identity = &schema.ResourceIdentity{
+	resource.Identity = &pluginsdk.ResourceIdentity{
 		SchemaFunc: pluginsdk.GenerateIdentitySchema(&pool.PoolId{}),
 	}
 

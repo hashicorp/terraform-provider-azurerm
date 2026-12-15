@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automation_account
@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/automationaccount"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,11 +14,12 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceAutomationAccountCreate,
-		Read:     resourceAutomationAccountRead,
-		Update:   resourceAutomationAccountUpdate,
-		Delete:   resourceAutomationAccountDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&automationaccount.AutomationAccountId{}),
+		Description: "Manages an Automation Account.",
+		Create:      resourceAutomationAccountCreate,
+		Read:        resourceAutomationAccountRead,
+		Update:      resourceAutomationAccountUpdate,
+		Delete:      resourceAutomationAccountDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&automationaccount.AutomationAccountId{}),
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -30,7 +30,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Schema: automationAccountSchema(),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&automationaccount.AutomationAccountId{}),
 		},
 	}

@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package batch_pool
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
@@ -12,20 +13,22 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceBatchCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Batch.PoolClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := batchclient.From(meta).PoolClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := pool.NewPoolID(subscriptionId, d.Get("resource_group_name").(string), d.Get("account_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -61,7 +64,7 @@ func resourceBatchCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	identityResult, err := identity.ExpandUserAssignedMap(d.Get("identity").([]any))
 	if err != nil {
-		return fmt.Errorf(`expanding "identity": %v`, err)
+		return fmt.Errorf(`expanding "identity": %+v`, err)
 	}
 	parameters.Identity = identityResult
 
@@ -152,17 +155,17 @@ func expandBatchPoolScaleSettings(d *pluginsdk.ResourceData) (*pool.ScaleSetting
 	fixedScaleValue, fixedScaleOk := d.GetOk("fixed_scale")
 
 	if !autoScaleOk && !fixedScaleOk {
-		return nil, fmt.Errorf("auto_scale block or fixed_scale block need to be specified")
+		return nil, errors.New("auto_scale block or fixed_scale block need to be specified")
 	}
 
 	if autoScaleOk && fixedScaleOk {
-		return nil, fmt.Errorf("auto_scale and fixed_scale blocks cannot be specified at the same time")
+		return nil, errors.New("auto_scale and fixed_scale blocks cannot be specified at the same time")
 	}
 
 	if autoScaleOk {
 		autoScale := autoScaleValue.([]any)
 		if len(autoScale) == 0 {
-			return nil, fmt.Errorf("when scale mode is Auto, auto_scale block is required")
+			return nil, errors.New("when scale mode is Auto, auto_scale block is required")
 		}
 
 		autoScaleSettings := autoScale[0].(map[string]any)
@@ -176,7 +179,7 @@ func expandBatchPoolScaleSettings(d *pluginsdk.ResourceData) (*pool.ScaleSetting
 	} else if fixedScaleOk {
 		fixedScale := fixedScaleValue.([]any)
 		if len(fixedScale) == 0 {
-			return nil, fmt.Errorf("when scale mode is Fixed, fixed_scale block is required")
+			return nil, errors.New("when scale mode is Fixed, fixed_scale block is required")
 		}
 
 		fixedScaleSettings := fixedScale[0].(map[string]any)

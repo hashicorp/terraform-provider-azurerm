@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package linux_virtual_machine
@@ -7,18 +7,9 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 //go:generate go run ../../../../tools/generator-tests resourceidentity -test-name authSSH
 
@@ -26,11 +17,12 @@ const azureLinuxVirtualMachineResourceName = "azurerm_linux_virtual_machine"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceLinuxVirtualMachineCreate,
-		Read:   resourceLinuxVirtualMachineRead,
-		Update: resourceLinuxVirtualMachineUpdate,
-		Delete: resourceLinuxVirtualMachineDelete,
-		Identity: &schema.ResourceIdentity{
+		Description: "Manages a Linux Virtual Machine.",
+		Create:      resourceLinuxVirtualMachineCreate,
+		Read:        resourceLinuxVirtualMachineRead,
+		Update:      resourceLinuxVirtualMachineUpdate,
+		Delete:      resourceLinuxVirtualMachineDelete,
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualmachines.VirtualMachineId{}),
 		},
 

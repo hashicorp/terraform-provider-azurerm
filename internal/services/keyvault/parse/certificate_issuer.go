@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -37,7 +37,7 @@ func IssuerID(id string) (*IssuerId, error) {
 	// example: https://example-keyvault.vault.azure.net/certificates/issuers/ExampleIssuer
 	idURL, err := url.ParseRequestURI(id)
 	if err != nil {
-		return nil, fmt.Errorf("cannot parse key vault certificate issuer ID: %s", err)
+		return nil, fmt.Errorf("cannot parse key vault certificate issuer ID: %+v", err)
 	}
 
 	path := idURL.Path

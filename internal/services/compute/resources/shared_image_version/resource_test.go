@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package shared_image_version_test
@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-07-03/galleryimageversions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -35,7 +37,7 @@ func TestAccSharedImageVersion_basic(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -51,6 +53,7 @@ func TestAccSharedImageVersion_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("target_region.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.imageVersionUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -68,7 +71,7 @@ func TestAccSharedImageVersion_storageAccountTypeLrs(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_shared_image_version", "test")
 	r := SharedImageVersionResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setup(data),
 			Destroy: false,
@@ -94,7 +97,7 @@ func TestAccSharedImageVersion_storageAccountTypeZrs(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setup(data),
 			Destroy: false,
@@ -120,7 +123,7 @@ func TestAccSharedImageVersion_uefiSettings(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setupGen2(data),
 			Destroy: false,
@@ -178,7 +181,7 @@ func TestAccSharedImageVersion_diskEncryptionSetID(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -204,7 +207,7 @@ func TestAccSharedImageVersion_endOfLifeDate(t *testing.T) {
 	endOfLifeDateUpdated := time.Now().Add(time.Hour * 20).Format(time.RFC3339)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -234,7 +237,7 @@ func TestAccSharedImageVersion_replicationMode(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -257,7 +260,7 @@ func TestAccSharedImageVersion_replicatedRegionDeletion(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config: r.setup(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -280,7 +283,7 @@ func TestAccSharedImageVersion_requiresImport(t *testing.T) {
 	r := SharedImageVersionResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			// need to create a vm and then reference it in the image creation
 			Config:  r.setup(data),
 			Destroy: false,
@@ -304,13 +307,13 @@ func TestAccSharedImageVersion_requiresImport(t *testing.T) {
 	})
 }
 
-func (r SharedImageVersionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SharedImageVersionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := galleryimageversions.ParseImageVersionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.GalleryImageVersionsClient.Get(ctx, *id, galleryimageversions.DefaultGetOperationOptions())
+	resp, err := computeclient.From(clients).GalleryImageVersionsClient.Get(ctx, *id, galleryimageversions.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -318,8 +321,8 @@ func (r SharedImageVersionResource) Exists(ctx context.Context, clients *clients
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (SharedImageVersionResource) revokeSnapshot(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
-	subscriptionId := client.Account.SubscriptionId
+func (SharedImageVersionResource) revokeSnapshot(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	subscriptionId := account.From(client).SubscriptionId
 	snapShotName := state.Attributes["name"]
 	resourceGroup := state.Attributes["resource_group_name"]
 
@@ -330,7 +333,7 @@ func (SharedImageVersionResource) revokeSnapshot(ctx context.Context, client *cl
 	}
 
 	snapshotId := snapshots.NewSnapshotID(subscriptionId, resourceGroup, snapShotName)
-	if err := client.Compute.SnapshotsClient.RevokeAccessThenPoll(ctx, snapshotId); err != nil {
+	if err := computeclient.From(client).SnapshotsClient.RevokeAccessThenPoll(ctx, snapshotId); err != nil {
 		return fmt.Errorf("revoking SAS on %s: %+v", snapshotId, err)
 	}
 

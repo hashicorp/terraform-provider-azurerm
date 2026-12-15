@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cognitive_account_rai_policy_test
@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/raipolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type RaiPolicyTestResource struct{}
+type CognitiveAccountRaiPolicyResource struct{}
 
 func TestAccCognitiveAccountRaiPolicy_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_policy", "test")
-	r := RaiPolicyTestResource{}
+	r := CognitiveAccountRaiPolicyResource{}
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -30,7 +31,7 @@ func TestAccCognitiveAccountRaiPolicy_regressionTest(t *testing.T) {
 
 func TestAccCognitiveAccountRaiPolicy_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_policy", "test")
-	r := RaiPolicyTestResource{}
+	r := CognitiveAccountRaiPolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -45,7 +46,7 @@ func TestAccCognitiveAccountRaiPolicy_basic(t *testing.T) {
 
 func TestAccCognitiveAccountRaiPolicy_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_policy", "test")
-	r := RaiPolicyTestResource{}
+	r := CognitiveAccountRaiPolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -63,7 +64,7 @@ func TestAccCognitiveAccountRaiPolicy_requiresImport(t *testing.T) {
 
 func TestAccCognitiveAccountRaiPolicy_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_policy", "test")
-	r := RaiPolicyTestResource{}
+	r := CognitiveAccountRaiPolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -93,7 +94,7 @@ func TestAccCognitiveAccountRaiPolicy_update(t *testing.T) {
 
 func TestAccCognitiveAccountRaiPolicy_withoutSeverityThreshold(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_policy", "test")
-	r := RaiPolicyTestResource{}
+	r := CognitiveAccountRaiPolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -106,13 +107,13 @@ func TestAccCognitiveAccountRaiPolicy_withoutSeverityThreshold(t *testing.T) {
 	})
 }
 
-func (r RaiPolicyTestResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CognitiveAccountRaiPolicyResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := raipolicies.ParseAccountRaiPolicyID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Cognitive.RaiPoliciesClient.Get(ctx, *id)
+	resp, err := cognitiveclient.From(client).RaiPoliciesClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -120,7 +121,7 @@ func (r RaiPolicyTestResource) Exists(ctx context.Context, client *clients.Clien
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r RaiPolicyTestResource) basic(data acceptance.TestData) string {
+func (r CognitiveAccountRaiPolicyResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -154,7 +155,7 @@ resource "azurerm_cognitive_account_rai_policy" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomString)
 }
 
-func (r RaiPolicyTestResource) complete(data acceptance.TestData) string {
+func (r CognitiveAccountRaiPolicyResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -194,7 +195,7 @@ resource "azurerm_cognitive_account_rai_policy" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomString)
 }
 
-func (r RaiPolicyTestResource) requiresImport(data acceptance.TestData) string {
+func (r CognitiveAccountRaiPolicyResource) requiresImport(data acceptance.TestData) string {
 	template := r.basic(data)
 	return fmt.Sprintf(`
 %s
@@ -214,7 +215,7 @@ resource "azurerm_cognitive_account_rai_policy" "import" {
 `, template)
 }
 
-func (r RaiPolicyTestResource) withoutSeverityThreshold(data acceptance.TestData) string {
+func (r CognitiveAccountRaiPolicyResource) withoutSeverityThreshold(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

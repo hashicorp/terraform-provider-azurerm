@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package api_connection_test
@@ -62,5 +62,5 @@ data "azurerm_api_connection" "test" {
   name                = azurerm_api_connection.test.name
   resource_group_name = azurerm_api_connection.test.resource_group_name
 }
-`, ApiConnectionTestResource{}.template(data), data.RandomInteger)
+`, ApiConnectionResource{}.template(data), data.RandomInteger)
 }
