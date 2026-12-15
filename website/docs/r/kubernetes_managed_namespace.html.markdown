@@ -83,7 +83,7 @@ A `resource_quota` block supports the following:
 
 * `memory_limit` - (Required) The memory limit for the Managed Namespace.
 
-* `memory_request` - (Required) The memory request for the Managed Namespace
+* `memory_request` - (Required) The memory request for the Managed Namespace.
 
 ---
 
