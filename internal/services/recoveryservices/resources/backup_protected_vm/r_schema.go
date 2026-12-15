@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2024-10-01/protectionpolicies"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -84,7 +83,7 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 				string(protecteditems.ProtectionStateBackupsSuspended),
 				string(protecteditems.ProtectionStateProtectionStopped),
 			}, false),
-			DiffSuppressFunc: func(_, old, new string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(_, old, new string, d *pluginsdk.ResourceData) bool {
 				// We suppress the diff if the only change is from "IRPending" or "ProtectionPaused" to "Protected".
 				// These states are not persistent and are set by Azure based on the current protection state.
 				// While `Invalid` and `ProtectionError` are also not configurable, we're opting to output this in the diff

@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/go-version"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 )
 
 var aksMetadataCache sync.Map
@@ -59,12 +60,12 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 		return AKSTestMetadata{}, fmt.Errorf("building test client: %+v", err)
 	}
 
-	locId := managedclusters.NewLocationID(client.Account.SubscriptionId, norm)
+	locId := managedclusters.NewLocationID(client.ClientAccount().SubscriptionId, norm)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
 
 	// 1. Query Kubernetes versions for location
-	k8sResp, err := client.Containers.KubernetesClustersClient.ListKubernetesVersions(ctx, locId)
+	k8sResp, err := containersclient.From(client).KubernetesClustersClient.ListKubernetesVersions(ctx, locId)
 	if err != nil {
 		return AKSTestMetadata{}, fmt.Errorf("listing kubernetes versions for location %q: %+v", norm, err)
 	}
@@ -106,7 +107,7 @@ func ObtainAKSMetadata(loc string) (AKSTestMetadata, error) {
 	currAlias := alias(currK8s)
 
 	// 2. Query Service Mesh revisions for location
-	meshResult, err := client.Containers.KubernetesClustersClient.ListMeshRevisionProfilesComplete(ctx, locId)
+	meshResult, err := containersclient.From(client).KubernetesClustersClient.ListMeshRevisionProfilesComplete(ctx, locId)
 	if err != nil {
 		return AKSTestMetadata{}, fmt.Errorf("listing mesh revision profiles for location %q: %+v", norm, err)
 	}

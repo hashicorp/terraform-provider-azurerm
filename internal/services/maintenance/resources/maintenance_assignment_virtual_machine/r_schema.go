@@ -16,6 +16,7 @@ func maintenanceAssignmentVirtualMachineSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"maintenance_configuration_id": {
+			Description:      "The ID of the Maintenance Configuration Resource.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -24,6 +25,7 @@ func maintenanceAssignmentVirtualMachineSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_machine_id": {
+			Description:  "The Virtual Machine ID to which the Maintenance Configuration will be assigned.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

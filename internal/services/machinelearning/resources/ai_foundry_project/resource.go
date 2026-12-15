@@ -20,6 +20,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_ai_foundry_project"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Microsoft Foundry Hub (classic) Project resource."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return workspaces.ValidateWorkspaceID
 }
