@@ -13,13 +13,14 @@ on:
 
 jobs:
   link-milestone:
+    name: link-milestone
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
+      pull-requests: write # sets the merged PR's milestone
+      issues: write # sets the milestone on the issues it closes
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: "Link Milestone"
