@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -429,6 +430,76 @@ func TestAccMsSqlElasticPool_highAvailabilityReplicaCountNonHyperscaleError(t *t
 			Config:      r.highAvailabilityReplicaCountNonHyperscale(data),
 			ExpectError: regexp.MustCompile("`high_availability_replica_count` can only be set when `sku.tier` is `Hyperscale`"),
 		},
+	})
+}
+
+func TestAccMsSqlElasticPool_zone(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_elasticpool", "test")
+	r := MssqlElasticpoolResource{}
+
+	// Limited regional availability for Availability Zones
+	data.Locations.Primary = "westeurope"
+
+	zoneAfterRemoval := ""
+	if !features.SixPointOh() {
+		zoneAfterRemoval = "2"
+	}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.zone(data, "1"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.zone(data, "2"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.zone(data, ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("zone").HasValue(zoneAfterRemoval),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.zone(data, "3"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
+func TestAccMsSqlElasticPool_zoneRedundantWithZone(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_elasticpool", "test")
+	r := MssqlElasticpoolResource{}
+
+	// Limited regional availability for ZRS and Availability Zones
+	data.Locations.Primary = "westeurope"
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.zoneRedundantWithZone(data, "1"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.zoneRedundantWithZone(data, "2"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
 	})
 }
 
@@ -937,4 +1008,17 @@ resource "azurerm_mssql_elasticpool" "test" {
   }
 }
 `, data.RandomInteger, data.Locations.Primary)
+}
+
+func (r MssqlElasticpoolResource) zone(data acceptance.TestData, zone string) string {
+	zoneAttr := ""
+	if zone != "" {
+		zoneAttr = fmt.Sprintf("zone = %q", zone)
+	}
+
+	return r.basicVCore(data, zoneAttr)
+}
+
+func (r MssqlElasticpoolResource) zoneRedundantWithZone(data acceptance.TestData, zone string) string {
+	return r.premiumDTUZoneRedundant(data, fmt.Sprintf("zone = %q", zone))
 }

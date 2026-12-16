@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -101,6 +102,12 @@ func RegisterDataSource() *pluginsdk.Resource {
 				},
 			},
 
+			"zone": {
+				Description: "The Availability Zone the elastic pool's primary replica is pinned to.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+			},
+
 			"zone_redundant": {
 				Description: "Whether this elastic pool is zone redundant.",
 				Type:        pluginsdk.TypeBool,
@@ -162,6 +169,7 @@ func dataSourceMsSqlElasticpoolRead(d *pluginsdk.ResourceData, meta any) error {
 		if props := model.Properties; props != nil {
 			d.Set("max_size_gb", float64(*props.MaxSizeBytes/int64(1073741824)))
 			d.Set("max_size_bytes", props.MaxSizeBytes)
+			d.Set("zone", pointer.FromEnum(props.AvailabilityZone))
 			d.Set("zone_redundant", props.ZoneRedundant)
 
 			licenseType := ""

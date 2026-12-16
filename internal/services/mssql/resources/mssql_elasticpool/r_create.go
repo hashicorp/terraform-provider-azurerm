@@ -71,6 +71,17 @@ func resourceMsSqlElasticPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 		elasticPool.Properties.PreferredEnclaveType = pointer.ToEnum[elasticpools.AlwaysEncryptedEnclaveType](v.(string))
 	}
 
+	zoneOnRemoval := pointer.To(elasticpools.AvailabilityZoneTypeNoPreference)
+	if !features.SixPointOh() {
+		zoneOnRemoval = nil
+	}
+
+	if v, ok := d.GetOk("zone"); ok {
+		elasticPool.Properties.AvailabilityZone = pointer.ToEnum[elasticpools.AvailabilityZoneType](v.(string))
+	} else if !d.IsNewResource() && d.HasChange("zone") {
+		elasticPool.Properties.AvailabilityZone = zoneOnRemoval
+	}
+
 	if d.HasChange("max_size_gb") {
 		if v, ok := d.GetOk("max_size_gb"); ok {
 			maxSizeBytes := v.(float64) * 1073741824

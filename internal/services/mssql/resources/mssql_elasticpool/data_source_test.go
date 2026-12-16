@@ -5,6 +5,7 @@ package mssql_elasticpool_test
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -30,6 +31,7 @@ func TestAccDataSourceMsSqlElasticPool_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("per_db_min_capacity").HasValue("0"),
 				check.That(data.ResourceName).Key("per_db_max_capacity").HasValue("4"),
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
+				check.That(data.ResourceName).Key("zone").MatchesRegex(regexp.MustCompile(`^(NoPreference)?$`)),
 				check.That(data.ResourceName).Key("zone_redundant").HasValue("false"),
 				check.That(data.ResourceName).Key("sku.#").HasValue("1"),
 				check.That(data.ResourceName).Key("sku.0.name").HasValue("GP_Gen5"),
@@ -51,6 +53,7 @@ func TestAccDataSourceMsSqlElasticPool_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("per_db_min_capacity").HasValue("0"),
 				check.That(data.ResourceName).Key("per_db_max_capacity").HasValue("4"),
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
+				check.That(data.ResourceName).Key("zone").MatchesRegex(regexp.MustCompile(`^(NoPreference)?$`)),
 				check.That(data.ResourceName).Key("zone_redundant").HasValue("false"),
 				check.That(data.ResourceName).Key("sku.#").HasValue("1"),
 				check.That(data.ResourceName).Key("sku.0.name").HasValue("GP_Gen5"),
@@ -58,6 +61,22 @@ func TestAccDataSourceMsSqlElasticPool_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("sku.0.capacity").HasValue("4"),
 				check.That(data.ResourceName).Key("sku.0.family").HasValue("Gen5"),
 				check.That(data.ResourceName).Key("enclave_type").HasValue("VBS"),
+			),
+		},
+	})
+}
+
+func TestAccDataSourceMsSqlElasticPool_zone(t *testing.T) {
+	data := acceptance.BuildTestData(t, "data.azurerm_mssql_elasticpool", "test")
+
+	// Limited regional availability for Availability Zones
+	data.Locations.Primary = "westeurope"
+
+	data.DataSourceTest(t, []acceptance.TestStep{
+		{
+			Config: MsSqlElasticPoolDataSource{}.zone(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).Key("zone").HasValue("1"),
 			),
 		},
 	})
@@ -111,4 +130,16 @@ data "azurerm_mssql_elasticpool" "test" {
   server_name         = azurerm_mssql_server.test.name
 }
 `, data.RandomInteger, data.Locations.Primary, enclaveType)
+}
+
+func (MsSqlElasticPoolDataSource) zone(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+data "azurerm_mssql_elasticpool" "test" {
+  name                = azurerm_mssql_elasticpool.test.name
+  resource_group_name = azurerm_resource_group.test.name
+  server_name         = azurerm_mssql_server.test.name
+}
+`, MssqlElasticpoolResource{}.zone(data, "1"))
 }

@@ -33,6 +33,12 @@ func resourceMssqlElasticPoolSetFlatten(d *pluginsdk.ResourceData, id *commonids
 			d.Set("enclave_type", enclaveType)
 			d.Set("max_size_gb", pointer.To(float64(*props.MaxSizeBytes)/1073741824))
 			d.Set("max_size_bytes", pointer.To(props.MaxSizeBytes))
+
+			zone := ""
+			if v := props.AvailabilityZone; v != nil && *v != elasticpools.AvailabilityZoneTypeNoPreference {
+				zone = pointer.FromEnum(v)
+			}
+			d.Set("zone", zone)
 			d.Set("zone_redundant", pointer.From(props.ZoneRedundant))
 
 			licenseType := string(elasticpools.ElasticPoolLicenseTypeLicenseIncluded)
