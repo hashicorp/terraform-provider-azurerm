@@ -4,27 +4,31 @@
 package relay_hybrid_connection_authorization_rule
 
 import (
+	"context"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/relay/2021-11-01/hybridconnections"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	relayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/relay/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceRelayHybridConnectionAuthorizationRuleDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := relayclient.From(meta).HybridConnectionsClient
-	ctx, cancel := timeouts.ForDelete(meta, d)
-	defer cancel()
+func (r Resource) Delete() sdk.ResourceFunc {
+	return sdk.ResourceFunc{
+		Timeout: 30 * time.Minute,
+		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			client := relayclient.From(metadata.Client).HybridConnectionsClient
 
-	id, err := hybridconnections.ParseHybridConnectionAuthorizationRuleID(d.Id())
-	if err != nil {
-		return err
+			id, err := hybridconnections.ParseHybridConnectionAuthorizationRuleID(metadata.ResourceData.Id())
+			if err != nil {
+				return err
+			}
+
+			if _, err := client.DeleteAuthorizationRule(ctx, *id); err != nil {
+				return fmt.Errorf("deleting %s: %+v", *id, err)
+			}
+
+			return nil
+		},
 	}
-
-	if _, err = client.DeleteAuthorizationRule(ctx, *id); err != nil {
-		return fmt.Errorf("deleting %s: %+v", id, err)
-	}
-
-	return nil
 }
