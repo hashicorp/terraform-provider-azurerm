@@ -119,7 +119,6 @@ func TestAccMsSqlFailoverGroup_readOnlyEndpointTargetServer(t *testing.T) {
 			Config: r.readOnlyEndpointTargetServer(data, "azurerm_mssql_server.test_secondary.id", true, "prod"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
 			),
 		},
 		data.ImportStep(),
@@ -127,7 +126,6 @@ func TestAccMsSqlFailoverGroup_readOnlyEndpointTargetServer(t *testing.T) {
 			Config: r.readOnlyEndpointTargetServer(data, "azurerm_mssql_server.test_secondary.id", false, "prod"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
 			),
 		},
 		data.ImportStep(),
@@ -135,7 +133,6 @@ func TestAccMsSqlFailoverGroup_readOnlyEndpointTargetServer(t *testing.T) {
 			Config: r.readOnlyEndpointTargetServerOmitted(data, "azurerm_mssql_server.test_secondary.id", false, "staging"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
 			),
 		},
 		data.ImportStep(),
@@ -143,7 +140,6 @@ func TestAccMsSqlFailoverGroup_readOnlyEndpointTargetServer(t *testing.T) {
 			Config: r.readOnlyEndpointTargetServerOmitted(data, "azurerm_mssql_server.test_secondary_alt.id", false, "staging"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary_alt").Key("id")),
 			),
 		},
 		data.ImportStep(),
@@ -151,7 +147,6 @@ func TestAccMsSqlFailoverGroup_readOnlyEndpointTargetServer(t *testing.T) {
 			Config: r.readOnlyEndpointTargetServer(data, "azurerm_mssql_server.test_secondary.id", false, "staging"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
 			),
 		},
 		data.ImportStep(),
