@@ -16,7 +16,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	searchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -147,19 +146,18 @@ func TestAccSearchServiceDatasourceCosmosDB_writeOnlyConnectionStringUpdate(t *t
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_cosmosdb", "test")
 	r := SearchServiceDatasourceCosmosDBResource{}
 
-	resource.ParallelTest(t, resource.TestCase{
+	acceptance.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
-				Config: r.writeOnlyConnectionString(data, 1),
+				Config: r.writeOnlyConnectionString(data, "azurerm_cosmosdb_account.test.primary_key", 1),
 				Check:  check.That(data.ResourceName).ExistsInAzure(r),
 			},
 			data.ImportStep("connection_string_wo_version"),
 			{
-				Config: r.writeOnlyConnectionString(data, 2),
+				Config: r.writeOnlyConnectionString(data, "azurerm_cosmosdb_account.test.secondary_key", 2),
 				Check:  check.That(data.ResourceName).ExistsInAzure(r),
 			},
 			data.ImportStep("connection_string_wo_version"),
@@ -188,7 +186,7 @@ func (r SearchServiceDatasourceCosmosDBResource) Exists(ctx context.Context, c s
 
 func (SearchServiceDatasourceCosmosDBResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
-data "azurerm_client_config" "current" {}
+data "azurerm_client_config" "test" {}
 
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-search-%[1]d"
@@ -210,7 +208,7 @@ resource "azurerm_search_service" "test" {
 resource "azurerm_role_assignment" "current_user_search" {
   scope                = azurerm_search_service.test.id
   role_definition_name = "Search Service Contributor"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = data.azurerm_client_config.test.object_id
 }
 
 resource "azurerm_cosmosdb_account" "test" {
@@ -358,7 +356,7 @@ resource "azurerm_key_vault" "test" {
   name                       = "acctestkv%[2]s"
   location                   = azurerm_resource_group.test.location
   resource_group_name        = azurerm_resource_group.test.name
-  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  tenant_id                  = data.azurerm_client_config.test.tenant_id
   sku_name                   = "standard"
   soft_delete_retention_days = 7
   purge_protection_enabled   = true
@@ -368,7 +366,7 @@ resource "azurerm_key_vault" "test" {
 resource "azurerm_role_assignment" "current_user_keyvault" {
   scope                = azurerm_key_vault.test.id
   role_definition_name = "Key Vault Administrator"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = data.azurerm_client_config.test.object_id
 }
 
 resource "azurerm_role_assignment" "search_keyvault" {
@@ -467,57 +465,24 @@ resource "azurerm_search_service_datasource_cosmosdb" "test" {
 `, r.encryptionKeyTemplate(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceCosmosDBResource) writeOnlyConnectionString(data acceptance.TestData, version int) string {
+func (r SearchServiceDatasourceCosmosDBResource) writeOnlyConnectionString(data acceptance.TestData, reference string, version int) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
 }
 
-%s
+%[1]s
 
-resource "azurerm_key_vault" "wo_test" {
-  name                       = "accwotest%s"
-  location                   = azurerm_resource_group.test.location
-  resource_group_name        = azurerm_resource_group.test.name
-  tenant_id                  = data.azurerm_client_config.current.tenant_id
-  sku_name                   = "standard"
-  soft_delete_retention_days = 7
-  rbac_authorization_enabled = false
-
-  access_policy {
-    tenant_id = data.azurerm_client_config.current.tenant_id
-    object_id = data.azurerm_client_config.current.object_id
-
-    secret_permissions = [
-      "Get",
-      "Delete",
-      "List",
-      "Purge",
-      "Recover",
-      "Set",
-    ]
-  }
-}
-
-resource "azurerm_key_vault_secret" "wo_test" {
-  name         = "connection-string"
-  value        = "AccountEndpoint=${azurerm_cosmosdb_account.test.endpoint};AccountKey=${azurerm_cosmosdb_account.test.primary_key};Database=${azurerm_cosmosdb_sql_database.test.name}"
-  key_vault_id = azurerm_key_vault.wo_test.id
-}
-
-ephemeral "azurerm_key_vault_secret" "wo_test" {
-  name         = azurerm_key_vault_secret.wo_test.name
-  key_vault_id = azurerm_key_vault.wo_test.id
-}
+%[2]s
 
 resource "azurerm_search_service_datasource_cosmosdb" "test" {
-  name                         = "acctestds%d"
+  name                         = "acctestds%[3]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   container_name               = azurerm_cosmosdb_sql_container.test.name
-  connection_string_wo         = ephemeral.azurerm_key_vault_secret.wo_test.value
-  connection_string_wo_version = %d
+  connection_string_wo         = "AccountEndpoint=${azurerm_cosmosdb_account.test.endpoint};AccountKey=${ephemeral.azurerm_key_vault_secret.test.value};Database=${azurerm_cosmosdb_sql_database.test.name}"
+  connection_string_wo_version = %[4]d
 
   depends_on = [azurerm_role_assignment.current_user_search]
 }
-`, r.template(data), data.RandomString, data.RandomInteger, version)
+`, r.template(data), acceptance.WriteOnlyKeyVaultSecretFromAttributeTemplate(data, reference), data.RandomInteger, version)
 }
