@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package provider
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"runtime"
@@ -535,7 +536,7 @@ func schemaContainsLocalAuthenticationDisabled(input map[string]*schema.Schema) 
 		field := input[fieldName]
 
 		if key == "local_authentication_disabled" {
-			return fmt.Errorf("a field named `local_authentication_disabled` exists - this should be `local_authentication_enabled`")
+			return errors.New("a field named `local_authentication_disabled` exists - this should be `local_authentication_enabled`")
 		}
 
 		if field.Type == pluginsdk.TypeList && field.Elem != nil {

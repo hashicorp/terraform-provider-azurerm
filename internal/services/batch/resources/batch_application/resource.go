@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package batch_application
@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/application"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ var azureBatchApplicationResourceName = "azurerm_batch_application"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceBatchApplicationCreate,
-		Read:   resourceBatchApplicationRead,
-		Update: resourceBatchApplicationUpdate,
-		Delete: resourceBatchApplicationDelete,
+		Description: "Manages Azure Batch Application instance.",
+		Create:      resourceBatchApplicationCreate,
+		Read:        resourceBatchApplicationRead,
+		Update:      resourceBatchApplicationUpdate,
+		Delete:      resourceBatchApplicationDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -33,7 +33,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Schema: batchApplicationSchema(),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&application.ApplicationId{}),
 		},
 	}

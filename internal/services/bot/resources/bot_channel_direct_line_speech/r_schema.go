@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package bot_channel_direct_line_speech
@@ -7,7 +7,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2025-06-01/cognitiveservicesaccounts"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -20,6 +19,7 @@ func botChannelDirectLineSpeechSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"bot_name": {
+			Description:  "The name of the Bot Resource this channel will be associated with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,7 +27,8 @@ func botChannelDirectLineSpeechSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cognitive_service_access_key": {
-			Type:         schema.TypeString,
+			Description:  "The access key to access the Cognitive Service.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -36,7 +37,8 @@ func botChannelDirectLineSpeechSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cognitive_service_location": {
-			Type:             schema.TypeString,
+			Description:      "The supported Azure location where the Cognitive Service resource exists. Either `cognitive_account_id` or both `cognitive_service_access_key` and `cognitive_service_location` must be specified.",
+			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ValidateFunc:     location.EnhancedValidate,
 			StateFunc:        location.StateFunc,
@@ -45,20 +47,23 @@ func botChannelDirectLineSpeechSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"cognitive_account_id": {
-			Type:         schema.TypeString,
+			Description:  "The ID of the Cognitive Account this Bot Channel should be associated with.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: cognitiveservicesaccounts.ValidateAccountID,
 			AtLeastOneOf: []string{"cognitive_service_access_key", "cognitive_account_id"},
 		},
 
 		"custom_speech_model_id": {
-			Type:         schema.TypeString,
+			Description:  "The custom speech model ID for the Direct Line Speech Channel.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"custom_voice_deployment_id": {
-			Type:         schema.TypeString,
+			Description:  "The custom voice deployment ID for the Direct Line Speech Channel.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},

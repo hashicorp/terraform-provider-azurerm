@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_smart_detection_rule
@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceApplicationInsightsSmartDetectionRuleUpdate,
-		Read:   resourceApplicationInsightsSmartDetectionRuleRead,
-		Update: resourceApplicationInsightsSmartDetectionRuleUpdate,
-		Delete: resourceApplicationInsightsSmartDetectionRuleDelete,
+		Description: "Manages an Application Insights Smart Detection Rule.",
+		Create:      resourceApplicationInsightsSmartDetectionRuleUpdate,
+		Read:        resourceApplicationInsightsSmartDetectionRuleRead,
+		Update:      resourceApplicationInsightsSmartDetectionRuleUpdate,
+		Delete:      resourceApplicationInsightsSmartDetectionRuleDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := componentproactivedetectionapis.ParseProactiveDetectionConfigID(id)

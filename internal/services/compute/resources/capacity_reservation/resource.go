@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package capacity_reservation
@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-01/capacityreservations"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ const azureCapacityReservationResourceName = "azurerm_capacity_reservation"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceCapacityReservationCreate,
-		Read:   resourceCapacityReservationRead,
-		Update: resourceCapacityReservationUpdate,
-		Delete: resourceCapacityReservationDelete,
+		Description: "Manages a Capacity Reservation within a Capacity Reservation Group.",
+		Create:      resourceCapacityReservationCreate,
+		Read:        resourceCapacityReservationRead,
+		Update:      resourceCapacityReservationUpdate,
+		Delete:      resourceCapacityReservationDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&capacityreservations.CapacityReservationId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&capacityreservations.CapacityReservationId{}),
 		},
 

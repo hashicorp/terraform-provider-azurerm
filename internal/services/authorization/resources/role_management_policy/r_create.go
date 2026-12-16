@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package role_management_policy
@@ -10,14 +10,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - every scope already has a policy, this updates it
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Authorization.RoleManagementPoliciesClient
+			client := authorizationclient.From(metadata.Client).RoleManagementPoliciesClient
 
 			var config RoleManagementPolicyModel
 			if err := metadata.Decode(&config); err != nil {
@@ -25,7 +26,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			// Resources already have a default policy, so retrieve its ID in order that we can update it
-			policyId, err := FindRoleManagementPolicyId(ctx, metadata.Client.Authorization.RoleManagementPoliciesClient, config.Scope, config.RoleDefinitionId)
+			policyId, err := FindRoleManagementPolicyId(ctx, authorizationclient.From(metadata.Client).RoleManagementPoliciesClient, config.Scope, config.RoleDefinitionId)
 			if err != nil {
 				return err
 			}

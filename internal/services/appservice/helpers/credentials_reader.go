@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package helpers
@@ -16,7 +16,7 @@ import (
 func ListPublishingCredentials(ctx context.Context, client *webapps.WebAppsClient, id commonids.AppServiceId) (*webapps.User, error) {
 	userModel := &webapps.User{}
 
-	siteCredentials, err := client.ListPublishingCredentials(ctx, id)
+	siteCredentials, err := client.ListPublishingCredentials(ctx, id) // azignore:AZR017 - the wait ends in a 404 on success, so its result is dropped and the credentials listed again
 	if err != nil {
 		return nil, fmt.Errorf("listing Site Publishing Credential information for %s: %+v", id, err)
 	}
@@ -42,7 +42,7 @@ func ListPublishingCredentials(ctx context.Context, client *webapps.WebAppsClien
 func ListPublishingCredentialsSlot(ctx context.Context, client *webapps.WebAppsClient, id webapps.SlotId) (*webapps.User, error) {
 	userModel := &webapps.User{}
 
-	siteCredentials, err := client.ListPublishingCredentialsSlot(ctx, id)
+	siteCredentials, err := client.ListPublishingCredentialsSlot(ctx, id) // azignore:AZR017 - the wait ends in a 404 on success, so its result is dropped and the credentials listed again
 	if err != nil {
 		return nil, fmt.Errorf("listing Site Publishing Credential information for %s: %+v", id, err)
 	}

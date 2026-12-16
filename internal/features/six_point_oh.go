@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package features
@@ -14,7 +14,7 @@ import (
 // This can be used for the following scenarios:
 //   - Signify resources which will be Deprecated in 6.0, but not Removed (which will happen in a later release).
 //   - For properties undergoing a rename, where the renamed property will only be introduced in the next release
-func DeprecatedInSixPointOh(deprecationMessage string) string {
+func DeprecatedInSixPointOh(deprecationMessage string) string { //nolint:deadcode // kept for resources to use
 	if !SixPointOh() {
 		return ""
 	}

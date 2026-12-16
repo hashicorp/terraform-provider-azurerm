@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/resources/application_insights/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -16,13 +15,14 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceApplicationInsightsCreate,
-		Read:   resourceApplicationInsightsRead,
-		Update: resourceApplicationInsightsUpdate,
-		Delete: resourceApplicationInsightsDelete,
+		Description: "Manages an Application Insights component.",
+		Create:      resourceApplicationInsightsCreate,
+		Read:        resourceApplicationInsightsRead,
+		Update:      resourceApplicationInsightsUpdate,
+		Delete:      resourceApplicationInsightsDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&componentsapis.ComponentId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&componentsapis.ComponentId{}),
 		},
 

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package batch_account
@@ -67,7 +67,7 @@ func resourceBatchAccountFlatten(ctx context.Context, client *batchaccount.Batch
 					isShardKeyAllowed(d.Get("allowed_authentication_modes").(*pluginsdk.Set).List()) {
 					keys, err := client.GetKeys(ctx, *id)
 					if err != nil {
-						return fmt.Errorf("cannot read keys for Batch account %s: %v", *id, err)
+						return fmt.Errorf("cannot read keys for Batch account %s: %+v", *id, err)
 					}
 
 					if keysModel := keys.Model; keysModel != nil {

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package automanage_configuration_test
@@ -13,11 +13,22 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automanage/2022-05-04/configurationprofiles"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	automanageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automanage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type AutomanageConfigurationResource struct{}
+
+func TestAccAutoManageConfigurationProfile_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_automanage_configuration", "test")
+	r := AutomanageConfigurationResource{}
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.complete(data),
+		},
+	}, "")
+}
 
 func TestAccAutoManageConfigurationProfile_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_automanage_configuration", "test")
@@ -265,8 +276,8 @@ func TestAccAutoManageConfigurationProfile_update(t *testing.T) {
 	})
 }
 
-func (r AutomanageConfigurationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.Automanage.ConfigurationProfilesClient
+func (r AutomanageConfigurationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := automanageclient.From(clients).ConfigurationProfilesClient
 
 	id, err := configurationprofiles.ParseConfigurationProfileID(state.ID)
 	if err != nil {

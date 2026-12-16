@@ -12,6 +12,7 @@ When using version 5.0 of the AzureRM Provider we recommend using the latest ver
 * [Terraform Website](https://www.terraform.io)
 * [AzureRM Provider Documentation](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs)
 * [AzureRM Provider Usage Examples](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/examples)
+* [AzureRM Provider Contributor Guide](https://hashicorp.github.io/terraform-provider-azurerm/)
 * [Slack Workspace for Contributors](https://terraform-azure.slack.com) ([Request Invite](https://join.slack.com/t/terraform-azure/shared_invite/zt-3qcv2dj6v-aKas6O6FSBZaxSSZph~Uvg))
 
 ## Usage Example
@@ -62,3 +63,9 @@ resource "azurerm_virtual_network" "example" {
 ## Developing & Contributing to the Provider
 
 See [Building the Provider](contributing/topics/building-the-provider.md) for how to build and develop the provider, and the [`/contributing`](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/contributing) directory for the full set of contributor guides.
+
+## Privacy Notice
+
+Individuals, including external contributors, who participate in this repository and related project activities may have personal information associated with their GitHub profiles, contributions, and repository activity processed for security, compliance, audit, vulnerability management, and related governance purposes.
+
+For more information about how personal information may be collected, used, shared, retained, and the rights available to individuals, please review the IBM Privacy Statement: [https://www.ibm.com/privacy](https://www.ibm.com/privacy)

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package marketplace_agreement
@@ -11,26 +11,28 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/marketplaceordering/2015-06-01/agreements"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.MarketplaceAgreementsClient
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
+	client := computeclient.From(meta).MarketplaceAgreementsClient
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
+	subscriptionId := account.From(meta).SubscriptionId
 	defer cancel()
 
 	id := agreements.NewPlanID(subscriptionId, d.Get("publisher").(string), d.Get("offer").(string), d.Get("plan").(string))
 
 	agreementId := agreements.NewOfferPlanID(id.SubscriptionId, id.PublisherId, id.OfferId, id.PlanId)
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		term, err := client.MarketplaceAgreementsGet(ctx, agreementId)
 		if err != nil {
 			if !response.WasNotFound(term.HttpResponse) {
-				return fmt.Errorf("retrieving %s: %s", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 		}
 
@@ -49,7 +51,7 @@ func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) err
 
 	resp, err := client.MarketplaceAgreementsGet(ctx, agreementId)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if resp.Model == nil {
@@ -65,7 +67,7 @@ func resourceMarketplaceAgreementCreate(d *pluginsdk.ResourceData, meta any) err
 
 	log.Printf("[DEBUG] Accepting the Marketplace Terms for %s", id)
 	if _, err := client.MarketplaceAgreementsCreate(ctx, agreementId, *terms); err != nil {
-		return fmt.Errorf("accepting Terms for %s: %s", id, err)
+		return fmt.Errorf("accepting Terms for %s: %+v", id, err)
 	}
 	log.Printf("[DEBUG] Accepted the Marketplace Terms for %s", id)
 

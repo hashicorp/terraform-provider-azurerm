@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package bot_channel_direct_line_speech
@@ -8,17 +8,17 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/bot/resources/bot_channel_direct_line_speech/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceBotChannelDirectLineSpeechCreate,
-		Read:   resourceBotChannelDirectLineSpeechRead,
-		Delete: resourceBotChannelDirectLineSpeechDelete,
-		Update: resourceBotChannelDirectLineSpeechUpdate,
+		Description: "Manages a Direct Line Speech integration for a Bot Channel.",
+		Create:      resourceBotChannelDirectLineSpeechCreate,
+		Read:        resourceBotChannelDirectLineSpeechRead,
+		Delete:      resourceBotChannelDirectLineSpeechDelete,
+		Update:      resourceBotChannelDirectLineSpeechUpdate,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := commonids.ParseBotServiceChannelID(id)
@@ -41,7 +41,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Schema: botChannelDirectLineSpeechSchema(),
 
-		CustomizeDiff: pluginsdk.ForceNewIf("cognitive_account_id", func(ctx context.Context, d *schema.ResourceDiff, _ any) bool {
+		CustomizeDiff: pluginsdk.ForceNewIf("cognitive_account_id", func(ctx context.Context, d *pluginsdk.ResourceDiff, _ any) bool {
 			if d == nil {
 				return false
 			}

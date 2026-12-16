@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -16,26 +17,29 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.ComponentsClient
-	ruleClient := meta.(*clients.Client).Monitor.SmartDetectorAlertRulesClient
-	billingClient := meta.(*clients.Client).AppInsights.BillingClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).ComponentsClient
+	ruleClient := monitorclient.From(meta).SmartDetectorAlertRulesClient
+	billingClient := applicationinsightsclient.From(meta).BillingClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := componentsapis.NewComponentID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.ComponentsGet(ctx, id)
 		if !response.WasNotFound(existing.HttpResponse) {
 			if err != nil {
-				return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 			return tf.ImportAsExistsError("azurerm_application_insights", id.ID())
 		}
@@ -113,7 +117,7 @@ func resourceApplicationInsightsCreate(d *pluginsdk.ResourceData, meta any) erro
 	}
 
 	if billingRead.Model == nil {
-		return fmt.Errorf("model is nil for billing features")
+		return errors.New("model is nil for billing features")
 	}
 
 	if billingRead.Model.DataVolumeCap == nil {
@@ -139,11 +143,11 @@ func resourceApplicationInsightsCreate(d *pluginsdk.ResourceData, meta any) erro
 	// Azure creates a rule and action group when creating this resource that are very noisy
 	// We would like to delete them but deleting them just causes them to be recreated after a few minutes.
 	// Instead, we'll opt to disable them here
-	if meta.(*clients.Client).Features.ApplicationInsights.DisableGeneratedRule {
+	if features.From(meta).ApplicationInsights.DisableGeneratedRule {
 		// TODO: replace this with a StateWait func
 		if err = pluginsdk.Retry(d.Timeout(pluginsdk.TimeoutCreate), func() *pluginsdk.RetryError {
 			time.Sleep(30 * time.Second)
-			ruleName := fmt.Sprintf("Failure Anomalies - %s", id.ComponentName)
+			ruleName := "Failure Anomalies - " + id.ComponentName
 			ruleId := smartdetectoralertrules.NewSmartDetectorAlertRuleID(id.SubscriptionId, id.ResourceGroupName, ruleName)
 			result, err := ruleClient.Get(ctx, ruleId, smartdetectoralertrules.DefaultGetOperationOptions())
 			if err != nil {

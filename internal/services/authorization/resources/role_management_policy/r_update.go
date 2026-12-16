@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package role_management_policy
@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 )
 
@@ -17,14 +18,14 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Authorization.RoleManagementPoliciesClient
+			client := authorizationclient.From(metadata.Client).RoleManagementPoliciesClient
 
 			id, err := parse.RoleManagementPolicyID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
 			}
 
-			policyId, err := FindRoleManagementPolicyId(ctx, metadata.Client.Authorization.RoleManagementPoliciesClient, id.Scope, id.RoleDefinitionId)
+			policyId, err := FindRoleManagementPolicyId(ctx, authorizationclient.From(metadata.Client).RoleManagementPoliciesClient, id.Scope, id.RoleDefinitionId)
 			if err != nil {
 				return err
 			}

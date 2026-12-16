@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -21,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmApplicationInsightsRead,
+		Description: "Use this data source to access information about an existing Application Insights component.",
+		Read:        dataSourceArmApplicationInsightsRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,50 +33,59 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
 			"name": {
+				Description:  "The name of the Application Insights component.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"instrumentation_key": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The instrumentation key of the Application Insights component.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"connection_string": {
-				Type:      pluginsdk.TypeString,
-				Computed:  true,
-				Sensitive: true,
+				Description: "The connection string of the Application Insights component.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+				Sensitive:   true,
 			},
 
 			"location": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Azure location where the component exists.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"application_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The type of the component.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"app_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The App ID associated with this Application Insights component.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"retention_in_days": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The retention period in days.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 
 			"workspace_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of the associated Log Analytics Workspace.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": {
-				Type:     pluginsdk.TypeMap,
-				Computed: true,
+				Description: "Tags applied to the component.",
+				Type:        pluginsdk.TypeMap,
+				Computed:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
 				},
@@ -84,9 +95,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmApplicationInsightsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.ComponentsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).ComponentsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := componentsapis.NewComponentID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

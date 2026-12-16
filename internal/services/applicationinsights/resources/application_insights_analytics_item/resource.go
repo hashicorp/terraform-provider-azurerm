@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights_analytics_item
@@ -14,10 +14,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceApplicationInsightsAnalyticsItemCreate,
-		Read:   resourceApplicationInsightsAnalyticsItemRead,
-		Update: resourceApplicationInsightsAnalyticsItemUpdate,
-		Delete: resourceApplicationInsightsAnalyticsItemDelete,
+		Description: "Manages an Application Insights Analytics Item component.",
+		Create:      resourceApplicationInsightsAnalyticsItemCreate,
+		Read:        resourceApplicationInsightsAnalyticsItemRead,
+		Update:      resourceApplicationInsightsAnalyticsItemUpdate,
+		Delete:      resourceApplicationInsightsAnalyticsItemDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if strings.Contains(id, userScopePath) || strings.Contains(id, sharedScopePath) {

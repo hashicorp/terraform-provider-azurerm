@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package custompollers
@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -52,12 +53,12 @@ func NewAPIManagementPoller(cli *apimanagementservice.ApiManagementServiceClient
 	}
 
 	if pollingUrl == "" {
-		return nil, fmt.Errorf("no polling URL found in response")
+		return nil, errors.New("no polling URL found in response")
 	}
 
 	url, err := url.Parse(pollingUrl)
 	if err != nil {
-		return nil, fmt.Errorf("invalid polling URL %q in response: %v", pollingUrl, err)
+		return nil, fmt.Errorf("invalid polling URL %q in response: %+v", pollingUrl, err)
 	}
 	if !url.IsAbs() {
 		return nil, fmt.Errorf("invalid polling URL %q in response: URL was not absolute", pollingUrl)
@@ -71,7 +72,7 @@ func NewAPIManagementPoller(cli *apimanagementservice.ApiManagementServiceClient
 
 func (p apiManagementPoller) Poll(ctx context.Context) (*pollers.PollResult, error) {
 	if p.pollingUrl == nil {
-		return nil, fmt.Errorf("internal error: cannot poll without a pollingUrl")
+		return nil, errors.New("internal error: cannot poll without a pollingUrl")
 	}
 
 	reqOpts := client.RequestOptions{
@@ -131,7 +132,7 @@ func (p apiManagementPoller) Poll(ctx context.Context) (*pollers.PollResult, err
 					return nil, fmt.Errorf("unmarshalling response body: %+v", err)
 				}
 			} else {
-				return nil, fmt.Errorf("internal-error: polling support for the Content-Type %q was not implemented: %+v", contentType, err)
+				return nil, fmt.Errorf("internal-error: polling support for the Content-Type %q was not implemented", contentType)
 			}
 
 			switch string(op.Status) {

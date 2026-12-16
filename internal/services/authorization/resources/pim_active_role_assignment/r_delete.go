@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pim_active_role_assignment
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/authorization/2020-10-01/roleassignmentschedules"
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	authorizationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/authorization/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,8 +25,8 @@ func (Resource) Delete() sdk.ResourceFunc {
 		Timeout: 10 * time.Minute,
 
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			schedulesClient := metadata.Client.Authorization.RoleAssignmentSchedulesClient
-			requestsClient := metadata.Client.Authorization.RoleAssignmentScheduleRequestClient
+			schedulesClient := authorizationclient.From(metadata.Client).RoleAssignmentSchedulesClient
+			requestsClient := authorizationclient.From(metadata.Client).RoleAssignmentScheduleRequestClient
 
 			id, err := parse.PimRoleAssignmentID(metadata.ResourceData.Id())
 			if err != nil {
@@ -38,7 +40,7 @@ func (Resource) Delete() sdk.ResourceFunc {
 
 			deadline, ok := ctx.Deadline()
 			if !ok {
-				return fmt.Errorf("internal error: context has no deadline")
+				return errors.New("internal error: context has no deadline")
 			}
 
 			schedule, err := findRoleAssignmentSchedule(ctx, schedulesClient, *id)

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cognitive_account_rai_blocklist_test
@@ -12,11 +12,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/raiblocklists"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type CognitiveRaiBlocklistTestResource struct{}
+type CognitiveAccountRaiBlocklistResource struct{}
 
 func TestAccCognitiveRaiBlocklist_sequential(t *testing.T) {
 	acceptance.RunTestsInSequence(t, map[string]map[string]func(t *testing.T){
@@ -32,7 +33,7 @@ func TestAccCognitiveRaiBlocklist_sequential(t *testing.T) {
 
 func TestAccCognitiveRaiBlocklist_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_blocklist", "test")
-	r := CognitiveRaiBlocklistTestResource{}
+	r := CognitiveAccountRaiBlocklistResource{}
 
 	data.ResourceSequentialRegressionTest(t, r, []acceptance.TestStep{
 		{
@@ -43,7 +44,7 @@ func TestAccCognitiveRaiBlocklist_regressionTest(t *testing.T) {
 
 func TestAccCognitiveRaiBlocklist_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_blocklist", "test")
-	r := CognitiveRaiBlocklistTestResource{}
+	r := CognitiveAccountRaiBlocklistResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -58,7 +59,7 @@ func TestAccCognitiveRaiBlocklist_basic(t *testing.T) {
 
 func TestAccCognitiveRaiBlocklist_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_blocklist", "test")
-	r := CognitiveRaiBlocklistTestResource{}
+	r := CognitiveAccountRaiBlocklistResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -73,7 +74,7 @@ func TestAccCognitiveRaiBlocklist_requiresImport(t *testing.T) {
 
 func TestAccCognitiveRaiBlocklist_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_blocklist", "test")
-	r := CognitiveRaiBlocklistTestResource{}
+	r := CognitiveAccountRaiBlocklistResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -88,7 +89,7 @@ func TestAccCognitiveRaiBlocklist_complete(t *testing.T) {
 
 func TestAccCognitiveRaiBlocklist_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cognitive_account_rai_blocklist", "test")
-	r := CognitiveRaiBlocklistTestResource{}
+	r := CognitiveAccountRaiBlocklistResource{}
 
 	data.ResourceSequentialTest(t, r, []acceptance.TestStep{
 		{
@@ -108,20 +109,20 @@ func TestAccCognitiveRaiBlocklist_update(t *testing.T) {
 	})
 }
 
-func (c CognitiveRaiBlocklistTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (c CognitiveAccountRaiBlocklistResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := raiblocklists.ParseRaiBlocklistID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	existing, err := clients.Cognitive.RaiBlocklistsClient.Get(ctx, *id)
+	existing, err := cognitiveclient.From(clients).RaiBlocklistsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 	return pointer.To(existing.Model != nil), nil
 }
 
-func (c CognitiveRaiBlocklistTestResource) template(data acceptance.TestData) string {
+func (c CognitiveAccountRaiBlocklistResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -142,7 +143,7 @@ resource "azurerm_cognitive_account" "test" {
 		`, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (c CognitiveRaiBlocklistTestResource) basic(data acceptance.TestData) string {
+func (c CognitiveAccountRaiBlocklistResource) basic(data acceptance.TestData) string {
 	template := c.template(data)
 	return fmt.Sprintf(`
 		%s
@@ -154,7 +155,7 @@ resource "azurerm_cognitive_account_rai_blocklist" "test" {
 		`, template, data.RandomInteger)
 }
 
-func (c CognitiveRaiBlocklistTestResource) requiresImport(data acceptance.TestData) string {
+func (c CognitiveAccountRaiBlocklistResource) requiresImport(data acceptance.TestData) string {
 	config := c.basic(data)
 	return fmt.Sprintf(`
 		%s
@@ -166,7 +167,7 @@ resource "azurerm_cognitive_account_rai_blocklist" "import" {
 		`, config)
 }
 
-func (c CognitiveRaiBlocklistTestResource) complete(data acceptance.TestData) string {
+func (c CognitiveAccountRaiBlocklistResource) complete(data acceptance.TestData) string {
 	template := c.template(data)
 	return fmt.Sprintf(`
 		%s
@@ -182,7 +183,7 @@ resource "azurerm_cognitive_account_rai_blocklist" "test" {
 		`, template, data.RandomInteger)
 }
 
-func (c CognitiveRaiBlocklistTestResource) update(data acceptance.TestData) string {
+func (c CognitiveAccountRaiBlocklistResource) update(data acceptance.TestData) string {
 	template := c.template(data)
 	return fmt.Sprintf(`
 		%s

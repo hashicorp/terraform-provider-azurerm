@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package windows_virtual_machine_test
@@ -398,7 +398,7 @@ func TestAccWindowsVirtualMachine_diskOSImportManagedDisk(t *testing.T) {
 			),
 		},
 		data.ImportStep("admin_password"),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.osDiskImportTemplateWithProvider(data), // Remove the initial VM
 		},
 		{
@@ -432,7 +432,7 @@ func TestAccWindowsVirtualMachine_diskOSImportManagedDiskUpdateSize(t *testing.T
 			),
 		},
 		data.ImportStep("admin_password"),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.osDiskImportTemplateWithProvider(data), // Remove the initial VM
 		},
 		{

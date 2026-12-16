@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package custom_provider_test
@@ -13,11 +13,23 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/customproviders/2018-09-01-preview/customresourceprovider"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	customprovidersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/customproviders/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 type CustomProviderResource struct{}
+
+func TestAccCustomProvider_regressionTest(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_custom_provider", "test")
+	r := CustomProviderResource{}
+
+	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.basic(data),
+		},
+	}, "")
+}
 
 func TestAccCustomProvider_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_custom_provider", "test")
@@ -92,12 +104,12 @@ func TestAccCustomProvider_action(t *testing.T) {
 	})
 }
 
-func (r CustomProviderResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CustomProviderResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := customresourceprovider.ParseResourceProviderID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.CustomProviders.CustomProviderClient.Get(ctx, *id)
+	resp, err := customprovidersclient.From(client).CustomProviderClient.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package linux_virtual_machine_test
@@ -109,6 +109,7 @@ func TestAccLinuxVirtualMachine_linuxPatchModeSetting(t *testing.T) {
 				check.That(data.ResourceName).Key("patch_mode").HasValue("AutomaticByPlatform"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.linuxPatchModeSetting(data, "ImageDefault"),
 			Check: acceptance.ComposeTestCheckFunc(

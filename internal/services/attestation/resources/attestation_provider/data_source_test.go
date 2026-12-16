@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package attestation_provider_test
@@ -46,7 +46,7 @@ func TestAccAttestationProviderDataSource_basic(t *testing.T) {
 
 func (AttestationProviderDataSource) basic(data acceptance.TestData) string {
 	config := AttestationProviderResource{
-		name: fmt.Sprintf("acctestap%s", data.RandomStringOfLength(10)),
+		name: "acctestap" + data.RandomStringOfLength(10),
 	}.basic(data)
 	return fmt.Sprintf(`
 %s

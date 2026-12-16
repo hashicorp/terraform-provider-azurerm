@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -52,7 +52,7 @@ func RoleDefinitionId(input string) (*RoleDefinitionID, error) {
 	idParts := strings.Split(parts[0], "roleDefinitions/")
 
 	if !strings.HasPrefix(parts[1], "/subscriptions/") && !strings.HasPrefix(parts[1], "/providers/Microsoft.Management/managementGroups/") {
-		return nil, fmt.Errorf("failed to parse scope from Role Definition ID %q", input)
+		return nil, fmt.Errorf("parsing scope from Role Definition ID %q", input)
 	}
 
 	roleDefinitionID := RoleDefinitionID{
@@ -61,7 +61,7 @@ func RoleDefinitionId(input string) (*RoleDefinitionID, error) {
 	}
 
 	if len(idParts) < 1 {
-		return nil, fmt.Errorf("failed to parse Role Definition ID from resource ID %q", input)
+		return nil, fmt.Errorf("parsing Role Definition ID from resource ID %q", input)
 	} else {
 		roleDefinitionID.RoleID = idParts[1]
 	}

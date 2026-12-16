@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package check
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 
@@ -98,7 +99,7 @@ func (t thatWithKeyType) ContainsJsonValue(assertion JsonAssertionFunc) pluginsd
 		}
 
 		if ok == nil || !*ok {
-			return fmt.Errorf("assertion failed for %q: %+v", t.key, err)
+			return fmt.Errorf("assertion failed for %q", t.key)
 		}
 
 		return nil
@@ -125,7 +126,7 @@ func (t thatWithKeyType) IsEmpty() pluginsdk.TestCheckFunc {
 func (t thatWithKeyType) IsNotEmpty() pluginsdk.TestCheckFunc {
 	return resource.TestCheckResourceAttrWith(t.resourceName, t.key, func(value string) error {
 		if value == "" {
-			return fmt.Errorf("value is empty")
+			return errors.New("value is empty")
 		}
 		return nil
 	})

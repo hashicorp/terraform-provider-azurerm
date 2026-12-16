@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package managed_disk_test
@@ -16,7 +16,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2015-04-01/activitylogs"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -77,6 +80,7 @@ func TestAccManagedDisk_zeroGbFromPlatformImage(t *testing.T) {
 			),
 			ExpectNonEmptyPlan: true, // since the `disk_size_gb` will have changed
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -91,6 +95,7 @@ func TestAccManagedDisk_copy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -105,6 +110,7 @@ func TestAccManagedDisk_fromPlatformImage(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -155,6 +161,7 @@ func TestAccManagedDisk_update(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_type").HasValue(string(disks.DiskStorageAccountTypesStandardLRS)),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.empty_updated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -165,6 +172,7 @@ func TestAccManagedDisk_update(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_account_type").HasValue(string(disks.DiskStorageAccountTypesPremiumLRS)),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -179,12 +187,14 @@ func TestAccManagedDisk_optimizedFrequentAttach(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -199,6 +209,7 @@ func TestAccManagedDisk_performancePlus(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -274,6 +285,7 @@ func TestAccManagedDisk_update_withUltraSSD(t *testing.T) {
 				check.That(data.ResourceName).Key("disk_mbps_read_write").HasValue("10"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update_withUltraSSD(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -282,6 +294,7 @@ func TestAccManagedDisk_update_withUltraSSD(t *testing.T) {
 				check.That(data.ResourceName).Key("disk_mbps_read_write").HasValue("11"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -650,6 +663,7 @@ func TestAccManagedDisk_update_withMaxShares(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -731,6 +745,7 @@ func TestAccManagedDisk_update_withIOpsReadOnlyAndMBpsReadOnly(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -905,13 +920,13 @@ func TestAccManagedDisk_premiumV2WithIOpsReadOnlyAndMBpsReadOnly(t *testing.T) {
 	})
 }
 
-func (ManagedDiskResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ManagedDiskResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseManagedDiskID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Compute.DisksClient.Get(ctx, *id)
+	resp, err := computeclient.From(clients).DisksClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Compute Managed Disk %q", id.String())
 	}
@@ -3023,10 +3038,10 @@ resource "azurerm_virtual_machine_data_disk_attachment" "test" {
 `, data.RandomInteger, data.Locations.Primary, diskSizeGB)
 }
 
-func (ManagedDiskResource) checkLinuxVirtualMachineWasNotRestarted(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
-	activityLogsClient := client.Monitor.ActivityLogsClient
+func (ManagedDiskResource) checkLinuxVirtualMachineWasNotRestarted(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	activityLogsClient := monitorclient.From(client).ActivityLogsClient
 	filter := fmt.Sprintf("eventTimestamp ge '%s' and resourceUri eq '%s'", time.Now().Add(-1*time.Hour).Format(time.RFC3339), state.ID)
-	subscriptionId := commonids.NewSubscriptionID(client.Account.SubscriptionId)
+	subscriptionId := commonids.NewSubscriptionID(account.From(client).SubscriptionId)
 	opts := activitylogs.DefaultListOperationOptions()
 	opts.Filter = pointer.To(filter)
 

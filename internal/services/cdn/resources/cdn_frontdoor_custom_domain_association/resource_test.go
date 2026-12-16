@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package cdn_frontdoor_custom_domain_association_test
@@ -11,10 +11,11 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2025-12-01/afddomains"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afddomains"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -39,7 +40,7 @@ func TestAccCdnFrontDoorCustomDomainAssociation_basic(t *testing.T) {
 	r.preCheck(t)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - nothing is read back, so an import has nothing to compare
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -56,13 +57,13 @@ func TestAccCdnFrontDoorCustomDomainAssociation_removeAssociation(t *testing.T) 
 	r.preCheck(t)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - nothing is read back, so an import has nothing to compare
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config:             r.remove(data),
 			Check:              acceptance.ComposeTestCheckFunc(),
 			ExpectNonEmptyPlan: true, // since deleting this resource actually removes the linked custom domain from the route resource(s)
@@ -76,13 +77,13 @@ func TestAccCdnFrontDoorCustomDomainAssociation_removeAssociations(t *testing.T)
 	r.preCheck(t)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - nothing is read back, so an import has nothing to compare
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config:             r.remove(data),
 			Check:              acceptance.ComposeTestCheckFunc(),
 			ExpectNonEmptyPlan: true, // since deleting this resource actually removes the linked custom domain from the route resource(s)
@@ -90,13 +91,13 @@ func TestAccCdnFrontDoorCustomDomainAssociation_removeAssociations(t *testing.T)
 	})
 }
 
-func (r CdnFrontDoorCustomDomainAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CdnFrontDoorCustomDomainAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := parse.FrontDoorCustomDomainAssociationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.Cdn.AFDCustomDomainsClient
+	client := cdnclient.From(clients).AFDCustomDomainsClient
 	customDomainId := afddomains.NewCustomDomainID(id.SubscriptionId, id.ResourceGroup, id.ProfileName, id.AssociationName)
 	resp, err := client.AFDCustomDomainsGet(ctx, customDomainId)
 	if err != nil {

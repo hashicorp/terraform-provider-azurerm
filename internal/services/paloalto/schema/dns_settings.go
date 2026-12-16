@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package schema
@@ -6,7 +6,6 @@ package schema
 import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/firewallresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -22,33 +21,36 @@ func DNSSettingsSchema() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Optional: true,
 		MaxItems: 1,
-		Elem: &schema.Resource{
+		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"dns_servers": {
-					Type:     pluginsdk.TypeList,
-					Optional: true,
-					MaxItems: 2,
+					Description: "A list of DNS servers to use.",
+					Type:        pluginsdk.TypeList,
+					Optional:    true,
+					MaxItems:    2,
+					ConflictsWith: []string{
+						"dns_settings.0.use_azure_dns",
+					},
 					Elem: &pluginsdk.Schema{
 						Type:         pluginsdk.TypeString,
 						ValidateFunc: validation.IsIPv4Address,
 					},
-					ConflictsWith: []string{
-						"dns_settings.0.use_azure_dns",
-					},
 				},
 
 				"use_azure_dns": {
-					Type:     pluginsdk.TypeBool,
-					Optional: true,
-					Default:  false,
+					Description: "Whether to use Azure DNS servers.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     false,
 					ConflictsWith: []string{
 						"dns_settings.0.dns_servers",
 					},
 				},
 
 				"azure_dns_servers": {
-					Type:     pluginsdk.TypeList,
-					Computed: true,
+					Description: "A list of Azure DNS servers.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
 					Elem: &pluginsdk.Schema{
 						Type: pluginsdk.TypeString,
 					},

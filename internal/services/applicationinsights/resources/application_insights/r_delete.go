@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package application_insights
@@ -9,15 +9,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/alertsmanagement/2019-06-01/smartdetectoralertrules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.ComponentsClient
-	ruleClient := meta.(*clients.Client).Monitor.SmartDetectorAlertRulesClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).ComponentsClient
+	ruleClient := monitorclient.From(meta).SmartDetectorAlertRulesClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := componentsapis.ParseComponentID(d.Id())
@@ -34,8 +36,8 @@ func resourceApplicationInsightsDelete(d *pluginsdk.ResourceData, meta any) erro
 	}
 
 	// if disable_generated_rule=true, the generated rule is not automatically deleted.
-	if meta.(*clients.Client).Features.ApplicationInsights.DisableGeneratedRule {
-		ruleName := fmt.Sprintf("Failure Anomalies - %s", id.ComponentName)
+	if features.From(meta).ApplicationInsights.DisableGeneratedRule {
+		ruleName := "Failure Anomalies - " + id.ComponentName
 		ruleId := smartdetectoralertrules.NewSmartDetectorAlertRuleID(id.SubscriptionId, id.ResourceGroupName, ruleName)
 		deleteResp, deleteErr := ruleClient.Delete(ctx, ruleId)
 		if deleteErr != nil && !response.WasNotFound(deleteResp.HttpResponse) {

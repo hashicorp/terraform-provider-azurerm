@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package attestation_provider
@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/attestation/2020-10-01/attestationproviders"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	attestationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/attestation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 	"github.com/jackofallops/kermit/sdk/attestation/2022-08-01/attestation"
@@ -21,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmAttestationProviderRead,
+		Description: "Use this data source to access information about an existing Attestation Provider.",
+		Read:        dataSourceArmAttestationProviderRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -29,8 +31,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of this Attestation Provider.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -38,32 +41,38 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"attestation_uri": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The (Endpoint|URI) of the Attestation Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"trust_model": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "Trust model used for the Attestation Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"sev_snp_policy_base64": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"open_enclave_policy_base64": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"sgx_enclave_policy_base64": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tpm_policy_base64": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The base64 URI Encoded RFC 7519 JWT that should be used for the Attestation Policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),
@@ -72,9 +81,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceArmAttestationProviderRead(d *pluginsdk.ResourceData, meta any) error {
-	attestationClients := meta.(*clients.Client).Attestation
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	attestationClients := attestationclient.From(meta)
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	name := d.Get("name").(string)
