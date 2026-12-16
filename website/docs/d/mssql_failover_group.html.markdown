@@ -45,6 +45,8 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 * `readonly_endpoint_failover_policy_enabled` - Whether failover is enabled for the readonly endpoint.
 
+* `readonly_endpoint_target_server_id` - The ID of the partner SQL server targeted by the read-only endpoint.
+
 * `read_write_endpoint_failover_policy` - A `read_write_endpoint_failover_policy` block as defined below.
  
 * `tags` - A mapping of tags which are assigned to the resource.

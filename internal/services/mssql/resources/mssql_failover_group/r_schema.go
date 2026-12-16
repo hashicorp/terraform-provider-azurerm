@@ -5,7 +5,9 @@ package mssql_failover_group
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -76,6 +78,15 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Computed:    true, // azignore:AZS007 - pre-existing violation
 		},
 
+		"readonly_endpoint_target_server_id": {
+			Description: "The ID of the partner SQL server targeted by the read-only endpoint.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C Azure defaults this to a partner server ID if not provided
+			Computed:     true,
+			ValidateFunc: commonids.ValidateSqlServerID,
+		},
+
 		"read_write_endpoint_failover_policy": {
 			Type:     pluginsdk.TypeList,
 			Required: true,
@@ -109,6 +120,10 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			if metadata.ResourceDiff == nil {
+				return nil
+			}
+
 			var model MsSqlFailoverGroupModel
 			if err := metadata.DecodeDiff(&model); err != nil {
 				return fmt.Errorf("DecodeDiff: %+v", err)
@@ -123,7 +138,45 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				}
 			}
 
-			return nil
+			rawConfig := metadata.ResourceDiff.GetRawConfig()
+			if rawConfig.IsNull() || !rawConfig.IsKnown() {
+				return nil
+			}
+
+			rawConfigMap := rawConfig.AsValueMap()
+			rawTargetServer, hasTargetServer := rawConfigMap["readonly_endpoint_target_server_id"]
+			if !hasTargetServer || rawTargetServer.IsNull() {
+				// When omitted and `partner_server` changes on update, Azure selects a new default target server.
+				if metadata.ResourceDiff.Id() != "" && metadata.ResourceDiff.HasChange("partner_server") {
+					if err := metadata.ResourceDiff.SetNewComputed("readonly_endpoint_target_server_id"); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+
+			partners := rawConfigMap["partner_server"]
+			if !rawTargetServer.IsKnown() || partners.IsNull() || !partners.IsKnown() {
+				return nil
+			}
+
+			targetID := rawTargetServer.AsString()
+			for _, partner := range partners.AsValueSlice() {
+				if partner.IsNull() || !partner.IsKnown() {
+					return nil
+				}
+
+				id := partner.AsValueMap()["id"]
+				if id.IsNull() || !id.IsKnown() {
+					return nil
+				}
+
+				if strings.EqualFold(targetID, id.AsString()) {
+					return nil
+				}
+			}
+
+			return errors.New("`readonly_endpoint_target_server_id` must match the `id` of one of the configured `partner_server` blocks")
 		},
 	}
 }

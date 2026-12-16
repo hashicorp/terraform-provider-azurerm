@@ -6,6 +6,7 @@ package mssql_failover_group_test
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -106,6 +107,73 @@ func TestAccMsSqlFailoverGroup_update(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
+	})
+}
+
+func TestAccMsSqlFailoverGroup_readOnlyEndpointTargetServer(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_failover_group", "test")
+	r := MsSqlFailoverGroupResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.readOnlyEndpointTargetServer(data, "azurerm_mssql_server.test_secondary.id", true, "prod"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.readOnlyEndpointTargetServer(data, "azurerm_mssql_server.test_secondary.id", false, "prod"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.readOnlyEndpointTargetServerOmitted(data, "azurerm_mssql_server.test_secondary.id", false, "staging"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.readOnlyEndpointTargetServerOmitted(data, "azurerm_mssql_server.test_secondary_alt.id", false, "staging"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary_alt").Key("id")),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.readOnlyEndpointTargetServer(data, "azurerm_mssql_server.test_secondary.id", false, "staging"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
+func TestAccMsSqlFailoverGroup_invalidReadOnlyEndpointTargetServer(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_failover_group", "test")
+	r := MsSqlFailoverGroupResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.automaticFailover(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config:      r.invalidReadOnlyEndpointTargetServer(data),
+			ExpectError: regexp.MustCompile("`readonly_endpoint_target_server_id` must match the `id` of one of the configured `partner_server` blocks"),
+		},
 	})
 }
 
@@ -265,6 +333,93 @@ resource "azurerm_mssql_failover_group" "test" {
   tags = {
     environment = "staging"
     database    = "test"
+  }
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r MsSqlFailoverGroupResource) templateWithAltSecondary(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_mssql_server" "test_secondary_alt" {
+  name                         = "acctestmssql%[2]d-secondary-alt"
+  resource_group_name          = azurerm_resource_group.test.name
+  location                     = "%[3]s"
+  version                      = "12.0"
+  administrator_login          = "mradministrator"
+  administrator_login_password = "thisIsDog11"
+}
+`, r.template(data), data.RandomInteger, data.Locations.Ternary)
+}
+
+func (r MsSqlFailoverGroupResource) readOnlyEndpointTargetServer(data acceptance.TestData, partnerServerIdExpr string, failoverPolicyEnabled bool, environment string) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_mssql_failover_group" "test" {
+  name                                      = "acctestsfg%[2]d"
+  server_id                                 = azurerm_mssql_server.test_primary.id
+  readonly_endpoint_failover_policy_enabled = %[4]t
+  readonly_endpoint_target_server_id        = %[3]s
+
+  partner_server {
+    id = %[3]s
+  }
+
+  read_write_endpoint_failover_policy {
+    mode          = "Automatic"
+    grace_minutes = 60
+  }
+
+  tags = {
+    environment = "%[5]s"
+  }
+}
+`, r.templateWithAltSecondary(data), data.RandomInteger, partnerServerIdExpr, failoverPolicyEnabled, environment)
+}
+
+func (r MsSqlFailoverGroupResource) readOnlyEndpointTargetServerOmitted(data acceptance.TestData, partnerServerIdExpr string, failoverPolicyEnabled bool, environment string) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_mssql_failover_group" "test" {
+  name                                      = "acctestsfg%[2]d"
+  server_id                                 = azurerm_mssql_server.test_primary.id
+  readonly_endpoint_failover_policy_enabled = %[4]t
+
+  partner_server {
+    id = %[3]s
+  }
+
+  read_write_endpoint_failover_policy {
+    mode          = "Automatic"
+    grace_minutes = 60
+  }
+
+  tags = {
+    environment = "%[5]s"
+  }
+}
+`, r.templateWithAltSecondary(data), data.RandomInteger, partnerServerIdExpr, failoverPolicyEnabled, environment)
+}
+
+func (r MsSqlFailoverGroupResource) invalidReadOnlyEndpointTargetServer(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azurerm_mssql_failover_group" "test" {
+  name                               = "acctestsfg%[2]d"
+  server_id                          = azurerm_mssql_server.test_primary.id
+  readonly_endpoint_target_server_id = azurerm_mssql_server.test_primary.id
+
+  partner_server {
+    id = azurerm_mssql_server.test_secondary.id
+  }
+
+  read_write_endpoint_failover_policy {
+    mode          = "Automatic"
+    grace_minutes = 60
   }
 }
 `, r.template(data), data.RandomInteger)

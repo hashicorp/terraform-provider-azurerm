@@ -56,8 +56,18 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					model.PartnerServers = r.flattenPartnerServers(props.PartnerServers)
 
-					if props.ReadOnlyEndpoint != nil && pointer.From(props.ReadOnlyEndpoint.FailoverPolicy) == failovergroups.ReadOnlyEndpointFailoverPolicyEnabled {
-						model.ReadonlyEndpointFailurePolicyEnabled = true
+					if props.ReadOnlyEndpoint != nil {
+						if pointer.From(props.ReadOnlyEndpoint.FailoverPolicy) == failovergroups.ReadOnlyEndpointFailoverPolicyEnabled {
+							model.ReadonlyEndpointFailurePolicyEnabled = true
+						}
+
+						if targetServer := pointer.From(props.ReadOnlyEndpoint.TargetServer); targetServer != "" {
+							targetServerId, err := commonids.ParseSqlServerIDInsensitively(targetServer)
+							if err != nil {
+								return err
+							}
+							model.ReadonlyEndpointTargetServerId = targetServerId.ID()
+						}
 					}
 
 					model.ReadWriteEndpointFailurePolicy = []ReadWriteEndpointFailurePolicyModel{{
