@@ -112,7 +112,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 			deadline, _ := ctx.Deadline()
 			createDeadline := time.Until(deadline)
 			if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Active", createDeadline); err != nil {
-				return fmt.Errorf("failed waiting for Subscription %q (Alias %q) to enter %q state: %+v", subscriptionId, id.AliasName, "Active", err)
+				return fmt.Errorf("waiting for Subscription %q (Alias %q) to enter %q state: %+v", subscriptionId, id.AliasName, "Active", err)
 			}
 		}
 	} else {
@@ -127,8 +127,12 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 
 	alias, err := aliasClient.AliasGet(ctx, id)
-	if err != nil || alias.Model == nil || alias.Model.Properties == nil || alias.Model.Properties.SubscriptionId == nil {
-		return fmt.Errorf("failed reading subscription details for Alias %q: %+v", id.AliasName, err)
+	if err != nil {
+		return fmt.Errorf("reading subscription details for Alias %q: %+v", id.AliasName, err)
+	}
+
+	if alias.Model == nil || alias.Model.Properties == nil || alias.Model.Properties.SubscriptionId == nil {
+		return fmt.Errorf("reading subscription details for Alias %q: `model`, `properties` or `subscriptionId` was nil", id.AliasName)
 	}
 
 	deadline, ok := ctx.Deadline()
@@ -139,7 +143,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	subscriptionResourceId := commonids.NewSubscriptionID(*alias.Model.Properties.SubscriptionId)
 	if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Active", createDeadline); err != nil {
-		return fmt.Errorf("failed waiting for Subscription %q (Alias %q) to enter %q state: %+v", *alias.Model.Properties.SubscriptionId, id.AliasName, "Active", err)
+		return fmt.Errorf("waiting for Subscription %q (Alias %q) to enter %q state: %+v", *alias.Model.Properties.SubscriptionId, id.AliasName, "Active", err)
 	}
 
 	if d.HasChange("tags") {
@@ -151,7 +155,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 				Tags: t,
 			},
 		}
-		if _, err := tagsClient.CreateOrUpdateAtScope(ctx, scope, tagsResource); err != nil {
+		if err := tagsClient.CreateOrUpdateAtScopeThenPoll(ctx, scope, tagsResource); err != nil {
 			return fmt.Errorf("setting tags on %s: %+v", id, err)
 		}
 	}

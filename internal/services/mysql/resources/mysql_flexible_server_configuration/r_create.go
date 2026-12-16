@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceMySQLFlexibleServerConfigurationCreate(d *pluginsdk.ResourceData, meta any) error {
+func resourceMySQLFlexibleServerConfigurationCreate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every server setting already exists, this sets one
 	client := mysqlclient.From(meta).FlexibleServers.Configurations
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForCreate(meta, d)

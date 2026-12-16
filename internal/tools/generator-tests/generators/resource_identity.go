@@ -127,7 +127,7 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 	}
 	argSet := flag.NewFlagSet("ri", flag.ExitOnError)
 
-	argSet.StringVar(&d.ResourceName, "resource-name", "", "(Optional) the name of the resource to generate the resource identity test for. Defaults to parsing $GOFILE.")
+	argSet.StringVar(&d.ResourceName, "resource-name", "", "(Optional) the name of the resource to generate the resource identity test for, if specified, must be in snake_case. Defaults to parsing $GOFILE.")
 	argSet.StringVar(&d.IdentityProperties, "properties", "", "(Optional) a comma separated list of schema property names that make up the resource identity for this resource. Do not include 'known' values here, only schema comparisons are supported.")
 	argSet.StringVar(&d.ResourceID, "id", "", "(Optional) the Azure Resource ID string with placeholders in curly braces, e.g. /subscriptions/{subscription_id}/resourceGroups/{resource_group_name}/providers/Microsoft.Web/sites/{name}. This is a simpler alternative to -properties.")
 	argSet.StringVar(&d.ParentID, "parent-id", "", "(Optional) for sub-resources with a virtual identity, specify the schema property name of the parent ID (e.g. `workspace_id`). This automatically expands into compare-values.")
@@ -159,13 +159,19 @@ func (d *resourceIdentityData) parseArgs(args []string) (errs []error) {
 		}
 	}
 
+	// remove accidental provider prefix and whitespace
+	d.ResourceName = strings.TrimPrefix(strings.TrimSpace(d.ResourceName), "azurerm_")
+
 	// check we have the essentials
 	if d.ResourceName == "" {
 		errs = append(errs, errors.New("`resource-name` is required (or must be run via go:generate to infer from $GOFILE)"))
+		return
 	}
 
-	// remove accidental provider prefix
-	d.ResourceName = strings.TrimPrefix(d.ResourceName, "azurerm_")
+	if !regexp.MustCompile(`^[a-z0-9_]+$`).MatchString(d.ResourceName) {
+		errs = append(errs, errors.New("`resource-name` must be snake_case (lowercase letters, digits, and underscores only"))
+		return
+	}
 
 	if d.ResourceID != "" && d.IdentityProperties == "" {
 		d.PropertyNameMap = map[string]string{}
@@ -475,12 +481,12 @@ func (d *resourceIdentityData) exec() error {
 	}
 
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
-		return fmt.Errorf("failed creating output directory %s: %w", outputDir, err)
+		return fmt.Errorf("creating output directory %s: %w", outputDir, err)
 	}
 
 	f, err := os.Create(outputPath)
 	if err != nil {
-		return fmt.Errorf("failed opening output resource file for writing: %+v", err.Error())
+		return fmt.Errorf("opening output resource file for writing: %+v", err.Error())
 	}
 	defer func(f *os.File) {
 		if err := f.Close(); err != nil {
@@ -490,11 +496,11 @@ func (d *resourceIdentityData) exec() error {
 	}(f)
 
 	if err := tpl.Execute(f, d); err != nil {
-		return fmt.Errorf("failed writing output test file (%s): %s", outputPath, err.Error())
+		return fmt.Errorf("writing output test file (%s): %s", outputPath, err.Error())
 	}
 
 	if err := templatehelpers.GoImports(outputPath); err != nil {
-		return fmt.Errorf("failed to run goimports: %w", err)
+		return fmt.Errorf("running goimports: %w", err)
 	}
 
 	if d.RewriteTag {
@@ -502,7 +508,7 @@ func (d *resourceIdentityData) exec() error {
 		if goFile != "" {
 			content, err := os.ReadFile(goFile)
 			if err != nil {
-				return fmt.Errorf("failed reading %s for self-healing: %w", goFile, err)
+				return fmt.Errorf("reading %s for self-healing: %w", goFile, err)
 			}
 
 			// Remove -properties "...", -id "...", and redundant flags
@@ -540,13 +546,13 @@ func (d *resourceIdentityData) exec() error {
 			newContent = reTrailing.ReplaceAllString(newContent, "$1\n")
 
 			if err := os.WriteFile(goFile, []byte(newContent), 0o644); err != nil {
-				return fmt.Errorf("failed writing %s for self-healing: %w", goFile, err)
+				return fmt.Errorf("writing %s for self-healing: %w", goFile, err)
 			}
 
 			// Run gofumpt
 			cmd := exec.CommandContext(context.Background(), "gofumpt", "-w", goFile)
 			if err := cmd.Run(); err != nil {
-				return fmt.Errorf("failed running gofumpt on %s: %w", goFile, err)
+				return fmt.Errorf("running gofumpt on %s: %w", goFile, err)
 			}
 		}
 	}

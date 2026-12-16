@@ -22,7 +22,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/signupsettings"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/tenantaccess"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -198,7 +197,7 @@ func resourceApiManagementServiceCreate(d *pluginsdk.ResourceData, meta any) err
 		}
 	}
 
-	if v := d.Get("zones").(*schema.Set).List(); len(v) > 0 {
+	if v := d.Get("zones").(*pluginsdk.Set).List(); len(v) > 0 {
 		if sku.Name != apimanagementservice.SkuTypePremium {
 			return errors.New("`zones` is only supported when sku type is `Premium`")
 		}

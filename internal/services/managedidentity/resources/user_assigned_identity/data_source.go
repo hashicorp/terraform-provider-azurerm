@@ -22,7 +22,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceArmUserAssignedIdentityRead,
+		Description: "Use this data source to access information about an existing User Assigned Identity.",
+		Read:        dataSourceArmUserAssignedIdentityRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -30,6 +31,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the User Assigned Identity.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringLenBetween(3, 128),
@@ -40,23 +42,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"principal_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Service Principal ID of the User Assigned Identity.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"client_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Client ID of the User Assigned Identity.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tenant_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Tenant ID of the User Assigned Identity.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"isolation_scope": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The isolation scope for the User Assigned Identity.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.TagsDataSource(),

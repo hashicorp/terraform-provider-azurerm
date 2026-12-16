@@ -5,7 +5,6 @@ package spring_cloud_app
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -47,42 +46,42 @@ func springCloudAppSchema() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MinItems: 1,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"storage_name": {
 						Description:  "The name of the Spring Cloud Storage.",
-						Type:         schema.TypeString,
+						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"mount_path": {
 						Description:  "The mount path of the persistent disk.",
-						Type:         schema.TypeString,
+						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"share_name": {
 						Description:  "The share name of the Azure File share.",
-						Type:         schema.TypeString,
+						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"mount_options": {
 						Description: "These are the mount options for a persistent disk.",
-						Type:        schema.TypeSet,
+						Type:        pluginsdk.TypeSet,
 						Optional:    true,
-						Elem: &schema.Schema{
-							Type:         schema.TypeString,
+						Elem: &pluginsdk.Schema{
+							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 					},
 
 					"read_only_enabled": {
 						Description: "Whether the persistent disk is a readOnly one.",
-						Type:        schema.TypeBool,
+						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
 					},

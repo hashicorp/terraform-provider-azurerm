@@ -223,8 +223,12 @@ func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, i
 	servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 	site, err := client.Get(ctx, id)
-	if err != nil || site.Model == nil || site.Model.Properties == nil {
+	if err != nil {
 		return nil, nil, fmt.Errorf("retrieving %s: %+v", id, err)
+	}
+
+	if site.Model == nil || site.Model.Properties == nil {
+		return nil, nil, fmt.Errorf("retrieving %s: `model` or `properties` was nil", id)
 	}
 	props := *site.Model.Properties
 	if props.ServerFarmId == nil {
@@ -236,8 +240,12 @@ func ServicePlanInfoForApp(ctx context.Context, metadata sdk.ResourceMetaData, i
 	}
 
 	sp, err := servicePlanClient.Get(ctx, *servicePlanId)
-	if err != nil || sp.Model == nil || sp.Model.Kind == nil {
+	if err != nil {
 		return nil, nil, fmt.Errorf("retrieving Service Plan for %s: %+v", id, err)
+	}
+
+	if sp.Model == nil || sp.Model.Kind == nil {
+		return nil, nil, fmt.Errorf("retrieving Service Plan for %s: `model` or `kind` was nil", id)
 	}
 
 	osType = pointer.To("windows")
@@ -259,8 +267,12 @@ func ServicePlanInfoForAppSlot(ctx context.Context, metadata sdk.ResourceMetaDat
 	servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 	site, err := client.GetSlot(ctx, id)
-	if err != nil || site.Model == nil || site.Model.Properties == nil {
+	if err != nil {
 		return nil, nil, fmt.Errorf("retrieving %s: %+v", id, err)
+	}
+
+	if site.Model == nil || site.Model.Properties == nil {
+		return nil, nil, fmt.Errorf("retrieving %s: `model` or `properties` was nil", id)
 	}
 	props := *site.Model.Properties
 	if props.ServerFarmId == nil {
@@ -272,8 +284,12 @@ func ServicePlanInfoForAppSlot(ctx context.Context, metadata sdk.ResourceMetaDat
 	}
 
 	sp, err := servicePlanClient.Get(ctx, *servicePlanId)
-	if err != nil || sp.Model == nil || sp.Model.Kind == nil {
+	if err != nil {
 		return nil, nil, fmt.Errorf("retrieving Service Plan for %s: %+v", id, err)
+	}
+
+	if sp.Model == nil || sp.Model.Kind == nil {
+		return nil, nil, fmt.Errorf("retrieving Service Plan for %s: `model` or `kind` was nil", id)
 	}
 
 	osType = pointer.To("windows")

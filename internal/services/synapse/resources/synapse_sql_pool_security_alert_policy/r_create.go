@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSynapseSqlPoolSecurityAlertPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSynapseSqlPoolSecurityAlertPolicyCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - every SQL pool already has a policy, this sets it
 	client := synapseclient.From(meta).SqlPoolSecurityAlertPolicyClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

@@ -12,9 +12,10 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAksInferenceClusterCreate,
-		Read:   resourceAksInferenceClusterRead,
-		Delete: resourceAksInferenceClusterDelete,
+		Description: "Manages a Machine Learning Inference Cluster.",
+		Create:      resourceAksInferenceClusterCreate,
+		Read:        resourceAksInferenceClusterRead,
+		Delete:      resourceAksInferenceClusterDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := machinelearningcomputes.ParseComputeID(id)
