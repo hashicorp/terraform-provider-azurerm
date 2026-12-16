@@ -301,8 +301,8 @@ func resourceKubernetesClusterUpdate(d *pluginsdk.ResourceData, meta any) error 
 			existing.Model.Properties.NetworkProfile.LoadBalancerProfile = &loadBalancerProfile
 		}
 
-		if networkProfile.NatGatewayProfile != nil {
-			natGatewayProfile := *networkProfile.NatGatewayProfile
+		if d.HasChange("network_profile.0.nat_gateway_profile") {
+			natGatewayProfile := pointer.From(networkProfile.NatGatewayProfile)
 
 			if key := "network_profile.0.nat_gateway_profile.0.idle_timeout_in_minutes"; d.HasChange(key) {
 				idleTimeoutInMinutes := d.Get(key).(int)

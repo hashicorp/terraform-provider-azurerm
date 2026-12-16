@@ -1224,7 +1224,6 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
-						ForceNew:    true,
 						MaxItems:    1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{

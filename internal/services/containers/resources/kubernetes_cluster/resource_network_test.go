@@ -588,11 +588,18 @@ func TestAccKubernetesCluster_natGatewayProfileSku(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config:      r.natGatewayProfileSkuConfig(data, "loadBalancer"),
+			Config:      r.natGatewayProfileSkuConfig(data, "loadBalancer", "StandardV2"),
 			ExpectError: regexp.MustCompile("`network_profile.0.nat_gateway_profile.0.sku` may only be set when `network_profile.0.outbound_type` is `managedNATGateway`"),
 		},
 		{
-			Config: r.natGatewayProfileSkuConfig(data, "managedNATGateway"),
+			Config: r.natGatewayProfileSkuConfig(data, "loadBalancer", ""),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.natGatewayProfileSkuConfig(data, "managedNATGateway", "StandardV2"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -2557,22 +2564,31 @@ resource "azurerm_kubernetes_cluster" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, ipCount, idleTimeOut)
 }
 
-func (KubernetesClusterResource) natGatewayProfileSkuConfig(data acceptance.TestData, outboundType string) string {
+func (KubernetesClusterResource) natGatewayProfileSkuConfig(data acceptance.TestData, outboundType string, sku string) string {
+	natGatewayProfile := ""
+	if sku != "" {
+		natGatewayProfile = fmt.Sprintf(`
+    nat_gateway_profile {
+      sku = %q
+    }
+`, sku)
+	}
+
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
 }
 
 resource "azurerm_resource_group" "test" {
-  name     = "acctestRG-aks-%d"
-  location = "%s"
+  name     = "acctestRG-aks-%[1]d"
+  location = "%[2]s"
 }
 
 resource "azurerm_kubernetes_cluster" "test" {
-  name                = "acctestaks%d"
+  name                = "acctestaks%[1]d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
-  dns_prefix          = "acctestaks%d"
+  dns_prefix          = "acctestaks%[1]d"
 
   default_node_pool {
     name       = "default"
@@ -2599,13 +2615,11 @@ resource "azurerm_kubernetes_cluster" "test" {
     pod_cidr          = "10.244.0.0/16"
     service_cidr      = "10.0.0.0/16"
     dns_service_ip    = "10.0.0.10"
-    outbound_type     = %q
-    nat_gateway_profile {
-      sku = "StandardV2"
-    }
+    outbound_type     = %[3]q
+%[4]s
   }
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, outboundType)
+`, data.RandomInteger, data.Locations.Primary, outboundType, natGatewayProfile)
 }
 
 func (KubernetesClusterResource) userAssignedNatGatewayConfig(data acceptance.TestData) string {
