@@ -151,7 +151,7 @@ func TestAccSearchServiceDatasourceCosmosDB_writeOnlyConnectionStringUpdate(t *t
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
+		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInitWithTestName(context.Background(), t.Name(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.writeOnlyConnectionString(data, 1),

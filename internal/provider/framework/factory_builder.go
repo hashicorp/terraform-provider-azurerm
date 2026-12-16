@@ -13,26 +13,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider"
 )
 
-// ProtoV5ProviderFactoriesInit allows tests outside the acceptance test suite to instantiate the ServerFactory required
-// to run tests directly. Primary use case today is List resources until thy are supported by the acceptance package as
-// testing type.
-func ProtoV5ProviderFactoriesInit(ctx context.Context, providerNames ...string) map[string]func() (tfprotov5.ProviderServer, error) {
-	factories := make(map[string]func() (tfprotov5.ProviderServer, error), len(providerNames))
-
-	for _, name := range providerNames {
-		factories[name] = func() (tfprotov5.ProviderServer, error) {
-			providerServerFactory, _, err := ProtoV5ProviderServerFactory(ctx)
-			if err != nil {
-				return nil, err
-			}
-
-			return providerServerFactory(), nil
-		}
-	}
-
-	return factories
-}
-
 // ProtoV5ProviderServerFactory is the MUX provider server constructor
 func ProtoV5ProviderServerFactory(ctx context.Context) (func() tfprotov5.ProviderServer, *schema.Provider, error) {
 	v2Provider := provider.AzureProvider()
