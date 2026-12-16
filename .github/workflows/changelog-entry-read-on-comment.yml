@@ -9,6 +9,7 @@ permissions: {}
 
 jobs:
   deny-comment:
+    name: deny-comment
     # TODO: decide whether to allow author of PR to run /changelog
     # github.event.comment.user.login != github.event.issue.user.login
     if: >
@@ -18,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # reacts to the comment and replies
+      pull-requests: write # reacts to the comment and replies
     steps:
       - name: Comment on unauthorized use
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
@@ -40,6 +41,7 @@ jobs:
             })
 
   save-comment:
+    name: save-comment
     # TODO: consider allowing author:
     #      (
     #        github.event.comment.user.login == github.event.issue.user.login ||
@@ -52,8 +54,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # reacts to the comment
+      pull-requests: write # reacts to the comment
     steps:
       - name: Acknowledge comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

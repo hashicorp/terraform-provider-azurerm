@@ -12,6 +12,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Machine Learning Workspace Network Outbound Rule Service Tag.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"workspace_id": {
+			Description:  "The ID of the Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,8 +28,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"service_tag": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The fully qualified domain name to allow for outbound traffic.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"AppConfiguration",
 				"AppService",
@@ -109,12 +112,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"protocol": {
+			Description:  "The network protocol.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice([]string{"*", "TCP", "UDP", "ICMP"}, false),
 		},
 
 		"port_ranges": {
+			Description:  "Which ports traffic will be allowed by this rule. You can specify a single port (e.g. `80`), a port range (e.g. `1024-655535`) or a comma-separated list of single ports and/or port ranges (e.g. `80,1024-655535`). `*` can be used to allow traffic on any port.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,

@@ -45,7 +45,9 @@ func TestAccEventHubConsumerGroupDataSource_completeDefault(t *testing.T) {
 	data.DataSourceTest(t, []acceptance.TestStep{
 		{
 			Config: r.completeDefault(data),
-			Check:  acceptance.ComposeTestCheckFunc(),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).Key("name").HasValue("$Default"),
+			),
 		},
 	})
 }

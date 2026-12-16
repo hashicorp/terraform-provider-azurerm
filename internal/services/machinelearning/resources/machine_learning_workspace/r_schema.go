@@ -18,6 +18,7 @@ import (
 func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +30,7 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"application_insights_id": {
+			Description:  "The ID of the Application Insights associated with this Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -38,6 +40,7 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"key_vault_id": {
+			Description:  "The ID of Key Vault associated with this Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -47,6 +50,7 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account associated with this Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -58,9 +62,10 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		"identity": commonschema.SystemAssignedUserAssignedIdentityRequired(),
 
 		"kind": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "Default",
+			Description: "The type of the Workspace.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "Default",
 			ValidateFunc: validation.StringInSlice([]string{
 				"Default",
 				"FeatureStore",
@@ -74,29 +79,34 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"computer_spark_runtime_version": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The version of Spark runtime.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 					"offline_connection_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of offline store connection.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 
 					"online_connection_name": {
-						Type:     pluginsdk.TypeString,
-						Optional: true,
+						Description: "The name of online store connection.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
 					},
 				},
 			},
 		},
 
 		"primary_user_assigned_identity": {
+			Description:  "The User Assigned Identity ID that represents the workspace identity.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateUserAssignedIdentityID,
 		},
 
 		"container_registry_id": {
+			Description:  "The ID of the container registry associated with this Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -106,19 +116,22 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"public_network_access_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Enable public access when this Machine Learning Workspace is behind VNet.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"image_build_compute_name": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The compute name for image build of the Machine Learning Workspace.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"description": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The description of this Machine Learning Workspace.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"encryption": {
@@ -130,11 +143,13 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 				Schema: map[string]*pluginsdk.Schema{
 					"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 					"key_id": {
+						Description:  "The Key Vault URI to access the encryption key.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.IsURLWithHTTPorHTTPS,
 					},
 					"user_assigned_identity_id": {
+						Description:  "The Key Vault URI to access the encryption key.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: commonids.ValidateUserAssignedIdentityID,
@@ -153,33 +168,38 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"isolation_mode": {
+						Description:  "The isolation mode of the Machine Learning Workspace.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation
 						ValidateFunc: validation.StringInSlice(workspaces.PossibleValuesForIsolationMode(), false),
 					},
 					"provision_on_creation_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						ForceNew: true,
-						Default:  false,
+						Description: "Set to trigger the provisioning of the managed VNet with the default options when creating a Machine Learning Workspace with the managed VNet enabled.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						ForceNew:    true,
+						Default:     false,
 					},
 				},
 			},
 		},
 
 		"friendly_name": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "Display name for this Machine Learning Workspace.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 
 		"high_business_impact": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			ForceNew: true,
+			Description: "Flag to signal High Business Impact (HBI) data in the workspace and reduce diagnostic data collected by the service.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			ForceNew:    true,
 		},
 
 		"sku_name": {
+			Description:  "SKU/edition of the Machine Learning Workspace.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(Basic),
@@ -187,6 +207,7 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"service_side_encryption_enabled": {
+			Description:  "Whether to enable service-side encryption with customer-managed keys (CMK).",
 			Type:         pluginsdk.TypeBool,
 			Optional:     true,
 			ForceNew:     true,
@@ -195,15 +216,17 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"v1_legacy_mode_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether to enable V1 API features, enabling this may prevent you from using features provided by the v2 API.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"storage_account_access_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  workspaces.SystemDatastoresAuthModeAccessKey,
+			Description: "The access type for the system Storage Account.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     workspaces.SystemDatastoresAuthModeAccessKey,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(workspaces.SystemDatastoresAuthModeAccessKey),
 				string(workspaces.SystemDatastoresAuthModeIdentity),
@@ -217,27 +240,31 @@ func machineLearningWorkspaceSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"subnet_id": {
+						Description:  "The ID of an existing Virtual Network Subnet in which the serverless compute nodes should be deployed to.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: commonids.ValidateSubnetID,
 					},
 					"public_ip_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether serverless compute nodes deployed in a custom Virtual Network should have public IP addresses enabled for a workspace with Private Endpoint.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 				},
 			},
 		},
 
 		"discovery_url": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The URL for the discovery service to identify regional endpoints for machine learning experimentation services.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"workspace_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The immutable ID associated with this workspace.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.Tags(),

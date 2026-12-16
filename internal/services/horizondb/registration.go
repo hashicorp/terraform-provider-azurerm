@@ -7,6 +7,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/resources/horizondb_cluster"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/horizondb/resources/horizondb_firewall_rule"
 )
 
 type Registration struct{}
@@ -34,8 +36,8 @@ func (Registration) DataSources() []sdk.DataSource {
 
 func (Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
-		HorizondbClusterResource{},
-		HorizondbFirewallRuleResource{},
+		horizondb_cluster.Resource{},
+		horizondb_firewall_rule.Resource{},
 	}
 }
 
@@ -57,7 +59,7 @@ func (Registration) EphemeralResources() []func() ephemeral.EphemeralResource {
 
 func (Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
-		HorizondbClusterListResource{},
-		HorizondbFirewallRuleListResource{},
+		horizondb_cluster.ListResource{},
+		horizondb_firewall_rule.ListResource{},
 	}
 }
