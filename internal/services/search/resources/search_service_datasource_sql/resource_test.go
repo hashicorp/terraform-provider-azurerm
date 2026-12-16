@@ -39,6 +39,36 @@ func TestAccSearchServiceDatasourceSql_basic(t *testing.T) {
 	})
 }
 
+func TestAccSearchServiceDatasourceSql_virtualMachine(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
+	r := SearchServiceDatasourceSqlResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.virtualMachine(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("connection_string_wo_version"),
+	})
+}
+
+func TestAccSearchServiceDatasourceSql_managedInstance(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
+	r := SearchServiceDatasourceSqlResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.managedInstance(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep("connection_string_wo_version"),
+	})
+}
+
 func TestAccSearchServiceDatasourceSql_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_sql", "test")
 	r := SearchServiceDatasourceSqlResource{}
@@ -139,12 +169,12 @@ func TestAccSearchServiceDatasourceSql_writeOnlyConnectionStringUpdate(t *testin
 		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
-				Config: r.writeOnlyConnectionString(data, 1),
+				Config: r.writeOnlyConnectionString(data, 30, 1),
 				Check:  check.That(data.ResourceName).ExistsInAzure(r),
 			},
 			data.ImportStep("connection_string_wo_version"),
 			{
-				Config: r.writeOnlyConnectionString(data, 2),
+				Config: r.writeOnlyConnectionString(data, 60, 2),
 				Check:  check.That(data.ResourceName).ExistsInAzure(r),
 			},
 			data.ImportStep("connection_string_wo_version"),
@@ -171,7 +201,7 @@ func (r SearchServiceDatasourceSqlResource) Exists(ctx context.Context, c sdk.Cl
 	return pointer.To(true), nil
 }
 
-func (SearchServiceDatasourceSqlResource) template(data acceptance.TestData) string {
+func (SearchServiceDatasourceSqlResource) searchTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "current" {}
 
@@ -197,9 +227,15 @@ resource "azurerm_role_assignment" "current_user_search" {
   role_definition_name = "Search Service Contributor"
   principal_id         = data.azurerm_client_config.current.object_id
 }
+`, data.RandomInteger, data.Locations.Primary)
+}
+
+func (r SearchServiceDatasourceSqlResource) template(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
 
 resource "azurerm_mssql_server" "test" {
-  name                         = "acctestsqlsrv%[3]s"
+  name                         = "acctestsqlsrv%s"
   resource_group_name          = azurerm_resource_group.test.name
   location                     = azurerm_resource_group.test.location
   version                      = "12.0"
@@ -208,11 +244,205 @@ resource "azurerm_mssql_server" "test" {
 }
 
 resource "azurerm_mssql_database" "test" {
-  name      = "acctestdb%[1]d"
+  name      = "acctestdb%d"
   server_id = azurerm_mssql_server.test.id
   sku_name  = "Basic"
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomString)
+`, r.searchTemplate(data), data.RandomString, data.RandomInteger)
+}
+
+func (r SearchServiceDatasourceSqlResource) networkTemplate(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_virtual_network" "test" {
+  name                = "acctest-vnet-%d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  address_space       = ["10.0.0.0/16"]
+}
+`, r.searchTemplate(data), data.RandomInteger)
+}
+
+func (r SearchServiceDatasourceSqlResource) virtualMachine(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+%[1]s
+
+resource "azurerm_subnet" "test" {
+  name                 = "sqlvm-%[2]d"
+  resource_group_name  = azurerm_resource_group.test.name
+  virtual_network_name = azurerm_virtual_network.test.name
+  address_prefixes     = ["10.0.0.0/24"]
+}
+
+resource "azurerm_public_ip" "test" {
+  name                = "acctest-pip-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  allocation_method   = "Static"
+  domain_name_label   = "acctestsqlvm%[2]d"
+}
+
+resource "azurerm_network_interface" "test" {
+  name                = "acctest-nic-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  ip_configuration {
+    name                          = "internal"
+    subnet_id                     = azurerm_subnet.test.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = azurerm_public_ip.test.id
+  }
+}
+
+resource "azurerm_windows_virtual_machine" "test" {
+  name                  = "acctest-vm-%[2]d"
+  computer_name         = "winhost01"
+  location              = azurerm_resource_group.test.location
+  resource_group_name   = azurerm_resource_group.test.name
+  size                  = "Standard_D2s_v5"
+  network_interface_ids = [azurerm_network_interface.test.id]
+  admin_username        = "testadmin"
+  admin_password        = "AdminPassword123!"
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference {
+    publisher = "MicrosoftSQLServer"
+    offer     = "SQL2019-WS2019"
+    sku       = "SQLDEV"
+    version   = "latest"
+  }
+}
+
+resource "azurerm_mssql_virtual_machine" "test" {
+  virtual_machine_id               = azurerm_windows_virtual_machine.test.id
+  sql_license_type                 = "PAYG"
+  sql_connectivity_type            = "PUBLIC"
+  sql_connectivity_port            = 1433
+  sql_connectivity_update_username = "sqlloginupdate"
+  sql_connectivity_update_password = "AdminPassword123!"
+}
+
+resource "azurerm_search_service_datasource_sql" "test" {
+  name                         = "acctestds%[2]d"
+  search_service_endpoint      = azurerm_search_service.test.endpoint
+  table_or_view_name           = "sys.tables"
+  connection_string_wo         = "Server=tcp:${azurerm_public_ip.test.fqdn},${azurerm_mssql_virtual_machine.test.sql_connectivity_port};Database=master;User ID=${azurerm_mssql_virtual_machine.test.sql_connectivity_update_username};Password=${azurerm_mssql_virtual_machine.test.sql_connectivity_update_password};Encrypt=True;"
+  connection_string_wo_version = 1
+
+  depends_on = [azurerm_role_assignment.current_user_search]
+}
+`, r.networkTemplate(data), data.RandomInteger)
+}
+
+func (r SearchServiceDatasourceSqlResource) managedInstance(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {
+    resource_group {
+      # SQL Managed Instance leaves a network intent policy during teardown.
+      prevent_deletion_if_contains_resources = false
+    }
+  }
+}
+
+%[1]s
+
+resource "azurerm_subnet" "test" {
+  name                 = "sqlmi-%[2]d"
+  resource_group_name  = azurerm_resource_group.test.name
+  virtual_network_name = azurerm_virtual_network.test.name
+  address_prefixes     = ["10.0.0.0/24"]
+
+  delegation {
+    name = "sqlmi"
+
+    service_delegation {
+      name    = "Microsoft.Sql/managedInstances"
+      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action", "Microsoft.Network/virtualNetworks/subnets/prepareNetworkPolicies/action", "Microsoft.Network/virtualNetworks/subnets/unprepareNetworkPolicies/action"]
+    }
+  }
+}
+
+resource "azurerm_network_security_group" "test" {
+  name                = "acctest-nsg-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+}
+
+resource "azurerm_route_table" "test" {
+  name                = "acctest-routes-%[2]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+
+  lifecycle {
+    ignore_changes = [route]
+  }
+}
+
+resource "azurerm_subnet_network_security_group_association" "test" {
+  subnet_id                 = azurerm_subnet.test.id
+  network_security_group_id = azurerm_network_security_group.test.id
+}
+
+resource "azurerm_subnet_route_table_association" "test" {
+  subnet_id      = azurerm_subnet.test.id
+  route_table_id = azurerm_route_table.test.id
+}
+
+resource "time_sleep" "wait_for_sql_mi_subnet_settle" {
+  depends_on = [
+    azurerm_subnet_network_security_group_association.test,
+    azurerm_subnet_route_table_association.test,
+  ]
+
+  destroy_duration = "15m"
+}
+
+resource "azurerm_mssql_managed_instance" "test" {
+  name                         = "acctestsqlmi%[2]d"
+  location                     = azurerm_resource_group.test.location
+  resource_group_name          = azurerm_resource_group.test.name
+  subnet_id                    = azurerm_subnet.test.id
+  license_type                 = "BasePrice"
+  sku_name                     = "GP_Gen5"
+  storage_size_in_gb           = 32
+  vcores                       = 4
+  public_data_endpoint_enabled = true
+  administrator_login          = "missadministrator"
+  administrator_login_password = "AdminPassword123!"
+
+  depends_on = [time_sleep.wait_for_sql_mi_subnet_settle]
+}
+
+resource "azurerm_mssql_managed_database" "test" {
+  name                = "acctestdb%[2]d"
+  managed_instance_id = azurerm_mssql_managed_instance.test.id
+}
+
+locals {
+  public_fqdn = replace(azurerm_mssql_managed_instance.test.fqdn, azurerm_mssql_managed_instance.test.name, "${azurerm_mssql_managed_instance.test.name}.public")
+}
+
+resource "azurerm_search_service_datasource_sql" "test" {
+  name                         = "acctestds%[2]d"
+  search_service_endpoint      = azurerm_search_service.test.endpoint
+  table_or_view_name           = "dbo.Hotels"
+  connection_string_wo         = "Server=tcp:${local.public_fqdn},3342;Database=${azurerm_mssql_managed_database.test.name};User ID=${azurerm_mssql_managed_instance.test.administrator_login};Password=${azurerm_mssql_managed_instance.test.administrator_login_password};Encrypt=True;"
+  connection_string_wo_version = 1
+
+  depends_on = [azurerm_role_assignment.current_user_search]
+}
+`, r.networkTemplate(data), data.RandomInteger)
 }
 
 func (r SearchServiceDatasourceSqlResource) basic(data acceptance.TestData) string {
@@ -390,7 +620,7 @@ resource "azurerm_search_service_datasource_sql" "test" {
 `, r.encryptionKeyTemplate(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceSqlResource) writeOnlyConnectionString(data acceptance.TestData, version int) string {
+func (r SearchServiceDatasourceSqlResource) writeOnlyConnectionString(data acceptance.TestData, connectionTimeout int, version int) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -424,7 +654,7 @@ resource "azurerm_key_vault" "wo_test" {
 
 resource "azurerm_key_vault_secret" "wo_test" {
   name         = "connection-string"
-  value        = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=30;"
+  value        = "Server=tcp:${azurerm_mssql_server.test.fully_qualified_domain_name},1433;Database=${azurerm_mssql_database.test.name};User ID=${azurerm_mssql_server.test.administrator_login};Password=${azurerm_mssql_server.test.administrator_login_password};Trusted_Connection=False;Encrypt=True;Connection Timeout=%d;"
   key_vault_id = azurerm_key_vault.wo_test.id
 }
 
@@ -442,5 +672,5 @@ resource "azurerm_search_service_datasource_sql" "test" {
 
   depends_on = [azurerm_role_assignment.current_user_search]
 }
-`, r.template(data), data.RandomString, data.RandomInteger, version)
+`, r.template(data), data.RandomString, connectionTimeout, data.RandomInteger, version)
 }

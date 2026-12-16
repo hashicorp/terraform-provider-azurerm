@@ -31,6 +31,22 @@ func TestSearchDatasourceSqlConnectionString(t *testing.T) {
 			Valid: false,
 		},
 		{
+			Input: "server=tcp:myserver.database.windows.net,1433;DATABASE=mydb;User ID=myuser;Password=mypassword;",
+			Valid: true,
+		},
+		{
+			Input: "DATA SOURCE=myserver;initial catalog=mydb;User ID=myuser;Password=mypassword;",
+			Valid: true,
+		},
+		{
+			Input: "database=mydb;resourceId=/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Sql/servers/myserver/;",
+			Valid: true,
+		},
+		{
+			Input: "Server =myserver;Database=mydb;",
+			Valid: false,
+		},
+		{
 			Input: "Initial Catalog=mydb;ResourceId=/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Sql/servers/myserver/;",
 			Valid: true,
 		},
@@ -49,7 +65,7 @@ func TestSearchDatasourceSqlConnectionString(t *testing.T) {
 		valid := len(errors) == 0
 
 		if tc.Valid != valid {
-			t.Fatalf("expected %t but got %t for input %q", tc.Valid, valid, tc.Input)
+			t.Errorf("expected %t but got %t for input %q", tc.Valid, valid, tc.Input)
 		}
 	}
 }

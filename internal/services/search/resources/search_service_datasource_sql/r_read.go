@@ -40,6 +40,10 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			if respModel := resp.Model; respModel != nil {
+				if respModel.Type != datasources.SearchIndexerDataSourceTypeAzuresql {
+					return fmt.Errorf("retrieving %s: expected data source type `%s`, got `%s`", *resourceId, datasources.SearchIndexerDataSourceTypeAzuresql, respModel.Type)
+				}
+
 				state.TableOrViewName = respModel.Container.Name
 				state.Description = pointer.From(respModel.Description)
 

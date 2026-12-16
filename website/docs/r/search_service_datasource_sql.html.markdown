@@ -64,6 +64,8 @@ The following arguments are supported:
 
 * `connection_string_wo` - (Required, Write-Only) The connection string to the Azure SQL Database.
 
+~> **Note:** Use `Server` or `Data Source` for SQL Server authentication, or `ResourceId` for managed identity authentication. Both formats require `Database` or `Initial Catalog`. The provider matches these keywords case-insensitively and requires `=` immediately after each keyword (for example, `Database=mydb`, not `Database = mydb`).
+
 * `connection_string_wo_version` - (Required) An integer value used to trigger an update for `connection_string_wo`.
 
 ~> **Note:** `connection_string_wo_version` must be `1` or greater and should be incremented when updating `connection_string_wo`.
@@ -76,15 +78,15 @@ The following arguments are supported:
 
 * `encryption_key` - (Optional) An `encryption_key` block as defined below. Changing this forces a new resource to be created.
 
-* `high_water_mark_column_name` - (Optional) The name of the high water mark column used for change detection. Conflicts with `sql_integrated_change_tracking_enabled`.
+* `high_water_mark_column_name` - (Optional) The name of the high water mark column used for change detection. Cannot be set when `sql_integrated_change_tracking_enabled` is `true`.
 
-* `soft_delete_column_name` - (Optional) The name of the column that indicates soft deletion of a row. Conflicts with `sql_integrated_change_tracking_enabled`.
+* `soft_delete_column_name` - (Optional) The name of the column that indicates soft deletion of a row.
 
 * `soft_delete_marker_value` - (Optional) The value in the `soft_delete_column_name` column that indicates a soft-deleted row.
 
 ~> **Note:** `soft_delete_column_name` is required when `soft_delete_marker_value` is specified.
 
-* `sql_integrated_change_tracking_enabled` - (Optional) Specifies whether SQL integrated change tracking is enabled for change detection. Conflicts with `high_water_mark_column_name` and `soft_delete_column_name`.
+* `sql_integrated_change_tracking_enabled` - (Optional) Specifies whether SQL integrated change tracking is enabled for change detection. Cannot be `true` when `high_water_mark_column_name` is set.
 
 ~> **Note:** When `sql_integrated_change_tracking_enabled` is set to `true`, SQL Change Tracking must already be enabled on both the Azure SQL Database and the target table specified by `table_or_view_name` (which must exist and have a single-valued, non-clustered primary key).
 

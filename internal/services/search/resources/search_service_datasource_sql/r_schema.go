@@ -68,19 +68,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"encryption_key": schema.SearchDatasourceEncryptionKeySchema(),
 
 		"high_water_mark_column_name": {
-			Description:   "The name of the high water mark column used for change detection.",
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ValidateFunc:  validation.StringIsNotEmpty,
-			ConflictsWith: []string{"sql_integrated_change_tracking_enabled"},
+			Description:  "The name of the high water mark column used for change detection.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"soft_delete_column_name": {
-			Description:   "The name of the column that indicates soft deletion of a row.",
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ValidateFunc:  validation.StringIsNotEmpty,
-			ConflictsWith: []string{"sql_integrated_change_tracking_enabled"},
+			Description:  "The name of the column that indicates soft deletion of a row.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"soft_delete_marker_value": {
@@ -92,10 +90,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sql_integrated_change_tracking_enabled": {
-			Description:   "Specifies whether SQL integrated change tracking is enabled for change detection.",
-			Type:          pluginsdk.TypeBool,
-			Optional:      true,
-			ConflictsWith: []string{"high_water_mark_column_name", "soft_delete_column_name"},
+			Description: "Specifies whether SQL integrated change tracking is enabled for change detection.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 	}
 }
