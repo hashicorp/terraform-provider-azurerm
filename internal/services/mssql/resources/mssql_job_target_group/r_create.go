@@ -81,12 +81,14 @@ func expandJobTargets(input []MsSqlJobTarget) []jobtargetgroups.JobTarget {
 			t.RefreshCredential = pointer.To(v.JobCredentialId)
 		}
 
-		if targetType == jobtargetgroups.JobTargetTypeSqlDatabase {
+		switch targetType {
+		case jobtargetgroups.JobTargetTypeSqlDatabase:
 			t.DatabaseName = pointer.To(v.DatabaseName)
-		}
-
-		if targetType == jobtargetgroups.JobTargetTypeSqlElasticPool {
+		case jobtargetgroups.JobTargetTypeSqlElasticPool:
 			t.ElasticPoolName = pointer.To(v.ElasticPoolName)
+		case jobtargetgroups.JobTargetTypeSqlShardMap:
+			t.DatabaseName = pointer.To(v.DatabaseName)
+			t.ShardMapName = pointer.To(v.ShardMapName)
 		}
 
 		targets = append(targets, t)

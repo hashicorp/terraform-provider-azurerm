@@ -82,13 +82,17 @@ A `job_target` block supports the following:
 
 * `elastic_pool_name` - (Optional) The name of the MS SQL Elastic Pool.
 
-~> **Note:** This cannot be set in combination with `database_name`.
+~> **Note:** This cannot be set in combination with `database_name` or `shard_map_name`.
 
 * `job_credential_id` - (Optional) The ID of the job credential to use during execution of jobs.
 
-~> **Note:** This is required when `membership_type` is `Include`, unless `database_name` is set or the target resource is configured to use a managed identity for authentication.
+~> **Note:** This is required when `membership_type` is `Include`, unless `database_name` is set without `shard_map_name` or the target resource is configured to use a managed identity for authentication.
 
 * `membership_type` - (Optional) The membership type for this job target. Possible values are `Include` and `Exclude`. Defaults to `Include`.
+
+* `shard_map_name` - (Optional) The name of the MS SQL Shard Map.
+
+~> **Note:** When `shard_map_name` is set, `database_name` must be specified and identify the database containing the shard map manager. This cannot be set in combination with `elastic_pool_name`.
 
 ## Attributes Reference
 
@@ -102,7 +106,7 @@ In addition to the Arguments listed above - the following Attributes are exporte
 
 A `job_target` block exports the following:
 
-* `type` - The job target type. This value is computed based on `server_name`, `database_name`, and `elastic_pool_name`.
+* `type` - The job target type. This value is computed based on `server_name`, `database_name`, `elastic_pool_name`, and `shard_map_name`.
 
 ## Timeouts
 

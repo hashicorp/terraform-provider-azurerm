@@ -116,6 +116,41 @@ func TestAccMsSqlJobTargetGroupTest_withElasticPool(t *testing.T) {
 	})
 }
 
+func TestAccMsSqlJobTargetGroupTest_withShardMap(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_job_target_group", "test")
+	r := MsSqlJobTargetGroupResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.withShardMap(data, "acctest-shard-map-1"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("job_target.0.type").HasValue("SqlShardMap"),
+				check.That(data.ResourceName).Key("job_target.0.shard_map_name").HasValue("acctest-shard-map-1"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.withShardMap(data, "acctest-shard-map-2"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("job_target.0.type").HasValue("SqlShardMap"),
+				check.That(data.ResourceName).Key("job_target.0.shard_map_name").HasValue("acctest-shard-map-2"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.withDatabase(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("job_target.0.type").HasValue("SqlDatabase"),
+				check.That(data.ResourceName).Key("job_target.0.shard_map_name").IsEmpty(),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccMsSqlJobTargetGroupTest_withoutJobCredential(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_mssql_job_target_group", "test")
 	r := MsSqlJobTargetGroupResource{}
@@ -256,6 +291,31 @@ resource "azurerm_mssql_job_target_group" "test" {
   }
 }
 `, r.template(data), data.RandomInteger)
+}
+
+func (r MsSqlJobTargetGroupResource) withShardMap(data acceptance.TestData, shardMapName string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_mssql_database" "test2" {
+  name      = "acctest-db2-%[2]d"
+  server_id = azurerm_mssql_server.test.id
+  collation = "SQL_Latin1_General_CP1_CI_AS"
+  sku_name  = "S1"
+}
+
+resource "azurerm_mssql_job_target_group" "test" {
+  name         = "acctest-target-group-%[2]d"
+  job_agent_id = azurerm_mssql_job_agent.test.id
+
+  job_target {
+    server_name       = azurerm_mssql_server.test.name
+    database_name     = azurerm_mssql_database.test2.name
+    shard_map_name    = "%[3]s"
+    job_credential_id = azurerm_mssql_job_credential.test.id
+  }
+}
+`, r.template(data), data.RandomInteger, shardMapName)
 }
 
 func (r MsSqlJobTargetGroupResource) withoutJobCredential(data acceptance.TestData) string {

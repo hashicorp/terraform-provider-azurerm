@@ -64,6 +64,7 @@ func flattenJobTargets(input []jobtargetgroups.JobTarget) []MsSqlJobTarget {
 			MembershipType:  pointer.FromEnum(v.MembershipType),
 			JobCredentialId: pointer.From(v.RefreshCredential),
 			ServerName:      pointer.From(v.ServerName),
+			ShardMapName:    pointer.From(v.ShardMapName),
 			Type:            string(v.Type),
 		}
 
@@ -80,10 +81,13 @@ type MsSqlJobTarget struct {
 	ElasticPoolName string `tfschema:"elastic_pool_name"`
 	JobCredentialId string `tfschema:"job_credential_id"`
 	MembershipType  string `tfschema:"membership_type"`
+	ShardMapName    string `tfschema:"shard_map_name"`
 }
 
 func determineJobTargetType(input MsSqlJobTarget) jobtargetgroups.JobTargetType {
 	switch {
+	case input.ShardMapName != "":
+		return jobtargetgroups.JobTargetTypeSqlShardMap
 	case input.DatabaseName != "":
 		return jobtargetgroups.JobTargetTypeSqlDatabase
 	case input.ElasticPoolName != "":
