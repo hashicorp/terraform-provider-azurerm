@@ -28,10 +28,10 @@ func expandNetworkPolicy(input []NetworkPolicy) *managednamespaces.NetworkPolici
 	policy := input[0]
 	result := &managednamespaces.NetworkPolicies{}
 	if policy.Egress != "" {
-		result.Egress = pointer.To(managednamespaces.PolicyRule(policy.Egress))
+		result.Egress = pointer.ToEnum[managednamespaces.PolicyRule](policy.Egress)
 	}
 	if policy.Ingress != "" {
-		result.Ingress = pointer.To(managednamespaces.PolicyRule(policy.Ingress))
+		result.Ingress = pointer.ToEnum[managednamespaces.PolicyRule](policy.Ingress)
 	}
 	return result
 }

@@ -10,7 +10,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managednamespaces"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -79,7 +78,6 @@ func (r KubernetesManagedNamespaceResource) Exists(ctx context.Context, clients 
 	}
 
 	resp, err := containersclient.From(clients).KubernetesManagedNamespacesClient.Get(ctx, *id)
-
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}

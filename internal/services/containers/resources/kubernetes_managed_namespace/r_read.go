@@ -39,7 +39,6 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			return r.flatten(metadata, *id, resp.Model, config)
-
 		},
 	}
 }

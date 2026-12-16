@@ -44,7 +44,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("adoption_policy") {
-				payload.Properties.AdoptionPolicy = pointer.To(managednamespaces.AdoptionPolicy(config.AdoptionPolicy))
+				payload.Properties.AdoptionPolicy = pointer.ToEnum[managednamespaces.AdoptionPolicy](config.AdoptionPolicy)
 			}
 
 			if metadata.ResourceData.HasChange("annotations") {
@@ -52,7 +52,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			if metadata.ResourceData.HasChange("delete_policy") {
-				payload.Properties.DeletePolicy = pointer.To(managednamespaces.DeletePolicy(config.DeletePolicy))
+				payload.Properties.DeletePolicy = pointer.ToEnum[managednamespaces.DeletePolicy](config.DeletePolicy)
 			}
 
 			if metadata.ResourceData.HasChange("network_policy") {

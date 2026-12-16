@@ -55,7 +55,6 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 
 func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
-
 		"adoption_policy": {
 			Type:     pluginsdk.TypeString,
 			Computed: true,
@@ -158,7 +157,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(resp.HttpResponse) {
 					return fmt.Errorf("%s was not found", id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)
@@ -168,9 +167,9 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				state.Tags = pointer.From(model.Tags)
 
 				if props := model.Properties; props != nil {
-					state.AdoptionPolicy = string(pointer.From(props.AdoptionPolicy))
+					state.AdoptionPolicy = pointer.FromEnum(props.AdoptionPolicy)
 					state.Annotations = pointer.From(props.Annotations)
-					state.DeletePolicy = string(pointer.From(props.DeletePolicy))
+					state.DeletePolicy = pointer.FromEnum(props.DeletePolicy)
 					state.NetworkPolicy = flattenNetworkPolicy(props.DefaultNetworkPolicy)
 					state.ResourceQuota = flattenDefaultResourceQuota(props.DefaultResourceQuota)
 				}
