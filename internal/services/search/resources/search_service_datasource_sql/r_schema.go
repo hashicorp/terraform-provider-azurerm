@@ -34,13 +34,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"table_or_view_name": {
-			Description: "The name of the Azure SQL table or view from which to read data.",
-			Type:        pluginsdk.TypeString,
-			Required:    true,
-			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z0-9_.\-\[\]]+$`),
-				"The `table_or_view_name` must contain only letters, numbers, underscores, dots, dashes, and square brackets",
-			),
+			Description:  "The name of the Azure SQL table or view from which to read data.",
+			Type:         pluginsdk.TypeString,
+			Required:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"connection_string_wo": {

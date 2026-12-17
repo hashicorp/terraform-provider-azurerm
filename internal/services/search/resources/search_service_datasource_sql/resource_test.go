@@ -315,8 +315,8 @@ resource "azurerm_windows_virtual_machine" "test" {
 
   source_image_reference {
     publisher = "MicrosoftSQLServer"
-    offer     = "SQL2019-WS2019"
-    sku       = "SQLDEV"
+    offer     = "sql2022-ws2022"
+    sku       = "sqldev-gen2"
     version   = "latest"
   }
 }

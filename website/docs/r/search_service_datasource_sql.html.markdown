@@ -72,8 +72,6 @@ The following arguments are supported:
 
 * `table_or_view_name` - (Required) The name of the Azure SQL table or view from which to read data.
 
-~> **Note:** `table_or_view_name` must contain only letters, numbers, underscores (`_`), dots (`.`), dashes (`-`), and square brackets (`[]`).
-
 * `description` - (Optional) A description for this Search Service SQL Data Source.
 
 * `encryption_key` - (Optional) An `encryption_key` block as defined below. Changing this forces a new resource to be created.
