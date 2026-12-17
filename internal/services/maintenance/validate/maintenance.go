@@ -13,6 +13,7 @@ func MaintenanceTimeZone() pluginsdk.SchemaValidateFunc {
 	candidates := []string{
 		"Afghanistan Standard Time",
 		"Alaskan Standard Time",
+		"Alberta Standard Time",
 		"Aleutian Standard Time",
 		"Altai Standard Time",
 		"Arab Standard Time",
@@ -30,6 +31,7 @@ func MaintenanceTimeZone() pluginsdk.SchemaValidateFunc {
 		"Bangladesh Standard Time",
 		"Belarus Standard Time",
 		"Bougainville Standard Time",
+		"British Columbia Standard Time",
 		"Canada Central Standard Time",
 		"Cape Verde Standard Time",
 		"Caucasus Standard Time",
