@@ -76,6 +76,7 @@ func MaintenanceTimeZone() pluginsdk.SchemaValidateFunc {
 		"Lord Howe Standard Time",
 		"Magadan Standard Time",
 		"Magallanes Standard Time",
+		"Manitoba Standard Time",
 		"Marquesas Standard Time",
 		"Mauritius Standard Time",
 		"Mid-Atlantic Standard Time",
