@@ -16,7 +16,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -31,11 +30,11 @@ type MssqlElasticPoolListModel struct {
 var _ sdk.FrameworkListWrappedResource = new(ListResource)
 
 func (r ListResource) ResourceFunc() *pluginsdk.Resource {
-	return RegisterResource()
+	return sdk.WrappedResource(Resource{})
 }
 
 func (r ListResource) Metadata(_ context.Context, _ resource.MetadataRequest, response *resource.MetadataResponse) {
-	response.TypeName = `azurerm_mssql_elasticpool`
+	response.TypeName = Resource{}.ResourceType()
 }
 
 func (r ListResource) ListResourceConfigSchema(_ context.Context, _ list.ListResourceSchemaRequest, response *list.ListResourceSchemaResponse) {
@@ -78,27 +77,28 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 		results = resp.Items
 	}
 
+	resource := Resource{}
 	stream.Results = func(push func(list.ListResult) bool) {
 		for _, elasticPool := range results {
 			result := request.NewListResult(ctx)
 
 			result.DisplayName = pointer.From(elasticPool.Name)
 
-			rd := RegisterResource().Data(&terraform.InstanceState{})
-
 			id, err := commonids.ParseSqlElasticPoolID(pointer.From(elasticPool.Id))
 			if err != nil {
 				sdk.SetErrorDiagnosticAndPushListResult(result, push, "parsing Mssql ElasticPool ID", err)
 				return
 			}
-			rd.SetId(id.ID())
 
-			if err := resourceMssqlElasticPoolSetFlatten(rd, id, &elasticPool); err != nil {
-				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", `azurerm_mssql_elasticpool`), err)
+			meta := sdk.NewResourceMetaData(metadata.Client, resource)
+			meta.SetID(id)
+
+			if err := resource.flatten(meta, id, &elasticPool); err != nil {
+				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", resource.ResourceType()), err)
 				return
 			}
 
-			sdk.EncodeListResult(ctx, rd, &result)
+			sdk.EncodeListResult(ctx, meta.ResourceData, &result)
 			if result.Diagnostics.HasError() {
 				push(result)
 				return

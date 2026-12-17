@@ -4,99 +4,83 @@
 package mssql_elasticpool
 
 import (
-	"fmt"
-
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/elasticpools"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func resourceMssqlElasticPoolSetFlatten(d *pluginsdk.ResourceData, id *commonids.SqlElasticPoolId, model *elasticpools.ElasticPool) error {
-	if model != nil {
-		d.Set("name", model.Name)
-		d.Set("resource_group_name", id.ResourceGroupName)
-		d.Set("location", model.Location)
-		d.Set("server_name", id.ServerName)
+func (r Resource) flatten(metadata sdk.ResourceMetaData, id *commonids.SqlElasticPoolId, model *elasticpools.ElasticPool) error {
+	state := MsSqlElasticPoolModel{
+		Name:              id.ElasticPoolName,
+		ResourceGroupName: id.ResourceGroupName,
+		ServerName:        id.ServerName,
+	}
 
-		if err := d.Set("sku", flattenMsSqlElasticPoolSku(model.Sku)); err != nil {
-			return fmt.Errorf("setting `sku`: %+v", err)
-		}
+	if model != nil {
+		state.Location = location.Normalize(model.Location)
+		state.Sku = flattenSku(model.Sku)
+		state.Tags = pointer.From(model.Tags)
 
 		if props := model.Properties; props != nil {
-			enclaveType := ""
-			if v := props.PreferredEnclaveType; v != nil {
-				enclaveType = pointer.FromEnum(v)
-			}
-			d.Set("enclave_type", enclaveType)
-			d.Set("max_size_gb", pointer.To(float64(*props.MaxSizeBytes)/1073741824))
-			d.Set("max_size_bytes", pointer.To(props.MaxSizeBytes))
-			d.Set("zone_redundant", pointer.From(props.ZoneRedundant))
+			state.EnclaveType = pointer.FromEnum(props.PreferredEnclaveType)
+			state.MaxSizeBytes = pointer.From(props.MaxSizeBytes)
+			state.MaxSizeGB = float64(state.MaxSizeBytes) / 1073741824
+
+			state.ZoneRedundant = pointer.From(props.ZoneRedundant)
 
 			licenseType := string(elasticpools.ElasticPoolLicenseTypeLicenseIncluded)
 			if props.LicenseType != nil {
 				licenseType = string(*props.LicenseType)
 			}
-			d.Set("license_type", licenseType)
-			d.Set("high_availability_replica_count", pointer.From(props.HighAvailabilityReplicaCount))
+			state.LicenseType = licenseType
+			state.HighAvailabilityReplicaCount = pointer.From(props.HighAvailabilityReplicaCount)
+			state.PerDatabaseSettings = flattenPerDatabaseSettings(props.PerDatabaseSettings)
 
-			if err := d.Set("per_database_settings", flattenMsSqlElasticPoolPerDatabaseSettings(props.PerDatabaseSettings)); err != nil {
-				return fmt.Errorf("setting `per_database_settings`: %+v", err)
+			if v := pointer.From(props.MaintenanceConfigurationId); v != "" {
+				maintenanceConfigId, err := publicmaintenanceconfigurations.ParsePublicMaintenanceConfigurationIDInsensitively(v)
+				if err != nil {
+					return err
+				}
+				state.MaintenanceConfigurationName = maintenanceConfigId.PublicMaintenanceConfigurationName
 			}
-
-			maintenanceConfigId, err := publicmaintenanceconfigurations.ParsePublicMaintenanceConfigurationIDInsensitively(*props.MaintenanceConfigurationId)
-			if err != nil {
-				return err
-			}
-			d.Set("maintenance_configuration_name", maintenanceConfigId.PublicMaintenanceConfigurationName)
-		}
-
-		if err := tags.FlattenAndSet(d, model.Tags); err != nil {
-			return err
 		}
 	}
 
-	return pluginsdk.SetResourceIdentityData(d, id)
+	if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, id); err != nil {
+		return err
+	}
+
+	return metadata.Encode(&state)
 }
 
-func flattenMsSqlElasticPoolSku(input *elasticpools.Sku) []any {
+func flattenSku(input *elasticpools.Sku) []SkuModel {
 	if input == nil {
-		return []any{}
+		return []SkuModel{}
 	}
 
-	values := map[string]any{}
-
-	if name := input.Name; name != "" {
-		values["name"] = name
+	return []SkuModel{
+		{
+			Name:     input.Name,
+			Tier:     pointer.From(input.Tier),
+			Family:   pointer.From(input.Family),
+			Capacity: pointer.From(input.Capacity),
+		},
 	}
-
-	if tier := input.Tier; tier != nil {
-		values["tier"] = *tier
-	}
-
-	if family := input.Family; family != nil {
-		values["family"] = *family
-	}
-
-	if capacity := input.Capacity; capacity != nil {
-		values["capacity"] = *capacity
-	}
-
-	return []any{values}
 }
 
-func flattenMsSqlElasticPoolPerDatabaseSettings(resp *elasticpools.ElasticPoolPerDatabaseSettings) []any {
-	perDatabaseSettings := map[string]any{}
-
-	if minCapacity := resp.MinCapacity; minCapacity != nil {
-		perDatabaseSettings["min_capacity"] = *minCapacity
+func flattenPerDatabaseSettings(input *elasticpools.ElasticPoolPerDatabaseSettings) []PerDatabaseSettingsModel {
+	if input == nil {
+		return []PerDatabaseSettingsModel{}
 	}
 
-	if maxCapacity := resp.MaxCapacity; maxCapacity != nil {
-		perDatabaseSettings["max_capacity"] = *maxCapacity
+	return []PerDatabaseSettingsModel{
+		{
+			MinCapacity: pointer.From(input.MinCapacity),
+			MaxCapacity: pointer.From(input.MaxCapacity),
+		},
 	}
-
-	return []any{perDatabaseSettings}
 }
