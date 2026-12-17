@@ -3,7 +3,9 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # This script enforces that all NEW resources added to the provider include a
-# corresponding list resource implementation (*_resource_list.go).
+# corresponding list resource implementation: a list.go next to the resource's
+# resource.go (internal/services/<service>/resources/<name>/list.go).
+# Legacy flat-layout resources use <name>_resource_list.go instead.
 #
 # This check can be skipped by applying the "allow-without-list" or
 # "list-not-supported" label to the pull request.
@@ -18,28 +20,25 @@ if [[ -z "$new_files" ]]; then
   exit 0
 fi
 
+new_layout_re='^internal/services/[^/]+/resources/[^/]+/resource\.go$'
+legacy_layout_re='^internal/services/[^/]+/[^/]+_resource\.go$'
+
 missing=()
+missing_expected=()
 
 while IFS= read -r f; do
-  # Only consider resource implementation files under internal/services/
-  case "$f" in
-    internal/services/*_resource.go) ;;
-    *) continue ;;
-  esac
-
-  # Skip test files, list files
-  case "$f" in
-    *_test.go) continue ;;
-    *_resource_list.go) continue ;;
-    *) ;;
-  esac
-
-  # Derive the expected list file: foo_resource.go -> foo_resource_list.go
-  expected_list="${f%_resource.go}_resource_list.go"
+  if [[ $f =~ $new_layout_re ]]; then
+    expected_list="${f%/resource.go}/list.go"
+  elif [[ $f =~ $legacy_layout_re ]]; then
+    expected_list="${f%_resource.go}_resource_list.go"
+  else
+    continue
+  fi
 
   # Check if the list file exists in the repo (already present or added in this PR)
   if [[ ! -f "$expected_list" ]]; then
     missing+=("$f")
+    missing_expected+=("$expected_list")
   fi
 done <<<"$new_files"
 
@@ -51,17 +50,17 @@ fi
 echo ""
 echo "ERROR: The following new resource(s) are missing a list implementation:"
 echo ""
-for f in "${missing[@]}"; do
-  expected_list="${f%_resource.go}_resource_list.go"
-  echo "  • $f"
-  echo "    expected: $expected_list"
+for i in "${!missing[@]}"; do
+  echo "  • ${missing[$i]}"
+  echo "    expected: ${missing_expected[$i]}"
 done
 echo ""
 echo "Every new resource must include a list resource so that it is compatible"
 echo "with Terraform's 'list' block (Terraform >= 1.14)."
 echo ""
-echo "To add a list implementation, create the *_resource_list.go file and"
-echo "register it in the service's ListResources() method in registration.go."
+echo "To add a list implementation, create list.go next to the resource's resource.go"
+echo "(internal/services/<service>/resources/<name>/list.go) and register it in the"
+echo "service's ListResources() method in registration.go."
 echo ""
 echo "For detailed instructions, see the contributor guide:"
 echo "  https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-list-resource.md"

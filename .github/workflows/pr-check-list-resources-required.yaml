@@ -15,6 +15,7 @@ on:
       - '.github/workflows/pr-check-list-resources-required.yaml'
       - 'scripts/checks/enforce-list-for-new-resources.sh'
       - 'internal/services/**/*_resource.go'
+      - 'internal/services/*/resources/*/resource.go'
 
 concurrency:
   group: 'enforce-list-${{ github.head_ref }}'
@@ -36,7 +37,7 @@ jobs:
         run: |
           echo "::error::New resource(s) detected without a list implementation."
           echo ""
-          echo "Every new resource must include a *_resource_list.go file and be"
+          echo "Every new resource must include a list.go file next to its resource.go and be"
           echo "registered in the service's ListResources() method."
           echo ""
           echo "For detailed instructions, see the contributor guide:"
