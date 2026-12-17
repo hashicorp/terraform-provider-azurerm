@@ -298,32 +298,19 @@ resource "azurerm_monitor_alert_processing_rule_action_group" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (MonitorAlertProcessingRuleActionGroupResource) nameWithSpaces(data acceptance.TestData, description string) string {
+func (r MonitorAlertProcessingRuleActionGroupResource) nameWithSpaces(data acceptance.TestData, description string) string {
 	return fmt.Sprintf(`
-provider "azurerm" {
-  features {}
-}
-
-resource "azurerm_resource_group" "test" {
-  name     = "acctest-rg-aprag-%[1]d"
-  location = "%[2]s"
-}
-
-resource "azurerm_monitor_action_group" "test" {
-  name                = "acctest-ag-%[1]d"
-  resource_group_name = azurerm_resource_group.test.name
-  short_name          = "acctest-ag"
-}
+%[1]s
 
 resource "azurerm_monitor_alert_processing_rule_action_group" "test" {
-  name                 = "acctest Monitor Rule %[1]d"
+  name                 = "acctest Monitor Rule %[2]d"
   resource_group_name  = azurerm_resource_group.test.name
   add_action_group_ids = [azurerm_monitor_action_group.test.id]
   scopes               = [azurerm_resource_group.test.id]
   description          = "%[3]s"
   enabled              = false
 }
-`, data.RandomInteger, data.Locations.Primary, description)
+`, r.template(data), data.RandomInteger, description)
 }
 
 func (MonitorAlertProcessingRuleActionGroupResource) template(data acceptance.TestData) string {
