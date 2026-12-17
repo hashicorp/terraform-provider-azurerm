@@ -20,9 +20,9 @@ import (
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Allows you to manage an Azure SQL Elastic Pool.",
-		Create:      resourceMsSqlElasticPoolCreateUpdate,
+		Create:      resourceMsSqlElasticPoolCreate,
 		Read:        resourceMsSqlElasticPoolRead,
-		Update:      resourceMsSqlElasticPoolCreateUpdate,
+		Update:      resourceMsSqlElasticPoolUpdate,
 		Delete:      resourceMsSqlElasticPoolDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.SqlElasticPoolId{}),

@@ -22,26 +22,24 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceMsSqlElasticPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceMsSqlElasticPoolCreate(d *pluginsdk.ResourceData, meta any) error {
 	client := mssqlclient.From(meta).ElasticPoolsClient
 	subscriptionId := account.From(meta).SubscriptionId
-	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	id := commonids.NewSqlElasticPoolID(subscriptionId, d.Get("resource_group_name").(string), d.Get("server_name").(string), d.Get("name").(string))
 
-	if d.IsNewResource() {
-		if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
-			existing, err := client.Get(ctx, id)
-			if err != nil {
-				if !response.WasNotFound(existing.HttpResponse) {
-					return fmt.Errorf("checking for existing %s: %+v", id, err)
-				}
-			}
-
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+		existing, err := client.Get(ctx, id)
+		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return tf.ImportAsExistsError("azurerm_mssql_elasticpool", id.ID())
+				return fmt.Errorf("checking for existing %s: %+v", id, err)
 			}
+		}
+
+		if !response.WasNotFound(existing.HttpResponse) {
+			return tf.ImportAsExistsError("azurerm_mssql_elasticpool", id.ID())
 		}
 	}
 
@@ -62,7 +60,7 @@ func resourceMsSqlElasticPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 		},
 	}
 
-	if !d.GetRawConfig().AsValueMap()["high_availability_replica_count"].IsNull() {
+	if !pluginsdk.IsExplicitlyNullInConfig(d, "high_availability_replica_count") {
 		elasticPool.Properties.HighAvailabilityReplicaCount = pointer.To(int64(d.Get("high_availability_replica_count").(int)))
 	}
 
@@ -71,27 +69,20 @@ func resourceMsSqlElasticPoolCreateUpdate(d *pluginsdk.ResourceData, meta any) e
 		elasticPool.Properties.PreferredEnclaveType = pointer.ToEnum[elasticpools.AlwaysEncryptedEnclaveType](v.(string))
 	}
 
-	if d.HasChange("max_size_gb") {
-		if v, ok := d.GetOk("max_size_gb"); ok {
-			maxSizeBytes := v.(float64) * 1073741824
-			elasticPool.Properties.MaxSizeBytes = pointer.To(int64(maxSizeBytes))
-		}
+	if v, ok := d.GetOk("max_size_gb"); ok {
+		maxSizeBytes := v.(float64) * 1073741824
+		elasticPool.Properties.MaxSizeBytes = pointer.To(int64(maxSizeBytes))
 	} else if v, ok := d.GetOk("max_size_bytes"); ok {
 		elasticPool.Properties.MaxSizeBytes = pointer.To(int64(v.(int)))
 	}
 
-	if d.IsNewResource() {
-		if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, elasticPool, sdk.SetIDAndIdentityCallback(meta, &id, d)); err != nil {
-			return fmt.Errorf("creating %s: %+v", id, err)
-		}
-		d.SetId(id.ID())
-		if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
-			return err
-		}
-	} else {
-		if err := client.CreateOrUpdateThenPoll(ctx, id, elasticPool); err != nil {
-			return fmt.Errorf("updating %s: %+v", id, err)
-		}
+	if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, elasticPool, sdk.SetIDAndIdentityCallback(meta, &id, d)); err != nil {
+		return fmt.Errorf("creating %s: %+v", id, err)
+	}
+
+	d.SetId(id.ID())
+	if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
+		return err
 	}
 
 	return resourceMsSqlElasticPoolRead(d, meta)
