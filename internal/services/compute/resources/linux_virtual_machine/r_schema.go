@@ -356,7 +356,6 @@ func linuxVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			Description: "Whether secure boot should be enabled on the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"source_image_id": {
@@ -396,7 +395,6 @@ func linuxVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			Description: "Whether vTPM should be enabled on the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"platform_fault_domain": {

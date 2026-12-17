@@ -488,6 +488,40 @@ func resourceWindowsVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) er
 		update.Properties.SecurityProfile.EncryptionAtHost = pointer.To(d.Get("encryption_at_host_enabled").(bool))
 	}
 
+	if d.HasChanges("secure_boot_enabled", "vtpm_enabled") {
+		shouldUpdate = true
+		shouldDeallocate = true
+
+		secureBootEnabled := d.Get("secure_boot_enabled").(bool)
+		vtpmEnabled := d.Get("vtpm_enabled").(bool)
+
+		// the API requires a security type whenever UEFI settings are sent, so it's inferred in the same way as during create
+		securityType := virtualmachines.SecurityTypesTrustedLaunch
+
+		osDiskRaw := d.Get("os_disk").([]any)
+		if securityEncryptionType := osDiskRaw[0].(map[string]any)["security_encryption_type"].(string); securityEncryptionType != "" {
+			if virtualmachines.SecurityEncryptionTypesDiskWithVMGuestState == virtualmachines.SecurityEncryptionTypes(securityEncryptionType) && !secureBootEnabled {
+				return errors.New("`secure_boot_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is set to `DiskWithVMGuestState`")
+			}
+
+			if !vtpmEnabled {
+				return errors.New("`vtpm_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is specified")
+			}
+
+			securityType = virtualmachines.SecurityTypesConfidentialVM
+		}
+
+		if update.Properties.SecurityProfile == nil {
+			update.Properties.SecurityProfile = &virtualmachines.SecurityProfile{}
+		}
+
+		update.Properties.SecurityProfile.SecurityType = pointer.To(securityType)
+		update.Properties.SecurityProfile.UefiSettings = &virtualmachines.UefiSettings{
+			SecureBootEnabled: pointer.To(secureBootEnabled),
+			VTpmEnabled:       pointer.To(vtpmEnabled),
+		}
+	}
+
 	if d.HasChange("license_type") {
 		shouldUpdate = true
 

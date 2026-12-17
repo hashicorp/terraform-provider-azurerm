@@ -482,12 +482,44 @@ func resourceLinuxVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) erro
 		update.Properties.AdditionalCapabilities = helpers.ExpandVirtualMachineAdditionalCapabilities(additionalCapabilitiesRaw)
 	}
 
-	if d.HasChange("encryption_at_host_enabled") {
+	if d.HasChanges("encryption_at_host_enabled", "secure_boot_enabled", "vtpm_enabled") {
 		shouldUpdate = true
 		shouldDeallocate = true // API returns the following error if not deallocate: 'securityProfile.encryptionAtHost' can be updated only when VM is in deallocated state
-		update.Properties.SecurityProfile = &virtualmachines.SecurityProfile{
-			EncryptionAtHost: pointer.To(d.Get("encryption_at_host_enabled").(bool)),
+
+		securityProfile := &virtualmachines.SecurityProfile{}
+
+		if d.HasChange("encryption_at_host_enabled") {
+			securityProfile.EncryptionAtHost = pointer.To(d.Get("encryption_at_host_enabled").(bool))
 		}
+
+		if d.HasChanges("secure_boot_enabled", "vtpm_enabled") {
+			secureBootEnabled := d.Get("secure_boot_enabled").(bool)
+			vtpmEnabled := d.Get("vtpm_enabled").(bool)
+
+			// the API requires a security type whenever UEFI settings are sent, so it's inferred in the same way as during create
+			securityType := virtualmachines.SecurityTypesTrustedLaunch
+
+			osDiskRaw := d.Get("os_disk").([]any)
+			if securityEncryptionType := osDiskRaw[0].(map[string]any)["security_encryption_type"].(string); securityEncryptionType != "" {
+				if virtualmachines.SecurityEncryptionTypesDiskWithVMGuestState == virtualmachines.SecurityEncryptionTypes(securityEncryptionType) && !secureBootEnabled {
+					return errors.New("`secure_boot_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is set to `DiskWithVMGuestState`")
+				}
+
+				if !vtpmEnabled {
+					return errors.New("`vtpm_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is specified")
+				}
+
+				securityType = virtualmachines.SecurityTypesConfidentialVM
+			}
+
+			securityProfile.SecurityType = pointer.To(securityType)
+			securityProfile.UefiSettings = &virtualmachines.UefiSettings{
+				SecureBootEnabled: pointer.To(secureBootEnabled),
+				VTpmEnabled:       pointer.To(vtpmEnabled),
+			}
+		}
+
+		update.Properties.SecurityProfile = securityProfile
 	}
 
 	if d.HasChange("user_data") {

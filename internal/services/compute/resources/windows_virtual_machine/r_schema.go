@@ -371,7 +371,6 @@ func windowsVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			Description: "Whether Secure Boot and Trusted Launch is enabled for the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"source_image_id": {
@@ -442,7 +441,6 @@ func windowsVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			Description: "Whether vTPM (virtual Trusted Platform Module) and Trusted Launch is enabled for the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"winrm_listener": helpers.WinRmListenerSchemaVM(),
