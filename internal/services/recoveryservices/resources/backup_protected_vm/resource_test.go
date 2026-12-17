@@ -229,12 +229,14 @@ func TestAccBackupProtectedVm_backupsSuspended(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{ // azignore:AZT012 - the resource is gone by this step
+		{
 			Config: r.withProtectionState(data, "Protected"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
-		{
-			// vault cannot be deleted unless we unregister all backups
+		{ // azignore:AZT012 - the vault cannot be deleted unless we unregister all backups
 			Config: r.base(data),
 		},
 	})
