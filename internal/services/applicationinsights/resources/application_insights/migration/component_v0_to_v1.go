@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2020-02-02/componentsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -48,9 +47,15 @@ func componentSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 			Required: true,
 		},
 
-		"resource_group_name": commonschema.ResourceGroupName(),
+		"resource_group_name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
-		"location": commonschema.Location(),
+		"location": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
 
 		"application_type": {
 			Type:     pluginsdk.TypeString,
@@ -77,7 +82,13 @@ func componentSchemaForV0AndV1() map[string]*pluginsdk.Schema {
 			Optional: true,
 		},
 
-		"tags": commonschema.Tags(),
+		"tags": {
+			Type:     pluginsdk.TypeMap,
+			Optional: true,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+			},
+		},
 
 		"daily_data_cap_in_gb": {
 			Type:     pluginsdk.TypeFloat,

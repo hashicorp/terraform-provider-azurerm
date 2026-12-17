@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cognitive/2026-03-01/cognitiveservicesprojects"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	cognitiveclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cognitive/client"
@@ -55,8 +54,8 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return cognitiveservicesprojects.ValidateProjectID
 }
 
-func (r DataSource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the Cognitive Services Account Project.",
 			Type:         pluginsdk.TypeString,
@@ -75,8 +74,8 @@ func (r DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r DataSource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"location": commonschema.LocationComputed(),
 
 		"default": {

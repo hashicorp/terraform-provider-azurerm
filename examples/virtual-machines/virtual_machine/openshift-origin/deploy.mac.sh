@@ -2,13 +2,13 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 set -o errexit -o nounset
 
 if docker -v; then
 
   # generate a unique string for CI deployment
-  export KEY=$(cat /dev/urandom | env LC_CTYPE=C tr -cd 'a-z' | head -c 12)
+  KEY=$(env LC_ALL=C tr -cd 'a-z' </dev/urandom | head -c 12)
+  export KEY
   export PASSWORD="P4ssw0rd1"
   export KEY_VAULT_RESOURCE_GROUP=permanent
   export KEY_VAULT_NAME=TerraformVault
@@ -20,7 +20,7 @@ if docker -v; then
   export INFRA_COUNT=1
   export NODE_COUNT=1
 
-/bin/sh ./deploy.ci.sh
+  /bin/sh ./deploy.ci.sh
 
 else
   echo "Docker is used to run terraform commands, please install before run:  https://docs.docker.com/docker-for-mac/install/"

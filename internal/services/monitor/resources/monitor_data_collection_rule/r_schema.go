@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-03-11/datacollectionendpoints"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-03-11/datacollectionrules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -96,7 +95,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			MinItems: 1,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"azure_monitor_metrics": {
 						Type:     pluginsdk.TypeList,
 						Optional: true,
@@ -108,7 +107,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:         pluginsdk.TypeString,
@@ -129,7 +128,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"event_hub_id": {
 									Description:  "The resource ID of the Event Hub.",
 									Type:         pluginsdk.TypeString,
@@ -156,7 +155,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"event_hub_id": {
 									Description:  "The resource ID of the Event Hub.",
 									Type:         pluginsdk.TypeString,
@@ -182,7 +181,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:         pluginsdk.TypeString,
@@ -208,7 +207,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:         pluginsdk.TypeString,
@@ -234,7 +233,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:         pluginsdk.TypeString,
@@ -266,7 +265,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:         pluginsdk.TypeString,
@@ -298,7 +297,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 							"destinations.0.storage_blob_direct", "destinations.0.storage_table_direct",
 						},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name which should be used for this destination. This name should be unique across all destinations regardless of type within the Data Collection Rule.",
 									Type:         pluginsdk.TypeString,
@@ -760,7 +759,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MinItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"stream_name": {
 						Description:  "The name of the custom stream. This name should be unique across all `stream_declaration` blocks and must begin with a prefix of `Custom-`.",
 						Type:         pluginsdk.TypeString,
@@ -771,7 +770,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:     pluginsdk.TypeList,
 						Required: true,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"name": {
 									Description:  "The name of the column.",
 									Type:         pluginsdk.TypeString,

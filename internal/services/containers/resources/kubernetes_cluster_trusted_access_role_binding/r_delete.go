@@ -24,7 +24,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err
 			}
 
-			if _, err := client.RoleBindingsDelete(ctx, *id); err != nil {
+			if err := client.RoleBindingsDeleteThenPoll(ctx, *id); err != nil {
 				return fmt.Errorf("deleting %s: %+v", *id, err)
 			}
 
