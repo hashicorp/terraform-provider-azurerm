@@ -14,10 +14,11 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/custompollers"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - an app always has an active slot, this swaps it
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
@@ -27,11 +28,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 			id, err := webapps.ParseSlotID(activeSlot.SlotID)
 			appId := commonids.NewAppServiceID(id.SubscriptionId, id.ResourceGroupName, id.SiteName)
 			if err != nil {
-				return fmt.Errorf("parsing App ID: %+v", err)
+				return err
 			}
 
 			app, err := client.Get(ctx, appId)

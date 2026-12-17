@@ -6,6 +6,7 @@ package function_app_function
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -13,8 +14,10 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -22,7 +25,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			appFunction := FunctionAppFunctionModel{}
 			if err := metadata.Decode(&appFunction); err != nil {
@@ -36,7 +39,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := webapps.NewFunctionID(appId.SubscriptionId, appId.ResourceGroupName, appId.SiteName, appFunction.Name)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.GetFunction(ctx, id)
 				if err != nil && !response.WasNotFound(existing.HttpResponse) {
 					if !response.WasBadRequest(existing.HttpResponse) {
@@ -50,7 +53,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			var confJSON any
 			if err = json.Unmarshal([]byte(appFunction.ConfigJSON), &confJSON); err != nil {
-				return fmt.Errorf("error preparing config data to send: %+v", err)
+				return fmt.Errorf("preparing config data to send: %+v", err)
 			}
 
 			fnEnvelope := webapps.FunctionEnvelope{
@@ -66,7 +69,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			// Check and wait for the Function to have no in flight operations
 			deadline, ok := ctx.Deadline()
 			if !ok {
-				return fmt.Errorf("internal-error: context had no deadline")
+				return errors.New("internal-error: context had no deadline")
 			}
 
 			createWait := &pluginsdk.StateChangeConf{

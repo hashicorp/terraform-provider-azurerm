@@ -5,6 +5,7 @@ package netapp_volume
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -124,7 +125,7 @@ func expandNetAppVolumeDataProtectionAdvancedRansomwareProtectionPatch(input []a
 func waitForBackupRelationshipStateForDeletion(ctx context.Context, client *volumes.VolumesClient, id volumes.VolumeId) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("internal-error: context had no deadline")
+		return errors.New("internal-error: context had no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
@@ -148,7 +149,7 @@ func netappVolumeBackupRelationshipStateForDeletionRefreshFunc(ctx context.Conte
 		res, err := client.BackupsGetLatestStatus(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("retrieving backup relationship status information from %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving backup relationship status information from %s: %+v", id, err)
 			}
 		}
 

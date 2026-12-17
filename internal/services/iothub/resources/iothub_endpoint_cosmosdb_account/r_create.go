@@ -5,6 +5,7 @@ package iothub_endpoint_cosmosdb_account
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -12,8 +13,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	devices "github.com/jackofallops/kermit/sdk/iothub/2022-04-30-preview/iothub" // azignore:AZG010 - package name does not match its path
 )
@@ -26,8 +30,8 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			client := metadata.Client.IoTHub.ResourceClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := iothubclient.From(metadata.Client).ResourceClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			iotHubId, err := parse.IotHubID(state.IothubId)
 			if err != nil {
@@ -77,13 +81,13 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			if authenticationType == devices.AuthenticationTypeKeyBased {
 				if state.PrimaryKey == "" || state.SecondaryKey == "" {
-					return fmt.Errorf("`primary_key` and `secondary_key` must be specified when `authentication_type` is `keyBased`")
+					return errors.New("`primary_key` and `secondary_key` must be specified when `authentication_type` is `keyBased`")
 				}
 				cosmosDBAccountEndpoint.PrimaryKey = pointer.To(state.PrimaryKey)
 				cosmosDBAccountEndpoint.SecondaryKey = pointer.To(state.SecondaryKey)
 			} else {
 				if state.PrimaryKey != "" || state.SecondaryKey != "" {
-					return fmt.Errorf("`primary_key` or `secondary_key` cannot be specified when `authentication_type` is `identityBased`")
+					return errors.New("`primary_key` or `secondary_key` cannot be specified when `authentication_type` is `identityBased`")
 				}
 
 				if state.IdentityId != "" {
@@ -111,7 +115,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			for _, existingEndpoint := range pointer.From(routing.Endpoints.CosmosDBSQLCollections) {
 				if strings.EqualFold(pointer.From(existingEndpoint.Name), id.EndpointName) {
-					if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+					if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 						return tf.ImportAsExistsError(r.ResourceType(), id.ID())
 					}
 				}

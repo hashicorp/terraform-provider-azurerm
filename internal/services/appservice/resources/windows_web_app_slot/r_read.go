@@ -14,7 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -22,7 +24,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 			id, err := webapps.ParseSlotID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -93,26 +95,30 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("reading Site Metadata for Windows %s: %+v", *id, err)
 			}
 
-			appId := commonids.NewAppServiceID(metadata.Client.Account.SubscriptionId, id.ResourceGroupName, id.SiteName)
+			appId := commonids.NewAppServiceID(account.From(metadata.Client).SubscriptionId, id.ResourceGroupName, id.SiteName)
 
 			webApp, err := client.Get(ctx, appId)
 			if err != nil {
 				return fmt.Errorf("reading parent Web App for Linux %s: %+v", *id, err)
 			}
-			if webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-				return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: %+v", *id, err)
+			if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
+				return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: `properties.serverFarmId` was nil", *id)
 			}
 
 			basicAuthFTP := true
-			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil || basicAuthFTPResp.Model == nil {
+			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: %+v", *id, err)
+			} else if basicAuthFTPResp.Model == nil {
+				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: `model` was nil", *id)
 			} else if csmProps := basicAuthFTPResp.Model.Properties; csmProps != nil {
 				basicAuthFTP = csmProps.Allow
 			}
 
 			basicAuthWebDeploy := true
-			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil || basicAuthWebDeployResp.Model == nil {
+			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: %+v", *id, err)
+			} else if basicAuthWebDeployResp.Model == nil {
+				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: `model` was nil", *id)
 			} else if csmProps := basicAuthWebDeployResp.Model.Properties; csmProps != nil {
 				basicAuthWebDeploy = csmProps.Allow
 			}
@@ -161,12 +167,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					parentAppFarmId, err := commonids.ParseAppServicePlanIDInsensitively(*webApp.Model.Properties.ServerFarmId)
 					if err != nil {
-						return fmt.Errorf("reading parent Service Plan ID: %+v", err)
+						return err
 					}
 					if slotPlanIdRaw := props.ServerFarmId; slotPlanIdRaw != nil && *slotPlanIdRaw != "" && !strings.EqualFold(parentAppFarmId.ID(), *slotPlanIdRaw) {
 						slotPlanId, err := commonids.ParseAppServicePlanIDInsensitively(pointer.From(slotPlanIdRaw))
 						if err != nil {
-							return fmt.Errorf("reading Slot Service Plan ID: %+v", err)
+							return err
 						}
 						state.ServicePlanID = slotPlanId.ID()
 					}

@@ -5,6 +5,7 @@ package site_recovery_hyperv_replication_policy_association
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotectioncontainermappings"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotectioncontainers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 )
 
@@ -20,11 +22,11 @@ func (h Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.RecoveryServices.ContainerMappingClient
+			client := recoveryservicesclient.From(metadata.Client).ContainerMappingClient
 
 			id, err := replicationprotectioncontainermappings.ParseReplicationProtectionContainerMappingID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parsing %s: %+v", metadata.ResourceData.Id(), err)
+				return err
 			}
 
 			fabricId := replicationfabrics.NewReplicationFabricID(id.SubscriptionId, id.ResourceGroupName, id.VaultName, id.ReplicationFabricName)
@@ -42,7 +44,7 @@ func (h Resource) Read() sdk.ResourceFunc {
 				FabricId: fabricId.ID(),
 			}
 
-			if resp.Model.Properties == nil {
+			if resp.Model == nil || resp.Model.Properties == nil {
 				return fmt.Errorf("retrieving %s: `Properties` was nil", id)
 			}
 
@@ -61,7 +63,7 @@ const TargetContainerIdAzure = "Microsoft Azure"
 func fetchHyperVReplicationPolicyAssociationContainerNameByHostName(ctx context.Context, containerClient *replicationprotectioncontainers.ReplicationProtectionContainersClient, fabricId replicationfabrics.ReplicationFabricId) (string, error) {
 	id, err := replicationprotectioncontainers.ParseReplicationFabricID(fabricId.ID())
 	if err != nil {
-		return "", fmt.Errorf("parsing %s: %+v", fabricId.ID(), err)
+		return "", err
 	}
 
 	resp, err := containerClient.ListByReplicationFabricsComplete(ctx, *id)
@@ -74,7 +76,7 @@ func fetchHyperVReplicationPolicyAssociationContainerNameByHostName(ctx context.
 	}
 
 	if resp.Items[0].Id == nil {
-		return "", fmt.Errorf("container id is nil")
+		return "", errors.New("container id is nil")
 	}
 
 	return helpers.HandleAzureSdkForGoBug2824(*resp.Items[0].Id), nil

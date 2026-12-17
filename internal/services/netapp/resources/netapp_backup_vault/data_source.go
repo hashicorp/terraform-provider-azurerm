@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/backupvaults"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/models"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -24,6 +26,10 @@ var _ sdk.DataSource = DataSource{}
 
 func (r DataSource) ResourceType() string {
 	return "azurerm_netapp_backup_vault"
+}
+
+func (r DataSource) Description() string {
+	return "Use this data source to access information about an existing NetApp Backup Vault."
 }
 
 func (r DataSource) ModelObject() any {
@@ -37,15 +43,17 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the NetApp Backup Vault.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"account_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The name of the NetApp Account in which the NetApp Vault exists.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 		},
 	}
 }
@@ -62,21 +70,21 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.NetApp.BackupVaultsClient
+			client := netappclient.From(metadata.Client).BackupVaultsClient
 
 			var state models.NetAppBackupVaultModel
 			if err := metadata.Decode(&state); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			backupVaultID := backupvaults.NewBackupVaultID(metadata.Client.Account.SubscriptionId, state.ResourceGroupName, state.AccountName, state.Name)
+			backupVaultID := backupvaults.NewBackupVaultID(account.From(metadata.Client).SubscriptionId, state.ResourceGroupName, state.AccountName, state.Name)
 
 			existing, err := client.Get(ctx, backupVaultID)
 			if err != nil {
 				if response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("%s was not found", backupVaultID)
 				}
-				return fmt.Errorf("retrieving %s: %v", backupVaultID, err)
+				return fmt.Errorf("retrieving %s: %+v", backupVaultID, err)
 			}
 
 			if model := existing.Model; model != nil {

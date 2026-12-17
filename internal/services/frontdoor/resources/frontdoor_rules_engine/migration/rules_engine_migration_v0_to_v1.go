@@ -6,7 +6,6 @@ package migration
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -27,12 +26,12 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			ForceNew: true,
 		},
 		"location": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Computed: true,
 		},
 
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
@@ -45,8 +44,8 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 		"rule": {
 			Type:     pluginsdk.TypeList,
-			MaxItems: 100,
 			Optional: true,
+			MaxItems: 100,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -61,8 +60,8 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 					"match_condition": {
 						Type:     pluginsdk.TypeList,
-						MaxItems: 100,
 						Optional: true,
+						MaxItems: 100,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"variable": {
@@ -109,14 +108,14 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 					"action": {
 						Type:     pluginsdk.TypeList,
-						MaxItems: 1,
 						Optional: true,
+						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"request_header": {
 									Type:     pluginsdk.TypeList,
-									MaxItems: 100,
 									Optional: true,
+									MaxItems: 100,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"header_action_type": {
@@ -139,8 +138,8 @@ func (s RulesEngineV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 								"response_header": {
 									Type:     pluginsdk.TypeList,
-									MaxItems: 100,
 									Optional: true,
+									MaxItems: 100,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"header_action_type": {

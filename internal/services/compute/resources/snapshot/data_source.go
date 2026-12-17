@@ -10,7 +10,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-02/snapshots"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -18,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceSnapshotRead,
+		Description: "Use this data source to access information about an existing Snapshot.",
+		Read:        dataSourceSnapshotRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -26,8 +28,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Snapshot.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
@@ -38,8 +41,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Computed: true,
 			},
 			"disk_size_gb": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
+				Description: "The size of the Snapshotted Disk in GB.",
+				Type:        pluginsdk.TypeInt,
+				Computed:    true,
 			},
 			"time_created": {
 				Type:     pluginsdk.TypeString,
@@ -50,16 +54,19 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Computed: true,
 			},
 			"source_uri": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The URI to a Managed or Unmanaged Disk.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"source_resource_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The reference to an existing snapshot.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"storage_account_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The ID of a Storage Account.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 			"encryption_settings": {
 				Type:     pluginsdk.TypeList,
@@ -110,17 +117,18 @@ func RegisterDataSource() *pluginsdk.Resource {
 			},
 
 			"trusted_launch_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
+				Description: "Whether Trusted Launch is enabled for the Snapshot.",
+				Type:        pluginsdk.TypeBool,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceSnapshotRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.SnapshotsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).SnapshotsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := snapshots.NewSnapshotID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

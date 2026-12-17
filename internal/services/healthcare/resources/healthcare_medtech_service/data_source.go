@@ -5,6 +5,7 @@ package healthcare_medtech_service
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -15,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2022-12-01/iotconnectors"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/healthcareapis/2024-03-31/workspaces"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	healthcareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/healthcare/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -23,7 +25,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceHealthcareIotConnectorRead,
+		Description: "Use this data source to access information about an existing Healthcare Med Tech Service.",
+		Read:        dataSourceHealthcareIotConnectorRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -31,12 +34,14 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Healthcare Med Tech Service.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.MedTechServiceName(),
 			},
 
 			"workspace_id": {
+				Description:  "The ID of the Healthcare Workspace in which the Healthcare Med Tech Service exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: workspaces.ValidateWorkspaceID,
@@ -45,42 +50,46 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
 			"eventhub_namespace_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The namespace name of the Event Hub of the Healthcare Med Tech Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"eventhub_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The name of the Event Hub of the Healthcare Med Tech Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"eventhub_consumer_group_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Consumer Group of the Event Hub of the Healthcare Med Tech Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"device_mapping_json": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The Device Mappings of the Med Tech Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceHealthcareIotConnectorRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).HealthCare.HealthcareWorkspaceIotConnectorsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	domainSuffix, ok := meta.(*clients.Client).Account.Environment.ServiceBus.DomainSuffix()
+	client := healthcareclient.From(meta).HealthcareWorkspaceIotConnectorsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	domainSuffix, ok := account.From(meta).Environment.ServiceBus.DomainSuffix()
 	if !ok {
-		return fmt.Errorf("unable to retrieve the Domain Suffix for ServiceBus, this is not configured for this Cloud Environment")
+		return errors.New("unable to retrieve the Domain Suffix for ServiceBus, this is not configured for this Cloud Environment")
 	}
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	workspaceId, err := workspaces.ParseWorkspaceID(d.Get("workspace_id").(string))
 	if err != nil {
-		return fmt.Errorf("parsing workspace id error: %+v", err)
+		return err
 	}
 
 	id := iotconnectors.NewIotConnectorID(subscriptionId, workspaceId.ResourceGroupName, workspaceId.WorkspaceName, d.Get("name").(string))

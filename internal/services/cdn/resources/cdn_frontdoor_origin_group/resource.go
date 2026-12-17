@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdorigingroups"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ const azureCdnFrontDoorOriginGroupResourceName = "azurerm_cdn_frontdoor_origin_g
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceCdnFrontDoorOriginGroupCreate,
-		Read:   resourceCdnFrontDoorOriginGroupRead,
-		Update: resourceCdnFrontDoorOriginGroupUpdate,
-		Delete: resourceCdnFrontDoorOriginGroupDelete,
+		Description: "Manages a Front Door (standard/premium) Origin Group.",
+		Create:      resourceCdnFrontDoorOriginGroupCreate,
+		Read:        resourceCdnFrontDoorOriginGroupRead,
+		Update:      resourceCdnFrontDoorOriginGroupUpdate,
+		Delete:      resourceCdnFrontDoorOriginGroupDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(4 * time.Hour),
@@ -29,7 +29,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(6 * time.Hour),
 		},
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&afdorigingroups.OriginGroupId{}),
 		},
 

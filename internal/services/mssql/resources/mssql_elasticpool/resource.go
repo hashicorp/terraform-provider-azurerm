@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -19,14 +18,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMsSqlElasticPoolCreateUpdate,
-		Read:   resourceMsSqlElasticPoolRead,
-		Update: resourceMsSqlElasticPoolCreateUpdate,
-		Delete: resourceMsSqlElasticPoolDelete,
+		Description: "Allows you to manage an Azure SQL Elastic Pool.",
+		Create:      resourceMsSqlElasticPoolCreateUpdate,
+		Read:        resourceMsSqlElasticPoolRead,
+		Update:      resourceMsSqlElasticPoolCreateUpdate,
+		Delete:      resourceMsSqlElasticPoolDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.SqlElasticPoolId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.SqlElasticPoolId{}),
 		},
 

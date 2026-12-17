@@ -5,6 +5,7 @@ package site_recovery_hyperv_network_mapping
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationnetworkmappings"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationnetworks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 )
 
@@ -23,17 +25,17 @@ func (s Resource) Read() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			id, err := replicationnetworkmappings.ParseReplicationNetworkMappingID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parsing id: %+v", err)
+				return err
 			}
 
-			client := metadata.Client.RecoveryServices.NetworkMappingClient
+			client := recoveryservicesclient.From(metadata.Client).NetworkMappingClient
 
 			resp, err := client.Get(ctx, *id)
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			vaultId := replicationnetworkmappings.NewVaultID(id.SubscriptionId, id.ResourceGroupName, id.VaultName)
@@ -60,7 +62,7 @@ const HyperVNetworkMappingRecoveryFabricName = "Microsoft Azure"
 func fetchFabricIdByFriendlyName(ctx context.Context, fabricClient *replicationfabrics.ReplicationFabricsClient, vaultId, friendlyName string) (string, error) {
 	parsedVaultId, err := replicationfabrics.ParseVaultID(vaultId)
 	if err != nil {
-		return "", fmt.Errorf("parsing vault id: %+v", err)
+		return "", err
 	}
 
 	fabrics, err := fabricClient.ListComplete(ctx, *parsedVaultId)
@@ -74,13 +76,13 @@ func fetchFabricIdByFriendlyName(ctx context.Context, fabricClient *replicationf
 		}
 	}
 
-	return "", fmt.Errorf("fabric not found")
+	return "", errors.New("fabric not found")
 }
 
 func fetchReplicationNetworkIdByFriendlyName(ctx context.Context, networksClient *replicationnetworks.ReplicationNetworksClient, fabricId, friendlyName string) (string, error) {
 	parsedFabricId, err := replicationnetworks.ParseReplicationFabricID(fabricId)
 	if err != nil {
-		return "", fmt.Errorf("parsing fabric id: %+v", err)
+		return "", err
 	}
 
 	networks, err := networksClient.ListByReplicationFabricsComplete(ctx, *parsedFabricId)
@@ -94,5 +96,5 @@ func fetchReplicationNetworkIdByFriendlyName(ctx context.Context, networksClient
 		}
 	}
 
-	return "", fmt.Errorf("replication network not found")
+	return "", errors.New("replication network not found")
 }

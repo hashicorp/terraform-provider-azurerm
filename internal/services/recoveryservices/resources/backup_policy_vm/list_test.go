@@ -4,7 +4,6 @@
 package backup_policy_vm_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -12,19 +11,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
 )
 
 func TestAccBackupProtectionPolicyVM_listByRecoveryVaultID(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_backup_policy_vm", "test")
-	r := BackupProtectionPolicyVMResource{}
+	r := BackupPolicyVmResource{}
 	listResourceAddress := "azurerm_backup_policy_vm.list"
 
-	resource.Test(t, resource.TestCase{
+	acceptance.Test(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
 			tfversion.SkipBelow(tfversion.Version1_14_0),
 		},
-		ProtoV5ProviderFactories: framework.ProtoV5ProviderFactoriesInit(context.Background(), "azurerm"),
 		Steps: []resource.TestStep{
 			{
 				Config: r.basicList(data),
@@ -42,7 +39,7 @@ func TestAccBackupProtectionPolicyVM_listByRecoveryVaultID(t *testing.T) {
 }
 
 // provision multiple Backup Policy VM resources for testing
-func (r BackupProtectionPolicyVMResource) basicList(data acceptance.TestData) string {
+func (r BackupPolicyVmResource) basicList(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -66,7 +63,7 @@ resource "azurerm_backup_policy_vm" "test" {
 }
 
 // define the list query for testing by recovery vault ID
-func (r BackupProtectionPolicyVMResource) basicQueryByRecoveryVaultID() string {
+func (r BackupPolicyVmResource) basicQueryByRecoveryVaultID() string {
 	return `
 list "azurerm_backup_policy_vm" "list" {
   provider = azurerm

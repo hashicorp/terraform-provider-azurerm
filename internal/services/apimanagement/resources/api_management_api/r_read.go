@@ -10,15 +10,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementApiRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.ApiClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).ApiClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := api.ParseApiID(d.Id())
@@ -63,7 +63,7 @@ func resourceApiManagementApiRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("terms_of_service_url", pointer.From(props.TermsOfServiceURL))
 
 			if err := d.Set("protocols", flattenApiManagementApiProtocols(props.Protocols)); err != nil {
-				return fmt.Errorf("setting `protocols`: %s", err)
+				return fmt.Errorf("setting `protocols`: %+v", err)
 			}
 
 			if err := d.Set("subscription_key_parameter_names", flattenApiManagementApiSubscriptionKeyParamNames(props.SubscriptionKeyParameterNames)); err != nil {

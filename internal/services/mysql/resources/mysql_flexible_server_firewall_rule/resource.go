@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/firewallrules"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ var mysqlFlexibleServerFirewallResourceName = "azurerm_mysql_flexible_server_fir
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMySqlFlexibleServerFirewallRuleCreateUpdate,
-		Read:   resourceMySqlFlexibleServerFirewallRuleRead,
-		Update: resourceMySqlFlexibleServerFirewallRuleCreateUpdate,
-		Delete: resourceMySqlFlexibleServerFirewallRuleDelete,
+		Description: "Manages a Firewall Rule for a MySQL Flexible Server.",
+		Create:      resourceMySqlFlexibleServerFirewallRuleCreateUpdate,
+		Read:        resourceMySqlFlexibleServerFirewallRuleRead,
+		Update:      resourceMySqlFlexibleServerFirewallRuleCreateUpdate,
+		Delete:      resourceMySqlFlexibleServerFirewallRuleDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&firewallrules.FirewallRuleId{}),
 
@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&firewallrules.FirewallRuleId{}),
 		},
 

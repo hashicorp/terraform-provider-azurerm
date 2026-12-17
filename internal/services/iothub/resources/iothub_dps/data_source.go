@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +21,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceIotHubDPSRead,
+		Description: "Use this data source to access information about an existing IotHub Device Provisioning Service.",
+		Read:        dataSourceIotHubDPSRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,6 +30,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
+				Description:  "The name of the Iot Device Provisioning Service resource.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validate.IoTHubName,
@@ -38,23 +41,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"location": commonschema.LocationComputed(),
 
 			"allocation_policy": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The allocation policy of the IoT Device Provisioning Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"device_provisioning_host_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The device endpoint of the IoT Device Provisioning Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"id_scope": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The unique identifier of the IoT Device Provisioning Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"service_operations_host_name": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The service endpoint of the IoT Device Provisioning Service.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 
 			"tags": commonschema.Tags(),
@@ -63,9 +70,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceIotHubDPSRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).IoTHub.DPSResourceClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := iothubclient.From(meta).DPSResourceClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewProvisioningServiceID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))

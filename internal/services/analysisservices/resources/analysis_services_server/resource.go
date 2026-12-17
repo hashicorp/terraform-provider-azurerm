@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/analysisservices/2017-08-01/servers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ const analysisServicesServerResourceName = "azurerm_analysis_services_server"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAnalysisServicesServerCreate,
-		Read:   resourceAnalysisServicesServerRead,
-		Update: resourceAnalysisServicesServerUpdate,
-		Delete: resourceAnalysisServicesServerDelete,
+		Description: "Manages an Analysis Services Server.",
+		Create:      resourceAnalysisServicesServerCreate,
+		Read:        resourceAnalysisServicesServerRead,
+		Update:      resourceAnalysisServicesServerUpdate,
+		Delete:      resourceAnalysisServicesServerDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&servers.ServerId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&servers.ServerId{}),
 		},
 

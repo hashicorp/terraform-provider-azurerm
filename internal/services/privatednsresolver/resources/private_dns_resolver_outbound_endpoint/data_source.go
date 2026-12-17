@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dnsresolver/2022-07-01/dnsresolvers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dnsresolver/2022-07-01/outboundendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	privatednsresolverclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/privatednsresolver/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -33,6 +34,10 @@ func (r DataSource) ResourceType() string {
 	return "azurerm_private_dns_resolver_outbound_endpoint"
 }
 
+func (r DataSource) Description() string {
+	return "Gets information about an existing Private DNS Resolver Outbound Endpoint."
+}
+
 func (r DataSource) ModelObject() any {
 	return &PrivateDNSResolverOutboundEndpointDataSourceModel{}
 }
@@ -44,12 +49,14 @@ func (r DataSource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "Name of the Private DNS Resolver Outbound Endpoint.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"private_dns_resolver_id": {
+			Description:  "ID of the Private DNS Resolver Outbound Endpoint.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: dnsresolvers.ValidateDnsResolverID,
@@ -60,8 +67,9 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"subnet_id": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The ID of the Subnet that is linked to the Private DNS Resolver Outbound Endpoint.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"location": commonschema.LocationComputed(),
@@ -74,7 +82,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.PrivateDnsResolver.OutboundEndpointsClient
+			client := privatednsresolverclient.From(metadata.Client).OutboundEndpointsClient
 
 			var state PrivateDNSResolverOutboundEndpointDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

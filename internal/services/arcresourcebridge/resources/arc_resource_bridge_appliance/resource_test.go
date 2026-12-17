@@ -16,7 +16,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resourceconnector/2022-10-27/appliances"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	arcresourcebridgeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arcresourcebridge/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -97,6 +98,9 @@ func TestAccArcResourceBridgeAppliance_requiresImport(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		{
 			Config:      r.requiresImport(data),
@@ -105,13 +109,13 @@ func TestAccArcResourceBridgeAppliance_requiresImport(t *testing.T) {
 	})
 }
 
-func (r ArcResourceBridgeApplianceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ArcResourceBridgeApplianceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := appliances.ParseApplianceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.ArcResourceBridge.AppliancesClient
+	client := arcresourcebridgeclient.From(clients).AppliancesClient
 	resp, err := client.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %q: %+v", *id, err)

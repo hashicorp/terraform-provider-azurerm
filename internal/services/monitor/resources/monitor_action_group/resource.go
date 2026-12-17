@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2023-01-01/actiongroupsapis"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_action_group/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -18,14 +17,15 @@ const monitorActionGroupResourceName = "azurerm_monitor_action_group"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMonitorActionGroupCreateUpdate,
-		Read:   resourceMonitorActionGroupRead,
-		Update: resourceMonitorActionGroupCreateUpdate,
-		Delete: resourceMonitorActionGroupDelete,
+		Description: "Manages an Action Group within Azure Monitor.",
+		Create:      resourceMonitorActionGroupCreateUpdate,
+		Read:        resourceMonitorActionGroupRead,
+		Update:      resourceMonitorActionGroupCreateUpdate,
+		Delete:      resourceMonitorActionGroupDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&actiongroupsapis.ActionGroupId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&actiongroupsapis.ActionGroupId{}),
 		},
 

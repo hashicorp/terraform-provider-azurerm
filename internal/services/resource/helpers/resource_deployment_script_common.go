@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2020-10-01/deploymentscripts"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -68,9 +69,10 @@ type ResourceDeploymentScriptPatchModel struct {
 func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*pluginsdk.Schema {
 	result := map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Resource Deployment Script. The name length must be from 1 to 260 characters. The name can only contain alphanumeric, underscore, parentheses, hyphen and period, and it cannot end with a period.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^[a-zA-Z0-9_()-.]{0,259}[a-zA-Z0-9_()-]$`),
 				`The name length must be from 1 to 260 characters. The name can only contain alphanumeric, underscore, parentheses, hyphen and period, and it cannot end with a period.`,
@@ -82,6 +84,7 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 		"location": commonschema.Location(),
 
 		"retention_interval": {
+			Description:  "Interval for which the service retains the script resource after it reaches a terminal state. Resource will be deleted when this duration expires. The time duration should be between `1` hour and `26` hours (inclusive) and should be specified in ISO 8601 format.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -89,6 +92,7 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 		},
 
 		"command_line": {
+			Description:  "Command line arguments to pass to the script.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -96,11 +100,12 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 		},
 
 		"cleanup_preference": {
+			Description:  "The cleanup preference when the script execution gets in a terminal state.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.StringInSlice(deploymentscripts.PossibleValuesForCleanupOptions(), false),
 			Default:      string(deploymentscripts.CleanupOptionsAlways),
+			ValidateFunc: validation.StringInSlice(deploymentscripts.PossibleValuesForCleanupOptions(), false),
 		},
 
 		"container": {
@@ -111,6 +116,7 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"container_group_name": {
+						Description:  "Container Group name, if not specified then the name will get auto-generated. For more information, refer to the [Container Configuration](https://learn.microsoft.com/rest/api/resources/deployment-scripts/create?tabs=HTTP#containerconfiguration) documentation.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -123,32 +129,36 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
 			ForceNew: true,
+			Set:      HashEnvironmentVariables,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
+						Description:  "The name of the environment variable.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"secure_value": {
+						Description:  "The value of the secure environment variable.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
-						ValidateFunc: validation.StringIsNotEmpty,
 						Sensitive:    true,
+						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"value": {
+						Description:  "The value of the environment variable.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 				},
 			},
-			Set: HashEnvironmentVariables,
 		},
 
 		"force_update_tag": {
+			Description:  "Gets or sets how the deployment script should be forced to execute even if the script resource has not changed. Can be current time stamp or a GUID.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -158,6 +168,7 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 		"identity": commonschema.UserAssignedIdentityOptionalForceNew(),
 
 		"primary_script_uri": {
+			Description:  "URI for the script. This is the entry point for the external script.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -166,6 +177,7 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 		},
 
 		"script_content": {
+			Description:  "Script body.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -181,13 +193,15 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"key": {
+						Description:  "The Storage Account access key.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
-						ValidateFunc: validation.StringIsNotEmpty,
 						Sensitive:    true,
+						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"name": {
+						Description:  "The Storage Account name.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -197,20 +211,22 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 		},
 
 		"supporting_script_uris": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			ForceNew: true,
+			Description: "Supporting files for the external script.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			ForceNew:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"timeout": {
+			Description:  "Maximum allowed script execution time specified in ISO 8601 format. Needs to be greater than 0 and smaller than 1 day.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
-			ValidateFunc: validation.ISO8601DurationBetween("PT1S", "P1D"),
 			Default:      "P1D",
+			ValidateFunc: validation.ISO8601DurationBetween("PT1S", "P1D"),
 		},
 
 		"tags": commonschema.Tags(),
@@ -238,8 +254,9 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 func GetDeploymentScriptAttributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"outputs": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "List of script outputs.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -248,7 +265,7 @@ func UpdateDeploymentScript() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Resource.DeploymentScriptsClient
+			client := resourceclient.From(metadata.Client).DeploymentScriptsClient
 
 			id, err := deploymentscripts.ParseDeploymentScriptID(metadata.ResourceData.Id())
 			if err != nil {
@@ -284,7 +301,7 @@ func DeleteDeploymentScript() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Resource.DeploymentScriptsClient
+			client := resourceclient.From(metadata.Client).DeploymentScriptsClient
 
 			id, err := deploymentscripts.ParseDeploymentScriptID(metadata.ResourceData.Id())
 			if err != nil {

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,13 +14,14 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMsSqlServerCreate,
-		Read:   resourceMsSqlServerRead,
-		Update: resourceMsSqlServerUpdate,
-		Delete: resourceMsSqlServerDelete,
+		Description: "Manages a Microsoft SQL Azure Database Server.",
+		Create:      resourceMsSqlServerCreate,
+		Read:        resourceMsSqlServerRead,
+		Update:      resourceMsSqlServerUpdate,
+		Delete:      resourceMsSqlServerDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.SqlServerId{}),
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.SqlServerId{}),
 		},
 

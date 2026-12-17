@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -24,7 +23,8 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:         schema.TypeString,
+			Description:  "The name of the SQL Managed Instance. This needs to be globally unique within Azure.",
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.ValidateMsSqlManagedInstanceServerName,
@@ -35,8 +35,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"sku_name": {
-			Type:     schema.TypeString,
-			Required: true,
+			Description: "The SKU Name for the SQL Managed Instance.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"BC_Gen4",
 				"BC_Gen5",
@@ -50,8 +51,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"license_type": {
-			Type:     schema.TypeString,
-			Required: true,
+			Description: "What type of license the Managed Instance will use.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"LicenseIncluded",
 				"BasePrice",
@@ -59,20 +61,23 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_size_in_gb": {
-			Type:         schema.TypeInt,
+			Description:  "Maximum storage space for the SQL Managed instance. This should be a multiple of 32 (GB).",
+			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ValidateFunc: validation.IntBetween(32, 32768),
 		},
 
 		"subnet_id": {
-			Type:         schema.TypeString,
+			Description:  "The subnet resource ID that the SQL Managed Instance will be associated with.",
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: commonids.ValidateSubnetID,
 		},
 
 		"vcores": {
-			Type:     schema.TypeInt,
-			Required: true,
+			Description: "Number of cores that should be assigned to the SQL Managed Instance.",
+			Type:        pluginsdk.TypeInt,
+			Required:    true,
 			ValidateFunc: validation.IntInSlice([]int{
 				4,
 				6,
@@ -94,24 +99,26 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"administrator_login": {
-			Type:     schema.TypeString,
-			Optional: true,
+			Description: "The administrator login name for the new SQL Managed Instance.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			// Note: O+C because Azure returns a generated value if `azure_active_directory_administrator.azuread_authentication_only_enabled` is `true`.
 			// which leads to unnecessary resource recreation on subsequent plans where Terraform tries to remove it.
 			Computed:     true,
 			ForceNew:     true,
-			AtLeastOneOf: []string{"administrator_login", "azure_active_directory_administrator"},
-			RequiredWith: []string{"administrator_login", "administrator_login_password"},
 			ValidateFunc: validation.StringIsNotEmpty,
+			RequiredWith: []string{"administrator_login", "administrator_login_password"},
+			AtLeastOneOf: []string{"administrator_login", "azure_active_directory_administrator"},
 		},
 
 		"administrator_login_password": {
-			Type:         schema.TypeString,
+			Description:  "The password associated with the `administrator_login` user. Needs to comply with Azure's [Password Policy](https://msdn.microsoft.com/library/ms161959.aspx).",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
-			AtLeastOneOf: []string{"administrator_login_password", "azure_active_directory_administrator"},
-			RequiredWith: []string{"administrator_login", "administrator_login_password"},
 			ValidateFunc: validation.StringIsNotEmpty,
+			RequiredWith: []string{"administrator_login", "administrator_login_password"},
+			AtLeastOneOf: []string{"administrator_login_password", "azure_active_directory_administrator"},
 		},
 
 		"azure_active_directory_administrator": {
@@ -121,30 +128,35 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"login_username": {
+						Description:  "The login username of the Azure AD Administrator of this SQL Managed Instance.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 
 					"object_id": {
+						Description:  "The object ID of the Azure AD Administrator of this SQL Managed Instance.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.IsUUID,
 					},
 
 					"principal_type": {
+						Description:  "The principal type of the Azure AD Administrator of this SQL Managed Instance.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForPrincipalType(), false),
 					},
 
 					"azuread_authentication_only_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether only Azure AD authentication can be used to log in to this SQL Managed Instance. When `true`, the `administrator_login` and `administrator_login_password` properties can be omitted.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 
 					"tenant_id": {
+						Description:  "The tenant ID of the Azure AD Administrator of this SQL Managed Instance.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.IsUUID,
@@ -154,28 +166,32 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"collation": {
-			Type:         schema.TypeString,
+			Description:  "How the SQL Managed Instance will be collated.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
+			ForceNew:     true,
 			Default:      "SQL_Latin1_General_CP1_CI_AS",
 			ValidateFunc: validation.StringIsNotEmpty,
-			ForceNew:     true,
 		},
 
 		"database_format": {
-			Type:         schema.TypeString,
+			Description:  "The internal format of the SQL Managed Instance databases specific to the SQL engine version.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      managedinstances.ManagedInstanceDatabaseFormatSQLServerTwoZeroTwoTwo,
 			ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForManagedInstanceDatabaseFormat(), false),
 		},
 
 		"dns_zone_partner_id": {
-			Type:         schema.TypeString,
+			Description:  "The ID of the SQL Managed Instance which will share the DNS zone. This is a prerequisite for creating an `azurerm_mssql_managed_instance_failover_group`. Setting this after creation forces a new resource to be created.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.AsGeneratedID(commonids.ParseSqlManagedInstanceIDInsensitively),
 		},
 
 		"hybrid_secondary_usage": {
-			Type:         schema.TypeString,
+			Description:  "The hybrid secondary usage for disaster recovery of the SQL Managed Instance.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      managedinstances.HybridSecondaryUsageActive,
 			ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForHybridSecondaryUsage(), false),
@@ -184,15 +200,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"identity": commonschema.SystemAssignedUserAssignedIdentityOptional(),
 
 		"general_purpose_v2_enabled": {
-			Type:     schema.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether the SQL Managed Instance should use the Next-gen General Purpose service tier.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"maintenance_configuration_name": {
-			Type:     schema.TypeString,
-			Optional: true,
-			Default:  "SQL_Default",
+			Description: "The name of the Public Maintenance Configuration window to apply to the SQL Managed Instance.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "SQL_Default",
 			ValidateFunc: validation.Any(
 				validation.StringInSlice([]string{
 					"SQL_Default",
@@ -202,18 +220,20 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"minimum_tls_version": {
-			Type:     schema.TypeString,
-			Optional: true,
-			Default:  "1.2",
+			Description: "The Minimum TLS Version.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "1.2",
 			ValidateFunc: validation.StringInSlice([]string{
 				"1.2",
 			}, false),
 		},
 
 		"proxy_override": {
-			Type:     schema.TypeString,
-			Optional: true,
-			Default:  string(managedinstances.ManagedInstanceProxyOverrideRedirect),
+			Description: "How the SQL Managed Instance will be accessed.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     string(managedinstances.ManagedInstanceProxyOverrideRedirect),
 			ValidateFunc: validation.StringInSlice([]string{
 				string(managedinstances.ManagedInstanceProxyOverrideRedirect),
 				string(managedinstances.ManagedInstanceProxyOverrideProxy),
@@ -221,23 +241,26 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"public_data_endpoint_enabled": {
-			Type:     schema.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether the public data endpoint is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"service_principal_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The Service Principal type.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(managedinstances.ServicePrincipalTypeSystemAssigned),
 			}, false),
 		},
 
 		"storage_account_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  StorageAccountTypeGRS,
+			Description: "The Storage Account type used to store backups for this database.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     StorageAccountTypeGRS,
 			ValidateFunc: validation.StringInSlice([]string{
 				StorageAccountTypeGRS,
 				StorageAccountTypeLRS,
@@ -247,25 +270,28 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_iops": {
-			Type:     schema.TypeInt,
-			Optional: true,
+			Description: "The storage IOPS for the SQL Managed Instance. This can only be specified when `general_purpose_v2_enabled` is `true`.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
 			// NOTE: O+C - Azure returns a calculated IOPS value for GPv2 instances when `storage_iops` is omitted.
 			Computed:     true,
 			ValidateFunc: validation.IntBetween(300, 80000),
 		},
 
 		"timezone_id": {
-			Type:         schema.TypeString,
+			Description:  "The TimeZone ID that the SQL Managed Instance will be operating in.",
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
+			ForceNew:     true,
 			Default:      "UTC",
 			ValidateFunc: validation.StringIsNotEmpty,
-			ForceNew:     true,
 		},
 
 		"zone_redundant_enabled": {
-			Type:     schema.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether the SQL Managed Instance is zone redundant.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"tags": commonschema.Tags(),
@@ -275,12 +301,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"dns_zone": {
-			Type:     schema.TypeString,
-			Computed: true,
+			Description: "The DNS Zone where the SQL Managed Instance is located.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 		"fqdn": {
-			Type:     schema.TypeString,
-			Computed: true,
+			Description: "The fully qualified domain name of the Azure Managed SQL Instance.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }
@@ -319,7 +347,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			adminPassword := rawConfig["administrator_login_password"]
 
 			if aadAdminOk && !authOnlyEnabled && (adminLogin.IsNull() || adminPassword.IsNull()) {
-				return fmt.Errorf("`administrator_login` and `administrator_login_password` are required when `azuread_authentication_only_enabled` is false")
+				return errors.New("`administrator_login` and `administrator_login_password` are required when `azuread_authentication_only_enabled` is false")
 			}
 
 			// Unknown values can come from expressions and may later resolve to null, so only

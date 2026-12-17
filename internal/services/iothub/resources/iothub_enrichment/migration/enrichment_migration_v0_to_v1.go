@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +22,7 @@ func (s IoTHubEnrichmentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
@@ -41,11 +40,11 @@ func (s IoTHubEnrichmentV0ToV1) Schema() map[string]*pluginsdk.Schema {
 
 		"endpoint_names": {
 			Type:     pluginsdk.TypeList,
+			Required: true,
 			MaxItems: 100,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
-			Required: true,
 		},
 	}
 }

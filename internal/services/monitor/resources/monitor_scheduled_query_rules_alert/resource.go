@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2018-04-16/scheduledqueryrules"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_scheduled_query_rules_alert/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -16,14 +15,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMonitorScheduledQueryRulesAlertCreateUpdate,
-		Read:   resourceMonitorScheduledQueryRulesAlertRead,
-		Update: resourceMonitorScheduledQueryRulesAlertCreateUpdate,
-		Delete: resourceMonitorScheduledQueryRulesAlertDelete,
+		Description: "Manages an AlertingAction Scheduled Query Rules resource within Azure Monitor.",
+		Create:      resourceMonitorScheduledQueryRulesAlertCreateUpdate,
+		Read:        resourceMonitorScheduledQueryRulesAlertRead,
+		Update:      resourceMonitorScheduledQueryRulesAlertCreateUpdate,
+		Delete:      resourceMonitorScheduledQueryRulesAlertDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&scheduledqueryrules.ScheduledQueryRuleId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&scheduledqueryrules.ScheduledQueryRuleId{}),
 		},
 

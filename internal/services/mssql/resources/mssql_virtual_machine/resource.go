@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sqlvirtualmachine/2023-10-01/sqlvirtualmachines"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,16 +14,17 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMsSqlVirtualMachineCreateUpdate,
-		Read:   resourceMsSqlVirtualMachineRead,
-		Update: resourceMsSqlVirtualMachineCreateUpdate,
-		Delete: resourceMsSqlVirtualMachineDelete,
+		Description: "Manages a Microsoft SQL Virtual Machine.",
+		Create:      resourceMsSqlVirtualMachineCreateUpdate,
+		Read:        resourceMsSqlVirtualMachineRead,
+		Update:      resourceMsSqlVirtualMachineCreateUpdate,
+		Delete:      resourceMsSqlVirtualMachineDelete,
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(resourceMsSqlVirtualMachineCustomDiff),
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&sqlvirtualmachines.SqlVirtualMachineId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&sqlvirtualmachines.SqlVirtualMachineId{}),
 		},
 		Timeouts: &pluginsdk.ResourceTimeout{

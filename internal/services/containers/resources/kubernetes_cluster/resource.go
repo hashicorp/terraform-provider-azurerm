@@ -5,6 +5,7 @@ package kubernetes_cluster
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"strings"
@@ -13,18 +14,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_cluster/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func RegisterResource() *pluginsdk.Resource {
 	resource := &pluginsdk.Resource{
-		Create: resourceKubernetesClusterCreate,
-		Read:   resourceKubernetesClusterRead,
-		Update: resourceKubernetesClusterUpdate,
-		Delete: resourceKubernetesClusterDelete,
+		Description: "Manages a Managed Kubernetes Cluster (also known as AKS / Azure Kubernetes Service).",
+		Create:      resourceKubernetesClusterCreate,
+		Read:        resourceKubernetesClusterRead,
+		Update:      resourceKubernetesClusterUpdate,
+		Delete:      resourceKubernetesClusterDelete,
 
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := commonids.ParseKubernetesClusterID(id)
@@ -35,10 +36,14 @@ func RegisterResource() *pluginsdk.Resource {
 				return []*pluginsdk.ResourceData{d}, err
 			}
 
-			client := meta.(*clients.Client).Containers.KubernetesClustersClient
+			client := containersclient.From(meta).KubernetesClustersClient
 			resp, err := client.Get(ctx, *resourceId)
-			if err != nil || resp.Model == nil {
+			if err != nil {
 				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving %s: %+v", *resourceId, err)
+			}
+
+			if resp.Model == nil {
+				return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving %s: `model` was nil", *resourceId)
 			}
 
 			if resp.Model.Sku == nil || resp.Model.Sku.Name == nil {
@@ -80,7 +85,7 @@ func RegisterResource() *pluginsdk.Resource {
 			pluginsdk.ForceNewIfChange("api_server_access_profile.0.subnet_id", func(ctx context.Context, old, new, meta any) bool {
 				return old != "" && new == ""
 			}),
-			pluginsdk.ForceNewIf("default_node_pool.0.name", func(ctx context.Context, d *schema.ResourceDiff, meta any) bool {
+			pluginsdk.ForceNewIf("default_node_pool.0.name", func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) bool {
 				old, new := d.GetChange("default_node_pool.0.name")
 				defaultName := d.Get("default_node_pool.0.name")
 				tempName := d.Get("default_node_pool.0.temporary_name_for_rotation")
@@ -106,7 +111,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 				return true
 			}),
-			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 				if d.HasChange("network_profile.0.network_plugin") {
 					old, new := d.GetChange("network_profile.0.network_plugin")
 					oldStr := old.(string)
@@ -123,7 +128,7 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 				return nil
 			},
-			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 				if d.HasChange("oidc_issuer_enabled") {
 					d.SetNewComputed("oidc_issuer_url")
 				}
@@ -157,17 +162,17 @@ func RegisterResource() *pluginsdk.Resource {
 			pluginsdk.ForceNewIfChange("network_profile.0.pod_cidrs", func(ctx context.Context, old, new, meta any) bool {
 				return len(old.([]any)) > 0
 			}),
-			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 				outboundType := d.Get("network_profile.0.outbound_type").(string)
 				artifactSource := d.Get("bootstrap_profile.0.artifact_source").(string)
 
 				if outboundType == string(managedclusters.OutboundTypeNone) && artifactSource != string(managedclusters.ArtifactSourceCache) {
-					return fmt.Errorf("when `network_profile.0.outbound_type` is set to `none`, `bootstrap_profile.0.artifact_source` must be set to `Cache`")
+					return errors.New("when `network_profile.0.outbound_type` is set to `none`, `bootstrap_profile.0.artifact_source` must be set to `Cache`")
 				}
 
 				return nil
 			},
-			func(ctx context.Context, d *schema.ResourceDiff, meta any) error {
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 				if len(d.Get("network_profile.0.advanced_networking").([]any)) == 1 {
 					securityEnabled := d.Get("network_profile.0.advanced_networking.0.security_enabled").(bool)
 

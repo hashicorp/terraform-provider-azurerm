@@ -5,21 +5,24 @@ package netapp_backup_vault
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/backupvaults"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			vaultClient := metadata.Client.NetApp.BackupVaultsClient
-			backupClient := metadata.Client.NetApp.BackupClient
+			vaultClient := netappclient.From(metadata.Client).BackupVaultsClient
+			backupClient := netappclient.From(metadata.Client).BackupClient
 
 			id, err := backupvaults.ParseBackupVaultID(metadata.ResourceData.Id())
 			if err != nil {
@@ -29,13 +32,13 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			// Attempt to delete backup vault with retries
 			for range 5 {
 				// Delete backups
-				if err := deleteBackupsFromVault(ctx, id, backupClient, metadata.Client.Features.NetApp.DeleteBackupsOnBackupVaultDestroy); err != nil {
+				if err := deleteBackupsFromVault(ctx, id, backupClient, features.From(metadata.Client).NetApp.DeleteBackupsOnBackupVaultDestroy); err != nil {
 					return err
 				}
 
 				// DeleteThenPoll cannot be used due to potential race condition where the backup started when the volume got deleted but it takes time for it to show up within the vault
 				// This will be handled by waitForBackupVaultDeletion and operation will be retried if needed
-				if _, err := vaultClient.Delete(ctx, pointer.From(id)); err != nil {
+				if _, err := vaultClient.Delete(ctx, pointer.From(id)); err != nil { // azignore:AZR017 - waitForBackupVaultDeletion waits, and the delete is tried again when a backup shows up late
 					return fmt.Errorf("deleting %s: %+v", id, err)
 				}
 
@@ -54,7 +57,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				return err // If it's a different error, return it immediately
 			}
 
-			return fmt.Errorf("failed to delete backup vault after 5 attempts")
+			return errors.New("deleting backup vault: gave up after 5 attempts")
 		},
 	}
 }

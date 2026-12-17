@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/insights/2018-03-01/metricalerts"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_metric_alert/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -16,14 +15,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMonitorMetricAlertCreateUpdate,
-		Read:   resourceMonitorMetricAlertRead,
-		Update: resourceMonitorMetricAlertCreateUpdate,
-		Delete: resourceMonitorMetricAlertDelete,
+		Description: "Manages a Metric Alert within Azure Monitor.",
+		Create:      resourceMonitorMetricAlertCreateUpdate,
+		Read:        resourceMonitorMetricAlertRead,
+		Update:      resourceMonitorMetricAlertCreateUpdate,
+		Delete:      resourceMonitorMetricAlertDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&metricalerts.MetricAlertId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&metricalerts.MetricAlertId{}),
 		},
 

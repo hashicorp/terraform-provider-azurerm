@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/analysisservices/2017-08-01/servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	analysisservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/analysisservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -549,13 +550,13 @@ resource "azurerm_analysis_services_server" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (t AnalysisServicesServerResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t AnalysisServicesServerResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := servers.ParseServerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AnalysisServices.Servers.GetDetails(ctx, *id)
+	resp, err := analysisservicesclient.From(clients).Servers.GetDetails(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -563,8 +564,8 @@ func (t AnalysisServicesServerResource) Exists(ctx context.Context, clients *cli
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (t AnalysisServicesServerResource) suspend(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	client := clients.AnalysisServices.Servers
+func (t AnalysisServicesServerResource) suspend(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	client := analysisservicesclient.From(clients).Servers
 
 	id, err := servers.ParseServerID(state.ID)
 	if err != nil {
@@ -582,8 +583,8 @@ func (t AnalysisServicesServerResource) suspend(ctx context.Context, clients *cl
 }
 
 func (t AnalysisServicesServerResource) checkState(expectedState servers.State) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		client := clients.AnalysisServices.Servers
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		client := analysisservicesclient.From(clients).Servers
 
 		id, err := servers.ParseServerID(state.ID)
 		if err != nil {

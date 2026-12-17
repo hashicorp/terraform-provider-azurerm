@@ -6,6 +6,7 @@ package site_recovery_replicated_vm
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -18,7 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -30,9 +31,9 @@ func resourceSiteRecoveryReplicatedItemRead(d *pluginsdk.ResourceData, meta any)
 		return err
 	}
 
-	client := meta.(*clients.Client).RecoveryServices.ReplicationProtectedItemsClient
+	client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resp, err := client.Get(ctx, *id)
@@ -56,19 +57,22 @@ func networkInterfaceResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Schema: map[string]*pluginsdk.Schema{
 			"source_network_interface_id": {
+				Description:  "ID source network interface.",
 				Type:         pluginsdk.TypeString,
-				Computed:     true, // azignore:AZS007 - pre-existing violation
 				Optional:     true,
+				Computed:     true, // azignore:AZS007 - pre-existing violation
 				ValidateFunc: azure.ValidateResourceID,
 			},
 
 			"ip_configuration": {
-				Type:       pluginsdk.TypeList,
-				Optional:   true,
-				ConfigMode: pluginsdk.SchemaConfigModeAttr,
+				Description: "IP configuration to assign when a failover is done.",
+				Type:        pluginsdk.TypeList,
+				Optional:    true,
+				ConfigMode:  pluginsdk.SchemaConfigModeAttr,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"name": {
+							Description:  "Name of the IP configuration, which must be consistent with the name of the IP configuration of the source Virtual Machine.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -76,38 +80,44 @@ func networkInterfaceResource() *pluginsdk.Resource {
 						},
 
 						"failover_test_static_ip": {
+							Description:  "Static IP to assign when a test failover is done.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 
 						"target_static_ip": {
+							Description:  "Static IP to assign when a failover is done.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 
 						"failover_test_subnet_name": {
+							Description:  "Name of the subnet to use when a test failover is done.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 
 						"target_subnet_name": {
+							Description:  "Name of the subnet to use when a failover is done.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 
 						"failover_test_public_ip_address_id": {
+							Description:  "ID of the public IP object to use when a test failover is done.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: azure.ValidateResourceID,
 						},
 
 						"recovery_load_balancer_backend_address_pool_ids": {
-							Type:     pluginsdk.TypeSet,
-							Optional: true,
+							Description: "A list of IDs of Load Balancer Backend Address Pools to use when a failover is done.",
+							Type:        pluginsdk.TypeSet,
+							Optional:    true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: loadbalancers.ValidateLoadBalancerBackendAddressPoolID,
@@ -115,14 +125,16 @@ func networkInterfaceResource() *pluginsdk.Resource {
 						},
 
 						"recovery_public_ip_address_id": {
+							Description:  "ID of the public IP object to use when a failover is done.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: azure.ValidateResourceID,
 						},
 
 						"primary": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
+							Description: "Whether this IP configuration is primary. If only one `ip_configuration` block is specified, it will be treated as primary when omitted.",
+							Type:        pluginsdk.TypeBool,
+							Optional:    true,
 							// NOTE: O+C - Azure marks the sole IP configuration as primary when omitted.
 							Computed: true,
 						},
@@ -144,12 +156,13 @@ func diskEncryptionResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"secret_url": {
+							Description:  "The URL to the Key Vault Secret used as the Disk Encryption Key that the Managed Disk will be associated with. This can be found as `id` on the `azurerm_key_vault_secret` resource.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeVersioned, keyvault.NestedItemTypeSecret),
 						},
 
-						"vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}),
+						"vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 					},
 				},
 			},
@@ -162,12 +175,13 @@ func diskEncryptionResource() *pluginsdk.Resource {
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"key_url": {
+							Description:  "The URL to the Key Vault Key used as the Key Encryption Key that the Managed Disk will be associated with. This can be found as `id` on the `azurerm_key_vault_key` resource.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: keyvault.ValidateNestedItemID(keyvault.VersionTypeVersioned, keyvault.NestedItemTypeKey),
 						},
 
-						"vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}),
+						"vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 					},
 				},
 			},
@@ -210,7 +224,7 @@ func waitForReplicationToBeHealthy(ctx context.Context, d *pluginsdk.ResourceDat
 
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return nil, fmt.Errorf("context had no deadline")
+		return nil, errors.New("context had no deadline")
 	}
 	stateConf.Timeout = time.Until(deadline)
 
@@ -223,7 +237,7 @@ func waitForReplicationToBeHealthy(ctx context.Context, d *pluginsdk.ResourceDat
 	if ok {
 		return &protectedItem, nil
 	} else {
-		return nil, fmt.Errorf("waiting for site recovery return incompatible type")
+		return nil, errors.New("waiting for site recovery return incompatible type")
 	}
 }
 
@@ -234,9 +248,9 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 			return nil, "", err
 		}
 
-		client := meta.(*clients.Client).RecoveryServices.ReplicationProtectedItemsClient
+		client := recoveryservicesclient.From(meta).ReplicationProtectedItemsClient
 
-		ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+		ctx, cancel := timeouts.ForRead(meta, d)
 		defer cancel()
 
 		resp, err := client.Get(ctx, *id)
@@ -245,15 +259,15 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 		}
 
 		if resp.Model == nil {
-			return nil, "", fmt.Errorf("missing Model in response when making Read request on site recovery replicated vm %s  %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `model` was nil", id)
 		}
 
 		if resp.Model.Properties == nil {
-			return nil, "", fmt.Errorf("missing Properties in response when making Read request on site recovery replicated vm %s  %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties` was nil", id)
 		}
 
 		if resp.Model.Properties.ProviderSpecificDetails == nil {
-			return nil, "", fmt.Errorf("missing Properties.ProviderSpecificDetails in response when making Read request on site recovery replicated vm %s : %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties.providerSpecificDetails` was nil", id)
 		}
 
 		// Find first disk that is not fully replicated yet
@@ -267,7 +281,7 @@ func waitForReplicationToBeHealthyRefreshFunc(d *pluginsdk.ResourceData, meta an
 		}
 
 		if resp.Model.Properties.ReplicationHealth == nil {
-			return nil, "", fmt.Errorf("missing ReplicationHealth in response when making Read request on site recovery replicated vm %s : %+v", id.String(), err)
+			return nil, "", fmt.Errorf("retrieving %s: `properties.replicationHealth` was nil", id)
 		}
 		return *resp.Model, *resp.Model.Properties.ReplicationHealth, nil
 	}

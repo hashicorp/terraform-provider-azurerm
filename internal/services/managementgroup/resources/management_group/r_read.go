@@ -12,16 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ManagementGroups.GroupsClient
-	accountClient := meta.(*clients.Client)
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := managementgroupclient.From(meta).GroupsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseManagementGroupID(d.Id())
@@ -29,7 +29,7 @@ func resourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 		return err
 	}
 
-	tenantID := accountClient.Account.TenantId
+	tenantID := account.From(meta).TenantId
 	tenantScopedID := parse.NewTenantScopedManagementGroupID(tenantID, id.GroupId)
 	d.Set("tenant_scoped_id", tenantScopedID.TenantScopedID())
 
@@ -90,7 +90,7 @@ func flattenManagementGroupSubscriptionIds(input *[]managementgroups.ManagementG
 
 		id, err := commonids.ParseSubscriptionID(*child.Id)
 		if err != nil {
-			return nil, fmt.Errorf("unable to parse child Subscription ID %+v", err)
+			return nil, err
 		}
 
 		if id != nil {
@@ -116,7 +116,7 @@ func determineManagementGroupSubscriptionsIdsToRemove(existing *[]managementgrou
 
 		id, err := commonids.ParseSubscriptionID(*v.Id)
 		if err != nil {
-			return nil, fmt.Errorf("unable to parse Subscription ID %q: %+v", *v.Id, err)
+			return nil, err
 		}
 
 		// not a Subscription - so let's skip it

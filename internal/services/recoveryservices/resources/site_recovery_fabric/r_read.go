@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -20,9 +20,9 @@ func resourceSiteRecoveryFabricRead(d *pluginsdk.ResourceData, meta any) error {
 		return err
 	}
 
-	fabricClient := meta.(*clients.Client).RecoveryServices.FabricClient
+	fabricClient := recoveryservicesclient.From(meta).FabricClient
 	client := fabricClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	resp, err := client.Get(ctx, *id, replicationfabrics.DefaultGetOperationOptions())
@@ -43,7 +43,7 @@ func resourceSiteRecoveryFabricRead(d *pluginsdk.ResourceData, meta any) error {
 			if details := props.CustomDetails; details != nil {
 				fabric, ok := details.(replicationfabrics.AzureFabricSpecificDetails)
 				if !ok {
-					return fmt.Errorf("expected `details` to be an AzureFabricSpecificDetails but it wasn't: %+v", details)
+					return fmt.Errorf("expected `details` to be an AzureFabricSpecificDetails but it was not: %+v", details)
 				}
 				d.Set("location", location.NormalizeNilable(fabric.Location))
 			}

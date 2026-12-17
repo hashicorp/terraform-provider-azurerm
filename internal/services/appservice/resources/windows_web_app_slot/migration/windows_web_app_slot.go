@@ -7,7 +7,6 @@ import (
 	"context"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -701,8 +700,8 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 					"login": {
 						Type:     pluginsdk.TypeList,
-						MaxItems: 1,
 						Required: true,
+						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"logout_endpoint": {
@@ -774,10 +773,10 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 					},
 
 					"require_https": {
+						Description: "Whether HTTPS should be required on connections.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     true,
-						Description: "Should HTTPS be required on connections?",
 					},
 
 					"http_route_api_prefix": {
@@ -863,9 +862,9 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 								},
 
 								"last_execution_time": {
+									Description: "The time the backup was last attempted.",
 									Type:        pluginsdk.TypeString,
 									Computed:    true,
-									Description: "The time the backup was last attempted.",
 								},
 							},
 						},
@@ -934,28 +933,28 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"identity": {
-			Type:     schema.TypeList,
+			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MaxItems: 1,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Required: true,
 					},
 					"identity_ids": {
-						Type:     schema.TypeSet,
+						Type:     pluginsdk.TypeSet,
 						Optional: true,
-						Elem: &schema.Schema{
-							Type: schema.TypeString,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
 						},
 					},
 					"principal_id": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 					"tenant_id": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 				},
@@ -1429,21 +1428,21 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 								"action": {
 									Type:     pluginsdk.TypeString,
-									Default:  "Allow",
 									Optional: true,
+									Default:  "Allow",
 								},
 
 								"headers": {
 									Type:       pluginsdk.TypeList,
-									MaxItems:   1,
 									Optional:   true,
+									MaxItems:   1,
 									ConfigMode: pluginsdk.SchemaConfigModeAttr,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"x_forwarded_host": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1451,8 +1450,8 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_forwarded_for": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1460,8 +1459,8 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_azure_fdid": { // Front Door ID (UUID)
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1522,21 +1521,21 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 								"action": {
 									Type:     pluginsdk.TypeString,
-									Default:  "Allow",
 									Optional: true,
+									Default:  "Allow",
 								},
 
 								"headers": {
 									Type:       pluginsdk.TypeList,
-									MaxItems:   1,
 									Optional:   true,
+									MaxItems:   1,
 									ConfigMode: pluginsdk.SchemaConfigModeAttr,
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"x_forwarded_host": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1544,8 +1543,8 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_forwarded_for": {
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},
@@ -1553,8 +1552,8 @@ func (w WindowsWebAppSlotV0toV1) Schema() map[string]*pluginsdk.Schema {
 
 											"x_azure_fdid": { // Front Door ID (UUID)
 												Type:     pluginsdk.TypeList,
-												MaxItems: 8,
 												Optional: true,
+												MaxItems: 8,
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 												},

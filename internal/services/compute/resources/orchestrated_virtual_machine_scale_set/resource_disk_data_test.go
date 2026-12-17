@@ -53,6 +53,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_loadBalancerManagedDataDisks(t *t
 				check.That(data.ResourceName).Key("data_disk.#").HasValue("1"),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 

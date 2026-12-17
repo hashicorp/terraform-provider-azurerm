@@ -5,12 +5,15 @@ package service_plan
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/preflight"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
@@ -23,6 +26,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Service Plan.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,8 +38,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"sku_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
+			Description: "The SKU for the plan.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
 			ValidateFunc: validation.StringInSlice(
 				helpers.AllKnownServicePlanSkus(),
 				false,
@@ -44,9 +49,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"os_type": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The O/S type for the App Services to be hosted in this plan.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(OSTypeLinux),
 				string(OSTypeWindows),
@@ -55,18 +61,21 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"app_service_environment_id": {
+			Description:  "The ID of the App Service Environment to create this Service Plan in.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: commonids.ValidateAppServiceEnvironmentID,
 		},
 
 		"per_site_scaling_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether Per Site Scaling should be enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"worker_count": {
+			Description:  "The number of Workers (instances) to be allocated.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -74,12 +83,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"premium_plan_auto_scale_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether automatic scaling should be enabled for the Premium SKU Plan. Cannot be set unless using a Premium SKU.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"maximum_elastic_worker_count": {
+			Description:  "The maximum number of workers to use in an Elastic SKU Plan or Premium Plan that have `premium_plan_auto_scale_enabled` set to `true`. Cannot be set unless using an Elastic or Premium SKU.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -87,8 +98,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"zone_balancing_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
+			Description: "Whether the Service Plan balances across Availability Zones in the region.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 
 		"tags": commonschema.Tags(),
@@ -98,13 +110,15 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"kind": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "A string representing the Kind of Service Plan.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"reserved": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether this is a reserved Service Plan Type. `true` if `os_type` is `Linux`, otherwise `false`.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 	}
 }
@@ -115,7 +129,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			rd := metadata.ResourceDiff
 
-			if metadata.Client.Features.EnhancedValidation.PreflightEnabled {
+			if features.From(metadata.Client).EnhancedValidation.PreflightEnabled {
 				// Only perform preflight validation if there are changes. This avoids validation failures and
 				// additional API calls for resources that are unchanged between plan invocations
 				if len(rd.GetChangedKeysPrefix("")) > 0 || rd.Id() == "" {
@@ -129,7 +143,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 						return err
 					}
 
-					id := commonids.NewAppServicePlanID(metadata.Client.Account.SubscriptionId, model.ResourceGroup, model.Name)
+					id := commonids.NewAppServicePlanID(account.From(metadata.Client).SubscriptionId, model.ResourceGroup, model.Name)
 
 					preflightValidate, err := preflight.NewValidationRequest(pointer.To(model.Location), pointer.To(id), "2023-12-01", req)
 					if err != nil {
@@ -147,13 +161,13 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 			_, newEcValue := rd.GetChange("maximum_elastic_worker_count")
 			if rd.HasChange("premium_plan_auto_scale_enabled") {
 				if !helpers.PlanIsPremium(servicePlanSku) && newAutoScaleEnabled.(bool) {
-					return fmt.Errorf("`premium_plan_auto_scale_enabled` can only be set for premium app service plans")
+					return errors.New("`premium_plan_auto_scale_enabled` can only be set for premium app service plans")
 				}
 			}
 
 			if rd.HasChange("maximum_elastic_worker_count") && newEcValue.(int) > 1 {
 				if !PlanSupportsScaleOut(servicePlanSku) && helpers.PlanIsPremium(servicePlanSku) && !newAutoScaleEnabled.(bool) {
-					return fmt.Errorf("`maximum_elastic_worker_count` can only be specified with Elastic Premium Skus, or with Premium Skus when `premium_plan_auto_scale_enabled` is set to `true`")
+					return errors.New("`maximum_elastic_worker_count` can only be specified with Elastic Premium Skus, or with Premium Skus when `premium_plan_auto_scale_enabled` is set to `true`")
 				}
 			}
 

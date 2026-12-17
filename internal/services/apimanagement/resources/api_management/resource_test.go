@@ -17,7 +17,9 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/testclient"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -612,7 +614,7 @@ func TestAccApiManagement_softDeleteRecovery(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.softDelete(data),
 		},
 		{
@@ -637,7 +639,7 @@ func TestAccApiManagement_softDeleteRecoveryDisabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.softDelete(data),
 		},
 		{
@@ -647,13 +649,13 @@ func TestAccApiManagement_softDeleteRecoveryDisabled(t *testing.T) {
 	})
 }
 
-func (ApiManagementResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := apimanagementservice.ParseServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.ServiceClient.Get(ctx, *id)
+	resp, err := apimanagementclient.From(clients).ServiceClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -667,7 +669,7 @@ func (ApiManagementResource) testCheckHasNoProductsOrApis(resourceName string) p
 		if err != nil {
 			return fmt.Errorf("building client: %+v", err)
 		}
-		ctx := client.StopContext
+		ctx := account.StopContext(client)
 
 		rs, ok := state.RootModule().Resources[resourceName]
 		if !ok {
@@ -683,7 +685,7 @@ func (ApiManagementResource) testCheckHasNoProductsOrApis(resourceName string) p
 		defer cancel()
 
 		apiServiceId := api.NewServiceID(id.SubscriptionId, id.ResourceGroupName, id.ServiceName)
-		listResp, err := client.ApiManagement.ApiClient.ListByService(timeout, apiServiceId, api.ListByServiceOperationOptions{})
+		listResp, err := apimanagementclient.From(client).ApiClient.ListByService(timeout, apiServiceId, api.ListByServiceOperationOptions{})
 		if err != nil {
 			return fmt.Errorf("listing APIs after creation of %s: %+v", *id, err)
 		}
@@ -695,7 +697,7 @@ func (ApiManagementResource) testCheckHasNoProductsOrApis(resourceName string) p
 		}
 
 		produceServiceId := product.NewServiceID(id.SubscriptionId, id.ResourceGroupName, id.ServiceName)
-		proListResp, err := client.ApiManagement.ProductsClient.ListByService(timeout, produceServiceId, product.ListByServiceOperationOptions{})
+		proListResp, err := apimanagementclient.From(client).ProductsClient.ListByService(timeout, produceServiceId, product.ListByServiceOperationOptions{})
 		if err != nil {
 			return fmt.Errorf("listing products after creation of %s: %+v", *id, err)
 		}
@@ -977,6 +979,7 @@ func TestAccApiManagement_additionalLocationGateway_DivergentZones(t *testing.T)
 				check.That(data.ResourceName).Key("additional_location.0.zones.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

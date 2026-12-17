@@ -4,6 +4,7 @@
 package databricks_workspace
 
 import (
+	"errors"
 	"fmt"
 	"log"
 
@@ -16,25 +17,29 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/databricks/2026-01-01/workspaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	databricksclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/databricks/client"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceDatabricksWorkspaceCreate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).DataBricks.WorkspacesClient
-	acClient := meta.(*clients.Client).DataBricks.AccessConnectorClient
-	lbClient := meta.(*clients.Client).LoadBalancers.LoadBalancersClient
-	subnetsClient := meta.(*clients.Client).Network.Subnets
+	client := databricksclient.From(meta).WorkspacesClient
+	acClient := databricksclient.From(meta).AccessConnectorClient
+	lbClient := loadbalancerclient.From(meta).LoadBalancersClient
+	subnetsClient := networkclient.From(meta).Subnets
 
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
-	id := workspaces.NewWorkspaceID(meta.(*clients.Client).Account.SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
+	id := workspaces.NewWorkspaceID(account.From(meta).SubscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -78,7 +83,7 @@ func resourceDatabricksWorkspaceCreate(d *pluginsdk.ResourceData, meta any) erro
 
 	if managedResourceGroupName == "" {
 		log.Printf("[DEBUG] no managed resource group name was provided, using the default pattern")
-		managedResourceGroupName = fmt.Sprintf("databricks-rg-%s", id.ResourceGroupName)
+		managedResourceGroupName = "databricks-rg-" + id.ResourceGroupName
 	}
 
 	publicNetworkAccess := workspaces.PublicNetworkAccessDisabled
@@ -96,16 +101,16 @@ func resourceDatabricksWorkspaceCreate(d *pluginsdk.ResourceData, meta any) erro
 		vnetID := config["virtual_network_id"].(string)
 
 		if config["virtual_network_id"].(string) == "" && (pubSub != "" || priSub != "") {
-			return fmt.Errorf("`public_subnet_name` and/or `private_subnet_name` cannot be defined if `virtual_network_id` is not set")
+			return errors.New("`public_subnet_name` and/or `private_subnet_name` cannot be defined if `virtual_network_id` is not set")
 		}
 		if config["virtual_network_id"].(string) != "" && (pubSub == "" || priSub == "") {
-			return fmt.Errorf("`public_subnet_name` and `private_subnet_name` must both have values if `virtual_network_id` is set")
+			return errors.New("`public_subnet_name` and `private_subnet_name` must both have values if `virtual_network_id` is set")
 		}
 		if pubSub != "" && pubSubAssoc == nil {
-			return fmt.Errorf("you must define a value for `public_subnet_network_security_group_association_id` if `public_subnet_name` is set")
+			return errors.New("you must define a value for `public_subnet_network_security_group_association_id` if `public_subnet_name` is set")
 		}
 		if priSub != "" && priSubAssoc == nil {
-			return fmt.Errorf("you must define a value for `private_subnet_network_security_group_association_id` if `private_subnet_name` is set")
+			return errors.New("you must define a value for `private_subnet_network_security_group_association_id` if `private_subnet_name` is set")
 		}
 
 		if subnetDelegationErr := checkSubnetDelegations(ctx, subnetsClient, vnetID, pubSub, priSub); subnetDelegationErr != nil {

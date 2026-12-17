@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobagents"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,14 +14,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMsSqlJobAgentCreate,
-		Read:   resourceMsSqlJobAgentRead,
-		Update: resourceMsSqlJobAgentUpdate,
-		Delete: resourceMsSqlJobAgentDelete,
+		Description: "Manages an Elastic Job Agent.",
+		Create:      resourceMsSqlJobAgentCreate,
+		Read:        resourceMsSqlJobAgentRead,
+		Update:      resourceMsSqlJobAgentUpdate,
+		Delete:      resourceMsSqlJobAgentDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&jobagents.JobAgentId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&jobagents.JobAgentId{}),
 		},
 
