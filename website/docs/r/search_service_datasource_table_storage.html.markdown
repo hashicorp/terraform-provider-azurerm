@@ -1,14 +1,14 @@
 ---
 subcategory: "Search"
 layout: "azurerm"
-page_title: "Azure Resource Manager: azurerm_search_service_datasource_table"
+page_title: "Azure Resource Manager: azurerm_search_service_datasource_table_storage"
 description: |-
-  Manages a Search Service Table Data Source.
+  Manages a Search Service Table Storage Data Source.
 ---
 
-# azurerm_search_service_datasource_table
+# azurerm_search_service_datasource_table_storage
 
-Manages a Search Service Table Data Source.
+Manages a Search Service Table Storage Data Source.
 
 ## Example Usage
 
@@ -39,8 +39,8 @@ resource "azurerm_storage_table" "example" {
   storage_account_id = azurerm_storage_account.example.id
 }
 
-resource "azurerm_search_service_datasource_table" "example" {
-  name                         = "example-search-service-datasource-table"
+resource "azurerm_search_service_datasource_table_storage" "example" {
+  name                         = "example-search-service-datasource-table-storage"
   search_service_endpoint      = azurerm_search_service.example.endpoint
   storage_table_name           = azurerm_storage_table.example.name
   connection_string_wo         = azurerm_storage_account.example.primary_connection_string
@@ -52,11 +52,11 @@ resource "azurerm_search_service_datasource_table" "example" {
 
 The following arguments are supported:
 
-* `name` - (Required) The name of the Search Service Table Data Source. Changing this forces a new resource to be created.
+* `name` - (Required) The name of the Search Service Table Storage Data Source. Changing this forces a new resource to be created.
 
 ~> **Note:** The `name` must be 2-128 characters long, start and end with a lowercase letter or digit, and contain only lowercase letters, digits, or dashes.
 
-* `search_service_endpoint` - (Required) The endpoint of the Search Service in which this Table Data Source should be created. Changing this forces a new resource to be created.
+* `search_service_endpoint` - (Required) The endpoint of the Search Service in which this Table Storage Data Source should be created. Changing this forces a new resource to be created.
 
 ~> **Note:** The `search_service_endpoint` must use HTTPS and must not end with a trailing `/`.
 
@@ -70,7 +70,7 @@ The following arguments are supported:
 
 * `storage_table_name` - (Required) The name of the Azure Table Storage table from which to read data.
 
-* `description` - (Optional) A description for this Search Service Table Data Source.
+* `description` - (Optional) A description for this Search Service Table Storage Data Source.
 
 * `encryption_key` - (Optional) An `encryption_key` block as defined below. Changing this forces a new resource to be created.
 
@@ -100,27 +100,27 @@ An `encryption_key` block supports the following:
 
 In addition to the Arguments listed above - the following Attributes are exported:
 
-* `id` - The ID of the Search Service Table Data Source.
+* `id` - The ID of the Search Service Table Storage Data Source.
 
 ## Timeouts
 
 The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-* `create` - (Defaults to 30 minutes) Used when creating the Search Service Table Data Source.
-* `read` - (Defaults to 5 minutes) Used when retrieving the Search Service Table Data Source.
-* `update` - (Defaults to 30 minutes) Used when updating the Search Service Table Data Source.
-* `delete` - (Defaults to 30 minutes) Used when deleting the Search Service Table Data Source.
+* `create` - (Defaults to 30 minutes) Used when creating the Search Service Table Storage Data Source.
+* `read` - (Defaults to 5 minutes) Used when retrieving the Search Service Table Storage Data Source.
+* `update` - (Defaults to 30 minutes) Used when updating the Search Service Table Storage Data Source.
+* `delete` - (Defaults to 30 minutes) Used when deleting the Search Service Table Storage Data Source.
 
 ## Import
 
-A Search Service Table Data Source can be imported using the `resource id`, e.g.
+A Search Service Table Storage Data Source can be imported using the `resource id`, e.g.
 
 ```shell
-terraform import azurerm_search_service_datasource_table.example https://searchservice1.search.windows.net/datasources/datasource1
+terraform import azurerm_search_service_datasource_table_storage.example https://searchservice1.search.windows.net/datasources/datasource1
 ```
 
 ## API Providers
 <!-- This section is generated, changes will be overwritten -->
 This resource uses the following Azure API Providers:
 
-* `Microsoft.Search` - 2025-05-01
+* `Microsoft.Search` - 2025-09-01

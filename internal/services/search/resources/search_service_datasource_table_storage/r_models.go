@@ -1,11 +1,11 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_table
+package search_service_datasource_table_storage
 
 import "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/schema"
 
-type SearchServiceDatasourceTableModel struct {
+type SearchServiceDatasourceTableStorageModel struct {
 	Name                      string                                      `tfschema:"name"`
 	SearchServiceEndpoint     string                                      `tfschema:"search_service_endpoint"`
 	StorageTableName          string                                      `tfschema:"storage_table_name"`
@@ -18,5 +18,5 @@ type SearchServiceDatasourceTableModel struct {
 }
 
 func (r Resource) ModelObject() any {
-	return &SearchServiceDatasourceTableModel{}
+	return &SearchServiceDatasourceTableStorageModel{}
 }

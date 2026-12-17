@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_table
+package search_service_datasource_table_storage
 
 import (
 	"context"
@@ -34,7 +34,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", *resourceId, err)
 			}
 
-			state := SearchServiceDatasourceTableModel{
+			state := SearchServiceDatasourceTableStorageModel{
 				Name:                  resourceId.DatasourceName,
 				SearchServiceEndpoint: endpoint,
 			}

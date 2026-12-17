@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_table
+package search_service_datasource_table_storage
 
 import (
 	"context"
@@ -22,7 +22,7 @@ import (
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			var model SearchServiceDatasourceTableModel
+			var model SearchServiceDatasourceTableStorageModel
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}

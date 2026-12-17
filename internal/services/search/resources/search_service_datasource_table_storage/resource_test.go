@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_table_test
+package search_service_datasource_table_storage_test
 
 import (
 	"context"
@@ -22,11 +22,11 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type SearchServiceDatasourceTableResource struct{}
+type SearchServiceDatasourceTableStorageResource struct{}
 
-func TestAccSearchServiceDatasourceTable_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_basic(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -39,9 +39,9 @@ func TestAccSearchServiceDatasourceTable_basic(t *testing.T) {
 	})
 }
 
-func TestAccSearchServiceDatasourceTable_requiresImport(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_requiresImport(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -54,9 +54,9 @@ func TestAccSearchServiceDatasourceTable_requiresImport(t *testing.T) {
 	})
 }
 
-func TestAccSearchServiceDatasourceTable_complete(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_complete(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -69,9 +69,9 @@ func TestAccSearchServiceDatasourceTable_complete(t *testing.T) {
 	})
 }
 
-func TestAccSearchServiceDatasourceTable_update(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_update(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -98,9 +98,9 @@ func TestAccSearchServiceDatasourceTable_update(t *testing.T) {
 	})
 }
 
-func TestAccSearchServiceDatasourceTable_encryptionKey(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_encryptionKey(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -113,9 +113,9 @@ func TestAccSearchServiceDatasourceTable_encryptionKey(t *testing.T) {
 	})
 }
 
-func TestAccSearchServiceDatasourceTable_encryptionKeyWithAppCredentials(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_encryptionKeyWithAppCredentials(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -128,9 +128,9 @@ func TestAccSearchServiceDatasourceTable_encryptionKeyWithAppCredentials(t *test
 	})
 }
 
-func TestAccSearchServiceDatasourceTable_writeOnlyConnectionStringUpdate(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table", "test")
-	r := SearchServiceDatasourceTableResource{}
+func TestAccSearchServiceDatasourceTableStorage_writeOnlyConnectionStringUpdate(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_search_service_datasource_table_storage", "test")
+	r := SearchServiceDatasourceTableStorageResource{}
 
 	resource.ParallelTest(t, resource.TestCase{
 		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
@@ -152,7 +152,7 @@ func TestAccSearchServiceDatasourceTable_writeOnlyConnectionStringUpdate(t *test
 	})
 }
 
-func (r SearchServiceDatasourceTableResource) Exists(ctx context.Context, c sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SearchServiceDatasourceTableStorageResource) Exists(ctx context.Context, c sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := datasources.ParseDatasourceID(state.ID)
 	if err != nil {
 		return nil, err
@@ -171,7 +171,7 @@ func (r SearchServiceDatasourceTableResource) Exists(ctx context.Context, c sdk.
 	return pointer.To(true), nil
 }
 
-func (SearchServiceDatasourceTableResource) template(data acceptance.TestData) string {
+func (SearchServiceDatasourceTableStorageResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 data "azurerm_client_config" "current" {}
 
@@ -213,7 +213,7 @@ resource "azurerm_storage_table" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomString)
 }
 
-func (r SearchServiceDatasourceTableResource) basic(data acceptance.TestData) string {
+func (r SearchServiceDatasourceTableStorageResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -221,7 +221,7 @@ provider "azurerm" {
 
 %s
 
-resource "azurerm_search_service_datasource_table" "test" {
+resource "azurerm_search_service_datasource_table_storage" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   storage_table_name           = azurerm_storage_table.test.name
@@ -233,11 +233,11 @@ resource "azurerm_search_service_datasource_table" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceTableResource) requiresImport(data acceptance.TestData) string {
+func (r SearchServiceDatasourceTableStorageResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
-resource "azurerm_search_service_datasource_table" "import" {
+resource "azurerm_search_service_datasource_table_storage" "import" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   storage_table_name           = azurerm_storage_table.test.name
@@ -247,7 +247,7 @@ resource "azurerm_search_service_datasource_table" "import" {
 `, r.basic(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceTableResource) complete(data acceptance.TestData) string {
+func (r SearchServiceDatasourceTableStorageResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -260,7 +260,7 @@ resource "azurerm_storage_table" "test2" {
   storage_account_id = azurerm_storage_account.test.id
 }
 
-resource "azurerm_search_service_datasource_table" "test" {
+resource "azurerm_search_service_datasource_table_storage" "test" {
   name                         = "acctestds%[2]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   storage_table_name           = azurerm_storage_table.test2.name
@@ -276,7 +276,7 @@ resource "azurerm_search_service_datasource_table" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceTableResource) encryptionKeyTemplate(data acceptance.TestData) string {
+func (r SearchServiceDatasourceTableStorageResource) encryptionKeyTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 
@@ -323,7 +323,7 @@ resource "azurerm_key_vault_key" "test" {
 `, r.template(data), data.RandomString)
 }
 
-func (r SearchServiceDatasourceTableResource) withEncryptionKey(data acceptance.TestData) string {
+func (r SearchServiceDatasourceTableStorageResource) withEncryptionKey(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -331,7 +331,7 @@ provider "azurerm" {
 
 %s
 
-resource "azurerm_search_service_datasource_table" "test" {
+resource "azurerm_search_service_datasource_table_storage" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   storage_table_name           = azurerm_storage_table.test.name
@@ -347,7 +347,7 @@ resource "azurerm_search_service_datasource_table" "test" {
 `, r.encryptionKeyTemplate(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceTableResource) withEncryptionKeyAndAppCredentials(data acceptance.TestData) string {
+func (r SearchServiceDatasourceTableStorageResource) withEncryptionKeyAndAppCredentials(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -375,7 +375,7 @@ resource "azurerm_role_assignment" "app_keyvault" {
   principal_id         = azuread_service_principal.test.object_id
 }
 
-resource "azurerm_search_service_datasource_table" "test" {
+resource "azurerm_search_service_datasource_table_storage" "test" {
   name                         = "acctestds%[2]d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   storage_table_name           = azurerm_storage_table.test.name
@@ -393,7 +393,7 @@ resource "azurerm_search_service_datasource_table" "test" {
 `, r.encryptionKeyTemplate(data), data.RandomInteger)
 }
 
-func (r SearchServiceDatasourceTableResource) writeOnlyConnectionString(data acceptance.TestData, version int) string {
+func (r SearchServiceDatasourceTableStorageResource) writeOnlyConnectionString(data acceptance.TestData, version int) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -436,7 +436,7 @@ ephemeral "azurerm_key_vault_secret" "wo_test" {
   key_vault_id = azurerm_key_vault.wo_test.id
 }
 
-resource "azurerm_search_service_datasource_table" "test" {
+resource "azurerm_search_service_datasource_table_storage" "test" {
   name                         = "acctestds%d"
   search_service_endpoint      = azurerm_search_service.test.endpoint
   storage_table_name           = azurerm_storage_table.test.name

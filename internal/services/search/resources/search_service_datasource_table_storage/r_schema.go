@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_table
+package search_service_datasource_table_storage
 
 import (
 	"regexp"
@@ -16,7 +16,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Description: "The name of the Search Service Table Data Source.",
+			Description: "The name of the Search Service Table Storage Data Source.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
@@ -27,7 +27,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"search_service_endpoint": {
-			Description:  "The endpoint of the Search Service in which this Table Data Source should be created.",
+			Description:  "The endpoint of the Search Service in which this Table Storage Data Source should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -64,7 +64,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"description": {
-			Description:  "A description for this Search Service Table Data Source.",
+			Description:  "A description for this Search Service Table Storage Data Source.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,

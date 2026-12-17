@@ -1,7 +1,7 @@
 // Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
-package search_service_datasource_table
+package search_service_datasource_table_storage
 
 import (
 	"context"
@@ -29,7 +29,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			client := searchclient.From(metadata.Client).SearchDataPlaneClient.DataSources.Clone(endpoint)
 
-			var state SearchServiceDatasourceTableModel
+			var state SearchServiceDatasourceTableStorageModel
 			if err := metadata.Decode(&state); err != nil {
 				return fmt.Errorf("decoding: %+v", err)
 			}
