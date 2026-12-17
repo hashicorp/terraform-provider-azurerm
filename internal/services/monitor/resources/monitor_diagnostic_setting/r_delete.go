@@ -12,15 +12,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMonitorDiagnosticSettingDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Monitor.DiagnosticSettingsClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := monitorclient.From(meta).DiagnosticSettingsClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := ParseMonitorDiagnosticId(d.Id())
@@ -45,7 +45,7 @@ func resourceMonitorDiagnosticSettingDelete(d *pluginsdk.ResourceData, meta any)
 		TargetStatusCode: pointer.To(http.StatusNotFound),
 	})
 	if err = poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for Monitor Diagnostic Setting %q for Resource %q to disappear: %s", id.DiagnosticSettingName, id.ResourceUri, err)
+		return fmt.Errorf("waiting for Monitor Diagnostic Setting %q for Resource %q to disappear: %+v", id.DiagnosticSettingName, id.ResourceUri, err)
 	}
 
 	return nil

@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2023-02-01/protecteditems"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2024-10-01/protectionpolicies"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -22,6 +21,7 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"recovery_vault_name": {
+			Description:  "The name of the Recovery Services Vault to use.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,10 +29,11 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 		},
 
 		"source_vm_id": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
-			ForceNew: true,
+			Description: "The ID of the Virtual Machine to back up.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
+			ForceNew:    true,
 			ValidateFunc: validation.Any(
 				validation.StringIsEmpty,
 				azure.ValidateResourceID,
@@ -42,15 +43,17 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 		},
 
 		"backup_policy_id": {
+			Description:  "The ID of the backup policy to use.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: protectionpolicies.ValidateBackupPolicyID,
 		},
 
 		"exclude_disk_luns": {
+			Description:   "A list of Disks' Logical Unit Numbers (LUN) to be excluded for VM Protection.",
 			Type:          pluginsdk.TypeSet,
-			ConflictsWith: []string{"include_disk_luns"},
 			Optional:      true,
+			ConflictsWith: []string{"include_disk_luns"},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeInt,
 				ValidateFunc: validation.IntAtLeast(0),
@@ -58,9 +61,10 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 		},
 
 		"include_disk_luns": {
+			Description:   "A list of Disks' Logical Unit Numbers (LUN) to be included for VM Protection.",
 			Type:          pluginsdk.TypeSet,
-			ConflictsWith: []string{"exclude_disk_luns"},
 			Optional:      true,
+			ConflictsWith: []string{"exclude_disk_luns"},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeInt,
 				ValidateFunc: validation.IntAtLeast(0),
@@ -68,8 +72,9 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 		},
 
 		"protection_state": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The protection state of the backup.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			// Note: O+C because `protection_state` is set by Azure and may not be a persistent value.
 			Computed: true,
 			ValidateFunc: validation.StringInSlice([]string{
@@ -78,7 +83,7 @@ func resourceRecoveryServicesBackupProtectedVMSchema() map[string]*pluginsdk.Sch
 				string(protecteditems.ProtectionStateBackupsSuspended),
 				string(protecteditems.ProtectionStateProtectionStopped),
 			}, false),
-			DiffSuppressFunc: func(_, old, new string, d *schema.ResourceData) bool {
+			DiffSuppressFunc: func(_, old, new string, d *pluginsdk.ResourceData) bool {
 				// We suppress the diff if the only change is from "IRPending" or "ProtectionPaused" to "Protected".
 				// These states are not persistent and are set by Azure based on the current protection state.
 				// While `Invalid` and `ProtectionError` are also not configurable, we're opting to output this in the diff

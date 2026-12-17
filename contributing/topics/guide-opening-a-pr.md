@@ -35,7 +35,7 @@ The following guides cover the more common scenarios we see:
 In general, Pull Requests which add/change either code or SDK's go through the following steps:
 
 1. Make / commit the changes.
-2. Run GitHub Actions linting and checks locally with the make command `make pr-check`.
+2. Run GitHub Actions linting and checks locally with the make command `make pr-checks`.
 3. Run all relevant [Acceptance Tests](running-the-tests.md).
 4. Add a changelog entry if the change is user-facing (see [Adding a changelog entry](maintainer-merging.md#adding-a-changelog-entry)).
 5. Open a Pull Request (see below on `What makes a good PR?`).

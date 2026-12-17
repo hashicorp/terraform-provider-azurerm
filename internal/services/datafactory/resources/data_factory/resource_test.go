@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	datafactoryclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -91,6 +92,7 @@ func TestAccDataFactory_tagsUpdated(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("production"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.tagsUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -378,6 +380,7 @@ func TestAccDataFactory_globalParameterUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -418,13 +421,13 @@ func TestAccDataFactory_managedVirtualNetworkUpdated(t *testing.T) {
 	})
 }
 
-func (r DataFactoryResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DataFactoryResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := factories.ParseFactoryID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DataFactory.Factories.Get(ctx, *id, factories.DefaultGetOperationOptions())
+	resp, err := datafactoryclient.From(clients).Factories.Get(ctx, *id, factories.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -432,13 +435,13 @@ func (r DataFactoryResource) Exists(ctx context.Context, clients *clients.Client
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (DataFactoryResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DataFactoryResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := factories.ParseFactoryID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.DataFactory.Factories.Delete(ctx, *id)
+	resp, err := datafactoryclient.From(client).Factories.Delete(ctx, *id)
 	if err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("deleting %s: %+v", *id, err)

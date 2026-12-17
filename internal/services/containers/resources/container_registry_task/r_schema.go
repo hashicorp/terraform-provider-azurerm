@@ -5,13 +5,13 @@ package container_registry_task
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2019-06-01-preview/tasks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -39,7 +39,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"os": {
 						Description:  "The operating system type required for the task.",
 						Type:         pluginsdk.TypeString,
@@ -62,11 +62,12 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			},
 		},
 		"docker_step": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"file_step", "encoded_step"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"dockerfile_path": {
 						Description:  "The Dockerfile path relative to the source context.",
 						Type:         pluginsdk.TypeString,
@@ -131,14 +132,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 				},
 			},
-			ConflictsWith: []string{"file_step", "encoded_step"},
 		},
 		"file_step": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"docker_step", "encoded_step"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"task_file_path": {
 						Description:  "The task template file path relative to the source context.",
 						Type:         pluginsdk.TypeString,
@@ -183,14 +184,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 				},
 			},
-			ConflictsWith: []string{"docker_step", "encoded_step"},
 		},
 		"encoded_step": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"docker_step", "file_step"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"task_content": {
 						Description:  "The (optionally base64 encoded) content of the build template.",
 						Type:         pluginsdk.TypeString,
@@ -237,14 +238,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 				},
 			},
-			ConflictsWith: []string{"docker_step", "file_step"},
 		},
 		"base_image_trigger": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name which should be used for this trigger.",
 						Type:         pluginsdk.TypeString,
@@ -283,7 +283,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name which should be used for this trigger.",
 						Type:         pluginsdk.TypeString,
@@ -321,7 +321,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Optional: true,
 						MaxItems: 1,
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"token_type": {
 									Description:  "The type of the token.",
 									Type:         pluginsdk.TypeString,
@@ -369,7 +369,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description:  "The name which should be used for this trigger.",
 						Type:         pluginsdk.TypeString,
@@ -398,13 +398,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"source": {
-						Type:     pluginsdk.TypeList,
-						Optional: true,
-						MaxItems: 1,
+						Type:         pluginsdk.TypeList,
+						Optional:     true,
+						MaxItems:     1,
+						AtLeastOneOf: []string{"registry_credential.0.source", "registry_credential.0.custom"},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"login_mode": {
 									Description:  "The login mode for the source registry.",
 									Type:         pluginsdk.TypeString,
@@ -413,14 +414,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 							},
 						},
-						AtLeastOneOf: []string{"registry_credential.0.source", "registry_credential.0.custom"},
 					},
 					"custom": {
-						Type:      pluginsdk.TypeSet,
-						Sensitive: true,
-						Optional:  true,
+						Type:         pluginsdk.TypeSet,
+						Optional:     true,
+						Sensitive:    true,
+						AtLeastOneOf: []string{"registry_credential.0.source", "registry_credential.0.custom"},
 						Elem: &pluginsdk.Resource{
-							Schema: map[string]*schema.Schema{
+							Schema: map[string]*pluginsdk.Schema{
 								"login_server": {
 									Description:  "The login server of the custom Container Registry.",
 									Type:         pluginsdk.TypeString,
@@ -451,17 +452,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 							},
 						},
-						AtLeastOneOf: []string{"registry_credential.0.source", "registry_credential.0.custom"},
 					},
 				},
 			},
 		},
 		"agent_setting": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"agent_pool_name"},
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"cpu": {
 						Description:  "The number of cores required for the Container Registry Task.",
 						Type:         pluginsdk.TypeInt,
@@ -470,7 +471,6 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 				},
 			},
-			ConflictsWith: []string{"agent_pool_name"},
 		},
 		"agent_pool_name": {
 			Description:   "The name of the dedicated Container Registry Agent Pool for this Container Registry Task.",
@@ -502,8 +502,8 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description:  "The timeout of this Container Registry Task in seconds. The valid range lies from 300 to 28800.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
-			ValidateFunc: validation.IntBetween(300, 28800),
 			Default:      3600,
+			ValidateFunc: validation.IntBetween(300, 28800),
 		},
 		"tags": commonschema.Tags(),
 	}
@@ -519,19 +519,19 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				invalidProps := []string{"platform", "docker_step", "file_step", "encoded_step", "base_image_trigger", "source_trigger", "timer_trigger"}
 				for _, prop := range invalidProps {
 					if v := rd.Get(prop).([]any); len(v) != 0 {
-						return fmt.Errorf("system task can't specify `%s`", prop)
+						return fmt.Errorf("system task cannot specify `%s`", prop)
 					}
 				}
 			} else {
 				if v := rd.Get("platform").([]any); len(v) == 0 {
-					return fmt.Errorf("non-system task have to specify `platform`")
+					return errors.New("non-system task have to specify `platform`")
 				}
 
 				dockerStep := rd.Get("docker_step").([]any)
 				fileTaskStep := rd.Get("file_step").([]any)
 				encodedTaskStep := rd.Get("encoded_step").([]any)
 				if len(dockerStep)+len(fileTaskStep)+len(encodedTaskStep) == 0 {
-					return fmt.Errorf("non-system task have to specify one of `docker_step`, `file_step` and `encoded_step`")
+					return errors.New("non-system task have to specify one of `docker_step`, `file_step` and `encoded_step`")
 				}
 			}
 

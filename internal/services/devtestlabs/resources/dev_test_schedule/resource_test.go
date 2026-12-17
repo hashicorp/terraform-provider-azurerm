@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devtestlab/2018-09-15/schedules"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	devtestlabsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/devtestlabs/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type DevTestLabScheduleResource struct{}
+type DevTestScheduleResource struct{}
 
 func TestAccDevTestLabSchedule_autoShutdownBasic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_test_schedule", "test")
-	r := DevTestLabScheduleResource{}
+	r := DevTestScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -48,12 +49,13 @@ func TestAccDevTestLabSchedule_autoShutdownBasic(t *testing.T) {
 				check.That(data.ResourceName).Key("daily_recurrence.0.time").HasValue("0900"),
 			),
 		},
+		data.ImportStep("task_type"),
 	})
 }
 
 func TestAccDevTestLabSchedule_autoStartupBasic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_test_schedule", "test")
-	r := DevTestLabScheduleResource{}
+	r := DevTestScheduleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -79,12 +81,13 @@ func TestAccDevTestLabSchedule_autoStartupBasic(t *testing.T) {
 				check.That(data.ResourceName).Key("weekly_recurrence.0.week_days.1").HasValue("Thursday"),
 			),
 		},
+		data.ImportStep("task_type"),
 	})
 }
 
 func TestAccDevTestLabSchedule_concurrent(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_dev_test_schedule", "test")
-	r := DevTestLabScheduleResource{}
+	r := DevTestScheduleResource{}
 	secondResourceName := "azurerm_dev_test_schedule.test2"
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -95,16 +98,17 @@ func TestAccDevTestLabSchedule_concurrent(t *testing.T) {
 				check.That(secondResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("task_type"),
 	})
 }
 
-func (DevTestLabScheduleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DevTestScheduleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := schedules.ParseLabScheduleID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.DevTestLabs.LabSchedulesClient.Get(ctx, *id, schedules.GetOperationOptions{})
+	resp, err := devtestlabsclient.From(clients).LabSchedulesClient.Get(ctx, *id, schedules.GetOperationOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -112,7 +116,7 @@ func (DevTestLabScheduleResource) Exists(ctx context.Context, clients *clients.C
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (DevTestLabScheduleResource) autoShutdownBasic(data acceptance.TestData) string {
+func (DevTestScheduleResource) autoShutdownBasic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -149,7 +153,7 @@ resource "azurerm_dev_test_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (DevTestLabScheduleResource) autoShutdownBasicUpdate(data acceptance.TestData) string {
+func (DevTestScheduleResource) autoShutdownBasicUpdate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -189,7 +193,7 @@ resource "azurerm_dev_test_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (DevTestLabScheduleResource) autoStartupBasic(data acceptance.TestData) string {
+func (DevTestScheduleResource) autoStartupBasic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -229,7 +233,7 @@ resource "azurerm_dev_test_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (DevTestLabScheduleResource) autoStartupBasicUpdate(data acceptance.TestData) string {
+func (DevTestScheduleResource) autoStartupBasicUpdate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -271,7 +275,7 @@ resource "azurerm_dev_test_schedule" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger)
 }
 
-func (DevTestLabScheduleResource) concurrent(data acceptance.TestData) string {
+func (DevTestScheduleResource) concurrent(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}

@@ -4,6 +4,7 @@
 package helpers
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -15,7 +16,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/clusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hdinsight/2021-06-01/extensions"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/hdinsight/validate"
 	storageValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
@@ -121,7 +121,7 @@ func SchemaHDInsightsComputeIsolation() *pluginsdk.Schema {
 		Optional: true,
 		MaxItems: 1,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"compute_isolation_enabled": {
 					Description: "This field indicates whether to enable compute isolation.",
 					Type:        pluginsdk.TypeBool,
@@ -246,7 +246,7 @@ func SchemaHDInsightsExtension() *pluginsdk.Schema {
 					Required:     true,
 					Sensitive:    true,
 					ValidateFunc: validation.StringIsNotEmpty,
-					DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
+					DiffSuppressFunc: func(k, old, new string, d *pluginsdk.ResourceData) bool {
 						return (new == d.Get(k).(string)) && (old == "*****")
 					},
 				},
@@ -1077,7 +1077,7 @@ func ExpandHDInsightsStorageAccounts(storageAccounts []any, gen2storageAccounts 
 
 		uri, err := url.Parse(storageContainerURL)
 		if err != nil {
-			return nil, nil, fmt.Errorf("parsing %q: %s", storageContainerURL, err)
+			return nil, nil, fmt.Errorf("parsing %q: %+v", storageContainerURL, err)
 		}
 
 		result := clusters.StorageAccount{
@@ -1101,7 +1101,7 @@ func ExpandHDInsightsStorageAccounts(storageAccounts []any, gen2storageAccounts 
 
 		uri, err := url.Parse(fileSystemID)
 		if err != nil {
-			return nil, nil, fmt.Errorf("parsing %q: %s", fileSystemID, err)
+			return nil, nil, fmt.Errorf("parsing %q: %+v", fileSystemID, err)
 		}
 
 		if clusterIdentity == nil {
@@ -1167,13 +1167,13 @@ func SchemaHDInsightNodeDefinition(schemaLocation string, definition HDInsightNo
 			Type:        pluginsdk.TypeSet,
 			Optional:    true,
 			ForceNew:    true,
+			Set:         pluginsdk.HashString,
+			ConflictsWith: []string{
+				schemaLocation + ".0.password",
+			},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
-			},
-			Set: pluginsdk.HashString,
-			ConflictsWith: []string{
-				fmt.Sprintf("%s.0.password", schemaLocation),
 			},
 		},
 
@@ -1217,7 +1217,7 @@ func SchemaHDInsightNodeDefinition(schemaLocation string, definition HDInsightNo
 					Optional: true,
 					MaxItems: 1,
 					ConflictsWith: []string{
-						fmt.Sprintf("%s.0.autoscale.0.recurrence", schemaLocation),
+						schemaLocation + ".0.autoscale.0.recurrence",
 					},
 					Elem: &pluginsdk.Resource{
 						Schema: map[string]*pluginsdk.Schema{
@@ -1236,7 +1236,7 @@ func SchemaHDInsightNodeDefinition(schemaLocation string, definition HDInsightNo
 				}
 				if definition.CanAutoScaleOnSchedule {
 					autoScales["capacity"].ConflictsWith = []string{
-						fmt.Sprintf("%s.0.autoscale.0.recurrence", schemaLocation),
+						schemaLocation + ".0.autoscale.0.recurrence",
 					}
 				}
 			}
@@ -1288,7 +1288,7 @@ func SchemaHDInsightNodeDefinition(schemaLocation string, definition HDInsightNo
 				}
 				if definition.CanAutoScaleByCapacity {
 					autoScales["recurrence"].ConflictsWith = []string{
-						fmt.Sprintf("%s.0.autoscale.0.capacity", schemaLocation),
+						schemaLocation + ".0.autoscale.0.capacity",
 					}
 				}
 			}
@@ -1315,9 +1315,9 @@ func SchemaHDInsightNodeDefinition(schemaLocation string, definition HDInsightNo
 
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
-		MaxItems: 1,
 		Required: required,
 		Optional: !required,
+		MaxItems: 1,
 		Elem: &pluginsdk.Resource{
 			Schema: result,
 		},
@@ -1350,13 +1350,13 @@ func SchemaHDInsightNodeDefinitionKafka(schemaLocation string, definition HDInsi
 			Type:        pluginsdk.TypeSet,
 			Optional:    true,
 			ForceNew:    true,
+			Set:         pluginsdk.HashString,
+			ConflictsWith: []string{
+				schemaLocation + ".0.password",
+			},
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
-			},
-			Set: pluginsdk.HashString,
-			ConflictsWith: []string{
-				fmt.Sprintf("%s.0.password", schemaLocation),
 			},
 		},
 
@@ -1400,7 +1400,7 @@ func SchemaHDInsightNodeDefinitionKafka(schemaLocation string, definition HDInsi
 					Optional: true,
 					MaxItems: 1,
 					ConflictsWith: []string{
-						fmt.Sprintf("%s.0.autoscale.0.recurrence", schemaLocation),
+						schemaLocation + ".0.autoscale.0.recurrence",
 					},
 					Elem: &pluginsdk.Resource{
 						Schema: map[string]*pluginsdk.Schema{
@@ -1419,7 +1419,7 @@ func SchemaHDInsightNodeDefinitionKafka(schemaLocation string, definition HDInsi
 				}
 				if definition.CanAutoScaleOnSchedule {
 					autoScales["capacity"].ConflictsWith = []string{
-						fmt.Sprintf("%s.0.autoscale.0.recurrence", schemaLocation),
+						schemaLocation + ".0.autoscale.0.recurrence",
 					}
 				}
 			}
@@ -1471,7 +1471,7 @@ func SchemaHDInsightNodeDefinitionKafka(schemaLocation string, definition HDInsi
 				}
 				if definition.CanAutoScaleByCapacity {
 					autoScales["recurrence"].ConflictsWith = []string{
-						fmt.Sprintf("%s.0.autoscale.0.capacity", schemaLocation),
+						schemaLocation + ".0.autoscale.0.capacity",
 					}
 				}
 			}
@@ -1498,9 +1498,9 @@ func SchemaHDInsightNodeDefinitionKafka(schemaLocation string, definition HDInsi
 
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
-		MaxItems: 1,
 		Required: required,
 		Optional: !required,
+		MaxItems: 1,
 		Elem: &pluginsdk.Resource{
 			Schema: result,
 		},
@@ -1543,7 +1543,7 @@ func ExpandHDInsightNodeDefinition(name string, input []any, definition HDInsigh
 			Subnet: pointer.To(subnetId),
 		}
 	} else if (virtualNetworkSpecified && !subnetSpecified) || (subnetSpecified && !virtualNetworkSpecified) {
-		return nil, fmt.Errorf("`virtual_network_id` and `subnet_id` must both either be set or empty")
+		return nil, errors.New("`virtual_network_id` and `subnet_id` must both either be set or empty")
 	}
 
 	if password != "" {
@@ -1558,7 +1558,7 @@ func ExpandHDInsightNodeDefinition(name string, input []any, definition HDInsigh
 		}
 
 		if len(sshKeys) == 0 {
-			return nil, fmt.Errorf("either a `password` or `ssh_key` must be specified")
+			return nil, errors.New("either a `password` or `ssh_key` must be specified")
 		}
 
 		role.OsProfile.LinuxOperatingSystemProfile.SshProfile = &clusters.SshProfile{

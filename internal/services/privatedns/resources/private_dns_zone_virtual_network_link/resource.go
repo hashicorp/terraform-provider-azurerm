@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/virtualnetworklinks"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,13 +14,14 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourcePrivateDnsZoneVirtualNetworkLinkCreateUpdate,
-		Read:     resourcePrivateDnsZoneVirtualNetworkLinkRead,
-		Update:   resourcePrivateDnsZoneVirtualNetworkLinkCreateUpdate,
-		Delete:   resourcePrivateDnsZoneVirtualNetworkLinkDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&virtualnetworklinks.VirtualNetworkLinkId{}),
+		Description: "Enables you to manage Private DNS zone Virtual Network Links. These Links enable DNS resolution and registration inside Azure Virtual Networks using Azure Private DNS.",
+		Create:      resourcePrivateDnsZoneVirtualNetworkLinkCreateUpdate,
+		Read:        resourcePrivateDnsZoneVirtualNetworkLinkRead,
+		Update:      resourcePrivateDnsZoneVirtualNetworkLinkCreateUpdate,
+		Delete:      resourcePrivateDnsZoneVirtualNetworkLinkDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&virtualnetworklinks.VirtualNetworkLinkId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualnetworklinks.VirtualNetworkLinkId{}),
 		},
 

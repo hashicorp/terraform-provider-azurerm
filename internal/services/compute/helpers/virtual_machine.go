@@ -5,7 +5,7 @@ package helpers
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"math"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2022-03-03/galleryapplicationversions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -140,7 +139,7 @@ func VirtualMachineOSDiskSchema() *pluginsdk.Schema {
 						string(virtualmachines.StorageAccountTypesStandardSSDZRS),
 						string(virtualmachines.StorageAccountTypesPremiumZRS),
 					}, false),
-					DiffSuppressFunc: func(_, oldVal, newVal string, d *schema.ResourceData) bool {
+					DiffSuppressFunc: func(_, oldVal, newVal string, d *pluginsdk.ResourceData) bool {
 						// When specifying an existing disk to use as the O/S disk, this value cannot be specified
 						// so we must suppress the Diff/ForceNew
 						existingDiskId, _ := pluginsdk.GoValueFromTerraformValue[string](d.GetRawConfig().AsValueMap()["os_managed_disk_id"])
@@ -159,6 +158,9 @@ func VirtualMachineOSDiskSchema() *pluginsdk.Schema {
 					Optional: true,
 					ForceNew: true,
 					MaxItems: 1,
+					ConflictsWith: []string{
+						"os_managed_disk_id",
+					},
 					Elem: &pluginsdk.Resource{
 						Schema: map[string]*pluginsdk.Schema{
 							"option": {
@@ -178,18 +180,15 @@ func VirtualMachineOSDiskSchema() *pluginsdk.Schema {
 							},
 						},
 					},
-					ConflictsWith: []string{
-						"os_managed_disk_id",
-					},
 				},
 
 				"disk_encryption_set_id": {
-					Description: "The ID of the Disk Encryption Set which should be used to Encrypt this OS Disk.",
-					Type:        pluginsdk.TypeString,
-					Optional:    true,
+					Description:  "The ID of the Disk Encryption Set which should be used to Encrypt this OS Disk.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: validation.AsGeneratedID(commonids.ParseDiskEncryptionSetIDInsensitively),
 					// the Compute/VM API is broken and returns the Resource Group name in UPPERCASE
 					DiffSuppressFunc: suppress.CaseDifference,
-					ValidateFunc:     validation.AsGeneratedID(commonids.ParseDiskEncryptionSetIDInsensitively),
 					ConflictsWith:    []string{"os_disk.0.secure_vm_disk_encryption_set_id"},
 				},
 
@@ -206,8 +205,8 @@ func VirtualMachineOSDiskSchema() *pluginsdk.Schema {
 					Description: "The name which should be used for the Internal OS Disk.",
 					Type:        pluginsdk.TypeString,
 					Optional:    true,
-					ForceNew:    true,
 					Computed:    true, // azignore:AZS007 - pre-existing violation
+					ForceNew:    true,
 					ConflictsWith: []string{
 						"os_managed_disk_id",
 					},
@@ -277,7 +276,7 @@ func ExpandVirtualMachineOSDisk(input []any, osType virtualmachines.OperatingSys
 	}
 	if secureVMDiskEncryptionId := raw["secure_vm_disk_encryption_set_id"].(string); secureVMDiskEncryptionId != "" {
 		if virtualmachines.SecurityEncryptionTypesDiskWithVMGuestState != virtualmachines.SecurityEncryptionTypes(securityEncryptionType) {
-			return nil, fmt.Errorf("`secure_vm_disk_encryption_set_id` can only be specified when `security_encryption_type` is set to `DiskWithVMGuestState`")
+			return nil, errors.New("`secure_vm_disk_encryption_set_id` can only be specified when `security_encryption_type` is set to `DiskWithVMGuestState`")
 		}
 		disk.ManagedDisk.SecurityProfile.DiskEncryptionSet = &virtualmachines.SubResource{
 			Id: pointer.To(secureVMDiskEncryptionId),
@@ -291,7 +290,7 @@ func ExpandVirtualMachineOSDisk(input []any, osType virtualmachines.OperatingSys
 	if diffDiskSettingsRaw := raw["diff_disk_settings"].([]any); len(diffDiskSettingsRaw) > 0 {
 		if caching != string(virtualmachines.CachingTypesReadOnly) {
 			// Restriction per https://learn.microsoft.com/azure/virtual-machines/ephemeral-os-disks-deploy#vm-template-deployment
-			return nil, fmt.Errorf("`diff_disk_settings` can only be set when `caching` is set to `ReadOnly`")
+			return nil, errors.New("`diff_disk_settings` can only be set when `caching` is set to `ReadOnly`")
 		}
 
 		diffDiskRaw := diffDiskSettingsRaw[0].(map[string]any)
@@ -368,17 +367,17 @@ func FlattenVirtualMachineOSDisk(ctx context.Context, disksClient *disks.DisksCl
 			if !response.WasNotFound(disk.HttpResponse) {
 				// whilst this is available as `input.ManagedDisk.StorageAccountType` it's not returned there
 				// however it's only available there for ephemeral os disks
-				if disk.Model.Sku != nil && storageAccountType == "" {
+				if disk.Model != nil && disk.Model.Sku != nil && storageAccountType == "" {
 					storageAccountType = string(*disk.Model.Sku.Name)
 				}
 
 				// same goes for Disk Size GB apparently
-				if diskSizeGb == 0 && disk.Model.Properties != nil && disk.Model.Properties.DiskSizeGB != nil {
+				if diskSizeGb == 0 && disk.Model != nil && disk.Model.Properties != nil && disk.Model.Properties.DiskSizeGB != nil {
 					diskSizeGb = int(*disk.Model.Properties.DiskSizeGB)
 				}
 
 				// same goes for Disk Encryption Set Id apparently
-				if disk.Model.Properties.Encryption != nil && disk.Model.Properties.Encryption.DiskEncryptionSetId != nil {
+				if disk.Model != nil && disk.Model.Properties != nil && disk.Model.Properties.Encryption != nil && disk.Model.Properties.Encryption.DiskEncryptionSetId != nil {
 					diskEncryptionSetId = *disk.Model.Properties.Encryption.DiskEncryptionSetId
 				}
 			}
@@ -422,10 +421,10 @@ func VirtualMachineOsImageNotificationSchema() *pluginsdk.Schema {
 					Description: "Length of time a notification to be sent to the VM on the instance metadata server till the VM gets OS upgraded.",
 					Type:        pluginsdk.TypeString,
 					Optional:    true,
+					Default:     "PT15M",
 					ValidateFunc: validation.StringInSlice([]string{
 						"PT15M",
 					}, false),
-					Default: "PT15M",
 				},
 			},
 		},
@@ -449,8 +448,8 @@ func VirtualMachineTerminationNotificationSchema() *pluginsdk.Schema {
 					Description:  "Length of time (in minutes, between `5` and `15`) a notification to be sent to the VM on the instance metadata server till the VM gets deleted. The time duration should be specified in ISO 8601 format.",
 					Type:         pluginsdk.TypeString,
 					Optional:     true,
-					ValidateFunc: validation.ISO8601DurationBetween("PT5M", "PT15M"),
 					Default:      "PT5M",
+					ValidateFunc: validation.ISO8601DurationBetween("PT5M", "PT15M"),
 				},
 			},
 		},
@@ -531,6 +530,9 @@ func VirtualMachineGalleryApplicationSchema() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Optional: true,
 		MaxItems: 100,
+		ConflictsWith: []string{
+			"os_managed_disk_id",
+		},
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"version_id": {
@@ -578,9 +580,6 @@ func VirtualMachineGalleryApplicationSchema() *pluginsdk.Schema {
 					Default:     false,
 				},
 			},
-		},
-		ConflictsWith: []string{
-			"os_managed_disk_id",
 		},
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/privatedns/2024-06-01/privatedns"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,14 +14,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourcePrivateDnsARecordCreateUpdate,
-		Read:   resourcePrivateDnsARecordRead,
-		Update: resourcePrivateDnsARecordCreateUpdate,
-		Delete: resourcePrivateDnsARecordDelete,
+		Description: "Enables you to manage DNS A Records within Azure Private DNS.",
+		Create:      resourcePrivateDnsARecordCreateUpdate,
+		Read:        resourcePrivateDnsARecordRead,
+		Update:      resourcePrivateDnsARecordCreateUpdate,
+		Delete:      resourcePrivateDnsARecordDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentityThen(&privatedns.RecordTypeId{}, resourcePrivateDnsARecordImporter),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&privatedns.RecordTypeId{}),
 		},
 

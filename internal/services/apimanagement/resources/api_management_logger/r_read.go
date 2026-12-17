@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/logger"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementLoggerRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.LoggerClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).LoggerClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := logger.ParseLoggerID(d.Id())
@@ -45,7 +45,7 @@ func resourceApiManagementLoggerRead(d *pluginsdk.ResourceData, meta any) error 
 			d.Set("buffered", pointer.From(props.IsBuffered))
 			d.Set("description", pointer.From(props.Description))
 			if err := d.Set("eventhub", flattenApiManagementLoggerEventHub(d, props)); err != nil {
-				return fmt.Errorf("setting `eventhub`: %s", err)
+				return fmt.Errorf("setting `eventhub`: %+v", err)
 			}
 		}
 	}

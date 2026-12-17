@@ -5,6 +5,7 @@ package site_recovery_vmware_replicated_vm
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -15,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationprotecteditems"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -23,11 +26,11 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.RecoveryServices.ReplicationProtectedItemsClient
-			fabricClient := metadata.Client.RecoveryServices.FabricClient
-			containerClient := metadata.Client.RecoveryServices.ProtectionContainerClient
-			vmwareMachinesClient := metadata.Client.RecoveryServices.VMWareMachinesClient
-			runAsAccountsClient := metadata.Client.RecoveryServices.VMWareRunAsAccountsClient
+			client := recoveryservicesclient.From(metadata.Client).ReplicationProtectedItemsClient
+			fabricClient := recoveryservicesclient.From(metadata.Client).FabricClient
+			containerClient := recoveryservicesclient.From(metadata.Client).ProtectionContainerClient
+			vmwareMachinesClient := recoveryservicesclient.From(metadata.Client).VMWareMachinesClient
+			runAsAccountsClient := recoveryservicesclient.From(metadata.Client).VMWareRunAsAccountsClient
 
 			var model SiteRecoveryReplicatedVmVMwareModel
 			err := metadata.Decode(&model)
@@ -37,7 +40,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			vaultId, err := replicationprotecteditems.ParseVaultID(model.RecoveryVaultId)
 			if err != nil {
-				return fmt.Errorf("parsing vault id %q: %+v", model.RecoveryVaultId, err)
+				return err
 			}
 
 			containerId, err := fetchSiteRecoveryContainerId(ctx, containerClient, vaultId.ID())
@@ -47,13 +50,13 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			parsedContainerId, err := replicationprotecteditems.ParseReplicationProtectionContainerID(containerId)
 			if err != nil {
-				return fmt.Errorf("parse %s: %+v", containerId, err)
+				return err
 			}
 
 			id := replicationprotecteditems.NewReplicationProtectedItemID(parsedContainerId.SubscriptionId, parsedContainerId.ResourceGroupName, parsedContainerId.VaultName, parsedContainerId.ReplicationFabricName, parsedContainerId.ReplicationProtectionContainerName, model.Name)
 			fabricId := replicationfabrics.NewReplicationFabricID(parsedContainerId.SubscriptionId, parsedContainerId.ResourceGroupName, parsedContainerId.VaultName, parsedContainerId.ReplicationFabricName)
 
-			if !metadata.Client.Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 				existing, err := client.Get(ctx, id)
 				if err != nil {
 					if !response.WasNotFound(existing.HttpResponse) {
@@ -180,7 +183,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			deadline, ok := ctx.Deadline()
 			if !ok {
-				return fmt.Errorf("internal-error: context had no deadline")
+				return errors.New("internal-error: context had no deadline")
 			}
 			stateConf := &pluginsdk.StateChangeConf{
 				Pending: []string{"Pending"},
@@ -203,7 +206,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					// The `protectionState` has pretty much enums, and will changes in the duration of replicate.
 					// While failed ones and canceled ones have common pattern.
 					if strings.HasSuffix(protectionState, "Failed") || strings.HasPrefix(protectionState, "Cancel") {
-						return resp, protectionState, fmt.Errorf("replicate failed or canceled")
+						return resp, protectionState, errors.New("replicate failed or canceled")
 					}
 
 					return resp, "Pending", nil
@@ -213,7 +216,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-				return fmt.Errorf("waiting for %s to be fully protected: %s", id, err)
+				return fmt.Errorf("waiting for %s to be fully protected: %+v", id, err)
 			}
 
 			// it needs an additional update to set the network interface.

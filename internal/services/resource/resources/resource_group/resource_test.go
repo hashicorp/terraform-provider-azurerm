@@ -17,7 +17,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/resourcegroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -133,7 +135,7 @@ func TestAccResourceGroup_withNestedItemsAndFeatureFlag(t *testing.T) {
 	})
 }
 
-func (r ResourceGroupResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ResourceGroupResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseResourceGroupIDInsensitively(state.ID)
 	if err != nil {
 		return nil, err
@@ -141,7 +143,7 @@ func (r ResourceGroupResource) Destroy(ctx context.Context, client *clients.Clie
 
 	opts := resourcegroups.DefaultDeleteOperationOptions()
 	opts.ForceDeletionTypes = pointer.To("Microsoft.Compute/virtualMachines,Microsoft.Compute/virtualMachineScaleSets")
-	if resp, err := client.Resource.ResourceGroupsClient.Delete(ctx, *id, opts); err != nil {
+	if resp, err := resourceclient.From(client).ResourceGroupsClient.Delete(ctx, *id, opts); err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("deleting test %s: %+v", *id, err)
 		}
@@ -154,13 +156,13 @@ func (r ResourceGroupResource) Destroy(ctx context.Context, client *clients.Clie
 	return pointer.To(true), nil
 }
 
-func (r ResourceGroupResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ResourceGroupResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseResourceGroupIDInsensitively(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Resource.ResourceGroupsClient.Get(ctx, *id)
+	resp, err := resourceclient.From(client).ResourceGroupsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -168,9 +170,9 @@ func (r ResourceGroupResource) Exists(ctx context.Context, client *clients.Clien
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ResourceGroupResource) createNetworkOutsideTerraform(name string) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-		client := clients.Network.VirtualNetworks
+func (r ResourceGroupResource) createNetworkOutsideTerraform(name string) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+		client := networkclient.From(clients).VirtualNetworks
 
 		id, err := commonids.ParseResourceGroupID(state.ID)
 		if err != nil {

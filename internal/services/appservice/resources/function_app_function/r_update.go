@@ -6,6 +6,7 @@ package function_app_function
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -21,7 +23,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			id, err := webapps.ParseFunctionID(metadata.ResourceData.Id())
 			if err != nil {
@@ -36,8 +38,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.GetFunction(ctx, *id)
-			if err != nil || existing.Model == nil || existing.Model.Properties == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving %s: %+v", *id, err)
+			}
+
+			if existing.Model == nil || existing.Model.Properties == nil {
+				return fmt.Errorf("retrieving %s: `model` or `properties` was nil", *id)
 			}
 
 			model := *existing.Model
@@ -45,7 +51,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			if metadata.ResourceData.HasChange("config_json") {
 				var confJSON any
 				if err = json.Unmarshal([]byte(appFunction.ConfigJSON), &confJSON); err != nil {
-					return fmt.Errorf("error preparing config data to send: %+v", err)
+					return fmt.Errorf("preparing config data to send: %+v", err)
 				}
 				model.Properties.Config = pointer.To(confJSON)
 			}
@@ -60,7 +66,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			deadline, ok := ctx.Deadline()
 			if !ok {
-				return fmt.Errorf("internal-error: context had no deadline")
+				return errors.New("internal-error: context had no deadline")
 			}
 
 			updateWait := &pluginsdk.StateChangeConf{

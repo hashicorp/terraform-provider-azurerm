@@ -11,13 +11,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2022-10-01/tables"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loganalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loganalytics/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.LogAnalytics.TablesClient
+			client := loganalyticsclient.From(metadata.Client).TablesClient
 			id, err := tables.ParseTableID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -30,7 +31,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading Log Analytics Workspace Table %s: %v", id, err)
+				return fmt.Errorf("reading Log Analytics Workspace Table %s: %+v", id, err)
 			}
 
 			if model := existing.Model; model != nil {
@@ -63,7 +64,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					}
 
 					if err := client.UpdateThenPoll(ctx, *id, updateInput); err != nil {
-						return fmt.Errorf("failed to update table: %s: %+v", id.TableName, err)
+						return fmt.Errorf("updating table: %s: %+v", id.TableName, err)
 					}
 				}
 			}

@@ -6,25 +6,15 @@ package linux_virtual_machine_scale_set
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -54,8 +44,8 @@ func RegisterResource() *pluginsdk.Resource {
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// Removing existing zones is currently not supported for Virtual Machine Scale Sets
 			pluginsdk.ForceNewIfChange("zones", func(ctx context.Context, old, new, meta any) bool {
-				oldZones := zones.ExpandUntyped(old.(*schema.Set).List())
-				newZones := zones.ExpandUntyped(new.(*schema.Set).List())
+				oldZones := zones.ExpandUntyped(old.(*pluginsdk.Set).List())
+				newZones := zones.ExpandUntyped(new.(*pluginsdk.Set).List())
 
 				for _, ov := range oldZones {
 					found := slices.Contains(newZones, ov)
@@ -76,11 +66,11 @@ func RegisterResource() *pluginsdk.Resource {
 					auxiliarySku := raw["auxiliary_sku"].(string)
 
 					if auxiliaryMode != "" && auxiliarySku == "" {
-						return fmt.Errorf("when `auxiliary_mode` is set, `auxiliary_sku` must also be set")
+						return errors.New("when `auxiliary_mode` is set, `auxiliary_sku` must also be set")
 					}
 
 					if auxiliarySku != "" && auxiliaryMode == "" {
-						return fmt.Errorf("when `auxiliary_sku` is set, `auxiliary_mode` must also be set")
+						return errors.New("when `auxiliary_sku` is set, `auxiliary_mode` must also be set")
 					}
 				}
 
@@ -99,7 +89,7 @@ func RegisterResource() *pluginsdk.Resource {
 				oldCRG, _ := d.GetChange("capacity_reservation_group_id")
 				oldZones, _ := d.GetChange("zones")
 				// In-place association is only supported when adding a CRG to an already-zonal scale set. Updating or de-associating still requires a force new (actually requires deallocation).
-				return oldZones.(*schema.Set).Len() == 0 || oldCRG.(string) != ""
+				return oldZones.(*pluginsdk.Set).Len() == 0 || oldCRG.(string) != ""
 			}),
 		),
 	}

@@ -16,20 +16,21 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/custompollers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ManagementGroups.GroupsClient
-	accountClient := meta.(*clients.Client)
-	ctx, cancel := timeouts.ForCreateUpdate(meta.(*clients.Client).StopContext, d)
+	client := managementgroupclient.From(meta).GroupsClient
+	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
-	armTenantID := meta.(*clients.Client).Account.TenantId
+	armTenantID := account.From(meta).TenantId
 
 	var groupName string
 	if v := d.Get("name"); v != "" {
@@ -42,18 +43,18 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	id := commonids.NewManagementGroupID(groupName)
 
-	tenantID := accountClient.Account.TenantId
+	tenantID := account.From(meta).TenantId
 	tenantScopedID := parse.NewTenantScopedManagementGroupID(tenantID, id.GroupId)
 	d.Set("tenant_scoped_id", tenantScopedID.TenantScopedID())
 
 	parentManagementGroupId := d.Get("parent_management_group_id").(string)
 	if parentManagementGroupId == "" {
-		parentManagementGroupId = fmt.Sprintf("/providers/Microsoft.Management/managementGroups/%s", armTenantID)
+		parentManagementGroupId = "/providers/Microsoft.Management/managementGroups/" + armTenantID
 	}
 
 	recurse := false
 	if d.IsNewResource() {
-		if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+		if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 			existing, err := client.Get(ctx, id, managementgroups.GetOperationOptions{
 				CacheControl: &managementGroupCacheControl,
 				Expand:       pointer.To(managementgroups.ExpandChildren),
@@ -62,7 +63,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 			if err != nil {
 				// 403 is returned if group does not exist, bug tracked at: https://github.com/Azure/azure-rest-api-specs/issues/9549
 				if !response.WasNotFound(existing.HttpResponse) && !response.WasForbidden(existing.HttpResponse) {
-					return fmt.Errorf("unable to check for presence of existing Management Group %q: %s", groupName, err)
+					return fmt.Errorf("unable to check for presence of existing Management Group %q: %+v", groupName, err)
 				}
 			}
 			if !response.WasNotFound(existing.HttpResponse) && !response.WasForbidden(existing.HttpResponse) {
@@ -116,7 +117,7 @@ func resourceManagementGroupCreateUpdate(d *pluginsdk.ResourceData, meta any) er
 		RetryErrorStatusCodes: []int{http.StatusForbidden},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("failed waiting for read on Managementgroup %q", groupName)
+		return fmt.Errorf("waiting for read on Managementgroup %q", groupName)
 	}
 
 	resp, err := client.Get(ctx, id, managementgroups.GetOperationOptions{

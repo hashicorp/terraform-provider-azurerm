@@ -5,6 +5,7 @@ package postgresql_flexible_server_virtual_endpoint
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/virtualendpoints"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -22,7 +24,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			var virtualEndpoint PostgresqlFlexibleServerVirtualEndpointModel
-			client := metadata.Client.Postgres.VirtualEndpointClient
+			client := postgresclient.From(metadata.Client).VirtualEndpointClient
 
 			if err := metadata.Decode(&virtualEndpoint); err != nil {
 				return err
@@ -43,7 +45,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 					if _, err = client.Get(ctx, virtualEndpointId); err != nil {
 						return fmt.Errorf("retrieving %s: %+v", virtualEndpointId, err)
 					}
-					return fmt.Errorf("a fail-over has occurred and the `source_server_id` in the config is no longer the SourceServerId for the virtual endpoint. If you wish to change the `replica_server_id`, remove this resource from state and reimport it back in with the `replica_server_id` and `source_server_id` swapped")
+					return errors.New("a fail-over has occurred and the `source_server_id` in the config is no longer the SourceServerId for the virtual endpoint. If you wish to change the `replica_server_id`, remove this resource from state and reimport it back in with the `replica_server_id` and `source_server_id` swapped")
 				}
 				return fmt.Errorf("retrieving %s: %+v", virtualEndpointId, err)
 			}

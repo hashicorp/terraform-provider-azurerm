@@ -10,15 +10,16 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/volumes"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).NetApp.VolumeClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := netappclient.From(meta).VolumeClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := volumes.ParseVolumeID(d.Id())
@@ -32,7 +33,7 @@ func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	// Preventing unintentional severe data loss
-	if meta.(*clients.Client).Features.NetApp.PreventVolumeDestruction {
+	if features.From(meta).NetApp.PreventVolumeDestruction {
 		return fmt.Errorf("deleting NetApp Volume %q (Resource Group %q) is not allowed due to prevent_volume_destruction feature flag", id.VolumeName, id.ResourceGroupName)
 	}
 
@@ -67,7 +68,7 @@ func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
 				// Breaking replication
 				// Can't use VolumesBreakReplicationThenPoll because from time to time the LRO SDK fails,
 				// please see Pandora's issue: https://github.com/hashicorp/pandora/issues/4571
-				if _, err = client.BreakReplication(ctx, *replicaVolumeId, volumes.BreakReplicationRequest{
+				if _, err = client.BreakReplication(ctx, *replicaVolumeId, volumes.BreakReplicationRequest{ // azignore:AZR017 - the SDK's wait fails at times (pandora#4571), WaitForReplMirrorState waits instead
 					ForceBreakReplication: pointer.To(true),
 				}); err != nil {
 					return fmt.Errorf("breaking replication for %s: %+v", *replicaVolumeId, err)
@@ -81,7 +82,7 @@ func resourceNetAppVolumeDelete(d *pluginsdk.ResourceData, meta any) error {
 			}
 
 			// Deleting replication and waiting for it to fully complete the operation
-			if _, err = client.DeleteReplication(ctx, *replicaVolumeId); err != nil {
+			if _, err = client.DeleteReplication(ctx, *replicaVolumeId); err != nil { // azignore:AZR017 - the SDK's wait fails at times (pandora#4571), WaitForReplicationDeletion waits instead
 				return fmt.Errorf("deleting replicate %s: %+v", *replicaVolumeId, err)
 			}
 

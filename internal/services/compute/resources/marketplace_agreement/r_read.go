@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/marketplaceordering/2015-06-01/agreements"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Compute.MarketplaceAgreementsClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := computeclient.From(meta).MarketplaceAgreementsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := agreements.ParsePlanID(d.Id())
@@ -33,7 +33,7 @@ func resourceMarketplaceAgreementRead(d *pluginsdk.ResourceData, meta any) error
 			return nil
 		}
 
-		return fmt.Errorf("retrieving the Marketplace Terms for %s: %s", id, err)
+		return fmt.Errorf("retrieving the Marketplace Terms for %s: %+v", id, err)
 	}
 
 	d.Set("publisher", id.PublisherId)

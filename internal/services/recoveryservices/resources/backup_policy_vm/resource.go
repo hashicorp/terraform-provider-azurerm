@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2024-10-01/protectionpolicies"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,14 +16,15 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceBackupProtectionPolicyVMCreate,
-		Read:   resourceBackupProtectionPolicyVMRead,
-		Update: resourceBackupProtectionPolicyVMUpdate,
-		Delete: resourceBackupProtectionPolicyVMDelete,
+		Description: "Manages an Azure Backup VM Backup Policy.",
+		Create:      resourceBackupProtectionPolicyVMCreate,
+		Read:        resourceBackupProtectionPolicyVMRead,
+		Update:      resourceBackupProtectionPolicyVMUpdate,
+		Delete:      resourceBackupProtectionPolicyVMDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&protectionpolicies.BackupPolicyId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&protectionpolicies.BackupPolicyId{}),
 		},
 

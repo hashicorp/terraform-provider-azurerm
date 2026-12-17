@@ -7,7 +7,6 @@ import (
 	"context"
 	"log"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +22,7 @@ func (s IoTHubRouteV0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"resource_group_name": {
-			Type:     schema.TypeString,
+			Type:     pluginsdk.TypeString,
 			Required: true,
 			ForceNew: true,
 		},
@@ -46,13 +45,13 @@ func (s IoTHubRouteV0ToV1) Schema() map[string]*pluginsdk.Schema {
 			Default:  "true",
 		},
 		"endpoint_names": {
-			Type: pluginsdk.TypeList,
+			Type:     pluginsdk.TypeList,
+			Required: true,
 			// Currently only one endpoint is allowed. With that comment from Microsoft, we'll leave this open to enhancement when they add multiple endpoint support.
 			MaxItems: 1,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
-			Required: true,
 		},
 		"enabled": {
 			Type:     pluginsdk.TypeBool,

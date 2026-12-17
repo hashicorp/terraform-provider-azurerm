@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironmentsstorages"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -45,19 +46,19 @@ func (r DataSource) Description() string {
 func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Container App Environment Storage.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: validate.ManagedEnvironmentStorageName,
-			Description:  "The name of the Container App Environment Storage.",
 		},
 
 		"container_app_environment_id": {
+			Description:  "The ID of the Container App Environment to which this storage belongs.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
 			ValidateFunc: managedenvironmentsstorages.ValidateManagedEnvironmentID,
-			Description:  "The ID of the Container App Environment to which this storage belongs.",
 		},
 	}
 }
@@ -65,27 +66,27 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"account_name": {
+			Description: "The Azure Storage Account in which the Share is located.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The Azure Storage Account in which the Share is located.",
 		},
 
 		"share_name": {
+			Description: "The name of the Azure Storage Share.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The name of the Azure Storage Share.",
 		},
 
 		"access_mode": {
+			Description: "The access mode to connect this storage to the Container App.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The access mode to connect this storage to the Container App.",
 		},
 
 		"nfs_server_url": {
+			Description: "The NFS server URL for the Azure File Share.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The NFS server URL for the Azure File Share.",
 		},
 	}
 }
@@ -94,7 +95,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.StorageClient
+			client := containerappsclient.From(metadata.Client).StorageClient
 
 			var state ContainerAppEnvironmentStorageDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

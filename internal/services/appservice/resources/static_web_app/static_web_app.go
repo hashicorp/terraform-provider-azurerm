@@ -4,7 +4,6 @@
 package static_web_app
 
 import (
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -28,12 +27,13 @@ const (
 func BasicAuthSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:      pluginsdk.TypeList,
-		MaxItems:  1,
 		Optional:  true,
 		Sensitive: true,
+		MaxItems:  1,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"password": {
+					Description:  "The password for the basic authentication access.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					Sensitive:    true,
@@ -41,8 +41,9 @@ func BasicAuthSchema() *pluginsdk.Schema {
 				},
 
 				"environments": {
-					Type:     pluginsdk.TypeString,
-					Required: true,
+					Description: "The Environment types to use the Basic Auth for access.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 					ValidateFunc: validation.StringInSlice([]string{
 						EnvironmentsTypeAllEnvironments,
 						EnvironmentsTypeStagingEnvironments,
@@ -59,10 +60,11 @@ func BasicAuthSchemaComputed() *pluginsdk.Schema {
 		Computed:  true,
 		Sensitive: true,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"environments": {
-					Type:     pluginsdk.TypeString,
-					Computed: true,
+					Description: "The Environment types which are configured to use Basic Auth access.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
 			},
 		},

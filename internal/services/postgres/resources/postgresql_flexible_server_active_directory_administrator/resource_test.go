@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/postgresql/2026-10-01/administratormicrosoftentras"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	postgresclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/postgres/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type PostgresqlFlexibleServerAdministratorResource struct{}
+type PostgresqlFlexibleServerActiveDirectoryAdministratorResource struct{}
 
 func TestAccPostgresqlFlexibleServerAdministrator_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_postgresql_flexible_server_active_directory_administrator", "test")
-	r := PostgresqlFlexibleServerAdministratorResource{}
+	r := PostgresqlFlexibleServerActiveDirectoryAdministratorResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -35,7 +36,7 @@ func TestAccPostgresqlFlexibleServerAdministrator_basic(t *testing.T) {
 
 func TestAccPostgresqlFlexibleServerAdministrator_requiresImport(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_postgresql_flexible_server_active_directory_administrator", "test")
-	r := PostgresqlFlexibleServerAdministratorResource{}
+	r := PostgresqlFlexibleServerActiveDirectoryAdministratorResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -53,7 +54,7 @@ func TestAccPostgresqlFlexibleServerAdministrator_requiresImport(t *testing.T) {
 
 func TestAccPostgresqlFlexibleServerAdministrator_disappears(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_postgresql_flexible_server_active_directory_administrator", "test")
-	r := PostgresqlFlexibleServerAdministratorResource{}
+	r := PostgresqlFlexibleServerActiveDirectoryAdministratorResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		data.DisappearsStep(acceptance.DisappearsStepData{
@@ -63,13 +64,13 @@ func TestAccPostgresqlFlexibleServerAdministrator_disappears(t *testing.T) {
 	})
 }
 
-func (r PostgresqlFlexibleServerAdministratorResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := administratormicrosoftentras.ParseAdministratorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Postgres.FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraGet(ctx, *id)
+	resp, err := postgresclient.From(clients).FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Postgresql AAD Administrator (%s): %+v", id.String(), err)
 	}
@@ -77,20 +78,20 @@ func (r PostgresqlFlexibleServerAdministratorResource) Exists(ctx context.Contex
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r PostgresqlFlexibleServerAdministratorResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := administratormicrosoftentras.ParseAdministratorID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err := client.Postgres.FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraDelete(ctx, *id); err != nil {
+	if _, err := postgresclient.From(client).FlexibleServerAdministratorsClient.AdministratorsMicrosoftEntraDelete(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting Postgresql AAD Administrator (%s): %+v", id.String(), err)
 	}
 
 	return pointer.To(true), nil
 }
 
-func (PostgresqlFlexibleServerAdministratorResource) basic(data acceptance.TestData) string {
+func (PostgresqlFlexibleServerActiveDirectoryAdministratorResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -138,7 +139,7 @@ resource "azurerm_postgresql_flexible_server_active_directory_administrator" "te
 `, data.RandomInteger, data.Locations.Primary)
 }
 
-func (r PostgresqlFlexibleServerAdministratorResource) requiresImport(data acceptance.TestData) string {
+func (r PostgresqlFlexibleServerActiveDirectoryAdministratorResource) requiresImport(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 %s
 

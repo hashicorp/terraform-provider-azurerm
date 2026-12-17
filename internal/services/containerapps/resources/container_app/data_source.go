@@ -16,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/containerapps"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containerappsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containerapps/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -107,22 +109,22 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 		},
 
 		"latest_revision_name": {
+			Description: "The name of the latest Container Revision.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The name of the latest Container Revision.",
 		},
 
 		"latest_revision_fqdn": {
+			Description: "The fully qualified domain name of the latest Container App.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
-			Description: "The fully qualified domain name of the latest Container App.",
 		},
 
 		"custom_domain_verification_id": {
+			Description: "The ID of the Custom Domain Verification for this Container App.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 			Sensitive:   true,
-			Description: "The ID of the Custom Domain Verification for this Container App.",
 		},
 
 		"workload_profile_name": {
@@ -155,8 +157,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ContainerApps.ContainerAppClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := containerappsclient.From(metadata.Client).ContainerAppClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var containerApp ContainerAppDataSourceModel
 			if err := metadata.Decode(&containerApp); err != nil {
