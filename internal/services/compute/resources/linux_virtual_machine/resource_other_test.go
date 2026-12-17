@@ -2958,7 +2958,6 @@ resource "azurerm_linux_virtual_machine" "test" {
   network_interface_ids = [
     azurerm_network_interface.test.id,
   ]
-  zone = 1
 
   admin_ssh_key {
     username   = "adminuser"

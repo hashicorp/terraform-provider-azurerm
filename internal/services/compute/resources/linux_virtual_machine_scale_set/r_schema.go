@@ -267,7 +267,6 @@ func resourceLinuxVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 			Description: "Whether secure boot should be enabled on the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"single_placement_group": {
@@ -320,7 +319,6 @@ func resourceLinuxVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 			Description: "Whether vTPM should be enabled on the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"zone_balance": {

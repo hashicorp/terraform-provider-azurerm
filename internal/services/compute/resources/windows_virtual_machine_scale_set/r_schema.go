@@ -268,7 +268,6 @@ func resourceWindowsVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema 
 			Description: "Whether Secure Boot and Trusted Launch is enabled for the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"single_placement_group": {
@@ -328,7 +327,6 @@ func resourceWindowsVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema 
 			Description: "Whether vTPM (Virtual Trusted Platform Module) and Trusted Launch is enabled for the Virtual Machine.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"winrm_listener": helpers.WinRmListenerSchema(),

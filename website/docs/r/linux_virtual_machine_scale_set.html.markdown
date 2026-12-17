@@ -216,7 +216,7 @@ resource "azurerm_linux_virtual_machine_scale_set" "example" {
 
 * `secret` - (Optional) One or more `secret` blocks as defined below.
 
-* `secure_boot_enabled` - (Optional) Specifies whether secure boot should be enabled on the virtual machine. Changing this forces a new resource to be created.
+* `secure_boot_enabled` - (Optional) Specifies whether secure boot should be enabled on the virtual machine.
 
 * `single_placement_group` - (Optional) Should this Virtual Machine Scale Set be limited to a Single Placement Group, which means the number of instances will be capped at 100 Virtual Machines. Defaults to `true`.
 
@@ -240,7 +240,7 @@ resource "azurerm_linux_virtual_machine_scale_set" "example" {
 
 * `user_data` - (Optional) The Base64-Encoded User Data which should be used for this Virtual Machine Scale Set.
 
-* `vtpm_enabled` - (Optional) Specifies whether vTPM should be enabled on the virtual machine. Changing this forces a new resource to be created.
+* `vtpm_enabled` - (Optional) Specifies whether vTPM should be enabled on the virtual machine.
 
 * `zone_balance` - (Optional) Should the Virtual Machines in this Scale Set be strictly evenly distributed across Availability Zones? Defaults to `false`. Changing this forces a new resource to be created.
 
