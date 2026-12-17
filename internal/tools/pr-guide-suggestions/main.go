@@ -27,12 +27,13 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tools/pr-guide-suggestions/rules"
 )
 
-// defaultPathspecs restrict diff mode to resource and data source files,
-// matching the pr-guide-suggestions workflow's trigger paths.
+// defaultPathspecs restrict diff mode to the non-test files in a resource's
+// folder (internal/services/<service>/resources/<resource>/), where resource
+// and data source schemas are defined, matching the pr-guide-suggestions
+// workflow's trigger paths.
 var defaultPathspecs = []string{
-	":(glob)internal/services/**/*_resource.go",
-	":(glob)internal/services/**/*_data_source.go",
-	":(glob)internal/services/**/*_datasource.go",
+	":(glob)internal/services/*/resources/*/*.go",
+	":(glob,exclude)internal/services/*/resources/*/*_test.go",
 }
 
 func main() {

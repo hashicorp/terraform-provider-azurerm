@@ -15,10 +15,8 @@ on:
       - '.github/workflows/pr-check-guide-suggestions.yaml'
       - 'internal/tools/pr-guide-suggestions/**'
       - 'scripts/checks/pr-guide-suggestions.sh'
-      - 'scripts/checks/pr-guide-suggestions.sh'
-      - 'internal/services/**/*_resource.go'
-      - 'internal/services/**/*_data_source.go'
-      - 'internal/services/**/*_datasource.go'
+      - 'internal/services/*/resources/*/*.go'
+      - '!internal/services/*/resources/*/*_test.go'
 
 concurrency:
   group: 'pr-guide-suggestions-${{ github.head_ref }}'
