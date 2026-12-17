@@ -41,3 +41,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r Resource) ResourceType() string {
 	return "azurerm_user_assigned_identity"
 }
+
+func (r Resource) Description() string {
+	return "Manages a User Assigned Identity."
+}

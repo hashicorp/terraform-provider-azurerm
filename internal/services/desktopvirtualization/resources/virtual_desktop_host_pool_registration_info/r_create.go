@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceVirtualDesktopHostPoolRegistrationInfoCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a token on the host pool, which always has one
 	client := desktopvirtualizationclient.From(meta).HostPoolsClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()

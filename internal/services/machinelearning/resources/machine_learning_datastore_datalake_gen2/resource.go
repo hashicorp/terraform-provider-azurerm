@@ -15,6 +15,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_machine_learning_datastore_datalake_gen2"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Machine Learning Data Lake Gen2 DataStore."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return datastore.ValidateDataStoreID
 }

@@ -31,8 +31,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 
 			existing, err := client.Get(ctx, *id)
-			if err != nil || existing.Model == nil || existing.Model.Properties == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving %s for update: %+v", *id, err)
+			}
+
+			if existing.Model == nil || existing.Model.Properties == nil {
+				return fmt.Errorf("retrieving %s for update: `model` or `properties` was nil", *id)
 			}
 
 			// Populate the secrets from the List API to prevent accidental removal.

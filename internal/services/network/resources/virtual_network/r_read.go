@@ -4,9 +4,12 @@
 package virtual_network
 
 import (
-	"bytes"
+	"cmp"
 	"context"
 	"fmt"
+	"maps"
+	"slices"
+	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -43,20 +46,80 @@ func resourceVirtualNetworkRead(d *pluginsdk.ResourceData, meta any) error {
 	return nil
 }
 
-func resourceAzureSubnetHash(v any) int {
-	var buf bytes.Buffer
+func resourceVirtualNetworkSchemaSubnetHash(subnetResource *pluginsdk.Resource) pluginsdk.SchemaSetFunc {
+	baseHash := pluginsdk.HashResource(subnetResource)
 
-	if m, ok := v.(map[string]any); ok {
-		buf.WriteString(m["name"].(string))
-		if v, ok := m["address_prefix"]; ok {
-			buf.WriteString(v.(string))
+	return func(v any) int {
+		m, ok := v.(map[string]any)
+		if !ok {
+			return 0
 		}
-		if v, ok := m["security_group"]; ok {
-			buf.WriteString(v.(string))
+
+		// Sort service endpoints by (service, network_identifier) so their order doesn't affect the set hash.
+		if endpoints, ok := m["service_endpoint"].([]any); ok && len(endpoints) > 1 {
+			sorted := slices.Clone(endpoints)
+			slices.SortFunc(sorted, compareServiceEndpointMaps)
+
+			m = maps.Clone(m)
+			m["service_endpoint"] = sorted
 		}
+
+		return baseHash(m)
+	}
+}
+
+// virtualNetworkSubnetServiceEndpointDiffSuppress suppresses reorder-only diffs on
+// `subnet.<hash>.service_endpoint` when diffSet runs its `all = true` pass (e.g. when a sibling subnet changes).
+func virtualNetworkSubnetServiceEndpointDiffSuppress(k, _, _ string, d *pluginsdk.ResourceData) bool {
+	if d == nil {
+		return false
 	}
 
-	return pluginsdk.HashString(buf.String())
+	// k is of the form "subnet.<hash>.service_endpoint.<idx>.<field>" or "subnet.<hash>.service_endpoint.#"
+	parts := strings.Split(k, ".")
+	if len(parts) < 3 || parts[0] != "subnet" || parts[2] != "service_endpoint" {
+		return false
+	}
+
+	oldRaw, newRaw := d.GetChange(strings.Join(parts[:3], "."))
+	oldList, okOld := oldRaw.([]any)
+	newList, okNew := newRaw.([]any)
+	if !okOld || !okNew || len(oldList) == 0 || len(oldList) != len(newList) {
+		return false
+	}
+
+	// d.GetChange on a removed set element's sub-key falls back to state via ReadFieldMerge,
+	// which would falsely suppress removal of the old set element and leave a corrupt partial subnet.
+	// If the old and new lists are already in the same order and equal, there is nothing to suppress,
+	// and this will also avoid a suppression if the subnet is being removed entirely
+	// (which would otherwise be suppressed if the service endpoints are equal).
+	if slices.EqualFunc(oldList, newList, func(a, b any) bool { return compareServiceEndpointMaps(a, b) == 0 }) {
+		return false
+	}
+
+	oldSorted := slices.Clone(oldList)
+	newSorted := slices.Clone(newList)
+	slices.SortFunc(oldSorted, compareServiceEndpointMaps)
+	slices.SortFunc(newSorted, compareServiceEndpointMaps)
+
+	return slices.EqualFunc(oldSorted, newSorted, func(a, b any) bool {
+		return compareServiceEndpointMaps(a, b) == 0
+	})
+}
+
+func compareServiceEndpointMaps(a, b any) int {
+	aMap, _ := a.(map[string]any)
+	bMap, _ := b.(map[string]any)
+
+	aService, _ := aMap["service"].(string)
+	bService, _ := bMap["service"].(string)
+	aNetworkId, _ := aMap["network_identifier"].(string)
+	bNetworkId, _ := bMap["network_identifier"].(string)
+
+	return cmp.Or(
+		strings.Compare(aService, bService),
+		strings.Compare(aNetworkId, bNetworkId),
+	)
 }
 
 func getExistingSubnet(ctx context.Context, client virtualnetworks.VirtualNetworksClient, id commonids.VirtualNetworkId, subnetName string) (*virtualnetworks.Subnet, error) {
