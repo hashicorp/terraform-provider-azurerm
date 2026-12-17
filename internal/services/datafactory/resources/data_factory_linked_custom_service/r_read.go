@@ -140,14 +140,10 @@ func flattenLinkedServiceParameters(input map[string]linkedservices.ParameterSpe
 	output := make(map[string]any)
 
 	for k, v := range input {
-		if v.DefaultValue == nil {
-			continue
-		}
-
-		val, ok := (*v.DefaultValue).(string)
+		// only string parameters are supported at this time
+		val, ok := pointer.From(v.DefaultValue).(string)
 		if !ok {
 			log.Printf("[DEBUG] Skipping parameter %q since it's not a string", k)
-			continue
 		}
 
 		output[k] = val
