@@ -144,7 +144,7 @@ gencheck: generate ## Check that generated code matches what is committed
 # Its own step, not a golangci linter: make generate brings back the unused parts of generated resource IDs, so they are put back before comparing.
 # TODO: once make generate no longer creates the resource ID parse and validate files, fold this into golangci-lint as the deadcode linter.
 deadcode: $(DEADCODE) $(GOIMPORTS) ## Remove code nothing uses, and fail if any was found
-	@sh "$(CURDIR)/scripts/checks/deadcode.sh"
+	@bash "$(CURDIR)/scripts/checks/deadcode.sh"
 
 ##@ Formatting & Quick Checks
 # All top-level locations containing Go source, excluding vendor.
