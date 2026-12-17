@@ -36,15 +36,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existingModel := *resp.Model
 
-			if metadata.ResourceData.HasChange("listen") {
-				existingModel.Properties.Rights = expandHybridConnectionAuthorizationRuleRights(metadata.ResourceData)
-			}
-
-			if metadata.ResourceData.HasChange("manage") {
-				existingModel.Properties.Rights = expandHybridConnectionAuthorizationRuleRights(metadata.ResourceData)
-			}
-
-			if metadata.ResourceData.HasChange("send") {
+			if metadata.ResourceData.HasChanges("listen", "manage", "send") {
 				existingModel.Properties.Rights = expandHybridConnectionAuthorizationRuleRights(metadata.ResourceData)
 			}
 

@@ -41,14 +41,21 @@ func TestAccRelayHybridConnectionAuthorizationRule_update(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.basic(data),
+			Config: r.update(data, true, false, false),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.update(data),
+			Config: r.update(data, false, true, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.update(data, true, true, true),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -147,7 +154,7 @@ resource "azurerm_relay_hybrid_connection_authorization_rule" "import" {
 `, r.basic(data))
 }
 
-func (r RelayHybridConnectionAuthorizationRuleResource) update(data acceptance.TestData) string {
+func (r RelayHybridConnectionAuthorizationRuleResource) update(data acceptance.TestData, listen, send, manage bool) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -178,9 +185,9 @@ resource "azurerm_relay_hybrid_connection_authorization_rule" "test" {
   hybrid_connection_name = azurerm_relay_hybrid_connection.test.name
   resource_group_name    = azurerm_resource_group.test.name
 
-  listen = true
-  send   = true
-  manage = true
+  listen = %t
+  send   = %t
+  manage = %t
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger)
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, listen, send, manage)
 }
