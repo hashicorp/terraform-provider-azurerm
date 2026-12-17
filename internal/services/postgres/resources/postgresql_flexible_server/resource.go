@@ -239,7 +239,7 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 
 				versionOld, versionNew := diff.GetChange("version")
-				if versionNew != postgresqlVersion17 || versionNew != postgresqlVersion18 {
+				if versionNew != postgresqlVersion17 && versionNew != postgresqlVersion18 {
 					return fmt.Errorf("`cluster` requires PostgreSQL major version `%s` or `%s`, got `%s`", postgresqlVersion17, postgresqlVersion18, versionNew)
 				}
 
