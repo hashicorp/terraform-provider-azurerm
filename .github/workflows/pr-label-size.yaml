@@ -19,16 +19,17 @@ jobs:
   event:
     uses: $/.github/workflows/pr-read-artifacts.yaml
     permissions:
-      actions: read
-      pull-requests: read
+      actions: read # the called workflow downloads the artifact from the run that started this one
+      pull-requests: read # the called workflow checks the PR the artifact names
 
   triage:
+    name: triage
     needs: event
     if: contains(fromJSON('["opened", "reopened", "synchronize"]'), needs.event.outputs.action)
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
-      issues: write
+      pull-requests: write # labels the PR
+      issues: write # labels the PR
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
