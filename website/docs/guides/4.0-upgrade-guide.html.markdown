@@ -810,6 +810,7 @@ The deprecated data source has been superseded by `azurerm_mssql_server` and has
 * The `network_profile.load_balancer_profile.outbound_ip_prefix_ids` property is no longer `Computed`. If you experience a diff as a result of this change you may need to add this to `ignore_changes`.
 * The `network_profile.load_balancer_profile.outbound_ip_address_ids` property is no longer `Computed`. If you experience a diff as a result of this change you may need to add this to `ignore_changes`.
 * The `service_mesh_profile` block has had the required `revisions` property added.
+* The `default_node_pool.kubelet_config.cpu_cfs_quota_enabled` property now defaults to `true`. To keep the previous behaviour, set it to `false` explicitly.
 
 ### `azurerm_kubernetes_fleet_manager`
 
@@ -820,6 +821,7 @@ The deprecated data source has been superseded by `azurerm_mssql_server` and has
 * The `enable_auto_scaling` property has been renamed to `auto_scaling_enabled`.
 * The `enable_node_public_ip` property has been renamed to `node_public_ip_enabled`.
 * The `enable_host_encryption` property has been renamed to `host_encryption_enabled`.
+* The `kubelet_config.cpu_cfs_quota_enabled` property now defaults to `true`. If your configuration relied on the previous default of `false`, set it explicitly to avoid a change to `kubelet_config`, which requires `temporary_name_for_rotation` to be specified.
 
 ### `azurerm_kusto_cluster`
 

@@ -15,7 +15,7 @@ fi
 
 echo "Generating changelog..."
 # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
-output="$(${debug}${changeloggy} generate)"
+output="$(${debug}"${changeloggy}" generate)"
 echo "${output}"
 
 RELEASE="$(echo "${output}" | sed -E -n 's/^Generated v?([0-9][0-9.]*) .*/\1/p')"
@@ -32,4 +32,4 @@ echo "exporting Provider Schema JSON"
 )
 
 # Update the version file with this new version
-printf "%s" "${RELEASE}" > version/VERSION
+printf "%s" "${RELEASE}" >version/VERSION

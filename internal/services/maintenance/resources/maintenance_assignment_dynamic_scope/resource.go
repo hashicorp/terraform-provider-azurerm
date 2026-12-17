@@ -16,6 +16,10 @@ func (Resource) ResourceType() string {
 	return "azurerm_maintenance_assignment_dynamic_scope"
 }
 
+func (Resource) Description() string {
+	return "Manages a Dynamic Maintenance Assignment."
+}
+
 func (Resource) IDValidationFunc() func(any, string) ([]string, []error) {
 	return configurationassignments.ValidateConfigurationAssignmentID
 }
