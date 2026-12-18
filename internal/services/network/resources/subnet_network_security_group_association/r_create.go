@@ -112,10 +112,13 @@ func resourceSubnetNetworkSecurityGroupAssociationCreate(d *pluginsdk.ResourceDa
 	}
 
 	// TODO: migrate to a composite ID
-	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *subnetId, *subnet.Model, sdk.SetIDCallback(meta, subnetId, d)); err != nil {
+	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *subnetId, *subnet.Model, sdk.SetIDAndIdentityCallback(meta, subnetId, d)); err != nil {
 		return fmt.Errorf("updating Network Security Group Association for %s: %+v", *subnetId, err)
 	}
 	d.SetId(subnetId.ID())
+	if err := pluginsdk.SetResourceIdentityData(d, subnetId); err != nil {
+		return err
+	}
 
 	timeout, _ := ctx.Deadline()
 
