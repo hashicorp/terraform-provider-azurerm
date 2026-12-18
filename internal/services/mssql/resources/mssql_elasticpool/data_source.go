@@ -160,7 +160,7 @@ func dataSourceMsSqlElasticpoolRead(d *pluginsdk.ResourceData, meta any) error {
 		}
 
 		if props := model.Properties; props != nil {
-			d.Set("max_size_gb", float64(*props.MaxSizeBytes/int64(1073741824)))
+			d.Set("max_size_gb", float64(*props.MaxSizeBytes)/1073741824)
 			d.Set("max_size_bytes", props.MaxSizeBytes)
 			d.Set("zone_redundant", props.ZoneRedundant)
 
