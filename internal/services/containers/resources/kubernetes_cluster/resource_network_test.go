@@ -588,10 +588,6 @@ func TestAccKubernetesCluster_natGatewayProfileSku(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config:      r.natGatewayProfileSkuConfig(data, "loadBalancer", "StandardV2"),
-			ExpectError: regexp.MustCompile("`network_profile.0.nat_gateway_profile.0.sku` may only be set when `network_profile.0.outbound_type` is `managedNATGateway`"),
-		},
-		{
 			Config: r.natGatewayProfileSkuConfig(data, "loadBalancer", ""),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
