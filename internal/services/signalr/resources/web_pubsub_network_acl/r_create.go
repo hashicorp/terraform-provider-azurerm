@@ -57,6 +57,7 @@ func resourceWebPubsubNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any
 		DefaultAction:    &defaultAction,
 		PublicNetwork:    expandWebpubsubPublicNetwork(d.Get("public_network").([]any)),
 		PrivateEndpoints: expandWebpubsubPrivateEndpoint(d.Get("private_endpoint").(*pluginsdk.Set).List(), payload.Properties.PrivateEndpointConnections),
+		IPRules:          expandWebpubsubIPRules(d.Get("ip_rule").([]any)),
 	}
 
 	if defaultAction == webpubsub.ACLActionAllow && networkACL.PublicNetwork.Allow != nil && len(*networkACL.PublicNetwork.Allow) != 0 {
@@ -80,7 +81,7 @@ func resourceWebPubsubNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any
 	}
 	payload.Properties.NetworkACLs = &networkACL
 
-	if err := client.UpdateCallbackThenPoll(ctx, *id, payload, sdk.SetIDCallback(meta, id, d)); err != nil {
+	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *id, payload, sdk.SetIDCallback(meta, id, d)); err != nil {
 		return fmt.Errorf("updating Network ACL configuration for %q: %+v", id, err)
 	}
 	d.SetId(id.ID())

@@ -53,6 +53,27 @@ func webPubsubNetworkAclSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 
+		"ip_rule": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			MaxItems: 30,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"action": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: validation.StringInSlice(webpubsub.PossibleValuesForACLAction(), false),
+					},
+
+					"ip_range": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
+				},
+			},
+		},
+
 		"private_endpoint": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
