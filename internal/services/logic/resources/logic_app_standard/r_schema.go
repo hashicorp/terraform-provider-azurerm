@@ -202,7 +202,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_share_name": {
-			Description: "The name of the share used by the Logic App, if you want to use a custom name. This corresponds to the WEBSITE_CONTENTSHARE appsetting, which this resource will create for you. If you don't specify a name, then this resource will generate a dynamic name. This setting is useful if you want to provision a Storage Account and create a share using `azurerm_storage_share`.",
+			Description: "The name of the share used by the Logic App, if you want to use a custom name. This corresponds to the `WEBSITE_CONTENTSHARE` app setting, which this resource will create for you. If you don't specify a name, then this resource will generate a dynamic name, except when the Logic App is hosted in an App Service Environment where `WEBSITE_CONTENTSHARE` and `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` are only configured when this property is explicitly specified. This setting is useful if you want to provision a Storage Account and create a share using `azurerm_storage_share`.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			Computed:    true, // azignore:AZS007 - pre-existing violation
