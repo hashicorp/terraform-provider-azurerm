@@ -1237,6 +1237,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 													Type:        pluginsdk.TypeString,
 													Computed:    true,
 												},
+												"header_value_matcher": {
+													Description: "The matcher restricting the rewrite to header values that match a pattern.",
+													Type:        pluginsdk.TypeList,
+													Computed:    true,
+													Elem: &pluginsdk.Resource{
+														Schema: map[string]*pluginsdk.Schema{
+															"pattern": {
+																Description: "The regular expression that evaluates the truthfulness of the header value match.",
+																Type:        pluginsdk.TypeString,
+																Computed:    true,
+															},
+															"ignore_case": {
+																Description: "Whether a case insensitive comparison is performed.",
+																Type:        pluginsdk.TypeBool,
+																Computed:    true,
+															},
+															"negate": {
+																Description: "Whether the result of the pattern evaluation is negated.",
+																Type:        pluginsdk.TypeBool,
+																Computed:    true,
+															},
+														},
+													},
+												},
 											},
 										},
 									},

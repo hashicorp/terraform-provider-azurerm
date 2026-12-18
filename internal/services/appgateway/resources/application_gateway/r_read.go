@@ -65,6 +65,45 @@ func checkSslPolicy(sslPolicy []any) error {
 	return nil
 }
 
+func checkRewriteRuleSetHeaderValueMatchers(rewriteRuleSets []any) error {
+	for _, rawRuleSet := range rewriteRuleSets {
+		if rawRuleSet == nil {
+			continue
+		}
+
+		ruleSet := rawRuleSet.(map[string]any)
+
+		for _, rawRule := range ruleSet["rewrite_rule"].([]any) {
+			if rawRule == nil {
+				continue
+			}
+
+			rule := rawRule.(map[string]any)
+
+			for _, rawConfig := range rule["response_header_configuration"].([]any) {
+				if rawConfig == nil {
+					continue
+				}
+
+				config := rawConfig.(map[string]any)
+
+				matchers := config["header_value_matcher"].([]any)
+				if len(matchers) == 0 || matchers[0] == nil {
+					continue
+				}
+
+				matcher := matchers[0].(map[string]any)
+
+				if matcher["negate"].(bool) && strings.Contains(config["header_value"].(string), "{capt_header_value_matcher_") {
+					return fmt.Errorf("`header_value` cannot reference `header_value_matcher` capture variables (`{capt_header_value_matcher_N}`) when `header_value_matcher.0.negate` is set to `true` in `rewrite_rule` %q of `rewrite_rule_set` %q", rule["name"].(string), ruleSet["name"].(string))
+				}
+			}
+		}
+	}
+
+	return nil
+}
+
 func checkBasicSkuFeatures(d *pluginsdk.ResourceDiff) error {
 	_, hasAutoscaleConfig := d.GetOk("autoscale_configuration.0")
 	if hasAutoscaleConfig {
@@ -159,6 +198,10 @@ func applicationGatewayCustomizeDiff(ctx context.Context, d *pluginsdk.ResourceD
 		if settings["sni_name"].(string) != "" && !settings["sni_validation_enabled"].(bool) {
 			return fmt.Errorf("`sni_name` can only be set when `sni_validation_enabled` is set to `true` in `backend_http_settings` block `%s`", settings["name"].(string))
 		}
+	}
+
+	if err := checkRewriteRuleSetHeaderValueMatchers(d.Get("rewrite_rule_set").([]any)); err != nil {
+		return err
 	}
 
 	if tier != "" && d.HasChange("sku.0.tier") && slices.Contains(validate.DeprecatedV1SkuTiers, tier) {
