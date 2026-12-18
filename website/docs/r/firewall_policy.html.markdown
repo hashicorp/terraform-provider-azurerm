@@ -25,6 +25,8 @@ resource "azurerm_firewall_policy" "example" {
 }
 ```
 
+-> **Note:** For an example demonstrating all of the optional configuration blocks described below (`dns`, `identity`, `insights`, `intrusion_detection`, `threat_intelligence_allowlist`, `tls_certificate`, `explicit_proxy`, etc.), see the [`examples/firewall-policy`](https://github.com/hashicorp/terraform-provider-azurerm/tree/main/examples/firewall-policy) directory in the GitHub repository.
+
 ## Arguments Reference
 
 The following arguments are supported:
