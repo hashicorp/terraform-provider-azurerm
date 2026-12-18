@@ -15,7 +15,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupinstanceresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	dataprotectionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dataprotection/client"
@@ -63,7 +62,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			snapshotResourceGroupId := commonids.NewResourceGroupID(account.From(metadata.Client).SubscriptionId, model.SnapshotResourceGroupName)
+			snapshotSubscriptionId := vaultId.SubscriptionId
+			if model.SnapshotSubscriptionId != "" {
+				snapshotSubscriptionId = model.SnapshotSubscriptionId
+			}
+			snapshotResourceGroupId := commonids.NewResourceGroupID(snapshotSubscriptionId, model.SnapshotResourceGroupName)
+
 			parameters := backupinstanceresources.BackupInstanceResource{
 				Properties: &backupinstanceresources.BackupInstance{
 					DataSourceInfo: backupinstanceresources.Datasource{
