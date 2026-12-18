@@ -177,7 +177,35 @@ func windowsVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			Sensitive:    true,
 			ValidateFunc: validation.StringIsBase64,
 			ConflictsWith: []string{
+				"custom_data_wo",
 				"os_managed_disk_id",
+			},
+		},
+
+		"custom_data_wo": {
+			Description:  "The Base64-Encoded Custom Data which should be used for this Virtual Machine.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			WriteOnly:    true,
+			ValidateFunc: validate.CustomDataWriteOnly,
+			RequiredWith: []string{
+				"custom_data_wo_version",
+			},
+			ConflictsWith: []string{
+				"custom_data",
+				"os_managed_disk_id",
+			},
+		},
+
+		"custom_data_wo_version": {
+			Description: "An integer value used to trigger replacement with a new `custom_data_wo`. This property should be incremented when updating `custom_data_wo`.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			// `custom_data_wo` can't be `ForceNew` as it's `WriteOnly`, so its version replaces the Virtual Machine instead
+			ForceNew:     true,
+			ValidateFunc: validation.IntAtLeast(1),
+			RequiredWith: []string{
+				"custom_data_wo",
 			},
 		},
 
