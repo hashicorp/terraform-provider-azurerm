@@ -18,6 +18,15 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
+func suppressOmittedKubernetesClusterNodePoolMessageOfTheDay(_, _, _ string, d *pluginsdk.ResourceData) bool {
+	raw := d.GetRawConfig()
+	if !raw.IsKnown() || raw.IsNull() {
+		return false
+	}
+
+	return raw.GetAttr("message_of_the_day").IsNull()
+}
+
 func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
@@ -132,6 +141,15 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeInt,
 			Optional:    true,
 			Computed:    true, // azignore:AZS007 - pre-existing violation
+		},
+
+		// ValidateFunc is omitted so an explicit "" can clear an existing message while omitting the argument preserves it.
+		"message_of_the_day": {
+			Description:      "A plain-text string to write to `/etc/motd` on Linux nodes.",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			ForceNew:         true,
+			DiffSuppressFunc: suppressOmittedKubernetesClusterNodePoolMessageOfTheDay,
 		},
 
 		"mode": {
