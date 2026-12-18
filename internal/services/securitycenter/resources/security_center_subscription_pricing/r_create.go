@@ -87,9 +87,9 @@ func resourceSecurityCenterSubscriptionPricingCreate(d *pluginsdk.ResourceData, 
 		return errors.New("extensions cannot be enabled when using free tier")
 	}
 
-	updateResponse, updateErr := client.Update(ctx, id, pricing)
-	if updateErr != nil {
-		return fmt.Errorf("setting %s: %+v", id, updateErr)
+	updateResponse, err := updateSecurityCenterSubscriptionPricing(ctx, client, id, pricing)
+	if err != nil {
+		return fmt.Errorf("setting %s: %+v", id, err)
 	}
 
 	// the extensions from backend might vary after pricing tier changed.
@@ -99,9 +99,8 @@ func resourceSecurityCenterSubscriptionPricingCreate(d *pluginsdk.ResourceData, 
 
 	pricing.Properties.Extensions = expandSecurityCenterSubscriptionPricingExtensions(realCfgExtensions, &extensionsStatusFromBackend)
 
-	_, updateErr = client.Update(ctx, id, pricing)
-	if updateErr != nil {
-		return fmt.Errorf("updating %s: %+v", id, updateErr)
+	if _, err := updateSecurityCenterSubscriptionPricing(ctx, client, id, pricing); err != nil {
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())
