@@ -63,9 +63,9 @@ func resourceCosmosDbMongoCollectionUpdate(d *pluginsdk.ResourceData, meta any) 
 			ttl = pointer.To(v.(int))
 		}
 
-		indexes, hasIdKey := expandCosmosMongoCollectionIndex(d.Get("index").(*pluginsdk.Set).List(), ttl)
-		if !hasIdKey {
-			return errors.New("index with '_id' key is required")
+		indexes, hasUniqueIdKey := expandCosmosMongoCollectionIndex(d.Get("index").(*pluginsdk.Set).List(), ttl)
+		if !hasUniqueIdKey {
+			return errors.New("index with '_id' key and 'unique' property set to true is required")
 		}
 		db.Properties.Resource.Indexes = indexes
 	}
