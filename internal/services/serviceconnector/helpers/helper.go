@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/servicelinker/2022-05-01/links"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicelinker/2024-04-01/servicelinker"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -28,6 +27,19 @@ type AuthInfoModel struct {
 
 type SecretStoreModel struct {
 	KeyVaultId string `tfschema:"key_vault_id"`
+}
+
+type ConfigurationInfo struct {
+	Action             string               `tfschema:"action"`
+	ConfigurationStore []ConfigurationStore `tfschema:"configuration_store"`
+}
+
+type ConfigurationStore struct {
+	AppConfigurationId string `tfschema:"app_configuration_id"`
+}
+
+type PublicNetworkSolution struct {
+	Action string `tfschema:"action"`
 }
 
 func SecretStoreSchema() *pluginsdk.Schema {
@@ -164,7 +176,7 @@ func ExpandServiceConnectorAuthInfoForCreate(input []AuthInfoModel) (servicelink
 	return nil, fmt.Errorf("unrecognised authentication type: %q", in.Type)
 }
 
-func ExpandServiceConnectorAuthInfoForUpdate(input []AuthInfoModel) (links.AuthInfoBase, error) {
+func ExpandServiceConnectorAuthInfoForUpdate(input []AuthInfoModel) (servicelinker.AuthInfoBase, error) {
 	if err := ValidateServiceConnectorAuthInfo(input); err != nil {
 		return nil, err
 	}
@@ -174,34 +186,34 @@ func ExpandServiceConnectorAuthInfoForUpdate(input []AuthInfoModel) (links.AuthI
 	}
 
 	in := input[0]
-	switch links.AuthType(in.Type) {
-	case links.AuthTypeSecret:
-		return links.SecretAuthInfo{
+	switch servicelinker.AuthType(in.Type) {
+	case servicelinker.AuthTypeSecret:
+		return servicelinker.SecretAuthInfo{
 			Name: pointer.To(in.Name),
-			SecretInfo: links.ValueSecretInfo{
+			SecretInfo: servicelinker.ValueSecretInfo{
 				Value: pointer.To(in.Secret),
 			},
 		}, nil
 
-	case links.AuthTypeServicePrincipalSecret:
-		return links.ServicePrincipalSecretAuthInfo{
+	case servicelinker.AuthTypeServicePrincipalSecret:
+		return servicelinker.ServicePrincipalSecretAuthInfo{
 			ClientId:    in.ClientId,
 			PrincipalId: in.PrincipalId,
 			Secret:      in.Secret,
 		}, nil
 
-	case links.AuthTypeServicePrincipalCertificate:
-		return links.ServicePrincipalCertificateAuthInfo{
+	case servicelinker.AuthTypeServicePrincipalCertificate:
+		return servicelinker.ServicePrincipalCertificateAuthInfo{
 			Certificate: in.Certificate,
 			ClientId:    in.ClientId,
 			PrincipalId: in.PrincipalId,
 		}, nil
 
-	case links.AuthTypeSystemAssignedIdentity:
-		return links.SystemAssignedIdentityAuthInfo{}, nil
+	case servicelinker.AuthTypeSystemAssignedIdentity:
+		return servicelinker.SystemAssignedIdentityAuthInfo{}, nil
 
-	case links.AuthTypeUserAssignedIdentity:
-		return links.UserAssignedIdentityAuthInfo{
+	case servicelinker.AuthTypeUserAssignedIdentity:
+		return servicelinker.UserAssignedIdentityAuthInfo{
 			ClientId:       pointer.To(in.ClientId),
 			SubscriptionId: pointer.To(in.SubscriptionId),
 		}, nil
@@ -313,6 +325,82 @@ func ExpandSecretStore(input []SecretStoreModel) *servicelinker.SecretStore {
 	keyVaultId := v.KeyVaultId
 	return &servicelinker.SecretStore{
 		KeyVaultId: pointer.To(keyVaultId),
+	}
+}
+
+func ExpandConfigurationInfo(input []ConfigurationInfo) *servicelinker.ConfigurationInfo {
+	if len(input) == 0 {
+		return nil
+	}
+	v := input[0]
+	action := servicelinker.ActionType(v.Action)
+	configurationStore := expandConfigurationStore(v.ConfigurationStore)
+
+	return &servicelinker.ConfigurationInfo{
+		Action:             pointer.To(action),
+		ConfigurationStore: configurationStore,
+	}
+}
+
+func expandConfigurationStore(input []ConfigurationStore) *servicelinker.ConfigurationStore {
+	if len(input) == 0 {
+		return nil
+	}
+	v := input[0]
+
+	appConfigurationId := v.AppConfigurationId
+	return &servicelinker.ConfigurationStore{
+		AppConfigurationId: pointer.To(appConfigurationId),
+	}
+}
+
+func ExpandPublicNetworkSolution(input []PublicNetworkSolution) *servicelinker.PublicNetworkSolution {
+	if len(input) == 0 {
+		return nil
+	}
+	v := input[0]
+
+	action := v.Action
+	return &servicelinker.PublicNetworkSolution{
+		Action: pointer.ToEnum[servicelinker.ActionType](action),
+	}
+}
+
+func FlattenConfigurationInfo(input servicelinker.ConfigurationInfo) []ConfigurationInfo {
+	var action string
+	var configurationStore []ConfigurationStore
+
+	if input.Action != nil {
+		action = string(*input.Action)
+	}
+
+	if input.ConfigurationStore != nil {
+		configurationStore = []ConfigurationStore{
+			{
+				AppConfigurationId: pointer.From(input.ConfigurationStore.AppConfigurationId),
+			},
+		}
+	}
+
+	return []ConfigurationInfo{
+		{
+			Action:             action,
+			ConfigurationStore: configurationStore,
+		},
+	}
+}
+
+func FlattenPublicNetworkSolution(input servicelinker.PublicNetworkSolution) []PublicNetworkSolution {
+	var action string
+
+	if input.Action != nil {
+		action = string(*input.Action)
+	}
+
+	return []PublicNetworkSolution{
+		{
+			Action: action,
+		},
 	}
 }
 

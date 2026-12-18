@@ -77,6 +77,18 @@ func (r Resource) Create() sdk.ResourceFunc {
 				serviceConnectorProperties.VNetSolution = &vNetSolution
 			}
 
+			if model.Scope != "" {
+				serviceConnectorProperties.Scope = pointer.To(model.Scope)
+			}
+
+			if model.ConfigurationInfo != nil {
+				serviceConnectorProperties.ConfigurationInfo = helpers.ExpandConfigurationInfo(model.ConfigurationInfo)
+			}
+
+			if model.PublicNetworkSolution != nil {
+				serviceConnectorProperties.PublicNetworkSolution = helpers.ExpandPublicNetworkSolution(model.PublicNetworkSolution)
+			}
+
 			props := servicelinker.LinkerResource{
 				Id:         pointer.To(id.ID()),
 				Name:       pointer.To(model.Name),

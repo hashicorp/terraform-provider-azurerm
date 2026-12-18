@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicelinker/2024-04-01/servicelinker"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -58,6 +59,16 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 				if props.SecretStore != nil {
 					state.SecretStore = helpers.FlattenSecretStore(*props.SecretStore)
+				}
+
+				state.Scope = pointer.From(props.Scope)
+
+				if props.ConfigurationInfo != nil {
+					state.ConfigurationInfo = helpers.FlattenConfigurationInfo(pointer.From(props.ConfigurationInfo))
+				}
+
+				if props.PublicNetworkSolution != nil {
+					state.PublicNetworkSolution = helpers.FlattenPublicNetworkSolution(pointer.From(props.PublicNetworkSolution))
 				}
 
 				return metadata.Encode(&state)
