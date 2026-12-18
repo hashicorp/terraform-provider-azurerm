@@ -56,11 +56,7 @@ func resourceRedisCacheFlatten(ctx context.Context, metaClient sdk.ClientProvide
 		}
 		d.Set("minimum_tls_version", minimumTlsVersion)
 
-		shardCount := 0
-		if props.ShardCount != nil {
-			shardCount = int(*props.ShardCount)
-		}
-		d.Set("shard_count", shardCount)
+		d.Set("shard_count", pointer.From(props.ShardCount))
 		d.Set("private_static_ip_address", props.StaticIP)
 
 		subnetId := ""
@@ -165,6 +161,8 @@ func flattenRedisConfiguration(d *pluginsdk.ResourceData, input *redisresources.
 		}
 		outputs["maxmemory_reserved"] = i
 	}
+
+	outputs["maxmemory_policy"] = "volatile-lru"
 	if input.MaxmemoryPolicy != nil {
 		outputs["maxmemory_policy"] = *input.MaxmemoryPolicy
 	}
