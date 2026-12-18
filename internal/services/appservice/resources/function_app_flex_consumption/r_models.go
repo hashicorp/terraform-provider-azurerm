@@ -41,17 +41,19 @@ type FunctionAppFlexConsumptionModel struct {
 	HttpConcurrency               int64                                          `tfschema:"http_concurrency"`
 	AlwaysReady                   []FunctionAppAlwaysReady                       `tfschema:"always_ready"`
 	SiteConfig                    []helpers.SiteConfigFunctionAppFlexConsumption `tfschema:"site_config"`
+	SiteUpdateStrategy            string                                         `tfschema:"site_update_strategy"`
 	Identity                      []identity.ModelSystemAssignedUserAssigned     `tfschema:"identity"`
 	Tags                          map[string]string                              `tfschema:"tags"`
 
-	CustomDomainVerificationId    string   `tfschema:"custom_domain_verification_id"`
-	DefaultHostname               string   `tfschema:"default_hostname"`
-	HostingEnvId                  string   `tfschema:"hosting_environment_id"`
-	Kind                          string   `tfschema:"kind"`
-	OutboundIPAddresses           string   `tfschema:"outbound_ip_addresses"`
-	OutboundIPAddressList         []string `tfschema:"outbound_ip_address_list"`
-	PossibleOutboundIPAddresses   string   `tfschema:"possible_outbound_ip_addresses"`
-	PossibleOutboundIPAddressList []string `tfschema:"possible_outbound_ip_address_list"`
+	CustomDomainVerificationId              string   `tfschema:"custom_domain_verification_id"`
+	DefaultHostname                         string   `tfschema:"default_hostname"`
+	HostingEnvId                            string   `tfschema:"hosting_environment_id"`
+	Kind                                    string   `tfschema:"kind"`
+	OutboundIPAddresses                     string   `tfschema:"outbound_ip_addresses"`
+	OutboundIPAddressList                   []string `tfschema:"outbound_ip_address_list"`
+	PossibleOutboundIPAddresses             string   `tfschema:"possible_outbound_ip_addresses"`
+	PossibleOutboundIPAddressList           []string `tfschema:"possible_outbound_ip_address_list"`
+	VirtualNetworkApplicationTrafficEnabled bool     `tfschema:"virtual_network_application_traffic_enabled"`
 
 	SiteCredentials []helpers.SiteCredential `tfschema:"site_credential"`
 }

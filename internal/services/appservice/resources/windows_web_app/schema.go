@@ -10,7 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -53,14 +54,14 @@ type SiteConfigWindows struct {
 	Cors                          []helpers.CorsSetting             `tfschema:"cors"`
 	DetailedErrorLogging          bool                              `tfschema:"detailed_error_logging_enabled"`
 	WindowsFxVersion              string                            `tfschema:"windows_fx_version"`
-	VnetRouteAllEnabled           bool                              `tfschema:"vnet_route_all_enabled"`
+	VnetRouteAllEnabled           bool                              `tfschema:"vnet_route_all_enabled,removedInNextMajorVersion"`
 	// TODO new properties / blocks
 	// SiteLimits []SiteLimitsSettings `tfschema:"site_limits"` // TODO - ASE related for limiting App resource consumption
 	// PushSettings - Supported in SDK, but blocked by manual step needed for connecting app to notification hub.
 }
 
 func SiteConfigSchemaWindows() *pluginsdk.Schema {
-	return &pluginsdk.Schema{
+	s := &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Required: true,
 		MaxItems: 1,
@@ -272,13 +273,6 @@ func SiteConfigSchemaWindows() *pluginsdk.Schema {
 
 				"virtual_application": helpers.VirtualApplicationsSchema(),
 
-				"vnet_route_all_enabled": {
-					Description: "Whether all outbound traffic should have Virtual Network Security Groups and User Defined Routes applied.",
-					Type:        pluginsdk.TypeBool,
-					Optional:    true,
-					Default:     false,
-				},
-
 				"detailed_error_logging_enabled": {
 					Type:     pluginsdk.TypeBool,
 					Computed: true,
@@ -296,10 +290,23 @@ func SiteConfigSchemaWindows() *pluginsdk.Schema {
 			},
 		},
 	}
+
+	if !features.SixPointOh() {
+		s.Elem.(*pluginsdk.Resource).Schema["vnet_route_all_enabled"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
+			// Note: O+C because both vnet_route_all_enabled and virtual_network_application_traffic_enabled control the same application traffic routing setting.
+			Computed:      true,
+			ConflictsWith: []string{"virtual_network_application_traffic_enabled"},
+			Deprecated:    "`site_config.vnet_route_all_enabled` has been deprecated in favour of the `virtual_network_application_traffic_enabled` property and will be removed in v6.0 of the AzureRM Provider",
+		}
+	}
+
+	return s
 }
 
 func SiteConfigSchemaWindowsComputed() *pluginsdk.Schema {
-	return &pluginsdk.Schema{
+	s := &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
 		Elem: &pluginsdk.Resource{
@@ -484,15 +491,19 @@ func SiteConfigSchemaWindowsComputed() *pluginsdk.Schema {
 					Type:        pluginsdk.TypeString,
 					Computed:    true,
 				},
-
-				"vnet_route_all_enabled": {
-					Description: "Whether all outbound traffic to NAT Gateways, Network Security Groups and User Defined Routes is applied.",
-					Type:        pluginsdk.TypeBool,
-					Computed:    true,
-				},
 			},
 		},
 	}
+
+	if !features.SixPointOh() {
+		s.Elem.(*pluginsdk.Resource).Schema["vnet_route_all_enabled"] = &pluginsdk.Schema{
+			Type:       pluginsdk.TypeBool,
+			Computed:   true,
+			Deprecated: "`site_config.vnet_route_all_enabled` has been deprecated in favour of the `virtual_network_application_traffic_enabled` property and will be removed in v6.0 of the AzureRM Provider",
+		}
+	}
+
+	return s
 }
 
 func (s *SiteConfigWindows) ExpandForCreate(appSettings map[string]string) (*webapps.SiteConfig, error) {
@@ -515,7 +526,6 @@ func (s *SiteConfigWindows) ExpandForCreate(appSettings map[string]string) (*web
 	expanded.WebSocketsEnabled = pointer.To(s.WebSockets)
 	expanded.HandlerMappings = helpers.ExpandHandlerMapping(s.HandlerMapping)
 	expanded.VirtualApplications = helpers.ExpandVirtualApplications(s.VirtualApplications)
-	expanded.VnetRouteAllEnabled = pointer.To(s.VnetRouteAllEnabled)
 	expanded.IPSecurityRestrictionsDefaultAction = pointer.ToEnum[webapps.DefaultAction](s.IpRestrictionDefaultAction)
 	expanded.ScmIPSecurityRestrictionsDefaultAction = pointer.ToEnum[webapps.DefaultAction](s.ScmIpRestrictionDefaultAction)
 
@@ -830,10 +840,6 @@ func (s *SiteConfigWindows) ExpandForUpdate(metadata sdk.ResourceMetaData, exist
 		expanded.AutoHealRules = helpers.ExpandAutoHealSettingsWindows(s.AutoHealSettings)
 	}
 
-	if metadata.ResourceData.HasChange("site_config.0.vnet_route_all_enabled") {
-		expanded.VnetRouteAllEnabled = pointer.To(s.VnetRouteAllEnabled)
-	}
-
 	return &expanded, nil
 }
 
@@ -866,9 +872,12 @@ func (s *SiteConfigWindows) Flatten(appSiteConfig *webapps.SiteConfig, currentSt
 		s.HandlerMapping = helpers.FlattenHandlerMapping(appSiteConfig.HandlerMappings)
 		s.VirtualApplications = helpers.FlattenVirtualApplications(appSiteConfig.VirtualApplications, s.AlwaysOn)
 		s.WebSockets = pointer.From(appSiteConfig.WebSocketsEnabled)
-		s.VnetRouteAllEnabled = pointer.From(appSiteConfig.VnetRouteAllEnabled)
 		s.IpRestrictionDefaultAction = pointer.FromEnum(appSiteConfig.IPSecurityRestrictionsDefaultAction)
 		s.ScmIpRestrictionDefaultAction = pointer.FromEnum(appSiteConfig.ScmIPSecurityRestrictionsDefaultAction)
+
+		if !features.SixPointOh() {
+			s.VnetRouteAllEnabled = pointer.From(appSiteConfig.VnetRouteAllEnabled)
+		}
 	}
 
 	if appSiteConfig.ApiManagementConfig != nil && appSiteConfig.ApiManagementConfig.Id != nil {

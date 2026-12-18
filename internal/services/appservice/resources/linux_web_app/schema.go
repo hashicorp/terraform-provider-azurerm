@@ -4,12 +4,13 @@
 package linux_web_app
 
 import (
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func SiteConfigSchemaLinuxComputed() *pluginsdk.Schema {
-	return &pluginsdk.Schema{
+	s := &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
 		Elem: &pluginsdk.Resource{
@@ -191,15 +192,19 @@ func SiteConfigSchemaLinuxComputed() *pluginsdk.Schema {
 					Type:        pluginsdk.TypeString,
 					Computed:    true,
 				},
-
-				"vnet_route_all_enabled": {
-					Description: "Whether all outbound traffic to NAT Gateways, Network Security Groups and User Defined Routes are applied.",
-					Type:        pluginsdk.TypeBool,
-					Computed:    true,
-				},
 			},
 		},
 	}
+
+	if !features.SixPointOh() {
+		s.Elem.(*pluginsdk.Resource).Schema["vnet_route_all_enabled"] = &pluginsdk.Schema{
+			Type:       pluginsdk.TypeBool,
+			Computed:   true,
+			Deprecated: "`site_config.vnet_route_all_enabled` has been deprecated in favour of the `virtual_network_application_traffic_enabled` property and will be removed in v6.0 of the AzureRM Provider",
+		}
+	}
+
+	return s
 }
 
 func autoHealSettingSchemaLinuxComputed() *pluginsdk.Schema {

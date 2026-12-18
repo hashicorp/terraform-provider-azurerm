@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
@@ -135,6 +135,14 @@ func (r Resource) Read() sdk.ResourceFunc {
 				StorageAccounts:   helpers.FlattenStorageAccounts(storageAccounts.Model),
 			}
 
+			currentStack := ""
+			if m := siteMetadata.Model; m != nil && m.Properties != nil {
+				p := *m.Properties
+				if v, ok := p["CURRENT_STACK"]; ok {
+					currentStack = v
+				}
+			}
+
 			if model := webAppSlot.Model; model != nil {
 				state.Kind = pointer.From(model.Kind)
 				state.Tags = pointer.From(model.Tags)
@@ -153,9 +161,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 					state.PossibleOutboundIPAddresses = pointer.From(props.PossibleOutboundIPAddresses)
 					state.PossibleOutboundIPAddressList = strings.Split(pointer.From(props.PossibleOutboundIPAddresses), ",")
 					state.PublicNetworkAccess = !strings.EqualFold(pointer.From(props.PublicNetworkAccess), helpers.PublicNetworkAccessDisabled)
-					state.VirtualNetworkBackupRestoreEnabled = pointer.From(props.VnetBackupRestoreEnabled)
-					state.VirtualNetworkImagePullEnabled = pointer.From(props.VnetImagePullEnabled)
 					state.EndToEndTLSEncryptionEnabled = pointer.From(props.EndToEndEncryptionEnabled)
+					if props.OutboundVnetRouting != nil {
+						state.VirtualNetworkBackupRestoreEnabled = pointer.From(props.OutboundVnetRouting.BackupRestoreTraffic)
+						state.VirtualNetworkImagePullEnabled = pointer.From(props.OutboundVnetRouting.ImagePullTraffic)
+						state.VirtualNetworkApplicationTrafficEnabled = pointer.From(props.OutboundVnetRouting.ApplicationTraffic)
+					}
 
 					if hostingEnv := props.HostingEnvironmentProfile; hostingEnv != nil {
 						hostingEnvId, err := commonids.ParseAppServiceEnvironmentIDInsensitively(*hostingEnv.Id)
@@ -185,13 +196,6 @@ func (r Resource) Read() sdk.ResourceFunc {
 				state.PublishingDeployBasicAuthEnabled = basicAuthWebDeploy
 
 				state.AppSettings = helpers.FlattenWebStringDictionary(appSettings.Model)
-				currentStack := ""
-				if m := siteMetadata.Model; m != nil && m.Properties != nil {
-					p := *m.Properties
-					if v, ok := p["CURRENT_STACK"]; ok {
-						currentStack = v
-					}
-				}
 
 				siteConfig := SiteConfigWindowsWebAppSlot{}
 				siteConfig.Flatten(webAppSiteSlotConfig.Model.Properties, currentStack)

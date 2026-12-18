@@ -11,7 +11,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/api"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2025-05-01/webapps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -58,11 +59,11 @@ type SiteConfigLinuxFunctionAppSlot struct {
 	Cors                          []helpers.CorsSetting                      `tfschema:"cors"`
 	DetailedErrorLogging          bool                                       `tfschema:"detailed_error_logging_enabled"`
 	LinuxFxVersion                string                                     `tfschema:"linux_fx_version"`
-	VnetRouteAllEnabled           bool                                       `tfschema:"vnet_route_all_enabled"` // Not supported in Dynamic plans
+	VnetRouteAllEnabled           bool                                       `tfschema:"vnet_route_all_enabled,removedInNextMajorVersion"` // Not supported in Dynamic plans
 }
 
 func SiteConfigSchemaLinuxFunctionAppSlot() *pluginsdk.Schema {
-	return &pluginsdk.Schema{
+	s := &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Required: true,
 		MaxItems: 1,
@@ -323,13 +324,6 @@ func SiteConfigSchemaLinuxFunctionAppSlot() *pluginsdk.Schema {
 
 				"cors": helpers.CorsSettingsSchema(),
 
-				"vnet_route_all_enabled": {
-					Description: "Whether all outbound traffic should have Virtual Network Security Groups and User Defined Routes applied.",
-					Type:        pluginsdk.TypeBool,
-					Optional:    true,
-					Default:     false,
-				},
-
 				"detailed_error_logging_enabled": {
 					Description: "Whether detailed error logging is enabled.",
 					Type:        pluginsdk.TypeBool,
@@ -344,6 +338,25 @@ func SiteConfigSchemaLinuxFunctionAppSlot() *pluginsdk.Schema {
 			},
 		},
 	}
+
+	if !features.SixPointOh() {
+		s.Elem.(*pluginsdk.Resource).Schema["remote_debugging_version"].ValidateFunc = validation.StringInSlice([]string{
+			"VS2017",
+			"VS2019",
+			"VS2022",
+		}, false)
+
+		s.Elem.(*pluginsdk.Resource).Schema["vnet_route_all_enabled"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
+			// Note: O+C because both vnet_route_all_enabled and virtual_network_application_traffic_enabled control the same application traffic routing setting.
+			Computed:      true,
+			ConflictsWith: []string{"virtual_network_application_traffic_enabled"},
+			Deprecated:    "`site_config.vnet_route_all_enabled` has been deprecated in favour of the `virtual_network_application_traffic_enabled` property and will be removed in v6.0 of the AzureRM Provider",
+		}
+	}
+
+	return s
 }
 
 func ExpandSiteConfigLinuxFunctionAppSlot(siteConfig []SiteConfigLinuxFunctionAppSlot, existing *webapps.SiteConfig, metadata sdk.ResourceMetaData, version string, storageString string, storageUsesMSI bool) (*webapps.SiteConfig, error) {
@@ -520,8 +533,6 @@ func ExpandSiteConfigLinuxFunctionAppSlot(siteConfig []SiteConfigLinuxFunctionAp
 		expanded.MinimumElasticInstanceCount = pointer.To(linuxSlotSiteConfig.ElasticInstanceMinimum)
 	}
 
-	expanded.VnetRouteAllEnabled = pointer.To(linuxSlotSiteConfig.VnetRouteAllEnabled)
-
 	if metadata.ResourceData.HasChange("site_config.0.container_registry_managed_identity_client_id") {
 		expanded.AcrUserManagedIdentityID = pointer.To(linuxSlotSiteConfig.ContainerRegistryMSI)
 	}
@@ -652,9 +663,12 @@ func FlattenSiteConfigLinuxFunctionAppSlot(functionAppSlotSiteConfig *webapps.Si
 		UseManagedIdentityACR:         pointer.From(functionAppSlotSiteConfig.AcrUseManagedIdentityCreds),
 		RemoteDebugging:               pointer.From(functionAppSlotSiteConfig.RemoteDebuggingEnabled),
 		RemoteDebuggingVersion:        strings.ToUpper(pointer.From(functionAppSlotSiteConfig.RemoteDebuggingVersion)),
-		VnetRouteAllEnabled:           pointer.From(functionAppSlotSiteConfig.VnetRouteAllEnabled),
 		IpRestrictionDefaultAction:    pointer.FromEnum(functionAppSlotSiteConfig.IPSecurityRestrictionsDefaultAction),
 		ScmIpRestrictionDefaultAction: pointer.FromEnum(functionAppSlotSiteConfig.ScmIPSecurityRestrictionsDefaultAction),
+	}
+
+	if !features.SixPointOh() {
+		result.VnetRouteAllEnabled = pointer.From(functionAppSlotSiteConfig.VnetRouteAllEnabled)
 	}
 
 	if v := functionAppSlotSiteConfig.ApiDefinition; v != nil && v.Url != nil {
