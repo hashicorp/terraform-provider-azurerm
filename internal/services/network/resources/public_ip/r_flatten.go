@@ -51,13 +51,15 @@ func resourcePublicIpFlatten(d *pluginsdk.ResourceData, id *commonids.PublicIPAd
 			d.Set("domain_name_label_scope", domainNameLabelScope)
 
 			ddosProtectionMode := string(publicipaddresses.DdosSettingsProtectionModeVirtualNetworkInherited)
+			ddosProtectionPlanId := ""
 			if ddosSetting := props.DdosSettings; ddosSetting != nil {
 				ddosProtectionMode = pointer.FromEnum(ddosSetting.ProtectionMode)
 				if subResource := ddosSetting.DdosProtectionPlan; subResource != nil {
-					d.Set("ddos_protection_plan_id", subResource.Id)
+					ddosProtectionPlanId = pointer.From(subResource.Id)
 				}
 			}
 			d.Set("ddos_protection_mode", ddosProtectionMode)
+			d.Set("ddos_protection_plan_id", ddosProtectionPlanId)
 
 			d.Set("ip_tags", flattenPublicIpPropsIpTags(props.IPTags))
 
