@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/base64"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -207,8 +207,8 @@ func expandAzureRmVirtualMachineOsProfileWindowsConfig(d *pluginsdk.ResourceData
 				content := config["content"].(string)
 
 				addContent := virtualmachines.AdditionalUnattendContent{
-					PassName:      pointer.ToEnum[virtualmachines.PassNames](pass),
-					ComponentName: pointer.ToEnum[virtualmachines.ComponentNames](component),
+					PassName:      pointer.ToEnum[virtualmachines.PassName](pass),
+					ComponentName: pointer.ToEnum[virtualmachines.ComponentName](component),
 					SettingName:   pointer.ToEnum[virtualmachines.SettingNames](settingName),
 				}
 
