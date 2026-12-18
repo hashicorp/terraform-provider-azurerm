@@ -402,6 +402,9 @@ func expandNatGatewayProfile(d []any) *managedclusters.ManagedClusterNATGatewayP
 		}
 	}
 
+	if sku := config["sku"].(string); sku != "" {
+		profile.Sku = pointer.ToEnum[managedclusters.ManagedClusterNATGatewaySku](sku)
+	}
 	return profile
 }
 

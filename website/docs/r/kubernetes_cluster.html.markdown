@@ -734,7 +734,9 @@ Examples of how to use [AKS with Advanced Networking](https://docs.microsoft.com
 
 * `load_balancer_profile` - (Optional) A `load_balancer_profile` block as defined below. This can only be specified when `load_balancer_sku` is set to `standard`. Changing this forces a new resource to be created.
 
-* `nat_gateway_profile` - (Optional) A `nat_gateway_profile` block as defined below. This can only be specified when `load_balancer_sku` is set to `standard` and `outbound_type` is set to `managedNATGateway` or `userAssignedNATGateway`. Changing this forces a new resource to be created.
+* `nat_gateway_profile` - (Optional) A `nat_gateway_profile` block as defined below.
+
+~> **Note:** `nat_gateway_profile` can only be specified when `load_balancer_sku` is set to `standard` and `outbound_type` is set to `managedNATGateway` or `userAssignedNATGateway`.
 
 * `advanced_networking` - (Optional) An `advanced_networking` block as defined below.
 
@@ -779,6 +781,12 @@ A `nat_gateway_profile` block supports the following:
 * `idle_timeout_in_minutes` - (Optional) Desired outbound flow idle timeout in minutes for the managed nat gateway. Must be between `4` and `120` inclusive. Defaults to `4`.
 
 * `managed_outbound_ip_count` - (Optional) Count of desired managed outbound IPs for the managed nat gateway. Must be between `1` and `16` inclusive.
+
+* `sku` - (Optional) The SKU of the managed NAT Gateway. Possible values are `Standard` and `StandardV2`. Defaults to `StandardV2` where available in the region, otherwise `Standard`.
+
+~> **Note:** `sku` can only be specified when `outbound_type` is set to `managedNATGateway`.
+
+~> **Note:** Changing `sku` from `Standard` to `StandardV2` is supported in place. Changing `sku` from `StandardV2` to `Standard` forces a new resource to be created.
 
 ---
 

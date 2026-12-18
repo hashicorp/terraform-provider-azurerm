@@ -1224,7 +1224,6 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeList,
 						Optional:    true,
 						Computed:    true, // azignore:AZS007 - pre-existing violation
-						ForceNew:    true,
 						MaxItems:    1,
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
@@ -1249,6 +1248,14 @@ func kubernetesClusterSchema() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 									},
+								},
+								"sku": {
+									Description: "The SKU of the managed cluster NAT Gateway.",
+									Type:        pluginsdk.TypeString,
+									Optional:    true,
+									// NOTE: O+C Azure sets a region-specific default if not provided
+									Computed:     true,
+									ValidateFunc: validation.StringInSlice(managedclusters.PossibleValuesForManagedClusterNATGatewaySku(), false),
 								},
 							},
 						},
