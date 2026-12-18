@@ -23,7 +23,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := outputs.ParseOutputID(id)
 			return err
-		}, helpers.ImportStreamAnalyticsOutput(outputs.ServiceBusTopicOutputDataSource{})),
+		}, helpers.ImportStreamAnalyticsOutput([]outputs.OutputDataSource{outputs.ServiceBusTopicOutputDataSource{}})),
 
 		SchemaVersion: 1,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{

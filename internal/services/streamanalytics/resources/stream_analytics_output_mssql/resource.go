@@ -23,7 +23,7 @@ func RegisterResource() *pluginsdk.Resource {
 		Importer: pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 			_, err := outputs.ParseOutputID(id)
 			return err
-		}, helpers.ImportStreamAnalyticsOutput(outputs.AzureSqlDatabaseOutputDataSource{})),
+		}, helpers.ImportStreamAnalyticsOutput([]outputs.OutputDataSource{outputs.AzureSqlDatabaseOutputDataSource{}})),
 
 		SchemaVersion: 1,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{
