@@ -25,6 +25,28 @@ resource "azurerm_firewall_policy" "example" {
 }
 ```
 
+### With Optional Arguments
+
+```hcl
+resource "azurerm_firewall_policy" "complete" {
+  name                              = "example-complete-policy"
+  resource_group_name               = azurerm_resource_group.example.name
+  location                          = azurerm_resource_group.example.location
+  sku                               = "Standard"
+  threat_intelligence_mode          = "Alert"
+  private_ip_ranges                 = ["192.168.1.0/24"]
+  auto_learn_private_ranges_enabled = true
+
+  dns {
+    proxy_enabled = true
+  }
+
+  tags = {
+    environment = "production"
+  }
+}
+```
+
 ## Arguments Reference
 
 The following arguments are supported:
