@@ -218,6 +218,13 @@ func expandVirtualNetworkProperties(ctx context.Context, client virtualnetworks.
 		}
 	}
 
+	if v, ok := d.GetOk("advertised_gateway_ip_address_pool"); ok {
+		if properties.SummarizedGatewayPrefixes == nil {
+			properties.SummarizedGatewayPrefixes = &virtualnetworks.AddressSpace{}
+		}
+		properties.SummarizedGatewayPrefixes.IPamPoolPrefixAllocations = expandVirtualNetworkIPAddressPool(v.([]any))
+	}
+
 	if v, ok := d.GetOk("ddos_protection_plan"); ok {
 		rawList := v.([]any)
 

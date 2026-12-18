@@ -71,6 +71,12 @@ The following arguments are supported:
 
 -> **Note:** Exactly one of `address_space` or `ip_address_pool` must be specified.
 
+* `advertised_gateway_ip_address_pool` - (Optional) One or more `advertised_gateway_ip_address_pool` blocks as defined below.
+
+~> **Note:** A maximum of two `advertised_gateway_ip_address_pool` blocks can be specified.
+
+~> **Note:** `advertised_gateway_ip_address_pool` cannot be specified when `advertised_gateway_prefixes` is specified.
+
 * `advertised_gateway_prefixes` - (Optional) A set of CIDR prefixes that Azure gateways advertise to on-premises networks.
 
 ~> **Note:** To use advertised gateway prefixes, your virtual network must have a gateway subnet and gateway. Please see the [official documentation](https://learn.microsoft.com/azure/virtual-network/advertised-gateway-prefixes-overview) for more info.
@@ -102,6 +108,14 @@ The following arguments are supported:
 * `private_endpoint_vnet_policies` - (Optional) The Private Endpoint VNet Policies for the Virtual Network. Possible values are `Disabled` and `Basic`. Defaults to `Disabled`.
 
 * `tags` - (Optional) A mapping of tags to assign to the resource.
+
+---
+
+An `advertised_gateway_ip_address_pool` block supports the following:
+
+* `id` - (Required) The ID of the Network Manager IP Address Management (IPAM) Pool.
+
+* `number_of_ip_addresses` - (Required) The number of IP addresses to allocate from the IP Address Management (IPAM) Pool for advertisement. The value must be a string that represents a positive number, e.g., `"100"`.
 
 ---
 

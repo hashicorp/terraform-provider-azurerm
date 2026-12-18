@@ -52,6 +52,13 @@ func resourceVirtualNetworkUpdate(d *pluginsdk.ResourceData, meta any) error {
 		payload.Properties.SummarizedGatewayPrefixes.AddressPrefixes = pluginsdk.ExpandStringSlice(d.Get("advertised_gateway_prefixes").(*pluginsdk.Set).List())
 	}
 
+	if d.HasChange("advertised_gateway_ip_address_pool") {
+		if payload.Properties.SummarizedGatewayPrefixes == nil {
+			payload.Properties.SummarizedGatewayPrefixes = &virtualnetworks.AddressSpace{}
+		}
+		payload.Properties.SummarizedGatewayPrefixes.IPamPoolPrefixAllocations = expandVirtualNetworkIPAddressPool(d.Get("advertised_gateway_ip_address_pool").([]any))
+	}
+
 	if d.HasChange("address_space") {
 		if v := d.Get("address_space").(*pluginsdk.Set).List(); len(v) > 0 {
 			if payload.Properties.AddressSpace == nil {
