@@ -92,7 +92,7 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 	// TODO: refactor to remove Retry func
 	// TODO: implement callback
 	if err := pluginsdk.Retry(d.Timeout(pluginsdk.TimeoutCreate), func() *pluginsdk.RetryError {
-		result, err := client.CreateOrUpdate(ctx, id, parameters)
+		result, err := client.CreateOrUpdate(ctx, id, parameters) // azignore:AZR017 - a failed wait's error code decides whether to try again, which the ThenPoll form drops
 		if err != nil {
 			return &pluginsdk.RetryError{
 				Err: fmt.Errorf("creating %s: %+v", id, err),
@@ -111,7 +111,7 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 				var lroError lroErrorType
 				if err := lroFailError.HttpResponse.Unmarshal(&lroError); err != nil {
 					return &pluginsdk.RetryError{
-						Err: fmt.Errorf("unmarshaling lro error response: %v", err),
+						Err: fmt.Errorf("unmarshaling lro error response: %+v", err),
 					}
 				}
 

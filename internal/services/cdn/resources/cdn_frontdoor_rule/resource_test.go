@@ -474,7 +474,7 @@ func TestAccCdnFrontDoorRule_importBatchRule(t *testing.T) {
 	r := CdnFrontDoorRuleResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: CdnFrontdoorBatchRuleSetResource{}.disableCacheAndNoOriginGroup(data),
 		},
 		{

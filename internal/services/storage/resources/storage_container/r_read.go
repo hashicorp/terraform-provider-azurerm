@@ -31,7 +31,7 @@ func resourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("retrieving %s: %v", *id, err)
+		return fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
 
 	return resourceStorageContainerFlatten(ctx, d, id, existing.Model, meta, true)

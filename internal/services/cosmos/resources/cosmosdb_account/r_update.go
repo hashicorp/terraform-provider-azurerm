@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -34,7 +33,7 @@ func resourceCosmosDbAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	existing, err := client.DatabaseAccountsGet(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if existing.Model == nil {
@@ -346,7 +345,7 @@ func resourceCosmosDbAccountApiUpdate(client *cosmosdb.CosmosDBClient, ctx conte
 		ContinuousTargetOccurence: 2,
 		Refresh: func() (any, string, error) {
 			resp, err2 := client.DatabaseAccountsGet(ctx, id)
-			if err2 != nil || resp.HttpResponse == nil || resp.HttpResponse.StatusCode == http.StatusNotFound {
+			if err2 != nil {
 				return nil, "", fmt.Errorf("retrieving %s: %+v", id, err2)
 			}
 			status := "Succeeded"
@@ -381,7 +380,7 @@ func resourceCosmosDbAccountApiCreateOrUpdate(client *cosmosdb.CosmosDBClient, c
 		Delay:      30 * time.Second, // required because it takes some time before the 'creating' location shows up
 		Refresh: func() (any, string, error) {
 			resp, err2 := client.DatabaseAccountsGet(ctx, id)
-			if err2 != nil || resp.HttpResponse == nil || resp.HttpResponse.StatusCode == http.StatusNotFound {
+			if err2 != nil {
 				return nil, "", fmt.Errorf("retrieving %s: %+v", id, err2)
 			}
 			status := "Succeeded"

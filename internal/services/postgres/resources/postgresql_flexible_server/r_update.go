@@ -171,7 +171,7 @@ func resourcePostgresqlFlexibleServerUpdate(d *pluginsdk.ResourceData, meta any)
 	if d.HasChange("sku_name") {
 		sku, err := expandFlexibleServerSkuForPatch(d.Get("sku_name").(string))
 		if err != nil {
-			return fmt.Errorf("expanding `sku_name` for %s: %v", id, err)
+			return fmt.Errorf("expanding `sku_name` for %s: %+v", id, err)
 		}
 		parameters.Sku = sku
 	}

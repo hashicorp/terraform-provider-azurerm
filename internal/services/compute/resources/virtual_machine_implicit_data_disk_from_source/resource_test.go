@@ -158,18 +158,21 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_updatingCaching(t *testing.
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.readOnly(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.readWrite(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -183,18 +186,21 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_updatingWriteAccelerator(t 
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.writeAccelerator(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.writeAccelerator(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -217,7 +223,7 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_virtualMachineExtension(t *
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_implicit_data_disk_from_source", "test")
 	r := VirtualMachineImplicitDataDiskFromSourceResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.virtualMachineExtensionPrep(data),
 		},
 		{
@@ -226,6 +232,7 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_virtualMachineExtension(t *
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -233,7 +240,7 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_virtualMachineApplication(t
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_implicit_data_disk_from_source", "test")
 	r := VirtualMachineImplicitDataDiskFromSourceResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.virtualMachineApplicationPrep(data),
 		},
 		{
@@ -242,6 +249,7 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_virtualMachineApplication(t
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -251,8 +259,12 @@ func TestAccVirtualMachineImplicitDataDiskFromSource_detachImplicitDataDisk(t *t
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basic(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
-		{
+		data.ImportStep(),
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.detachImplicitDataDisk(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				func(state *terraform.State) error {

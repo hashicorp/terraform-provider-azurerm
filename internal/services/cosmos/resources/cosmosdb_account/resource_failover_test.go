@@ -23,6 +23,7 @@ func TestAccCosmosDBAccount_failover_boundedStaleness(t *testing.T) {
 				check.That(data.ResourceName).Key("kind").HasValue("GlobalDocumentDB"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -37,6 +38,7 @@ func TestAccCosmosDBAccount_failover_boundedStalenessComplete(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -51,6 +53,7 @@ func TestAccCosmosDBAccount_failover_eventualConsistency(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -66,6 +69,7 @@ func TestAccCosmosDBAccount_failover_mongoDB(t *testing.T) {
 				check.That(data.ResourceName).Key("kind").HasValue("MongoDB"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -80,6 +84,7 @@ func TestAccCosmosDBAccount_failover_session(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -94,6 +99,7 @@ func TestAccCosmosDBAccount_failover_strong(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -108,6 +114,7 @@ func TestAccCosmosDBAccount_failover_geoReplicated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

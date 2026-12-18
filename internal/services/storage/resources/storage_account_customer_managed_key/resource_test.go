@@ -37,7 +37,7 @@ func TestAccStorageAccountCustomerManagedKey_basic(t *testing.T) { // azignore:A
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the key resource is gone by this step
 			// Delete the encryption settings resource and verify it is gone
 			Config: r.template(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -145,6 +145,7 @@ func TestAccStorageAccountCustomerManagedKey_remoteKeyVault(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

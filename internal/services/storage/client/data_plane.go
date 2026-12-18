@@ -62,7 +62,7 @@ func (c *Client) configureDataPlane(ctx context.Context, clientName, resourceIde
 	if operation.SupportsSharedKeyAuthentication {
 		accountKey, err := account.AccountKey(ctx, *c)
 		if err != nil {
-			return fmt.Errorf("retrieving Storage Account Key: %s", err)
+			return fmt.Errorf("retrieving Storage Account Key: %+v", err)
 		}
 
 		storageAuth, err := auth.NewSharedKeyAuthorizer(account.StorageAccountId.StorageAccountName, *accountKey, operation.sharedKeyAuthenticationType)

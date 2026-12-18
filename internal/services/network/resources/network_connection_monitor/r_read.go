@@ -48,7 +48,7 @@ func resourceNetworkConnectionMonitorRead(d *pluginsdk.ResourceData, meta any) e
 
 		if props := model.Properties; props != nil {
 			if props.ConnectionMonitorType != nil && *props.ConnectionMonitorType == connectionmonitors.ConnectionMonitorTypeSingleSourceDestination {
-				return errors.New("the resource created via API version 2019-06-01 or before (a.k.a v1) isn't compatible to this version of provider. Please migrate to v2 pluginsdk")
+				return errors.New("the resource created via API version 2019-06-01 or before (a.k.a v1) is not compatible to this version of provider. Please migrate to v2 pluginsdk")
 			}
 			d.Set("notes", props.Notes)
 

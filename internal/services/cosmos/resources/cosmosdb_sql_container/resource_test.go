@@ -169,6 +169,7 @@ func TestAccCosmosDbSqlContainer_indexing_policy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.indexing_policy_update_spatialIndex(data, "/includedPath02/*", "/excludedPath02/?"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(

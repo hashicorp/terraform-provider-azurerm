@@ -36,6 +36,7 @@ func TestAccVirtualDesktopHostPoolRegInfo_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("token").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -55,18 +56,21 @@ func TestAccVirtualDesktopHostPoolRegInfo_update(t *testing.T) {
 				check.That(data.ResourceName).Key("token").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, expirationTimeComplete),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).Key("token").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, expirationTimeBasic),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).Key("token").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

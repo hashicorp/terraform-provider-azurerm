@@ -313,6 +313,7 @@ func TestAccMonitorDiagnosticSetting_enabledLogs(t *testing.T) {
 				check.That(data.ResourceName).Key("enabled_log.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

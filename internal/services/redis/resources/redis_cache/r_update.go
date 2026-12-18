@@ -104,7 +104,7 @@ func resourceRedisCacheUpdate(d *pluginsdk.ResourceData, meta any) error {
 	if d.HasChange("identity") {
 		redisIdentity, err := identity.ExpandSystemAndUserAssignedMap(d.Get("identity").([]any))
 		if err != nil {
-			return fmt.Errorf(`expanding "identity": %v`, err)
+			return fmt.Errorf(`expanding "identity": %+v`, err)
 		}
 
 		identityParameter := redisresources.RedisUpdateParameters{

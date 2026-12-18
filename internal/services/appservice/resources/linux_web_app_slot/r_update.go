@@ -39,7 +39,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.GetSlot(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("reading Linux %s: %v", id, err)
+				return fmt.Errorf("reading Linux %s: %+v", id, err)
 			}
 
 			model := *existing.Model
@@ -50,8 +50,8 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if err != nil {
 					return fmt.Errorf("reading parent Windows Web App for %s: %+v", id, err)
 				}
-				if webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
-					return fmt.Errorf("could not determine Service Plan ID for %s: %+v", id, err)
+				if webApp.Model == nil || webApp.Model.Properties == nil || webApp.Model.Properties.ServerFarmId == nil {
+					return fmt.Errorf("could not determine Service Plan ID for %s: `properties.serverFarmId` was nil", id)
 				}
 				parentServicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*webApp.Model.Properties.ServerFarmId)
 				if err != nil {

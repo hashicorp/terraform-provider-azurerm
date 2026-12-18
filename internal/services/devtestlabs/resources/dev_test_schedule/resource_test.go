@@ -49,6 +49,7 @@ func TestAccDevTestLabSchedule_autoShutdownBasic(t *testing.T) {
 				check.That(data.ResourceName).Key("daily_recurrence.0.time").HasValue("0900"),
 			),
 		},
+		data.ImportStep("task_type"),
 	})
 }
 
@@ -80,6 +81,7 @@ func TestAccDevTestLabSchedule_autoStartupBasic(t *testing.T) {
 				check.That(data.ResourceName).Key("weekly_recurrence.0.week_days.1").HasValue("Thursday"),
 			),
 		},
+		data.ImportStep("task_type"),
 	})
 }
 
@@ -96,6 +98,7 @@ func TestAccDevTestLabSchedule_concurrent(t *testing.T) {
 				check.That(secondResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("task_type"),
 	})
 }
 

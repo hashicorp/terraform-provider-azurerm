@@ -96,7 +96,7 @@ func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 
 	container, err := containerClient.Get(ctx, id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if model := container.Model; model != nil {
@@ -108,7 +108,7 @@ func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("encryption_scope_override_enabled", !pointer.From(props.DenyEncryptionScopeOverride))
 
 			if err = d.Set("metadata", helpers.FlattenMetaData(pointer.From(props.Metadata))); err != nil {
-				return fmt.Errorf("setting `metadata`: %v", err)
+				return fmt.Errorf("setting `metadata`: %+v", err)
 			}
 
 			d.Set("has_immutability_policy", props.HasImmutabilityPolicy)
@@ -118,13 +118,13 @@ func dataSourceStorageContainerRead(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account for Container %q: %v", id, err)
+		return fmt.Errorf("retrieving Account for Container %q: %+v", id, err)
 	}
 
 	// Determine the blob endpoint, so we can build a data plane ID
 	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 	if err != nil {
-		return fmt.Errorf("determining Blob endpoint: %v", err)
+		return fmt.Errorf("determining Blob endpoint: %+v", err)
 	}
 
 	// Parse the blob endpoint as a data plane account ID

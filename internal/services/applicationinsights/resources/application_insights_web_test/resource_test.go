@@ -73,6 +73,7 @@ func TestAccApplicationInsightsWebTests_update(t *testing.T) {
 				check.That(data.ResourceName).Key("timeout").HasValue("30"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -82,6 +83,7 @@ func TestAccApplicationInsightsWebTests_update(t *testing.T) {
 				check.That(data.ResourceName).Key("timeout").HasValue("120"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -91,6 +93,7 @@ func TestAccApplicationInsightsWebTests_update(t *testing.T) {
 				check.That(data.ResourceName).Key("timeout").HasValue("30"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

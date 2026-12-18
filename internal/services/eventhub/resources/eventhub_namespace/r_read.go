@@ -97,7 +97,7 @@ func resourceEventHubNamespaceRead(d *pluginsdk.ResourceData, meta any) error {
 		return fmt.Errorf("flattening `network_rule` for %s: %+v", id, err)
 	}
 	if err := d.Set("network_rulesets", networkRuleSets); err != nil {
-		return fmt.Errorf("setting `network_ruleset` for Evenhub Namespace %s: %v", id.NamespaceName, err)
+		return fmt.Errorf("setting `network_ruleset` for Evenhub Namespace %s: %+v", id.NamespaceName, err)
 	}
 
 	authorizationRuleId := authorizationrulesnamespaces.NewAuthorizationRuleID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, eventHubNamespaceDefaultAuthorizationRule)

@@ -39,7 +39,7 @@ func resourceApplicationInsightsCreate(d *pluginsdk.ResourceData, meta any) erro
 		existing, err := client.ComponentsGet(ctx, id)
 		if !response.WasNotFound(existing.HttpResponse) {
 			if err != nil {
-				return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 			return tf.ImportAsExistsError("azurerm_application_insights", id.ID())
 		}

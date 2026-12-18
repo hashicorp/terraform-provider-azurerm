@@ -78,7 +78,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 					roleResp, err := roleDefinitionsClient.Get(ctx, *roleDefinitionId)
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %s", roleDefinitionId, err)
+						return fmt.Errorf("retrieving %s: %+v", roleDefinitionId, err)
 					}
 
 					if roleModel := roleResp.Model; roleModel != nil {
@@ -129,7 +129,7 @@ func retryMarketplaceRoleAssignmentsClient(ctx context.Context, metadata sdk.Res
 			return resp.HttpResponse, err
 		}, pollerOpts)
 		if err := poller.PollUntilDone(ctx); err != nil {
-			return pluginsdk.NonRetryableError(fmt.Errorf("failed waiting for Role Assignment %s to finish replicating: %+v", id, err))
+			return pluginsdk.NonRetryableError(fmt.Errorf("waiting for Role Assignment %s to finish replicating: %+v", id, err))
 		}
 
 		return nil

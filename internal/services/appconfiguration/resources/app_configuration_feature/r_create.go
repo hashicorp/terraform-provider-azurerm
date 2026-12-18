@@ -40,7 +40,7 @@ func (k Resource) Create() sdk.ResourceFunc {
 
 			configurationStoreEndpoint, err := appconfigurationclient.From(metadata.Client).EndpointForConfigurationStore(ctx, *configurationStoreId)
 			if err != nil {
-				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %s", model.Name, *configurationStoreId, err)
+				return fmt.Errorf("retrieving Endpoint for feature %q in %q: %+v", model.Name, *configurationStoreId, err)
 			}
 
 			client, err := appconfigurationclient.From(metadata.Client).DataPlaneClientWithEndpoint(*configurationStoreEndpoint)

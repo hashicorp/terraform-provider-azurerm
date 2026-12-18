@@ -24,7 +24,7 @@ func resourceIotHubCertificateUpdate(d *pluginsdk.ResourceData, meta any) error 
 
 	existing, err := client.Get(ctx, id.ResourceGroup, id.IotHubName, id.CertificateName)
 	if err != nil {
-		return fmt.Errorf("reading %s: %v", id, err)
+		return fmt.Errorf("reading %s: %+v", id, err)
 	}
 
 	etag := pointer.From(existing.Etag)

@@ -57,6 +57,7 @@ func TestAccApplicationGateway_autoscaleConfiguration(t *testing.T) {
 				check.That(data.ResourceName).Key("autoscale_configuration.0.max_capacity").HasValue("10"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.autoscaleConfiguration(data, 4, 12),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -668,7 +669,7 @@ func TestAccApplicationGateway_sslCertificateManualChangeIgnoreChanges(t *testin
 	r := ApplicationGatewayResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.manualSslCertificateChangeIgnoreChangesConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -683,6 +684,7 @@ func TestAccApplicationGateway_sslCertificateManualChangeIgnoreChanges(t *testin
 				check.That(data.ResourceName).Key("ssl_certificate.0.name").HasValue("acctestcertificate2"),
 			),
 		},
+		data.ImportStep("ssl_certificate.0.data", "ssl_certificate.0.password"),
 	})
 }
 
@@ -731,6 +733,7 @@ func TestAccApplicationGateway_webApplicationFirewall(t *testing.T) {
 				check.That(data.ResourceName).Key("firewall_policy_id").IsNotEmpty(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -775,6 +778,7 @@ func TestAccApplicationGateway_sslPolicy_policyType_predefined(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.policy_name").HasValue("AppGwSslPolicy20220101S"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -794,6 +798,7 @@ func TestAccApplicationGateway_sslPolicy_policyType_custom(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.cipher_suites.2").HasValue("TLS_RSA_WITH_AES_128_GCM_SHA256"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -810,6 +815,7 @@ func TestAccApplicationGateway_sslPolicy_policyType_customV2(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.min_protocol_version").HasValue("TLSv1_3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -826,6 +832,7 @@ func TestAccApplicationGateway_sslPolicy_disabledProtocols(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.disabled_protocols.1").HasValue("TLSv1_2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -888,6 +895,7 @@ func TestAccApplicationGateway_UserAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.identity_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1238,6 +1246,7 @@ func TestAccApplicationGateway_requestRoutingRulePriority(t *testing.T) {
 				check.That(data.ResourceName).Key("request_routing_rule.1.priority").HasValue("20000"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1268,6 +1277,7 @@ func TestAccApplicationGateway_privateLink(t *testing.T) {
 				check.That(data.ResourceName).Key("private_link_configuration.0.ip_configuration.0.name").HasValue("primary"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic_v2(data),
 			Check: acceptance.ComposeTestCheckFunc(

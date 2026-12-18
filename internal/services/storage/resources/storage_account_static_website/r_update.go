@@ -39,12 +39,16 @@ func (a Resource) Update() sdk.ResourceFunc {
 
 			client, err := storageClient.AccountsDataPlaneClient(ctx, *accountDetails, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Accounts Data Plane Client: %s", err)
+				return fmt.Errorf("building Accounts Data Plane Client: %+v", err)
 			}
 
 			props, err := client.GetServiceProperties(ctx, id.StorageAccountName)
-			if err != nil || props.StaticWebsite == nil {
+			if err != nil {
 				return fmt.Errorf("retrieving static website properties for %s: %+v", *id, err)
+			}
+
+			if props.StaticWebsite == nil {
+				return fmt.Errorf("retrieving static website properties for %s: `staticWebsite` was nil", *id)
 			}
 
 			properties := accounts.StorageServiceProperties{

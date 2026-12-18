@@ -112,7 +112,7 @@ func (r RouteServerResource) Exists(ctx context.Context, clients sdk.ClientProvi
 		return nil, fmt.Errorf("retrieving Ip Config for %s: %+v", id, err)
 	}
 	if ipConfig.Model == nil {
-		return nil, fmt.Errorf("no IP Config is set for %s: %+v", id, err)
+		return nil, fmt.Errorf("no IP Config is set for %s", id)
 	}
 
 	return pointer.To(resp.Model != nil), nil

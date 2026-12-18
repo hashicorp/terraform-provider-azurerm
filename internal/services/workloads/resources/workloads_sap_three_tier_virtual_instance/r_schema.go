@@ -24,6 +24,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this SAP Three Tier Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -37,6 +38,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"app_location": commonschema.Location(),
 
 		"environment": {
+			Description:  "The environment type for the SAP Three Tier Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -46,6 +48,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"identity": commonschema.UserAssignedIdentityOptional(),
 
 		"sap_fqdn": {
+			Description:  "The FQDN of the SAP system.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -53,6 +56,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sap_product": {
+			Description:  "The SAP Product type for the SAP Three Tier Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -76,6 +80,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"instance_count": {
+									Description:  "The number of instances for the Application Server.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ForceNew:     true,
@@ -83,6 +88,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"subnet_id": {
+									Description:  "The resource ID of the Subnet for the Application Server.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ForceNew:     true,
@@ -104,6 +110,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"offer": {
+															Description:  "The offer of the platform image or marketplace image used to create the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -111,9 +118,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"publisher": {
-															Type:     pluginsdk.TypeString,
-															Required: true,
-															ForceNew: true,
+															Description: "The publisher of the Image.",
+															Type:        pluginsdk.TypeString,
+															Required:    true,
+															ForceNew:    true,
 															ValidateFunc: validation.StringInSlice([]string{
 																"RedHat",
 																"SUSE",
@@ -121,6 +129,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"sku": {
+															Description:  "The SKU of the Image.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -128,6 +137,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"version": {
+															Description:  "The version of the platform image or marketplace image used to create the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -145,6 +155,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"admin_username": {
+															Description:  "The name of the administrator account.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -152,6 +163,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_private_key": {
+															Description:  "The SSH private key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -160,6 +172,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_public_key": {
+															Description:  "The SSH public key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -170,6 +183,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"virtual_machine_size": {
+												Description:  "The size of the Virtual Machine.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ForceNew:     true,
@@ -190,6 +204,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"instance_count": {
+									Description:  "The number of instances for the Central Server.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ForceNew:     true,
@@ -197,6 +212,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"subnet_id": {
+									Description:  "The resource ID of the Subnet for the Central Server.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ForceNew:     true,
@@ -218,6 +234,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"offer": {
+															Description:  "The offer of the platform image or marketplace image used to create the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -225,9 +242,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"publisher": {
-															Type:     pluginsdk.TypeString,
-															Required: true,
-															ForceNew: true,
+															Description: "The publisher of the Image.",
+															Type:        pluginsdk.TypeString,
+															Required:    true,
+															ForceNew:    true,
 															ValidateFunc: validation.StringInSlice([]string{
 																"RedHat",
 																"SUSE",
@@ -235,6 +253,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"sku": {
+															Description:  "The SKU of the Image.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -242,6 +261,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"version": {
+															Description:  "The version of the platform image or marketplace image used to create the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -259,6 +279,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"admin_username": {
+															Description:  "The name of the administrator account.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -266,6 +287,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_private_key": {
+															Description:  "The SSH public key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -274,6 +296,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_public_key": {
+															Description:  "The SSH private key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -284,6 +307,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"virtual_machine_size": {
+												Description:  "The size of the Virtual Machine.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ForceNew:     true,
@@ -304,6 +328,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"instance_count": {
+									Description:  "The number of instances for the Database Server.",
 									Type:         pluginsdk.TypeInt,
 									Required:     true,
 									ForceNew:     true,
@@ -311,6 +336,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"subnet_id": {
+									Description:  "The resource ID of the Subnet for the Database Server.",
 									Type:         pluginsdk.TypeString,
 									Required:     true,
 									ForceNew:     true,
@@ -332,6 +358,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"offer": {
+															Description:  "The offer of the platform image or marketplace image used to create the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -339,9 +366,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"publisher": {
-															Type:     pluginsdk.TypeString,
-															Required: true,
-															ForceNew: true,
+															Description: "The publisher of the Image.",
+															Type:        pluginsdk.TypeString,
+															Required:    true,
+															ForceNew:    true,
 															ValidateFunc: validation.StringInSlice([]string{
 																"RedHat",
 																"SUSE",
@@ -349,6 +377,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"sku": {
+															Description:  "The SKU of the Image.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -356,6 +385,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"version": {
+															Description:  "The version of the platform image or marketplace image used to create the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -373,6 +403,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"admin_username": {
+															Description:  "The name of the administrator account.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -380,6 +411,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_private_key": {
+															Description:  "The SSH public key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -388,6 +420,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"ssh_public_key": {
+															Description:  "The SSH private key that is used to authenticate with the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Required:     true,
 															ForceNew:     true,
@@ -398,6 +431,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"virtual_machine_size": {
+												Description:  "The size of the Virtual Machine.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ForceNew:     true,
@@ -408,6 +442,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"database_type": {
+									Description:  "The database type for the Database Server.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ForceNew:     true,
@@ -421,9 +456,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"volume_name": {
-												Type:     pluginsdk.TypeString,
-												Required: true,
-												ForceNew: true,
+												Description: "The volume name of the database disk.",
+												Type:        pluginsdk.TypeString,
+												Required:    true,
+												ForceNew:    true,
 												ValidateFunc: validation.StringInSlice([]string{
 													"backup",
 													"hana/data",
@@ -435,6 +471,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"number_of_disks": {
+												Description:  "The total number of disks required for the concerned volume.",
 												Type:         pluginsdk.TypeInt,
 												Required:     true,
 												ForceNew:     true,
@@ -442,12 +479,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"size_in_gb": {
-												Type:     pluginsdk.TypeInt,
-												Required: true,
-												ForceNew: true,
+												Description: "The size of the Disk in GB.",
+												Type:        pluginsdk.TypeInt,
+												Required:    true,
+												ForceNew:    true,
 											},
 
 											"sku_name": {
+												Description:  "The name of the Disk SKU.",
 												Type:         pluginsdk.TypeString,
 												Required:     true,
 												ForceNew:     true,
@@ -475,6 +514,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"availability_set_name": {
+												Description:  "The full name for the Availability Set.",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ForceNew:     true,
@@ -494,18 +534,20 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															Elem: &pluginsdk.Resource{
 																Schema: map[string]*pluginsdk.Schema{
 																	"volume_name": {
-																		Type:     pluginsdk.TypeString,
-																		Required: true,
-																		ForceNew: true,
+																		Description: "The name of the Volume.",
+																		Type:        pluginsdk.TypeString,
+																		Required:    true,
+																		ForceNew:    true,
 																		ValidateFunc: validation.StringInSlice([]string{
 																			"default",
 																		}, false),
 																	},
 
 																	"names": {
-																		Type:     pluginsdk.TypeList,
-																		Required: true,
-																		ForceNew: true,
+																		Description: "A list of full names of Data Disks per Volume.",
+																		Type:        pluginsdk.TypeList,
+																		Required:    true,
+																		ForceNew:    true,
 																		Elem: &pluginsdk.Schema{
 																			Type:         pluginsdk.TypeString,
 																			ValidateFunc: validation.StringLenBetween(1, 80),
@@ -516,6 +558,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"host_name": {
+															Description:  "The full name of the host of the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -523,9 +566,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"network_interface_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of full names for the Network Interface of the Virtual Machine.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: networkValidate.NetworkInterfaceName,
@@ -533,6 +577,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"os_disk_name": {
+															Description:  "The full name of the OS Disk attached to the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -540,6 +585,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"virtual_machine_name": {
+															Description:  "The full name of the Virtual Machine in a single server SAP system.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -560,6 +606,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"availability_set_name": {
+												Description:  "The full name for the Availability Set.",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ForceNew:     true,
@@ -574,6 +621,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"name": {
+															Description:  "The full resource name of the Load Balancer.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -581,9 +629,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"backend_pool_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of Backend Pool names for the Load Balancer.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: validation.StringIsNotEmpty,
@@ -591,9 +640,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"frontend_ip_configuration_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of Frontend IP Configuration names.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: validation.StringIsNotEmpty,
@@ -601,9 +651,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"health_probe_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of Health Probe names.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: validation.StringIsNotEmpty,
@@ -626,18 +677,20 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															Elem: &pluginsdk.Resource{
 																Schema: map[string]*pluginsdk.Schema{
 																	"volume_name": {
-																		Type:     pluginsdk.TypeString,
-																		Required: true,
-																		ForceNew: true,
+																		Description: "The name of the Volume.",
+																		Type:        pluginsdk.TypeString,
+																		Required:    true,
+																		ForceNew:    true,
 																		ValidateFunc: validation.StringInSlice([]string{
 																			"default",
 																		}, false),
 																	},
 
 																	"names": {
-																		Type:     pluginsdk.TypeList,
-																		Required: true,
-																		ForceNew: true,
+																		Description: "A list of full names of Data Disks per Volume.",
+																		Type:        pluginsdk.TypeList,
+																		Required:    true,
+																		ForceNew:    true,
 																		Elem: &pluginsdk.Schema{
 																			Type:         pluginsdk.TypeString,
 																			ValidateFunc: validation.StringLenBetween(1, 80),
@@ -648,6 +701,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"host_name": {
+															Description:  "The full name of the host of the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -655,9 +709,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"network_interface_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of full names for the Network Interface of the Virtual Machine.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: networkValidate.NetworkInterfaceName,
@@ -665,6 +720,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"os_disk_name": {
+															Description:  "The full name of the OS Disk attached to the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -672,6 +728,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"virtual_machine_name": {
+															Description:  "The full name of the Virtual Machine in a single server SAP system.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -692,6 +749,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"availability_set_name": {
+												Description:  "The full name for the Availability Set.",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ForceNew:     true,
@@ -706,6 +764,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Resource{
 													Schema: map[string]*pluginsdk.Schema{
 														"name": {
+															Description:  "The full resource name of the Load Balancer.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -713,9 +772,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"backend_pool_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of Backend Pool names for the Load Balancer.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: validation.StringIsNotEmpty,
@@ -723,9 +783,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"frontend_ip_configuration_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of Frontend IP Configuration names.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: validation.StringIsNotEmpty,
@@ -733,9 +794,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"health_probe_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of Health Probe names.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: validation.StringIsNotEmpty,
@@ -758,9 +820,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 															Elem: &pluginsdk.Resource{
 																Schema: map[string]*pluginsdk.Schema{
 																	"volume_name": {
-																		Type:     pluginsdk.TypeString,
-																		Required: true,
-																		ForceNew: true,
+																		Description: "The name of the Volume.",
+																		Type:        pluginsdk.TypeString,
+																		Required:    true,
+																		ForceNew:    true,
 																		ValidateFunc: validation.StringInSlice([]string{
 																			"hanaData",
 																			"hanaLog",
@@ -770,9 +833,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 																	},
 
 																	"names": {
-																		Type:     pluginsdk.TypeList,
-																		Required: true,
-																		ForceNew: true,
+																		Description: "A list of full names of Data Disks per Volume.",
+																		Type:        pluginsdk.TypeList,
+																		Required:    true,
+																		ForceNew:    true,
 																		Elem: &pluginsdk.Schema{
 																			Type:         pluginsdk.TypeString,
 																			ValidateFunc: validation.StringLenBetween(1, 80),
@@ -783,6 +847,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"host_name": {
+															Description:  "The full name of the host of the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -790,9 +855,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"network_interface_names": {
-															Type:     pluginsdk.TypeList,
-															Optional: true,
-															ForceNew: true,
+															Description: "A list of full names for the Network Interface of the Virtual Machine.",
+															Type:        pluginsdk.TypeList,
+															Optional:    true,
+															ForceNew:    true,
 															Elem: &pluginsdk.Schema{
 																Type:         pluginsdk.TypeString,
 																ValidateFunc: networkValidate.NetworkInterfaceName,
@@ -800,6 +866,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"os_disk_name": {
+															Description:  "The full name of the OS Disk attached to the Virtual Machine.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -807,6 +874,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 														},
 
 														"virtual_machine_name": {
+															Description:  "The full name of the Virtual Machine in a single server SAP system.",
 															Type:         pluginsdk.TypeString,
 															Optional:     true,
 															ForceNew:     true,
@@ -827,6 +895,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Resource{
 										Schema: map[string]*pluginsdk.Schema{
 											"account_name": {
+												Description:  "The full name of the Shared Storage Account.",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ForceNew:     true,
@@ -834,6 +903,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 											},
 
 											"private_endpoint_name": {
+												Description:  "The full name of Private Endpoint for the Shared Storage Account.",
 												Type:         pluginsdk.TypeString,
 												Optional:     true,
 												ForceNew:     true,
@@ -847,6 +917,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"high_availability_type": {
+						Description:  "The high availability type for the three tier configuration.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ForceNew:     true,
@@ -854,10 +925,11 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 					},
 
 					"secondary_ip_enabled": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						ForceNew: true,
-						Default:  false,
+						Description: "Whether a secondary IP address should be added to the network interface on all VMs of the SAP system being deployed.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						ForceNew:    true,
+						Default:     false,
 					},
 
 					"transport_create_and_mount": {
@@ -868,6 +940,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"resource_group_id": {
+									Description:  "The ID of the Resource Group of the transport File Share.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ForceNew:     true,
@@ -875,6 +948,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 								},
 
 								"storage_account_name": {
+									Description:  "The name of the Storage Account of the File Share.",
 									Type:         pluginsdk.TypeString,
 									Optional:     true,
 									ForceNew:     true,
@@ -888,6 +962,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"managed_resource_group_name": {
+			Description:  "The name of the managed Resource Group for the SAP Three Tier Virtual Instance.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -895,6 +970,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"managed_resources_network_access_type": {
+			Description:  "The network access type for managed resources.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Default:      string(sapvirtualinstances.ManagedResourcesNetworkAccessTypePublic),

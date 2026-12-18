@@ -180,7 +180,7 @@ func getSharedKeyForWorkspace(ctx context.Context, meta sdk.ResourceMetaData, wo
 	if err != nil {
 		return nil, nil, fmt.Errorf("retrieving access keys to %s: %+v", logAnalyticsId, err)
 	}
-	if keys.Model.PrimarySharedKey == nil {
+	if keys.Model == nil || keys.Model.PrimarySharedKey == nil {
 		return nil, nil, fmt.Errorf("reading shared key for %s", logAnalyticsId)
 	}
 

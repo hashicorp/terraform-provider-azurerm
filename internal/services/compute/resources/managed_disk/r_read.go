@@ -36,7 +36,7 @@ func resourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on Azure Managed Disk %s (resource group %s): %s", id.DiskName, id.ResourceGroupName, err)
+		return fmt.Errorf("making Read request on Azure Managed Disk %s (resource group %s): %+v", id.DiskName, id.ResourceGroupName, err)
 	}
 
 	d.Set("name", id.DiskName)

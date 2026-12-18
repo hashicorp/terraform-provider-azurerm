@@ -34,6 +34,7 @@ func TestAccVirtualDesktopScalingPlanAssociation_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

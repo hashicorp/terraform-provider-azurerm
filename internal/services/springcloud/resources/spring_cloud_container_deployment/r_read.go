@@ -49,7 +49,7 @@ func resourceSpringCloudContainerDeploymentRead(d *pluginsdk.ResourceData, meta 
 				return fmt.Errorf("setting `quota`: %+v", err)
 			}
 			if err := d.Set("addon_json", helpers.FlattenSpringCloudAppAddon(settings.AddonConfigs)); err != nil {
-				return fmt.Errorf("setting `addon_json`: %s", err)
+				return fmt.Errorf("setting `addon_json`: %+v", err)
 			}
 			apmIds, err := helpers.FlattenSpringCloudDeploymentApms(settings.Apms)
 			if err != nil {

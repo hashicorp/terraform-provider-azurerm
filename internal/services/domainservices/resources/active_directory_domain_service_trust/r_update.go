@@ -73,7 +73,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				newTrusts = append(newTrusts, trust)
 			}
 			if !found {
-				return fmt.Errorf("%s not exists: %+v", id, err)
+				return fmt.Errorf("%s was not found", id)
 			}
 
 			params := domainservices.DomainService{

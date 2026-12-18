@@ -29,7 +29,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 			var model DeploymentModel
 			if err := meta.Decode(&model); err != nil {
-				return fmt.Errorf("decoding NginxDeploymentModel %s: %v", id, err)
+				return fmt.Errorf("decoding NginxDeploymentModel %s: %+v", id, err)
 			}
 
 			var req nginxdeployment.NginxDeploymentUpdateParameters
@@ -106,7 +106,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 
 			if err := client.DeploymentsUpdateThenPoll(ctx, *id, req); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
 			return nil

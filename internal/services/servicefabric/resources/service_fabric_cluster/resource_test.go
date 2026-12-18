@@ -66,6 +66,7 @@ func TestAccServiceFabricCluster_basicNodeTypeUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicNodeTypeUpdate(data, 3, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -126,6 +127,7 @@ func TestAccServiceFabricCluster_manualClusterCodeVersion(t *testing.T) {
 				acceptance.TestCheckResourceAttr(data.ResourceName, "cluster_code_version", codeVersion),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.manualClusterCodeVersion(data, codeVersion),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -264,6 +266,7 @@ func TestAccServiceFabricCluster_reverseProxyUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.reverseProxyCertificates(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -280,6 +283,7 @@ func TestAccServiceFabricCluster_reverseProxyUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.reverse_proxy_endpoint_port").HasValue("19081"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -297,6 +301,7 @@ func TestAccServiceFabricCluster_reverseProxyUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -479,6 +484,7 @@ func TestAccServiceFabricCluster_azureActiveDirectoryDelete(t *testing.T) {
 				check.That(data.ResourceName).Key("management_endpoint").HasValue("https://example:19080"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.azureActiveDirectoryDelete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -534,6 +540,7 @@ func TestAccServiceFabricCluster_diagnosticsConfigDelete(t *testing.T) {
 				check.That(data.ResourceName).Key("diagnostics_config.0.table_endpoint").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.diagnosticsConfigDelete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -576,6 +583,7 @@ func TestAccServiceFabricCluster_fabricSettingsRemove(t *testing.T) {
 				check.That(data.ResourceName).Key("fabric_settings.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -583,6 +591,7 @@ func TestAccServiceFabricCluster_fabricSettingsRemove(t *testing.T) {
 				check.That(data.ResourceName).Key("fabric_settings.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -642,6 +651,7 @@ func TestAccServiceFabricCluster_nodeTypesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.instance_count").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, 4),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -649,6 +659,7 @@ func TestAccServiceFabricCluster_nodeTypesUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.instance_count").HasValue("4"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

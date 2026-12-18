@@ -363,7 +363,7 @@ func TestAccAppConfiguration_softDeleteRecovery(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the app configuration
 			Config: r.softDeleteAbsent(data),
 		},
@@ -393,7 +393,7 @@ func TestAccAppConfiguration_softDeleteRecoveryDisabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the app configuration
 			Config: r.softDeleteAbsent(data),
 		},
@@ -419,13 +419,16 @@ func TestAccAppConfiguration_softDeletePurgeThenRecreate(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the app configuration and purge the soft-deleted
 			Config: r.softDeleteAbsentPurge(data),
 		},
 		{
 			// attempting to re-create it
 			Config: r.softDeleteRecoveryDisabled(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -502,7 +505,7 @@ func TestAccAppConfiguration_purgeProtectionAttemptToDisable(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config:      r.purgeProtection(data, false),
-			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it is not possible to disable it"),
 		},
 	})
 }

@@ -86,6 +86,7 @@ func TestAccResourceGroupTemplateDeployment_singleItemIncorrectCasing(t *testing
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -101,6 +102,7 @@ func TestAccResourceGroupTemplateDeployment_inconsistentProviderCasing(t *testin
 			),
 		},
 		data.ImportStep(),
+		// azignore:AZT012 - the resource is gone by this step
 		{ // delete item
 			Config: r.inconsistentProviderCasingEmpty(data),
 		},

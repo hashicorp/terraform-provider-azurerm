@@ -56,6 +56,7 @@ func TestAccEventHubNamespaceDisasterRecoveryConfig_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -63,7 +64,7 @@ func TestAccEventHubNamespaceDisasterRecoveryConfig_update(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.updated_removed(data),
 		},
 	})

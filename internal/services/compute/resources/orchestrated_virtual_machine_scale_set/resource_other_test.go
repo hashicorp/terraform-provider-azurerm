@@ -25,6 +25,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_priority(t *testing.T) {
 				check.That(data.ResourceName).Key("eviction_policy").HasValue("Deallocate"),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -39,12 +40,14 @@ func TestAccOrchestratedVirtualMachineScaleSet_zoneUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 		{
 			Config: r.multipleZone(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 	})
 }
 
@@ -59,6 +62,7 @@ func TestAccOrchestratedVirtualMachineScaleSet_NonStandardCasing(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.linux_configuration.0.admin_password"),
 		{
 			Config:             r.nonStandardCasing(data),
 			PlanOnly:           true,

@@ -199,7 +199,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.Certificat
 
 	policy, err := expandKeyVaultCertificatePolicy(d)
 	if err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("expanding certificate policy: %s", err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("expanding certificate policy: %+v", err)
 	}
 
 	parameters := keyvault.CertificateCreateParameters{
@@ -231,7 +231,7 @@ func createCertificate(d *pluginsdk.ResourceData, meta any) (keyvault.Certificat
 	}
 
 	if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-		return keyvault.CertificateBundle{}, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %s", name, *keyVaultBaseUrl, err)
+		return keyvault.CertificateBundle{}, fmt.Errorf("waiting for Certificate %q in Vault %q to become available: %+v", name, *keyVaultBaseUrl, err)
 	}
 	return client.GetCertificate(ctx, *keyVaultBaseUrl, name, "")
 }

@@ -323,10 +323,16 @@ func TestAccPrivateEndpoint_updateToPrivateConnectionAlias(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.privateConnectionAlias(data, false),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.privateConnectionAlias(data, true),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -410,7 +416,7 @@ func TestAccPrivateEndpoint_multipleInstances(t *testing.T) {
 
 	config := r.multipleInstances(data, instanceCount, false)
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - every instance is checked, and an import step cannot handle several
 			Config: config,
 			Check:  acceptance.ComposeTestCheckFunc(checks...),
 		},
@@ -429,7 +435,7 @@ func TestAccPrivateEndpoint_multipleInstancesWithLinkAlias(t *testing.T) {
 
 	config := r.multipleInstances(data, instanceCount, true)
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - every instance is checked, and an import step cannot handle several
 			Config: config,
 			Check:  acceptance.ComposeTestCheckFunc(checks...),
 		},

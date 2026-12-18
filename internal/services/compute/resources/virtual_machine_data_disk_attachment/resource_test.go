@@ -122,6 +122,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingCaching(t *testing.T) {
 				check.That(data.ResourceName).Key("caching").HasValue("None"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.readOnly(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -129,6 +130,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingCaching(t *testing.T) {
 				check.That(data.ResourceName).Key("caching").HasValue("ReadOnly"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.readWrite(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -136,6 +138,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingCaching(t *testing.T) {
 				check.That(data.ResourceName).Key("caching").HasValue("ReadWrite"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -150,6 +153,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingWriteAccelerator(t *testing
 				check.That(data.ResourceName).Key("write_accelerator_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.writeAccelerator(data, true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -157,6 +161,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingWriteAccelerator(t *testing
 				check.That(data.ResourceName).Key("write_accelerator_enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.writeAccelerator(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -164,6 +169,7 @@ func TestAccVirtualMachineDataDiskAttachment_updatingWriteAccelerator(t *testing
 				check.That(data.ResourceName).Key("write_accelerator_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -190,7 +196,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineExtension(t *testing.
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_data_disk_attachment", "test")
 	r := VirtualMachineDataDiskAttachmentResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.virtualMachineExtensionPrep(data),
 		},
 		{
@@ -201,6 +207,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineExtension(t *testing.
 				check.That(data.ResourceName).Key("managed_disk_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -208,7 +215,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineApplication(t *testin
 	data := acceptance.BuildTestData(t, "azurerm_virtual_machine_data_disk_attachment", "test")
 	r := VirtualMachineDataDiskAttachmentResource{}
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.virtualMachineApplicationPrep(data),
 		},
 		{
@@ -220,6 +227,7 @@ func TestAccVirtualMachineDataDiskAttachment_virtualMachineApplication(t *testin
 				check.That("azurerm_linux_virtual_machine.test").Key("gallery_application.0.order").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -230,6 +238,9 @@ func TestAccVirtualMachineDataDiskAttachment_importImplicitDataDisk(t *testing.T
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.importImplicitDataDisk(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		{
 			ResourceName:  data.ResourceName,

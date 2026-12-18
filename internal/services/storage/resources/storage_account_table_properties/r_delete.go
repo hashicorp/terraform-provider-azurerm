@@ -34,7 +34,7 @@ func (s Resource) Delete() sdk.ResourceFunc {
 
 			client, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Tables Client for %s: %v", *id, err)
+				return fmt.Errorf("building Tables Client for %s: %+v", *id, err)
 			}
 
 			if err = client.UpdateServiceProperties(ctx, DefaultValueForAccountTableProperties()); err != nil {

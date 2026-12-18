@@ -101,7 +101,7 @@ func TestAccSecurityCenterStorageDefender_reapply(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.template(data),
 		},
 		{

@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceCertificateCreate,
-		Read:   resourceAppServiceCertificateRead,
-		Update: resourceAppServiceCertificateUpdate,
-		Delete: resourceAppServiceCertificateDelete,
+		Description: "Manages an App Service certificate.",
+		Create:      resourceAppServiceCertificateCreate,
+		Read:        resourceAppServiceCertificateRead,
+		Update:      resourceAppServiceCertificateUpdate,
+		Delete:      resourceAppServiceCertificateDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := certificates.ParseCertificateID(id)
 			return err

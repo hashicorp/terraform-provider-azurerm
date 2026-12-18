@@ -29,7 +29,7 @@ func resourceIotHubDPSUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	iotdps := resp.Model
 	if iotdps == nil {
-		return fmt.Errorf("retrieving model of %s: %+v", id, err)
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
 
 	if d.HasChanges("allocation_policy") {

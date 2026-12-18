@@ -29,16 +29,24 @@ func (r Resource) Read() sdk.ResourceFunc {
 			client := appserviceclient.From(metadata.Client).WebAppsClient
 
 			appSourceControl, err := client.GetSourceControl(ctx, *id)
-			if err != nil || appSourceControl.Model == nil || appSourceControl.Model.Properties == nil {
+			if err != nil {
 				if response.WasNotFound(appSourceControl.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("reading Source Control for %s: %v", id, err)
+				return fmt.Errorf("reading Source Control for %s: %+v", id, err)
+			}
+
+			if appSourceControl.Model == nil || appSourceControl.Model.Properties == nil {
+				return fmt.Errorf("reading Source Control for %s: `model` or `properties` was nil", id)
 			}
 
 			siteConfig, err := client.GetConfiguration(ctx, *id)
-			if err != nil || siteConfig.Model == nil || siteConfig.Model.Properties == nil {
-				return fmt.Errorf("reading App for Source Control %s: %v", id, err)
+			if err != nil {
+				return fmt.Errorf("reading App for Source Control %s: %+v", id, err)
+			}
+
+			if siteConfig.Model == nil || siteConfig.Model.Properties == nil {
+				return fmt.Errorf("reading App for Source Control %s: `model` or `properties` was nil", id)
 			}
 
 			if pointer.From(siteConfig.Model.Properties.ScmType) == webapps.ScmTypeNone {

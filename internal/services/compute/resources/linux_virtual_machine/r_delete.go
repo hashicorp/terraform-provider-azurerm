@@ -130,7 +130,7 @@ func resourceLinuxVirtualMachineDelete(d *pluginsdk.ResourceData, meta any) erro
 			TargetStatusCode: pointer.To(http.StatusNotFound),
 		})
 		if err := poller.PollUntilDone(ctx); err != nil {
-			return fmt.Errorf("waiting for the deletion of Linux %s: %v", id, err)
+			return fmt.Errorf("waiting for the deletion of Linux %s: %+v", id, err)
 		}
 	}
 

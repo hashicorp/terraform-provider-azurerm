@@ -33,6 +33,7 @@ func TestAccVirtualDesktopScalingPlan_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -49,6 +50,7 @@ func TestAccVirtualDesktopScalingPlan_complete(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -65,6 +67,7 @@ func TestAccVirtualDesktopScalingPlan_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, roleAssignmentId),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -72,6 +75,7 @@ func TestAccVirtualDesktopScalingPlan_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, roleAssignmentId),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -79,6 +83,7 @@ func TestAccVirtualDesktopScalingPlan_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

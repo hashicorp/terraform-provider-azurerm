@@ -2,11 +2,9 @@
 # Copyright IBM Corp. 2014, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 function checkForAzCoreUsages {
   result=$(grep -R "github.com/Azure/azure-sdk-for-go/sdk/azcore" go.mod go.sum)
-  if [ "$result" != "" ];
-  then
+  if [[ "$result" != "" ]]; then
     echo "Detected usages of AzCore of the Azure SDK for Go"
     echo ""
     echo "At this time Terraform makes use of both Track1 of the Azure SDK"
@@ -29,8 +27,7 @@ function checkForAzCoreUsages {
 
 function checkForAzIdentityUsages {
   result=$(grep -R "github.com/Azure/azure-sdk-for-go/sdk/azidentity" go.mod go.sum)
-  if [ "$result" != "" ];
-  then
+  if [[ "$result" != "" ]]; then
     echo "Detected usages of AzIdentity of the Azure SDK for Go"
     echo ""
     echo "At this time Terraform makes use of both Track1 of the Azure SDK"

@@ -26,7 +26,7 @@ func resourceApiManagementApiSchemaDelete(d *pluginsdk.ResourceData, meta any) e
 
 	if resp, err := client.Delete(ctx, *id, apischema.DeleteOperationOptions{Force: pointer.To(false)}); err != nil {
 		if !response.WasNotFound(resp.HttpResponse) {
-			return fmt.Errorf("deleting %s: %s", *id, err)
+			return fmt.Errorf("deleting %s: %+v", *id, err)
 		}
 	}
 

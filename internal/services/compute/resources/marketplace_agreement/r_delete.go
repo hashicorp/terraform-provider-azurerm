@@ -23,7 +23,7 @@ func resourceMarketplaceAgreementDelete(d *pluginsdk.ResourceData, meta any) err
 	}
 
 	if _, err = client.MarketplaceAgreementsCancel(ctx, *id); err != nil {
-		return fmt.Errorf("cancelling agreement for %s: %s", *id, err)
+		return fmt.Errorf("cancelling agreement for %s: %+v", *id, err)
 	}
 
 	return nil

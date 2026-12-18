@@ -37,7 +37,7 @@ func resourceIpGroupCidrDelete(d *pluginsdk.ResourceData, meta any) error {
 	existing, err := client.Get(ctx, ipGroupId, ipgroups.DefaultGetOperationOptions())
 	if err != nil {
 		if response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("retrieving %s: %s", ipGroupId, err)
+			return fmt.Errorf("retrieving %s: %+v", ipGroupId, err)
 		}
 	}
 	if existing.Model == nil {

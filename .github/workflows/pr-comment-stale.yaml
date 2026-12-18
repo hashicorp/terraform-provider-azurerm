@@ -7,13 +7,15 @@ on:
   schedule:
     - cron: '0 6 * * MON'
 
-permissions:
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   comment-stale-prs:
+    name: comment-stale-prs
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # labels and comments on stale PRs
+      pull-requests: write # labels and comments on stale PRs
     steps:
       - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
         with:

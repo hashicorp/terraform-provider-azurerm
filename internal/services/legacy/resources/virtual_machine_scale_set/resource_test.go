@@ -100,6 +100,7 @@ func TestAccVirtualMachineScaleSet_withPPG(t *testing.T) {
 				check.That(data.ResourceName).Key("proximity_placement_group_id").Exists(),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -154,7 +155,9 @@ func TestAccVirtualMachineScaleSet_updateNetworkProfile(t *testing.T) {
 		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config: r.basicEmptyNetworkProfile_true_ipforwarding(data),
-			Check:  acceptance.ComposeTestCheckFunc(),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep("os_profile.0.admin_password"),
 	})
@@ -255,6 +258,7 @@ func TestAccVirtualMachineScaleSet_bootDiagnostic(t *testing.T) {
 				check.That(data.ResourceName).Key("boot_diagnostics.0.enabled").HasValue("true"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -269,6 +273,7 @@ func TestAccVirtualMachineScaleSet_networkSecurityGroup(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -286,6 +291,7 @@ func TestAccVirtualMachineScaleSet_basicWindows(t *testing.T) {
 				check.That(data.ResourceName).Key("single_placement_group").HasValue("true"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -301,6 +307,7 @@ func TestAccVirtualMachineScaleSet_singlePlacementGroupFalse(t *testing.T) {
 				check.That(data.ResourceName).Key("single_placement_group").HasValue("false"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -315,12 +322,14 @@ func TestAccVirtualMachineScaleSet_linuxUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password", "os_profile.0.custom_data"),
 		{
 			Config: r.linuxUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password", "os_profile.0.custom_data"),
 	})
 }
 
@@ -335,12 +344,14 @@ func TestAccVirtualMachineScaleSet_customDataUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password", "os_profile.0.custom_data"),
 		{
 			Config: r.linuxCustomDataUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password", "os_profile.0.custom_data"),
 	})
 }
 
@@ -370,6 +381,7 @@ func TestAccVirtualMachineScaleSet_basicWindows_managedDisk(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -384,12 +396,14 @@ func TestAccVirtualMachineScaleSet_basicWindows_managedDisk_resize(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config: r.basicWindows_managedDisk(data, "Standard_D2_v2"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -404,6 +418,7 @@ func TestAccVirtualMachineScaleSet_basicLinux_managedDiskNoName(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -430,6 +445,7 @@ func TestAccVirtualMachineScaleSet_planManagedDisk(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -445,6 +461,7 @@ func TestAccVirtualMachineScaleSet_applicationGateway(t *testing.T) {
 				data.CheckWithClient(r.hasApplicationGateway),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -476,6 +493,7 @@ func TestAccVirtualMachineScaleSet_loadBalancerManagedDataDisks(t *testing.T) {
 				check.That(data.ResourceName).Key("storage_profile_data_disk.#").HasValue("1"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -508,6 +526,7 @@ func TestAccVirtualMachineScaleSet_priority(t *testing.T) {
 				check.That(data.ResourceName).Key("eviction_policy").HasValue("Deallocate"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -525,6 +544,7 @@ func TestAccVirtualMachineScaleSet_SystemAssignedMSI(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -542,6 +562,7 @@ func TestAccVirtualMachineScaleSet_UserAssignedMSI(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").HasValue(""),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -559,6 +580,7 @@ func TestAccVirtualMachineScaleSet_multipleAssignedMSI(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.principal_id").IsUUID(),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -588,12 +610,14 @@ func TestAccVirtualMachineScaleSet_extensionUpdate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config: r.extensionTemplateUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -650,6 +674,7 @@ func TestAccVirtualMachineScaleSet_NonStandardCasing(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config:             r.nonStandardCasing(data),
 			PlanOnly:           true,
@@ -687,6 +712,7 @@ func TestAccVirtualMachineScaleSet_multipleNetworkProfiles(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -701,6 +727,7 @@ func TestAccVirtualMachineScaleSet_AutoUpdates(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 
@@ -717,6 +744,7 @@ func TestAccVirtualMachineScaleSet_upgradeModeUpdate(t *testing.T) {
 				acceptance.TestCheckNoResourceAttr(data.ResourceName, "rolling_upgrade_policy.#"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config: r.upgradeModeUpdate(data, "Automatic"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -725,6 +753,7 @@ func TestAccVirtualMachineScaleSet_upgradeModeUpdate(t *testing.T) {
 				acceptance.TestCheckNoResourceAttr(data.ResourceName, "rolling_upgrade_policy.#"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config: r.upgradeModeUpdate(data, "Rolling"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -736,6 +765,7 @@ func TestAccVirtualMachineScaleSet_upgradeModeUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("rolling_upgrade_policy.0.max_unhealthy_upgraded_instance_percent").HasValue("23"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			PreConfig: func() { time.Sleep(1 * time.Minute) }, // VM Scale Set updates are not allowed while there is a Rolling Upgrade in progress.
 			Config:    r.upgradeModeUpdate(data, "Automatic"),
@@ -748,6 +778,7 @@ func TestAccVirtualMachineScaleSet_upgradeModeUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("rolling_upgrade_policy.0.max_unhealthy_upgraded_instance_percent").HasValue("20"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 		{
 			Config: r.upgradeModeUpdate(data, "Manual"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -759,6 +790,7 @@ func TestAccVirtualMachineScaleSet_upgradeModeUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("rolling_upgrade_policy.0.max_unhealthy_upgraded_instance_percent").HasValue("20"),
 			),
 		},
+		data.ImportStep("os_profile.0.admin_password"),
 	})
 }
 

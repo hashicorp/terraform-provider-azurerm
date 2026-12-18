@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/validate"
@@ -67,7 +67,7 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the SQL Managed Instance.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validate.ValidateMsSqlServerName,
 		},
@@ -80,13 +80,13 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"administrator_login": {
 			Description: "The administrator login name for the SQL Managed Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"collation": {
 			Description: "How the SQL Managed Instance will be collated.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
@@ -97,19 +97,19 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"dns_zone": {
 			Description: "The DNS Zone where the SQL Managed Instance is located.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"dns_zone_partner_id": {
 			Description: "The ID of the SQL Managed Instance which shares the DNS zone.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"fqdn": {
 			Description: "The fully qualified domain name of the Azure Managed SQL Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
@@ -117,13 +117,13 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"general_purpose_v2_enabled": {
 			Description: "Whether the SQL Managed Instance is using the Next-gen General Purpose service tier.",
-			Type:        schema.TypeBool,
+			Type:        pluginsdk.TypeBool,
 			Computed:    true,
 		},
 
 		"license_type": {
 			Description: "What type of license the SQL Managed Instance uses.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
@@ -131,25 +131,25 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"minimum_tls_version": {
 			Description: "The Minimum TLS Version.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"proxy_override": {
 			Description: "How the SQL Managed Instance will be accessed.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"public_data_endpoint_enabled": {
 			Description: "Whether the public data endpoint is enabled.",
-			Type:        schema.TypeBool,
+			Type:        pluginsdk.TypeBool,
 			Computed:    true,
 		},
 
 		"sku_name": {
 			Description: "The SKU Name of the SQL Managed Instance.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
@@ -161,13 +161,13 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"storage_size_in_gb": {
 			Description: "Maximum storage space allocated for the SQL Managed Instance.",
-			Type:        schema.TypeInt,
+			Type:        pluginsdk.TypeInt,
 			Computed:    true,
 		},
 
 		"subnet_id": {
 			Description: "The subnet resource ID that the SQL Managed Instance is associated with.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
@@ -175,13 +175,13 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"timezone_id": {
 			Description: "The TimeZone ID that the SQL Managed Instance is running in.",
-			Type:        schema.TypeString,
+			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
 
 		"vcores": {
 			Description: "Number of cores that are assigned to the SQL Managed Instance.",
-			Type:        schema.TypeInt,
+			Type:        pluginsdk.TypeInt,
 			Computed:    true,
 		},
 	}
@@ -205,7 +205,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(resp.HttpResponse) {
 					return fmt.Errorf("%s was not found", id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			if resp.Model == nil {
@@ -218,7 +218,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 
 			model := MsSqlManagedInstanceDataSourceModel{
 				Name:              id.ManagedInstanceName,
-				Location:          resp.Model.Location,
+				Location:          location.Normalize(resp.Model.Location),
 				ResourceGroupName: id.ResourceGroupName,
 				Identity:          d.flattenIdentity(resp.Model.Identity),
 				Tags:              pointer.From(resp.Model.Tags),

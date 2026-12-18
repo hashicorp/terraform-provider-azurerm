@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managedredis/helpers"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - the list of linked databases, which every database has
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
@@ -66,7 +66,7 @@ func linkUnlinkGeoReplication(ctx context.Context, metadata sdk.ResourceMetaData
 		return err
 	}
 
-	if existing.Model.Properties == nil {
+	if existing.Model == nil || existing.Model.Properties == nil {
 		return fmt.Errorf("retrieving %s: `properties` was nil", primaryId)
 	}
 	if existing.Model.Properties.GeoReplication == nil {

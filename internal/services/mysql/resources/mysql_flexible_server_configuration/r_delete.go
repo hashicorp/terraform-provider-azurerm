@@ -40,7 +40,7 @@ func resourceMySQLFlexibleServerConfigurationDelete(d *pluginsdk.ResourceData, m
 	}
 
 	if err := client.UpdateThenPoll(ctx, *id, payload); err != nil {
-		return fmt.Errorf("resetting %s to it's default value: %+v", *id, err)
+		return fmt.Errorf("resetting %s to its default value: %+v", *id, err)
 	}
 
 	return nil

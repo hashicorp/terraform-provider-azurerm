@@ -111,7 +111,7 @@ func (r VirtualMachineGalleryApplicationAssignmentResource) Exists(ctx context.C
 
 	model := virtualMachine.Model
 	if model == nil {
-		return nil, fmt.Errorf("retrieving model of %q: %s", id, err)
+		return nil, fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
 
 	if model.Properties == nil || model.Properties.ApplicationProfile == nil || model.Properties.ApplicationProfile.GalleryApplications == nil {

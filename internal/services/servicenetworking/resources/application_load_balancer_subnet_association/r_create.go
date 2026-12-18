@@ -27,7 +27,7 @@ func (t Resource) Create() sdk.ResourceFunc {
 
 			var config AssociationResourceModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			albId, err := trafficcontrollerinterface.ParseTrafficControllerID(config.ApplicationLoadBalancerId)

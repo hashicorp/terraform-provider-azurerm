@@ -41,7 +41,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(existing.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			volumeID := volumequotarules.NewVolumeID(id.SubscriptionId, id.ResourceGroupName, id.NetAppAccountName, id.CapacityPoolName, id.VolumeName)
@@ -89,7 +89,7 @@ func netAppVolumeQuotaRuleStateRefreshFunc(ctx context.Context, client *volumequ
 		res, err := client.Get(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(res.HttpResponse) {
-				return nil, "", fmt.Errorf("retrieving %s: %s", id, err)
+				return nil, "", fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 		}
 

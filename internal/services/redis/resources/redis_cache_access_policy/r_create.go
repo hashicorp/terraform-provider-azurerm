@@ -58,7 +58,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			defer locks.UnlockByID(model.RedisCacheID)
 
 			if err := client.AccessPolicyCreateUpdateCallbackThenPoll(ctx, id, createInput, metadata.SetIDCallback(&id)); err != nil {
-				return fmt.Errorf("creating %s: %s", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 			metadata.SetID(id)
 

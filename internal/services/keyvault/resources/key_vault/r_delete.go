@@ -39,7 +39,7 @@ func resourceKeyVaultDelete(d *pluginsdk.ResourceData, meta any) error {
 			log.Printf("[DEBUG] Key Vault %q was not found - removing from state", id.VaultName)
 			return nil
 		}
-		return fmt.Errorf("checking if key vault %q exists: %v", *id, err)
+		return fmt.Errorf("checking if key vault %q exists: %+v", *id, err)
 	}
 
 	location := ""

@@ -176,6 +176,7 @@ func TestAccVirtualHubConnection_removeRoutingConfiguration(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -197,6 +198,7 @@ func TestAccVirtualHubConnection_removePropagatedRouteTable(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withoutPropagatedRouteTable(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -218,6 +220,7 @@ func TestAccVirtualHubConnection_removeVnetStaticRoute(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withoutVnetStaticRoute(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -254,6 +257,7 @@ func TestAccVirtualHubConnection_updateRoutingConfiguration(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateRoutingConfiguration(data),
 			Check: acceptance.ComposeTestCheckFunc(

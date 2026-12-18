@@ -30,11 +30,12 @@ func TestAccMySQLFlexibleServerConfiguration_characterSetServer(t *testing.T) {
 		{
 			Config: r.characterSetServer(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("hebrew")),
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				// "delete" resets back to the default value
@@ -52,11 +53,12 @@ func TestAccMySQLFlexibleServerConfiguration_interactiveTimeout(t *testing.T) {
 		{
 			Config: r.interactiveTimeout(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("30")),
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				// "delete" resets back to the default value
@@ -74,11 +76,12 @@ func TestAccMySQLFlexibleServerConfiguration_logSlowAdminStatements(t *testing.T
 		{
 			Config: r.logSlowAdminStatements(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("on")),
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.empty(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				// "delete" resets back to the default value
@@ -96,6 +99,7 @@ func TestAccMySQLFlexibleServerConfiguration_update(t *testing.T) {
 		{
 			Config: r.slowQueryLog(data, "OFF"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("OFF")),
 			),
 		},
@@ -103,6 +107,7 @@ func TestAccMySQLFlexibleServerConfiguration_update(t *testing.T) {
 		{
 			Config: r.slowQueryLog(data, "ON"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				data.CheckWithClient(r.checkValue("ON")),
 			),
 		},

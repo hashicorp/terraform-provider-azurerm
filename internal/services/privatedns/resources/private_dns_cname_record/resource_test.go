@@ -73,12 +73,14 @@ func TestAccPrivateDnsCNameRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateRecords(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -93,6 +95,7 @@ func TestAccPrivateDnsCNameRecord_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(

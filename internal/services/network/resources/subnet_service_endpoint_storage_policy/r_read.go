@@ -44,7 +44,7 @@ func resourceSubnetServiceEndpointStoragePolicyRead(d *pluginsdk.ResourceData, m
 		d.Set("location", location.NormalizeNilable(model.Location))
 		if props := model.Properties; props != nil {
 			if err := d.Set("definition", flattenServiceEndpointPolicyDefinitions(props.ServiceEndpointPolicyDefinitions)); err != nil {
-				return fmt.Errorf("setting `definition`: %v", err)
+				return fmt.Errorf("setting `definition`: %+v", err)
 			}
 		}
 		if err := tags.FlattenAndSet(d, model.Tags); err != nil {

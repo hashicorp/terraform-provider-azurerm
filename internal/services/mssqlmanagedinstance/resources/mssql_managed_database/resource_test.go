@@ -131,6 +131,7 @@ func TestAccMsSqlManagedDatabase_withPartialRetentionPolicies(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withPartialRetentionPolicies(data, yearlyWithWeekOfYear),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -153,7 +154,7 @@ func TestAccMsSqlManagedDatabase_pointInTimeRestore(t *testing.T) {
 	r := MssqlManagedDatabaseResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.basic(data), // Sets up for pitr
 		},
 		{
@@ -172,7 +173,7 @@ func TestAccMsSqlManagedDatabase_recoverDatabase(t *testing.T) {
 	r := MssqlManagedDatabaseResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - sets up what the resource needs, before the resource itself
 			Config: r.basic(data),
 		},
 		{

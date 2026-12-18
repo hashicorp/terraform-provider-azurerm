@@ -50,7 +50,7 @@ func resourceArmLoadBalancerNatRuleDelete(d *pluginsdk.ResourceData, meta any) e
 			props.InboundNatRules = &natRules
 
 			if err := client.CreateOrUpdateThenPoll(ctx, plbId, *model); err != nil {
-				return fmt.Errorf("Creating/Updating %s: %+v", *id, err)
+				return fmt.Errorf("creating/updating %s: %+v", *id, err)
 			}
 		}
 	}

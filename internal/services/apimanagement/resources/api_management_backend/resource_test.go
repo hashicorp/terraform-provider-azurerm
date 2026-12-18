@@ -153,6 +153,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("url").HasValue("https://acctest"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -170,6 +171,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tls.0.validate_certificate_name").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, "update"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -182,6 +184,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tls.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

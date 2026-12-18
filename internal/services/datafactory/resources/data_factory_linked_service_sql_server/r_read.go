@@ -73,7 +73,7 @@ func resourceDataFactoryLinkedServiceSQLServerRead(d *pluginsdk.ResourceData, me
 			} else if val, ok := properties.ConnectionString.(string); ok {
 				d.Set("connection_string", val)
 			} else {
-				return fmt.Errorf("setting `connection_string`: %+v", err)
+				return fmt.Errorf("setting `connection_string`: unexpected type %T", properties.ConnectionString)
 			}
 		}
 

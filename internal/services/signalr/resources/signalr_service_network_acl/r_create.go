@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
-func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error {
+func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, meta any) error { // azignore:AZR024 - a setting of the SignalR service, which always has one
 	client := signalrclient.From(meta).SignalRClient
 	ctx, cancel := timeouts.ForCreateUpdate(meta, d)
 	defer cancel()
@@ -73,12 +73,12 @@ func resourceSignalRServiceNetworkACLCreateUpdate(d *pluginsdk.ResourceData, met
 
 	if d.IsNewResource() {
 		if err := client.UpdateCallbackThenPoll(ctx, *id, model, sdk.SetIDCallback(meta, id, d)); err != nil {
-			return fmt.Errorf("creating Network ACL for %s: %v", id, err)
+			return fmt.Errorf("creating Network ACL for %s: %+v", id, err)
 		}
 		d.SetId(id.ID())
 	} else {
 		if err := client.UpdateThenPoll(ctx, *id, model); err != nil {
-			return fmt.Errorf("updating Network ACL for %s: %v", id, err)
+			return fmt.Errorf("updating Network ACL for %s: %+v", id, err)
 		}
 	}
 

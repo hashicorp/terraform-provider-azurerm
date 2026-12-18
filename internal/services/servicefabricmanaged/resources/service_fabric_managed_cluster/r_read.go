@@ -14,6 +14,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicefabricmanagedcluster/2024-04-01/managedcluster"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicefabricmanagedcluster/2024-04-01/nodetype"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -44,7 +45,7 @@ func (k Resource) Read() sdk.ResourceFunc {
 			clusterId := nodetype.NewManagedClusterID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName)
 			nts, err := nodeTypeClient.ListByManagedClustersComplete(ctx, clusterId)
 			if err != nil {
-				return fmt.Errorf("while listing NodeTypes for cluster %q: +%v", id.ManagedClusterName, err)
+				return fmt.Errorf("while listing NodeTypes for cluster %q: %+v", id.ManagedClusterName, err)
 			}
 
 			model := flattenClusterProperties(cluster.Model)
@@ -72,7 +73,7 @@ func flattenClusterProperties(cluster *managedcluster.ManagedCluster) *ClusterRe
 	}
 
 	model.Name = pointer.From(cluster.Name)
-	model.Location = cluster.Location
+	model.Location = location.Normalize(cluster.Location)
 	model.Sku = cluster.Sku.Name
 
 	properties := cluster.Properties
@@ -327,12 +328,12 @@ func parsePortRange(input string) (int64, int64, error) {
 	}
 	from, err := strconv.ParseInt(toks[0], 10, 32)
 	if err != nil {
-		return 0, 0, fmt.Errorf("while parsing %q as integer: %s", toks[0], err)
+		return 0, 0, fmt.Errorf("while parsing %q as integer: %+v", toks[0], err)
 	}
 
 	to, err := strconv.ParseInt(toks[1], 10, 32)
 	if err != nil {
-		return 0, 0, fmt.Errorf("while parsing %q as integer: %s", toks[1], err)
+		return 0, 0, fmt.Errorf("while parsing %q as integer: %+v", toks[1], err)
 	}
 	return from, to, nil
 }

@@ -42,19 +42,23 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 
 		client := streamanalyticsclient.From(metadata.Client).InputsClient
 		resp, err := client.Get(ctx, *id)
-		if err != nil || resp.Model == nil || resp.Model.Properties == nil {
+		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", *id, err)
+		}
+
+		if resp.Model == nil || resp.Model.Properties == nil {
+			return fmt.Errorf("retrieving %s: `model` or `properties` was nil", *id)
 		}
 
 		props := resp.Model.Properties
 
 		streamInput, ok := props.(inputs.StreamInputProperties)
 		if !ok {
-			return fmt.Errorf("specified resource is not a Stream Input: %+v", err)
+			return fmt.Errorf("%s is not a Stream Input", *id)
 		}
 
 		if _, ok := streamInput.Datasource.(inputs.EventHubV2StreamInputDataSource); !ok {
-			return fmt.Errorf("specified input is not of type EventHubV2: %+v", err)
+			return fmt.Errorf("%s is not of type EventHubV2", *id)
 		}
 
 		return nil

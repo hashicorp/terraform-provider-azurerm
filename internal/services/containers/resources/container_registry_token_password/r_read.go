@@ -199,16 +199,16 @@ PasswordGenLoop:
 
 		result, err := clients.ContainerRegistryClient.Registries.GenerateCredentials(ctx, registryId, param)
 		if err != nil {
-			return nil, fmt.Errorf("generating password credential %s: %v", string(*password.Name), err)
+			return nil, fmt.Errorf("generating password credential %s: %+v", string(*password.Name), err)
 		}
 
 		if err := result.Poller.PollUntilDone(ctx); err != nil {
-			return nil, fmt.Errorf("polling generation of password credential %s: %v", string(*password.Name), err)
+			return nil, fmt.Errorf("polling generation of password credential %s: %+v", string(*password.Name), err)
 		}
 
 		var res registries.GenerateCredentialsResult
 		if err := json.NewDecoder(result.HttpResponse.Body).Decode(&res); err != nil {
-			return nil, fmt.Errorf("decoding generated password credentials: %v", err)
+			return nil, fmt.Errorf("decoding generated password credentials: %+v", err)
 		}
 
 		value := ""

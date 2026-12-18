@@ -57,7 +57,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			identityVal, err := identity.ExpandUserAssignedMapFromModel(state.Identity)
 			if err != nil {
-				return fmt.Errorf(`expanding "identity": %v`, err)
+				return fmt.Errorf(`expanding "identity": %+v`, err)
 			}
 			// Per the current service API design, they don’t allow setting `userAssignedIdentities` to `nil` in the request payload when the `type` of `identity` is `nil`; otherwise, the API would return an error.
 			// Therefore, we have to use the customized function instead of the common one, since the common function always sets `userAssignedIdentities` to `nil` in the request payload.

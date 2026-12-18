@@ -37,13 +37,13 @@ func resourceStorageContainerFlatten(ctx context.Context, d *pluginsdk.ResourceD
 	if includeResource {
 		account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 		if err != nil {
-			return fmt.Errorf("retrieving Account for Container %q: %v", id, err)
+			return fmt.Errorf("retrieving Account for Container %q: %+v", id, err)
 		}
 
 		// Determine the blob endpoint, so we can build a data plane ID
 		endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeBlob)
 		if err != nil {
-			return fmt.Errorf("determining Blob endpoint: %v", err)
+			return fmt.Errorf("determining Blob endpoint: %+v", err)
 		}
 
 		// Parse the blob endpoint as a data plane account ID

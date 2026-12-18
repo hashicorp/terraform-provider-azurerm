@@ -60,7 +60,7 @@ func (m Resource) Update() sdk.ResourceFunc {
 			}
 			upd.Properties = prop
 			if _, err = client.Update(ctx, *id, upd); err != nil {
-				return fmt.Errorf("updating %s: %v", *id, err)
+				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
 			return nil

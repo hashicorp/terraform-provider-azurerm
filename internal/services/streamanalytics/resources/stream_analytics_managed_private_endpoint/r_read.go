@@ -34,7 +34,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("reading %s: %+v", *id, err)
 			}
 
-			if resp.Model.Properties.ManualPrivateLinkServiceConnections == nil {
+			if resp.Model == nil || resp.Model.Properties == nil || resp.Model.Properties.ManualPrivateLinkServiceConnections == nil {
 				return errors.New("no private link service connections available")
 			}
 

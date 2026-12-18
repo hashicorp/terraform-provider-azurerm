@@ -46,6 +46,7 @@ func TestAccDataFactoryLinkedServiceSnowflake_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("connection_string").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(

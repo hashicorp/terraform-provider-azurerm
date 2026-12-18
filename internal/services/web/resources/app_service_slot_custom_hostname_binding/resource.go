@@ -14,9 +14,10 @@ const appServiceSlotCustomHostnameBindingResourceName = "azurerm_app_service_slo
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceSlotCustomHostnameBindingCreate,
-		Read:   resourceAppServiceSlotCustomHostnameBindingRead,
-		Delete: resourceAppServiceSlotCustomHostnameBindingDelete,
+		Description: "Manages a Hostname Binding within an App Service Slot.",
+		Create:      resourceAppServiceSlotCustomHostnameBindingCreate,
+		Read:        resourceAppServiceSlotCustomHostnameBindingRead,
+		Delete:      resourceAppServiceSlotCustomHostnameBindingDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := webapps.ParseSlotHostNameBindingID(id)
 			return err

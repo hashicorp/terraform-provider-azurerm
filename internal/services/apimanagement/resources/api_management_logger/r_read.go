@@ -45,7 +45,7 @@ func resourceApiManagementLoggerRead(d *pluginsdk.ResourceData, meta any) error 
 			d.Set("buffered", pointer.From(props.IsBuffered))
 			d.Set("description", pointer.From(props.Description))
 			if err := d.Set("eventhub", flattenApiManagementLoggerEventHub(d, props)); err != nil {
-				return fmt.Errorf("setting `eventhub`: %s", err)
+				return fmt.Errorf("setting `eventhub`: %+v", err)
 			}
 		}
 	}

@@ -108,7 +108,7 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(existing.HttpResponse) {
 					return fmt.Errorf("%s was not found", backupPolicyID)
 				}
-				return fmt.Errorf("retrieving %s: %v", backupPolicyID, err)
+				return fmt.Errorf("retrieving %s: %+v", backupPolicyID, err)
 			}
 
 			if model := existing.Model; model != nil {

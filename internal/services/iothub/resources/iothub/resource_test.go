@@ -120,6 +120,7 @@ func TestAccIotHub_enrichments(t *testing.T) {
 		{
 			Config: r.enrichments(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("endpoint.#").HasValue("2"),
 				check.That(data.ResourceName).Key("endpoint.0.type").HasValue("AzureIotHub.StorageContainer"),
 				check.That(data.ResourceName).Key("endpoint.1.type").HasValue("AzureIotHub.EventHub"),
@@ -131,6 +132,7 @@ func TestAccIotHub_enrichments(t *testing.T) {
 		{
 			Config: r.unsetEnrichments(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("endpoint.#").HasValue("2"),
 				check.That(data.ResourceName).Key("endpoint.0.type").HasValue("AzureIotHub.StorageContainer"),
 				check.That(data.ResourceName).Key("endpoint.1.type").HasValue("AzureIotHub.EventHub"),
@@ -371,6 +373,7 @@ func TestAccIotHub_cloudToDevice(t *testing.T) {
 				check.That(data.ResourceName).Key("cloud_to_device.0.feedback.0.lock_duration").HasValue("PT55S"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.cloudToDeviceUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(

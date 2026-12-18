@@ -89,7 +89,7 @@ func resourceDatabricksWorkspaceUpdate(d *pluginsdk.ResourceData, meta any) erro
 				return fmt.Errorf("retrieving Access Connector %s: %+v", accessConnectorId.AccessConnectorName, err)
 			}
 
-			if accessConnector.Model.Identity != nil {
+			if accessConnector.Model != nil && accessConnector.Model.Identity != nil {
 				accIdentityId := ""
 				for raw := range accessConnector.Model.Identity.IdentityIds {
 					identityId, err := commonids.ParseUserAssignedIdentityIDInsensitively(raw)

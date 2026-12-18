@@ -32,6 +32,10 @@ func resourceApplicationInsightsAnalyticsItemUpdate(d *pluginsdk.ResourceData, m
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
+	if existing.Model == nil {
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
+	}
+
 	payload := existing.Model
 
 	if d.HasChange("content") {

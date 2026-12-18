@@ -112,6 +112,7 @@ func TestAccApiManagementProduct_update(t *testing.T) {
 				check.That(data.ResourceName).Key("terms").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

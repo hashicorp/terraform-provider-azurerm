@@ -110,7 +110,7 @@ func dataSourceStorageShareRead(d *pluginsdk.ResourceData, meta any) error {
 
 	share, err := sharesClient.Get(ctx, id, fileshares.DefaultGetOperationOptions())
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %v", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	d.Set("name", shareName)

@@ -109,6 +109,7 @@ func TestAccDataShareAccount_update(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.tenant_id").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -117,7 +118,6 @@ func TestAccDataShareAccount_update(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.tenant_id").Exists(),
 			),
 		},
-		data.ImportStep(),
 		data.ImportStep(),
 	})
 }

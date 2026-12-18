@@ -147,6 +147,6 @@ func virtualNetworkGatewayConnectionStateRefreshFunc(ctx context.Context, client
 			return res, pointer.FromEnum(res.Model.Properties.ProvisioningState), nil
 		}
 
-		return nil, "", fmt.Errorf("polling for %s: %+v", id, err)
+		return nil, "", fmt.Errorf("polling for %s: `properties.provisioningState` was nil", id)
 	}
 }

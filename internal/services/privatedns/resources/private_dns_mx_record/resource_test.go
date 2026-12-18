@@ -59,6 +59,7 @@ func TestAccPrivateDnsMxRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).Key("record.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateRecords(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -66,6 +67,7 @@ func TestAccPrivateDnsMxRecord_updateRecords(t *testing.T) {
 				check.That(data.ResourceName).Key("record.#").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -80,6 +82,7 @@ func TestAccPrivateDnsMxRecord_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(

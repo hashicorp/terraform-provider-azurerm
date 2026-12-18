@@ -45,7 +45,7 @@ func resourceKeyVaultCertificateRead(d *pluginsdk.ResourceData, meta any) error 
 	subscriptionResourceId := commonids.NewSubscriptionID(subscriptionId)
 	keyVaultIdRaw, err := keyVaultsClient.KeyVaultIDFromBaseUrl(ctx, subscriptionResourceId, id.KeyVaultBaseURL)
 	if err != nil {
-		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %s", id.KeyVaultBaseURL, err)
+		return fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", id.KeyVaultBaseURL, err)
 	}
 	if keyVaultIdRaw == nil {
 		log.Printf("[DEBUG] Unable to determine the Resource ID for the Key Vault at URL %q - removing from state!", id.KeyVaultBaseURL)
@@ -60,7 +60,7 @@ func resourceKeyVaultCertificateRead(d *pluginsdk.ResourceData, meta any) error 
 
 	ok, err := keyVaultsClient.Exists(ctx, *keyVaultId)
 	if err != nil {
-		return fmt.Errorf("checking if %s for Certificate %q exists: %v", *keyVaultId, id.Name, err)
+		return fmt.Errorf("checking if %s for Certificate %q exists: %+v", *keyVaultId, id.Name, err)
 	}
 	if !ok {
 		log.Printf("[DEBUG] Certificate %q was not found in %s - removing from state", id.Name, *keyVaultId)
@@ -300,7 +300,7 @@ func recoverDeletedCertificate(ctx context.Context, d *pluginsdk.ResourceData, m
 		}
 
 		if _, err := stateConf.WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for Key Vault Secret %q to become available: %s", name, err)
+			return fmt.Errorf("waiting for Key Vault Secret %q to become available: %+v", name, err)
 		}
 		log.Printf("[DEBUG] Secret %q recovered with ID: %q", name, *recoveredCertificate.ID)
 	}
@@ -311,7 +311,7 @@ func keyVaultCertificateCreationRefreshFunc(ctx context.Context, client *kv.Base
 	return func() (any, string, error) {
 		operation, err := client.GetCertificateOperation(ctx, keyVaultBaseUrl, name)
 		if err != nil {
-			return nil, "", fmt.Errorf("failed to read CertificateOperation in keyVaultCertificateCreationRefreshFunc for Certificate %q in Vault %q: %s", name, keyVaultBaseUrl, err)
+			return nil, "", fmt.Errorf("reading CertificateOperation in keyVaultCertificateCreationRefreshFunc for Certificate %q in Vault %q: %+v", name, keyVaultBaseUrl, err)
 		}
 		if operation.Status == nil {
 			return nil, "", errors.New("missing status in certificate operation")

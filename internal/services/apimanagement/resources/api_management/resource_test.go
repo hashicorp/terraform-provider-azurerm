@@ -614,7 +614,7 @@ func TestAccApiManagement_softDeleteRecovery(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.softDelete(data),
 		},
 		{
@@ -639,7 +639,7 @@ func TestAccApiManagement_softDeleteRecoveryDisabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.softDelete(data),
 		},
 		{
@@ -979,6 +979,7 @@ func TestAccApiManagement_additionalLocationGateway_DivergentZones(t *testing.T)
 				check.That(data.ResourceName).Key("additional_location.0.zones.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -27,7 +27,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			client := containersclient.From(metadata.Client).ContainerRegistryClient_v2019_06_01_preview.Tasks
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: +%v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 
 			if existing.Model == nil {

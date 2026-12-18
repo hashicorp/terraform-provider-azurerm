@@ -58,7 +58,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 				if props := model.Properties; props != nil {
 					topicSpacesConfig, err := flattenTopicSpacesConfiguration(props.TopicSpacesConfiguration)
 					if err != nil {
-						return fmt.Errorf("flattening `topic_spaces_configuration`: %v", err)
+						return fmt.Errorf("flattening `topic_spaces_configuration`: %+v", err)
 					}
 					state.TopicSpacesConfiguration = topicSpacesConfig
 					state.InboundIpRules = flattenInboundIPRules(props.InboundIPRules)

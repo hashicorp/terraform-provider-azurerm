@@ -289,6 +289,7 @@ func TestAccBackupProtectionPolicyFileShare_updateDaily(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.completeDaily(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -322,6 +323,7 @@ func TestAccBackupProtectionPolicyFileShare_updateDailyRetentionToWeekly(t *test
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.WeeklyRetention(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -348,6 +350,7 @@ func TestAccBackupProtectionPolicyFileShare_updateWeeklyRetentionToMonthly(t *te
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.MonthlyRetention(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -375,6 +378,7 @@ func TestAccBackupProtectionPolicyFileShare_updateMonthlyRetentionToYearly(t *te
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.YearlyRetention(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
@@ -403,6 +407,7 @@ func TestAccBackupProtectionPolicyFileShare_updateYearlyRetentionToDaily(t *test
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicDaily(data),
 			Check: acceptance.ComposeAggregateTestCheckFunc(

@@ -29,7 +29,7 @@ func resourceStorageShareFileUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for %s: %v", id.AccountId.AccountName, id, err)
+		return fmt.Errorf("retrieving Account %q for %s: %+v", id.AccountId.AccountName, id, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", id.AccountId.AccountName)
@@ -37,13 +37,13 @@ func resourceStorageShareFileUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	client, err := storageClient.FileShareFilesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building File Share Files Client: %v", err)
+		return fmt.Errorf("building File Share Files Client: %+v", err)
 	}
 
 	existing, err := client.GetProperties(ctx, id.ShareName, id.DirectoryPath, id.FileName)
 	if err != nil {
 		if !response.WasNotFound(existing.HttpResponse) {
-			return fmt.Errorf("checking for presence of existing %s: %v", id, err)
+			return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 		}
 	}
 
@@ -60,13 +60,13 @@ func resourceStorageShareFileUpdate(d *pluginsdk.ResourceData, meta any) error {
 			// Azure uses a Base64 encoded representation of the standard MD5 sum of the file
 			contentMD5, err := helpers.ConvertHexToBase64Encoding(v.(string))
 			if err != nil {
-				return fmt.Errorf("failed to hex decode then base64 encode `content_md5` value: %s", err)
+				return fmt.Errorf("hex decoding then base64 encoding `content_md5` value: %+v", err)
 			}
 			input.ContentMD5 = &contentMD5
 		}
 
 		if _, err = client.SetProperties(ctx, id.ShareName, id.DirectoryPath, id.FileName, input); err != nil {
-			return fmt.Errorf("creating %s: %v", id, err)
+			return fmt.Errorf("creating %s: %+v", id, err)
 		}
 	}
 

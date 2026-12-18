@@ -15,20 +15,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/zones"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2023-04-02/disks"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
-
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
 
 type DataSource struct{}
 
@@ -89,19 +80,19 @@ type KeyEncryptionKey struct {
 	SourceVaultID string `tfschema:"source_vault_id"`
 }
 
-func (m DataSource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (m DataSource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 	}
 }
 
-func (m DataSource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (m DataSource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"disk": {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"name": {
 						Description: "The name of the Managed Disk.",
 						Type:        pluginsdk.TypeString,
@@ -276,7 +267,7 @@ func (m DataSource) Read() sdk.ResourceFunc {
 				if response.WasNotFound(resp.HttpResponse) {
 					return fmt.Errorf("%s was not found", id)
 				}
-				return fmt.Errorf("making Read request on %s: %s", id, err)
+				return fmt.Errorf("making Read request on %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)

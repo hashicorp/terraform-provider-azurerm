@@ -44,7 +44,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("retrieving %s: %+v", targetId, err)
 			}
 
-			if existingTarget.Model == nil && existingTarget.Model.Location == nil {
+			if existingTarget.Model == nil || existingTarget.Model.Location == nil {
 				return fmt.Errorf("location for %s was nil", targetId)
 			}
 

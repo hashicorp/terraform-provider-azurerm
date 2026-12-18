@@ -27,7 +27,7 @@ func (s Resource) Update() sdk.ResourceFunc {
 
 			var config SolutionResourceModel
 			if err := metadata.Decode(&config); err != nil {
-				return fmt.Errorf("decoding %v", err)
+				return fmt.Errorf("decoding %+v", err)
 			}
 
 			payload := solution.SolutionPatch{}

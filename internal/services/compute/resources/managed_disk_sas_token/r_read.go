@@ -31,7 +31,7 @@ func resourceManagedDiskSasTokenRead(d *pluginsdk.ResourceData, meta any) error 
 			d.SetId("")
 			return nil
 		}
-		return fmt.Errorf("making Read request on Azure Disk Export for SAS Token %s (resource group %s): %s", diskId.DiskName, diskId.ResourceGroupName, err)
+		return fmt.Errorf("making Read request on Azure Disk Export for SAS Token %s (resource group %s): %+v", diskId.DiskName, diskId.ResourceGroupName, err)
 	}
 
 	d.SetId(diskId.ID())

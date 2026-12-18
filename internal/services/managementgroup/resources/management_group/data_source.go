@@ -141,10 +141,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening direct children resources: %+v", err)
 			}
 			if err := d.Set("subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `subscription_ids`: %v", err)
+				return fmt.Errorf("setting `subscription_ids`: %+v", err)
 			}
 			if err := d.Set("management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `management_group_ids`: %v", err)
+				return fmt.Errorf("setting `management_group_ids`: %+v", err)
 			}
 
 			subscriptionIds = []any{}
@@ -153,10 +153,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening all children resources: %+v", err)
 			}
 			if err := d.Set("all_subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `all_subscription_ids`: %v", err)
+				return fmt.Errorf("setting `all_subscription_ids`: %+v", err)
 			}
 			if err := d.Set("all_management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `all_management_group_ids`: %v", err)
+				return fmt.Errorf("setting `all_management_group_ids`: %+v", err)
 			}
 
 			parentId := ""

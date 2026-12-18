@@ -40,7 +40,7 @@ func resourceStorageContainerUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := containerClient.Update(ctx, *id, update); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceStorageContainerRead(d, meta)

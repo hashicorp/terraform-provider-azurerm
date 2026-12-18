@@ -55,6 +55,7 @@ func TestAccSnapshot_networkAccessPolicy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -69,6 +70,7 @@ func TestAccSnapshot_networkAccessPolicyAllowPrivate(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -83,6 +85,7 @@ func TestAccSnapshot_publicNetworkAccess(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -137,12 +140,14 @@ func TestAccSnapshot_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 		{
 			Config: r.fromManagedDiskUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -157,6 +162,7 @@ func TestAccSnapshot_extendingManagedDisk(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri"),
 	})
 }
 
@@ -171,6 +177,7 @@ func TestAccSnapshot_fromExistingSnapshot(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("source_uri", "source_resource_id"),
 	})
 }
 

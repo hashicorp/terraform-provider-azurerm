@@ -201,7 +201,7 @@ func (e *KeyVaultCertificateEphemeralResource) Open(ctx context.Context, req eph
 	} else {
 		block, rest := pem.Decode([]byte(*pfx.Value))
 		if block == nil {
-			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("decoding %q", id.Name), err)
+			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("decoding %q", id.Name), "no PEM block was found")
 			return
 		}
 		pemBlocks = append(pemBlocks, block)
@@ -262,7 +262,7 @@ func (e *KeyVaultCertificateEphemeralResource) Open(ctx context.Context, req eph
 			keyX509 = x509.MarshalPKCS1PrivateKey(privateKey.(*rsa.PrivateKey))
 			pemKeyHeader = "RSA PRIVATE KEY"
 		default:
-			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("marshalling private key %q: key type %+v is not supported", id.Name, v), err)
+			sdk.SetResponseErrorDiagnostic(resp, fmt.Sprintf("marshalling private key %q: key type %+v is not supported", id.Name, v), "only EC and RSA keys are supported")
 			return
 		}
 	}

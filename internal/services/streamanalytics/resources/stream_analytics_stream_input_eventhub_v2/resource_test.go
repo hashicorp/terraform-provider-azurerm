@@ -97,6 +97,7 @@ func TestAccStreamAnalyticsStreamInputEventHubV2_update(t *testing.T) {
 				check.That(data.ResourceName).Key("partition_key").HasValue("partitionKey"),
 			),
 		},
+		data.ImportStep("shared_access_policy_key"),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -107,6 +108,7 @@ func TestAccStreamAnalyticsStreamInputEventHubV2_update(t *testing.T) {
 				check.That(data.ResourceName).Key("partition_key").HasValue("updatedPartitionKey"),
 			),
 		},
+		data.ImportStep("shared_access_policy_key"),
 		{
 			Config: r.jsonNoOptional(data),
 			Check: acceptance.ComposeTestCheckFunc(

@@ -36,7 +36,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 			if existing.Model == nil || existing.Model.Properties == nil {
 				return fmt.Errorf("retrieving %s for update", id)
@@ -45,16 +45,24 @@ func (r Resource) Update() sdk.ResourceFunc {
 			siteEnvelope := *existing.Model.Properties
 
 			sc, err := client.GetConfiguration(ctx, *id)
-			if err != nil || sc.Model == nil {
-				return fmt.Errorf("reading site_config for %s: %v", *id, err)
+			if err != nil {
+				return fmt.Errorf("reading site_config for %s: %+v", *id, err)
+			}
+
+			if sc.Model == nil {
+				return fmt.Errorf("reading site_config for %s: `model` was nil", *id)
 			}
 
 			existingSiteConfig := sc.Model.Properties
 			siteEnvelope.SiteConfig = existingSiteConfig
 
 			appSettingsResp, err := client.ListApplicationSettings(ctx, *id)
-			if err != nil || appSettingsResp.Model == nil {
+			if err != nil {
 				return fmt.Errorf("reading App Settings for Linux %s: %+v", id, err)
+			}
+
+			if appSettingsResp.Model == nil {
+				return fmt.Errorf("reading App Settings for Linux %s: `model` was nil", id)
 			}
 
 			currentAppSettings := make([]webapps.NameValuePair, 0)
@@ -74,7 +82,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 			) {
 				existingSiteConfig, err = expandLogicAppStandardSiteConfigForUpdate(data.SiteConfig, metadata, existingSiteConfig)
 				if err != nil {
-					return fmt.Errorf("expanding site_config update for %s: %v", *id, err)
+					return fmt.Errorf("expanding site_config update for %s: %+v", *id, err)
 				}
 
 				siteEnvelope.SiteConfig = existingSiteConfig

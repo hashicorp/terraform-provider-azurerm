@@ -52,7 +52,7 @@ func resourceHDInsightHBaseClusterCreate(d *pluginsdk.ResourceData, meta any) er
 	storageAccountsGen2Raw := d.Get("storage_account_gen2").([]any)
 	storageAccounts, expandedIdentity, err := helpers.ExpandHDInsightsStorageAccounts(storageAccountsRaw, storageAccountsGen2Raw)
 	if err != nil {
-		return fmt.Errorf("failure expanding `storage_account`: %s", err)
+		return fmt.Errorf("failure expanding `storage_account`: %+v", err)
 	}
 
 	networkPropertiesRaw := d.Get("network").([]any)

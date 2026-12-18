@@ -39,7 +39,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 	// Confirm the storage account exists and retrieve its properties
 	account, err := storageClient.FindAccount(ctx, subscriptionId, accountResourceManagerId.StorageAccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %v", accountResourceManagerId.StorageAccountName, filesystemName, err)
+		return fmt.Errorf("retrieving Account %q for Data Lake Gen2 Filesystem %q: %+v", accountResourceManagerId.StorageAccountName, filesystemName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", accountResourceManagerId.StorageAccountName)
@@ -48,17 +48,17 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 	// Build the data plane clients
 	dataPlaneFilesystemsClient, err := storageClient.DataLakeFilesystemsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Filesystems Client: %+v", err)
 	}
 	dataPlanePathsClient, err := storageClient.DataLakePathsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Data Lake Gen2 Paths Client: %v", err)
+		return fmt.Errorf("building Data Lake Gen2 Paths Client: %+v", err)
 	}
 
 	// Determine the dfs endpoint, so we can build a data plane ID
 	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeDfs)
 	if err != nil {
-		return fmt.Errorf("determining Data Lake Gen2 Filesystems endpoint: %v", err)
+		return fmt.Errorf("determining Data Lake Gen2 Filesystems endpoint: %+v", err)
 	}
 
 	// Parse the dfs endpoint as a data plane account ID
@@ -73,7 +73,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 	aceRaw := d.Get("ace").(*pluginsdk.Set).List()
 	acl, err := helpers.ExpandDataLakeGen2AceList(aceRaw)
 	if err != nil {
-		return fmt.Errorf("parsing ace list: %v", err)
+		return fmt.Errorf("parsing ace list: %+v", err)
 	}
 
 	if acl != nil && !account.IsHnsEnabled {
@@ -87,7 +87,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 		resp, err := dataPlaneFilesystemsClient.GetProperties(ctx, id.FileSystemName)
 		if err != nil {
 			if !response.WasNotFound(resp.HttpResponse) {
-				return fmt.Errorf("checking for existence of existing File System %q in %s: %v", id.FileSystemName, accountId, err)
+				return fmt.Errorf("checking for existence of existing File System %q in %s: %+v", id.FileSystemName, accountId, err)
 			}
 		}
 
@@ -104,7 +104,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 	}
 
 	if _, err = dataPlaneFilesystemsClient.Create(ctx, id.FileSystemName, input); err != nil {
-		return fmt.Errorf("creating %s: %v", id, err)
+		return fmt.Errorf("creating %s: %+v", id, err)
 	}
 
 	var owner *string
@@ -128,7 +128,7 @@ func resourceStorageDataLakeGen2FileSystemCreate(d *pluginsdk.ResourceData, meta
 			Group: group,
 		}
 		if _, err = dataPlanePathsClient.SetAccessControl(ctx, id.FileSystemName, "/", accessControlInput); err != nil {
-			return fmt.Errorf("setting access control for root path in File System %q in %s: %v", id.FileSystemName, accountId, err)
+			return fmt.Errorf("setting access control for root path in File System %q in %s: %+v", id.FileSystemName, accountId, err)
 		}
 	}
 

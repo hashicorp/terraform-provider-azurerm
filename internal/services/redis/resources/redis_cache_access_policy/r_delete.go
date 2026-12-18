@@ -32,7 +32,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			defer locks.UnlockByID(model.RedisCacheID)
 
 			if err := client.AccessPolicyDeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting Redis Cache Access Policy %s in Redis Cache %s in resource group %s: %s", id.AccessPolicyName, id.RedisName, id.ResourceGroupName, err)
+				return fmt.Errorf("deleting Redis Cache Access Policy %s in Redis Cache %s in resource group %s: %+v", id.AccessPolicyName, id.RedisName, id.ResourceGroupName, err)
 			}
 
 			return nil

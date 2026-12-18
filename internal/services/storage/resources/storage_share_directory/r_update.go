@@ -30,7 +30,7 @@ func resourceStorageShareDirectoryUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, id.AccountId.AccountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %v", id.AccountId.AccountName, id.DirectoryPath, id.ShareName, err)
+		return fmt.Errorf("retrieving Account %q for Directory %q (Share %q): %+v", id.AccountId.AccountName, id.DirectoryPath, id.ShareName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account: %q", id.AccountId.AccountName)
@@ -38,11 +38,11 @@ func resourceStorageShareDirectoryUpdate(d *pluginsdk.ResourceData, meta any) er
 
 	client, err := storageClient.FileShareDirectoriesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building File Share Client: %v", err)
+		return fmt.Errorf("building File Share Client: %+v", err)
 	}
 
 	if _, err = client.SetMetaData(ctx, id.ShareName, id.DirectoryPath, directories.SetMetaDataInput{MetaData: metaData}); err != nil {
-		return fmt.Errorf("updating Metadata for %s: %v", id, err)
+		return fmt.Errorf("updating Metadata for %s: %+v", id, err)
 	}
 
 	return resourceStorageShareDirectoryRead(d, meta)

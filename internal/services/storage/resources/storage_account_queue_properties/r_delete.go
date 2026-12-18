@@ -34,7 +34,7 @@ func (s Resource) Delete() sdk.ResourceFunc {
 
 			client, err := storageClient.QueuesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 			if err != nil {
-				return fmt.Errorf("building Queues Client for %s: %v", *id, err)
+				return fmt.Errorf("building Queues Client for %s: %+v", *id, err)
 			}
 
 			if err = client.UpdateServiceProperties(ctx, DefaultValueForAccountQueueProperties()); err != nil {

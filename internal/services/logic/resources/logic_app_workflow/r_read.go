@@ -99,7 +99,7 @@ func resourceLogicAppWorkflowRead(d *pluginsdk.ResourceData, meta any) error {
 						// We will need to make use of the definition of the parameters in order to properly flatten the value of the parameters being set (for kinds of types).
 						parameters, err := flattenLogicAppWorkflowParameters(d, props.Parameters, p.(map[string]any))
 						if err != nil {
-							return fmt.Errorf("flattening `parameters`: %v", err)
+							return fmt.Errorf("flattening `parameters`: %+v", err)
 						}
 						if err := d.Set("parameters", parameters); err != nil {
 							return fmt.Errorf("setting `parameters`: %+v", err)

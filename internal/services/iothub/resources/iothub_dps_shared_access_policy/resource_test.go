@@ -41,6 +41,7 @@ func TestAccIotHubDpsSharedAccessPolicy_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_connection_string").Exists(),
 			),
 		},
+		data.ImportStep("iothub_dps_name"),
 	})
 }
 

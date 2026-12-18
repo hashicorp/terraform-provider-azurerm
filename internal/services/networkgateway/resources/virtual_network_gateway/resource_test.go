@@ -82,6 +82,7 @@ func TestAccVirtualNetworkGateway_vpnGw1(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -96,6 +97,7 @@ func TestAccVirtualNetworkGateway_activeActive(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -110,6 +112,7 @@ func TestAccVirtualNetworkGateway_activeActiveZoneRedundantWithP2S(t *testing.T)
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -125,6 +128,7 @@ func TestAccVirtualNetworkGateway_vpnGw2(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("VpnGw2AZ"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -140,6 +144,7 @@ func TestAccVirtualNetworkGateway_vpnGw3(t *testing.T) {
 				check.That(data.ResourceName).Key("sku").HasValue("VpnGw3AZ"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -155,6 +160,7 @@ func TestAccVirtualNetworkGateway_generation(t *testing.T) {
 				check.That(data.ResourceName).Key("generation").HasValue("Generation2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -171,6 +177,7 @@ func TestAccVirtualNetworkGateway_vpnClientConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("vpn_client_configuration.0.vpn_client_protocols.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.deleteVPNClientConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -178,6 +185,7 @@ func TestAccVirtualNetworkGateway_vpnClientConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("vpn_client_configuration.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -208,6 +216,7 @@ func TestAccVirtualNetworkGateway_vpnClientConfigOpenVPN(t *testing.T) {
 				check.That(data.ResourceName).Key("vpn_client_configuration.0.vpn_client_protocols.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -319,6 +328,7 @@ func TestAccVirtualNetworkGateway_expressRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("bgp_settings.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -114,7 +114,7 @@ func resourceMonitorMetricAlertCreateUpdate(d *pluginsdk.ResourceData, meta any)
 		RetryErrorStatusCodes: []int{http.StatusNotFound},
 	})
 	if err := poller.PollUntilDone(ctx); err != nil {
-		return fmt.Errorf("waiting for Monitor %s to finish provisioning: %s", id, err)
+		return fmt.Errorf("waiting for Monitor %s to finish provisioning: %+v", id, err)
 	}
 
 	d.SetId(id.ID())

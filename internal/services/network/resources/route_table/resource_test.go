@@ -97,6 +97,7 @@ func TestAccRouteTable_update(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicAppliance(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -104,6 +105,7 @@ func TestAccRouteTable_update(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -111,6 +113,7 @@ func TestAccRouteTable_update(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -142,6 +145,7 @@ func TestAccRouteTable_removeRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			// This configuration has no route blocks at all.
 			Config: r.noRouteBlocks(data),
@@ -152,6 +156,7 @@ func TestAccRouteTable_removeRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			// This configuration sets route to [] explicitly using the
 			// attribute syntax.
@@ -163,6 +168,7 @@ func TestAccRouteTable_removeRoute(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -192,6 +198,7 @@ func TestAccRouteTable_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.cost_center").HasValue("MSFT"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.withTagsUpdate(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -200,6 +207,7 @@ func TestAccRouteTable_withTags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("staging"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -215,6 +223,7 @@ func TestAccRouteTable_multipleRoutes(t *testing.T) {
 				check.That(data.ResourceName).Key("route.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.multipleRoutes(data),
 			Check: acceptance.ComposeTestCheckFunc(

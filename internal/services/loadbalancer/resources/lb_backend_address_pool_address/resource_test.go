@@ -5,7 +5,6 @@ package lb_backend_address_pool_address_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"testing"
 
@@ -199,37 +198,6 @@ func (LbBackendAddressPoolAddressResource) Destroy(ctx context.Context, client s
 	}
 
 	return pointer.To(true), nil
-}
-
-//nolint:unused // for future use
-func (LbBackendAddressPoolAddressResource) backendAddressPoolHasAddresses(expected int) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
-		id, err := loadbalancers.ParseLoadBalancerBackendAddressPoolID(state.ID)
-		if err != nil {
-			return err
-		}
-
-		pool, err := loadbalancerclient.From(clients).LoadBalancersClient.LoadBalancerBackendAddressPoolsGet(ctx, *id)
-		if err != nil {
-			return err
-		}
-		if pool.Model == nil {
-			return errors.New("`model` is nil")
-		}
-		if pool.Model.Properties == nil {
-			return errors.New("`properties` is nil")
-		}
-		if pool.Model.Properties.LoadBalancerBackendAddresses == nil {
-			return errors.New("`properties.loadBalancerBackendAddresses` is nil")
-		}
-
-		actual := len(*pool.Model.Properties.LoadBalancerBackendAddresses)
-		if actual != expected {
-			return fmt.Errorf("expected %d but got %d addresses", expected, actual)
-		}
-
-		return nil
-	}
 }
 
 func (t LbBackendAddressPoolAddressResource) basic(data acceptance.TestData) string {

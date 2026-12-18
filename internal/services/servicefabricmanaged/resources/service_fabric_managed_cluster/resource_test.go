@@ -101,6 +101,7 @@ func TestAccServiceFabricManagedCluster_full(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.1.name").HasValue("test2"),
 			),
 		},
+		data.ImportStep("password"),
 		{
 			Config: r.basic(data, nodeTypeData1),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -109,6 +110,7 @@ func TestAccServiceFabricManagedCluster_full(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.name").HasValue("test1"),
 			),
 		},
+		data.ImportStep("password"),
 		{
 			Config: r.basic(data, nodeTypeData1Altered),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -117,6 +119,7 @@ func TestAccServiceFabricManagedCluster_full(t *testing.T) {
 				check.That(data.ResourceName).Key("node_type.0.data_disk_size_gb").HasValue("140"),
 			),
 		},
+		data.ImportStep("password"),
 	})
 }
 

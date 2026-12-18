@@ -31,7 +31,7 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				if response.WasNotFound(existing.HttpResponse) {
 					return metadata.MarkAsGone(id)
 				}
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			if err = client.DeleteThenPoll(ctx, pointer.From(id)); err != nil {

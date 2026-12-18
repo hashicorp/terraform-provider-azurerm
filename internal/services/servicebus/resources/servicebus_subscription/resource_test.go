@@ -108,9 +108,11 @@ func TestAccServiceBusSubscription_updateEnableBatched(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateEnableBatched(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("batched_operations_enabled").HasValue("true"),
 			),
 		},
@@ -126,6 +128,7 @@ func TestAccServiceBusSubscription_requiresSession(t *testing.T) {
 		{
 			Config: r.requiresSession(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("requires_session").HasValue("true"),
 			),
 		},
@@ -146,9 +149,11 @@ func TestAccServiceBusSubscription_updateForwardTo(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateForwardTo(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("forward_to").HasValue(expectedValue),
 			),
 		},
@@ -169,9 +174,11 @@ func TestAccServiceBusSubscription_updateForwardDeadLetteredMessagesTo(t *testin
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateForwardDeadLetteredMessagesTo(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("forward_dead_lettered_messages_to").HasValue(expectedValue),
 			),
 		},
@@ -190,6 +197,7 @@ func TestAccServiceBusSubscription_updateDeadLetteringOnFilterEvaluationExceptio
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updateDeadLetteringOnFilterEvaluationExceptions(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -212,24 +220,31 @@ func TestAccServiceBusSubscription_status(t *testing.T) {
 				check.That(data.ResourceName).Key("status").HasValue("Active"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Disabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Disabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "ReceiveDisabled"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("ReceiveDisabled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.status(data, "Active"),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("status").HasValue("Active"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/batch/2024-07-01/pool"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	batchclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/batch/validate"
@@ -674,7 +673,7 @@ func startTaskDSSchema() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeList,
 			Computed:    true,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"run_options": {
 						Description: "Additional options to the container create command.",
 						Type:        pluginsdk.TypeString,
@@ -716,8 +715,7 @@ func startTaskDSSchema() map[string]*pluginsdk.Schema {
 		"common_environment_properties": {
 			Description: "A map of strings (key, value) that represents the environment variables to set in the start task.",
 			Type:        pluginsdk.TypeMap,
-			Optional:    true,
-			// Computed: true,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
@@ -804,7 +802,7 @@ func startTaskDSSchema() map[string]*pluginsdk.Schema {
 	}
 }
 
-func batchPoolDataContainerRegistry() map[string]*schema.Schema {
+func batchPoolDataContainerRegistry() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"registry_server": {
 			Description: "The container registry URL.",
@@ -992,7 +990,7 @@ func dataSourceBatchPoolRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("metadata", FlattenBatchMetaData(props.Metadata))
 
 			if err := d.Set("network_configuration", flattenBatchPoolNetworkConfiguration(props.NetworkConfiguration)); err != nil {
-				return fmt.Errorf("setting `network_configuration`: %v", err)
+				return fmt.Errorf("setting `network_configuration`: %+v", err)
 			}
 		}
 	}

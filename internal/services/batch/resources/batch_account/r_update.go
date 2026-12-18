@@ -30,7 +30,7 @@ func resourceBatchAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	identity, err := identity.ExpandSystemOrUserAssignedMap(d.Get("identity").([]any))
 	if err != nil {
-		return fmt.Errorf(`expanding "identity": %v`, err)
+		return fmt.Errorf(`expanding "identity": %+v`, err)
 	}
 
 	encryptionRaw := d.Get("encryption").([]any)

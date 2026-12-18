@@ -32,7 +32,7 @@ func resourceAppServicePublicCertificateCreate(d *pluginsdk.ResourceData, meta a
 		existing, err := client.GetPublicCertificate(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
-				return fmt.Errorf("checking for presence of existing %s: %s", id, err)
+				return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
 			}
 		}
 
@@ -52,7 +52,7 @@ func resourceAppServicePublicCertificateCreate(d *pluginsdk.ResourceData, meta a
 	}
 
 	if _, err := client.CreateOrUpdatePublicCertificate(ctx, id, certificate); err != nil {
-		return fmt.Errorf("creating/updating %s: %s", id, err)
+		return fmt.Errorf("creating/updating %s: %+v", id, err)
 	}
 
 	d.SetId(id.ID())
@@ -86,7 +86,7 @@ func resourceAppServicePublicCertificateCreate(d *pluginsdk.ResourceData, meta a
 	}
 
 	if _, err := createWait.WaitForStateContext(ctx); err != nil {
-		return fmt.Errorf("waiting for creation of %s: %s", id, err)
+		return fmt.Errorf("waiting for creation of %s: %+v", id, err)
 	}
 
 	return resourceAppServicePublicCertificateRead(d, meta)

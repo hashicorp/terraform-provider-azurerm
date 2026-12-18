@@ -98,6 +98,7 @@ func TestAccApiManagementGateway_update(t *testing.T) {
 				check.That(data.ResourceName).Key("location_data.0.region").HasValue("test region"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "updated description", "updated location"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -109,6 +110,7 @@ func TestAccApiManagementGateway_update(t *testing.T) {
 				check.That(data.ResourceName).Key("location_data.0.region").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.complete(data, "original description", "original location"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -120,6 +122,7 @@ func TestAccApiManagementGateway_update(t *testing.T) {
 				check.That(data.ResourceName).Key("location_data.0.region").HasValue("test region"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

@@ -46,7 +46,7 @@ func (s Resource) Update() sdk.ResourceFunc {
 			}
 
 			if _, err = client.Update(ctx, *id, payload); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
 			return nil

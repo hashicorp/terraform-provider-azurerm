@@ -144,7 +144,7 @@ During the Preview it was possible to create a Kubernetes Cluster using Mixed Mo
 meaning that you could specify both a Service Principal and a Managed Identity. Now that this has
 entered General Availability, Managed Identity is used for all cluster related authentication.
 
-This means that it's no longer possible to create a Mixed-Mode cluster - as such the 'identity'
+This means that it is no longer possible to create a Mixed-Mode cluster - as such the 'identity'
 and 'service_principal' block cannot be specified together.
 
 Existing clusters using Mixed-Mode authentication will be updated to use only Managed Identity for
@@ -168,7 +168,7 @@ var ErrExistingClusterRequiresUpgrading = func(resourceGroup, name string) error
 %s
 
 This Kubernetes Cluster requires upgrading to use a Managed Identity rather than Mixed-Mode
-authentication. Whilst Terraform could attempt to do this automatically, unfortunately this wouldn't
+authentication. Whilst Terraform could attempt to do this automatically, unfortunately this would not
 work for all users - and as such this needs to be performed out-of-band.
 
 You can do this by making any change to the Cluster (not the Node Pool/Resource Group) - for example
@@ -211,7 +211,7 @@ var ErrExistingClusterServicePrincipalRemoved = errors.New(`
 A Service Principal exists for this Kubernetes Cluster but has not been defined in the Terraform
 Configuration.
 
-At this time it's not possible to migrate from using a Service Principal for Cluster Authentication
+At this time it is not possible to migrate from using a Service Principal for Cluster Authentication
 to using a Managed Identity for Cluster Authentication - although support for this is being tracked
 in this Github issue: https://github.com/Azure/AKS/issues/1520
 
@@ -228,7 +228,7 @@ During the Preview it was possible to create a Kubernetes Cluster using Mixed Mo
 meaning that you could specify both a Service Principal and a Managed Identity. Now that this has
 entered General Availability, Managed Identity is used for all cluster related authentication.
 
-This means that it's no longer possible to create a Mixed-Mode cluster - as such the 'identity'
+This means that it is no longer possible to create a Mixed-Mode cluster - as such the 'identity'
 and 'service_principal' block cannot be specified together. Instead you can either use a Service
 Principal or Managed Identity for Cluster Authentication - but not both.
 

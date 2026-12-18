@@ -132,6 +132,7 @@ func TestAccStreamAnalyticsOutputEventHub_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("shared_access_policy_key"),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(

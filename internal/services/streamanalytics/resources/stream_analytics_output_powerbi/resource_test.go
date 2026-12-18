@@ -62,6 +62,7 @@ func TestAccStreamAnalyticsOutputPowerBI_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.updated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -83,6 +84,7 @@ func TestAccStreamAnalyticsOutputPowerBI_complete(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep("token_user_display_name", "token_user_principal_name"),
 	})
 }
 

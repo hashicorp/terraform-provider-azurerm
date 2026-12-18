@@ -12,6 +12,7 @@ import (
 func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,40 +24,47 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"auto_renew": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "True if the certificate should be automatically renewed when it expires; otherwise, false.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 
 		"certificates": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "State of the Key Vault Secret.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"certificate_name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The name of the App Service Certificate.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"key_vault_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "Key Vault resource ID.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"key_vault_secret_name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "Key Vault Secret name.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"provisioning_state": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "Status of the Key Vault Secret.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"csr": {
+			Description:   "Last CSR that was created for this order.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			Computed:      true, // azignore:AZS007 - pre-existing violation
@@ -64,6 +72,7 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"distinguished_name": {
+			Description:   "The Distinguished Name for the App Service Certificate Order.",
 			Type:          pluginsdk.TypeString,
 			Optional:      true,
 			Computed:      true, // azignore:AZS007 - pre-existing violation
@@ -71,6 +80,7 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"key_size": {
+			Description:  "Certificate key size.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      2048,
@@ -78,9 +88,10 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"product_type": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Default:  "Standard",
+			Description: "Certificate product type, such as `Standard` or `WildCard`.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Default:     "Standard",
 			ValidateFunc: validation.StringInSlice([]string{
 				"Standard",
 				"WildCard",
@@ -88,6 +99,7 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"validity_in_years": {
+			Description:  "Duration in years (must be between `1` and `3`).",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
@@ -95,46 +107,54 @@ func appServiceCertificateOrderSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"domain_verification_token": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Domain verification token.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"status": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Current order status.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"expiration_time": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Certificate expiration time.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"is_private_key_external": {
-			Type:     pluginsdk.TypeBool,
-			Computed: true,
+			Description: "Whether the private key is external.",
+			Type:        pluginsdk.TypeBool,
+			Computed:    true,
 		},
 
 		"app_service_certificate_not_renewable_reasons": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "Reasons why App Service Certificate is not renewable at the current moment.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
 		"signed_certificate_thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Certificate thumbprint for signed certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"root_thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Certificate thumbprint for root certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"intermediate_thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "Certificate thumbprint intermediate certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.Tags(),

@@ -47,7 +47,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 
 				identity, err := identity.FlattenSystemAndUserAssignedMapToModel(model.Identity)
 				if err != nil {
-					return fmt.Errorf("flattening `identity`: %v", err)
+					return fmt.Errorf("flattening `identity`: %+v", err)
 				}
 				schema.Identity = pointer.From(identity)
 

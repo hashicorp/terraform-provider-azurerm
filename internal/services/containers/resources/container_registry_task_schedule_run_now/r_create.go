@@ -20,7 +20,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func (r Resource) Create() sdk.ResourceFunc {
+func (r Resource) Create() sdk.ResourceFunc { // azignore:AZR024 - starts a run of the task, with nothing of its own
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
@@ -65,7 +65,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 					if err = json.
 						NewDecoder(scheduleResp.HttpResponse.Body).
 						Decode(&scheduleRunModel); err != nil {
-						return fmt.Errorf("can't decode ScheduleRun model, err: %w for taskID %s", err, taskId)
+						return fmt.Errorf("cannot decode ScheduleRun model, err: %w for taskID %s", err, taskId)
 					}
 
 					scheduleResp.Model = &scheduleRunModel
@@ -93,7 +93,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				Refresh: func() (any, string, error) {
 					resp, err := runsClient.Get(ctx, runId)
 					if err != nil {
-						return nil, "", fmt.Errorf("getting the scheduled run: %v", err)
+						return nil, "", fmt.Errorf("getting the scheduled run: %+v", err)
 					}
 
 					if resp.Model == nil {

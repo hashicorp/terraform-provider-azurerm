@@ -38,7 +38,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 				existing, err := client.CertificatesGet(ctx, id)
 				if !response.WasNotFound(existing.HttpResponse) {
 					if err != nil {
-						return fmt.Errorf("retrieving %s: %v", id, err)
+						return fmt.Errorf("retrieving %s: %+v", id, err)
 					}
 					return metadata.ResourceRequiresImport(m.ResourceType(), id)
 				}
@@ -53,7 +53,7 @@ func (m Resource) Create() sdk.ResourceFunc {
 			}
 
 			if err := client.CertificatesCreateOrUpdateCallbackThenPoll(ctx, id, req, metadata.SetIDCallback(&id)); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)
