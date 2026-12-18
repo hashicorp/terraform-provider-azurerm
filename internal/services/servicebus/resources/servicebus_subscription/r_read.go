@@ -34,13 +34,17 @@ func resourceServiceBusSubscriptionRead(d *pluginsdk.ResourceData, meta any) err
 		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
+	return resourceServiceBusSubscriptionFlatten(d, id, resp.Model)
+}
+
+func resourceServiceBusSubscriptionFlatten(d *pluginsdk.ResourceData, id *subscriptions.Subscriptions2Id, model *subscriptions.SBSubscription) error {
 	d.Set("topic_id", subscriptions.NewTopicID(id.SubscriptionId, id.ResourceGroupName, id.NamespaceName, id.TopicName).ID())
 
 	clientScopedEnabled := false
 	userAssignedName := id.SubscriptionName
 	clientId := ""
 
-	if model := resp.Model; model != nil {
+	if model != nil {
 		if props := model.Properties; props != nil {
 			d.Set("auto_delete_on_idle", props.AutoDeleteOnIdle)
 			d.Set("default_message_ttl", props.DefaultMessageTimeToLive)
@@ -50,16 +54,14 @@ func resourceServiceBusSubscriptionRead(d *pluginsdk.ResourceData, meta any) err
 			d.Set("requires_session", props.RequiresSession)
 			d.Set("forward_to", props.ForwardTo)
 			d.Set("forward_dead_lettered_messages_to", props.ForwardDeadLetteredMessagesTo)
-			d.Set("status", pointer.To(string(*props.Status)))
+			d.Set("status", pointer.To(props.Status))
 			d.Set("client_scoped_subscription_enabled", props.IsClientAffine)
 			d.Set("batched_operations_enabled", props.EnableBatchedOperations)
+			d.Set("max_delivery_count", pointer.To(props.MaxDeliveryCount))
 
-			if count := props.MaxDeliveryCount; count != nil {
-				d.Set("max_delivery_count", int(*count))
-			}
-			if props.IsClientAffine != nil && *props.IsClientAffine {
-				if props.ClientAffineProperties.ClientId != nil {
-					clientId = *props.ClientAffineProperties.ClientId
+			if pointer.From(props.IsClientAffine) {
+				if props.ClientAffineProperties != nil {
+					clientId = pointer.From(props.ClientAffineProperties.ClientId)
 				}
 				clientScopedEnabled = true
 			}
@@ -73,7 +75,7 @@ func resourceServiceBusSubscriptionRead(d *pluginsdk.ResourceData, meta any) err
 	}
 	d.Set("name", userAssignedName)
 
-	return nil
+	return pluginsdk.SetResourceIdentityData(d, id)
 }
 
 func flattenServiceBusNamespaceClientScopedSubscription(clientScopedSubsProps *subscriptions.SBClientAffineProperties) []any {

@@ -56,7 +56,7 @@ func resourceServiceBusSubscriptionCreateUpdate(d *pluginsdk.ResourceData, meta 
 			}
 
 			if !response.WasNotFound(existing.HttpResponse) {
-				return tf.ImportAsExistsError("azurerm_servicebus_subscription", id.ID())
+				return tf.ImportAsExistsError(serviceBusSubscriptionResourceName, id.ID())
 			}
 		}
 	}
@@ -108,6 +108,9 @@ func resourceServiceBusSubscriptionCreateUpdate(d *pluginsdk.ResourceData, meta 
 
 	if d.IsNewResource() {
 		d.SetId(id.ID())
+		if err := pluginsdk.SetResourceIdentityData(d, &id); err != nil {
+			return err
+		}
 	}
 
 	if d.IsNewResource() && features.From(meta).ServiceBus.AutoDeleteSubscriptionDefaultRule {
