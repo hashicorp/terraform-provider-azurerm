@@ -54,12 +54,19 @@ func (s Resource) Create() sdk.ResourceFunc {
 						OnUpload: &defenderforstorage.OnUploadProperties{
 							IsEnabled:     pointer.To(plan.MalwareScanningOnUploadEnabled),
 							CapGBPerMonth: pointer.To(plan.MalwareScanningOnUploadCapPerMon),
+							Filters:       s.expandSecurityCenterStorageDefenderMalwareScanningOnUploadFilter(plan.MalwareScanningOnUploadFilters),
 						},
 					},
 					SensitiveDataDiscovery: &defenderforstorage.SensitiveDataDiscoveryProperties{
 						IsEnabled: pointer.To(plan.SensitiveDataDiscoveryEnabled),
 					},
 				},
+			}
+
+			input.Properties.MalwareScanning.BlobScanResultsOptions = pointer.To(defenderforstorage.BlobScanResultsOptionsBlobIndexTags)
+
+			if !plan.MalwareScanningWriteResultsOnTagsEnabled {
+				input.Properties.MalwareScanning.BlobScanResultsOptions = pointer.To(defenderforstorage.BlobScanResultsOptionsNone)
 			}
 
 			if plan.ScanResultsEventGridTopicId != "" {
