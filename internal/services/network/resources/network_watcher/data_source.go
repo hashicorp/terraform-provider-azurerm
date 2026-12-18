@@ -19,6 +19,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
+const azureNetworkWatcherResourceName = "azurerm_network_watcher"
+
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Use this data source to access information about an existing Network Watcher.",

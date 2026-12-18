@@ -165,6 +165,7 @@ func (r Registration) Actions() []func() action.Action {
 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
+		network_watcher.ListResource{},
 		application_security_group.ListResource{},
 		ip_group.ListResource{},
 		nat_gateway.ListResource{},
