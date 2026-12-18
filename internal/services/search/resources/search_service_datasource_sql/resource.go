@@ -15,8 +15,10 @@ import (
 
 type Resource struct{}
 
-var _ sdk.ResourceWithUpdate = Resource{}
-var _ sdk.ResourceWithCustomizeDiff = Resource{}
+var (
+	_ sdk.ResourceWithUpdate        = Resource{}
+	_ sdk.ResourceWithCustomizeDiff = Resource{}
+)
 
 func (r Resource) ResourceType() string {
 	return "azurerm_search_service_datasource_sql"
