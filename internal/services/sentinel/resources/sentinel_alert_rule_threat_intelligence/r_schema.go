@@ -5,14 +5,14 @@ package sentinel_alert_rule_threat_intelligence
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2023-09-01/workspaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (a Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (a Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Sentinel Threat Intelligence Alert Rule.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +20,7 @@ func (a Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"log_analytics_workspace_id": {
+			Description:  "The ID of the Log Analytics Workspace this Sentinel Threat Intelligence Alert Rule belongs to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +28,7 @@ func (a Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"alert_rule_template_guid": {
+			Description:  "The GUID of the alert rule template which is used for this Sentinel Threat Intelligence Alert Rule.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -34,13 +36,14 @@ func (a Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether the Threat Intelligence Alert rule is enabled.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 	}
 }
 
-func (a Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (a Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

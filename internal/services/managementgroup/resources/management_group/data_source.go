@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/management/2020-05-01/managementgroups"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	managementgroupclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/managementgroup/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -90,9 +91,8 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ManagementGroups.GroupsClient
-	accountClient := meta.(*clients.Client)
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := managementgroupclient.From(meta).GroupsClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	groupName := ""
@@ -127,7 +127,7 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 	d.Set("name", groupName)
 
-	tenantID := accountClient.Account.TenantId
+	tenantID := account.From(meta).TenantId
 	tenantScopedID := parse.NewTenantScopedManagementGroupID(tenantID, id.Name)
 	d.Set("tenant_scoped_id", tenantScopedID.TenantScopedID())
 
@@ -141,10 +141,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening direct children resources: %+v", err)
 			}
 			if err := d.Set("subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `subscription_ids`: %v", err)
+				return fmt.Errorf("setting `subscription_ids`: %+v", err)
 			}
 			if err := d.Set("management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `management_group_ids`: %v", err)
+				return fmt.Errorf("setting `management_group_ids`: %+v", err)
 			}
 
 			subscriptionIds = []any{}
@@ -153,10 +153,10 @@ func dataSourceManagementGroupRead(d *pluginsdk.ResourceData, meta any) error {
 				return fmt.Errorf("flattening all children resources: %+v", err)
 			}
 			if err := d.Set("all_subscription_ids", subscriptionIds); err != nil {
-				return fmt.Errorf("setting `all_subscription_ids`: %v", err)
+				return fmt.Errorf("setting `all_subscription_ids`: %+v", err)
 			}
 			if err := d.Set("all_management_group_ids", mgmtgroupIds); err != nil {
-				return fmt.Errorf("setting `all_management_group_ids`: %v", err)
+				return fmt.Errorf("setting `all_management_group_ids`: %+v", err)
 			}
 
 			parentId := ""

@@ -24,6 +24,10 @@ func (s Resource) ResourceType() string {
 	return "azurerm_spring_cloud_dynatrace_application_performance_monitoring"
 }
 
+func (s Resource) Description() string {
+	return "Manages a Spring Cloud Application Performance Monitoring resource for Dynatrace."
+}
+
 func (s Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return appplatform.ValidateApmID
 }

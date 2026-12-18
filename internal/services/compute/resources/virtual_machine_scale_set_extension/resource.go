@@ -10,14 +10,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 // NOTE (also in the docs): this is not intended to be used with the `azurerm_virtual_machine_scale_set` resource
 
 func RegisterResource() *pluginsdk.Resource {

@@ -11,7 +11,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	monitorclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/monitor/resources/monitor_diagnostic_setting"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -312,6 +313,7 @@ func TestAccMonitorDiagnosticSetting_enabledLogs(t *testing.T) {
 				check.That(data.ResourceName).Key("enabled_log.#").HasValue("2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -329,13 +331,13 @@ func TestAccMonitorDiagnosticSetting_managementGroup(t *testing.T) {
 	})
 }
 
-func (r MonitorDiagnosticSettingResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r MonitorDiagnosticSettingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := monitor_diagnostic_setting.ParseMonitorDiagnosticId(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Monitor.DiagnosticSettingsClient.Get(ctx, *id)
+	resp, err := monitorclient.From(clients).DiagnosticSettingsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading diagnostic setting (%s): %+v", id, err)
 	}

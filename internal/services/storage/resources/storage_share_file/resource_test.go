@@ -16,7 +16,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/file/files"
 )
@@ -218,13 +220,13 @@ func TestAccAzureRMStorageShareFile_withPathInNameUsingBackslashes(t *testing.T)
 	})
 }
 
-func (StorageShareFileResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	id, err := files.ParseFileID(state.ID, clients.Storage.StorageDomainSuffix)
+func (StorageShareFileResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	id, err := files.ParseFileID(state.ID, storageclient.From(clients).StorageDomainSuffix)
 	if err != nil {
 		return nil, err
 	}
 
-	account, err := clients.Storage.FindAccount(ctx, clients.Account.SubscriptionId, id.AccountId.AccountName)
+	account, err := storageclient.From(clients).FindAccount(ctx, clientsaccount.From(clients).SubscriptionId, id.AccountId.AccountName)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving Account %q for File %q (Share %q): %s", id.AccountId.AccountName, id.FileName, id.ShareName, err)
 	}
@@ -232,7 +234,7 @@ func (StorageShareFileResource) Exists(ctx context.Context, clients *clients.Cli
 		return pointer.To(false), nil
 	}
 
-	client, err := clients.Storage.FileShareFilesDataPlaneClient(ctx, *account, clients.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+	client, err := storageclient.From(clients).FileShareFilesDataPlaneClient(ctx, *account, storageclient.From(clients).DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
 		return nil, fmt.Errorf("building File Share Files Client: %s", err)
 	}
@@ -247,20 +249,20 @@ func (StorageShareFileResource) Exists(ctx context.Context, clients *clients.Cli
 	return pointer.To(true), nil
 }
 
-func (StorageShareFileResource) fileMatchesContent(expectedContents []byte) func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+func (StorageShareFileResource) fileMatchesContent(expectedContents []byte) func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		if _, ok := ctx.Deadline(); !ok {
 			var cancel context.CancelFunc
 			ctx, cancel = context.WithDeadline(ctx, time.Now().Add(10*time.Minute))
 			defer cancel()
 		}
 
-		id, err := files.ParseFileID(state.ID, clients.Storage.StorageDomainSuffix)
+		id, err := files.ParseFileID(state.ID, storageclient.From(clients).StorageDomainSuffix)
 		if err != nil {
 			return err
 		}
 
-		account, err := clients.Storage.FindAccount(ctx, clients.Account.SubscriptionId, id.AccountId.AccountName)
+		account, err := storageclient.From(clients).FindAccount(ctx, clientsaccount.From(clients).SubscriptionId, id.AccountId.AccountName)
 		if err != nil {
 			return fmt.Errorf("retrieving Account %q for File %q (Share %q): %s", id.AccountId.AccountName, id.FileName, id.ShareName, err)
 		}
@@ -268,7 +270,7 @@ func (StorageShareFileResource) fileMatchesContent(expectedContents []byte) func
 			return fmt.Errorf("unable to locate Storage Account %q", id.AccountId.AccountName)
 		}
 
-		client, err := clients.Storage.FileShareFilesDataPlaneClient(ctx, *account, clients.Storage.DataPlaneOperationSupportingAnyAuthMethod())
+		client, err := storageclient.From(clients).FileShareFilesDataPlaneClient(ctx, *account, storageclient.From(clients).DataPlaneOperationSupportingAnyAuthMethod())
 		if err != nil {
 			return fmt.Errorf("building File Share Files Client: %s", err)
 		}

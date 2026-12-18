@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,10 +16,11 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubIPCreate,
-		Read:   resourceVirtualHubIPRead,
-		Update: resourceVirtualHubIPUpdate,
-		Delete: resourceVirtualHubIPDelete,
+		Description: "Manages a Virtual Hub IP. This resource is also known as a Route Server.",
+		Create:      resourceVirtualHubIPCreate,
+		Read:        resourceVirtualHubIPRead,
+		Update:      resourceVirtualHubIPUpdate,
+		Delete:      resourceVirtualHubIPDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(60 * time.Minute),
@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.VirtualHubIPConfigurationId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.VirtualHubIPConfigurationId{}),
 		},
 

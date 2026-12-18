@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	storageValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
@@ -310,7 +311,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.ServicePlanClient
+			client := appserviceclient.From(metadata.Client).ServicePlanClient
 			rd := metadata.ResourceDiff
 
 			if rd.HasChange("vnet_image_pull_enabled") {
@@ -356,8 +357,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 				var currentTierIsDynamic, newTierIsDynamic, newTierIsBasic bool
 
 				newPlan, err := client.Get(ctx, *newPlanId)
-				if err != nil || newPlan.Model == nil {
+				if err != nil {
 					return fmt.Errorf("could not read new Service Plan to check tier %s: %+v", newPlanId, err)
+				}
+
+				if newPlan.Model == nil {
+					return fmt.Errorf("could not read new Service Plan to check tier %s: `model` was nil", newPlanId)
 				}
 				if planSku := newPlan.Model.Sku; planSku != nil {
 					if tier := planSku.Tier; tier != nil {
@@ -386,8 +391,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					}
 
 					currentPlan, err := client.Get(ctx, *currentPlanId)
-					if err != nil || currentPlan.Model == nil {
+					if err != nil {
 						return fmt.Errorf("could not read current Service Plan to check tier %s: %+v", currentPlanId, err)
+					}
+
+					if currentPlan.Model == nil {
+						return fmt.Errorf("could not read current Service Plan to check tier %s: `model` was nil", currentPlanId)
 					}
 
 					if planSku := currentPlan.Model.Sku; planSku != nil {

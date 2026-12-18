@@ -8,7 +8,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/fileshares"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,8 +16,8 @@ import (
 )
 
 func resourceStorageShareUpdate(d *pluginsdk.ResourceData, meta any) error {
-	sharesClient := meta.(*clients.Client).Storage.ResourceManager.FileShares
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	sharesClient := storageclient.From(meta).ResourceManager.FileShares
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := fileshares.ParseShareID(d.Id())
@@ -51,7 +51,7 @@ func resourceStorageShareUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err = sharesClient.Update(ctx, *id, update); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceStorageShareRead(d, meta)

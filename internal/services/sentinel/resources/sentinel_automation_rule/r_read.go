@@ -9,14 +9,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2024-09-01/automationrules"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSentinelAutomationRuleRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Sentinel.AutomationRulesClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := sentinelclient.From(meta).AutomationRulesClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := automationrules.ParseAutomationRuleID(d.Id())
@@ -50,20 +50,20 @@ func resourceSentinelAutomationRuleRead(d *pluginsdk.ResourceData, meta any) err
 
 		conditionJSON, err := flattenAutomationRuleConditionsToJSON(tl.Conditions)
 		if err != nil {
-			return fmt.Errorf("flattening `condition_json`: %v", err)
+			return fmt.Errorf("flattening `condition_json`: %+v", err)
 		}
 		d.Set("condition_json", conditionJSON)
 
 		actionIncident, actionPlaybook, actionIncidentTask := flattenAutomationRuleActions(prop.Actions)
 
 		if err := d.Set("action_incident", actionIncident); err != nil {
-			return fmt.Errorf("setting `action_incident`: %v", err)
+			return fmt.Errorf("setting `action_incident`: %+v", err)
 		}
 		if err := d.Set("action_playbook", actionPlaybook); err != nil {
-			return fmt.Errorf("setting `action_playbook`: %v", err)
+			return fmt.Errorf("setting `action_playbook`: %+v", err)
 		}
 		if err := d.Set("action_incident_task", actionIncidentTask); err != nil {
-			return fmt.Errorf("setting `action_incident_task`: %v", err)
+			return fmt.Errorf("setting `action_incident_task`: %+v", err)
 		}
 	}
 

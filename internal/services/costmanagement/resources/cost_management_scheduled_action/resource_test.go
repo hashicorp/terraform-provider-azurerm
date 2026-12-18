@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/costmanagement/2025-03-01/scheduledactionoperationgroup"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	costmanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/costmanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -154,13 +155,13 @@ func TestAccCostManagementScheduledAction_noEmailAddressSenderUserPrincipal(t *t
 	})
 }
 
-func (t CostManagementScheduledActionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t CostManagementScheduledActionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := scheduledactionoperationgroup.ParseScopedScheduledActionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.CostManagement.ScheduledActionOperationGroupClient.ScheduledActionsGetByScope(ctx, *id)
+	resp, err := costmanagementclient.From(clients).ScheduledActionOperationGroupClient.ScheduledActionsGetByScope(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving (%s): %+v", *id, err)
 	}

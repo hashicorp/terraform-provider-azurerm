@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	springcloudclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -70,13 +71,13 @@ func TestAccSpringCloudActiveDeployment_update(t *testing.T) {
 	})
 }
 
-func (r SpringCloudActiveDeploymentResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SpringCloudActiveDeploymentResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := appplatform.ParseAppID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	it, err := clients.AppPlatform.DeploymentsClient.ListComplete(ctx, id.ResourceGroupName, id.SpringName, id.AppName, nil)
+	it, err := springcloudclient.From(clients).DeploymentsClient.ListComplete(ctx, id.ResourceGroupName, id.SpringName, id.AppName, nil)
 	if err != nil {
 		return nil, fmt.Errorf("listing active deployment for %q: %+v", id, err)
 	}

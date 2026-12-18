@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -126,6 +127,7 @@ func TestAccSubnet_WriteOnly_migration(t *testing.T) {
 				check.That("data.azurerm_subnet.test").Key("route_table_id").IsNotEmpty(),
 			),
 		},
+		data.ImportStep("network_security_group_id_wo_version", "route_table_id_wo_version"),
 		{
 			// Update an unrelated property to ensure we don't unintentionally remove the association managed by
 			// the separated resources.
@@ -136,6 +138,7 @@ func TestAccSubnet_WriteOnly_migration(t *testing.T) {
 				check.That("data.azurerm_subnet.test").Key("route_table_id").IsNotEmpty(),
 			),
 		},
+		data.ImportStep("network_security_group_id_wo_version", "route_table_id_wo_version"),
 	})
 }
 
@@ -276,6 +279,7 @@ func TestAccSubnet_defaultOutbound(t *testing.T) {
 		{
 			Config: r.defaultOutbound(data, false),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("default_outbound_access_enabled").HasValue("false"),
 			),
 		},
@@ -604,6 +608,7 @@ func TestAccSubnet_serviceEndpointPolicy(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -632,6 +637,7 @@ func TestAccSubnet_sharingScopeUpdated(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -710,13 +716,13 @@ func TestAccSubnet_updateServiceDelegation(t *testing.T) {
 	})
 }
 
-func (r SubnetResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r SubnetResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseSubnetID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.Subnets.Get(ctx, *id, subnets.DefaultGetOperationOptions())
+	resp, err := networkclient.From(clients).Subnets.Get(ctx, *id, subnets.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("reading Subnet (%s): %+v", id, err)
 	}
@@ -724,13 +730,13 @@ func (r SubnetResource) Exists(ctx context.Context, clients *clients.Client, sta
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (SubnetResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (SubnetResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseSubnetID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Network.Subnets.DeleteThenPoll(ctx, *id); err != nil {
+	if err := networkclient.From(client).Subnets.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting Subnet %q: %+v", id, err)
 	}
 

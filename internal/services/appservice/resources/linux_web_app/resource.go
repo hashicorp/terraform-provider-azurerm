@@ -11,6 +11,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/resources/linux_web_app/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -39,20 +40,24 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 
 func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 	return func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-		client := metadata.Client.AppService.WebAppsClient
-		servicePlanClient := metadata.Client.AppService.ServicePlanClient
+		client := appserviceclient.From(metadata.Client).WebAppsClient
+		servicePlanClient := appserviceclient.From(metadata.Client).ServicePlanClient
 
 		id, err := commonids.ParseWebAppID(metadata.ResourceData.Id())
 		if err != nil {
 			return err
 		}
 		site, err := client.Get(ctx, *id)
-		if err != nil || site.Model == nil || site.Model.Properties == nil {
+		if err != nil {
 			return fmt.Errorf("reading Linux %s: %+v", id, err)
+		}
+
+		if site.Model == nil || site.Model.Properties == nil {
+			return fmt.Errorf("reading Linux %s: `model` or `properties` was nil", id)
 		}
 		props := site.Model.Properties
 		if props.ServerFarmId == nil {
-			return fmt.Errorf("determining Service Plan ID for Linux %s: %+v", id, err)
+			return fmt.Errorf("determining Service Plan ID for Linux %s: `properties.serverFarmId` was nil", id)
 		}
 		servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
 		if err != nil {
@@ -60,8 +65,12 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 		}
 
 		sp, err := servicePlanClient.Get(ctx, *servicePlanId)
-		if err != nil || sp.Model == nil || sp.Model.Kind == nil {
+		if err != nil {
 			return fmt.Errorf("reading Service Plan for Linux %s: %+v", id, err)
+		}
+
+		if sp.Model == nil || sp.Model.Kind == nil {
+			return fmt.Errorf("reading Service Plan for Linux %s: `model` or `kind` was nil", id)
 		}
 		if !strings.Contains(strings.ToLower(*sp.Model.Kind), "linux") {
 			return errors.New("specified Service Plan is not a Linux plan")

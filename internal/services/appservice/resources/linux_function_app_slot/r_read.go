@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 )
 
@@ -23,7 +24,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.WebAppsClient
+			client := appserviceclient.From(metadata.Client).WebAppsClient
 			id, err := webapps.ParseSlotID(metadata.ResourceData.Id())
 			if err != nil {
 				return err
@@ -86,15 +87,19 @@ func (r Resource) Read() sdk.ResourceFunc {
 			}
 
 			basicAuthFTP := true
-			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil || basicAuthFTPResp.Model == nil {
+			if basicAuthFTPResp, err := client.GetFtpAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: %+v", id, err)
+			} else if basicAuthFTPResp.Model == nil {
+				return fmt.Errorf("retrieving state of FTP Basic Auth for %s: `model` was nil", id)
 			} else if csmProps := basicAuthFTPResp.Model.Properties; csmProps != nil {
 				basicAuthFTP = csmProps.Allow
 			}
 
 			basicAuthWebDeploy := true
-			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil || basicAuthWebDeployResp.Model == nil {
+			if basicAuthWebDeployResp, err := client.GetScmAllowedSlot(ctx, *id); err != nil {
 				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: %+v", id, err)
+			} else if basicAuthWebDeployResp.Model == nil {
+				return fmt.Errorf("retrieving state of WebDeploy Basic Auth for %s: `model` was nil", id)
 			} else if csmProps := basicAuthWebDeployResp.Model.Properties; csmProps != nil {
 				basicAuthWebDeploy = csmProps.Allow
 			}
@@ -142,7 +147,7 @@ func (r Resource) Read() sdk.ResourceFunc {
 						return fmt.Errorf("reading parent Function App for Linux %s: %+v", *id, err)
 					}
 					if functionApp.Model == nil || functionApp.Model.Properties == nil || functionApp.Model.Properties.ServerFarmId == nil {
-						return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: %+v", *id, err)
+						return fmt.Errorf("reading parent Function App Service Plan information for Linux %s: `properties.serverFarmId` was nil", *id)
 					}
 					parentAppFarmId, err := commonids.ParseAppServicePlanIDInsensitively(*functionApp.Model.Properties.ServerFarmId)
 					if err != nil {
@@ -158,8 +163,12 @@ func (r Resource) Read() sdk.ResourceFunc {
 					}
 
 					configResp, err := client.GetConfigurationSlot(ctx, *id)
-					if err != nil || configResp.Model == nil {
+					if err != nil {
 						return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: %+v", id.SiteName, err)
+					}
+
+					if configResp.Model == nil {
+						return fmt.Errorf("making Read request on AzureRM Function App Configuration %q: `model` was nil", id.SiteName)
 					}
 
 					siteConfig, err := FlattenSiteConfigLinuxFunctionAppSlot(configResp.Model.Properties)

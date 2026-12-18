@@ -17,7 +17,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/applicationgateways"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appgatewayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appgateway/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -56,6 +57,7 @@ func TestAccApplicationGateway_autoscaleConfiguration(t *testing.T) {
 				check.That(data.ResourceName).Key("autoscale_configuration.0.max_capacity").HasValue("10"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.autoscaleConfiguration(data, 4, 12),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -667,7 +669,7 @@ func TestAccApplicationGateway_sslCertificateManualChangeIgnoreChanges(t *testin
 	r := ApplicationGatewayResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
+		{ // azignore:AZT012 - the check changes the resource outside Terraform, so an import would not match
 			Config: r.manualSslCertificateChangeIgnoreChangesConfig(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -682,6 +684,7 @@ func TestAccApplicationGateway_sslCertificateManualChangeIgnoreChanges(t *testin
 				check.That(data.ResourceName).Key("ssl_certificate.0.name").HasValue("acctestcertificate2"),
 			),
 		},
+		data.ImportStep("ssl_certificate.0.data", "ssl_certificate.0.password"),
 	})
 }
 
@@ -730,6 +733,7 @@ func TestAccApplicationGateway_webApplicationFirewall(t *testing.T) {
 				check.That(data.ResourceName).Key("firewall_policy_id").IsNotEmpty(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -774,6 +778,7 @@ func TestAccApplicationGateway_sslPolicy_policyType_predefined(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.policy_name").HasValue("AppGwSslPolicy20220101S"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -793,6 +798,7 @@ func TestAccApplicationGateway_sslPolicy_policyType_custom(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.cipher_suites.2").HasValue("TLS_RSA_WITH_AES_128_GCM_SHA256"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -809,6 +815,7 @@ func TestAccApplicationGateway_sslPolicy_policyType_customV2(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.min_protocol_version").HasValue("TLSv1_3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -825,6 +832,7 @@ func TestAccApplicationGateway_sslPolicy_disabledProtocols(t *testing.T) {
 				check.That(data.ResourceName).Key("ssl_policy.0.disabled_protocols.1").HasValue("TLSv1_2"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -887,6 +895,7 @@ func TestAccApplicationGateway_UserAssignedIdentity(t *testing.T) {
 				check.That(data.ResourceName).Key("identity.0.identity_ids.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1237,6 +1246,7 @@ func TestAccApplicationGateway_requestRoutingRulePriority(t *testing.T) {
 				check.That(data.ResourceName).Key("request_routing_rule.1.priority").HasValue("20000"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -1267,6 +1277,7 @@ func TestAccApplicationGateway_privateLink(t *testing.T) {
 				check.That(data.ResourceName).Key("private_link_configuration.0.ip_configuration.0.name").HasValue("primary"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic_v2(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -1433,13 +1444,13 @@ func TestAccApplicationGateway_v1SkuTierNotSupported(t *testing.T) {
 	})
 }
 
-func (r ApplicationGatewayResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ApplicationGatewayResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := applicationgateways.ParseApplicationGatewayID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.AppGateway.ApplicationGateways.Get(ctx, *id)
+	resp, err := appgatewayclient.From(clients).ApplicationGateways.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
@@ -5504,7 +5515,7 @@ resource "azurerm_application_gateway" "test" {
 }
 
 func (ApplicationGatewayResource) changeCert(certificateName string) acceptance.ClientCheckFunc {
-	return func(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) error {
+	return func(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 		// ctx has to refresh timeout value, or it may cause timeout when `WaitForCompletionRef`
 		// `time.Minute*90` is the timeout value for ApplicationGatewayResource Create
 		ctx, cancel := context.WithTimeout(ctx, time.Minute*90)
@@ -5515,7 +5526,7 @@ func (ApplicationGatewayResource) changeCert(certificateName string) acceptance.
 			return err
 		}
 
-		agw, err := clients.AppGateway.ApplicationGateways.Get(ctx, *id)
+		agw, err := appgatewayclient.From(clients).ApplicationGateways.Get(ctx, *id)
 		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
 		}
@@ -5546,7 +5557,7 @@ func (ApplicationGatewayResource) changeCert(certificateName string) acceptance.
 
 		agw.Model.Properties.SslCertificates = &newSslCertificates
 
-		if err := clients.AppGateway.ApplicationGateways.CreateOrUpdateThenPoll(ctx, *id, *agw.Model); err != nil {
+		if err := appgatewayclient.From(clients).ApplicationGateways.CreateOrUpdateThenPoll(ctx, *id, *agw.Model); err != nil {
 			return fmt.Errorf("updating %s: %+v", id, err)
 		}
 

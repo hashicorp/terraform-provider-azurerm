@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,9 +16,10 @@ const virtualHubResourceName = "azurerm_virtual_hub"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualHubBgpConnectionCreate,
-		Read:   resourceVirtualHubBgpConnectionRead,
-		Delete: resourceVirtualHubBgpConnectionDelete,
+		Description: "Manages a BGP Connection for a Virtual Hub.",
+		Create:      resourceVirtualHubBgpConnectionCreate,
+		Read:        resourceVirtualHubBgpConnectionRead,
+		Delete:      resourceVirtualHubBgpConnectionDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),
@@ -29,7 +29,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.VirtualHubBGPConnectionId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.VirtualHubBGPConnectionId{}),
 		},
 

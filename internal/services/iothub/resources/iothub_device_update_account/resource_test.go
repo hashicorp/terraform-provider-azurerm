@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/deviceupdate/2022-10-01/deviceupdates"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -141,13 +142,13 @@ func TestAccIotHubDeviceUpdateAccount_tags(t *testing.T) {
 	})
 }
 
-func (r IotHubDeviceUpdateAccountResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r IotHubDeviceUpdateAccountResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := deviceupdates.ParseAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.IoTHub.DeviceUpdatesClient
+	client := iothubclient.From(clients).DeviceUpdatesClient
 	resp, err := client.AccountsGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {

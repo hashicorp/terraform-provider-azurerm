@@ -14,12 +14,14 @@ import (
 func synapseSqlPoolWorkloadClassifierSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Synapse SQL Pool Workload Classifier.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"workload_group_id": {
+			Description:  "The ID of the Synapse SQL Pool Workload Group.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,20 +29,23 @@ func synapseSqlPoolWorkloadClassifierSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"member_name": {
+			Description:  "The workload classifier member name used to classified against.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"context": {
+			Description:  "The session context value that a request can be classified against.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"end_time": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The workload classifier end time for classification. It's of the `HH:MM` format in UTC time zone.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^\d{2}:\d{2}$`),
 				"The `end_time` is of the `HH:MM` format in UTC time zone",
@@ -48,8 +53,9 @@ func synapseSqlPoolWorkloadClassifierSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"importance": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The workload classifier importance.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"low",
 				"below_normal",
@@ -60,14 +66,16 @@ func synapseSqlPoolWorkloadClassifierSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"label": {
+			Description:  "The label value that a request can be classified against.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"start_time": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The workload classifier start time for classification. It's of the `HH:MM` format in UTC time zone.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringMatch(
 				regexp.MustCompile(`^\d{2}:\d{2}$`),
 				"The `start_time` is of the `HH:MM` format in UTC time zone",

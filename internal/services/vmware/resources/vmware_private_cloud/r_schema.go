@@ -12,6 +12,7 @@ import (
 func vmwarePrivateCloudSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Azure VMware Solution Private Cloud.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,9 +24,10 @@ func vmwarePrivateCloudSchema() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"sku_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Name of the SKU used for this Azure VMware Solution Private Cloud.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"av20",
 				"av36",
@@ -47,28 +49,32 @@ func vmwarePrivateCloudSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"size": {
+						Description:  "The size of the management cluster. This field can not be updated with `internet_connection_enabled` together.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(3, 16),
 					},
 
 					"hosts": {
-						Type:     pluginsdk.TypeList,
-						Computed: true,
+						Description: "A list of hosts in the management cluster.",
+						Type:        pluginsdk.TypeList,
+						Computed:    true,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 
 					"id": {
-						Type:     pluginsdk.TypeInt,
-						Computed: true,
+						Description: "The ID of the management cluster.",
+						Type:        pluginsdk.TypeInt,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"network_subnet_cidr": {
+			Description:  "The subnet which should be unique across Virtual Network in your subscription as well as on-premises.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -76,12 +82,14 @@ func vmwarePrivateCloudSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"internet_connection_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether the Azure VMware Solution Private Cloud should be connected to the internet. This field can not be updated with `management_cluster[0].size` together.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"nsxt_password": {
+			Description:  "The password of the VMware NSX Manager cloudadmin.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -90,6 +98,7 @@ func vmwarePrivateCloudSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"vcenter_password": {
+			Description:  "The password of the VMware vCenter Server cloudadmin.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -103,66 +112,78 @@ func vmwarePrivateCloudSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"express_route_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the ExpressRoute Circuit.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"express_route_private_peering_id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the ExpressRoute Circuit private peering.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"primary_subnet_cidr": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The CIDR of the primary subnet.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"secondary_subnet_cidr": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The CIDR of the secondary subnet.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"hcx_cloud_manager_endpoint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The endpoint for the VMware HCX Cloud Manager.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"management_subnet_cidr": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The network used to access VMware vCenter Server and NSX Manager.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"nsxt_certificate_thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The thumbprint of the VMware NSX Manager SSL certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"nsxt_manager_endpoint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The endpoint for the VMware NSX Manager.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"provisioning_subnet_cidr": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The network which is used for Virtual Machine cold migration, cloning, and snapshot migration.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"vcenter_certificate_thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The thumbprint of the VMware vCenter Server SSL certificate.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"vcsa_endpoint": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The endpoint for VMware vCenter Server Appliance.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"vmotion_subnet_cidr": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The network which is used for live migration of Virtual Machines.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 
 		"tags": commonschema.Tags(),

@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -106,9 +107,9 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceVnetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.VirtualNetworks
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := networkclient.From(meta).VirtualNetworks
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id := commonids.NewVirtualNetworkID(subscriptionId, d.Get("resource_group_name").(string), d.Get("name").(string))
@@ -139,26 +140,26 @@ func dataSourceVnetRead(d *pluginsdk.ResourceData, meta any) error {
 
 			if as := props.AddressSpace; as != nil {
 				if err := d.Set("address_space", pluginsdk.FlattenSlice(as.AddressPrefixes)); err != nil {
-					return fmt.Errorf("setting `address_space`: %v", err)
+					return fmt.Errorf("setting `address_space`: %+v", err)
 				}
 			}
 
 			if options := props.DhcpOptions; options != nil {
 				if err := d.Set("dns_servers", pluginsdk.FlattenSlice(options.DnsServers)); err != nil {
-					return fmt.Errorf("setting `dns_servers`: %v", err)
+					return fmt.Errorf("setting `dns_servers`: %+v", err)
 				}
 			}
 
 			if err := d.Set("subnets", flattenVnetSubnetsNames(props.Subnets)); err != nil {
-				return fmt.Errorf("setting `subnets`: %v", err)
+				return fmt.Errorf("setting `subnets`: %+v", err)
 			}
 
 			if err := d.Set("vnet_peerings", flattenVnetPeerings(props.VirtualNetworkPeerings)); err != nil {
-				return fmt.Errorf("setting `vnet_peerings`: %v", err)
+				return fmt.Errorf("setting `vnet_peerings`: %+v", err)
 			}
 
 			if err := d.Set("vnet_peerings_addresses", flattenVnetPeeringsdAddressList(props.VirtualNetworkPeerings)); err != nil {
-				return fmt.Errorf("setting `vnet_peerings_addresses`: %v", err)
+				return fmt.Errorf("setting `vnet_peerings_addresses`: %+v", err)
 			}
 		}
 		return tags.FlattenAndSet(d, model.Tags)

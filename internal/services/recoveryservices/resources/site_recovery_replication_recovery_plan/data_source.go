@@ -11,8 +11,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationrecoveryplans"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	recoveryservicesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -81,8 +82,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 				return fmt.Errorf("decoding %+v", err)
 			}
 
-			client := metadata.Client.RecoveryServices.ReplicationRecoveryPlansClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := recoveryservicesclient.From(metadata.Client).ReplicationRecoveryPlansClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			vaultId, err := replicationrecoveryplans.ParseVaultID(metaModel.RecoveryVaultId)
 			if err != nil {
@@ -282,22 +283,22 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"primary_zone": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 
 					"recovery_zone": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 
 					"primary_edge_zone": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 
 					"recovery_edge_zone": {
-						Type:     schema.TypeString,
+						Type:     pluginsdk.TypeString,
 						Computed: true,
 					},
 				},
@@ -310,7 +311,7 @@ func dataSourceSiteRecoveryReplicationPlanActions() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type: pluginsdk.TypeList,
 		Elem: &pluginsdk.Resource{
-			Schema: map[string]*schema.Schema{
+			Schema: map[string]*pluginsdk.Schema{
 				"name": {
 					Type:     pluginsdk.TypeString,
 					Computed: true,

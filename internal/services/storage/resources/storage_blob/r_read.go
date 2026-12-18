@@ -10,8 +10,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -19,9 +19,9 @@ import (
 )
 
 func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := blobs.ParseBlobID(d.Id(), storageClient.StorageDomainSuffix)
@@ -31,7 +31,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 	var accountName string
 	var containerName string
-	var account *client.AccountDetails
+	var account *storageclient.AccountDetails
 
 	containerIdStr := d.Get("storage_container_id").(string)
 	if containerIdStr == "" { // this may be missing at import time
@@ -40,7 +40,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 		account, err = storageClient.FindAccount(ctx, subscriptionId, accountName)
 		if err != nil {
-			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, id.BlobName, containerName, err)
+			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %+v", accountName, id.BlobName, containerName, err)
 		}
 	} else {
 		containerId, err := commonids.ParseStorageContainerID(containerIdStr)
@@ -52,7 +52,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 		account, err = storageClient.GetAccount(ctx, commonids.NewStorageAccountID(containerId.SubscriptionId, containerId.ResourceGroupName, containerId.StorageAccountName))
 		if err != nil {
-			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %v", accountName, id.BlobName, containerName, err)
+			return fmt.Errorf("retrieving Account %q for Blob %q (Container %q): %+v", accountName, id.BlobName, containerName, err)
 		}
 	}
 
@@ -64,7 +64,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 
 	blobsClient, err := storageClient.BlobsDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Blobs Client: %v", err)
+		return fmt.Errorf("building Blobs Client: %+v", err)
 	}
 
 	input := blobs.GetPropertiesInput{}
@@ -76,7 +76,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 			return nil
 		}
 
-		return fmt.Errorf("retrieving properties for %s: %v", id, err)
+		return fmt.Errorf("retrieving properties for %s: %+v", id, err)
 	}
 
 	d.Set("name", id.BlobName)
@@ -91,7 +91,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	if props.ContentMD5 != "" {
 		contentMD5, err = helpers.ConvertBase64ToHexEncoding(props.ContentMD5)
 		if err != nil {
-			return fmt.Errorf("converting hex to base64 encoding for content_md5: %v", err)
+			return fmt.Errorf("converting hex to base64 encoding for content_md5: %+v", err)
 		}
 	}
 	d.Set("content_md5", contentMD5)
@@ -102,7 +102,7 @@ func resourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("url", d.Id())
 
 	if err = d.Set("metadata", helpers.FlattenMetaData(props.MetaData)); err != nil {
-		return fmt.Errorf("setting `metadata`: %v", err)
+		return fmt.Errorf("setting `metadata`: %+v", err)
 	}
 	// The CopySource is only returned if the blob hasn't been modified (e.g. metadata configured etc)
 	// as such, we need to conditionally set this to ensure it's trackable if possible

@@ -10,6 +10,7 @@ import (
 
 func MetaDataSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
+		Description:  "A mapping of metadata to assign to this resource.",
 		Type:         pluginsdk.TypeMap,
 		Optional:     true,
 		ValidateFunc: validate.MetaDataKeys,
@@ -21,6 +22,7 @@ func MetaDataSchema() *pluginsdk.Schema {
 
 func MetaDataComputedSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
+		Description:  "A mapping of metadata to assign to this resource.",
 		Type:         pluginsdk.TypeMap,
 		Optional:     true,
 		Computed:     true, // azignore:AZS007 - pre-existing violation

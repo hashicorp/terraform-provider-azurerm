@@ -8,15 +8,15 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/signalr/2024-03-01/signalr"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	signalrclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/signalr/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceArmSignalRServiceDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).SignalR.SignalRClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := signalrclient.From(meta).SignalRClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := signalr.ParseSignalRID(d.Id())
@@ -28,7 +28,7 @@ func resourceArmSignalRServiceDelete(d *pluginsdk.ResourceData, meta any) error 
 	defer locks.UnlockByID(id.ID())
 
 	// @tombuildsstuff: we can't use DeleteThenPoll here since the API returns a 404 on the Future in time
-	future, err := client.Delete(ctx, *id)
+	future, err := client.Delete(ctx, *id) // azignore:AZR017 - the wait can end in a 404 once it is deleted, which the ThenPoll form reports as an error
 	if err != nil {
 		return fmt.Errorf("deleting %s: %+v", *id, err)
 	}

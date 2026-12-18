@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseSqlPoolSecurityAlertPolicyCreateUpdate,
-		Read:   resourceSynapseSqlPoolSecurityAlertPolicyRead,
-		Update: resourceSynapseSqlPoolSecurityAlertPolicyCreateUpdate,
-		Delete: resourceSynapseSqlPoolSecurityAlertPolicyDelete,
+		Description: "Manages a Security Alert Policy for a Synapse SQL Pool.",
+		Create:      resourceSynapseSqlPoolSecurityAlertPolicyCreateUpdate,
+		Read:        resourceSynapseSqlPoolSecurityAlertPolicyRead,
+		Update:      resourceSynapseSqlPoolSecurityAlertPolicyCreateUpdate,
+		Delete:      resourceSynapseSqlPoolSecurityAlertPolicyDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

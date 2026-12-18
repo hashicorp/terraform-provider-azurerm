@@ -11,24 +11,24 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resources/2022-12-01/subscriptions"
 	subscriptionAliasPandora "github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func importSubscriptionByAlias() pluginsdk.ImporterFunc {
 	return func(ctx context.Context, d *pluginsdk.ResourceData, meta any) (data []*pluginsdk.ResourceData, err error) {
-		aliasClient := meta.(*clients.Client).Subscription.AliasClient
-		client := meta.(*clients.Client).Subscription.SubscriptionsClient
+		aliasClient := subscriptionclient.From(meta).AliasClient
+		client := subscriptionclient.From(meta).SubscriptionsClient
 		aliasId, err := subscriptionAliasPandora.ParseAliasID(d.Id())
 		if err != nil {
-			return []*pluginsdk.ResourceData{}, errors.New("failed parsing Subscription Alias ID for import")
+			return []*pluginsdk.ResourceData{}, errors.New("parsing Subscription Alias ID for import")
 		}
 		alias, err := aliasClient.AliasGet(ctx, *aliasId)
 		if err != nil {
-			return []*pluginsdk.ResourceData{}, fmt.Errorf("failed reading Subscription Alias: %+v", err)
+			return []*pluginsdk.ResourceData{}, fmt.Errorf("reading Subscription Alias: %+v", err)
 		}
 		if alias.Model == nil || alias.Model.Properties == nil || alias.Model.Properties.SubscriptionId == nil {
-			return []*pluginsdk.ResourceData{}, errors.New("failed reading Subscription Alias Properties, empty response or missing Subscription ID")
+			return []*pluginsdk.ResourceData{}, errors.New("reading Subscription Alias Properties, empty response or missing Subscription ID")
 		}
 		subscriptionResourceId := commonids.NewSubscriptionID(*alias.Model.Properties.SubscriptionId)
 		subscription, err := client.Get(ctx, subscriptionResourceId)

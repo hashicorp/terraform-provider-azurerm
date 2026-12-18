@@ -11,6 +11,7 @@ import (
 func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Stream Output.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -18,6 +19,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"stream_analytics_job_name": {
+			Description:  "The name of the Stream Analytics Job.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,6 +27,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"resource_group_name": {
+			Description:  "The name of the Resource Group where the Stream Analytics Job exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -32,6 +35,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"server": {
+			Description:  "The name of the SQL server containing the Azure SQL database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -39,6 +43,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"database": {
+			Description:  "The name of the Azure SQL database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -46,6 +51,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"table": {
+			Description:  "The name of the table in the Azure SQL database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -53,6 +59,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"user": {
+			Description:  "The user name that will be used to connect to the Azure SQL database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -60,6 +67,7 @@ func streamAnalyticsOutputSynapseSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"password": {
+			Description:  "The password that will be used to connect to the Azure SQL database.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			Sensitive:    true,

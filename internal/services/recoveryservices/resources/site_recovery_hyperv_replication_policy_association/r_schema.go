@@ -6,7 +6,6 @@ package site_recovery_hyperv_replication_policy_association
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationfabrics"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicessiterecovery/2024-04-01/replicationpolicies"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -39,6 +38,6 @@ func (h Resource) Arguments() map[string]*pluginsdk.Schema {
 	}
 }
 
-func (h Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (h Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

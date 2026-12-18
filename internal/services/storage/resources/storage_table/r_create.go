@@ -8,7 +8,9 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -16,9 +18,9 @@ import (
 )
 
 func resourceStorageTableCreate(d *pluginsdk.ResourceData, meta any) error {
-	storageClient := meta.(*clients.Client).Storage
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	storageClient := storageclient.From(meta)
+	subscriptionId := clientsaccount.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	tableName := d.Get("name").(string)
@@ -33,7 +35,7 @@ func resourceStorageTableCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	account, err := storageClient.FindAccount(ctx, subscriptionId, accountName)
 	if err != nil {
-		return fmt.Errorf("retrieving Account %q for Table %q: %s", accountName, tableName, err)
+		return fmt.Errorf("retrieving Account %q for Table %q: %+v", accountName, tableName, err)
 	}
 	if account == nil {
 		return fmt.Errorf("locating Storage Account %q", accountName)
@@ -41,15 +43,15 @@ func resourceStorageTableCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	tablesDataPlaneClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Tables Client: %s", err)
+		return fmt.Errorf("building Tables Client: %+v", err)
 	}
 
 	id := parse.NewStorageTableResourceManagerID(subscriptionId, accountId.ResourceGroupName, accountName, "default", tableName)
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		exists, err := tablesDataPlaneClient.Exists(ctx, tableName)
 		if err != nil {
-			return fmt.Errorf("checking for existing %s: %v", id, err)
+			return fmt.Errorf("checking for existing %s: %+v", id, err)
 		}
 		if exists != nil && *exists {
 			return tf.ImportAsExistsError("azurerm_storage_table", id.ID())
@@ -57,18 +59,18 @@ func resourceStorageTableCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if err = tablesDataPlaneClient.Create(ctx, tableName); err != nil {
-		return fmt.Errorf("creating %s: %v", id.ID(), err)
+		return fmt.Errorf("creating %s: %+v", id.ID(), err)
 	}
 
 	d.SetId(id.ID())
 
 	aclClient, err := storageClient.TablesDataPlaneClient(ctx, *account, storageClient.DataPlaneOperationSupportingAnyAuthMethod())
 	if err != nil {
-		return fmt.Errorf("building Tables Client: %v", err)
+		return fmt.Errorf("building Tables Client: %+v", err)
 	}
 
 	if err = aclClient.UpdateACLs(ctx, tableName, acls); err != nil {
-		return fmt.Errorf("setting ACLs for %s: %v", id.ID(), err)
+		return fmt.Errorf("setting ACLs for %s: %+v", id.ID(), err)
 	}
 
 	return resourceStorageTableRead(d, meta)

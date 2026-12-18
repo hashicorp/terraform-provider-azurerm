@@ -9,15 +9,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/certificateregistration/2023-12-01/appservicecertificateorders"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	webclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/web/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAppServiceCertificateOrderUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Web.AppServiceCertificateOrdersClient
+	client := webclient.From(meta).AppServiceCertificateOrdersClient
 
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := appservicecertificateorders.ParseCertificateOrderID(d.Id())
@@ -27,7 +27,7 @@ func resourceAppServiceCertificateOrderUpdate(d *pluginsdk.ResourceData, meta an
 
 	existing, err := client.Get(ctx, *id)
 	if err != nil {
-		return fmt.Errorf("retrieving %s: %s", id, err)
+		return fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	if existing.Model == nil {

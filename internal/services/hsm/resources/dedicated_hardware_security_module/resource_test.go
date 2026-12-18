@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hardwaresecuritymodules/2021-11-30/dedicatedhsms"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hsmclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hsm/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -104,13 +105,13 @@ resource "azurerm_dedicated_hardware_security_module" "import" {
 `, r.basic(data))
 }
 
-func (DedicatedHardwareSecurityModuleResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (DedicatedHardwareSecurityModuleResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := dedicatedhsms.ParseDedicatedHSMID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HSM.DedicatedHsmClient.DedicatedHsmGet(ctx, *id)
+	resp, err := hsmclient.From(clients).DedicatedHsmClient.DedicatedHsmGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

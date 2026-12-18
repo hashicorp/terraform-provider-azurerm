@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/ctyhelpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -124,8 +123,7 @@ func IpRestrictionSchema() *pluginsdk.Schema {
 func IpRestrictionSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
-		Optional: true,
-		Computed: true, // azignore:AZS007 - pre-existing violation
+		Computed: true,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"ip_address": {
@@ -288,7 +286,7 @@ func CorsSettingsSchema() *pluginsdk.Schema {
 		Type:     pluginsdk.TypeList,
 		Optional: true,
 		MaxItems: 1,
-		DiffSuppressFunc: func(k, _, _ string, d *schema.ResourceData) bool {
+		DiffSuppressFunc: func(k, _, _ string, d *pluginsdk.ResourceData) bool {
 			stateCors, planCors := d.GetChange("site_config.0.cors")
 			if stateCors == nil || planCors == nil {
 				return false
@@ -301,7 +299,7 @@ func CorsSettingsSchema() *pluginsdk.Schema {
 			if len(stateAttrs) == 0 && len(planAttrs) > 0 && planAttrs[0] != nil {
 				planAttr := planAttrs[0].(map[string]any)
 
-				newAllowedOrigins, ok := planAttr["allowed_origins"].(*schema.Set)
+				newAllowedOrigins, ok := planAttr["allowed_origins"].(*pluginsdk.Set)
 				if !ok {
 					return false
 				}
@@ -1720,7 +1718,7 @@ func ExpandStickySettings(input []StickySettings) *webapps.SlotConfigNames {
 
 func FlattenStickySettings(input *webapps.SlotConfigNames) []StickySettings {
 	result := StickySettings{}
-	if input == nil || (input.AppSettingNames == nil && input.ConnectionStringNames == nil) || (len(*input.AppSettingNames) == 0 && len(*input.ConnectionStringNames) == 0) {
+	if input == nil || (len(pointer.From(input.AppSettingNames)) == 0 && len(pointer.From(input.ConnectionStringNames)) == 0) {
 		return []StickySettings{}
 	}
 

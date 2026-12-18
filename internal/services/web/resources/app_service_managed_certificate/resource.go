@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceAppServiceManagedCertificateCreate,
-		Read:   resourceAppServiceManagedCertificateRead,
-		Update: resourceAppServiceManagedCertificateUpdate,
-		Delete: resourceAppServiceManagedCertificateDelete,
+		Description: "This certificate can be used to secure custom domains on App Services (Windows and Linux) hosted on an App Service Plan of Basic and above (free and shared tiers are not supported).",
+		Create:      resourceAppServiceManagedCertificateCreate,
+		Read:        resourceAppServiceManagedCertificateRead,
+		Update:      resourceAppServiceManagedCertificateUpdate,
+		Delete:      resourceAppServiceManagedCertificateDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := certificates.ParseCertificateID(id)
 			return err

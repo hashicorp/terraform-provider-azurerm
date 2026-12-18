@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -49,6 +50,7 @@ func TestAccSubnetNetworkSecurityGroupAssociation_requiresImport(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 		data.RequiresImportAssociationErrorStep(r.requiresImport),
 	})
 }
@@ -82,7 +84,7 @@ func TestAccSubnetNetworkSecurityGroupAssociation_deleted(t *testing.T) {
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		// intentional not using a DisappearsStep as this is a Virtual Resource
-		{
+		{ // azignore:AZT012 - the check deletes the resource, so there is nothing to import
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
@@ -94,13 +96,13 @@ func TestAccSubnetNetworkSecurityGroupAssociation_deleted(t *testing.T) {
 	})
 }
 
-func (SubnetNetworkSecurityGroupAssociationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (SubnetNetworkSecurityGroupAssociationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseSubnetID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.Subnets.Get(ctx, *id, subnets.DefaultGetOperationOptions())
+	resp, err := networkclient.From(clients).Subnets.Get(ctx, *id, subnets.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -118,7 +120,7 @@ func (SubnetNetworkSecurityGroupAssociationResource) Exists(ctx context.Context,
 	return pointer.To(props.NetworkSecurityGroup.Id != nil), nil
 }
 
-func (SubnetNetworkSecurityGroupAssociationResource) destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) error {
+func (SubnetNetworkSecurityGroupAssociationResource) destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
 	ctx, cancel := context.WithDeadline(ctx, time.Now().Add(15*time.Minute))
 	defer cancel()
 
@@ -128,7 +130,7 @@ func (SubnetNetworkSecurityGroupAssociationResource) destroy(ctx context.Context
 		return err
 	}
 
-	read, err := client.Network.Subnets.Get(ctx, *id, subnets.DefaultGetOperationOptions())
+	read, err := networkclient.From(client).Subnets.Get(ctx, *id, subnets.DefaultGetOperationOptions())
 	if err != nil {
 		if !response.WasNotFound(read.HttpResponse) {
 			return fmt.Errorf("retrieving %s: %+v", id, err)
@@ -137,7 +139,7 @@ func (SubnetNetworkSecurityGroupAssociationResource) destroy(ctx context.Context
 
 	read.Model.Properties.NetworkSecurityGroup = nil
 
-	if err := client.Network.Subnets.CreateOrUpdateThenPoll(ctx, *id, *read.Model); err != nil {
+	if err := networkclient.From(client).Subnets.CreateOrUpdateThenPoll(ctx, *id, *read.Model); err != nil {
 		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 

@@ -12,17 +12,18 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2020-03-01/transformations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/streamanalytics/2021-10-01-preview/streamingjobs"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
+	streamanalyticsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/streamanalytics/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).StreamAnalytics.JobsClient
-	transformationsClient := meta.(*clients.Client).StreamAnalytics.TransformationsClient
-	subscriptionId := meta.(*clients.Client).Account.SubscriptionId
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	client := streamanalyticsclient.From(meta).JobsClient
+	transformationsClient := streamanalyticsclient.From(meta).TransformationsClient
+	subscriptionId := account.From(meta).SubscriptionId
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := streamingjobs.ParseStreamingJobID(d.Id())
@@ -39,10 +40,11 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 	}
 
 	if existing.Model == nil {
-		return fmt.Errorf("retrieving %s: `model` was nil", err)
+		return fmt.Errorf("retrieving %s: `model` was nil", id)
 	}
+
 	if existing.Model.Properties == nil {
-		return fmt.Errorf("retrieving %s: `properties` was nil", err)
+		return fmt.Errorf("retrieving %s: `properties` was nil", id)
 	}
 
 	payload := existing.Model
@@ -51,7 +53,7 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 		clusterId := d.Get("stream_analytics_cluster_id").(string)
 		if d.Get("type").(string) == string(streamingjobs.JobTypeEdge) {
 			if clusterId != "" {
-				return errors.New("the job type `Edge` doesn't support `stream_analytics_cluster_id`")
+				return errors.New("the job type `Edge` does not support `stream_analytics_cluster_id`")
 			}
 		}
 		payload.Properties.Cluster = &streamingjobs.ClusterInfo{
@@ -134,7 +136,7 @@ func resourceStreamAnalyticsJobUpdate(d *pluginsdk.ResourceData, meta any) error
 		streamingUnits := d.Get("streaming_units").(int)
 		if d.Get("type").(string) == string(streamingjobs.JobTypeEdge) {
 			if streamingUnits != 0 {
-				return errors.New("the job type `Edge` doesn't support `streaming_units`")
+				return errors.New("the job type `Edge` does not support `streaming_units`")
 			}
 		}
 		transformation.Properties.StreamingUnits = pointer.To(int64(streamingUnits))

@@ -9,8 +9,7 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storagequeues"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
@@ -20,7 +19,8 @@ import (
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Read: dataSourceStorageQueueRead,
+		Description: "Use this data source to access information about an existing Storage Queue.",
+		Read:        dataSourceStorageQueueRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
@@ -28,11 +28,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"name": {
-				Type:     pluginsdk.TypeString,
-				Required: true,
+				Description: "The name of the Queue.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 			},
 
 			"storage_account_id": {
+				Description:  "The ID of the Storage Account where the Queue exists.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: commonids.ValidateStorageAccountID,
@@ -41,16 +43,17 @@ func RegisterDataSource() *pluginsdk.Resource {
 			"metadata": helpers.MetaDataComputedSchema(),
 
 			"url": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
+				Description: "The data plane URL of the Storage Queue in the format of `<storage queue endpoint>/<queue name>`. E.g. `https://example.queue.core.windows.net/queue1`.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
 			},
 		},
 	}
 }
 
 func dataSourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
-	queueClient := meta.(*clients.Client).Storage.ResourceManager.StorageQueues
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	queueClient := storageclient.From(meta).ResourceManager.StorageQueues
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	queueName := d.Get("name").(string)
@@ -64,7 +67,7 @@ func dataSourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 
 	resp, err := queueClient.QueueGet(ctx, id)
 	if err != nil {
-		return fmt.Errorf("retrieving %q: %v", id, err)
+		return fmt.Errorf("retrieving %q: %+v", id, err)
 	}
 
 	d.Set("name", id.QueueName)
@@ -73,23 +76,23 @@ func dataSourceStorageQueueRead(d *pluginsdk.ResourceData, meta any) error {
 		if props := model.Properties; props != nil {
 			if metadata := props.Metadata; metadata != nil {
 				if err := d.Set("metadata", helpers.FlattenMetaData(*metadata)); err != nil {
-					return fmt.Errorf("setting `metadata`: %s", err)
+					return fmt.Errorf("setting `metadata`: %+v", err)
 				}
 			}
 		}
 	}
 
-	account, err := meta.(*clients.Client).Storage.GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
+	account, err := storageclient.From(meta).GetAccount(ctx, commonids.NewStorageAccountID(id.SubscriptionId, id.ResourceGroupName, id.StorageAccountName))
 	if err != nil {
-		return fmt.Errorf("retrieving Account for Queue %q: %v", id, err)
+		return fmt.Errorf("retrieving Account for Queue %q: %+v", id, err)
 	}
 	// Determine the queue endpoint, so we can build a data plane ID
-	endpoint, err := account.DataPlaneEndpoint(client.EndpointTypeQueue)
+	endpoint, err := account.DataPlaneEndpoint(storageclient.EndpointTypeQueue)
 	if err != nil {
-		return fmt.Errorf("determining Queue endpoint: %v", err)
+		return fmt.Errorf("determining Queue endpoint: %+v", err)
 	}
 	// Parse the queue endpoint as a data plane account ID
-	accountDpId, err := accounts.ParseAccountID(*endpoint, meta.(*clients.Client).Storage.StorageDomainSuffix)
+	accountDpId, err := accounts.ParseAccountID(*endpoint, storageclient.From(meta).StorageDomainSuffix)
 	if err != nil {
 		return err
 	}

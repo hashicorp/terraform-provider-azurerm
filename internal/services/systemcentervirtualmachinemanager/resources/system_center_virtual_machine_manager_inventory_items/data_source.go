@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/systemcentervirtualmachinemanager/2023-10-07/inventoryitems"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/systemcentervirtualmachinemanager/2023-10-07/vmmservers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	systemcentervirtualmachinemanagerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/systemcentervirtualmachinemanager/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -39,14 +39,19 @@ func (l DataSource) ResourceType() string {
 	return "azurerm_system_center_virtual_machine_manager_inventory_items"
 }
 
+func (l DataSource) Description() string {
+	return "Use this data source to access information about existing System Center Virtual Machine Manager Inventory Items."
+}
+
 func (l DataSource) ModelObject() any {
 	return &SystemCenterVirtualMachineManagerInventoryItemsDataSourceModel{}
 }
 
-func (l DataSource) Arguments() map[string]*schema.Schema {
+func (l DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"inventory_type": {
-			Type:         schema.TypeString,
+			Description:  "The inventory type of the System Center Virtual Machine Manager Inventory Item.",
+			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringInSlice(inventoryitems.PossibleValuesForInventoryType(), false),
 		},
@@ -55,7 +60,7 @@ func (l DataSource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (l DataSource) Attributes() map[string]*schema.Schema {
+func (l DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"inventory_items": {
 			Type:     pluginsdk.TypeList,
@@ -63,18 +68,21 @@ func (l DataSource) Attributes() map[string]*schema.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"id": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ID of the System Center Virtual Machine Manager Inventory Item.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"name": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The name of the System Center Virtual Machine Manager Inventory Item.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 
 					"uuid": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The UUID of the System Center Virtual Machine Manager Inventory Item that is assigned by System Center Virtual Machine Manager.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -86,7 +94,7 @@ func (l DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.SystemCenterVirtualMachineManager.InventoryItems
+			client := systemcentervirtualmachinemanagerclient.From(metadata.Client).InventoryItems
 
 			var state SystemCenterVirtualMachineManagerInventoryItemsDataSourceModel
 			if err := metadata.Decode(&state); err != nil {

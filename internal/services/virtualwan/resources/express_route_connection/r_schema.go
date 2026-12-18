@@ -15,6 +15,7 @@ import (
 func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Express Route Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,6 +23,7 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"express_route_circuit_peering_id": {
+			Description:  "The ID of the Express Route Circuit Peering that this Express Route Connection connects with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -29,6 +31,7 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"express_route_gateway_id": {
+			Description:  "The ID of the Express Route Gateway that this Express Route Connection connects with.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -36,21 +39,24 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"authorization_key": {
+			Description:  "The authorization key to establish the Express Route Connection.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsUUID,
 		},
 
 		"internet_security_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether Internet security is enabled for this Express Route Connection.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"express_route_gateway_bypass_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Specified whether Fast Path is enabled for Virtual Wan Firewall Hub.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 
 		"routing": {
@@ -61,18 +67,21 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"inbound_route_map_id": {
+						Description:  "The ID of the Route Map associated with this Express Route Connection for inbound routes.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: virtualwans.ValidateRouteMapID,
 					},
 
 					"outbound_route_map_id": {
+						Description:  "The ID of the Route Map associated with this Express Route Connection for outbound routes.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: virtualwans.ValidateRouteMapID,
 					},
 
 					"associated_route_table_id": {
+						Description:  "The ID of the Virtual Hub Route Table associated with this Express Route Connection.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -89,6 +98,7 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 						Elem: &pluginsdk.Resource{
 							Schema: map[string]*pluginsdk.Schema{
 								"labels": {
+									Description:  "The list of labels to logically group Route Tables.",
 									Type:         pluginsdk.TypeSet,
 									Optional:     true,
 									Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -100,6 +110,7 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 								},
 
 								"route_table_ids": {
+									Description:  "A list of IDs of the Virtual Hub Route Table to propagate routes from Express Route Connection to the Route Table.",
 									Type:         pluginsdk.TypeList,
 									Optional:     true,
 									Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -117,6 +128,7 @@ func expressRouteConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"routing_weight": {
+			Description:  "The routing weight associated to the Express Route Connection.",
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      0,

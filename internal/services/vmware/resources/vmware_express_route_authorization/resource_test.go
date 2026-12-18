@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/vmware/2022-05-01/authorizations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	vmwareclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/vmware/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -50,13 +51,13 @@ func TestAccVmwareExpressRouteAuthorization_requiresImport(t *testing.T) {
 	})
 }
 
-func (VmwareExpressRouteAuthorizationResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (VmwareExpressRouteAuthorizationResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := authorizations.ParseAuthorizationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Vmware.AuthorizationClient.Get(ctx, *id)
+	resp, err := vmwareclient.From(clients).AuthorizationClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %q: %+v", *id, err)
 	}

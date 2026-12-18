@@ -12,6 +12,7 @@ import (
 func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account to set Table Properties on.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,36 +27,40 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"allowed_origins": {
-						Type:     pluginsdk.TypeList,
-						Required: true,
-						MaxItems: 64,
+						Description: "A list of origin domains that will be allowed by CORS.",
+						Type:        pluginsdk.TypeList,
+						Required:    true,
+						MaxItems:    64,
 						Elem: &pluginsdk.Schema{
 							Type:         pluginsdk.TypeString,
 							ValidateFunc: validation.StringIsNotEmpty,
 						},
 					},
 					"exposed_headers": {
-						Type:     pluginsdk.TypeList,
-						Required: true,
-						MinItems: 1,
-						MaxItems: 64,
+						Description: "A list of response headers that are exposed to CORS clients.",
+						Type:        pluginsdk.TypeList,
+						Required:    true,
+						MinItems:    1,
+						MaxItems:    64,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 					"allowed_headers": {
-						Type:     pluginsdk.TypeList,
-						Required: true,
-						MinItems: 1,
-						MaxItems: 64,
+						Description: "A list of headers that are allowed to be a part of the cross-origin request.",
+						Type:        pluginsdk.TypeList,
+						Required:    true,
+						MinItems:    1,
+						MaxItems:    64,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 						},
 					},
 					"allowed_methods": {
-						Type:     pluginsdk.TypeList,
-						Required: true,
-						MaxItems: 64,
+						Description: "A list of HTTP methods that are allowed to be executed by the origin.",
+						Type:        pluginsdk.TypeList,
+						Required:    true,
+						MaxItems:    64,
 						Elem: &pluginsdk.Schema{
 							Type: pluginsdk.TypeString,
 							ValidateFunc: validation.StringInSlice([]string{
@@ -70,6 +75,7 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 						},
 					},
 					"max_age_in_seconds": {
+						Description:  "The number of seconds the client should cache a preflight response.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
 						ValidateFunc: validation.IntBetween(0, 2000000000),
@@ -87,16 +93,19 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"version": {
+						Description:  "The version of storage analytics to configure.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 					"include_apis": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether metrics should generate summary statistics for called API operations.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 					"retention_policy_days": {
+						Description:  "The number of days that logs will be retained.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntBetween(1, 365),
@@ -113,23 +122,28 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"version": {
+						Description:  "The version of storage analytics to configure.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 					"delete": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
+						Description: "Whether all delete requests should be logged.",
+						Type:        pluginsdk.TypeBool,
+						Required:    true,
 					},
 					"read": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
+						Description: "Whether all read requests should be logged.",
+						Type:        pluginsdk.TypeBool,
+						Required:    true,
 					},
 					"write": {
-						Type:     pluginsdk.TypeBool,
-						Required: true,
+						Description: "Whether all write requests should be logged.",
+						Type:        pluginsdk.TypeBool,
+						Required:    true,
 					},
 					"retention_policy_days": {
+						Description:  "The number of days that logs will be retained.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntBetween(1, 365),
@@ -146,16 +160,19 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"version": {
+						Description:  "The version of storage analytics to configure.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
 					},
 					"include_apis": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether metrics should generate summary statistics for called API operations.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 					"retention_policy_days": {
+						Description:  "The number of days that logs will be retained.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						ValidateFunc: validation.IntBetween(1, 365),

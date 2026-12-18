@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/fluidrelay/2022-05-26/fluidrelayservers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	fluidrelayclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/fluidrelay/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -140,6 +141,7 @@ func TestAccFluidRelayServer_update(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(f),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -187,13 +189,13 @@ func TestAccFluidRelayServer_customerManagedKeyVersionless(t *testing.T) {
 	})
 }
 
-func (f FluidRelayServerResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (f FluidRelayServerResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := fluidrelayservers.ParseFluidRelayServerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.FluidRelay.FluidRelayServers.Get(ctx, *id)
+	resp, err := fluidrelayclient.From(client).FluidRelayServers.Get(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

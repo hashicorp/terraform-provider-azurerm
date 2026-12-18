@@ -22,7 +22,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	arckubernetesclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/arckubernetes/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -105,13 +106,13 @@ func TestAccArcKubernetesCluster_complete(t *testing.T) {
 	})
 }
 
-func (r ArcKubernetesClusterResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ArcKubernetesClusterResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := connectedclusters.ParseConnectedClusterID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	client := clients.ArcKubernetes.ArcKubernetesClient
+	client := arckubernetesclient.From(clients).ArcKubernetesClient
 	resp, err := client.ConnectedClusterGet(ctx, *id)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {

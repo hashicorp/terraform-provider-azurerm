@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVPNGatewayNatRuleCreate,
-		Read:   resourceVPNGatewayNatRuleRead,
-		Update: resourceVPNGatewayNatRuleUpdate,
-		Delete: resourceVPNGatewayNatRuleDelete,
+		Description: "Manages a VPN Gateway NAT Rule.",
+		Create:      resourceVPNGatewayNatRuleCreate,
+		Read:        resourceVPNGatewayNatRuleRead,
+		Update:      resourceVPNGatewayNatRuleUpdate,
+		Delete:      resourceVPNGatewayNatRuleDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

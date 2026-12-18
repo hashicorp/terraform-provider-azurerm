@@ -14,6 +14,7 @@ import (
 func storageSyncCloudEndpointSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Storage Sync Cloud Endpoint.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func storageSyncCloudEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_sync_group_id": {
+			Description:  "The ID of the Storage Sync Group where this Cloud Endpoint should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,6 +30,7 @@ func storageSyncCloudEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"file_share_name": {
+			Description:  "The Storage Share name to be synchronized in this Storage Sync Cloud Endpoint.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,6 +38,7 @@ func storageSyncCloudEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_id": {
+			Description:  "The ID of the Storage Account where the Storage Share exists.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -42,6 +46,7 @@ func storageSyncCloudEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_account_tenant_id": {
+			Description:  "The Tenant ID of the Storage Account where the Storage Share exists.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation

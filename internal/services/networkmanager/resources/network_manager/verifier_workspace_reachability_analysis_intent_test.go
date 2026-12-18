@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/reachabilityanalysisintents"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -63,13 +64,13 @@ func testAccNetworkManagerVerifierWorkspaceReachabilityAnalysisIntent_complete(t
 	})
 }
 
-func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r NetworkManagerVerifierWorkspaceReachabilityAnalysisIntentResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := reachabilityanalysisintents.ParseReachabilityAnalysisIntentID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Network.ReachabilityAnalysisIntents.Get(ctx, *id)
+	resp, err := networkclient.From(client).ReachabilityAnalysisIntents.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

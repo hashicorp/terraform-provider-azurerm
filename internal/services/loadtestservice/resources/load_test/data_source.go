@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/loadtestservice/2022-12-01/loadtests"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadtestserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadtestservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -79,8 +80,8 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 		"encryption": {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
-			Elem: &schema.Resource{
-				Schema: map[string]*schema.Schema{
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
 					"key_url": {
 						Description: "The URI specifying the Key Vault and key to be used to encrypt data in this resource.",
 						Type:        pluginsdk.TypeString,
@@ -89,8 +90,8 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 					"identity": {
 						Type:     pluginsdk.TypeList,
 						Computed: true,
-						Elem: &schema.Resource{
-							Schema: map[string]*schema.Schema{
+						Elem: &pluginsdk.Resource{
+							Schema: map[string]*pluginsdk.Schema{
 								"type": {
 									Type:     pluginsdk.TypeString,
 									Computed: true,
@@ -114,8 +115,8 @@ func (r DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.LoadTestService.V20221201.LoadTests
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := loadtestserviceclient.From(metadata.Client).V20221201.LoadTests
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var loadTest LoadTestDataSourceModel
 			if err := metadata.Decode(&loadTest); err != nil {

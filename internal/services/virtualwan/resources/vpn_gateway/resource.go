@@ -14,10 +14,11 @@ var VPNGatewayResourceName = "azurerm_vpn_gateway"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVPNGatewayCreate,
-		Read:   resourceVPNGatewayRead,
-		Update: resourceVPNGatewayUpdate,
-		Delete: resourceVPNGatewayDelete,
+		Description: "Manages a VPN Gateway within a Virtual Hub, which enables Site-to-Site communication.",
+		Create:      resourceVPNGatewayCreate,
+		Read:        resourceVPNGatewayRead,
+		Update:      resourceVPNGatewayUpdate,
+		Delete:      resourceVPNGatewayDelete,
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			_, err := virtualwans.ParseVpnGatewayID(id)
 			return err

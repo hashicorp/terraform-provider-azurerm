@@ -11,16 +11,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubnetRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).Network.Subnets
+	client := networkclient.From(meta).Subnets
 
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseSubnetID(d.Id())
@@ -48,7 +47,7 @@ func resourceSubnetRead(d *pluginsdk.ResourceData, meta any) error {
 // individual entries have no change, and only the order of endpoints is different.
 // The Azure API will not persist an order change, which results in an infinite diff loop if order was the only change.
 // This function should be removed when the SDK v2 supports this feature for TypeList natively.
-func subnetServiceEndpointDiffSuppress(_, _, _ string, d *schema.ResourceData) bool {
+func subnetServiceEndpointDiffSuppress(_, _, _ string, d *pluginsdk.ResourceData) bool {
 	if d == nil {
 		return false
 	}

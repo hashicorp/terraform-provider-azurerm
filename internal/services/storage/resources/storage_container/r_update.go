@@ -9,15 +9,15 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/blobcontainers"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceStorageContainerUpdate(d *pluginsdk.ResourceData, meta any) error {
-	containerClient := meta.(*clients.Client).Storage.ResourceManager.BlobContainers
-	ctx, cancel := timeouts.ForUpdate(meta.(*clients.Client).StopContext, d)
+	containerClient := storageclient.From(meta).ResourceManager.BlobContainers
+	ctx, cancel := timeouts.ForUpdate(meta, d)
 	defer cancel()
 
 	id, err := commonids.ParseStorageContainerID(d.Id())
@@ -40,7 +40,7 @@ func resourceStorageContainerUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	if _, err := containerClient.Update(ctx, *id, update); err != nil {
-		return fmt.Errorf("updating %s: %v", id, err)
+		return fmt.Errorf("updating %s: %+v", id, err)
 	}
 
 	return resourceStorageContainerRead(d, meta)

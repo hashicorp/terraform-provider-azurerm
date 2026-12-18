@@ -17,10 +17,11 @@ import (
 //	and as such this resource is feature-frozen and new functionality will be added to these new resources instead.
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceVirtualMachineScaleSetCreateUpdate,
-		Read:   resourceVirtualMachineScaleSetRead,
-		Update: resourceVirtualMachineScaleSetCreateUpdate,
-		Delete: resourceVirtualMachineScaleSetDelete,
+		Description: "Manages a Virtual Machine Scale Set.",
+		Create:      resourceVirtualMachineScaleSetCreateUpdate,
+		Read:        resourceVirtualMachineScaleSetRead,
+		Update:      resourceVirtualMachineScaleSetCreateUpdate,
+		Delete:      resourceVirtualMachineScaleSetDelete,
 
 		SchemaVersion: 1,
 		StateUpgraders: pluginsdk.StateUpgrades(map[int]pluginsdk.StateUpgrade{

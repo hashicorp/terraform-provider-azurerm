@@ -21,6 +21,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_stream_analytics_cluster"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Stream Analytics Cluster."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return clusters.ValidateClusterID
 }

@@ -12,6 +12,7 @@ import (
 func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this VPN Gateway NAT Rule.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"vpn_gateway_id": {
+			Description:  "The ID of the VPN Gateway that this VPN Gateway NAT Rule belongs to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -31,12 +33,14 @@ func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"address_space": {
+						Description:  "The string CIDR representing the address space for the VPN Gateway NAT Rule external mapping.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.IsCIDR,
 					},
 
 					"port_range": {
+						Description:  "The single port range for the VPN Gateway NAT Rule external mapping.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -51,12 +55,14 @@ func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"address_space": {
+						Description:  "The string CIDR representing the address space for the VPN Gateway NAT Rule internal mapping.",
 						Type:         pluginsdk.TypeString,
 						Required:     true,
 						ValidateFunc: validation.IsCIDR,
 					},
 
 					"port_range": {
+						Description:  "The single port range for the VPN Gateway NAT Rule internal mapping.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
 						ValidateFunc: validation.StringIsNotEmpty,
@@ -66,8 +72,9 @@ func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"ip_configuration_id": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The ID of the IP Configuration this VPN Gateway NAT Rule applies to.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				"Instance0",
 				"Instance1",
@@ -75,6 +82,7 @@ func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"mode": {
+			Description:  "The source NAT direction of the VPN NAT.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,
@@ -83,6 +91,7 @@ func vpnGatewayNatRuleSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"type": {
+			Description:  "The type of the VPN Gateway NAT Rule.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,

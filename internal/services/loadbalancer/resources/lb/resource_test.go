@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/loadbalancers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	loadbalancerclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/loadbalancer/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -108,6 +110,7 @@ func TestAccAzureRMLoadBalancer_frontEndConfig(t *testing.T) {
 				check.That(data.ResourceName).Key("frontend_ip_configuration.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -134,6 +137,7 @@ func TestAccAzureRMLoadBalancer_tags(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.Purpose").HasValue("AcceptanceTests"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -165,6 +169,7 @@ func TestAccAzureRMLoadBalancer_privateIP(t *testing.T) {
 				check.That(data.ResourceName).Key("frontend_ip_configuration.0.private_ip_address").Exists(),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -186,6 +191,7 @@ func TestAccAzureRMLoadBalancer_zonesSingle(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -265,9 +271,9 @@ func TestAccAzureRMLoadBalancer_edgeZone(t *testing.T) {
 	})
 }
 
-func (r LbResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: client.Account.SubscriptionId, ResourceGroupName: state.Attributes["resource_group_name"], LoadBalancerName: state.Attributes["name"]}
-	resp, err := client.LoadBalancers.LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
+func (r LbResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	plbId := loadbalancers.ProviderLoadBalancerId{SubscriptionId: account.From(client).SubscriptionId, ResourceGroupName: state.Attributes["resource_group_name"], LoadBalancerName: state.Attributes["name"]}
+	resp, err := loadbalancerclient.From(client).LoadBalancersClient.Get(ctx, plbId, loadbalancers.GetOperationOptions{})
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil, fmt.Errorf("%s was not found", plbId)

@@ -20,6 +20,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_managed_lustre_file_system"
 }
 
+func (r Resource) Description() string {
+	return "Manages an Azure Managed Lustre File System."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return amlfilesystems.ValidateAmlFilesystemID
 }

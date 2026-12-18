@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/backend"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -152,6 +153,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("url").HasValue("https://acctest"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -169,6 +171,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tls.0.validate_certificate_name").HasValue("true"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, "update"),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -181,6 +184,7 @@ func TestAccApiManagementBackend_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tls.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -259,13 +263,13 @@ func TestAccApiManagementBackend_requiresImport(t *testing.T) {
 	})
 }
 
-func (ApiManagementBackendResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementBackendResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := backend.ParseBackendID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.BackendClient.Get(ctx, *id)
+	resp, err := apimanagementclient.From(clients).BackendClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -273,13 +277,13 @@ func (ApiManagementBackendResource) Exists(ctx context.Context, clients *clients
 	return pointer.To(resp.Model != nil && resp.Model.Id != nil), nil
 }
 
-func (r ApiManagementBackendResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ApiManagementBackendResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := backend.ParseBackendID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.ApiManagement.BackendClient.Delete(ctx, *id, backend.DeleteOperationOptions{})
+	resp, err := apimanagementclient.From(client).BackendClient.Delete(ctx, *id, backend.DeleteOperationOptions{})
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(true), nil

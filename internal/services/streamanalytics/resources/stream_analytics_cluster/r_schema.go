@@ -12,6 +12,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Stream Analytics Cluster.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -23,8 +24,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"location": commonschema.Location(),
 
 		"streaming_capacity": {
-			Type:     pluginsdk.TypeInt,
-			Required: true,
+			Description: "The number of streaming units supported by the Cluster.",
+			Type:        pluginsdk.TypeInt,
+			Required:    true,
 			ValidateFunc: validation.All(
 				validation.IntBetween(36, 216),
 				validation.IntDivisibleBy(36),

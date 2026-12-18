@@ -27,7 +27,7 @@ func flattenBackupProtectionPolicyFileShareSchedule(schedule protectionpolicies.
 		if hourly.ScheduleWindowStartTime != nil {
 			startTime, err := time.Parse(time.RFC3339, *hourly.ScheduleWindowStartTime)
 			if err != nil {
-				return nil, fmt.Errorf("error parsing schedule window start time: %s", err)
+				return nil, fmt.Errorf("parsing schedule window start time: %+v", err)
 			}
 			hourlyBlock["start_time"] = startTime.Format("15:04")
 		}

@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_storage_mover_source_endpoint"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Storage Mover Source Endpoint."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return endpoints.ValidateEndpointID
 }

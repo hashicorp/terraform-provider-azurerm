@@ -14,6 +14,7 @@ import (
 func springCloudAppRedisAssociationSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the Spring Cloud Application Association.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func springCloudAppRedisAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"spring_cloud_app_id": {
+			Description:  "The Spring Cloud Application resource ID in which the Association is created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,6 +30,7 @@ func springCloudAppRedisAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"redis_cache_id": {
+			Description:  "The Redis Cache resource ID.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,15 +38,17 @@ func springCloudAppRedisAssociationSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"redis_access_key": {
+			Description:  "The Redis Cache access key.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"ssl_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  true,
+			Description: "Whether SSL should be used when connecting to Redis.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     true,
 		},
 	}
 }

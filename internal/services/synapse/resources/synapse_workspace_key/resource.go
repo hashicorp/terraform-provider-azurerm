@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseWorkspaceKeysCreateUpdate,
-		Read:   resourceSynapseWorkspaceKeyRead,
-		Update: resourceSynapseWorkspaceKeysCreateUpdate,
-		Delete: resourceSynapseWorkspaceKeysDelete,
+		Description: "Manages Synapse Workspace keys.",
+		Create:      resourceSynapseWorkspaceKeysCreateUpdate,
+		Read:        resourceSynapseWorkspaceKeyRead,
+		Update:      resourceSynapseWorkspaceKeysCreateUpdate,
+		Delete:      resourceSynapseWorkspaceKeysDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

@@ -13,6 +13,7 @@ import (
 func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"scoped_resource_id": {
+			Description:  "The ID of the Hybrid Compute Machine where this System Center Virtual Machine Manager Virtual Machine Instance Guest Agent is stored.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"username": {
+			Description:  "The username that is used to connect to the System Center Virtual Machine Manager Virtual Machine Instance Guest Agent.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +29,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"password": {
+			Description:  "The password that is used to connect to the System Center Virtual Machine Manager Virtual Machine Instance Guest Agent.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,6 +38,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"provisioning_action": {
+			Description:  "The provisioning action that is used to define the different types of operations for the System Center Virtual Machine Manager Virtual Machine Instance Guest Agent.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ForceNew:     true,

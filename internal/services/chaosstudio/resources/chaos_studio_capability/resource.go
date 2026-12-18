@@ -20,3 +20,7 @@ func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 func (r Resource) ResourceType() string {
 	return "azurerm_chaos_studio_capability"
 }
+
+func (r Resource) Description() string {
+	return "Manages a Chaos Studio Capability."
+}

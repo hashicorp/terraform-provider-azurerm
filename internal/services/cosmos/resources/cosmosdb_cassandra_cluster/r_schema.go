@@ -75,7 +75,7 @@ func cosmosdbCassandraClusterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"external_seed_node_ip_addresses": {
-			Description: "A list of IP Addresses of the seed nodes in the unmanaged Cassandra Data Center which will be added to the seed node lists of all managed nodes.",
+			Description: "A list of IP Addresses of the seed nodes in unmanaged the Cassandra Data Center which will be added to the seed node lists of all managed nodes.",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
 			Elem: &pluginsdk.Schema{
@@ -101,7 +101,7 @@ func cosmosdbCassandraClusterSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"version": {
-			Description: "The version of Cassandra that the Cluster converges to run.",
+			Description: "The version of Cassandra what the Cluster converges to run.",
 			Type:        pluginsdk.TypeString,
 			Optional:    true,
 			ForceNew:    true,

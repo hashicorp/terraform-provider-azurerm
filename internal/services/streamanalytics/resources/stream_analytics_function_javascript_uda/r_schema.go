@@ -13,6 +13,7 @@ import (
 func streamAnalyticsFunctionJavascriptUdaSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of the JavaScript UDA Function.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +21,7 @@ func streamAnalyticsFunctionJavascriptUdaSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"stream_analytics_job_id": {
+			Description:  "The resource ID of the Stream Analytics Job where this Function should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -33,8 +35,9 @@ func streamAnalyticsFunctionJavascriptUdaSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The input data type of this JavaScript Function.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							"any",
 							"array",
@@ -47,9 +50,10 @@ func streamAnalyticsFunctionJavascriptUdaSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"configuration_parameter": {
-						Type:     pluginsdk.TypeBool,
-						Optional: true,
-						Default:  false,
+						Description: "Whether this input parameter is a configuration parameter.",
+						Type:        pluginsdk.TypeBool,
+						Optional:    true,
+						Default:     false,
 					},
 				},
 			},
@@ -62,8 +66,9 @@ func streamAnalyticsFunctionJavascriptUdaSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"type": {
-						Type:     pluginsdk.TypeString,
-						Required: true,
+						Description: "The output data type from this JavaScript Function.",
+						Type:        pluginsdk.TypeString,
+						Required:    true,
 						ValidateFunc: validation.StringInSlice([]string{
 							"any",
 							"array",
@@ -79,6 +84,7 @@ func streamAnalyticsFunctionJavascriptUdaSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"script": {
+			Description:  "The JavaScript of this UDA Function.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,

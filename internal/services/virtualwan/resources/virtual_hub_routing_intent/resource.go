@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_virtual_hub_routing_intent"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Virtual Hub Routing Intent."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return virtualwans.ValidateRoutingIntentID
 }

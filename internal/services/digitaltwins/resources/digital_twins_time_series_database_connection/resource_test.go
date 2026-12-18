@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/digitaltwins/2023-01-31/timeseriesdatabaseconnections"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	digitaltwinsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/digitaltwins/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -48,12 +49,12 @@ func TestAccTimeSeriesDatabaseConnection_complete(t *testing.T) {
 	})
 }
 
-func (r DigitalTwinsTimeSeriesDatabaseConnectionResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r DigitalTwinsTimeSeriesDatabaseConnectionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := timeseriesdatabaseconnections.ParseTimeSeriesDatabaseConnectionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.DigitalTwins.TimeSeriesDatabaseConnectionsClient.Get(ctx, *id)
+	resp, err := digitaltwinsclient.From(client).TimeSeriesDatabaseConnectionsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving TimeSeriesDatabaseConnection %s: %+v", id, err)
 	}

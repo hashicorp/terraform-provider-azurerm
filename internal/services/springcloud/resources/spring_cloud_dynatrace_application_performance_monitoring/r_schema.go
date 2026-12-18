@@ -13,6 +13,7 @@ import (
 func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Spring Cloud Application Performance Monitoring resource for Dynatrace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -22,12 +23,14 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		"spring_cloud_service_id": commonschema.ResourceIDReferenceRequiredForceNew(&commonids.SpringCloudServiceId{}, "Spring Cloud Service"),
 
 		"connection_point": {
+			Description:  "The endpoint to connect to the Dynatrace environment.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"tenant": {
+			Description:  "The Dynatrace tenant.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			Sensitive:    true,
@@ -35,6 +38,7 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"tenant_token": {
+			Description:  "The internal token that is used for authentication when OneAgent connects to the Dynatrace cluster to send data.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			Sensitive:    true,
@@ -42,12 +46,14 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"api_url": {
+			Description:  "The API URL of the Dynatrace environment.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.IsURLWithHTTPorHTTPS,
 		},
 
 		"api_token": {
+			Description:  "The API token of the Dynatrace environment.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Sensitive:    true,
@@ -55,15 +61,17 @@ func (s Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"environment_id": {
+			Description:  "The Dynatrace environment ID.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"globally_enabled": {
-			Type:     pluginsdk.TypeBool,
-			Optional: true,
-			Default:  false,
+			Description: "Whether the Spring Cloud Application Performance Monitoring resource for Application Insights is enabled globally.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
 		},
 	}
 }

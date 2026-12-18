@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	computeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/compute/client"
 )
 
 func TestAccLinuxVirtualMachineScaleSet_otherBootDiagnostics(t *testing.T) {
@@ -738,10 +739,10 @@ func TestAccLinuxVirtualMachineScaleSet_otherCancelRollingUpgrades(t *testing.T)
 			Config: r.otherCancelRollingUpgrades(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				data.CheckWithClientForResource(func(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) error {
+				data.CheckWithClientForResource(func(ctx context.Context, clients sdk.ClientProvider, state *terraform.InstanceState) error {
 					// This function manually updates the value for the image sku which triggers rolling upgrades
 					// and simulates the scenario where rolling upgrades are running when we try to delete a VMSS
-					client := clients.Compute.VirtualMachineScaleSetsClient
+					client := computeclient.From(clients).VirtualMachineScaleSetsClient
 
 					id, err := virtualmachinescalesets.ParseVirtualMachineScaleSetID(state.Attributes["id"])
 					if err != nil {

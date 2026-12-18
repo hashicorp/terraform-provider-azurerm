@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/capacitypools"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -108,6 +109,7 @@ func TestAccNetAppPool_update(t *testing.T) {
 				check.That(data.ResourceName).Key("qos_type").HasValue("Manual"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -193,13 +195,13 @@ func TestAccNetAppPool_flexibleServiceLevelUpdate(t *testing.T) {
 	})
 }
 
-func (t NetAppPoolResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t NetAppPoolResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := capacitypools.ParseCapacityPoolID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.NetApp.PoolClient.PoolsGet(ctx, *id)
+	resp, err := netappclient.From(clients).PoolClient.PoolsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Netapp Pool (%s): %+v", id.String(), err)
 	}

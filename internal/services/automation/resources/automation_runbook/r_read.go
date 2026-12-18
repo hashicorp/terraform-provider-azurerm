@@ -14,17 +14,17 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/jobschedule"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/runbook"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	automationclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
-	autoCli := meta.(*clients.Client).Automation
+	autoCli := automationclient.From(meta)
 	client := autoCli.Runbook
 	jsClient := autoCli.JobSchedule
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := runbook.ParseRunbookID(d.Id())
@@ -80,11 +80,11 @@ func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
 	for _, item := range pointer.From(jsIterator.Model) {
 		if itemProps := item.Properties; itemProps != nil {
 			if itemProps.JobScheduleId == nil || *itemProps.JobScheduleId == "" {
-				return fmt.Errorf("job schedule Id is nil or empty listed by Automation Account %q Job Schedule List: %+v", id.AutomationAccountName, err)
+				return fmt.Errorf("job schedule Id is nil or empty listed by Automation Account %q Job Schedule List", id.AutomationAccountName)
 			}
 			jsId, err := uuid.FromString(*itemProps.JobScheduleId)
 			if err != nil {
-				return fmt.Errorf("parsing job schedule Id listed by Automation Account %q Job Schedule List: %v", id.AutomationAccountName, err)
+				return fmt.Errorf("parsing job schedule Id listed by Automation Account %q Job Schedule List: %+v", id.AutomationAccountName, err)
 			}
 			// get job schedule from GET API, `ListByAutomationAccountComplete` lost parameters
 			jobscheduleID, err := jobschedule.ParseJobScheduleID(pointer.From(item.Id))
@@ -93,7 +93,7 @@ func resourceAutomationRunbookRead(d *pluginsdk.ResourceData, meta any) error {
 			}
 			jsResult, err := jsClient.Get(ctx, *jobscheduleID)
 			if err != nil {
-				return fmt.Errorf("retrieving job schedule by %s: %v", *jobscheduleID, err)
+				return fmt.Errorf("retrieving job schedule by %s: %+v", *jobscheduleID, err)
 			}
 			if jsResult.Model != nil && jsResult.Model.Properties != nil {
 				jsMap[jsId] = *jsResult.Model.Properties
@@ -131,12 +131,12 @@ func updatedLinkedJobSchedules(ctx context.Context, subscriptionID string, clien
 			delete(jsMap, jobDigest)
 		} else {
 			if prop == nil || prop.JobScheduleId == nil || *prop.JobScheduleId == "" {
-				return fmt.Errorf("job schedule Id is nil or empty listed by %s Job Schedule List: %+v", id, err)
+				return fmt.Errorf("job schedule Id is nil or empty listed by %s Job Schedule List", id)
 			}
 			parsedId := jobschedule.NewJobScheduleID(id.SubscriptionId, id.ResourceGroupName, id.AutomationAccountName, pointer.From(item.Properties.JobScheduleId))
 			if resp, err := client.Delete(ctx, parsedId); err != nil {
 				if !response.WasNotFound(resp.HttpResponse) {
-					return fmt.Errorf("deleting job schedule Id listed by %s Job Schedule List:%v", id, err)
+					return fmt.Errorf("deleting job schedule Id listed by %s Job Schedule List:%+v", id, err)
 				}
 			}
 		}

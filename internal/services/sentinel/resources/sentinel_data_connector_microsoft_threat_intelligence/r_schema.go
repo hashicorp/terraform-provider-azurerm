@@ -5,14 +5,14 @@ package sentinel_data_connector_microsoft_threat_intelligence
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2023-09-01/workspaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (s Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (s Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Microsoft Threat Intelligence Data Connector.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +20,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"log_analytics_workspace_id": {
+			Description:  "The ID of the Log Analytics Workspace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -27,6 +28,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 		},
 
 		"tenant_id": {
+			Description:  "The ID of the tenant that this Microsoft Threat Intelligence Data Connector connects to.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -36,6 +38,7 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 
 		// lintignore: S013
 		"microsoft_emerging_threat_feed_lookback_date": {
+			Description:  "The lookback date for the Microsoft Emerging Threat Feed in RFC3339.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -44,6 +47,6 @@ func (s Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (s Resource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{}
+func (s Resource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{}
 }

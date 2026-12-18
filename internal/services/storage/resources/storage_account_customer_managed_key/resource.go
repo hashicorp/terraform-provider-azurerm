@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -19,14 +18,15 @@ var storageAccountCustomerManagedKeyResourceName = "azurerm_storage_account_cust
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceStorageAccountCustomerManagedKeyCreateUpdate,
-		Read:   resourceStorageAccountCustomerManagedKeyRead,
-		Update: resourceStorageAccountCustomerManagedKeyCreateUpdate,
-		Delete: resourceStorageAccountCustomerManagedKeyDelete,
+		Description: "Manages a Customer Managed Key for a Storage Account.",
+		Create:      resourceStorageAccountCustomerManagedKeyCreateUpdate,
+		Read:        resourceStorageAccountCustomerManagedKeyRead,
+		Update:      resourceStorageAccountCustomerManagedKeyCreateUpdate,
+		Delete:      resourceStorageAccountCustomerManagedKeyDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.StorageAccountId{}, pluginsdk.ResourceTypeForIdentityVirtual),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.StorageAccountId{}, pluginsdk.ResourceTypeForIdentityVirtual),
 		},
 

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -15,13 +14,14 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceRouteServerCreate,
-		Read:     resourceRouteServerRead,
-		Update:   resourceRouteServerUpdate,
-		Delete:   resourceRouteServerDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
+		Description: "Manages an Azure Route Server.",
+		Create:      resourceRouteServerCreate,
+		Read:        resourceRouteServerRead,
+		Update:      resourceRouteServerUpdate,
+		Delete:      resourceRouteServerDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&virtualwans.VirtualHubId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.VirtualHubId{}),
 		},
 

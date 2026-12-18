@@ -8,9 +8,8 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/securityinsights/2022-10-01-preview/dataconnectors"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	sentinelclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/sentinel/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -20,7 +19,7 @@ func ImportDataConnectorTyped(expectKind dataconnectors.DataConnectorKind) func(
 	}
 }
 
-func ImportDataConnectorUntyped(expectKind dataconnectors.DataConnectorKind) *schema.ResourceImporter {
+func ImportDataConnectorUntyped(expectKind dataconnectors.DataConnectorKind) *pluginsdk.ResourceImporter {
 	return pluginsdk.ImporterValidatingResourceIdThen(func(id string) error {
 		_, err := dataconnectors.ParseDataConnectorID(id)
 		return err
@@ -40,7 +39,7 @@ func ImportSentinelDataConnector(expectKind dataconnectors.DataConnectorKind) fu
 			return err
 		}
 
-		client := meta.(*clients.Client).Sentinel.DataConnectorsClient
+		client := sentinelclient.From(meta).DataConnectorsClient
 
 		resp, err := client.Get(ctx, *id)
 		if err != nil {

@@ -18,17 +18,19 @@ import (
 	tagsSdk "github.com/hashicorp/go-azure-sdk/resource-manager/resources/2023-07-01/tags"
 	subscriptionAlias "github.com/hashicorp/go-azure-sdk/resource-manager/subscription/2021-10-01/subscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	resourceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/resource/client"
+	subscriptionclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
-	aliasClient := meta.(*clients.Client).Subscription.AliasClient
-	client := meta.(*clients.Client).Subscription.SubscriptionsClient
-	ctx, cancel := timeouts.ForCreate(meta.(*clients.Client).StopContext, d)
+	aliasClient := subscriptionclient.From(meta).AliasClient
+	client := subscriptionclient.From(meta).SubscriptionsClient
+	ctx, cancel := timeouts.ForCreate(meta, d)
 	defer cancel()
 
 	var aliasName string
@@ -41,7 +43,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	id := subscriptionAlias.NewAliasID(aliasName)
 
-	if !meta.(*clients.Client).Features.SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 		existing, err := aliasClient.AliasGet(ctx, id)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
@@ -110,7 +112,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 			deadline, _ := ctx.Deadline()
 			createDeadline := time.Until(deadline)
 			if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Active", createDeadline); err != nil {
-				return fmt.Errorf("failed waiting for Subscription %q (Alias %q) to enter %q state: %+v", subscriptionId, id.AliasName, "Active", err)
+				return fmt.Errorf("waiting for Subscription %q (Alias %q) to enter %q state: %+v", subscriptionId, id.AliasName, "Active", err)
 			}
 		}
 	} else {
@@ -125,8 +127,12 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 	d.SetId(id.ID())
 
 	alias, err := aliasClient.AliasGet(ctx, id)
-	if err != nil || alias.Model == nil || alias.Model.Properties == nil || alias.Model.Properties.SubscriptionId == nil {
-		return fmt.Errorf("failed reading subscription details for Alias %q: %+v", id.AliasName, err)
+	if err != nil {
+		return fmt.Errorf("reading subscription details for Alias %q: %+v", id.AliasName, err)
+	}
+
+	if alias.Model == nil || alias.Model.Properties == nil || alias.Model.Properties.SubscriptionId == nil {
+		return fmt.Errorf("reading subscription details for Alias %q: `model`, `properties` or `subscriptionId` was nil", id.AliasName)
 	}
 
 	deadline, ok := ctx.Deadline()
@@ -137,11 +143,11 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	subscriptionResourceId := commonids.NewSubscriptionID(*alias.Model.Properties.SubscriptionId)
 	if err := waitForSubscriptionStateToSettle(ctx, client, subscriptionResourceId, "Active", createDeadline); err != nil {
-		return fmt.Errorf("failed waiting for Subscription %q (Alias %q) to enter %q state: %+v", *alias.Model.Properties.SubscriptionId, id.AliasName, "Active", err)
+		return fmt.Errorf("waiting for Subscription %q (Alias %q) to enter %q state: %+v", *alias.Model.Properties.SubscriptionId, id.AliasName, "Active", err)
 	}
 
 	if d.HasChange("tags") {
-		tagsClient := meta.(*clients.Client).Resource.TagsClient
+		tagsClient := resourceclient.From(meta).TagsClient
 		t := tags.Expand(d.Get("tags").(map[string]any))
 		scope := commonids.NewScopeID(commonids.NewSubscriptionID(*alias.Model.Properties.SubscriptionId).ID())
 		tagsResource := tagsSdk.TagsResource{
@@ -149,7 +155,7 @@ func resourceSubscriptionCreate(d *pluginsdk.ResourceData, meta any) error {
 				Tags: t,
 			},
 		}
-		if _, err := tagsClient.CreateOrUpdateAtScope(ctx, scope, tagsResource); err != nil {
+		if err := tagsClient.CreateOrUpdateAtScopeThenPoll(ctx, scope, tagsResource); err != nil {
 			return fmt.Errorf("setting tags on %s: %+v", id, err)
 		}
 	}

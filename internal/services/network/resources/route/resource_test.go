@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routes"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -64,6 +65,7 @@ func TestAccRoute_update(t *testing.T) {
 				check.That(data.ResourceName).Key("next_hop_in_ip_address").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basicAppliance(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -72,6 +74,7 @@ func TestAccRoute_update(t *testing.T) {
 				check.That(data.ResourceName).Key("next_hop_in_ip_address").HasValue("192.168.0.1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -80,6 +83,7 @@ func TestAccRoute_update(t *testing.T) {
 				check.That(data.ResourceName).Key("next_hop_in_ip_address").HasValue(""),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -106,6 +110,7 @@ func TestAccRoute_multipleRoutes(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 
 		{
 			Config: r.multipleRoutes(data),
@@ -113,16 +118,17 @@ func TestAccRoute_multipleRoutes(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
-func (t RouteResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t RouteResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := routes.ParseRouteID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Network.Routes.Get(ctx, *id)
+	resp, err := networkclient.From(clients).Routes.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading Route (%s): %+v", *id, err)
 	}
@@ -130,13 +136,13 @@ func (t RouteResource) Exists(ctx context.Context, clients *clients.Client, stat
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r RouteResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r RouteResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := routes.ParseRouteID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := client.Network.Routes.DeleteThenPoll(ctx, *id); err != nil {
+	if err := networkclient.From(client).Routes.DeleteThenPoll(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting on routesClient: %+v", err)
 	}
 

@@ -18,7 +18,8 @@ import (
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -116,6 +117,7 @@ func TestAccCosmosDBAccount_keyVaultUri(t *testing.T) {
 			{
 				Config: r.key_vault_uri(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
 				Check: acceptance.ComposeAggregateTestCheckFunc(
+					check.That(data.ResourceName).ExistsInAzure(r),
 					checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 				),
 			},
@@ -142,6 +144,7 @@ func TestAccCosmosDBAccount_ManagedHSMUri(t *testing.T) {
 		{
 			Config: r.managedHSMKey(data, uuids),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -157,6 +160,7 @@ func TestAccCosmosDBAccount_customerManagedKeyWithIdentity(t *testing.T) {
 		{
 			Config: r.keyVaultKeyUriWithSystemAssignedIdentity(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -164,6 +168,7 @@ func TestAccCosmosDBAccount_customerManagedKeyWithIdentity(t *testing.T) {
 		{
 			Config: r.keyVaultKeyUriWithSystemAssignedAndUserAssignedIdentity(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -171,6 +176,7 @@ func TestAccCosmosDBAccount_customerManagedKeyWithIdentity(t *testing.T) {
 		{
 			Config: r.keyVaultKeyUriWithUserAssignedIdentity(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -178,6 +184,7 @@ func TestAccCosmosDBAccount_customerManagedKeyWithIdentity(t *testing.T) {
 		{
 			Config: r.keyVaultKeyUriWithSystemAssignedIdentity(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -215,6 +222,7 @@ func TestAccCosmosDBAccount_keyVaultUriUpdateConsistency(t *testing.T) {
 		{
 			Config: r.key_vault_uri(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -222,6 +230,7 @@ func TestAccCosmosDBAccount_keyVaultUriUpdateConsistency(t *testing.T) {
 		{
 			Config: r.key_vault_uri(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelSession),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelSession, 1),
 			),
 		},
@@ -260,6 +269,7 @@ func TestAccCosmosDBAccount_updateDefaultIdentity(t *testing.T) {
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -267,6 +277,7 @@ func TestAccCosmosDBAccount_updateDefaultIdentity(t *testing.T) {
 		{
 			Config: r.defaultIdentity(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, "FirstPartyIdentity", cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -274,6 +285,7 @@ func TestAccCosmosDBAccount_updateDefaultIdentity(t *testing.T) {
 		{
 			Config: r.updateDefaultIdentity(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, `"SystemAssignedIdentity"`, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -281,6 +293,7 @@ func TestAccCosmosDBAccount_updateDefaultIdentity(t *testing.T) {
 		{
 			Config: r.updateDefaultIdentityUserAssigned(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, `join("=", ["UserAssignedIdentity", azurerm_user_assigned_identity.test.id])`, cosmosdb.DefaultConsistencyLevelEventual, "UserAssigned"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -288,6 +301,7 @@ func TestAccCosmosDBAccount_updateDefaultIdentity(t *testing.T) {
 		{
 			Config: r.updateDefaultIdentityUserAssigned(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, `join("=", ["UserAssignedIdentity", azurerm_user_assigned_identity.test.id])`, cosmosdb.DefaultConsistencyLevelEventual, "SystemAssigned, UserAssigned"),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -295,6 +309,7 @@ func TestAccCosmosDBAccount_updateDefaultIdentity(t *testing.T) {
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -309,22 +324,37 @@ func TestAccCosmosDBAccount_userAssignedIdentityMultiple(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.multipleUserAssignedIdentityBaseState(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.multipleUserAssignedIdentity(data, "azurerm_user_assigned_identity.test.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.multipleUserAssignedIdentity(data, "azurerm_user_assigned_identity.test2.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.multipleUserAssignedIdentity(data, "azurerm_user_assigned_identity.test.id"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.multipleUserAssignedIdentityBaseState(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -385,6 +415,7 @@ func TestAccCosmosDBAccount_requiresImport(t *testing.T) {
 		{
 			Config: r.basic(data, "GlobalDocumentDB", cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -406,32 +437,50 @@ func TestAccCosmosDBAccount_updateConsistency_mongo(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong),
-			Check:  checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.consistencyMongoDB(data, cosmosdb.DefaultConsistencyLevelStrong, 8, 880),
-			Check:  checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness),
-			Check:  checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 1),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.consistencyMongoDB(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 7, 770),
-			Check:  checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 1),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.consistencyMongoDB(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 77, 700),
-			Check:  checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelBoundedStaleness, 1),
+			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelConsistentPrefix),
-			Check:  checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelConsistentPrefix, 1),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelConsistentPrefix, 1),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -483,6 +532,7 @@ func TestAccCosmosDBAccount_complete_mongo(t *testing.T) {
 		{
 			Config: r.completeMongoDB(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 3),
 			),
 		},
@@ -520,6 +570,9 @@ func TestAccCosmosDBAccount_complete_tags(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.completeTags(data, cosmosdb.DatabaseAccountKindParse, cosmosdb.DefaultConsistencyLevelEventual),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
@@ -529,7 +582,7 @@ func TestAccCosmosDBAccount_completeZoneRedundant_mongo(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cosmosdb_account", "test")
 	// Limited regional availability
 	data.Locations.Primary = "westeurope"
-	data.Locations.Secondary = "northeurope"
+	data.Locations.Secondary = "eastus"
 	r := CosmosDBAccountResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -555,7 +608,7 @@ func testAccCosmosDBAccount_zoneRedundantWith(t *testing.T, kind cosmosdb.Databa
 	data := acceptance.BuildTestData(t, "azurerm_cosmosdb_account", "test")
 	// Limited regional availability
 	data.Locations.Primary = "westeurope"
-	data.Locations.Secondary = "northeurope"
+	data.Locations.Secondary = "eastus"
 	r := CosmosDBAccountResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
@@ -573,13 +626,14 @@ func TestAccCosmosDBAccount_zoneRedundant_update_mongo(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cosmosdb_account", "test")
 	// Limited regional availability
 	data.Locations.Primary = "westeurope"
-	data.Locations.Secondary = "northeurope"
+	data.Locations.Secondary = "eastus"
 	r := CosmosDBAccountResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -587,6 +641,7 @@ func TestAccCosmosDBAccount_zoneRedundant_update_mongo(t *testing.T) {
 		{
 			Config: r.zoneRedundantMongoDBUpdate(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 2),
 			),
 		},
@@ -602,6 +657,7 @@ func TestAccCosmosDBAccount_update_mongo(t *testing.T) {
 		{
 			Config: r.basicMongoDB(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -609,6 +665,7 @@ func TestAccCosmosDBAccount_update_mongo(t *testing.T) {
 		{
 			Config: r.completeMongoDB(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 3),
 			),
 		},
@@ -616,6 +673,7 @@ func TestAccCosmosDBAccount_update_mongo(t *testing.T) {
 		{
 			Config: r.completeUpdatedMongoDB(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 3),
 			),
 		},
@@ -623,14 +681,16 @@ func TestAccCosmosDBAccount_update_mongo(t *testing.T) {
 		{
 			Config: r.completeUpdatedMongoDB_RemoveDisableRateLimitingResponsesCapability(data, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 3),
 			),
 		},
 		data.ImportStep(),
 		{
 			Config: r.basicWithResourcesMongoDB(data, cosmosdb.DefaultConsistencyLevelEventual),
-			Check:  acceptance.ComposeAggregateTestCheckFunc(
-			// checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
+			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				// checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
 		data.ImportStep(),
@@ -728,6 +788,7 @@ func TestAccCosmosDBAccount_capabilities_EnableFabricNetworkAclBypassAdd(t *test
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -735,6 +796,7 @@ func TestAccCosmosDBAccount_capabilities_EnableFabricNetworkAclBypassAdd(t *test
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableFabricNetworkAclBypass"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -796,6 +858,7 @@ func TestAccCosmosDBAccount_capabilitiesAdd(t *testing.T) {
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -803,6 +866,7 @@ func TestAccCosmosDBAccount_capabilitiesAdd(t *testing.T) {
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra", "EnableAggregationPipeline", "DeleteAllItemsByPartitionKey"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -818,6 +882,7 @@ func TestAccCosmosDBAccount_capabilitiesUpdate(t *testing.T) {
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -825,6 +890,7 @@ func TestAccCosmosDBAccount_capabilitiesUpdate(t *testing.T) {
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra", "DisableRateLimitingResponses", "AllowSelfServeUpgradeToMongo36", "EnableAggregationPipeline", "MongoDBv3.4", "mongoEnableDocLevelTTL"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -832,6 +898,7 @@ func TestAccCosmosDBAccount_capabilitiesUpdate(t *testing.T) {
 		{
 			Config: r.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra", "AllowSelfServeUpgradeToMongo36", "EnableAggregationPipeline", "MongoDBv3.4", "mongoEnableDocLevelTTL"}),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -847,6 +914,7 @@ func TestAccCosmosDBAccount_geoLocationsUpdate(t *testing.T) {
 		{
 			Config: r.basic(data, "GlobalDocumentDB", cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -854,6 +922,7 @@ func TestAccCosmosDBAccount_geoLocationsUpdate(t *testing.T) {
 		{
 			Config: r.geoLocationUpdate(data, "GlobalDocumentDB", cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 2),
 			),
 		},
@@ -861,6 +930,7 @@ func TestAccCosmosDBAccount_geoLocationsUpdate(t *testing.T) {
 		{
 			Config: r.basic(data, "GlobalDocumentDB", cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -876,6 +946,7 @@ func TestAccCosmosDBAccount_freeTier(t *testing.T) {
 		{
 			Config: r.freeTier(data, "GlobalDocumentDB", cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 				check.That(data.ResourceName).Key("free_tier_enabled").HasValue("true"),
 			),
@@ -892,6 +963,7 @@ func TestAccCosmosDBAccount_analyticalStorage(t *testing.T) {
 		{
 			Config: r.analyticalStorage(data, "MongoDB", cosmosdb.DefaultConsistencyLevelStrong, false),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 				check.That(data.ResourceName).Key("analytical_storage_enabled").HasValue("false"),
 			),
@@ -900,6 +972,7 @@ func TestAccCosmosDBAccount_analyticalStorage(t *testing.T) {
 		{
 			Config: r.analyticalStorage(data, "MongoDB", cosmosdb.DefaultConsistencyLevelStrong, true),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 				check.That(data.ResourceName).Key("analytical_storage_enabled").HasValue("true"),
 			),
@@ -916,6 +989,7 @@ func TestAccCosmosDBAccount_updateAnalyticalStorage(t *testing.T) {
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -923,6 +997,7 @@ func TestAccCosmosDBAccount_updateAnalyticalStorage(t *testing.T) {
 		{
 			Config: r.updateAnalyticalStorage(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.AnalyticalStorageSchemaTypeWellDefined, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -930,6 +1005,7 @@ func TestAccCosmosDBAccount_updateAnalyticalStorage(t *testing.T) {
 		{
 			Config: r.updateAnalyticalStorage(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.AnalyticalStorageSchemaTypeFullFidelity, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -937,6 +1013,7 @@ func TestAccCosmosDBAccount_updateAnalyticalStorage(t *testing.T) {
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -952,6 +1029,7 @@ func TestAccCosmosDBAccount_updateCapacity(t *testing.T) {
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -959,6 +1037,7 @@ func TestAccCosmosDBAccount_updateCapacity(t *testing.T) {
 		{
 			Config: r.updateCapacity(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, -1, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -966,6 +1045,7 @@ func TestAccCosmosDBAccount_updateCapacity(t *testing.T) {
 		{
 			Config: r.updateCapacity(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, 200, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -973,6 +1053,7 @@ func TestAccCosmosDBAccount_updateCapacity(t *testing.T) {
 		{
 			Config: r.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -1407,6 +1488,7 @@ func TestAccCosmosDBAccount_defaultCreateMode(t *testing.T) {
 		{
 			Config: r.defaultCreateMode(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelEventual),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelEventual, 1),
 			),
 		},
@@ -1422,6 +1504,7 @@ func TestAccCosmosDBAccount_restoreCreateMode(t *testing.T) {
 		{
 			Config: r.restoreCreateMode(data, cosmosdb.DatabaseAccountKindMongoDB, cosmosdb.DefaultConsistencyLevelSession),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelSession, 1),
 				check.That(data.ResourceName).Key("minimal_tls_version").HasValue("Tls12"),
 			),
@@ -1438,6 +1521,7 @@ func TestAccCosmosDBAccount_tablesToRestore(t *testing.T) {
 		{
 			Config: r.tablesToRestore(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -1453,6 +1537,7 @@ func TestAccCosmosDBAccount_gremlinDatabasesToRestore(t *testing.T) {
 		{
 			Config: r.gremlinDatabasesToRestore(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelStrong),
 			Check: acceptance.ComposeAggregateTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				checkAccCosmosDBAccount_basic(data, cosmosdb.DefaultConsistencyLevelStrong, 1),
 			),
 		},
@@ -1496,18 +1581,21 @@ func TestAccCosmosDBAccount_withoutMaxAgeInSeconds(t *testing.T) {
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.withoutMaxAgeInSeconds(data, cosmosdb.DatabaseAccountKindParse, cosmosdb.DefaultConsistencyLevelEventual),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
 		},
 		data.ImportStep(),
 	})
 }
 
-func (r CosmosDBAccountResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CosmosDBAccountResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := cosmosdb.ParseDatabaseAccountID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.Cosmos.CosmosDBClient.DatabaseAccountsGet(ctx, *id)
+	resp, err := cosmosclient.From(clients).CosmosDBClient.DatabaseAccountsGet(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

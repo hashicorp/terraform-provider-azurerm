@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/security/2022-05-01/settings"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	securitycenterclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/securitycenter/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -103,13 +104,13 @@ func testAccSecurityCenterSetting_requiresImport(t *testing.T) {
 	})
 }
 
-func (SecurityCenterSettingResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (SecurityCenterSettingResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := settings.ParseSettingID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.SecurityCenter.SettingClient.Get(ctx, *id)
+	resp, err := securitycenterclient.From(clients).SettingClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("checking for presence of existing %s: %v", id, err)
 	}
@@ -134,8 +135,8 @@ func (SecurityCenterSettingResource) Exists(ctx context.Context, clients *client
 	return pointer.To(false), nil
 }
 
-func (SecurityCenterSettingResource) Destroy(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
-	client := clients.SecurityCenter.SettingClient
+func (SecurityCenterSettingResource) Destroy(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
+	client := securitycenterclient.From(clients).SettingClient
 	id, err := settings.ParseSettingID(state.ID)
 	if err != nil {
 		return nil, err

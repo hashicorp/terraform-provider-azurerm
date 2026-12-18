@@ -13,24 +13,27 @@ import (
 func appServiceCustomHostnameBindingSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"hostname": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The Custom Hostname to use for the App Service, example `www.example.com`.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"app_service_name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name of the App Service in which to add the Custom Hostname Binding.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"ssl_state": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
-			Computed: true, // azignore:AZS007 - pre-existing violation
-			ForceNew: true,
+			Description: "The SSL type.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			Computed:    true, // azignore:AZS007 - pre-existing violation
+			ForceNew:    true,
 			ValidateFunc: validation.StringInSlice([]string{
 				string(webapps.SslStateIPBasedEnabled),
 				string(webapps.SslStateSniEnabled),
@@ -38,6 +41,7 @@ func appServiceCustomHostnameBindingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"thumbprint": {
+			Description:  "The SSL certificate thumbprint.",
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			Computed:     true, // azignore:AZS007 - pre-existing violation
@@ -46,8 +50,9 @@ func appServiceCustomHostnameBindingSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"virtual_ip": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
+			Description: "The virtual IP address assigned to the hostname if IP based SSL is enabled.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
 		},
 	}
 }

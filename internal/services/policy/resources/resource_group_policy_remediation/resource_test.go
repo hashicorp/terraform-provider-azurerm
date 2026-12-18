@@ -13,7 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/policyinsights/2021-10-01/remediations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	policyclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/policy/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -49,18 +50,22 @@ func TestAccAzureRMResourceGroupPolicyRemediation_complete(t *testing.T) {
 	})
 }
 
-func (r ResourceGroupPolicyRemediationResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ResourceGroupPolicyRemediationResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := remediations.ParseProviderRemediationID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := client.Policy.RemediationsClient.GetAtResourceGroup(ctx, *id)
-	if err != nil || resp.Model == nil {
+	resp, err := policyclient.From(client).RemediationsClient.GetAtResourceGroup(ctx, *id)
+	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil
 		}
 		return nil, fmt.Errorf("retrieving Policy Remediation %q: %+v", state.ID, err)
+	}
+
+	if resp.Model == nil {
+		return nil, fmt.Errorf("retrieving Policy Remediation %q: `model` was nil", state.ID)
 	}
 
 	return pointer.To(resp.Model.Properties != nil), nil

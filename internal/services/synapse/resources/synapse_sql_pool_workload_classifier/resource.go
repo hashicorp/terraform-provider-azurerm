@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseSQLPoolWorkloadClassifierCreateUpdate,
-		Read:   resourceSynapseSQLPoolWorkloadClassifierRead,
-		Update: resourceSynapseSQLPoolWorkloadClassifierCreateUpdate,
-		Delete: resourceSynapseSQLPoolWorkloadClassifierDelete,
+		Description: "Manages a Synapse SQL Pool Workload Classifier.",
+		Create:      resourceSynapseSQLPoolWorkloadClassifierCreateUpdate,
+		Read:        resourceSynapseSQLPoolWorkloadClassifierRead,
+		Update:      resourceSynapseSQLPoolWorkloadClassifierCreateUpdate,
+		Delete:      resourceSynapseSQLPoolWorkloadClassifierDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

@@ -12,10 +12,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseWorkspaceAADAdminCreateUpdate,
-		Read:   resourceSynapseWorkspaceAADAdminRead,
-		Update: resourceSynapseWorkspaceAADAdminCreateUpdate,
-		Delete: resourceSynapseWorkspaceAADAdminDelete,
+		Description: "Manages an Azure Active Directory Administrator setting for a Synapse Workspace.",
+		Create:      resourceSynapseWorkspaceAADAdminCreateUpdate,
+		Read:        resourceSynapseWorkspaceAADAdminRead,
+		Update:      resourceSynapseWorkspaceAADAdminCreateUpdate,
+		Delete:      resourceSynapseWorkspaceAADAdminDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

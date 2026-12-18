@@ -12,8 +12,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/apimanagementservice"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/workspace"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -44,7 +45,7 @@ func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	}
 }
 
-func (d DataSource) Attributes() map[string]*schema.Schema {
+func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
 			Description: "The display name of the API Management Workspace.",
@@ -75,8 +76,8 @@ func (d DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.ApiManagement.WorkspaceClient
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := apimanagementclient.From(metadata.Client).WorkspaceClient
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var model ApiManagementWorkspaceDataSourceModel
 			if err := metadata.Decode(&model); err != nil {

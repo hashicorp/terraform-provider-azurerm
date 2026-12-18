@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/analyticsitemsapis"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/resources/application_insights_analytics_item"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -127,7 +128,7 @@ func TestAccApplicationInsightsAnalyticsItem_requiresImport(t *testing.T) {
 	})
 }
 
-func (t ApplicationInsightsAnalyticsItemResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t ApplicationInsightsAnalyticsItemResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, itemId, err := application_insights_analytics_item.ParseGeneratedAnalyticsItemId(state.ID)
 	if err != nil {
 		return nil, err
@@ -137,7 +138,7 @@ func (t ApplicationInsightsAnalyticsItemResource) Exists(ctx context.Context, cl
 		Id: pointer.To(itemId),
 	}
 
-	resp, err := clients.AppInsights.AnalyticsItemsClient.AnalyticsItemsGet(ctx, *id, options)
+	resp, err := applicationinsightsclient.From(clients).AnalyticsItemsClient.AnalyticsItemsGet(ctx, *id, options)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

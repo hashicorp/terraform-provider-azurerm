@@ -14,6 +14,7 @@ import (
 func synapseManagedPrivateEndpointSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Managed Private Endpoint.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -21,6 +22,7 @@ func synapseManagedPrivateEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"synapse_workspace_id": {
+			Description:  "The ID of the Synapse Workspace on which to create the Managed Private Endpoint.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -28,6 +30,7 @@ func synapseManagedPrivateEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"target_resource_id": {
+			Description:  "The ID of the Private Link Enabled Remote Resource which this Synapse Private Endpoint should be connected to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -35,6 +38,7 @@ func synapseManagedPrivateEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"subresource_name": {
+			Description:  "The sub resource name which the Synapse Private Endpoint can connect to.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -42,9 +46,10 @@ func synapseManagedPrivateEndpointSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"fully_qualified_domain_names": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			ForceNew: true,
+			Description: "A list of fully qualified domain names to assign to the Synapse Private Endpoint.",
+			Type:        pluginsdk.TypeList,
+			Optional:    true,
+			ForceNew:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,

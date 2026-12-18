@@ -15,7 +15,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/workflowtriggers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	logicclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/logic/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -156,6 +157,7 @@ func TestAccLogicAppTriggerRecurrence_update(t *testing.T) {
 				check.That(data.ResourceName).Key("interval").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.basic(data, "Month", 3),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -164,6 +166,7 @@ func TestAccLogicAppTriggerRecurrence_update(t *testing.T) {
 				check.That(data.ResourceName).Key("interval").HasValue("3"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -262,14 +265,14 @@ func TestAccLogicAppTriggerRecurrence_schedule(t *testing.T) {
 	})
 }
 
-func (LogicAppTriggerRecurrenceResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (LogicAppTriggerRecurrenceResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := workflowtriggers.ParseTriggerID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
 	workflowId := workflows.NewWorkflowID(id.SubscriptionId, id.ResourceGroupName, id.WorkflowName)
-	resp, err := clients.Logic.WorkflowClient.Get(ctx, workflowId)
+	resp, err := logicclient.From(clients).WorkflowClient.Get(ctx, workflowId)
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return pointer.To(false), nil

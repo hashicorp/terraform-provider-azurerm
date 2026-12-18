@@ -13,10 +13,11 @@ import (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceSynapseSparkPoolCreate,
-		Read:   resourceSynapseSparkPoolRead,
-		Update: resourceSynapseSparkPoolUpdate,
-		Delete: resourceSynapseSparkPoolDelete,
+		Description: "Manages a Synapse Spark Pool.",
+		Create:      resourceSynapseSparkPoolCreate,
+		Read:        resourceSynapseSparkPoolRead,
+		Update:      resourceSynapseSparkPoolUpdate,
+		Delete:      resourceSynapseSparkPoolDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(30 * time.Minute),

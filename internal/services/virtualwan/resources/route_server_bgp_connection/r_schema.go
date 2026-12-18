@@ -12,6 +12,7 @@ import (
 func routeServerBgpConnectionSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name which should be used for this Route Server BGP Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -19,6 +20,7 @@ func routeServerBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"route_server_id": {
+			Description:  "The ID of the Route Server within which this BGP connection should be created.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -26,6 +28,7 @@ func routeServerBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"peer_asn": {
+			Description:  "The peer autonomous system number for the Route Server BGP Connection.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
 			ForceNew:     true,
@@ -33,6 +36,7 @@ func routeServerBgpConnectionSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"peer_ip": {
+			Description:  "The peer IP address for the Route Server BGP Connection.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

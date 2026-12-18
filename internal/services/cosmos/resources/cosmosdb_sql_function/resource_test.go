@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cosmosclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -74,12 +75,12 @@ func TestAccCosmosDbSQLFunction_update(t *testing.T) {
 	})
 }
 
-func (r CosmosDbSQLFunctionResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CosmosDbSQLFunctionResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := cosmosdb.ParseUserDefinedFunctionID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Cosmos.CosmosDBClient.SqlResourcesGetSqlUserDefinedFunction(ctx, *id)
+	resp, err := cosmosclient.From(client).CosmosDBClient.SqlResourcesGetSqlUserDefinedFunction(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}

@@ -27,6 +27,10 @@ func (r Resource) ResourceType() string {
 	return "azurerm_storage_mover"
 }
 
+func (r Resource) Description() string {
+	return "Manages a Storage Mover."
+}
+
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return storagemovers.ValidateStorageMoverID
 }

@@ -12,12 +12,14 @@ import (
 func springCloudApiPortalCustomDomainSchema() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
-			Type:     pluginsdk.TypeString,
-			Required: true,
-			ForceNew: true,
+			Description: "The name which should be used for this Spring Cloud API Portal Domain.",
+			Type:        pluginsdk.TypeString,
+			Required:    true,
+			ForceNew:    true,
 		},
 
 		"spring_cloud_api_portal_id": {
+			Description:  "The ID of the Spring Cloud API Portal.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -25,8 +27,9 @@ func springCloudApiPortalCustomDomainSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"thumbprint": {
-			Type:     pluginsdk.TypeString,
-			Optional: true,
+			Description: "The thumbprint of the Spring Cloud Certificate that binds to the Spring Cloud API Portal Domain.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
 		},
 	}
 }

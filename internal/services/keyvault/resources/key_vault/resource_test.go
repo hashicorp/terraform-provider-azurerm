@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -102,6 +103,7 @@ func TestAccKeyVault_accessPolicyUpperLimit(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -147,9 +149,11 @@ func TestAccKeyVault_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.%").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("access_policy.0.key_permissions.0").HasValue("Get"),
 				check.That(data.ResourceName).Key("access_policy.0.secret_permissions.0").HasValue("Get"),
 				check.That(data.ResourceName).Key("enabled_for_deployment").HasValue("true"),
@@ -159,23 +163,28 @@ func TestAccKeyVault_update(t *testing.T) {
 				check.That(data.ResourceName).Key("tags.environment").HasValue("Staging"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.noAccessPolicyBlocks(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				// There are no access_policy blocks in this configuration
 				// at all, which means to ignore any existing policies and
 				// so the one created in previous steps is still present.
 				check.That(data.ResourceName).Key("access_policy.#").HasValue("1"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.accessPolicyExplicitZero(data),
 			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				// This config explicitly sets access_policy = [], which
 				// means to delete any existing policies.
 				check.That(data.ResourceName).Key("access_policy.#").HasValue("0"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -279,7 +288,7 @@ func TestAccKeyVault_softDeleteRecovery(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the key vault
 			Config: r.softDeleteAbsent(data),
 		},
@@ -309,7 +318,7 @@ func TestAccKeyVault_softDeleteRecoveryDisabled(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			// delete the key vault
 			Config: r.softDeleteAbsent(data),
 		},
@@ -392,18 +401,18 @@ func TestAccKeyVault_purgeProtectionAttemptToDisable(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config:      r.purgeProtection(data, false),
-			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it's not possible to disable it"),
+			ExpectError: regexp.MustCompile("once Purge Protection has been Enabled it is not possible to disable it"),
 		},
 	})
 }
 
-func (KeyVaultResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseKeyVaultID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.KeyVault.VaultsClient.Get(ctx, *id)
+	resp, err := keyvaultclient.From(clients).VaultsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", *id, err)
 	}
@@ -411,13 +420,13 @@ func (KeyVaultResource) Exists(ctx context.Context, clients *clients.Client, sta
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (KeyVaultResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (KeyVaultResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseKeyVaultID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	if _, err := client.KeyVault.VaultsClient.Delete(ctx, *id); err != nil {
+	if _, err := keyvaultclient.From(client).VaultsClient.Delete(ctx, *id); err != nil {
 		return nil, fmt.Errorf("deleting %s: %+v", *id, err)
 	}
 

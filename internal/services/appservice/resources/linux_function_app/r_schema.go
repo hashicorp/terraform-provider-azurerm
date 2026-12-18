@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/validate"
 	storageValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/validate"
@@ -310,7 +311,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.AppService.ServicePlanClient
+			client := appserviceclient.From(metadata.Client).ServicePlanClient
 			rd := metadata.ResourceDiff
 			if rd.HasChange("vnet_image_pull_enabled") {
 				planId := rd.Get("service_plan_id")
@@ -387,8 +388,12 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 					}
 
 					currentPlan, err := client.Get(ctx, *currentPlanId)
-					if err != nil || currentPlan.Model == nil {
+					if err != nil {
 						return fmt.Errorf("could not read old Service Plan to check tier %s: %+v", currentPlanId, err)
+					}
+
+					if currentPlan.Model == nil {
+						return fmt.Errorf("could not read old Service Plan to check tier %s: `model` was nil", currentPlanId)
 					}
 
 					if planSku := currentPlan.Model.Sku; planSku != nil {

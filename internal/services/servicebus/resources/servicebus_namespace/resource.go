@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/servicebus/2026-01-01/namespaces"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/servicebus/resources/servicebus_namespace/migration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -26,14 +25,15 @@ var (
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceServiceBusNamespaceCreate,
-		Read:   resourceServiceBusNamespaceRead,
-		Update: resourceServiceBusNamespaceUpdate,
-		Delete: resourceServiceBusNamespaceDelete,
+		Description: "Manages a ServiceBus Namespace.",
+		Create:      resourceServiceBusNamespaceCreate,
+		Read:        resourceServiceBusNamespaceRead,
+		Update:      resourceServiceBusNamespaceUpdate,
+		Delete:      resourceServiceBusNamespaceDelete,
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&namespaces.NamespaceId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&namespaces.NamespaceId{}),
 		},
 
