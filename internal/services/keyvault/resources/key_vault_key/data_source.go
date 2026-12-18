@@ -33,105 +33,107 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Key Vault Key.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: keyvault.ValidateNestedItemName,
-			},
-
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
-
-			"key_type": {
-				Description: "The Key Type of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"key_size": {
-				Description: "The Size of this Key Vault Key.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"key_opts": {
-				Description: "A list of JSON web key operations assigned to this Key Vault Key.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Key Vault Key.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: keyvault.ValidateNestedItemName,
 				},
-			},
 
-			"version": {
-				Description: "The current version of the Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
-			"versionless_id": {
-				Description: "The Base ID of the Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_type": {
+					Description: "The Key Type of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"curve": {
-				Description: "The EC Curve name of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_size": {
+					Description: "The Size of this Key Vault Key.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"n": {
-				Description: "The RSA modulus of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_opts": {
+					Description: "A list of JSON web key operations assigned to this Key Vault Key.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"e": {
-				Description: "The RSA public exponent of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"version": {
+					Description: "The current version of the Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"x": {
-				Description: "The EC X component of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"versionless_id": {
+					Description: "The Base ID of the Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"y": {
-				Description: "The EC Y component of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"curve": {
+					Description: "The EC Curve name of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"public_key_pem": {
-				Description: "The PEM encoded public key of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"n": {
+					Description: "The RSA modulus of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"public_key_openssh": {
-				Description: "The OpenSSH encoded public key of this Key Vault Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"e": {
+					Description: "The RSA public exponent of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"resource_id": {
-				Description: "The (Versioned) ID for this Key Vault Key. This property points to a specific version of a Key Vault Key, as such using this won't auto-rotate values if used in other Azure Services.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"x": {
+					Description: "The EC X component of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"resource_versionless_id": {
-				Description: "The Versionless ID of the Key Vault Key. This property allows other Azure Services (that support it) to auto-rotate their value when the Key Vault Key is updated.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"y": {
+					Description: "The EC Y component of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"public_key_pem": {
+					Description: "The PEM encoded public key of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"public_key_openssh": {
+					Description: "The OpenSSH encoded public key of this Key Vault Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"resource_id": {
+					Description: "The (Versioned) ID for this Key Vault Key. This property points to a specific version of a Key Vault Key, as such using this won't auto-rotate values if used in other Azure Services.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"resource_versionless_id": {
+					Description: "The Versionless ID of the Key Vault Key. This property allows other Azure Services (that support it) to auto-rotate their value when the Key Vault Key is updated.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

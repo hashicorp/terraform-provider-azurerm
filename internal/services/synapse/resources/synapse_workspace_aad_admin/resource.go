@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: synapseWorkspaceAadAdminSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(synapseWorkspaceAadAdminSchema),
 	}
 }

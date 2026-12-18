@@ -29,138 +29,140 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the EventGrid Domain resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the EventGrid Domain resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"input_schema": {
-				Description: "The schema in which incoming events will be published to this domain.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"input_schema": {
+					Description: "The schema in which incoming events will be published to this domain.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			// lintignore:XS003
-			"input_mapping_fields": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The ID of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"topic": {
-							Description: "The topic of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"event_time": {
-							Description: "The event time of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"event_type": {
-							Description: "The event type of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"subject": {
-							Description: "The subject of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"data_version": {
-							Description: "The data version of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				// lintignore:XS003
+				"input_mapping_fields": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The ID of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"topic": {
+								Description: "The topic of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"event_time": {
+								Description: "The event time of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"event_type": {
+								Description: "The event type of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"subject": {
+								Description: "The subject of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"data_version": {
+								Description: "The data version of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			// lintignore:XS003
-			"input_mapping_default_values": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"event_type": {
-							Description: "The default event type of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"subject": {
-							Description: "The default subject of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"data_version": {
-							Description: "The default data version of the EventGrid Event associated with the domain.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
-				},
-			},
-
-			"public_network_access_enabled": {
-				Description: "Whether public network access is allowed for this server.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"inbound_ip_rule": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"ip_mask": {
-							Description: "The IP mask (CIDR) to match on.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"action": {
-							Description: "The action to take when the rule is matched.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				// lintignore:XS003
+				"input_mapping_default_values": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"event_type": {
+								Description: "The default event type of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"subject": {
+								Description: "The default subject of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"data_version": {
+								Description: "The default data version of the EventGrid Event associated with the domain.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"endpoint": {
-				Description: "The Endpoint associated with the EventGrid Domain.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"public_network_access_enabled": {
+					Description: "Whether public network access is allowed for this server.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"primary_access_key": {
-				Description: "The primary access key associated with the EventGrid Domain.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"inbound_ip_rule": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"ip_mask": {
+								Description: "The IP mask (CIDR) to match on.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"action": {
+								Description: "The action to take when the rule is matched.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+						},
+					},
+				},
 
-			"secondary_access_key": {
-				Description: "The secondary access key associated with the EventGrid Domain.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"endpoint": {
+					Description: "The Endpoint associated with the EventGrid Domain.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"primary_access_key": {
+					Description: "The primary access key associated with the EventGrid Domain.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
-		},
+				"secondary_access_key": {
+					Description: "The secondary access key associated with the EventGrid Domain.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+			}
+		}),
 	}
 }
 

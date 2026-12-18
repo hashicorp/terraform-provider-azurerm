@@ -30,46 +30,48 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Container Group instance.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
-
-			"ip_address": {
-				Description: "The IP address allocated to the Container Group instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"fqdn": {
-				Description: "The FQDN of the Container Group instance derived from `dns_name_label`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"subnet_ids": {
-				Description: "The subnet resource IDs for a Container Group.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Container Group instance.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
 
-			"zones": commonschema.ZonesMultipleOptionalForceNew(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"location": commonschema.LocationComputed(),
+
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+
+				"ip_address": {
+					Description: "The IP address allocated to the Container Group instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"fqdn": {
+					Description: "The FQDN of the Container Group instance derived from `dns_name_label`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"subnet_ids": {
+					Description: "The subnet resource IDs for a Container Group.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"zones": commonschema.ZonesMultipleOptionalForceNew(),
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

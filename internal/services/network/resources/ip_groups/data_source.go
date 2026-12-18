@@ -26,33 +26,35 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(10 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "A substring to match some number of IP Groups.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "A substring to match some number of IP Groups.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"ids": {
-				Description: "A list of IP Group IDs.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"ids": {
+					Description: "A list of IP Group IDs.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"names": {
-				Description: "A list of IP Group Names.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"names": {
+					Description: "A list of IP Group Names.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

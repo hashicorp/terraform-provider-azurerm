@@ -26,50 +26,52 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Management Gateway."),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": schemaz.SchemaApiManagementChildDataSourceName("The name of the API Management Gateway."),
 
-			"api_management_id": {
-				Description:  "The ID of the API Management Service in which the Gateway exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: apimanagementservice.ValidateServiceID,
-			},
+				"api_management_id": {
+					Description:  "The ID of the API Management Service in which the Gateway exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: apimanagementservice.ValidateServiceID,
+				},
 
-			"description": {
-				Description: "The description of the API Management Gateway.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "The description of the API Management Gateway.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"location_data": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "A canonical name for the geographic or physical location.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"city": {
-							Description: "The city or locality where the resource is located.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"district": {
-							Description: "The district, state, or province where the resource is located.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"region": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"location_data": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "A canonical name for the geographic or physical location.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"city": {
+								Description: "The city or locality where the resource is located.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"district": {
+								Description: "The district, state, or province where the resource is located.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"region": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

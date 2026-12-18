@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: blueprintAssignmentSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(blueprintAssignmentSchema),
 	}
 }

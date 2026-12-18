@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: logicAppTriggerCustomSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(logicAppTriggerCustomSchema),
 	}
 }

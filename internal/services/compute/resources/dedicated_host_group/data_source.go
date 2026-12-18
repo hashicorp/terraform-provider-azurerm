@@ -31,34 +31,36 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Dedicated Host Group.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[^_\W][\w-.]{0,78}[\w]$`), ""),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Dedicated Host Group.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[^_\W][\w-.]{0,78}[\w]$`), ""),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"platform_fault_domain_count": {
-				Description: "The number of fault domains that the Dedicated Host Group spans.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"platform_fault_domain_count": {
+					Description: "The number of fault domains that the Dedicated Host Group spans.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"automatic_placement_enabled": {
-				Description: "Whether Virtual Machines or Virtual Machine Scale Sets be placed automatically on this Dedicated Host Group.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"automatic_placement_enabled": {
+					Description: "Whether Virtual Machines or Virtual Machine Scale Sets be placed automatically on this Dedicated Host Group.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"zones": commonschema.ZonesMultipleComputed(),
-		},
+				"zones": commonschema.ZonesMultipleComputed(),
+			}
+		}),
 	}
 }
 

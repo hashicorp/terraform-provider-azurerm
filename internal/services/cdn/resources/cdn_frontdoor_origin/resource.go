@@ -41,6 +41,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.CdnFrontDoorOriginV0ToV1{},
 		}),
 
-		Schema: cdnFrontdoorOriginSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorOriginSchema),
 	}
 }

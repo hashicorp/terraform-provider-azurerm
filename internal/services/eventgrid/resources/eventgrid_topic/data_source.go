@@ -28,40 +28,42 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the EventGrid Topic resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the EventGrid Topic resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"endpoint": {
-				Description: "The Endpoint associated with the EventGrid Topic.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"endpoint": {
+					Description: "The Endpoint associated with the EventGrid Topic.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"primary_access_key": {
-				Description: "The Primary Shared Access Key associated with the EventGrid Topic.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_access_key": {
+					Description: "The Primary Shared Access Key associated with the EventGrid Topic.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_access_key": {
-				Description: "The Secondary Shared Access Key associated with the EventGrid Topic.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_access_key": {
+					Description: "The Secondary Shared Access Key associated with the EventGrid Topic.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

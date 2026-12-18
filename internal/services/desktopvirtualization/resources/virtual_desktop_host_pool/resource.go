@@ -47,6 +47,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		}),
 
-		Schema: virtualDesktopHostPoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualDesktopHostPoolSchema),
 	}
 }

@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: cosmosdbSqlFunctionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cosmosdbSqlFunctionSchema),
 	}
 }

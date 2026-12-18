@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: storageBlobSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageBlobSchema),
 
 		CustomizeDiff: func(ctx context.Context, diff *pluginsdk.ResourceDiff, i any) error {
 			if content := diff.Get("source_content"); content != "" && diff.Get("type") == "Page" {

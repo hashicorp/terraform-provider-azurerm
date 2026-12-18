@@ -34,7 +34,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: netappVolumeSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(netappVolumeSchema),
 		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, i any) error {
 			// Validate large volume and storage_quota_in_gb based on Azure NetApp Files requirements
 			isLargeVolume := d.Get("large_volume_enabled").(bool)

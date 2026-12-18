@@ -33,7 +33,7 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&backupinstanceresources.BackupInstanceId{}),
 		},
 
-		Schema: dataProtectionBackupInstanceBlobStorageSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataProtectionBackupInstanceBlobStorageSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// The `storage_account_container_names` can not be removed once specified.

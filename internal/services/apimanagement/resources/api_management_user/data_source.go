@@ -27,43 +27,45 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"user_id": schemaz.SchemaApiManagementUserDataSourceName(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"user_id": schemaz.SchemaApiManagementUserDataSourceName(),
 
-			"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
+				"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"first_name": {
-				Description: "The First Name for the User.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"first_name": {
+					Description: "The First Name for the User.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"email": {
-				Description: "The Email Address used for this User.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"email": {
+					Description: "The Email Address used for this User.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"last_name": {
-				Description: "The Last Name for the User.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"last_name": {
+					Description: "The Last Name for the User.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"note": {
-				Description: "Any notes about this User.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"note": {
+					Description: "Any notes about this User.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"state": {
-				Description: "The current state of this User, for example `active`, `blocked` or `pending`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"state": {
+					Description: "The current state of this User, for example `active`, `blocked` or `pending`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

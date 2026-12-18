@@ -26,67 +26,69 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"display_name_prefix": {
-				Description: "A case-insensitive prefix which can be used to filter on the `display_name` field.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
-			"display_name_contains": {
-				Description: "A case-insensitive value which must be contained within the `display_name` field, used to filter the results.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
-			"subscriptions": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"display_name_prefix": {
+					Description: "A case-insensitive prefix which can be used to filter on the `display_name` field.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
+				"display_name_contains": {
+					Description: "A case-insensitive value which must be contained within the `display_name` field, used to filter the results.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
+				"subscriptions": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"subscription_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"subscription_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"tenant_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"tenant_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"display_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"display_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"state": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"state": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"location_placement_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"location_placement_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"quota_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"quota_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"spending_limit": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"spending_limit": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"tags": commonschema.TagsDataSource(),
+							"tags": commonschema.TagsDataSource(),
+						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

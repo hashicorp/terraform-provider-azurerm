@@ -70,6 +70,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: storageDataLakeGen2PathSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageDataLakeGen2PathSchema),
 	}
 }

@@ -32,56 +32,58 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Virtual Machine.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.NoZeroValues,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
-
-			"private_ip_address": {
-				Description: "The Primary Private IP Address assigned to this Virtual Machine.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"private_ip_addresses": {
-				Description: "A list of Private IP Addresses assigned to this Virtual Machine.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Virtual Machine.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.NoZeroValues,
 				},
-			},
 
-			"public_ip_address": {
-				Description: "The Primary Public IP Address assigned to this Virtual Machine.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"public_ip_addresses": {
-				Description: "A list of the Public IP Addresses assigned to this Virtual Machine.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"location": commonschema.LocationComputed(),
+
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+
+				"private_ip_address": {
+					Description: "The Primary Private IP Address assigned to this Virtual Machine.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"power_state": {
-				Description: "The power state of the Virtual Machine.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"private_ip_addresses": {
+					Description: "A list of Private IP Addresses assigned to this Virtual Machine.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"public_ip_address": {
+					Description: "The Primary Public IP Address assigned to this Virtual Machine.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"public_ip_addresses": {
+					Description: "A list of the Public IP Addresses assigned to this Virtual Machine.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"power_state": {
+					Description: "The power state of the Virtual Machine.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

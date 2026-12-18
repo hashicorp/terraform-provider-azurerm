@@ -30,62 +30,64 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Dev Test Lab.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DevTestLabName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Dev Test Lab.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DevTestLabName(),
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"storage_type": {
-				Description: "The type of storage used by the Dev Test Lab.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_type": {
+					Description: "The type of storage used by the Dev Test Lab.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"artifacts_storage_account_id": {
-				Description: "The ID of the Storage Account used for Artifact Storage.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"artifacts_storage_account_id": {
+					Description: "The ID of the Storage Account used for Artifact Storage.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"default_storage_account_id": {
-				Description: "The ID of the Default Storage Account for this Dev Test Lab.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"default_storage_account_id": {
+					Description: "The ID of the Default Storage Account for this Dev Test Lab.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"default_premium_storage_account_id": {
-				Description: "The ID of the Default Premium Storage Account for this Dev Test Lab.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"default_premium_storage_account_id": {
+					Description: "The ID of the Default Premium Storage Account for this Dev Test Lab.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"key_vault_id": {
-				Description: "The ID of the Key used for this Dev Test Lab.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"key_vault_id": {
+					Description: "The ID of the Key used for this Dev Test Lab.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"premium_data_disk_storage_account_id": {
-				Description: "The ID of the Storage Account used for Storage of Premium Data Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"premium_data_disk_storage_account_id": {
+					Description: "The ID of the Storage Account used for Storage of Premium Data Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"unique_identifier": {
-				Description: "The unique immutable identifier of the Dev Test Lab.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"unique_identifier": {
+					Description: "The unique immutable identifier of the Dev Test Lab.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

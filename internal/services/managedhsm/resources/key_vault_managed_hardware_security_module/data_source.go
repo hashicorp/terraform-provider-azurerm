@@ -29,59 +29,61 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Key Vault Managed Hardware Security Module.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ManagedHardwareSecurityModuleName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"sku_name": {
-				Description: "The name of the SKU used for this Key Vault Managed Hardware Security Module.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"admin_object_ids": {
-				Description: "A list of administrators object IDs for the Key Vault Managed Hardware Security Module.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Key Vault Managed Hardware Security Module.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ManagedHardwareSecurityModuleName,
 				},
-			},
 
-			"tenant_id": {
-				Description: "The Azure Active Directory Tenant ID used for authenticating requests to the Key Vault Managed Hardware Security Module.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"purge_protection_enabled": {
-				Description: "Whether purge protection is enabled on this Key Vault Managed Hardware Security Module.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"soft_delete_retention_days": {
-				Description: "The number of days that items should be retained for soft-deleted.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The name of the SKU used for this Key Vault Managed Hardware Security Module.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"hsm_uri": {
-				Description: "The URI of the Hardware Security Module for performing operations on keys and secrets.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"admin_object_ids": {
+					Description: "A list of administrators object IDs for the Key Vault Managed Hardware Security Module.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tenant_id": {
+					Description: "The Azure Active Directory Tenant ID used for authenticating requests to the Key Vault Managed Hardware Security Module.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"purge_protection_enabled": {
+					Description: "Whether purge protection is enabled on this Key Vault Managed Hardware Security Module.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"soft_delete_retention_days": {
+					Description: "The number of days that items should be retained for soft-deleted.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"hsm_uri": {
+					Description: "The URI of the Hardware Security Module for performing operations on keys and secrets.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -43,6 +43,6 @@ func RegisterResource() *pluginsdk.Resource {
 		}),
 		SchemaVersion: 1,
 
-		Schema: maintenanceAssignmentVirtualMachineScaleSetSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(maintenanceAssignmentVirtualMachineScaleSetSchema),
 	}
 }

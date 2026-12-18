@@ -26,78 +26,80 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the DNS SOA Record.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				Default:     "@",
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the DNS SOA Record.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					Default:     "@",
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"zone_name": {
-				Description: "The DNS Zone where the resource exists.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"zone_name": {
+					Description: "The DNS Zone where the resource exists.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"email": {
-				Description: "The email contact for the SOA record.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"email": {
+					Description: "The email contact for the SOA record.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"host_name": {
-				Description: "The domain name of the authoritative name server for the SOA record.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"host_name": {
+					Description: "The domain name of the authoritative name server for the SOA record.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"expire_time": {
-				Description: "The expire time for the SOA record.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"expire_time": {
+					Description: "The expire time for the SOA record.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"minimum_ttl": {
-				Description: "The minimum Time To Live for the SOA record. By convention, it is used to determine the negative caching duration.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"minimum_ttl": {
+					Description: "The minimum Time To Live for the SOA record. By convention, it is used to determine the negative caching duration.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"refresh_time": {
-				Description: "The refresh time for the SOA record.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"refresh_time": {
+					Description: "The refresh time for the SOA record.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"retry_time": {
-				Description: "The retry time for the SOA record.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"retry_time": {
+					Description: "The retry time for the SOA record.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"serial_number": {
-				Description: "The serial number for the SOA record.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"serial_number": {
+					Description: "The serial number for the SOA record.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"ttl": {
-				Description: "The Time To Live (TTL) of the DNS record in seconds.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"ttl": {
+					Description: "The Time To Live (TTL) of the DNS record in seconds.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"fqdn": {
-				Description: "The FQDN of the DNS SOA Record.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdn": {
+					Description: "The FQDN of the DNS SOA Record.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

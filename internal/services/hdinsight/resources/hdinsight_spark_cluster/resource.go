@@ -31,6 +31,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(60 * time.Minute),
 		},
 
-		Schema: hdinsightSparkClusterSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(hdinsightSparkClusterSchema),
 	}
 }

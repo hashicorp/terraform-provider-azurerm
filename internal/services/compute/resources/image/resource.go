@@ -29,6 +29,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(90 * time.Minute),
 		},
 
-		Schema: imageSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(imageSchema),
 	}
 }

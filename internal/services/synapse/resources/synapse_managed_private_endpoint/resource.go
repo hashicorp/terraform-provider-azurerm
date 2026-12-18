@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: synapseManagedPrivateEndpointSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(synapseManagedPrivateEndpointSchema),
 	}
 }

@@ -30,46 +30,48 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Event Grid System Topic resource.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.All(
-					validation.StringIsNotEmpty,
-					validation.StringMatch(
-						regexp.MustCompile("^[-a-zA-Z0-9]{3,128}$"),
-						"EventGrid Topics name must be 3 - 128 characters long, contain only letters, numbers and hyphens.",
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Event Grid System Topic resource.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.All(
+						validation.StringIsNotEmpty,
+						validation.StringMatch(
+							regexp.MustCompile("^[-a-zA-Z0-9]{3,128}$"),
+							"EventGrid Topics name must be 3 - 128 characters long, contain only letters, numbers and hyphens.",
+						),
 					),
-				),
-			},
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"source_resource_id": {
-				Description: "The ID of the Event Grid System Topic ARM Source.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"source_resource_id": {
+					Description: "The ID of the Event Grid System Topic ARM Source.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"topic_type": {
-				Description: "The Topic Type of the Event Grid System Topic.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"topic_type": {
+					Description: "The Topic Type of the Event Grid System Topic.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"metric_resource_id": {
-				Description: "The Metric Resource ID of the Event Grid System Topic.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"metric_resource_id": {
+					Description: "The Metric Resource ID of the Event Grid System Topic.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

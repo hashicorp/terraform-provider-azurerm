@@ -29,106 +29,108 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Bastion Host.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.BastionHostName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Bastion Host.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.BastionHostName,
+				},
 
-			"copy_paste_enabled": {
-				Description: "Whether the copy/paste feature is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"copy_paste_enabled": {
+					Description: "Whether the copy/paste feature is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"file_copy_enabled": {
-				Description: "Whether the file copy feature is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"file_copy_enabled": {
+					Description: "Whether the file copy feature is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"ip_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the IP configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"subnet_id": {
-							Description: "Reference to the subnet in which this Bastion Host has been created.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"public_ip_address_id": {
-							Description: "Reference to a Public IP Address associated to this Bastion Host.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"ip_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the IP configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"subnet_id": {
+								Description: "Reference to the subnet in which this Bastion Host has been created.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"public_ip_address_id": {
+								Description: "Reference to a Public IP Address associated to this Bastion Host.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"ip_connect_enabled": {
-				Description: "Whether the IP connect feature is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"ip_connect_enabled": {
+					Description: "Whether the IP connect feature is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"private_only_enabled": {
-				Description: "Whether Private-Only deployment is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"private_only_enabled": {
+					Description: "Whether Private-Only deployment is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"scale_units": {
-				Description: "The number of scale units provisioned for the Bastion Host.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"scale_units": {
+					Description: "The number of scale units provisioned for the Bastion Host.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"shareable_link_enabled": {
-				Description: "Whether the shareable link feature is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"shareable_link_enabled": {
+					Description: "Whether the shareable link feature is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"sku": {
-				Description: "The SKU of the Bastion Host.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku": {
+					Description: "The SKU of the Bastion Host.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tunneling_enabled": {
-				Description: "Whether the tunneling feature is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"tunneling_enabled": {
+					Description: "Whether the tunneling feature is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"session_recording_enabled": {
-				Description: "Whether the session recording feature is enabled for the Bastion Host.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"session_recording_enabled": {
+					Description: "Whether the session recording feature is enabled for the Bastion Host.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"dns_name": {
-				Description: "The FQDN for the Bastion Host.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"dns_name": {
+					Description: "The FQDN for the Bastion Host.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"zones": commonschema.ZonesMultipleComputed(),
-		},
+				"zones": commonschema.ZonesMultipleComputed(),
+			}
+		}),
 	}
 }
 

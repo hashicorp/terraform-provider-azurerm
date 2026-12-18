@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		})),
 
-		Schema: digitalTwinsEndpointServicebusSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(digitalTwinsEndpointServicebusSchema),
 	}
 }

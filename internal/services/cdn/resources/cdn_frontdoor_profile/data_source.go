@@ -29,52 +29,54 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Front Door Profile.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FrontDoorName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Front Door Profile.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FrontDoorName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"response_timeout_seconds": {
-				Description: "The maximum response timeout in seconds.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"response_timeout_seconds": {
+					Description: "The maximum response timeout in seconds.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"sku_name": {
-				Description: "The SKU for this Front Door Profile.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU for this Front Door Profile.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"log_scrubbing_rule": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"match_variable": {
-							Description: "The variable that is scrubbed from the logs.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"log_scrubbing_rule": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"match_variable": {
+								Description: "The variable that is scrubbed from the logs.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"resource_guid": {
-				Description: "The UUID of the Front Door Profile which will be sent in the HTTP Header as the `X-Azure-FDID` attribute.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"resource_guid": {
+					Description: "The UUID of the Front Door Profile which will be sent in the HTTP Header as the `X-Azure-FDID` attribute.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

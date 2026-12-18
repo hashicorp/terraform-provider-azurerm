@@ -28,7 +28,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: resourceVirtualNetworkSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceVirtualNetworkSchema),
 
 		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.VirtualNetworkId{}),

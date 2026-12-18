@@ -28,25 +28,27 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this IoTHub.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.IoTHubName,
-			},
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this IoTHub.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.IoTHubName,
+				},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"hostname": {
-				Description: "The Hostname of the IoTHub.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"hostname": {
+					Description: "The Hostname of the IoTHub.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

@@ -35,7 +35,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: resourceBackupProtectionPolicyVMSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceBackupProtectionPolicyVMSchema),
 
 		// if daily, we need daily retention
 		// if weekly daily cannot be set, and we need weekly

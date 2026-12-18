@@ -27,113 +27,115 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Healthcare Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"location": commonschema.Location(),
-
-			"resource_group_name": commonschema.ResourceGroupName(),
-
-			"kind": {
-				Description: "The type of the service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"cosmosdb_throughput": {
-				Description: "The provisioned throughput for the backing database.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"cosmosdb_key_vault_key_versionless_id": {
-				Description: "The versionless Key Vault Key ID for CMK encryption of the backing database.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"access_policy_object_ids": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Healthcare Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
 
-			"authentication_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"authority": {
-							Description: "The Azure Active Directory (tenant) that serves as the authentication authority to access the service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"audience": {
-							Description: "The intended audience to receive authentication tokens for the service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"smart_proxy_enabled": {
-							Description: "Whether the 'SMART on FHIR' option for mobile and web implementations is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"location": commonschema.Location(),
+
+				"resource_group_name": commonschema.ResourceGroupName(),
+
+				"kind": {
+					Description: "The type of the service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"cosmosdb_throughput": {
+					Description: "The provisioned throughput for the backing database.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"cosmosdb_key_vault_key_versionless_id": {
+					Description: "The versionless Key Vault Key ID for CMK encryption of the backing database.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"access_policy_object_ids": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"authentication_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"authority": {
+								Description: "The Azure Active Directory (tenant) that serves as the authentication authority to access the service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"audience": {
+								Description: "The intended audience to receive authentication tokens for the service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"smart_proxy_enabled": {
+								Description: "Whether the 'SMART on FHIR' option for mobile and web implementations is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"cors_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"allowed_origins": {
-							Description: "The set of origins to be allowed via CORS.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"cors_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"allowed_origins": {
+								Description: "The set of origins to be allowed via CORS.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
-						"allowed_headers": {
-							Description: "The set of headers to be allowed via CORS.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"allowed_headers": {
+								Description: "The set of headers to be allowed via CORS.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
-						"allowed_methods": {
-							Description: "The methods to be allowed via CORS.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"allowed_methods": {
+								Description: "The methods to be allowed via CORS.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
-						"max_age_in_seconds": {
-							Description: "The max age to be allowed via CORS.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"allow_credentials": {
-							Description: "Whether credentials are allowed via CORS.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+							"max_age_in_seconds": {
+								Description: "The max age to be allowed via CORS.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"allow_credentials": {
+								Description: "Whether credentials are allowed via CORS.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

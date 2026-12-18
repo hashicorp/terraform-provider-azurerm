@@ -25,39 +25,41 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Data Share Kusto Database Dataset.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DataSetName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Data Share Kusto Database Dataset.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DataSetName(),
+				},
 
-			"share_id": {
-				Description:  "The resource ID of the Data Share where this Data Share Kusto Database Dataset should be created.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: share.ValidateShareID,
-			},
+				"share_id": {
+					Description:  "The resource ID of the Data Share where this Data Share Kusto Database Dataset should be created.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: share.ValidateShareID,
+				},
 
-			"kusto_database_id": {
-				Description: "The resource ID of the Kusto Cluster Database to be shared with the receiver.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"kusto_database_id": {
+					Description: "The resource ID of the Kusto Cluster Database to be shared with the receiver.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The name of the Data Share Dataset.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"display_name": {
+					Description: "The name of the Data Share Dataset.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"kusto_cluster_location": {
-				Description: "The location of the Kusto Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"kusto_cluster_location": {
+					Description: "The location of the Kusto Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

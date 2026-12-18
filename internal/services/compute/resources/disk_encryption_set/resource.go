@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: diskEncryptionSetSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(diskEncryptionSetSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("identity.0.type", func(ctx context.Context, old, new, meta any) bool {

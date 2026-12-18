@@ -28,75 +28,77 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Spring Cloud Application.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SpringCloudAppName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Spring Cloud Application.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SpringCloudAppName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"service_name": {
-				Description:  "The name of the Spring Cloud Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SpringCloudServiceName,
-			},
+				"service_name": {
+					Description:  "The name of the Spring Cloud Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SpringCloudServiceName,
+				},
 
-			"fqdn": {
-				Description: "The Fully Qualified DNS Name.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdn": {
+					Description: "The Fully Qualified DNS Name.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"https_only": {
-				Description: "Whether only HTTPS is allowed.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"https_only": {
+					Description: "Whether only HTTPS is allowed.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"is_public": {
-				Description: "Whether the Spring Cloud Application has a public endpoint.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"is_public": {
+					Description: "Whether the Spring Cloud Application has a public endpoint.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"persistent_disk": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"mount_path": {
-							Description: "The mount path of the persistent disk.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"persistent_disk": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"mount_path": {
+								Description: "The mount path of the persistent disk.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"size_in_gb": {
-							Description: "The size of the persistent disk in GB.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+							"size_in_gb": {
+								Description: "The size of the persistent disk in GB.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tls_enabled": {
-				Description: "Whether End to End TLS is Enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"tls_enabled": {
+					Description: "Whether End to End TLS is Enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"url": {
-				Description: "The public endpoint of the Spring Cloud Application.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"url": {
+					Description: "The public endpoint of the Spring Cloud Application.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

@@ -101,7 +101,7 @@ func (r *Resource) FilePathRel() string {
 }
 
 func (r *Resource) HasPathFor(path []string) bool {
-	sch := r.Schema.Schema
+	sch := r.Schema.SchemaMap()
 	for _, part := range path {
 		ele, ok := sch[part]
 		if !ok {

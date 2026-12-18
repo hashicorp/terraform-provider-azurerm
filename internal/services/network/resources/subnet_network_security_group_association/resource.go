@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: subnetNetworkSecurityGroupAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(subnetNetworkSecurityGroupAssociationSchema),
 	}
 }

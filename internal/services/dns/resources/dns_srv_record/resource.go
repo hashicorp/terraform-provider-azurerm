@@ -43,6 +43,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.SRVRecordV0ToV1{},
 		}),
 
-		Schema: dnsSrvRecordSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dnsSrvRecordSchema),
 	}
 }

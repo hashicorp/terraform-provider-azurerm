@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: healthcareDicomServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(healthcareDicomServiceSchema),
 	}
 }

@@ -28,43 +28,45 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Kusto Database.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.DatabaseName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Kusto Database.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.DatabaseName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"cluster_name": {
-				Description:  "The name of the Kusto Cluster this database is added to.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ClusterName,
-			},
+				"cluster_name": {
+					Description:  "The name of the Kusto Cluster this database is added to.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ClusterName,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"soft_delete_period": {
-				Description: "The time the data should be kept before it stops being accessible to queries as ISO 8601 timespan.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"soft_delete_period": {
+					Description: "The time the data should be kept before it stops being accessible to queries as ISO 8601 timespan.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"hot_cache_period": {
-				Description: "The time the data that should be kept in cache for fast queries as ISO 8601 timespan.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"hot_cache_period": {
+					Description: "The time the data that should be kept in cache for fast queries as ISO 8601 timespan.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"size": {
-				Description: "The size of the database in bytes.",
-				Type:        pluginsdk.TypeFloat,
-				Computed:    true,
-			},
-		},
+				"size": {
+					Description: "The size of the database in bytes.",
+					Type:        pluginsdk.TypeFloat,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

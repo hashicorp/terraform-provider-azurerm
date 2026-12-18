@@ -29,6 +29,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: netappAccountSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(netappAccountSchema),
 	}
 }

@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 		}),
 
 		SchemaVersion: 1,
-		Schema:        synapseSparkPoolSchema(),
+		SchemaFunc:    pluginsdk.SchemaOnFirstUse(synapseSparkPoolSchema),
 	}
 }

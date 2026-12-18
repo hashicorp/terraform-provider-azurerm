@@ -42,7 +42,7 @@ func RegisterResource() *pluginsdk.Resource {
 		// (@jackofallops - lintignore needed as we need to make sure the JSON is usable in `output_content`)
 
 		// lintignore:S033
-		Schema: resourceGroupTemplateDeploymentSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceGroupTemplateDeploymentSchema),
 
 		// this is needed to fix https://github.com/hashicorp/terraform-provider-azurerm/issues/12828
 		// On a change to `template_content` or `parameters_content`, we'll set `output_content` to empty

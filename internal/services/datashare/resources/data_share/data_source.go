@@ -28,65 +28,67 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Data Share.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ShareName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Data Share.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ShareName(),
+				},
 
-			"account_id": {
-				Description:  "The ID of the Data Share Account in which the Data Share is created.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: account.ValidateAccountID,
-			},
+				"account_id": {
+					Description:  "The ID of the Data Share Account in which the Data Share is created.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: account.ValidateAccountID,
+				},
 
-			"kind": {
-				Description: "The kind of the Data Share.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"kind": {
+					Description: "The kind of the Data Share.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"description": {
-				Description: "The description of the Data Share.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "The description of the Data Share.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"snapshot_schedule": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the snapshot schedule.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"snapshot_schedule": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the snapshot schedule.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"recurrence": {
-							Description: "The interval of the synchronization with the source data.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"recurrence": {
+								Description: "The interval of the synchronization with the source data.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"start_time": {
-							Description: "The synchronization with the source data's start time.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"start_time": {
+								Description: "The synchronization with the source data's start time.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"terms": {
-				Description: "The terms of the Data Share.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"terms": {
+					Description: "The terms of the Data Share.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

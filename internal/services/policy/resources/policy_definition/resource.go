@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: resourcePolicyDefinitionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourcePolicyDefinitionSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {
 			// `parameters` cannot have values removed so we'll ForceNew if there are less parameters between Terraform runs

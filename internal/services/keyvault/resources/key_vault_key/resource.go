@@ -38,7 +38,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: keyVaultKeySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(keyVaultKeySchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("expiration_date", func(ctx context.Context, old, new, meta any) bool {

@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: lbBackendAddressPoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(lbBackendAddressPoolSchema),
 	}
 }

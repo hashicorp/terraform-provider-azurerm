@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: subnetRouteTableAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(subnetRouteTableAssociationSchema),
 	}
 }

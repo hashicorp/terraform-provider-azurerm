@@ -29,101 +29,103 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Private Link Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.PrivateLinkName,
-			},
-
-			"location": commonschema.LocationComputed(),
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"auto_approval_subscription_ids": {
-				Description: "The list of subscription(s) globally unique identifiers that will be auto approved to use the Private Link Service.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-
-			"destination_ip_address": {
-				Description: "The destination IP address of the Private Link Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"fqdns": {
-				Description: "List of FQDNs allowed for the Private Link Service.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Private Link Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.PrivateLinkName,
 				},
-			},
 
-			"proxy_protocol_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"visibility_subscription_ids": {
-				Description: "The list of subscription(s) globally unique identifiers (GUID) that will be able to see the Private Link Service.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"nat_ip_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of Private Link Service NAT IP configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"private_ip_address": {
-							Description: "The private IP address of the NAT IP configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"private_ip_address_version": {
-							Description: "The version of the IP Protocol.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"subnet_id": {
-							Description: "The ID of the subnet to be used by the service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"primary": {
-							Description: "Value that indicates if the IP configuration is the primary configuration.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"auto_approval_subscription_ids": {
+					Description: "The list of subscription(s) globally unique identifiers that will be auto approved to use the Private Link Service.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+
+				"destination_ip_address": {
+					Description: "The destination IP address of the Private Link Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"fqdns": {
+					Description: "List of FQDNs allowed for the Private Link Service.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"proxy_protocol_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
+
+				"visibility_subscription_ids": {
+					Description: "The list of subscription(s) globally unique identifiers (GUID) that will be able to see the Private Link Service.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
+
+				"nat_ip_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of Private Link Service NAT IP configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"private_ip_address": {
+								Description: "The private IP address of the NAT IP configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"private_ip_address_version": {
+								Description: "The version of the IP Protocol.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"subnet_id": {
+								Description: "The ID of the subnet to be used by the service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"primary": {
+								Description: "Value that indicates if the IP configuration is the primary configuration.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"load_balancer_frontend_ip_configuration_ids": {
-				Description: "The list of Standard Load Balancer (SLB) resource IDs. The Private Link Service is tied to the frontend IP address of an SLB. All traffic destined for the Private Link Service will reach the frontend of the SLB. You can configure SLB rules to direct this traffic to appropriate backend pools where your applications are running.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"load_balancer_frontend_ip_configuration_ids": {
+					Description: "The list of Standard Load Balancer (SLB) resource IDs. The Private Link Service is tied to the frontend IP address of an SLB. All traffic destined for the Private Link Service will reach the frontend of the SLB. You can configure SLB rules to direct this traffic to appropriate backend pools where your applications are running.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"alias": {
-				Description: "The alias is a globally unique name for your Private Link Service which Azure generates for you. Your can use this alias to request a connection to your Private Link Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"alias": {
+					Description: "The alias is a globally unique name for your Private Link Service which Azure generates for you. Your can use this alias to request a connection to your Private Link Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

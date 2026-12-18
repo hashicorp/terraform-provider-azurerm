@@ -27,37 +27,39 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": schemaz.SchemaApiManagementChildDataSourceName("The Name of the API Management Group."),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": schemaz.SchemaApiManagementChildDataSourceName("The Name of the API Management Group."),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
+				"api_management_name": schemaz.SchemaApiManagementDataSourceName(),
 
-			"display_name": {
-				Description: "The display name of this API Management Group.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"display_name": {
+					Description: "The display name of this API Management Group.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"description": {
-				Description: "The description of this API Management Group.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"description": {
+					Description: "The description of this API Management Group.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"external_id": {
-				Description: "The identifier of the external Group.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"external_id": {
+					Description: "The identifier of the external Group.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"type": {
-				Description: "The type of this API Management Group, such as `custom` or `external`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"type": {
+					Description: "The type of this API Management Group, such as `custom` or `external`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

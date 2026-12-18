@@ -46,7 +46,7 @@ func RegisterResource() *pluginsdk.Resource {
 		}),
 		SchemaVersion: 1,
 
-		Schema: redisCacheSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(redisCacheSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("sku_name", func(ctx context.Context, old, new, meta any) bool {

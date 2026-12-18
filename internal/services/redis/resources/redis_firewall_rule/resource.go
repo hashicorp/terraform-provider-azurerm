@@ -40,6 +40,6 @@ func RegisterResource() *pluginsdk.Resource {
 		}),
 		SchemaVersion: 1,
 
-		Schema: redisFirewallRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(redisFirewallRuleSchema),
 	}
 }

@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.WorkspaceV0ToV1{},
 		}),
 
-		Schema: virtualDesktopWorkspaceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualDesktopWorkspaceSchema),
 	}
 }

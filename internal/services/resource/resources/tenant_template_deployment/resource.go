@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 		// (@jackofallops - lintignore needed as we need to make sure the JSON is usable in `output_content`)
 
 		// lintignore:S033
-		Schema: tenantTemplateDeploymentSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(tenantTemplateDeploymentSchema),
 	}
 }

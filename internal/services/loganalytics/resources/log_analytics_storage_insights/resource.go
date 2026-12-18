@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return []*pluginsdk.ResourceData{d}, nil
 		}),
 
-		Schema: resourceLogAnalyticsStorageInsightsSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceLogAnalyticsStorageInsightsSchema),
 	}
 }

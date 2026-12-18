@@ -29,69 +29,71 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"sku": {
-				Description: "The SKU of the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku": {
+					Description: "The SKU of the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"retention_in_days": {
-				Description: "The workspace data retention in days.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"retention_in_days": {
+					Description: "The workspace data retention in days.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"daily_quota_gb": {
-				Description: "The workspace daily quota for ingestion in GB.",
-				Type:        pluginsdk.TypeFloat,
-				Computed:    true,
-			},
+				"daily_quota_gb": {
+					Description: "The workspace daily quota for ingestion in GB.",
+					Type:        pluginsdk.TypeFloat,
+					Computed:    true,
+				},
 
-			"internet_ingestion_access_type": {
-				Description: "The public network access type for ingestion into the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"internet_ingestion_access_type": {
+					Description: "The public network access type for ingestion into the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"internet_query_access_type": {
-				Description: "The public network access type for querying the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"internet_query_access_type": {
+					Description: "The public network access type for querying the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"workspace_id": {
-				Description: "The Workspace (or Customer) ID for the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"workspace_id": {
+					Description: "The Workspace (or Customer) ID for the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"primary_shared_key": {
-				Description: "The Primary shared key for the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_shared_key": {
+					Description: "The Primary shared key for the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_shared_key": {
-				Description: "The Secondary shared key for the Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_shared_key": {
+					Description: "The Secondary shared key for the Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

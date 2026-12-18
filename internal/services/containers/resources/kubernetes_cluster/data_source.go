@@ -36,811 +36,813 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"aci_connector_linux": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"subnet_name": {
-							Description: "The subnet name for the virtual nodes to run.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"agent_pool_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name assigned to this pool of agents.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-						"type": {
-							Description: "The type of the Agent Pool.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"location": commonschema.LocationComputed(),
 
-						"count": {
-							Description: "The number of Agents (VMs) in the Pool.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"max_count": {
-							Description: "Maximum number of nodes for auto-scaling.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"min_count": {
-							Description: "Minimum number of nodes for auto-scaling.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"auto_scaling_enabled": {
-							Description: "If the auto-scaler is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"vm_size": {
-							Description: "The size of each VM in the Agent Pool (e.g. `Standard_F1`).",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"tags": commonschema.TagsDataSource(),
-
-						"os_disk_size_gb": {
-							Description: "The size of the Agent VM's Operating System Disk in GB.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"vnet_subnet_id": {
-							Description: "The ID of the Subnet where the Agents in the Pool are provisioned.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"os_type": {
-							Description: "The Operating System used for the Agents.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"orchestrator_version": {
-							Description: "Kubernetes version used for the Agents.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"max_pods": {
-							Description: "The maximum number of pods that can run on each agent.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"node_labels": {
-							Type:     pluginsdk.TypeMap,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
-							},
-						},
-
-						"node_taints": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
-
-						"node_public_ip_enabled": {
-							Description: "If the Public IPs for the nodes in this Agent Pool are enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"node_public_ip_prefix_id": {
-							Description: "Resource ID for the Public IP Addresses Prefix for the nodes in this Agent Pool.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"upgrade_settings": helpers.UpgradeSettingsForDataSourceSchema(),
-
-						"zones": commonschema.ZonesMultipleComputed(),
-					},
-				},
-			},
-
-			"azure_active_directory_role_based_access_control": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"tenant_id": {
-							Description: "The Tenant ID used for Azure Active Directory Application.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"azure_rbac_enabled": {
-							Description: "Whether Role Based Access Control based on Azure AD is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"admin_group_object_ids": {
-							Description: "A list of Object IDs of Azure Active Directory Groups which should have Admin Role on the Cluster.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"aci_connector_linux": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"subnet_name": {
+								Description: "The subnet name for the virtual nodes to run.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
 						},
 					},
 				},
-			},
 
-			"azure_policy_enabled": {
-				Description: "Whether Azure Policy is enabled on this managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"agent_pool_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name assigned to this pool of agents.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-			"bootstrap_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"artifact_source": {
-							Description: "The source from which artifacts are pulled during bootstrap.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"type": {
+								Description: "The type of the Agent Pool.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"container_registry_id": {
-							Description: "The ID of the Azure Container Registry used for caching artifacts during bootstrap.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"count": {
+								Description: "The number of Agents (VMs) in the Pool.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"max_count": {
+								Description: "Maximum number of nodes for auto-scaling.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"min_count": {
+								Description: "Minimum number of nodes for auto-scaling.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"auto_scaling_enabled": {
+								Description: "If the auto-scaler is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+
+							"vm_size": {
+								Description: "The size of each VM in the Agent Pool (e.g. `Standard_F1`).",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"tags": commonschema.TagsDataSource(),
+
+							"os_disk_size_gb": {
+								Description: "The size of the Agent VM's Operating System Disk in GB.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"vnet_subnet_id": {
+								Description: "The ID of the Subnet where the Agents in the Pool are provisioned.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"os_type": {
+								Description: "The Operating System used for the Agents.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"orchestrator_version": {
+								Description: "Kubernetes version used for the Agents.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"max_pods": {
+								Description: "The maximum number of pods that can run on each agent.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"node_labels": {
+								Type:     pluginsdk.TypeMap,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"node_taints": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
+
+							"node_public_ip_enabled": {
+								Description: "If the Public IPs for the nodes in this Agent Pool are enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+
+							"node_public_ip_prefix_id": {
+								Description: "Resource ID for the Public IP Addresses Prefix for the nodes in this Agent Pool.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"upgrade_settings": helpers.UpgradeSettingsForDataSourceSchema(),
+
+							"zones": commonschema.ZonesMultipleComputed(),
 						},
 					},
 				},
-			},
 
-			"current_kubernetes_version": {
-				Description: "Contains the current version of Kubernetes running on the Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"azure_active_directory_role_based_access_control": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"tenant_id": {
+								Description: "The Tenant ID used for Azure Active Directory Application.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-			"dns_prefix": {
-				Description: "The DNS Prefix of the managed Kubernetes cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+							"azure_rbac_enabled": {
+								Description: "Whether Role Based Access Control based on Azure AD is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-			"fqdn": {
-				Description: "The FQDN of the Azure Kubernetes Managed Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"http_application_routing_enabled": {
-				Description: "Whether HTTP Application Routing is enabled for this managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"http_application_routing_zone_name": {
-				Description: "The Zone Name of the HTTP Application Routing.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"ingress_application_gateway": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"gateway_id": {
-							Description: "The ID of the Application Gateway integrated with the ingress controller of this Kubernetes Cluster. This attribute is only set when gateway_id is specified when configuring the `ingress_application_gateway` addon.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"admin_group_object_ids": {
+								Description: "A list of Object IDs of Azure Active Directory Groups which should have Admin Role on the Cluster.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
 						},
-						"gateway_name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+					},
+				},
+
+				"azure_policy_enabled": {
+					Description: "Whether Azure Policy is enabled on this managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"bootstrap_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"artifact_source": {
+								Description: "The source from which artifacts are pulled during bootstrap.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"container_registry_id": {
+								Description: "The ID of the Azure Container Registry used for caching artifacts during bootstrap.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
-						"subnet_cidr": {
-							Description: "The subnet CIDR used to create an Application Gateway, which in turn will be integrated with the ingress controller of this Kubernetes Cluster. This attribute is only set when `subnet_cidr` is specified when configuring the `ingress_application_gateway` addon.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"subnet_id": {
-							Description: "The ID of the subnet on which to create an Application Gateway, which in turn will be integrated with the ingress controller of this Kubernetes Cluster. This attribute is only set when `subnet_id` is specified when configuring the `ingress_application_gateway` addon.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"effective_gateway_id": {
-							Description: "The ID of the Application Gateway associated with the ingress controller deployed to this Kubernetes Cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"ingress_application_gateway_identity": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"client_id": {
-										Description: "The Client ID of the user-defined Managed Identity used by the Application Gateway.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"object_id": {
-										Description: "The Object ID of the user-defined Managed Identity used by the Application Gateway.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"user_assigned_identity_id": {
-										Description: "The ID of the User Assigned Identity used by the Application Gateway.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+					},
+				},
+
+				"current_kubernetes_version": {
+					Description: "Contains the current version of Kubernetes running on the Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"dns_prefix": {
+					Description: "The DNS Prefix of the managed Kubernetes cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"fqdn": {
+					Description: "The FQDN of the Azure Kubernetes Managed Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"http_application_routing_enabled": {
+					Description: "Whether HTTP Application Routing is enabled for this managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"http_application_routing_zone_name": {
+					Description: "The Zone Name of the HTTP Application Routing.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"ingress_application_gateway": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"gateway_id": {
+								Description: "The ID of the Application Gateway integrated with the ingress controller of this Kubernetes Cluster. This attribute is only set when gateway_id is specified when configuring the `ingress_application_gateway` addon.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"gateway_name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"subnet_cidr": {
+								Description: "The subnet CIDR used to create an Application Gateway, which in turn will be integrated with the ingress controller of this Kubernetes Cluster. This attribute is only set when `subnet_cidr` is specified when configuring the `ingress_application_gateway` addon.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"subnet_id": {
+								Description: "The ID of the subnet on which to create an Application Gateway, which in turn will be integrated with the ingress controller of this Kubernetes Cluster. This attribute is only set when `subnet_id` is specified when configuring the `ingress_application_gateway` addon.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"effective_gateway_id": {
+								Description: "The ID of the Application Gateway associated with the ingress controller deployed to this Kubernetes Cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"ingress_application_gateway_identity": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"client_id": {
+											Description: "The Client ID of the user-defined Managed Identity used by the Application Gateway.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"object_id": {
+											Description: "The Object ID of the user-defined Managed Identity used by the Application Gateway.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"user_assigned_identity_id": {
+											Description: "The ID of the User Assigned Identity used by the Application Gateway.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"key_vault_secrets_provider": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"secret_rotation_enabled": {
-							Description: "Whether secret rotation is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"secret_rotation_interval": {
-							Description: "The interval to poll for secret rotation.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"secret_identity": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"client_id": {
-										Description: "The Client ID of the user-defined Managed Identity used by the Secret Provider.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"object_id": {
-										Description: "The Object ID of the user-defined Managed Identity used by the Secret Provider.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"user_assigned_identity_id": {
-										Description: "The ID of the User Assigned Identity used by the Secret Provider.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+				"key_vault_secrets_provider": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"secret_rotation_enabled": {
+								Description: "Whether secret rotation is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"secret_rotation_interval": {
+								Description: "The interval to poll for secret rotation.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"secret_identity": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"client_id": {
+											Description: "The Client ID of the user-defined Managed Identity used by the Secret Provider.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"object_id": {
+											Description: "The Object ID of the user-defined Managed Identity used by the Secret Provider.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"user_assigned_identity_id": {
+											Description: "The ID of the User Assigned Identity used by the Secret Provider.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"api_server_authorized_ip_ranges": {
-				Description: "The IP ranges to whitelist for incoming traffic to the primaries.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"api_server_authorized_ip_ranges": {
+					Description: "The IP ranges to whitelist for incoming traffic to the primaries.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"disk_encryption_set_id": {
-				Description: "The ID of the Disk Encryption Set used for the Nodes and Volumes.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"disk_encryption_set_id": {
+					Description: "The ID of the Disk Encryption Set used for the Nodes and Volumes.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"microsoft_defender": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"log_analytics_workspace_id": {
-							Description: "The ID of the Log Analytics Workspace which Microsoft Defender uses to send audit logs to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"microsoft_defender": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"log_analytics_workspace_id": {
+								Description: "The ID of the Log Analytics Workspace which Microsoft Defender uses to send audit logs to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"oms_agent": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"log_analytics_workspace_id": {
-							Description: "The ID of the Log Analytics Workspace to which the OMS Agent should send data.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"msi_auth_for_monitoring_enabled": {
-							Description: "Whether Managed Identity authentication for monitoring is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"retina_flow_logs_enabled": {
-							Description: "Whether Retina Flow Logs collection is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"oms_agent_identity": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"client_id": {
-										Description: "The Client ID of the user-defined Managed Identity used by the OMS Agents.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"object_id": {
-										Description: "The Object ID of the user-defined Managed Identity used by the OMS Agents.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"user_assigned_identity_id": {
-										Description: "The ID of the User Assigned Identity used by the OMS Agents.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+				"oms_agent": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"log_analytics_workspace_id": {
+								Description: "The ID of the Log Analytics Workspace to which the OMS Agent should send data.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"msi_auth_for_monitoring_enabled": {
+								Description: "Whether Managed Identity authentication for monitoring is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"retina_flow_logs_enabled": {
+								Description: "Whether Retina Flow Logs collection is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"oms_agent_identity": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"client_id": {
+											Description: "The Client ID of the user-defined Managed Identity used by the OMS Agents.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"object_id": {
+											Description: "The Object ID of the user-defined Managed Identity used by the OMS Agents.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"user_assigned_identity_id": {
+											Description: "The ID of the User Assigned Identity used by the OMS Agents.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"open_service_mesh_enabled": {
-				Description: "Whether Open Service Mesh is enabled for this managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"open_service_mesh_enabled": {
+					Description: "Whether Open Service Mesh is enabled for this managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"private_cluster_enabled": {
-				Description: "If the cluster has the Kubernetes API only exposed on internal IP addresses.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"private_cluster_enabled": {
+					Description: "If the cluster has the Kubernetes API only exposed on internal IP addresses.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"private_fqdn": {
-				Description: "The FQDN of this Kubernetes Cluster when Private Link has been enabled. This name is only resolvable inside the Virtual Network where the Azure Kubernetes Service is located.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"private_fqdn": {
+					Description: "The FQDN of this Kubernetes Cluster when Private Link has been enabled. This name is only resolvable inside the Virtual Network where the Azure Kubernetes Service is located.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
-			"key_management_service": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"key_vault_key_id": {
-							Description: "Identifier of Azure Key Vault Key. See [key identifier format](https://learn.microsoft.com/azure/key-vault/general/about-keys-secrets-certificates#vault-name-and-object-name) for more details.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"key_vault_network_access": {
-							Description: "Network access of the Key Vault. `Public` means the Key Vault allows public access from all networks. `Private` means the Key Vault disables public access and enables Private Link.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"key_management_service": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"key_vault_key_id": {
+								Description: "Identifier of Azure Key Vault Key. See [key identifier format](https://learn.microsoft.com/azure/key-vault/general/about-keys-secrets-certificates#vault-name-and-object-name) for more details.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"key_vault_network_access": {
+								Description: "Network access of the Key Vault. `Public` means the Key Vault allows public access from all networks. `Private` means the Key Vault disables public access and enables Private Link.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"kubernetes_version": {
-				Description: "The version of Kubernetes used on the managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"kubernetes_version": {
+					Description: "The version of Kubernetes used on the managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"kube_admin_config": {
-				Description: "This is only available when Role Based Access Control with Azure Active Directory is enabled and local accounts are not disabled.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Sensitive:   true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"host": {
-							Description: "The Kubernetes cluster server host.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"username": {
-							Description: "A username used to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"password": {
-							Description: "A password or token used to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"client_certificate": {
-							Description: "Base64 encoded public certificate used by clients to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"client_key": {
-							Description: "Base64 encoded private key used by clients to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"cluster_ca_certificate": {
-							Description: "Base64 encoded public CA certificate used as the root of trust for the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
+				"kube_admin_config": {
+					Description: "This is only available when Role Based Access Control with Azure Active Directory is enabled and local accounts are not disabled.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Sensitive:   true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"host": {
+								Description: "The Kubernetes cluster server host.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"username": {
+								Description: "A username used to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"password": {
+								Description: "A password or token used to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"client_certificate": {
+								Description: "Base64 encoded public certificate used by clients to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"client_key": {
+								Description: "Base64 encoded private key used by clients to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"cluster_ca_certificate": {
+								Description: "Base64 encoded public CA certificate used as the root of trust for the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
 						},
 					},
 				},
-			},
 
-			"kube_admin_config_raw": {
-				Description: "Raw Kubernetes config for the admin account to be used by [kubectl](https://kubernetes.io/docs/reference/kubectl/overview/) and other compatible tools. This is only available when Role Based Access Control with Azure Active Directory is enabled and local accounts are not disabled.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"kube_admin_config_raw": {
+					Description: "Raw Kubernetes config for the admin account to be used by [kubectl](https://kubernetes.io/docs/reference/kubectl/overview/) and other compatible tools. This is only available when Role Based Access Control with Azure Active Directory is enabled and local accounts are not disabled.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"kube_config": {
-				Type:      pluginsdk.TypeList,
-				Computed:  true,
-				Sensitive: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"host": {
-							Description: "The Kubernetes cluster server host.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"username": {
-							Description: "A username used to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"password": {
-							Description: "A password or token used to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"client_certificate": {
-							Description: "Base64 encoded public certificate used by clients to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"client_key": {
-							Description: "Base64 encoded private key used by clients to authenticate to the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
-						"cluster_ca_certificate": {
-							Description: "Base64 encoded public CA certificate used as the root of trust for the Kubernetes cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
+				"kube_config": {
+					Type:      pluginsdk.TypeList,
+					Computed:  true,
+					Sensitive: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"host": {
+								Description: "The Kubernetes cluster server host.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"username": {
+								Description: "A username used to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"password": {
+								Description: "A password or token used to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"client_certificate": {
+								Description: "Base64 encoded public certificate used by clients to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"client_key": {
+								Description: "Base64 encoded private key used by clients to authenticate to the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
+							"cluster_ca_certificate": {
+								Description: "Base64 encoded public CA certificate used as the root of trust for the Kubernetes cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
 						},
 					},
 				},
-			},
 
-			"kube_config_raw": {
-				Description: "Base64 encoded Kubernetes configuration.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"kube_config_raw": {
+					Description: "Base64 encoded Kubernetes configuration.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"kubelet_identity": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"client_id": {
-							Description: "The Client ID of the user-defined Managed Identity assigned to the Kubelets.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"object_id": {
-							Description: "The Object ID of the user-defined Managed Identity assigned to the Kubelets.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"user_assigned_identity_id": {
-							Description: "The ID of the User Assigned Identity assigned to the Kubelets.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"kubelet_identity": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"client_id": {
+								Description: "The Client ID of the user-defined Managed Identity assigned to the Kubelets.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"object_id": {
+								Description: "The Object ID of the user-defined Managed Identity assigned to the Kubelets.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"user_assigned_identity_id": {
+								Description: "The ID of the User Assigned Identity assigned to the Kubelets.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"linux_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"admin_username": {
-							Description: "The username associated with the administrator account of the managed Kubernetes Cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"ssh_key": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+				"linux_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"admin_username": {
+								Description: "The username associated with the administrator account of the managed Kubernetes Cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"ssh_key": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
 
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"key_data": {
-										Description: "The Public SSH Key used to access the cluster.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"key_data": {
+											Description: "The Public SSH Key used to access the cluster.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"windows_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"admin_username": {
-							Description: "The username associated with the administrator account of the Windows VMs.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"windows_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"admin_username": {
+								Description: "The username associated with the administrator account of the Windows VMs.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"network_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"network_plugin": {
-							Description: "Network plugin used such as `azure` or `kubenet`.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"network_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"network_plugin": {
+								Description: "Network plugin used such as `azure` or `kubenet`.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"network_policy": {
-							Description: "Network policy to be used with Azure CNI. e.g. `calico` or `azure`.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"network_policy": {
+								Description: "Network policy to be used with Azure CNI. e.g. `calico` or `azure`.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"service_cidr": {
-							Description: "Network range used by the Kubernetes service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"service_cidr": {
+								Description: "Network range used by the Kubernetes service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"dns_service_ip": {
-							Description: "IP address within the Kubernetes service address range used by cluster service discovery (kube-dns).",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"dns_service_ip": {
+								Description: "IP address within the Kubernetes service address range used by cluster service discovery (kube-dns).",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"docker_bridge_cidr": {
-							Description: "IP address (in CIDR notation) used as the Docker bridge IP address on nodes.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"docker_bridge_cidr": {
+								Description: "IP address (in CIDR notation) used as the Docker bridge IP address on nodes.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"pod_cidr": {
-							Description: "The CIDR used for pod IP addresses.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"pod_cidr": {
+								Description: "The CIDR used for pod IP addresses.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"load_balancer_sku": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"load_balancer_sku": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"outbound_type": {
-							Description: "The outbound (egress) routing method which is used for cluster egress traffic.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
-				},
-			},
-
-			"node_resource_group": {
-				Description: "Auto-generated Resource Group containing AKS Cluster resources.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"node_resource_group_id": {
-				Description: "The ID of the Resource Group containing the resources for this Managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"oidc_issuer_enabled": {
-				Description: "Whether the OIDC feature is enabled or disabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"oidc_issuer_url": {
-				Description: "The OIDC issuer URL that is associated with the cluster.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"role_based_access_control_enabled": {
-				Description: "Whether Role Based Access Control is enabled for this managed Kubernetes Cluster.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"service_principal": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"client_id": {
-							Description: "The Client ID of the Service Principal used by this Managed Kubernetes Cluster.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"outbound_type": {
+								Description: "The outbound (egress) routing method which is used for cluster egress traffic.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"storage_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"blob_driver_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
-						"disk_driver_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
-						"file_driver_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
-						"snapshot_controller_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+				"node_resource_group": {
+					Description: "Auto-generated Resource Group containing AKS Cluster resources.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"node_resource_group_id": {
+					Description: "The ID of the Resource Group containing the resources for this Managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"oidc_issuer_enabled": {
+					Description: "Whether the OIDC feature is enabled or disabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"oidc_issuer_url": {
+					Description: "The OIDC issuer URL that is associated with the cluster.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"role_based_access_control_enabled": {
+					Description: "Whether Role Based Access Control is enabled for this managed Kubernetes Cluster.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"service_principal": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"client_id": {
+								Description: "The Client ID of the Service Principal used by this Managed Kubernetes Cluster.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"service_mesh_profile": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"mode": {
-							Description: "The mode of the service mesh.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"storage_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"blob_driver_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
+							"disk_driver_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
+							"file_driver_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
+							"snapshot_controller_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 						},
-						"internal_ingress_gateway_enabled": {
-							Description: "Whether Istio Internal Ingress Gateway is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"external_ingress_gateway_enabled": {
-							Description: "Whether Istio External Ingress Gateway is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"certificate_authority": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"key_vault_id": {
-										Description: "The resource ID of the Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"root_cert_object_name": {
-										Description: "The root certificate object name in Azure Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"cert_chain_object_name": {
-										Description: "The certificate chain object name in Azure Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"cert_object_name": {
-										Description: "The intermediate certificate object name in Azure Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-									"key_object_name": {
-										Description: "The intermediate certificate private key object name in Azure Key Vault.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+					},
+				},
+
+				"service_mesh_profile": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"mode": {
+								Description: "The mode of the service mesh.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"internal_ingress_gateway_enabled": {
+								Description: "Whether Istio Internal Ingress Gateway is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"external_ingress_gateway_enabled": {
+								Description: "Whether Istio External Ingress Gateway is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"certificate_authority": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"key_vault_id": {
+											Description: "The resource ID of the Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"root_cert_object_name": {
+											Description: "The root certificate object name in Azure Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"cert_chain_object_name": {
+											Description: "The certificate chain object name in Azure Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"cert_object_name": {
+											Description: "The intermediate certificate object name in Azure Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+										"key_object_name": {
+											Description: "The intermediate certificate private key object name in Azure Key Vault.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
-						"revisions": {
-							Description: "List of revisions of the Istio control plane. When an upgrade is not in progress, this holds one value. When canary upgrade is in progress, this can only hold two consecutive values. [Learn More](https://learn.microsoft.com/azure/aks/istio-upgrade).",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"revisions": {
+								Description: "List of revisions of the Istio control plane. When an upgrade is not in progress, this holds one value. When canary upgrade is in progress, this can only hold two consecutive values. [Learn More](https://learn.microsoft.com/azure/aks/istio-upgrade).",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

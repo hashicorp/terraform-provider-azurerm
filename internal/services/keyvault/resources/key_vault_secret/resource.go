@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: keyVaultSecretSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(keyVaultSecretSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
 			// Updating `value` or `value_wo` creates a new version of the secret, so the version and the attributes derived from it are unknown until after apply.

@@ -27,134 +27,136 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Connection which should be retrieved.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.VirtualHubConnectionName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Connection which should be retrieved.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.VirtualHubConnectionName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"virtual_hub_name": {
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.VirtualHubName,
-			},
+				"virtual_hub_name": {
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.VirtualHubName,
+				},
 
-			"virtual_hub_id": {
-				Description: "The ID of the Virtual Hub within which this connection is created.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"virtual_hub_id": {
+					Description: "The ID of the Virtual Hub within which this connection is created.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"remote_virtual_network_id": {
-				Description: "The ID of the Virtual Network which the Virtual Hub is connected.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"remote_virtual_network_id": {
+					Description: "The ID of the Virtual Network which the Virtual Hub is connected.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"internet_security_enabled": {
-				Description: "Whether Internet Security is enabled to secure internet traffic on this connection.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"internet_security_enabled": {
+					Description: "Whether Internet Security is enabled to secure internet traffic on this connection.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"routing": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"associated_route_table_id": {
-							Description: "The ID of the Route Table associated with this Virtual Hub connection.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"routing": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"associated_route_table_id": {
+								Description: "The ID of the Route Table associated with this Virtual Hub connection.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"inbound_route_map_id": {
-							Description: "The ID of the Route Map associated with this Routing Configuration for inbound learned routes.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"inbound_route_map_id": {
+								Description: "The ID of the Route Map associated with this Routing Configuration for inbound learned routes.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"outbound_route_map_id": {
-							Description: "The ID of the Route Map associated with this Routing Configuration for outbound advertised routes.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"outbound_route_map_id": {
+								Description: "The ID of the Route Map associated with this Routing Configuration for outbound advertised routes.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"propagated_route_table": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"labels": {
-										Description: "The list of labels assigned to this Route Table.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+							"propagated_route_table": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"labels": {
+											Description: "The list of labels assigned to this Route Table.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
-									},
 
-									"route_table_ids": {
-										Description: "A list of Route Table IDs associated with this Virtual Hub Connection.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"route_table_ids": {
+											Description: "A list of Route Table IDs associated with this Virtual Hub Connection.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
 									},
 								},
 							},
-						},
 
-						"static_vnet_local_route_override_criteria": {
-							Description: "The static VNet local route override criteria that is used to determine whether NVA in spoke VNet is bypassed for traffic with destination in spoke VNet.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"static_vnet_local_route_override_criteria": {
+								Description: "The static VNet local route override criteria that is used to determine whether NVA in spoke VNet is bypassed for traffic with destination in spoke VNet.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"static_vnet_propagate_static_routes_enabled": {
-							Description: "Whether the static routes are propagated to the Virtual Hub.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"static_vnet_propagate_static_routes_enabled": {
+								Description: "Whether the static routes are propagated to the Virtual Hub.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						// lintignore:XS003
-						"static_vnet_route": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"name": {
-										Description: "The name which is used for this Static Route.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
-
-									"address_prefixes": {
-										Description: "A list of CIDR Ranges which are used as Address Prefixes.",
-										Type:        pluginsdk.TypeList,
-										Computed:    true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+							// lintignore:XS003
+							"static_vnet_route": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"name": {
+											Description: "The name which is used for this Static Route.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
 										},
-									},
 
-									"next_hop_ip_address": {
-										Description: "The IP Address which is used for the Next Hop.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+										"address_prefixes": {
+											Description: "A list of CIDR Ranges which are used as Address Prefixes.",
+											Type:        pluginsdk.TypeList,
+											Computed:    true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+
+										"next_hop_ip_address": {
+											Description: "The IP Address which is used for the Next Hop.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

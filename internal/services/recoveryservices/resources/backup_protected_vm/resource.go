@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(80 * time.Minute),
 		},
 
-		Schema: resourceRecoveryServicesBackupProtectedVMSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceRecoveryServicesBackupProtectedVMSchema),
 
 		// It's possible to remove the associated vm from the protected backup so we'll only ForceNew this attribute if it's
 		// changing to something other than empty.

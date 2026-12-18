@@ -30,45 +30,47 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the IP Group.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"cidrs": {
-				Description: "A list of CIDRs or IP addresses.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
-
-			"firewall_ids": {
-				Description: "A list of Firewall IDs.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the IP Group.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"firewall_policy_ids": {
-				Description: "A list of Firewall Policy IDs.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+
+				"location": commonschema.LocationComputed(),
+
+				"cidrs": {
+					Description: "A list of CIDRs or IP addresses.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"firewall_ids": {
+					Description: "A list of Firewall IDs.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"firewall_policy_ids": {
+					Description: "A list of Firewall Policy IDs.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

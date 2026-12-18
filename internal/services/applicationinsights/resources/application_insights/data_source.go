@@ -29,68 +29,70 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"name": {
-				Description:  "The name of the Application Insights component.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"instrumentation_key": {
-				Description: "The instrumentation key of the Application Insights component.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"connection_string": {
-				Description: "The connection string of the Application Insights component.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"location": {
-				Description: "The Azure location where the component exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"application_type": {
-				Description: "The type of the component.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"app_id": {
-				Description: "The App ID associated with this Application Insights component.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"retention_in_days": {
-				Description: "The retention period in days.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"workspace_id": {
-				Description: "The ID of the associated Log Analytics Workspace.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"tags": {
-				Description: "Tags applied to the component.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"name": {
+					Description:  "The name of the Application Insights component.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
-		},
+
+				"instrumentation_key": {
+					Description: "The instrumentation key of the Application Insights component.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"connection_string": {
+					Description: "The connection string of the Application Insights component.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"location": {
+					Description: "The Azure location where the component exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"application_type": {
+					Description: "The type of the component.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"app_id": {
+					Description: "The App ID associated with this Application Insights component.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"retention_in_days": {
+					Description: "The retention period in days.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"workspace_id": {
+					Description: "The ID of the associated Log Analytics Workspace.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": {
+					Description: "Tags applied to the component.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+			}
+		}),
 	}
 }
 

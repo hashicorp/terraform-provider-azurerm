@@ -31,102 +31,104 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this Azure Data Factory.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile(`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`),
-					`Invalid name for Data Factory, see https://learn.microsoft.com/azure/data-factory/naming-rules`,
-				),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this Azure Data Factory.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.StringMatch(
+						regexp.MustCompile(`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`),
+						`Invalid name for Data Factory, see https://learn.microsoft.com/azure/data-factory/naming-rules`,
+					),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"github_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"account_name": {
-							Description: "The GitHub account name.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"branch_name": {
-							Description: "The branch of the repository to get code from.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"git_url": {
-							Description: "The GitHub repository URL.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"last_commit_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"repository_name": {
-							Description: "The name of the git repository.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"root_folder": {
-							Description: "The root folder within the repository.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"github_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"account_name": {
+								Description: "The GitHub account name.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"branch_name": {
+								Description: "The branch of the repository to get code from.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"git_url": {
+								Description: "The GitHub repository URL.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"last_commit_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"repository_name": {
+								Description: "The name of the git repository.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"root_folder": {
+								Description: "The root folder within the repository.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"vsts_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"account_name": {
-							Description: "The VSTS account name.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"branch_name": {
-							Description: "The branch of the repository to get code from.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"project_name": {
-							Description: "The name of the VSTS project.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"repository_name": {
-							Description: "The name of the git repository.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"root_folder": {
-							Description: "The root folder within the repository.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"tenant_id": {
-							Description: "The Tenant ID associated with the VSTS account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"vsts_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"account_name": {
+								Description: "The VSTS account name.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"branch_name": {
+								Description: "The branch of the repository to get code from.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"project_name": {
+								Description: "The name of the VSTS project.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"repository_name": {
+								Description: "The name of the git repository.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"root_folder": {
+								Description: "The root folder within the repository.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"tenant_id": {
+								Description: "The Tenant ID associated with the VSTS account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

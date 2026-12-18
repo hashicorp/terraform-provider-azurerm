@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: vmwarePrivateCloudSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(vmwarePrivateCloudSchema),
 	}
 }

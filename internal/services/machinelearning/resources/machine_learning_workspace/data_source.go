@@ -28,28 +28,30 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the existing Machine Learning Workspace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.WorkspaceName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the existing Machine Learning Workspace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.WorkspaceName,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"storage_account_access_type": {
-				Description: "The access type for the system Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"storage_account_access_type": {
+					Description: "The access type for the system Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

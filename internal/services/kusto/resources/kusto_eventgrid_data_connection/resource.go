@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(60 * time.Minute),
 		},
 
-		Schema: kustoEventgridDataConnectionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(kustoEventgridDataConnectionSchema),
 	}
 }

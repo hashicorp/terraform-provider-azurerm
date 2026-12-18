@@ -28,50 +28,52 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The Name of the Notification Hub Namespace.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The Name of the Notification Hub Namespace.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"sku": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the SKU to use for this Notification Hub Namespace.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"sku": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the SKU to use for this Notification Hub Namespace.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"enabled": {
-				Description: "Whether this Notification Hub Namespace is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"enabled": {
+					Description: "Whether this Notification Hub Namespace is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"namespace_type": {
-				Description: "The Type of Namespace, such as `Messaging` or `NotificationHub`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"namespace_type": {
+					Description: "The Type of Namespace, such as `Messaging` or `NotificationHub`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"servicebus_endpoint": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-		},
+				"servicebus_endpoint": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+			}
+		}),
 	}
 }
 

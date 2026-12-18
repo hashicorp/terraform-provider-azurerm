@@ -28,61 +28,63 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"resource_group_name": commonschema.ResourceGroupName(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"resource_group_name": commonschema.ResourceGroupName(),
 
-			"account_name": {
-				Description:  "The name of the Cosmos DB Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.CosmosAccountName,
-			},
-
-			"role_definition_id": {
-				Description:  "The GUID as the name of the Cosmos DB SQL Role Definition.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.IsUUID,
-			},
-
-			"name": {
-				Description: "The role name of the Cosmos DB SQL Role Definition.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"type": {
-				Description: "The type of the Cosmos DB SQL Role Definition.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"assignable_scopes": {
-				Description: "A list of fully qualified scopes at or below which Role Assignments may be created using this Cosmos DB SQL Role Definition.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"account_name": {
+					Description:  "The name of the Cosmos DB Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.CosmosAccountName,
 				},
-			},
 
-			"permissions": {
-				Type:     pluginsdk.TypeSet,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"data_actions": {
-							Description: "A list of data actions that are allowed for the Cosmos DB SQL Role Definition.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"role_definition_id": {
+					Description:  "The GUID as the name of the Cosmos DB SQL Role Definition.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.IsUUID,
+				},
+
+				"name": {
+					Description: "The role name of the Cosmos DB SQL Role Definition.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"type": {
+					Description: "The type of the Cosmos DB SQL Role Definition.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"assignable_scopes": {
+					Description: "A list of fully qualified scopes at or below which Role Assignments may be created using this Cosmos DB SQL Role Definition.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"permissions": {
+					Type:     pluginsdk.TypeSet,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"data_actions": {
+								Description: "A list of data actions that are allowed for the Cosmos DB SQL Role Definition.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

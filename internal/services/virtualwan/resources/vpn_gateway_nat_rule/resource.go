@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: vpnGatewayNatRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(vpnGatewayNatRuleSchema),
 	}
 }

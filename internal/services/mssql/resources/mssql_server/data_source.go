@@ -31,60 +31,62 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this Microsoft SQL Server.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"version": {
-				Description: "The version of the Microsoft SQL Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"administrator_login": {
-				Description: "The administrator login name of the Microsoft SQL Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"express_vulnerability_assessment_enabled": {
-				Description: "Whether the Express Vulnerability Assessment Configuration is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"fully_qualified_domain_name": {
-				Description: "The fully qualified domain name of the Microsoft SQL Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
-
-			"restorable_dropped_database_ids": {
-				Description: "A list of dropped restorable database IDs on the Microsoft SQL Server.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this Microsoft SQL Server.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"transparent_data_encryption_key_vault_key_id": {
-				Description: "The Key Vault Key URI to be used as the `Customer Managed Key` (CMK/BYOK) for the `Transparent Data Encryption` (TDE) layer.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"location": commonschema.LocationComputed(),
+
+				"version": {
+					Description: "The version of the Microsoft SQL Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"administrator_login": {
+					Description: "The administrator login name of the Microsoft SQL Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"express_vulnerability_assessment_enabled": {
+					Description: "Whether the Express Vulnerability Assessment Configuration is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"fully_qualified_domain_name": {
+					Description: "The fully qualified domain name of the Microsoft SQL Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+
+				"restorable_dropped_database_ids": {
+					Description: "A list of dropped restorable database IDs on the Microsoft SQL Server.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"transparent_data_encryption_key_vault_key_id": {
+					Description: "The Key Vault Key URI to be used as the `Customer Managed Key` (CMK/BYOK) for the `Transparent Data Encryption` (TDE) layer.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

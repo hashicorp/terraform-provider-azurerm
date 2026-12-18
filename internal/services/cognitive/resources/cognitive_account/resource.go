@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&cognitiveservicesaccounts.AccountId{}),
 		},
 
-		Schema: cognitiveAccountSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cognitiveAccountSchema),
 
 		CustomizeDiff: func(ctx context.Context, d *pluginsdk.ResourceDiff, i any) error {
 			kind := d.Get("kind").(string)

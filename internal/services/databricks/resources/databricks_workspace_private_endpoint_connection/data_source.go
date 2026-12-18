@@ -25,59 +25,61 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"workspace_id": {
-				Description:  "The resource ID of the Databricks Workspace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: workspaces.ValidateWorkspaceID,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"workspace_id": {
+					Description:  "The resource ID of the Databricks Workspace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: workspaces.ValidateWorkspaceID,
+				},
 
-			"private_endpoint_id": {
-				Description:  "The resource ID of the Private Endpoint.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: privateendpoints.ValidatePrivateEndpointID,
-			},
+				"private_endpoint_id": {
+					Description:  "The resource ID of the Private Endpoint.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: privateendpoints.ValidatePrivateEndpointID,
+				},
 
-			"connections": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"workspace_private_endpoint_id": {
-							Description: "The Databricks Workspace resource ID for the Private Link endpoint.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"connections": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"workspace_private_endpoint_id": {
+								Description: "The Databricks Workspace resource ID for the Private Link endpoint.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"name": {
-							Description: "The name of the Private Endpoint connection.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"name": {
+								Description: "The name of the Private Endpoint connection.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"status": {
-							Description: "The status of a Private Endpoint connection.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"status": {
+								Description: "The status of a Private Endpoint connection.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"description": {
-							Description: "The description for the current state of a Private Endpoint connection.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"description": {
+								Description: "The description for the current state of a Private Endpoint connection.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"action_required": {
-							Description: "Actions required for a Private Endpoint connection.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"action_required": {
+								Description: "Actions required for a Private Endpoint connection.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

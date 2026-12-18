@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&afdorigingroups.OriginGroupId{}),
 
-		Schema: cdnFrontdoorOriginGroupSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorOriginGroupSchema),
 	}
 }

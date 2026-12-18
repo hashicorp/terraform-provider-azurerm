@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&databases.DatabaseId{}),
 		},
 
-		Schema: mysqlFlexibleDatabaseSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(mysqlFlexibleDatabaseSchema),
 	}
 }

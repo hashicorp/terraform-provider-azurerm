@@ -54,6 +54,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return []*pluginsdk.ResourceData{d}, nil
 		}),
 
-		Schema: eventhubNamespaceCustomerManagedKeySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(eventhubNamespaceCustomerManagedKeySchema),
 	}
 }

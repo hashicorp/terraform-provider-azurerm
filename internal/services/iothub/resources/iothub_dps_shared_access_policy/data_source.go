@@ -27,51 +27,53 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the IotHub Shared Access Policy.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.IotHubSharedAccessPolicyName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the IotHub Shared Access Policy.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.IotHubSharedAccessPolicyName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"iothub_dps_name": {
-				Description:  "The name of the IoT Hub Device Provisioning service to which the Shared Access Policy belongs.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.IoTHubName,
-			},
+				"iothub_dps_name": {
+					Description:  "The name of the IoT Hub Device Provisioning service to which the Shared Access Policy belongs.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.IoTHubName,
+				},
 
-			"primary_key": {
-				Description: "The primary key used to create the authentication token.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_key": {
+					Description: "The primary key used to create the authentication token.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string": {
-				Description: "The primary connection string of the Shared Access Policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string": {
+					Description: "The primary connection string of the Shared Access Policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_key": {
-				Description: "The secondary key used to create the authentication token.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_key": {
+					Description: "The secondary key used to create the authentication token.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The secondary connection string of the Shared Access Policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"secondary_connection_string": {
+					Description: "The secondary connection string of the Shared Access Policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

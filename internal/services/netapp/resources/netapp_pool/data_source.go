@@ -28,55 +28,57 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the NetApp Pool.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.PoolName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the NetApp Pool.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.PoolName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"account_name": {
-				Description:  "The name of the NetApp account where the NetApp pool exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AccountName,
-			},
+				"account_name": {
+					Description:  "The name of the NetApp account where the NetApp pool exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AccountName,
+				},
 
-			"service_level": {
-				Description: "The service level of the file system.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"service_level": {
+					Description: "The service level of the file system.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"size_in_tb": {
-				Description: "Provisioned size of the pool in TB.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"size_in_tb": {
+					Description: "Provisioned size of the pool in TB.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"encryption_type": {
-				Description: "The encryption type of the pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"encryption_type": {
+					Description: "The encryption type of the pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"cool_access_enabled": {
-				Description: "Whether the NetApp Pool can hold cool access enabled volumes.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"cool_access_enabled": {
+					Description: "Whether the NetApp Pool can hold cool access enabled volumes.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"custom_throughput_mibps": {
-				Description: "The custom throughput for the pool in MiB/s.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-		},
+				"custom_throughput_mibps": {
+					Description: "The custom throughput for the pool in MiB/s.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

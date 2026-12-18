@@ -30,150 +30,152 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Azure Firewall.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FirewallName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"sku_name": {
-				Description: "The SKU name of the Azure Firewall.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"sku_tier": {
-				Description: "The SKU tier of the Azure Firewall.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"firewall_policy_id": {
-				Description: "The ID of the Firewall Policy applied to the Azure Firewall.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"ip_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"subnet_id": {
-							Description: "The ID of the Subnet where the Azure Firewall is deployed.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"public_ip_address_id": {
-							Description: "The ID of the Public IP address of the Azure Firewall.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"private_ip_address": {
-							Description: "The Private IP Address of the Azure Firewall.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Azure Firewall.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FirewallName,
 				},
-			},
 
-			"management_ip_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"subnet_id": {
-							Description: "The ID of the Subnet where the Azure Firewall is deployed.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"public_ip_address_id": {
-							Description: "The ID of the Public IP address of the Azure Firewall.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"private_ip_address": {
-							Description: "The Private IP Address of the Azure Firewall.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+
+				"location": commonschema.LocationComputed(),
+
+				"sku_name": {
+					Description: "The SKU name of the Azure Firewall.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"threat_intel_mode": {
-				Description: "The operation mode for threat intelligence-based filtering.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"dns_servers": {
-				Description: "The list of DNS servers that the Azure Firewall will direct DNS traffic to for name resolution.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"sku_tier": {
+					Description: "The SKU tier of the Azure Firewall.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"dns_proxy_enabled": {
-				Description: "Whether DNS proxy is enabled. It will forward DNS requests to the DNS servers when it is `true`.",
-				Type:        pluginsdk.TypeBool,
-				Optional:    true,
-				Computed:    true, // azignore:AZS007 - pre-existing violation
-			},
+				"firewall_policy_id": {
+					Description: "The ID of the Firewall Policy applied to the Azure Firewall.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"virtual_hub": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"virtual_hub_id": {
-							Description: "The ID of the Virtual Hub where the Azure Firewall resides in.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"public_ip_count": {
-							Description: "The number of public IPs assigned to the Azure Firewall.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"public_ip_addresses": {
-							Description: "The list of public IP addresses associated with the Azure Firewall.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"ip_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"subnet_id": {
+								Description: "The ID of the Subnet where the Azure Firewall is deployed.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"public_ip_address_id": {
+								Description: "The ID of the Public IP address of the Azure Firewall.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"private_ip_address": {
+								Description: "The Private IP Address of the Azure Firewall.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
 						},
-						"private_ip_address": {
-							Description: "The private IP address associated with the Azure Firewall.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+					},
+				},
+
+				"management_ip_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"subnet_id": {
+								Description: "The ID of the Subnet where the Azure Firewall is deployed.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"public_ip_address_id": {
+								Description: "The ID of the Public IP address of the Azure Firewall.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"private_ip_address": {
+								Description: "The Private IP Address of the Azure Firewall.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"zones": commonschema.ZonesMultipleComputed(),
+				"threat_intel_mode": {
+					Description: "The operation mode for threat intelligence-based filtering.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"dns_servers": {
+					Description: "The list of DNS servers that the Azure Firewall will direct DNS traffic to for name resolution.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"dns_proxy_enabled": {
+					Description: "Whether DNS proxy is enabled. It will forward DNS requests to the DNS servers when it is `true`.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Computed:    true, // azignore:AZS007 - pre-existing violation
+				},
+
+				"virtual_hub": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"virtual_hub_id": {
+								Description: "The ID of the Virtual Hub where the Azure Firewall resides in.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"public_ip_count": {
+								Description: "The number of public IPs assigned to the Azure Firewall.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"public_ip_addresses": {
+								Description: "The list of public IP addresses associated with the Azure Firewall.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"private_ip_address": {
+								Description: "The private IP address associated with the Azure Firewall.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+						},
+					},
+				},
+
+				"zones": commonschema.ZonesMultipleComputed(),
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

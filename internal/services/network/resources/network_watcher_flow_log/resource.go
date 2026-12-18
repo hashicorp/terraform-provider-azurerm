@@ -44,7 +44,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: networkWatcherFlowLogSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(networkWatcherFlowLogSchema),
 
 		CustomizeDiff: func(_ context.Context, d *pluginsdk.ResourceDiff, _ any) error {
 			if d.Id() == "" {

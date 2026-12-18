@@ -28,80 +28,82 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Cosmos DB Database Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.CosmosAccountName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Cosmos DB Database Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.CosmosAccountName,
+				},
 
-			"location": commonschema.LocationWithoutForceNew(),
+				"location": commonschema.LocationWithoutForceNew(),
 
-			"accounts": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The ID of the Cosmos DB Restorable Database Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"accounts": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The ID of the Cosmos DB Restorable Database Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"api_type": {
-							Description: "The API type of the Cosmos DB Restorable Database Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"api_type": {
+								Description: "The API type of the Cosmos DB Restorable Database Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"creation_time": {
-							Description: "The creation time of the Cosmos DB Restorable Database Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"creation_time": {
+								Description: "The creation time of the Cosmos DB Restorable Database Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"deletion_time": {
-							Description: "The deletion time of the Cosmos DB Restorable Database Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"deletion_time": {
+								Description: "The deletion time of the Cosmos DB Restorable Database Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"restorable_locations": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"creation_time": {
-										Description: "The creation time of the regional Cosmos DB Restorable Database Account.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+							"restorable_locations": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"creation_time": {
+											Description: "The creation time of the regional Cosmos DB Restorable Database Account.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"deletion_time": {
-										Description: "The deletion time of the regional Cosmos DB Restorable Database Account.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+										"deletion_time": {
+											Description: "The deletion time of the regional Cosmos DB Restorable Database Account.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"location": {
-										Description: "The location of the regional Cosmos DB Restorable Database Account.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+										"location": {
+											Description: "The location of the regional Cosmos DB Restorable Database Account.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 
-									"regional_database_account_instance_id": {
-										Description: "The instance ID of the regional Cosmos DB Restorable Database Account.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
+										"regional_database_account_instance_id": {
+											Description: "The instance ID of the regional Cosmos DB Restorable Database Account.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: dataFactoryLinkedServiceAzureSearchSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataFactoryLinkedServiceAzureSearchSchema),
 	}
 }

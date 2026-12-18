@@ -31,6 +31,6 @@ func RegisterResource() *pluginsdk.Resource {
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(resourceVirtualNetworkGatewayCustomizeDiff),
 
-		Schema: virtualNetworkGatewaySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualNetworkGatewaySchema),
 	}
 }

@@ -28,50 +28,52 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"location": commonschema.Location(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"location": commonschema.Location(),
 
-			"service": {
-				Description: "The type of the service for which address prefixes will be fetched. Available service tags can be found here: [Available service tags](https://learn.microsoft.com/azure/virtual-network/service-tags-overview#available-service-tags).",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"name": {
-				Description: "The name of this Service Tags block.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"location_filter": commonschema.LocationOptional(),
-
-			"address_prefixes": {
-				Description: "List of address prefixes for the service type (and optionally a specific region).",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"service": {
+					Description: "The type of the service for which address prefixes will be fetched. Available service tags can be found here: [Available service tags](https://learn.microsoft.com/azure/virtual-network/service-tags-overview#available-service-tags).",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"ipv4_cidrs": {
-				Description: "List of IPv4 addresses for the service type (and optionally a specific region).",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"name": {
+					Description: "The name of this Service Tags block.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
 				},
-			},
 
-			"ipv6_cidrs": {
-				Description: "List of IPv6 addresses for the service type (and optionally a specific region).",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"location_filter": commonschema.LocationOptional(),
+
+				"address_prefixes": {
+					Description: "List of address prefixes for the service type (and optionally a specific region).",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-		},
+
+				"ipv4_cidrs": {
+					Description: "List of IPv4 addresses for the service type (and optionally a specific region).",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"ipv6_cidrs": {
+					Description: "List of IPv6 addresses for the service type (and optionally a specific region).",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+			}
+		}),
 	}
 }
 

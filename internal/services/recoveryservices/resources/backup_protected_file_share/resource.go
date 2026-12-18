@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(80 * time.Minute),
 		},
 
-		Schema: backupProtectedFileShareSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(backupProtectedFileShareSchema),
 	}
 }

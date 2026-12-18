@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(90 * time.Minute),
 		},
 
-		Schema: applicationGatewaySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(applicationGatewaySchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(applicationGatewayCustomizeDiff),
 	}

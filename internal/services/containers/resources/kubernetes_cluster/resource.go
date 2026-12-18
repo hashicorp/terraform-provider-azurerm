@@ -201,10 +201,17 @@ func RegisterResource() *pluginsdk.Resource {
 			1: migration.KubernetesClusterV1ToV2{},
 		}),
 
-		Schema: kubernetesClusterSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(kubernetesClusterResourceSchema),
 	}
 
-	maps.Copy(resource.Schema, schemaKubernetesAddOns())
-
 	return resource
+}
+
+// kubernetesClusterResourceSchema is the schema with the add-on blocks.
+func kubernetesClusterResourceSchema() map[string]*pluginsdk.Schema {
+	s := kubernetesClusterSchema()
+
+	maps.Copy(s, schemaKubernetesAddOns())
+
+	return s
 }

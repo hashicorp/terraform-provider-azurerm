@@ -28,69 +28,71 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Blob.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Blob.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"storage_container_id": {
-				Description: "The ID of the Storage Container where the Blob exists.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"storage_container_id": {
+					Description: "The ID of the Storage Container where the Blob exists.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"type": {
-				Description: "The type of the storage blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"type": {
+					Description: "The type of the storage blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"access_tier": {
-				Description: "The access tier of the storage blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"access_tier": {
+					Description: "The access tier of the storage blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"content_type": {
-				Description: "The content type of the storage blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"content_type": {
+					Description: "The content type of the storage blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"content_md5": {
-				Description: "The MD5 sum of the blob contents.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"content_md5": {
+					Description: "The MD5 sum of the blob contents.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"cache_control": {
-				Description: "The cache control directive that is set on the blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"cache_control": {
+					Description: "The cache control directive that is set on the blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"encryption_scope": {
-				Description: "The encryption scope for this blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"encryption_scope": {
+					Description: "The encryption scope for this blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"source_uri": {
-				Description: "The source URI used to copy the blob, if it was created from another blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"source_uri": {
+					Description: "The source URI used to copy the blob, if it was created from another blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"url": {
-				Description: "The URL of the storage blob.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"url": {
+					Description: "The URL of the storage blob.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"metadata": helpers.MetaDataComputedSchema(),
-		},
+				"metadata": helpers.MetaDataComputedSchema(),
+			}
+		}),
 	}
 }
 

@@ -25,53 +25,55 @@ func RegisterDataSource() *pluginsdk.Resource {
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
-		Schema: map[string]*pluginsdk.Schema{
-			"subscription_id": {
-				Description: "The ID of the subscription. If this argument is omitted, the subscription ID of the current Azure Resource Manager provider is used.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				// Note: O+C because if this is not set, the provider's configured subscription ID is used
-				Computed: true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"subscription_id": {
+					Description: "The ID of the subscription. If this argument is omitted, the subscription ID of the current Azure Resource Manager provider is used.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					// Note: O+C because if this is not set, the provider's configured subscription ID is used
+					Computed: true,
+				},
 
-			"tenant_id": {
-				Description: "The subscription tenant ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"tenant_id": {
+					Description: "The subscription tenant ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The subscription display name.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"display_name": {
+					Description: "The subscription display name.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"state": {
-				Description: "The subscription state.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"state": {
+					Description: "The subscription state.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"location_placement_id": {
-				Description: "The subscription location placement ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location_placement_id": {
+					Description: "The subscription location placement ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"quota_id": {
-				Description: "The subscription quota ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"quota_id": {
+					Description: "The subscription quota ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"spending_limit": {
-				Description: "The subscription spending limit.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"spending_limit": {
+					Description: "The subscription spending limit.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

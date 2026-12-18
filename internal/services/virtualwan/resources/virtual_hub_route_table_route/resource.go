@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: virtualHubRouteTableRouteSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualHubRouteTableRouteSchema),
 	}
 }

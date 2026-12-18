@@ -28,6 +28,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: apiManagementIdentityProviderTwitterSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementIdentityProviderTwitterSchema),
 	}
 }

@@ -33,7 +33,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: logicAppIntegrationAccountBatchConfigurationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(logicAppIntegrationAccountBatchConfigurationSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(func(ctx context.Context, diff *pluginsdk.ResourceDiff, v any) error {
 			frequency := strings.ToLower(diff.Get("release_criteria.0.recurrence.0.frequency").(string))

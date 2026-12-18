@@ -31,242 +31,244 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Cognitive Services Account.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Cognitive Services Account.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"custom_question_answering_search_service_id": {
-				Description: "The ID of the Search Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"custom_question_answering_search_service_id": {
+					Description: "The ID of the Search Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"custom_subdomain_name": {
-				Description: "The subdomain name used for Entra ID token-based authentication.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"custom_subdomain_name": {
+					Description: "The subdomain name used for Entra ID token-based authentication.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"customer_managed_key": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"key_vault_key_id": {
-							Description: "The ID of the Key Vault Key which is used to encrypt the data in this Cognitive Services Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"customer_managed_key": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"key_vault_key_id": {
+								Description: "The ID of the Key Vault Key which is used to encrypt the data in this Cognitive Services Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"identity_client_id": {
-							Description: "The Client ID of the User Assigned Identity that has access to the key.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"identity_client_id": {
+								Description: "The Client ID of the User Assigned Identity that has access to the key.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"dynamic_throttling_enabled": {
-				Description: "Whether dynamic throttling is enabled for this Cognitive Services Account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"endpoint": {
-				Description: "The endpoint of the Cognitive Services Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"fqdns": {
-				Description: "List of FQDNs allowed for the Cognitive Services Account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"dynamic_throttling_enabled": {
+					Description: "Whether dynamic throttling is enabled for this Cognitive Services Account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
 				},
-			},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"endpoint": {
+					Description: "The endpoint of the Cognitive Services Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"kind": {
-				Description: "The type of the Cognitive Services Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdns": {
+					Description: "List of FQDNs allowed for the Cognitive Services Account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"local_auth_enabled": {
-				Description: "Whether local authentication methods are enabled for the Cognitive Services Account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"metrics_advisor_aad_client_id": {
-				Description: "The Microsoft Entra Application (client) ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"kind": {
+					Description: "The type of the Cognitive Services Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"metrics_advisor_aad_tenant_id": {
-				Description: "The Microsoft Entra Tenant ID.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"local_auth_enabled": {
+					Description: "Whether local authentication methods are enabled for the Cognitive Services Account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"metrics_advisor_super_user_name": {
-				Description: "The super user of Metrics Advisor.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"metrics_advisor_aad_client_id": {
+					Description: "The Microsoft Entra Application (client) ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"metrics_advisor_website_name": {
-				Description: "The website name of Metrics Advisor.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"metrics_advisor_aad_tenant_id": {
+					Description: "The Microsoft Entra Tenant ID.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"network_acls": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"default_action": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+				"metrics_advisor_super_user_name": {
+					Description: "The super user of Metrics Advisor.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-						"ip_rules": {
-							Description: "One or more IP Addresses, or CIDR Blocks that can access the Cognitive Services Account.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"metrics_advisor_website_name": {
+					Description: "The website name of Metrics Advisor.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"network_acls": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"default_action": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
 							},
-						},
 
-						"virtual_network_rules": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"subnet_id": {
-										Description: "The ID of the subnet which can access this Cognitive Services Account.",
-										Type:        pluginsdk.TypeString,
-										Computed:    true,
-									},
+							"ip_rules": {
+								Description: "One or more IP Addresses, or CIDR Blocks that can access the Cognitive Services Account.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
 
-									"ignore_missing_vnet_service_endpoint": {
-										Description: "Whether missing VNet service endpoint is ignored.",
-										Type:        pluginsdk.TypeBool,
-										Computed:    true,
+							"virtual_network_rules": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"subnet_id": {
+											Description: "The ID of the subnet which can access this Cognitive Services Account.",
+											Type:        pluginsdk.TypeString,
+											Computed:    true,
+										},
+
+										"ignore_missing_vnet_service_endpoint": {
+											Description: "Whether missing VNet service endpoint is ignored.",
+											Type:        pluginsdk.TypeBool,
+											Computed:    true,
+										},
 									},
 								},
 							},
-						},
 
-						"bypass": {
-							Description: "Whether trusted Azure Services are allowed to access the service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
-				},
-			},
-
-			"network_injection": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"scenario": {
-							Description: "The feature that network injection is applied to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"subnet_id": {
-							Description: "The ID of the subnet which the Agent Client is injected into.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"bypass": {
+								Description: "Whether trusted Azure Services are allowed to access the service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"outbound_network_access_restricted": {
-				Description: "Whether outbound network access is restricted for the Cognitive Services Account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"network_injection": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"scenario": {
+								Description: "The feature that network injection is applied to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-			"primary_access_key": {
-				Description: "The primary access key of the Cognitive Services Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"project_management_enabled": {
-				Description: "Whether project management is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"public_network_access_enabled": {
-				Description: "Whether public network access is allowed for the Cognitive Services Account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"qna_runtime_endpoint": {
-				Description: "The link to the QNA runtime.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"secondary_access_key": {
-				Description: "The secondary access key of the Cognitive Services Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-
-			"sku_name": {
-				Description: "The SKU name of the Cognitive Services Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"storage": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"storage_account_id": {
-							Description: "The ID of the Storage Account resource associated with this Cognitive Services Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"identity_client_id": {
-							Description: "The client ID of the Managed Identity associated with the storage resource.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"subnet_id": {
+								Description: "The ID of the subnet which the Agent Client is injected into.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.Tags(),
-		},
+				"outbound_network_access_restricted": {
+					Description: "Whether outbound network access is restricted for the Cognitive Services Account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"primary_access_key": {
+					Description: "The primary access key of the Cognitive Services Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"project_management_enabled": {
+					Description: "Whether project management is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"public_network_access_enabled": {
+					Description: "Whether public network access is allowed for the Cognitive Services Account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"qna_runtime_endpoint": {
+					Description: "The link to the QNA runtime.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"secondary_access_key": {
+					Description: "The secondary access key of the Cognitive Services Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"sku_name": {
+					Description: "The SKU name of the Cognitive Services Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"storage": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"storage_account_id": {
+								Description: "The ID of the Storage Account resource associated with this Cognitive Services Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"identity_client_id": {
+								Description: "The client ID of the Managed Identity associated with the storage resource.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+						},
+					},
+				},
+
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

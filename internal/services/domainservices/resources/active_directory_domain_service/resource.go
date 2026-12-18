@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: activeDirectoryDomainServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(activeDirectoryDomainServiceSchema),
 	}
 }

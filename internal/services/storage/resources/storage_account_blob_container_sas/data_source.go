@@ -29,166 +29,168 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"connection_string": {
-				Description:  "The connection string for the Storage Account to which this SAS applies. Typically directly from the `primary_connection_string` attribute of a terraform created `azurerm_storage_account` resource.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				Sensitive:    true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"connection_string": {
+					Description:  "The connection string for the Storage Account to which this SAS applies. Typically directly from the `primary_connection_string` attribute of a terraform created `azurerm_storage_account` resource.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					Sensitive:    true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"container_name": {
-				Description:  "Name of the container.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+				"container_name": {
+					Description:  "Name of the container.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"https_only": {
-				Description: "Only permit `https` access. If `false`, both `http` and `https` are permitted.",
-				Type:        pluginsdk.TypeBool,
-				Optional:    true,
-				Default:     true,
-			},
+				"https_only": {
+					Description: "Only permit `https` access. If `false`, both `http` and `https` are permitted.",
+					Type:        pluginsdk.TypeBool,
+					Optional:    true,
+					Default:     true,
+				},
 
-			"ip_address": {
-				Description:  "Single IPv4 address or range (connected with a dash) of IPv4 addresses.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				ValidateFunc: validate.SharedAccessSignatureIP,
-			},
+				"ip_address": {
+					Description:  "Single IPv4 address or range (connected with a dash) of IPv4 addresses.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					ValidateFunc: validate.SharedAccessSignatureIP,
+				},
 
-			"start": {
-				Description:  "The starting time and date of validity of this SAS.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.ISO8601DateTime,
-			},
+				"start": {
+					Description:  "The starting time and date of validity of this SAS.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.ISO8601DateTime,
+				},
 
-			"expiry": {
-				Description:  "The expiration time and date of this SAS.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.ISO8601DateTime,
-			},
+				"expiry": {
+					Description:  "The expiration time and date of this SAS.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.ISO8601DateTime,
+				},
 
-			"permissions": {
-				Type:     pluginsdk.TypeList,
-				Optional: true,
-				MaxItems: 1,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"read": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+				"permissions": {
+					Type:     pluginsdk.TypeList,
+					Optional: true,
+					MaxItems: 1,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"read": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"add": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"add": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"create": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"create": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"write": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"write": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"delete": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"delete": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"delete_version": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"delete_version": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"list": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"list": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"tags": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"tags": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"find": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"find": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"move": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"move": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"execute": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"execute": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"ownership": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"ownership": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"permissions": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
-						},
+							"permissions": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 
-						"set_immutability_policy": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
+							"set_immutability_policy": {
+								Type:     pluginsdk.TypeBool,
+								Optional: true,
+							},
 						},
 					},
 				},
-			},
 
-			"cache_control": {
-				Description: "The `Cache-Control` response header that is sent when this SAS token is used.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"cache_control": {
+					Description: "The `Cache-Control` response header that is sent when this SAS token is used.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"content_disposition": {
-				Description: "The `Content-Disposition` response header that is sent when this SAS token is used.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"content_disposition": {
+					Description: "The `Content-Disposition` response header that is sent when this SAS token is used.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"content_encoding": {
-				Description: "The `Content-Encoding` response header that is sent when this SAS token is used.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"content_encoding": {
+					Description: "The `Content-Encoding` response header that is sent when this SAS token is used.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"content_language": {
-				Description: "The `Content-Language` response header that is sent when this SAS token is used.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"content_language": {
+					Description: "The `Content-Language` response header that is sent when this SAS token is used.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"content_type": {
-				Description: "The `Content-Type` response header that is sent when this SAS token is used.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-			},
+				"content_type": {
+					Description: "The `Content-Type` response header that is sent when this SAS token is used.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+				},
 
-			"sas": {
-				Description: "The computed Blob Container Shared Access Signature (SAS). The delimiter character (`?`) For the query string is the prefix of `sas`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"sas": {
+					Description: "The computed Blob Container Shared Access Signature (SAS). The delimiter character (`?`) For the query string is the prefix of `sas`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

@@ -27,41 +27,43 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Private DNS Zone Virtual Network Link.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Private DNS Zone Virtual Network Link.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"private_dns_zone_name": {
-				Description: "The name of the Private DNS zone (without a terminating dot).",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"private_dns_zone_name": {
+					Description: "The name of the Private DNS zone (without a terminating dot).",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"virtual_network_id": {
-				Description: "The ID of the Virtual Network that is linked to the DNS Zone.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"virtual_network_id": {
+					Description: "The ID of the Virtual Network that is linked to the DNS Zone.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"registration_enabled": {
-				Description: "Whether the auto-registration of Virtual Machine records in the Virtual Network in the Private DNS zone is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"registration_enabled": {
+					Description: "Whether the auto-registration of Virtual Machine records in the Virtual Network in the Private DNS zone is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"resolution_policy": {
-				Description: "The resolution policy of the Private DNS Zone Virtual Network Link.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resolution_policy": {
+					Description: "The resolution policy of the Private DNS Zone Virtual Network Link.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

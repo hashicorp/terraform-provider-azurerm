@@ -27,39 +27,41 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the NetApp Snapshot.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SnapshotName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the NetApp Snapshot.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SnapshotName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"account_name": {
-				Description:  "The name of the NetApp Account where the NetApp Pool exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AccountName,
-			},
+				"account_name": {
+					Description:  "The name of the NetApp Account where the NetApp Pool exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AccountName,
+				},
 
-			"pool_name": {
-				Description:  "The name of the NetApp Pool where the NetApp Volume exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.PoolName,
-			},
+				"pool_name": {
+					Description:  "The name of the NetApp Pool where the NetApp Volume exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.PoolName,
+				},
 
-			"volume_name": {
-				Description:  "The name of the NetApp Volume where the NetApp Snapshot exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.VolumeName,
-			},
-		},
+				"volume_name": {
+					Description:  "The name of the NetApp Volume where the NetApp Snapshot exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.VolumeName,
+				},
+			}
+		}),
 	}
 }
 

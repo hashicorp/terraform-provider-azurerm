@@ -40,6 +40,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: springCloudServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(springCloudServiceSchema),
 	}
 }

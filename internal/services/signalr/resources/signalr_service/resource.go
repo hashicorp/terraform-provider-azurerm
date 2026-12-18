@@ -39,6 +39,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&signalr.SignalRId{}),
 		},
 
-		Schema: resourceArmSignalRServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceArmSignalRServiceSchema),
 	}
 }

@@ -38,7 +38,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return []*pluginsdk.ResourceData{d}, nil
 		}),
 
-		Schema: synapseSqlPoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(synapseSqlPoolSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(synapseSqlPoolCustomizeDiff),
 	}

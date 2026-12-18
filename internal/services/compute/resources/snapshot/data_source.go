@@ -26,102 +26,104 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Snapshot.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Snapshot.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			// Computed
-			"os_type": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-			"disk_size_gb": {
-				Description: "The size of the Snapshotted Disk in GB.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-			"time_created": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-			"creation_option": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-			"source_uri": {
-				Description: "The URI to a Managed or Unmanaged Disk.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"source_resource_id": {
-				Description: "The reference to an existing snapshot.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"storage_account_id": {
-				Description: "The ID of a Storage Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"encryption_settings": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
+				// Computed
+				"os_type": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+				"disk_size_gb": {
+					Description: "The size of the Snapshotted Disk in GB.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+				"time_created": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+				"creation_option": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
+				"source_uri": {
+					Description: "The URI to a Managed or Unmanaged Disk.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"source_resource_id": {
+					Description: "The reference to an existing snapshot.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"storage_account_id": {
+					Description: "The ID of a Storage Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"encryption_settings": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 
-						"disk_encryption_key": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"secret_url": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
+							"disk_encryption_key": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"secret_url": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 
-									"source_vault_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										"source_vault_id": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 									},
 								},
 							},
-						},
-						"key_encryption_key": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"key_url": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
+							"key_encryption_key": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"key_url": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 
-									"source_vault_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										"source_vault_id": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"trusted_launch_enabled": {
-				Description: "Whether Trusted Launch is enabled for the Snapshot.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-		},
+				"trusted_launch_enabled": {
+					Description: "Whether Trusted Launch is enabled for the Snapshot.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

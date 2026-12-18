@@ -58,6 +58,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		}),
 
-		Schema: notificationHubSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(notificationHubSchema),
 	}
 }

@@ -43,7 +43,7 @@ func RegisterResource() *pluginsdk.Resource {
 		// TODO: exposing requireGuestProvisionSignal once it's available
 		// https://github.com/Azure/azure-rest-api-specs/pull/7246
 
-		Schema: orchestratedVirtualMachineScaleSetSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(orchestratedVirtualMachineScaleSetSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// Removing existing zones is currently not supported for Virtual Machine Scale Sets

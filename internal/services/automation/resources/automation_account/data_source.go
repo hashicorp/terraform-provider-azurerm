@@ -30,118 +30,120 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"dsc_primary_access_key": {
-				Description: "The Primary Access Key for the DSC Endpoint associated with this Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"dsc_primary_access_key": {
+					Description: "The Primary Access Key for the DSC Endpoint associated with this Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"dsc_server_endpoint": {
-				Description: "The DSC Server Endpoint associated with this Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"dsc_server_endpoint": {
+					Description: "The DSC Server Endpoint associated with this Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"dsc_secondary_access_key": {
-				Description: "The Secondary Access Key for the DSC Endpoint associated with this Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"dsc_secondary_access_key": {
+					Description: "The Secondary Access Key for the DSC Endpoint associated with this Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"encryption": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"user_assigned_identity_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+				"encryption": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"user_assigned_identity_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"key_vault_key_id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							"key_vault_key_id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"local_authentication_enabled": {
-				Description: "Whether requests using non-AAD authentication are blocked.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"local_authentication_enabled": {
+					Description: "Whether requests using non-AAD authentication are blocked.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"primary_key": {
-				Description: "The Primary Access Key for the Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"primary_key": {
+					Description: "The Primary Access Key for the Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"public_network_access_enabled": {
-				Description: "Whether public network access is allowed for the Automation Account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"public_network_access_enabled": {
+					Description: "Whether public network access is allowed for the Automation Account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"secondary_key": {
-				Description: "The Secondary Access Key for the Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"secondary_key": {
+					Description: "The Secondary Access Key for the Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"endpoint": {
-				Description: "The Endpoint for this Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"endpoint": {
+					Description: "The Endpoint for this Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"private_endpoint_connection": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"private_endpoint_connection": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"hybrid_service_url": {
-				Description: "The URL of automation hybrid service which is used for hybrid worker on-boarding With this Automation Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"hybrid_service_url": {
+					Description: "The URL of automation hybrid service which is used for hybrid worker on-boarding With this Automation Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku_name": {
-				Description: "The SKU of the account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU of the account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

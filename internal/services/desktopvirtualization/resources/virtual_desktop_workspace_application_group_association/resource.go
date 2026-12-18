@@ -38,6 +38,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.WorkspaceApplicationGroupAssociationV0ToV1{},
 		}),
 
-		Schema: virtualDesktopWorkspaceApplicationGroupAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualDesktopWorkspaceApplicationGroupAssociationSchema),
 	}
 }

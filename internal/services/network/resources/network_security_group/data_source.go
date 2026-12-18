@@ -27,133 +27,135 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The Name of the Network Security Group.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The Name of the Network Security Group.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"security_rule": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the security rule.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"security_rule": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the security rule.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"description": {
-							Description: "The description for this rule.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"description": {
+								Description: "The description for this rule.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"protocol": {
-							Description: "The network protocol this rule applies to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"protocol": {
+								Description: "The network protocol this rule applies to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"source_port_range": {
-							Description: "The Source Port or Range.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"source_port_range": {
+								Description: "The Source Port or Range.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"source_port_ranges": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Set:      pluginsdk.HashString,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"source_port_ranges": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Set:      pluginsdk.HashString,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"destination_port_range": {
-							Description: "The Destination Port or Range.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"destination_port_range": {
+								Description: "The Destination Port or Range.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"destination_port_ranges": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Set:      pluginsdk.HashString,
-							Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"destination_port_ranges": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Set:      pluginsdk.HashString,
+								Elem:     &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"source_address_prefix": {
-							Description: "CIDR or source IP range or * to match any IP.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"source_address_prefix": {
+								Description: "CIDR or source IP range or * to match any IP.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"source_address_prefixes": {
-							Description: "A list of CIDRs or source IP ranges.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Set:         pluginsdk.HashString,
-							Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"source_address_prefixes": {
+								Description: "A list of CIDRs or source IP ranges.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Set:         pluginsdk.HashString,
+								Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"source_application_security_group_ids": {
-							Description: "A List of source Application Security Group IDs.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Set:         pluginsdk.HashString,
-							Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"source_application_security_group_ids": {
+								Description: "A List of source Application Security Group IDs.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Set:         pluginsdk.HashString,
+								Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"destination_address_prefix": {
-							Description: "CIDR or destination IP range or * to match any IP.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"destination_address_prefix": {
+								Description: "CIDR or destination IP range or * to match any IP.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"destination_address_prefixes": {
-							Description: "A list of CIDRs or destination IP ranges.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Set:         pluginsdk.HashString,
-							Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"destination_address_prefixes": {
+								Description: "A list of CIDRs or destination IP ranges.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Set:         pluginsdk.HashString,
+								Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"destination_application_security_group_ids": {
-							Description: "A List of destination Application Security Group IDs.",
-							Type:        pluginsdk.TypeSet,
-							Computed:    true,
-							Set:         pluginsdk.HashString,
-							Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-						},
+							"destination_application_security_group_ids": {
+								Description: "A List of destination Application Security Group IDs.",
+								Type:        pluginsdk.TypeSet,
+								Computed:    true,
+								Set:         pluginsdk.HashString,
+								Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+							},
 
-						"access": {
-							Description: "The network traffic access type.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"access": {
+								Description: "The network traffic access type.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"priority": {
-							Description: "The priority of the rule.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"priority": {
+								Description: "The priority of the rule.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"direction": {
-							Description: "The direction specifies if rule will be evaluated on incoming or outgoing traffic.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"direction": {
+								Description: "The direction specifies if rule will be evaluated on incoming or outgoing traffic.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

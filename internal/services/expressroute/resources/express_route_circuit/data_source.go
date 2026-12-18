@@ -28,118 +28,120 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the ExpressRoute circuit.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the ExpressRoute circuit.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"peerings": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"peering_type": {
-							Description: "The type of the ExpressRoute Circuit Peering.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"primary_peer_address_prefix": {
-							Description: "A `/30` subnet for the primary link.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"secondary_peer_address_prefix": {
-							Description: "A `/30` subnet for the secondary link.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"azure_asn": {
-							Description: "Either a 16-bit or a 32-bit ASN for Azure.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"peer_asn": {
-							Description: "Either a 16-bit or a 32-bit ASN. Can either be public or private.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"vlan_id": {
-							Description: "A valid VLAN ID to establish this peering on.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-						"shared_key": {
-							Description: "The shared key.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"peerings": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"peering_type": {
+								Description: "The type of the ExpressRoute Circuit Peering.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"primary_peer_address_prefix": {
+								Description: "A `/30` subnet for the primary link.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"secondary_peer_address_prefix": {
+								Description: "A `/30` subnet for the secondary link.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"azure_asn": {
+								Description: "Either a 16-bit or a 32-bit ASN for Azure.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"peer_asn": {
+								Description: "Either a 16-bit or a 32-bit ASN. Can either be public or private.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"vlan_id": {
+								Description: "A valid VLAN ID to establish this peering on.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+							"shared_key": {
+								Description: "The shared key.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"service_key": {
-				Description: "The string needed by the service provider to provision the ExpressRoute circuit.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"service_key": {
+					Description: "The string needed by the service provider to provision the ExpressRoute circuit.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"service_provider_properties": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"service_provider_name": {
-							Description: "The name of the ExpressRoute Service Provider.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"peering_location": {
-							Description: "The name of the peering location and **not** the Azure resource location.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"bandwidth_in_mbps": {
-							Description: "The bandwidth in Mbps of the ExpressRoute circuit.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+				"service_provider_properties": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"service_provider_name": {
+								Description: "The name of the ExpressRoute Service Provider.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"peering_location": {
+								Description: "The name of the peering location and **not** the Azure resource location.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"bandwidth_in_mbps": {
+								Description: "The bandwidth in Mbps of the ExpressRoute circuit.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"service_provider_provisioning_state": {
-				Description: "The ExpressRoute circuit provisioning state from your chosen service provider.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"service_provider_provisioning_state": {
+					Description: "The ExpressRoute circuit provisioning state from your chosen service provider.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"tier": {
-							Description: "The service tier.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"sku": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"tier": {
+								Description: "The service tier.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"family": {
-							Description: "The billing mode for bandwidth.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"family": {
+								Description: "The billing mode for bandwidth.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

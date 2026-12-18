@@ -28,97 +28,99 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Stream Analytics Job.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Stream Analytics Job.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"compatibility_level": {
-				Description: "The compatibility level for this job.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"compatibility_level": {
+					Description: "The compatibility level for this job.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"data_locale": {
-				Description: "The Data Locale of the Job.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"data_locale": {
+					Description: "The Data Locale of the Job.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"events_late_arrival_max_delay_in_seconds": {
-				Description: "The maximum tolerable delay in seconds where events arriving late could be included.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"events_late_arrival_max_delay_in_seconds": {
+					Description: "The maximum tolerable delay in seconds where events arriving late could be included.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"events_out_of_order_max_delay_in_seconds": {
-				Description: "The maximum tolerable delay in seconds where out-of-order events can be adjusted to be back in order.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"events_out_of_order_max_delay_in_seconds": {
+					Description: "The maximum tolerable delay in seconds where out-of-order events can be adjusted to be back in order.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"events_out_of_order_policy": {
-				Description: "The policy which should be applied to events which arrive out of order in the input event stream.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"events_out_of_order_policy": {
+					Description: "The policy which should be applied to events which arrive out of order in the input event stream.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"job_id": {
-				Description: "The Job ID assigned by the Stream Analytics Job.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"job_id": {
+					Description: "The Job ID assigned by the Stream Analytics Job.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
-			"last_output_time": {
-				Description: "The time at which the Stream Analytics Job last produced an output.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"last_output_time": {
+					Description: "The time at which the Stream Analytics Job last produced an output.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"output_error_policy": {
-				Description: "The policy which should be applied to events which arrive at the output and cannot be written to the external storage due to being malformed (such as missing column values, column values of wrong type or size).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"output_error_policy": {
+					Description: "The policy which should be applied to events which arrive at the output and cannot be written to the external storage due to being malformed (such as missing column values, column values of wrong type or size).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"start_mode": {
-				Description: "The starting mode set for this Stream Analytics Job.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"start_mode": {
+					Description: "The starting mode set for this Stream Analytics Job.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"start_time": {
-				Description: "The time at which this Stream Analytics Job was scheduled to start.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"start_time": {
+					Description: "The time at which this Stream Analytics Job was scheduled to start.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"streaming_units": {
-				Description: "The number of streaming units that this Stream Analytics Job uses.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"streaming_units": {
+					Description: "The number of streaming units that this Stream Analytics Job uses.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"transformation_query": {
-				Description: "The query that will be run in this Stream Analytics Job, [written in Stream Analytics Query Language (SAQL)](https://msdn.microsoft.com/library/azure/dn834998).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"transformation_query": {
+					Description: "The query that will be run in this Stream Analytics Job, [written in Stream Analytics Query Language (SAQL)](https://msdn.microsoft.com/library/azure/dn834998).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku_name": {
-				Description: "The SKU Name to use for the Stream Analytics Job.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"sku_name": {
+					Description: "The SKU Name to use for the Stream Analytics Job.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

@@ -29,66 +29,68 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Route Table.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Route Table.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"bgp_route_propagation_enabled": {
-				Description: "Boolean flag which controls propagation of routes learned by BGP on that Route Table.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"bgp_route_propagation_enabled": {
+					Description: "Boolean flag which controls propagation of routes learned by BGP on that Route Table.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"route": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Route.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"route": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Route.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"address_prefix": {
-							Description: "The destination CIDR to which the route applies.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"address_prefix": {
+								Description: "The destination CIDR to which the route applies.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"next_hop_type": {
-							Description: "The type of Azure hop the packet should be sent to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"next_hop_type": {
+								Description: "The type of Azure hop the packet should be sent to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"next_hop_in_ip_address": {
-							Description: "Contains the IP address packets should be forwarded to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"next_hop_in_ip_address": {
+								Description: "Contains the IP address packets should be forwarded to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"subnets": {
-				Description: "The collection of Subnets associated with this Route Table.",
-				Type:        pluginsdk.TypeSet,
-				Computed:    true,
-				Set:         pluginsdk.HashString,
-				Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
-			},
+				"subnets": {
+					Description: "The collection of Subnets associated with this Route Table.",
+					Type:        pluginsdk.TypeSet,
+					Computed:    true,
+					Set:         pluginsdk.HashString,
+					Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

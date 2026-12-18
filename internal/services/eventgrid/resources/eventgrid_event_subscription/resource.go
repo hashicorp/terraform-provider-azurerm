@@ -53,6 +53,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: eventgridEventSubscriptionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(eventgridEventSubscriptionSchema),
 	}
 }

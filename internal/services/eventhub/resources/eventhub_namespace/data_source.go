@@ -29,96 +29,98 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the EventHub Namespace.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the EventHub Namespace.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"default_primary_connection_string_alias": {
-				Description: "The alias of the primary connection string for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_primary_connection_string_alias": {
+					Description: "The alias of the primary connection string for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_secondary_connection_string_alias": {
-				Description: "The alias of the secondary connection string for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_secondary_connection_string_alias": {
+					Description: "The alias of the secondary connection string for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"auto_inflate_enabled": {
-				Description: "Whether Auto Inflate is enabled for the EventHub Namespace.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"auto_inflate_enabled": {
+					Description: "Whether Auto Inflate is enabled for the EventHub Namespace.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"dedicated_cluster_id": {
-				Description: "The ID of the EventHub Dedicated Cluster where this Namespace exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"dedicated_cluster_id": {
+					Description: "The ID of the EventHub Dedicated Cluster where this Namespace exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"capacity": {
-				Description: "The Capacity / Throughput Units for a `Standard` SKU namespace.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"capacity": {
+					Description: "The Capacity / Throughput Units for a `Standard` SKU namespace.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"kafka_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"kafka_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"maximum_throughput_units": {
-				Description: "The maximum number of throughput units when Auto Inflate is Enabled.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"maximum_throughput_units": {
+					Description: "The maximum number of throughput units when Auto Inflate is Enabled.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"default_primary_connection_string": {
-				Description: "The primary connection string for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_primary_connection_string": {
+					Description: "The primary connection string for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_primary_key": {
-				Description: "The primary access key for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_primary_key": {
+					Description: "The primary access key for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_secondary_connection_string": {
-				Description: "The secondary connection string for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_secondary_connection_string": {
+					Description: "The secondary connection string for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"default_secondary_key": {
-				Description: "The secondary access key for the authorization rule `RootManageSharedAccessKey`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"default_secondary_key": {
+					Description: "The secondary access key for the authorization rule `RootManageSharedAccessKey`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"sku": {
-				Description: "Which tier to use.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku": {
+					Description: "Which tier to use.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

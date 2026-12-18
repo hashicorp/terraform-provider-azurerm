@@ -25,87 +25,89 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Load Balancer Rule.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.RuleName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Load Balancer Rule.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.RuleName,
+				},
 
-			"loadbalancer_id": {
-				Description:  "The ID of the Load Balancer Rule.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: loadbalancers.ValidateLoadBalancerID,
-			},
+				"loadbalancer_id": {
+					Description:  "The ID of the Load Balancer Rule.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: loadbalancers.ValidateLoadBalancerID,
+				},
 
-			"frontend_ip_configuration_name": {
-				Description: "The name of the frontend IP configuration to which the rule is associated.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"frontend_ip_configuration_name": {
+					Description: "The name of the frontend IP configuration to which the rule is associated.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"protocol": {
-				Description: "The transport protocol for the external endpoint.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"protocol": {
+					Description: "The transport protocol for the external endpoint.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"frontend_port": {
-				Description: "The port for the external endpoint.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"frontend_port": {
+					Description: "The port for the external endpoint.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"backend_port": {
-				Description: "The port used for internal connections on the endpoint.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"backend_port": {
+					Description: "The port used for internal connections on the endpoint.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"backend_address_pool_id": {
-				Description: "A reference to a Backend Address Pool over which this Load Balancing Rule operates.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"backend_address_pool_id": {
+					Description: "A reference to a Backend Address Pool over which this Load Balancing Rule operates.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"probe_id": {
-				Description: "A reference to a Probe used by this Load Balancing Rule.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"probe_id": {
+					Description: "A reference to a Probe used by this Load Balancing Rule.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"floating_ip_enabled": {
-				Description: "If Floating IPs are enabled for this Load Balancer Rule.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"floating_ip_enabled": {
+					Description: "If Floating IPs are enabled for this Load Balancer Rule.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tcp_reset_enabled": {
-				Description: "If TCP Reset is enabled for this Load Balancer Rule.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"tcp_reset_enabled": {
+					Description: "If TCP Reset is enabled for this Load Balancer Rule.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"disable_outbound_snat": {
-				Description: "If outbound SNAT is enabled for this Load Balancer Rule.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"disable_outbound_snat": {
+					Description: "If outbound SNAT is enabled for this Load Balancer Rule.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"idle_timeout_in_minutes": {
-				Description: "The idle timeout in minutes for TCP connections.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"idle_timeout_in_minutes": {
+					Description: "The idle timeout in minutes for TCP connections.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"load_distribution": {
-				Description: "The load balancing distribution type used by the Load Balancer.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"load_distribution": {
+					Description: "The load balancing distribution type used by the Load Balancer.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

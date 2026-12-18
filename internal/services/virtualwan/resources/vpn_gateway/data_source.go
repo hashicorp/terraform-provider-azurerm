@@ -28,111 +28,113 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The Name of the VPN Gateway.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The Name of the VPN Gateway.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"virtual_hub_id": {
-				Description: "The ID of the Virtual Hub within which this VPN Gateway has been created.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"virtual_hub_id": {
+					Description: "The ID of the Virtual Hub within which this VPN Gateway has been created.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"bgp_settings": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"asn": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+				"bgp_settings": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"asn": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"peer_weight": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+							"peer_weight": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"bgp_peering_address": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"bgp_peering_address": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"instance_0_bgp_peering_address": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"custom_ips": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+							"instance_0_bgp_peering_address": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"custom_ips": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
-									},
 
-									"ip_configuration_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-
-									"default_ips": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"ip_configuration_id": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
 										},
-									},
 
-									"tunnel_ips": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"default_ips": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+
+										"tunnel_ips": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
 									},
 								},
 							},
-						},
 
-						"instance_1_bgp_peering_address": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"custom_ips": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+							"instance_1_bgp_peering_address": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"custom_ips": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
-									},
 
-									"ip_configuration_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
-
-									"default_ips": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"ip_configuration_id": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
 										},
-									},
 
-									"tunnel_ips": {
-										Type:     pluginsdk.TypeList,
-										Computed: true,
-										Elem: &pluginsdk.Schema{
-											Type: pluginsdk.TypeString,
+										"default_ips": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
+										},
+
+										"tunnel_ips": {
+											Type:     pluginsdk.TypeList,
+											Computed: true,
+											Elem: &pluginsdk.Schema{
+												Type: pluginsdk.TypeString,
+											},
 										},
 									},
 								},
@@ -140,42 +142,42 @@ func RegisterDataSource() *pluginsdk.Resource {
 						},
 					},
 				},
-			},
 
-			"ip_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The identifier of the IP configuration for the VPN Gateway.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"ip_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The identifier of the IP configuration for the VPN Gateway.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"private_ip_address": {
-							Description: "The private IP address of this IP configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"private_ip_address": {
+								Description: "The private IP address of this IP configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"public_ip_address": {
-							Description: "The public IP address of this IP configuration.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"public_ip_address": {
+								Description: "The public IP address of this IP configuration.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"scale_unit": {
-				Description: "The Scale Unit of this VPN Gateway.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"scale_unit": {
+					Description: "The Scale Unit of this VPN Gateway.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -27,65 +27,67 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the certificate.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"friendly_name": {
-				Description: "The friendly name of the certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"subject_name": {
-				Description: "The subject name of the certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"host_names": {
-				Description: "List of host names the certificate applies to.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the certificate.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
 
-			"issuer": {
-				Description: "The name of the certificate issuer.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"issue_date": {
-				Description: "The issue date for the certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"expiration_date": {
-				Description: "The expiration date for the certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"friendly_name": {
+					Description: "The friendly name of the certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"thumbprint": {
-				Description: "The thumbprint for the certificate.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"subject_name": {
+					Description: "The subject name of the certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"host_names": {
+					Description: "List of host names the certificate applies to.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"issuer": {
+					Description: "The name of the certificate issuer.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"issue_date": {
+					Description: "The issue date for the certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"expiration_date": {
+					Description: "The expiration date for the certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"thumbprint": {
+					Description: "The thumbprint for the certificate.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

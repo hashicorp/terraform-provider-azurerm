@@ -29,26 +29,28 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Storage Sync.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.StorageSyncName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Storage Sync.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.StorageSyncName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"incoming_traffic_policy": {
-				Description: "Incoming traffic policy.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"incoming_traffic_policy": {
+					Description: "Incoming traffic policy.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

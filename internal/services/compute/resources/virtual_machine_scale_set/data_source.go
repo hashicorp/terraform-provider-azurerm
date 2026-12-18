@@ -38,102 +38,104 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Virtual Machine Scale Set.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.NoZeroValues,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Virtual Machine Scale Set.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.NoZeroValues,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"network_interface": helpers.VirtualMachineScaleSetNetworkInterfaceSchemaForDataSource(),
+				"network_interface": helpers.VirtualMachineScaleSetNetworkInterfaceSchemaForDataSource(),
 
-			"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemAssignedUserAssignedIdentityComputed(),
 
-			"instances": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"computer_name": {
-							Description: "The Hostname of this Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"instance_id": {
-							Description: "The Instance ID of this Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"latest_model_applied": {
-							Description: "Whether the latest model has been applied to this Virtual Machine.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-
-						"name": {
-							Description: "The name of the this Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"private_ip_address": {
-							Description: "The Primary Private IP Address assigned to this Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"private_ip_addresses": {
-							Description: "A list of Private IP Addresses assigned to this Virtual Machine.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"instances": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"computer_name": {
+								Description: "The Hostname of this Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"public_ip_address": {
-							Description: "The Primary Public IP Address assigned to this Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-
-						"public_ip_addresses": {
-							Description: "A list of the Public IP Addresses assigned to this Virtual Machine.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"instance_id": {
+								Description: "The Instance ID of this Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
 
-						"virtual_machine_id": {
-							Description: "The unique ID of the Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"latest_model_applied": {
+								Description: "Whether the latest model has been applied to this Virtual Machine.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"zone": {
-							Description: "The zones of the Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"name": {
+								Description: "The name of the this Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"power_state": {
-							Description: "The power state of the Virtual Machine.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"private_ip_address": {
+								Description: "The Primary Private IP Address assigned to this Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"private_ip_addresses": {
+								Description: "A list of Private IP Addresses assigned to this Virtual Machine.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"public_ip_address": {
+								Description: "The Primary Public IP Address assigned to this Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"public_ip_addresses": {
+								Description: "A list of the Public IP Addresses assigned to this Virtual Machine.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"virtual_machine_id": {
+								Description: "The unique ID of the Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"zone": {
+								Description: "The zones of the Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"power_state": {
+								Description: "The power state of the Virtual Machine.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: resourcePolicyVirtualMachineConfigurationAssignmentSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourcePolicyVirtualMachineConfigurationAssignmentSchema),
 	}
 }

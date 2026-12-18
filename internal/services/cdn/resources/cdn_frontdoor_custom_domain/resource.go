@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			pluginsdk.CustomizeDiffShim(frontDoorCustomDomainTlsCustomizeDiff),
 		),
 
-		Schema: cdnFrontdoorCustomDomainSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorCustomDomainSchema),
 	}
 }

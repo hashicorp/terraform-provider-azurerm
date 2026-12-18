@@ -30,7 +30,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(90 * time.Minute),
 		},
 
-		Schema: resourceGroupSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceGroupSchema),
 
 		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.ResourceGroupId{}),

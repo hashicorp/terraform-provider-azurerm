@@ -27,145 +27,147 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the NetApp Snapshot Policy.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.SnapshotName,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"account_name": {
-				Description:  "The name of the NetApp account where the NetApp Snapshot Policy exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AccountName,
-			},
-
-			"enabled": {
-				Description: "Whether the NetApp Snapshot Policy is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"hourly_schedule": {
-				Description: "Hourly snapshot schedule.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"snapshots_to_keep": {
-							Description: "How many hourly snapshots to keep.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-
-						"minute": {
-							Description: "Minute of the hour that the snapshots will be created.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-					},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the NetApp Snapshot Policy.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.SnapshotName,
 				},
-			},
 
-			"daily_schedule": {
-				Description: "Daily snapshot schedule.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"snapshots_to_keep": {
-							Description: "How many hourly snapshots to keep.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-						"hour": {
-							Description: "Hour of the day that the snapshots will be created.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"location": commonschema.LocationComputed(),
 
-						"minute": {
-							Description: "Minute of the hour that the snapshots will be created.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-					},
+				"account_name": {
+					Description:  "The name of the NetApp account where the NetApp Snapshot Policy exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AccountName,
 				},
-			},
 
-			"weekly_schedule": {
-				Description: "Weekly snapshot schedule.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"snapshots_to_keep": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+				"enabled": {
+					Description: "Whether the NetApp Snapshot Policy is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-						"days_of_week": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"hourly_schedule": {
+					Description: "Hourly snapshot schedule.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"snapshots_to_keep": {
+								Description: "How many hourly snapshots to keep.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"minute": {
+								Description: "Minute of the hour that the snapshots will be created.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
 							},
 						},
-
-						"hour": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
-
-						"minute": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
 					},
 				},
-			},
 
-			"monthly_schedule": {
-				Description: "Monthly snapshot schedule.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"snapshots_to_keep": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+				"daily_schedule": {
+					Description: "Daily snapshot schedule.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"snapshots_to_keep": {
+								Description: "How many hourly snapshots to keep.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"days_of_month": {
-							Type:     pluginsdk.TypeSet,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeInt,
+							"hour": {
+								Description: "Hour of the day that the snapshots will be created.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"minute": {
+								Description: "Minute of the hour that the snapshots will be created.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
 							},
 						},
+					},
+				},
 
-						"hour": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+				"weekly_schedule": {
+					Description: "Weekly snapshot schedule.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"snapshots_to_keep": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"minute": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
+							"days_of_week": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+
+							"hour": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
+
+							"minute": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"monthly_schedule": {
+					Description: "Monthly snapshot schedule.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"snapshots_to_keep": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
+
+							"days_of_month": {
+								Type:     pluginsdk.TypeSet,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeInt,
+								},
+							},
+
+							"hour": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
+
+							"minute": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
+						},
+					},
+				},
+
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

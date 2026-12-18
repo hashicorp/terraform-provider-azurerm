@@ -26,7 +26,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: dataSourceBackupPolicyVmSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataSourceBackupPolicyVmSchema),
 	}
 }
 

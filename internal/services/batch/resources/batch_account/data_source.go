@@ -29,78 +29,80 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Batch Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AccountName,
-			},
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-			"location":            commonschema.LocationComputed(),
-			"storage_account_id": {
-				Description: "The ID of the Storage Account used for this Batch Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"pool_allocation_mode": {
-				Description: "The pool allocation mode configured for this Batch Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"key_vault_reference": {
-				Description: "The `key_vault_reference` block that describes the Azure KeyVault reference to use when deploying the Azure Batch Account using the `UserSubscription` pool allocation mode.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The Azure identifier of the Azure KeyVault reference.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"url": {
-							Description: "The HTTPS URL of the Azure KeyVault reference.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Batch Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AccountName,
+				},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"location":            commonschema.LocationComputed(),
+				"storage_account_id": {
+					Description: "The ID of the Storage Account used for this Batch Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"pool_allocation_mode": {
+					Description: "The pool allocation mode configured for this Batch Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"key_vault_reference": {
+					Description: "The `key_vault_reference` block that describes the Azure KeyVault reference to use when deploying the Azure Batch Account using the `UserSubscription` pool allocation mode.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The Azure identifier of the Azure KeyVault reference.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"url": {
+								Description: "The HTTPS URL of the Azure KeyVault reference.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-			"primary_access_key": {
-				Description: "The Batch Account primary access key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-			"secondary_access_key": {
-				Description: "The Batch Account secondary access key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-			"account_endpoint": {
-				Description: "The account endpoint used to interact with the Batch service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"encryption": {
-				Description: "The `encryption` block that describes the Azure KeyVault key reference used to encrypt data for the Azure Batch Account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"key_vault_key_id": {
-							Description: "The full URL path of the Key Vault Key used to encrypt data for this Batch Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"primary_access_key": {
+					Description: "The Batch Account primary access key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+				"secondary_access_key": {
+					Description: "The Batch Account secondary access key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+				"account_endpoint": {
+					Description: "The account endpoint used to interact with the Batch service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"encryption": {
+					Description: "The `encryption` block that describes the Azure KeyVault key reference used to encrypt data for the Azure Batch Account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"key_vault_key_id": {
+								Description: "The full URL path of the Key Vault Key used to encrypt data for this Batch Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

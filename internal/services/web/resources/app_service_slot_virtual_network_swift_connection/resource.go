@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: appServiceSlotVirtualNetworkSwiftConnectionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(appServiceSlotVirtualNetworkSwiftConnectionSchema),
 	}
 }

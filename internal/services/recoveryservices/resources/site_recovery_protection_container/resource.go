@@ -27,6 +27,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: siteRecoveryProtectionContainerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(siteRecoveryProtectionContainerSchema),
 	}
 }

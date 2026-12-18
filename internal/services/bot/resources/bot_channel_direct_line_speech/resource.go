@@ -39,7 +39,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: botChannelDirectLineSpeechSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(botChannelDirectLineSpeechSchema),
 
 		CustomizeDiff: pluginsdk.ForceNewIf("cognitive_account_id", func(ctx context.Context, d *pluginsdk.ResourceDiff, _ any) bool {
 			if d == nil {

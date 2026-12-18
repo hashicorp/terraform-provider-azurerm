@@ -21,7 +21,7 @@ func crossCheckProperty(r *schema.Resource, md *model.ResourceDoc) (res []Checke
 
 	// exist in tf schema but not in document
 	docProps := md.AllProp()
-	for key, val := range r.Schema.Schema {
+	for key, val := range r.Schema.SchemaMap() {
 		field := docProps[key]
 		if field == nil && md.Attr != nil {
 			field = md.Attr[key]
@@ -30,7 +30,7 @@ func crossCheckProperty(r *schema.Resource, md *model.ResourceDoc) (res []Checke
 	}
 
 	for key, f := range docProps {
-		sub := r.Schema.Schema[key]
+		sub := r.Schema.SchemaMap()[key]
 		subDiff := diffCodeMiss(r.ResourceType, key, f, sub)
 		res = append(res, subDiff...)
 	}

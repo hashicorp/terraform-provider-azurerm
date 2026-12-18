@@ -33,6 +33,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: networkSecurityRuleSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(networkSecurityRuleSchema),
 	}
 }

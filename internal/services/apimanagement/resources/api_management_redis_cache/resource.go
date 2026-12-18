@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: apiManagementRedisCacheSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementRedisCacheSchema),
 	}
 }

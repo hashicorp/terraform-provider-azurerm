@@ -29,38 +29,40 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Availability Set.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Availability Set.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"platform_update_domain_count": {
-				Description: "The number of update domains that are used.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"platform_update_domain_count": {
+					Description: "The number of update domains that are used.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"platform_fault_domain_count": {
-				Description: "The number of fault domains that are used.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"platform_fault_domain_count": {
+					Description: "The number of fault domains that are used.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"managed": {
-				Description: "Whether the Availability Set is managed.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"managed": {
+					Description: "Whether the Availability Set is managed.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

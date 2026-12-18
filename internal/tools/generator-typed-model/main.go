@@ -30,7 +30,7 @@ func main() {
 	}
 
 	f := jen.NewFile("main")
-	modelStmts := modelForSchemaMap(snake2Camel(strings.TrimPrefix(rt, "azurerm_"))+"Model", resource.Schema)
+	modelStmts := modelForSchemaMap(snake2Camel(strings.TrimPrefix(rt, "azurerm_"))+"Model", resource.SchemaMap())
 	for _, stmt := range modelStmts {
 		f.Add(pointer.To(stmt))
 	}

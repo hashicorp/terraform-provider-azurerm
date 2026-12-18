@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: netappPoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(netappPoolSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			// `cool_access_enabled` cannot be disabled

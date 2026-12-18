@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			pluginsdk.CustomizeDiffShim(validateSearchServiceApiAccessControlRbac),
 		),
 
-		Schema: searchServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(searchServiceSchema),
 	}
 }

@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.ApplicationGroupV0ToV1{},
 		}),
 
-		Schema: virtualDesktopApplicationGroupSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualDesktopApplicationGroupSchema),
 	}
 }

@@ -28,56 +28,58 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Virtual Wan.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"allow_branch_to_branch_traffic": {
-				Description: "Whether branch-to-branch traffic is allowed.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-			"disable_vpn_encryption": {
-				Description: "Whether VPN Encryption is disabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-			"office365_local_breakout_category": {
-				Description: "The Office365 Local Breakout Category.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"sku": {
-				Description: "Type of Virtual Wan (Basic or Standard).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-			"virtual_hub_ids": {
-				Description: "A list of Virtual Hubs IDs attached to this Virtual WAN.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Virtual Wan.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
-			"vpn_site_ids": {
-				Description: "A list of VPN Site IDs attached to this Virtual WAN.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+
+				"allow_branch_to_branch_traffic": {
+					Description: "Whether branch-to-branch traffic is allowed.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
 				},
-			},
+				"disable_vpn_encryption": {
+					Description: "Whether VPN Encryption is disabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+				"office365_local_breakout_category": {
+					Description: "The Office365 Local Breakout Category.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"sku": {
+					Description: "Type of Virtual Wan (Basic or Standard).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+				"virtual_hub_ids": {
+					Description: "A list of Virtual Hubs IDs attached to this Virtual WAN.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+				"vpn_site_ids": {
+					Description: "A list of VPN Site IDs attached to this Virtual WAN.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

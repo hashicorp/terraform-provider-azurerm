@@ -20,21 +20,23 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"billing_account_name": {
-				Description:  "The Billing Account Name of the Enterprise Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"billing_account_name": {
+					Description:  "The Billing Account Name of the Enterprise Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"enrollment_account_name": {
-				Description:  "The Enrollment Account Name in the above Enterprise Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-		},
+				"enrollment_account_name": {
+					Description:  "The Enrollment Account Name in the above Enterprise Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
+			}
+		}),
 	}
 }
 

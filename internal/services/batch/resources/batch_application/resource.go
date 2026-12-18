@@ -31,7 +31,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&application.ApplicationId{}),
 
-		Schema: batchApplicationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(batchApplicationSchema),
 
 		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&application.ApplicationId{}),

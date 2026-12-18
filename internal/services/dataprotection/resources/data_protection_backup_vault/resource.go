@@ -34,7 +34,7 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&backupvaultresources.BackupVaultId{}),
 		},
 
-		Schema: dataProtectionBackupVaultSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dataProtectionBackupVaultSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 

@@ -40,6 +40,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.BuildPackBindingV0ToV1{},
 		}),
 
-		Schema: springCloudBuildPackBindingSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(springCloudBuildPackBindingSchema),
 	}
 }

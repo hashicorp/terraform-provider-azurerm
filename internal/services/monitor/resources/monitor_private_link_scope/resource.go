@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: monitorPrivateLinkScopeSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(monitorPrivateLinkScopeSchema),
 	}
 }

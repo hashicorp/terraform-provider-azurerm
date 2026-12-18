@@ -44,6 +44,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.SubnetId{}),
 		},
 
-		Schema: subnetSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(subnetSchema),
 	}
 }

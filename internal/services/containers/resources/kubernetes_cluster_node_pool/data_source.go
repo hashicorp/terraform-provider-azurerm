@@ -32,166 +32,168 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Kubernetes Cluster Node Pool.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.KubernetesAgentPoolName,
-			},
-
-			"kubernetes_cluster_name": {
-				Description:  "The Name of the Kubernetes Cluster where this Node Pool is located.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"auto_scaling_enabled": {
-				Description: "Whether this Node Pool has Auto-Scaling enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"eviction_policy": {
-				Description: "The eviction policy used for Virtual Machines in the Virtual Machine Scale Set, when `priority` is set to `Spot`.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"gpu_driver": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
-
-			"max_count": {
-				Description: "The maximum number of Nodes allowed when auto-scaling is enabled.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"max_pods": {
-				Description: "The maximum number of Pods allowed on each Node in this Node Pool.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"mode": {
-				Description: "The Mode for this Node Pool, specifying how these Nodes should be used (for either System or User resources).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"min_count": {
-				Description: "The minimum number of Nodes allowed when auto-scaling is enabled.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"node_count": {
-				Description: "The current number of Nodes in the Node Pool.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
-
-			"node_labels": {
-				Description: "A map of Kubernetes Labels applied to each Node in this Node Pool.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Kubernetes Cluster Node Pool.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.KubernetesAgentPoolName,
 				},
-			},
 
-			"node_public_ip_enabled": {
-				Description: "Whether nodes in this Node Pool have a Public IP Address.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"node_public_ip_prefix_id": {
-				Description: "Resource ID for the Public IP Addresses Prefix for the nodes in this Agent Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"node_taints": {
-				Description: "A map of Kubernetes Taints applied to each Node in this Node Pool.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"kubernetes_cluster_name": {
+					Description:  "The Name of the Kubernetes Cluster where this Node Pool is located.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
 
-			"node_image_version": {
-				Description: "The current node image version running on this Node Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"orchestrator_version": {
-				Description: "The version of Kubernetes configured on each Node in this Node Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"auto_scaling_enabled": {
+					Description: "Whether this Node Pool has Auto-Scaling enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"os_disk_size_gb": {
-				Description: "The size of the OS Disk on each Node in this Node Pool.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"eviction_policy": {
+					Description: "The eviction policy used for Virtual Machines in the Virtual Machine Scale Set, when `priority` is set to `Spot`.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"os_disk_type": {
-				Description: "The type of the OS Disk on each Node in this Node Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"gpu_driver": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"os_type": {
-				Description: "The operating system used on each Node in this Node Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"max_count": {
+					Description: "The maximum number of Nodes allowed when auto-scaling is enabled.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"priority": {
-				Description: "The priority of the Virtual Machines in the Virtual Machine Scale Set backing this Node Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"max_pods": {
+					Description: "The maximum number of Pods allowed on each Node in this Node Pool.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"proximity_placement_group_id": {
-				Description: "The ID of the Proximity Placement Group where the Virtual Machine Scale Set backing this Node Pool will be placed.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"mode": {
+					Description: "The Mode for this Node Pool, specifying how these Nodes should be used (for either System or User resources).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"spot_max_price": {
-				Description: "The maximum price being paid for Virtual Machines in this Scale Set. `-1` means the current on-demand price for a Virtual Machine.",
-				Type:        pluginsdk.TypeFloat,
-				Computed:    true,
-			},
+				"min_count": {
+					Description: "The minimum number of Nodes allowed when auto-scaling is enabled.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"node_count": {
+					Description: "The current number of Nodes in the Node Pool.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"upgrade_settings": helpers.UpgradeSettingsForDataSourceSchema(),
+				"node_labels": {
+					Description: "A map of Kubernetes Labels applied to each Node in this Node Pool.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"vm_size": {
-				Description: "The size of the Virtual Machines used in the Virtual Machine Scale Set backing this Node Pool.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"node_public_ip_enabled": {
+					Description: "Whether nodes in this Node Pool have a Public IP Address.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"vnet_subnet_id": {
-				Description: "The ID of the Subnet in which this Node Pool exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"node_public_ip_prefix_id": {
+					Description: "Resource ID for the Public IP Addresses Prefix for the nodes in this Agent Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"zones": commonschema.ZonesMultipleComputed(),
-		},
+				"node_taints": {
+					Description: "A map of Kubernetes Taints applied to each Node in this Node Pool.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"node_image_version": {
+					Description: "The current node image version running on this Node Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"orchestrator_version": {
+					Description: "The version of Kubernetes configured on each Node in this Node Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"os_disk_size_gb": {
+					Description: "The size of the OS Disk on each Node in this Node Pool.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
+
+				"os_disk_type": {
+					Description: "The type of the OS Disk on each Node in this Node Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"os_type": {
+					Description: "The operating system used on each Node in this Node Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"priority": {
+					Description: "The priority of the Virtual Machines in the Virtual Machine Scale Set backing this Node Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"proximity_placement_group_id": {
+					Description: "The ID of the Proximity Placement Group where the Virtual Machine Scale Set backing this Node Pool will be placed.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"spot_max_price": {
+					Description: "The maximum price being paid for Virtual Machines in this Scale Set. `-1` means the current on-demand price for a Virtual Machine.",
+					Type:        pluginsdk.TypeFloat,
+					Computed:    true,
+				},
+
+				"tags": commonschema.TagsDataSource(),
+
+				"upgrade_settings": helpers.UpgradeSettingsForDataSourceSchema(),
+
+				"vm_size": {
+					Description: "The size of the Virtual Machines used in the Virtual Machine Scale Set backing this Node Pool.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"vnet_subnet_id": {
+					Description: "The ID of the Subnet in which this Node Pool exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"zones": commonschema.ZonesMultipleComputed(),
+			}
+		}),
 	}
 }
 

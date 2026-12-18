@@ -30,57 +30,59 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the public IP prefix.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the public IP prefix.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"custom_ip_prefix_id": {
-				Description: "The Custom IP Prefix ID associated with the Public IP Prefix.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"custom_ip_prefix_id": {
+					Description: "The Custom IP Prefix ID associated with the Public IP Prefix.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"ip_version": {
-				Description: "The IP Version in use.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"ip_version": {
+					Description: "The IP Version in use.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku": {
-				Description: "The SKU of the Public IP Prefix.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku": {
+					Description: "The SKU of the Public IP Prefix.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku_tier": {
-				Description: "The SKU Tier of the Public IP.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_tier": {
+					Description: "The SKU Tier of the Public IP.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"prefix_length": {
-				Description: "The number of bits of the prefix.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"prefix_length": {
+					Description: "The number of bits of the prefix.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"ip_prefix": {
-				Description: "The Public IP address range, in CIDR notation.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"ip_prefix": {
+					Description: "The Public IP address range, in CIDR notation.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"zones": commonschema.ZonesMultipleComputed(),
+				"zones": commonschema.ZonesMultipleComputed(),
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

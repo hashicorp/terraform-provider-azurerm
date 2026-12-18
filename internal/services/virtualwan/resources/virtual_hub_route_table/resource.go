@@ -35,6 +35,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.HubRouteTableId{}),
 		},
 
-		Schema: virtualHubRouteTableSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualHubRouteTableSchema),
 	}
 }

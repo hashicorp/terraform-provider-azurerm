@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.StorageTableEntityV0ToV1{},
 		}),
 
-		Schema: storageTableEntitySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageTableEntitySchema),
 	}
 }

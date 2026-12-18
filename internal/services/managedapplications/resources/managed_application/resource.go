@@ -33,6 +33,6 @@ func RegisterResource() *pluginsdk.Resource {
 			pluginsdk.CustomizeDiffShim(resourceManagedApplicationCustomizeDiff),
 		),
 
-		Schema: resourceManagedApplicationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceManagedApplicationSchema),
 	}
 }

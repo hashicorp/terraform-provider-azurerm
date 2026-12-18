@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: logicAppIntegrationAccountPartnerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(logicAppIntegrationAccountPartnerSchema),
 	}
 }

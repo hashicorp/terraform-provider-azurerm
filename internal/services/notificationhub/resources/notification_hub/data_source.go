@@ -27,76 +27,78 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The Name of the Notification Hub.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The Name of the Notification Hub.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"namespace_name": {
-				Description: "The Name of the Notification Hub Namespace which contains the Notification Hub.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+				"namespace_name": {
+					Description: "The Name of the Notification Hub Namespace which contains the Notification Hub.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"apns_credential": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"application_mode": {
-							Description: "The Application Mode which defines which server the APNS Messages should be sent to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"bundle_id": {
-							Description: "The Bundle ID of the iOS/macOS application to send push notifications for, such as `com.hashicorp.example`.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"key_id": {
-							Description: "The Apple Push Notifications Service (APNS) Key.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						// Team ID (within Apple & the Portal) == "AppID" (within the API)
-						"team_id": {
-							Description: "The ID of the team the Token belongs to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"token": {
-							Description: "The Push Token associated with the Apple Developer Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
+				"apns_credential": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"application_mode": {
+								Description: "The Application Mode which defines which server the APNS Messages should be sent to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"bundle_id": {
+								Description: "The Bundle ID of the iOS/macOS application to send push notifications for, such as `com.hashicorp.example`.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"key_id": {
+								Description: "The Apple Push Notifications Service (APNS) Key.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							// Team ID (within Apple & the Portal) == "AppID" (within the API)
+							"team_id": {
+								Description: "The ID of the team the Token belongs to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"token": {
+								Description: "The Push Token associated with the Apple Developer Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
 						},
 					},
 				},
-			},
 
-			"gcm_credential": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"api_key": {
-							Description: "The API Key associated with the Google Cloud Messaging service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
+				"gcm_credential": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"api_key": {
+								Description: "The API Key associated with the Google Cloud Messaging service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
 						},
 					},
 				},
-			},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

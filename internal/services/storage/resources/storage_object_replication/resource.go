@@ -32,6 +32,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: storageObjectReplicationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageObjectReplicationSchema),
 	}
 }

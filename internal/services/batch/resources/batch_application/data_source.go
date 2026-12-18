@@ -26,41 +26,43 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Application.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ApplicationName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Application.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ApplicationName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"account_name": {
-				Description:  "The name of the Batch Account.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.AccountName,
-			},
+				"account_name": {
+					Description:  "The name of the Batch Account.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.AccountName,
+				},
 
-			"allow_updates": {
-				Description: "Whether packages within the application may be overwritten using the same version string.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"allow_updates": {
+					Description: "Whether packages within the application may be overwritten using the same version string.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"default_version": {
-				Description: "The package to use if a client requests the application but does not specify a version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"default_version": {
+					Description: "The package to use if a client requests the application but does not specify a version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"display_name": {
-				Description: "The display name for the application.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"display_name": {
+					Description: "The display name for the application.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

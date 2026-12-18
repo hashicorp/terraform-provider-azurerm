@@ -28,95 +28,97 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this PostgreSQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this PostgreSQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"administrator_login": {
-				Description: "The Administrator login for the PostgreSQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"administrator_login": {
+					Description: "The Administrator login for the PostgreSQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"auto_grow_enabled": {
-				Description: "Whether the storage auto grow for PostgreSQL Flexible Server is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"auto_grow_enabled": {
+					Description: "Whether the storage auto grow for PostgreSQL Flexible Server is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"sku_name": {
-				Description: "The SKU Name for the PostgreSQL Flexible Server. The name of the SKU, follows the `tier` + `name` pattern (e.g. `B_Standard_B1ms`, `GP_Standard_D2s_v3`, `MO_Standard_E4s_v3`).",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU Name for the PostgreSQL Flexible Server. The name of the SKU, follows the `tier` + `name` pattern (e.g. `B_Standard_B1ms`, `GP_Standard_D2s_v3`, `MO_Standard_E4s_v3`).",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"storage_mb": {
-				Description: "The max storage allowed for the PostgreSQL Flexible Server.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"storage_mb": {
+					Description: "The max storage allowed for the PostgreSQL Flexible Server.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"version": {
-				Description: "The version of PostgreSQL Flexible Server to use.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"version": {
+					Description: "The version of PostgreSQL Flexible Server to use.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"delegated_subnet_id": {
-				Description: "The ID of the Virtual Network subnet to create the PostgreSQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"delegated_subnet_id": {
+					Description: "The ID of the Virtual Network subnet to create the PostgreSQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"backup_retention_days": {
-				Description: "The backup retention days for the PostgreSQL Flexible Server.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"backup_retention_days": {
+					Description: "The backup retention days for the PostgreSQL Flexible Server.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"fqdn": {
-				Description: "The FQDN of the PostgreSQL Flexible Server.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"fqdn": {
+					Description: "The FQDN of the PostgreSQL Flexible Server.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"public_network_access_enabled": {
-				Description: "Whether public network access is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"public_network_access_enabled": {
+					Description: "Whether public network access is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
+				"tags": commonschema.TagsDataSource(),
 
-			"high_availability": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"mode": {
-							Description: "The high availability mode of the PostgreSQL Flexible Server.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"high_availability": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"mode": {
+								Description: "The high availability mode of the PostgreSQL Flexible Server.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"standby_availability_zone": {
-							Description: "The Availability Zone of the standby Flexible Server.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"standby_availability_zone": {
+								Description: "The Availability Zone of the standby Flexible Server.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"zone": commonschema.ZoneSingleComputed(),
-		},
+				"zone": commonschema.ZoneSingleComputed(),
+			}
+		}),
 	}
 }
 

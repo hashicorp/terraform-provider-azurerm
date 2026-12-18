@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&virtualwans.HubVirtualNetworkConnectionId{}),
 		},
 
-		Schema: virtualHubConnectionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualHubConnectionSchema),
 	}
 }

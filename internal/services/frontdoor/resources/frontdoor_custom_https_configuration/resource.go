@@ -57,7 +57,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(6 * time.Hour),
 		},
 
-		Schema: frontdoorCustomHttpsConfigurationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(frontdoorCustomHttpsConfigurationSchema),
 
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(customizeHttpsConfigurationCustomizeDiff),
 

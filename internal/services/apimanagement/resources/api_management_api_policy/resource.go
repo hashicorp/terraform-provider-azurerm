@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			1: migration.ApiManagementApiPolicyV1ToV2{},
 		}),
 
-		Schema: apiManagementApiPolicySchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(apiManagementApiPolicySchema),
 	}
 }

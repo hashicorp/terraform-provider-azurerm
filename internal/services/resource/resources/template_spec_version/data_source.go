@@ -29,31 +29,33 @@ func RegisterDataSource() *pluginsdk.Resource {
 		},
 
 		// lintignore:S033
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Template Spec.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.TemplateSpecName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Template Spec.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.TemplateSpecName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"version": {
-				Description:  "The Version Name of the Template Spec.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.TemplateSpecVersionName,
-			},
+				"version": {
+					Description:  "The Version Name of the Template Spec.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.TemplateSpecVersionName,
+				},
 
-			"template_body": {
-				Description: "The ARM Template body of the Template Spec Version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"template_body": {
+					Description: "The ARM Template body of the Template Spec Version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

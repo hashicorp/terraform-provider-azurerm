@@ -32,245 +32,247 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Redis Cache.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Redis Cache.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"zones": commonschema.ZonesMultipleComputed(),
+				"zones": commonschema.ZonesMultipleComputed(),
 
-			"capacity": {
-				Description: "The size of the Redis Cache deployed.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"capacity": {
+					Description: "The size of the Redis Cache deployed.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"family": {
-				Description: "The SKU family/pricing group used.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"family": {
+					Description: "The SKU family/pricing group used.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku_name": {
-				Description: "The SKU of Redis used.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The SKU of Redis used.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"minimum_tls_version": {
-				Description: "The minimum TLS version.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"minimum_tls_version": {
+					Description: "The minimum TLS version.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"shard_count": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
-			},
+				"shard_count": {
+					Type:     pluginsdk.TypeInt,
+					Computed: true,
+				},
 
-			"non_ssl_port_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"non_ssl_port_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"subnet_id": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"subnet_id": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"private_static_ip_address": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"private_static_ip_address": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"redis_configuration": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"active_directory_authentication_enabled": {
-							Description: "Whether Microsoft Entra (AAD) authentication is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"maxclients": {
-							Type:     pluginsdk.TypeInt,
-							Computed: true,
-						},
+				"redis_configuration": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"active_directory_authentication_enabled": {
+								Description: "Whether Microsoft Entra (AAD) authentication is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"maxclients": {
+								Type:     pluginsdk.TypeInt,
+								Computed: true,
+							},
 
-						"maxmemory_delta": {
-							Description: "The max-memory delta for this Redis instance.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"maxmemory_delta": {
+								Description: "The max-memory delta for this Redis instance.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"maxmemory_reserved": {
-							Description: "The value in megabytes reserved for non-cache usage e.g. failover.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"maxmemory_reserved": {
+								Description: "The value in megabytes reserved for non-cache usage e.g. failover.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"maxmemory_policy": {
-							Description: "How Redis will select what to remove when `maxmemory` is reached.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"maxmemory_policy": {
+								Description: "How Redis will select what to remove when `maxmemory` is reached.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"maxfragmentationmemory_reserved": {
-							Description: "Value in megabytes reserved to accommodate for memory fragmentation.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"maxfragmentationmemory_reserved": {
+								Description: "Value in megabytes reserved to accommodate for memory fragmentation.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"rdb_backup_enabled": {
-							Description: "Whether Backup is Enabled. Only supported on Premium SKUs.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"rdb_backup_enabled": {
+								Description: "Whether Backup is Enabled. Only supported on Premium SKUs.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"rdb_backup_frequency": {
-							Description: "The Backup Frequency in Minutes. Only supported on Premium SKUs.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"rdb_backup_frequency": {
+								Description: "The Backup Frequency in Minutes. Only supported on Premium SKUs.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"rdb_backup_max_snapshot_count": {
-							Description: "The maximum number of snapshots that can be created as a backup.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"rdb_backup_max_snapshot_count": {
+								Description: "The maximum number of snapshots that can be created as a backup.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"rdb_storage_connection_string": {
-							Description: "The Connection String to the Storage Account. Only supported for Premium SKUs.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-							Sensitive:   true,
-						},
+							"rdb_storage_connection_string": {
+								Description: "The Connection String to the Storage Account. Only supported for Premium SKUs.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+								Sensitive:   true,
+							},
 
-						"notify_keyspace_events": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
+							"notify_keyspace_events": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 
-						"aof_backup_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
+							"aof_backup_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 
-						"aof_storage_connection_string_0": {
-							Type:      pluginsdk.TypeString,
-							Computed:  true,
-							Sensitive: true,
-						},
+							"aof_storage_connection_string_0": {
+								Type:      pluginsdk.TypeString,
+								Computed:  true,
+								Sensitive: true,
+							},
 
-						"aof_storage_connection_string_1": {
-							Type:      pluginsdk.TypeString,
-							Computed:  true,
-							Sensitive: true,
-						},
-						"authentication_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
-						},
-						"storage_account_subscription_id": {
-							Description: "The ID of the Subscription containing the Storage Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"data_persistence_authentication_method": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							"aof_storage_connection_string_1": {
+								Type:      pluginsdk.TypeString,
+								Computed:  true,
+								Sensitive: true,
+							},
+							"authentication_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
+							"storage_account_subscription_id": {
+								Description: "The ID of the Subscription containing the Storage Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"data_persistence_authentication_method": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"patch_schedule": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"day_of_week": {
-							Description: "The Weekday name for the patch item.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"patch_schedule": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"day_of_week": {
+								Description: "The Weekday name for the patch item.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"maintenance_window": {
-							Description: "The ISO 8601 timespan which specifies the amount of time the Redis Cache can be updated.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"maintenance_window": {
+								Description: "The ISO 8601 timespan which specifies the amount of time the Redis Cache can be updated.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"start_hour_utc": {
-							Description: "The Start Hour for maintenance in UTC.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+							"start_hour_utc": {
+								Description: "The Start Hour for maintenance in UTC.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"hostname": {
-				Description: "The Hostname of the Redis Instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"hostname": {
+					Description: "The Hostname of the Redis Instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"port": {
-				Description: "The non-SSL Port of the Redis Instance.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"port": {
+					Description: "The non-SSL Port of the Redis Instance.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"ssl_port": {
-				Description: "The SSL Port of the Redis Instance.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"ssl_port": {
+					Description: "The SSL Port of the Redis Instance.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"primary_access_key": {
-				Description: "The Primary Access Key for the Redis Instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_access_key": {
+					Description: "The Primary Access Key for the Redis Instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_access_key": {
-				Description: "The Secondary Access Key for the Redis Instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_access_key": {
+					Description: "The Secondary Access Key for the Redis Instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string": {
-				Description: "The primary connection string of the Redis Instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string": {
+					Description: "The primary connection string of the Redis Instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The secondary connection string of the Redis Instance.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_connection_string": {
+					Description: "The secondary connection string of the Redis Instance.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"access_keys_authentication_enabled": {
-				Description: "Whether access key authentication is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"access_keys_authentication_enabled": {
+					Description: "Whether access key authentication is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

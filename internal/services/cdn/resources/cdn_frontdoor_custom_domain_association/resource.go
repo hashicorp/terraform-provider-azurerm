@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}, importCdnFrontDoorCustomDomainAssociation()),
 
-		Schema: cdnFrontdoorCustomDomainAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorCustomDomainAssociationSchema),
 	}
 }

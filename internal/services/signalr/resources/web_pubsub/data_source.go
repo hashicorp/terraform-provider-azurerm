@@ -29,143 +29,145 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the Web Pubsub service.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the Web Pubsub service.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": {
-				Description: "The Azure location where the Web Pubsub service exists.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"location": {
+					Description: "The Azure location where the Web Pubsub service exists.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"sku": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"sku": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"capacity": {
-				Type:     pluginsdk.TypeInt,
-				Computed: true,
-			},
+				"capacity": {
+					Type:     pluginsdk.TypeInt,
+					Computed: true,
+				},
 
-			"public_port": {
-				Description: "The publicly accessible port of the Web Pubsub service which is designed for browser/client use.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"public_port": {
+					Description: "The publicly accessible port of the Web Pubsub service which is designed for browser/client use.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"server_port": {
-				Description: "The publicly accessible port of the Web Pubsub service which is designed for customer server side use.",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"server_port": {
+					Description: "The publicly accessible port of the Web Pubsub service which is designed for customer server side use.",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"hostname": {
-				Description: "The FQDN of the Web Pubsub service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"hostname": {
+					Description: "The FQDN of the Web Pubsub service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"primary_access_key": {
-				Description: "The primary access key of the Web Pubsub service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_access_key": {
+					Description: "The primary access key of the Web Pubsub service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_access_key": {
-				Description: "The secondary access key of the Web Pubsub service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_access_key": {
+					Description: "The secondary access key of the Web Pubsub service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_connection_string": {
-				Description: "The primary connection string of the Web Pubsub service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_connection_string": {
+					Description: "The primary connection string of the Web Pubsub service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_connection_string": {
-				Description: "The secondary connection string of the Web Pubsub service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_connection_string": {
+					Description: "The secondary connection string of the Web Pubsub service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"local_auth_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"local_auth_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"aad_auth_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"aad_auth_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"public_network_access_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"public_network_access_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"tls_client_cert_enabled": {
-				Type:     pluginsdk.TypeBool,
-				Computed: true,
-			},
+				"tls_client_cert_enabled": {
+					Type:     pluginsdk.TypeBool,
+					Computed: true,
+				},
 
-			"live_trace": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"enabled": {
-							Description: "Whether the live trace is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+				"live_trace": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"enabled": {
+								Description: "Whether the live trace is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"connectivity_logs_enabled": {
-							Description: "Whether the log category `ConnectivityLogs` is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"connectivity_logs_enabled": {
+								Description: "Whether the log category `ConnectivityLogs` is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"messaging_logs_enabled": {
-							Description: "Whether the log category `MessagingLogs` is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
+							"messaging_logs_enabled": {
+								Description: "Whether the log category `MessagingLogs` is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 
-						"http_request_logs_enabled": {
-							Description: "Whether the log category `HttpRequestLogs` is enabled.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+							"http_request_logs_enabled": {
+								Description: "Whether the log category `HttpRequestLogs` is enabled.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
-			"external_ip": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"external_ip": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"version": {
-				Type:     pluginsdk.TypeString,
-				Computed: true,
-			},
+				"version": {
+					Type:     pluginsdk.TypeString,
+					Computed: true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(60 * time.Minute),
 		},
 
-		Schema: mssqlServerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(mssqlServerSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.CustomizeDiffShim(msSqlMinimumTLSVersionDiff),

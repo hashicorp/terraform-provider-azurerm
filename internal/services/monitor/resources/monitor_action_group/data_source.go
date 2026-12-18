@@ -26,369 +26,371 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Action Group.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Action Group.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"short_name": {
-				Description: "The short name of the action group.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"short_name": {
+					Description: "The short name of the action group.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"enabled": {
-				Description: "Whether this action group is enabled.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"enabled": {
+					Description: "Whether this action group is enabled.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"email_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the email receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"email_address": {
-							Description: "The email address of this receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"email_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the email receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"email_address": {
+								Description: "The email address of this receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"itsm_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the ITSM receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"workspace_id": {
-							Description: "The Azure Log Analytics Workspace ID where this connection is defined.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"connection_id": {
-							Description: "The unique connection identifier of the ITSM connection.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"ticket_configuration": {
-							Description: "A JSON blob for the configurations of the ITSM action. CreateMultipleWorkItems option will be part of this blob as well.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"region": {
-							Description: "The region of the workspace.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"itsm_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the ITSM receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"workspace_id": {
+								Description: "The Azure Log Analytics Workspace ID where this connection is defined.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"connection_id": {
+								Description: "The unique connection identifier of the ITSM connection.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"ticket_configuration": {
+								Description: "A JSON blob for the configurations of the ITSM action. CreateMultipleWorkItems option will be part of this blob as well.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"region": {
+								Description: "The region of the workspace.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"azure_app_push_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Azure app push receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"email_address": {
-							Description: "The email address of the user signed into the mobile app who will receive push notifications from this receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"azure_app_push_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Azure app push receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"email_address": {
+								Description: "The email address of the user signed into the mobile app who will receive push notifications from this receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"sms_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the SMS receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"country_code": {
-							Description: "The country code of the SMS receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"phone_number": {
-							Description: "The phone number of the SMS receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"sms_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the SMS receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"country_code": {
+								Description: "The country code of the SMS receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"phone_number": {
+								Description: "The phone number of the SMS receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"webhook_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the webhook receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"service_uri": {
-							Description: "The URI where webhooks should be sent.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"aad_auth": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Resource{
-								Schema: map[string]*pluginsdk.Schema{
-									"object_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
+				"webhook_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the webhook receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"service_uri": {
+								Description: "The URI where webhooks should be sent.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"aad_auth": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Resource{
+									Schema: map[string]*pluginsdk.Schema{
+										"object_id": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 
-									"identifier_uri": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
-									},
+										"identifier_uri": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 
-									"tenant_id": {
-										Type:     pluginsdk.TypeString,
-										Computed: true,
+										"tenant_id": {
+											Type:     pluginsdk.TypeString,
+											Computed: true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
 
-			"automation_runbook_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Automation Runbook receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"automation_account_id": {
-							Description: "The Automation Account ID which holds this runbook and authenticates to Azure resources.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"runbook_name": {
-							Description: "The name for this runbook.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"webhook_resource_id": {
-							Description: "The resource ID for webhook linked to this runbook.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"is_global_runbook": {
-							Description: "Whether this instance is global runbook.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"service_uri": {
-							Description: "The URI where webhooks should be sent.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"automation_runbook_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Automation Runbook receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"automation_account_id": {
+								Description: "The Automation Account ID which holds this runbook and authenticates to Azure resources.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"runbook_name": {
+								Description: "The name for this runbook.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"webhook_resource_id": {
+								Description: "The resource ID for webhook linked to this runbook.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"is_global_runbook": {
+								Description: "Whether this instance is global runbook.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"service_uri": {
+								Description: "The URI where webhooks should be sent.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"voice_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the voice receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"country_code": {
-							Description: "The country code of the voice receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"phone_number": {
-							Description: "The phone number of the voice receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"voice_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the voice receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"country_code": {
+								Description: "The country code of the voice receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"phone_number": {
+								Description: "The phone number of the voice receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"logic_app_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Logic App receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"resource_id": {
-							Description: "The Azure resource ID of the Logic App.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"callback_url": {
-							Description: "The callback URL where HTTP request sent to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"logic_app_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Logic App receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"resource_id": {
+								Description: "The Azure resource ID of the Logic App.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"callback_url": {
+								Description: "The callback URL where HTTP request sent to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"azure_function_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the Azure Function receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"function_app_resource_id": {
-							Description: "The Azure resource ID of the Function App.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"function_name": {
-							Description: "The function name in the Function App.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"http_trigger_url": {
-							Description: "The HTTP trigger URL where HTTP request sent to.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"azure_function_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the Azure Function receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"function_app_resource_id": {
+								Description: "The Azure resource ID of the Function App.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"function_name": {
+								Description: "The function name in the Function App.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"http_trigger_url": {
+								Description: "The HTTP trigger URL where HTTP request sent to.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"arm_role_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the ARM role receiver.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"role_id": {
-							Description: "The arm role ID.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+				"arm_role_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the ARM role receiver.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"role_id": {
+								Description: "The arm role ID.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"event_hub_receiver": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the EventHub Receiver, must be unique within action group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"event_hub_name": {
-							Description: "The name of the specific Event Hub queue.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"event_hub_namespace": {
-							Description: "The namespace name of the Event Hub.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"tenant_id": {
-							Description: "The Tenant ID for the subscription containing this Event Hub.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"use_common_alert_schema": {
-							Description: "Whether the common alert schema is used.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
-						},
-						"subscription_id": {
-							Description: "The ID for the subscription containing this Event Hub.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+				"event_hub_receiver": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the EventHub Receiver, must be unique within action group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"event_hub_name": {
+								Description: "The name of the specific Event Hub queue.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"event_hub_namespace": {
+								Description: "The namespace name of the Event Hub.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"tenant_id": {
+								Description: "The Tenant ID for the subscription containing this Event Hub.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"use_common_alert_schema": {
+								Description: "Whether the common alert schema is used.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
+							"subscription_id": {
+								Description: "The ID for the subscription containing this Event Hub.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

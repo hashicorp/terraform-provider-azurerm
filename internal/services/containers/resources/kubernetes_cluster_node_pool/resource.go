@@ -44,7 +44,7 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.KubernetesClusterNodePoolV0ToV1{},
 		}),
 
-		Schema: resourceKubernetesClusterNodePoolSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(resourceKubernetesClusterNodePoolSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffInSequence(
 			pluginsdk.ForceNewIfChange("os_sku", func(ctx context.Context, old, new, meta any) bool {

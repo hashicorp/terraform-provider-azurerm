@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func RegisterResource() *pluginsdk.Resource {
-	schema := map[string]*pluginsdk.Schema{
+func sentinelAutomationRuleResourceSchema() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The UUID which should be used for this Sentinel Automation Rule.",
 			Type:         pluginsdk.TypeString,
@@ -192,6 +192,9 @@ func RegisterResource() *pluginsdk.Resource {
 			},
 		},
 	}
+}
+
+func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Manages a Sentinel Automation Rule.",
 		Create:      resourceSentinelAutomationRuleCreateOrUpdate,
@@ -216,6 +219,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: schema,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(sentinelAutomationRuleResourceSchema),
 	}
 }

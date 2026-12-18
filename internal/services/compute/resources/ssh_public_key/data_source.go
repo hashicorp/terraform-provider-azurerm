@@ -29,27 +29,29 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of this SSH Public Key.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-				ValidateFunc: validation.StringMatch(
-					regexp.MustCompile(`^[-a-zA-Z0-9(_).]{1,128}$`),
-					"Public SSH Key name must be 1 - 128 characters long, can contain letters, numbers, underscores, dots and hyphens (but the first and last character must be a letter or number).",
-				),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of this SSH Public Key.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
+					ValidateFunc: validation.StringMatch(
+						regexp.MustCompile(`^[-a-zA-Z0-9(_).]{1,128}$`),
+						"Public SSH Key name must be 1 - 128 characters long, can contain letters, numbers, underscores, dots and hyphens (but the first and last character must be a letter or number).",
+					),
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"public_key": {
-				Description: "The SSH public key used to authenticate to a Virtual Machine through SSH.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"public_key": {
+					Description: "The SSH public key used to authenticate to a Virtual Machine through SSH.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

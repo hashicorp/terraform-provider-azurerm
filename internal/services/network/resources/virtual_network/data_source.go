@@ -30,79 +30,81 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Virtual Network.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"tags": commonschema.TagsDataSource(),
-
-			"address_space": {
-				Description: "The list of address spaces used by the Virtual Network.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Virtual Network.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
 				},
-			},
 
-			"advertised_gateway_prefixes": {
-				Description: "The list of CIDR prefixes that Azure gateways advertise to on-premises networks.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
-				},
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"dns_servers": {
-				Description: "The list of DNS servers used by the Virtual Network.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
-				},
-			},
+				"location": commonschema.LocationComputed(),
 
-			"guid": {
-				Description: "The GUID of the Virtual Network.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"tags": commonschema.TagsDataSource(),
 
-			"subnets": {
-				Description: "The list of name of the subnets that are attached to this Virtual Network.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"address_space": {
+					Description: "The list of address spaces used by the Virtual Network.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"vnet_peerings": {
-				Description: "A mapping of name - Virtual Network ID of the Virtual Network peerings.",
-				Type:        pluginsdk.TypeMap,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"advertised_gateway_prefixes": {
+					Description: "The list of CIDR prefixes that Azure gateways advertise to on-premises networks.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-			"vnet_peerings_addresses": {
-				Description: "A list of Virtual Network peerings IP addresses.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+
+				"dns_servers": {
+					Description: "The list of DNS servers used by the Virtual Network.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
-		},
+
+				"guid": {
+					Description: "The GUID of the Virtual Network.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"subnets": {
+					Description: "The list of name of the subnets that are attached to this Virtual Network.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"vnet_peerings": {
+					Description: "A mapping of name - Virtual Network ID of the Virtual Network peerings.",
+					Type:        pluginsdk.TypeMap,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+				"vnet_peerings_addresses": {
+					Description: "A list of Virtual Network peerings IP addresses.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+			}
+		}),
 	}
 }
 

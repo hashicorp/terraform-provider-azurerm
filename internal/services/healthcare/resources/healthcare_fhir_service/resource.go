@@ -36,6 +36,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: healthcareFhirServiceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(healthcareFhirServiceSchema),
 	}
 }

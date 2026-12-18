@@ -13,8 +13,8 @@ import (
 	"github.com/jackofallops/giovanni/storage/2023-11-03/file/files"
 )
 
-func RegisterResource() *pluginsdk.Resource {
-	schema := map[string]*pluginsdk.Schema{
+func storageShareFileSchema() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name (or path) of the File that should be created within this File Share.",
 			Type:        pluginsdk.TypeString,
@@ -94,6 +94,9 @@ func RegisterResource() *pluginsdk.Resource {
 
 		"metadata": helpers.MetaDataSchema(),
 	}
+}
+
+func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Manages a File within an Azure Storage File Share.",
 		Create:      resourceStorageShareFileCreate,
@@ -113,6 +116,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: schema,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(storageShareFileSchema),
 	}
 }

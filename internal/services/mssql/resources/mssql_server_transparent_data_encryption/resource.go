@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.MsSqlTransparentDataEncryptionV0ToV1{},
 		}),
 
-		Schema: mssqlServerTransparentDataEncryptionSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(mssqlServerTransparentDataEncryptionSchema),
 	}
 }

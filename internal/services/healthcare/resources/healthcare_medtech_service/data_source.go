@@ -32,47 +32,49 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Healthcare Med Tech Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.MedTechServiceName(),
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Healthcare Med Tech Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.MedTechServiceName(),
+				},
 
-			"workspace_id": {
-				Description:  "The ID of the Healthcare Workspace in which the Healthcare Med Tech Service exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: workspaces.ValidateWorkspaceID,
-			},
+				"workspace_id": {
+					Description:  "The ID of the Healthcare Workspace in which the Healthcare Med Tech Service exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: workspaces.ValidateWorkspaceID,
+				},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
-			"eventhub_namespace_name": {
-				Description: "The namespace name of the Event Hub of the Healthcare Med Tech Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"eventhub_namespace_name": {
+					Description: "The namespace name of the Event Hub of the Healthcare Med Tech Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"eventhub_name": {
-				Description: "The name of the Event Hub of the Healthcare Med Tech Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"eventhub_name": {
+					Description: "The name of the Event Hub of the Healthcare Med Tech Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"eventhub_consumer_group_name": {
-				Description: "The Consumer Group of the Event Hub of the Healthcare Med Tech Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"eventhub_consumer_group_name": {
+					Description: "The Consumer Group of the Event Hub of the Healthcare Med Tech Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"device_mapping_json": {
-				Description: "The Device Mappings of the Med Tech Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-		},
+				"device_mapping_json": {
+					Description: "The Device Mappings of the Med Tech Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+			}
+		}),
 	}
 }
 

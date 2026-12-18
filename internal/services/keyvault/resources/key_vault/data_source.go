@@ -31,161 +31,163 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Key Vault.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.VaultName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Key Vault.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.VaultName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"sku_name": {
-				Description: "The Name of the SKU used for this Key Vault.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"sku_name": {
+					Description: "The Name of the SKU used for this Key Vault.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"vault_uri": {
-				Description: "The URI of the vault for performing operations on keys and secrets.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"vault_uri": {
+					Description: "The URI of the vault for performing operations on keys and secrets.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tenant_id": {
-				Description: "The Azure Active Directory Tenant ID used for authenticating requests to the Key Vault.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"tenant_id": {
+					Description: "The Azure Active Directory Tenant ID used for authenticating requests to the Key Vault.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"access_policy": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"tenant_id": {
-							Description: "The Azure Active Directory Tenant ID used to authenticate requests for this Key Vault.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"object_id": {
-							Description: "An Object ID of a User, Service Principal or Security Group.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"application_id": {
-							Description: "The Object ID of an Azure Active Directory Application.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"certificate_permissions": {
-							Description: "A list of certificate permissions applicable to this Access Policy.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"access_policy": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"tenant_id": {
+								Description: "The Azure Active Directory Tenant ID used to authenticate requests for this Key Vault.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
-						"key_permissions": {
-							Description: "A list of key permissions applicable to this Access Policy.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"object_id": {
+								Description: "An Object ID of a User, Service Principal or Security Group.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
-						"secret_permissions": {
-							Description: "A list of secret permissions applicable to this Access Policy.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"application_id": {
+								Description: "The Object ID of an Azure Active Directory Application.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
-						},
-						"storage_permissions": {
-							Description: "A list of storage permissions applicable to this Access Policy.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"certificate_permissions": {
+								Description: "A list of certificate permissions applicable to this Access Policy.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"key_permissions": {
+								Description: "A list of key permissions applicable to this Access Policy.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"secret_permissions": {
+								Description: "A list of secret permissions applicable to this Access Policy.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"storage_permissions": {
+								Description: "A list of storage permissions applicable to this Access Policy.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
 						},
 					},
 				},
-			},
 
-			"enabled_for_deployment": {
-				Description: "Whether Azure Virtual Machines can retrieve certificates stored as secrets from the Key Vault.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"enabled_for_deployment": {
+					Description: "Whether Azure Virtual Machines can retrieve certificates stored as secrets from the Key Vault.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"enabled_for_disk_encryption": {
-				Description: "Whether Azure Disk Encryption can retrieve secrets from the Key Vault.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"enabled_for_disk_encryption": {
+					Description: "Whether Azure Disk Encryption can retrieve secrets from the Key Vault.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"enabled_for_template_deployment": {
-				Description: "Whether Azure Resource Manager can retrieve secrets from the Key Vault.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"enabled_for_template_deployment": {
+					Description: "Whether Azure Resource Manager can retrieve secrets from the Key Vault.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"rbac_authorization_enabled": {
-				Description: "Whether Role Based Access Control (RBAC) for authorization of data actions is enabled on this Key Vault.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"rbac_authorization_enabled": {
+					Description: "Whether Role Based Access Control (RBAC) for authorization of data actions is enabled on this Key Vault.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"network_acls": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"default_action": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"bypass": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
-						},
-						"ip_rules": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"network_acls": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"default_action": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
 							},
-						},
-						"virtual_network_subnet_ids": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"bypass": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+							"ip_rules": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"virtual_network_subnet_ids": {
+								Type:     pluginsdk.TypeList,
+								Computed: true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
 						},
 					},
 				},
-			},
 
-			"purge_protection_enabled": {
-				Description: "Whether purge protection is enabled on this Key Vault.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"purge_protection_enabled": {
+					Description: "Whether purge protection is enabled on this Key Vault.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"public_network_access_enabled": {
-				Description: "Whether public network access is enabled on this Key Vault.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"public_network_access_enabled": {
+					Description: "Whether public network access is enabled on this Key Vault.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

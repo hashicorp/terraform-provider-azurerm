@@ -31,129 +31,131 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Healthcare FHIR Service.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.FhirServiceName(),
-			},
-
-			"workspace_id": {
-				Description:  "The ID of the Healthcare Workspace in which the Healthcare FHIR Service exists.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: workspaces.ValidateWorkspaceID,
-			},
-
-			"location": commonschema.LocationComputed(),
-
-			"kind": {
-				Description: "The kind of the Healthcare FHIR Service.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"access_policy_object_ids": {
-				Description: "The list of the access policies of the service instance.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Healthcare FHIR Service.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.FhirServiceName(),
 				},
-			},
 
-			"authentication": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"authority": {
-							Description: "The Azure Active Directory (tenant) that serves as the authentication authority to access the service. Authority must be registered to Azure AD and in the following format: <https://{Azure-AD-endpoint}/{tenant-id}.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"workspace_id": {
+					Description:  "The ID of the Healthcare Workspace in which the Healthcare FHIR Service exists.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: workspaces.ValidateWorkspaceID,
+				},
 
-						"audience": {
-							Description: "The intended audience to receive authentication tokens for the service.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"location": commonschema.LocationComputed(),
 
-						"smart_proxy_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+				"kind": {
+					Description: "The kind of the Healthcare FHIR Service.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"access_policy_object_ids": {
+					Description: "The list of the access policies of the service instance.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"authentication": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"authority": {
+								Description: "The Azure Active Directory (tenant) that serves as the authentication authority to access the service. Authority must be registered to Azure AD and in the following format: <https://{Azure-AD-endpoint}/{tenant-id}.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"audience": {
+								Description: "The intended audience to receive authentication tokens for the service.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"smart_proxy_enabled": {
+								Type:     pluginsdk.TypeBool,
+								Computed: true,
+							},
 						},
 					},
 				},
-			},
 
-			"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
+				"identity": commonschema.SystemOrUserAssignedIdentityComputed(),
 
-			"container_registry_login_server_url": {
-				Description: "The list of azure container registry settings used for convert data operation of the service instance.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"container_registry_login_server_url": {
+					Description: "The list of azure container registry settings used for convert data operation of the service instance.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
 				},
-			},
 
-			"cors": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"allowed_origins": {
-							Description: "The set of origins to be allowed via CORS.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"cors": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"allowed_origins": {
+								Description: "The set of origins to be allowed via CORS.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
 
-						"allowed_headers": {
-							Description: "The set of headers to be allowed via CORS.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"allowed_headers": {
+								Description: "The set of headers to be allowed via CORS.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
 
-						"allowed_methods": {
-							Description: "The methods to be allowed via CORS.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+							"allowed_methods": {
+								Description: "The methods to be allowed via CORS.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
 							},
-						},
 
-						"max_age_in_seconds": {
-							Description: "The max age to be allowed via CORS.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+							"max_age_in_seconds": {
+								Description: "The max age to be allowed via CORS.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 
-						"credentials_allowed": {
-							Description: "Whether credentials are allowed via CORS.",
-							Type:        pluginsdk.TypeBool,
-							Computed:    true,
+							"credentials_allowed": {
+								Description: "Whether credentials are allowed via CORS.",
+								Type:        pluginsdk.TypeBool,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"configuration_export_storage_account_name": {
-				Description: "The name of the Storage Account which the operation configuration information is exported to.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"configuration_export_storage_account_name": {
+					Description: "The name of the Storage Account which the operation configuration information is exported to.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.Tags(),
-		},
+				"tags": commonschema.Tags(),
+			}
+		}),
 	}
 }
 

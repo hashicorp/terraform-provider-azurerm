@@ -28,39 +28,41 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "Name of the database migration project.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ProjectName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "Name of the database migration project.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ProjectName,
+				},
 
-			"service_name": {
-				Description:  "Name of the database migration service where resource belongs to.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validate.ServiceName,
-			},
+				"service_name": {
+					Description:  "Name of the database migration service where resource belongs to.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validate.ServiceName,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"location": commonschema.LocationComputed(),
+				"location": commonschema.LocationComputed(),
 
-			"source_platform": {
-				Description: "The platform type of the migration source.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"source_platform": {
+					Description: "The platform type of the migration source.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"target_platform": {
-				Description: "The platform type of the migration target.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"target_platform": {
+					Description: "The platform type of the migration target.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

@@ -36,65 +36,67 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of the Key Vault Secret.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: keyvault.ValidateNestedItemName,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of the Key Vault Secret.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: keyvault.ValidateNestedItemName,
+				},
 
-			"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
+				"key_vault_id": commonschema.ResourceIDReferenceRequired(&commonids.KeyVaultId{}, "Key Vault"),
 
-			"version": {
-				Description: "The version of the certificate to look up.",
-				Type:        pluginsdk.TypeString,
-				Optional:    true,
-				// Note: O+C because Azure returns a version in the ID, which is set into state
-				Computed: true,
-			},
+				"version": {
+					Description: "The version of the certificate to look up.",
+					Type:        pluginsdk.TypeString,
+					Optional:    true,
+					// Note: O+C because Azure returns a version in the ID, which is set into state
+					Computed: true,
+				},
 
-			// Computed
+				// Computed
 
-			"hex": {
-				Description: "The raw Key Vault Certificate data represented as a hexadecimal string.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"hex": {
+					Description: "The raw Key Vault Certificate data represented as a hexadecimal string.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"pem": {
-				Description: "The Key Vault Certificate in PEM format.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"pem": {
+					Description: "The Key Vault Certificate in PEM format.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"key": {
-				Description: "The Key Vault Certificate Key.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"key": {
+					Description: "The Key Vault Certificate Key.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"expires": {
-				Description: "Expiry date of certificate in RFC3339 format.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"expires": {
+					Description: "Expiry date of certificate in RFC3339 format.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"not_before": {
-				Description: "Not Before date of certificate in RFC3339 format.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
+				"not_before": {
+					Description: "Not Before date of certificate in RFC3339 format.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"certificates_count": {
-				Description: "Amount of certificates in the chain in case Key Vault Certificate is a bundle (e.g. has an intermediate certificate).",
-				Type:        pluginsdk.TypeInt,
-				Computed:    true,
-			},
+				"certificates_count": {
+					Description: "Amount of certificates in the chain in case Key Vault Certificate is a bundle (e.g. has an intermediate certificate).",
+					Type:        pluginsdk.TypeInt,
+					Computed:    true,
+				},
 
-			"tags": commonschema.TagsDataSource(),
-		},
+				"tags": commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

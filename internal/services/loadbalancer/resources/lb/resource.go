@@ -33,7 +33,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: lbSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(lbSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIf("frontend_ip_configuration", func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) bool {

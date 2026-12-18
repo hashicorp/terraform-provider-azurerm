@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: healthcareWorkspaceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(healthcareWorkspaceSchema),
 	}
 }

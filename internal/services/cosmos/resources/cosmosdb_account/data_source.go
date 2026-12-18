@@ -31,259 +31,261 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description: "The name of the CosmosDB Account.",
-				Type:        pluginsdk.TypeString,
-				Required:    true,
-			},
-
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-
-			"location": commonschema.LocationComputed(),
-
-			"tags": commonschema.TagsDataSource(),
-
-			"offer_type": {
-				Description: "The Offer Type to be used by this CosmosDB Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"kind": {
-				Description: "The Kind of the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"ip_range_filter": {
-				Description: "A list of IP ranges associated with this CosmosDB account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description: "The name of the CosmosDB Account.",
+					Type:        pluginsdk.TypeString,
+					Required:    true,
 				},
-			},
 
-			"free_tier_enabled": {
-				Description: "Whether the Free Tier pricing option is enabled for this CosmosDB Account. You can have up to one free tier Azure Cosmos DB account per Azure subscription.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
 
-			"automatic_failover_enabled": {
-				Description: "Whether automatic failover is enabled for this CosmosDB Account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
+				"location": commonschema.LocationComputed(),
 
-			"consistency_policy": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"consistency_level": {
-							Description: "The consistency level used by this CosmosDB Account.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"tags": commonschema.TagsDataSource(),
 
-						"max_interval_in_seconds": {
-							Description: "The amount of staleness in seconds tolerated by the CosmosDB Account.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
+				"offer_type": {
+					Description: "The Offer Type to be used by this CosmosDB Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-						"max_staleness_prefix": {
-							Description: "The number of stale requests tolerated by the CosmosDB Account.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
+				"kind": {
+					Description: "The Kind of the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
+
+				"ip_range_filter": {
+					Description: "A list of IP ranges associated with this CosmosDB account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
+
+				"free_tier_enabled": {
+					Description: "Whether the Free Tier pricing option is enabled for this CosmosDB Account. You can have up to one free tier Azure Cosmos DB account per Azure subscription.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"automatic_failover_enabled": {
+					Description: "Whether automatic failover is enabled for this CosmosDB Account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
+
+				"consistency_policy": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"consistency_level": {
+								Description: "The consistency level used by this CosmosDB Account.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+
+							"max_interval_in_seconds": {
+								Description: "The amount of staleness in seconds tolerated by the CosmosDB Account.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
+
+							"max_staleness_prefix": {
+								Description: "The number of stale requests tolerated by the CosmosDB Account.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"geo_location": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Description: "The ID of the location.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+				"geo_location": {
+					Type:     pluginsdk.TypeList,
+					Computed: true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Description: "The ID of the location.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"location": {
-							Description: "The name of the Azure region hosting replicated data.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
+							"location": {
+								Description: "The name of the Azure region hosting replicated data.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 
-						"failover_priority": {
-							Description: "The location's failover priority.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
-					},
-				},
-			},
-
-			"capabilities": {
-				Description: "Capabilities enabled on this Cosmos DB account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"name": {
-							Description: "The name of the capability.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+							"failover_priority": {
+								Description: "The location's failover priority.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"is_virtual_network_filter_enabled": {
-				Description: "Whether Virtual Network filtering is enabled for this Cosmos DB account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"virtual_network_rule": {
-				Description: "Subnets that are allowed to access this CosmosDB account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"id": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+				"capabilities": {
+					Description: "Capabilities enabled on this Cosmos DB account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"name": {
+								Description: "The name of the capability.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
 
-			"key_vault_key_id": {
-				Description: "The Key Vault Key URI for CMK encryption.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"multiple_write_locations_enabled": {
-				Description: "Whether multiple write locations are enabled for this Cosmos DB account.",
-				Type:        pluginsdk.TypeBool,
-				Computed:    true,
-			},
-
-			"endpoint": {
-				Description: "The endpoint used to connect to the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-			},
-
-			"read_endpoints": {
-				Description: "A list of read endpoints available for this CosmosDB account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"is_virtual_network_filter_enabled": {
+					Description: "Whether Virtual Network filtering is enabled for this Cosmos DB account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
 				},
-			},
 
-			"write_endpoints": {
-				Description: "A list of write endpoints available for this CosmosDB account.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Schema{
-					Type: pluginsdk.TypeString,
+				"virtual_network_rule": {
+					Description: "Subnets that are allowed to access this CosmosDB account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"id": {
+								Type:     pluginsdk.TypeString,
+								Computed: true,
+							},
+						},
+					},
 				},
-			},
 
-			"primary_key": {
-				Description: "The primary key for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"key_vault_key_id": {
+					Description: "The Key Vault Key URI for CMK encryption.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"secondary_key": {
-				Description: "The secondary key for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"multiple_write_locations_enabled": {
+					Description: "Whether multiple write locations are enabled for this Cosmos DB account.",
+					Type:        pluginsdk.TypeBool,
+					Computed:    true,
+				},
 
-			"primary_readonly_key": {
-				Description: "The primary read-only Key for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"endpoint": {
+					Description: "The endpoint used to connect to the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+				},
 
-			"secondary_readonly_key": {
-				Description: "The secondary read-only key for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"read_endpoints": {
+					Description: "A list of read endpoints available for this CosmosDB account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"primary_sql_connection_string": {
-				Description: "The primary SQL connection string for the CosmosDB Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"write_endpoints": {
+					Description: "A list of write endpoints available for this CosmosDB account.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Schema{
+						Type: pluginsdk.TypeString,
+					},
+				},
 
-			"secondary_sql_connection_string": {
-				Description: "The secondary SQL connection string for the CosmosDB Account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_key": {
+					Description: "The primary key for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_readonly_sql_connection_string": {
-				Description: "The primary read-only SQL connection string for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_key": {
+					Description: "The secondary key for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_readonly_sql_connection_string": {
-				Description: "The secondary read-only SQL connection string for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_readonly_key": {
+					Description: "The primary read-only Key for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_mongodb_connection_string": {
-				Description: "The primary Mongodb connection string for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_readonly_key": {
+					Description: "The secondary read-only key for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_mongodb_connection_string": {
-				Description: "The secondary Mongodb connection string for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"primary_sql_connection_string": {
+					Description: "The primary SQL connection string for the CosmosDB Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"primary_readonly_mongodb_connection_string": {
-				Description: "The primary readonly Mongodb connection string for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
+				"secondary_sql_connection_string": {
+					Description: "The secondary SQL connection string for the CosmosDB Account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
 
-			"secondary_readonly_mongodb_connection_string": {
-				Description: "The secondary readonly Mongodb connection string for the CosmosDB account.",
-				Type:        pluginsdk.TypeString,
-				Computed:    true,
-				Sensitive:   true,
-			},
-		},
+				"primary_readonly_sql_connection_string": {
+					Description: "The primary read-only SQL connection string for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_readonly_sql_connection_string": {
+					Description: "The secondary read-only SQL connection string for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"primary_mongodb_connection_string": {
+					Description: "The primary Mongodb connection string for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_mongodb_connection_string": {
+					Description: "The secondary Mongodb connection string for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"primary_readonly_mongodb_connection_string": {
+					Description: "The primary readonly Mongodb connection string for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+
+				"secondary_readonly_mongodb_connection_string": {
+					Description: "The secondary readonly Mongodb connection string for the CosmosDB account.",
+					Type:        pluginsdk.TypeString,
+					Computed:    true,
+					Sensitive:   true,
+				},
+			}
+		}),
 	}
 }
 

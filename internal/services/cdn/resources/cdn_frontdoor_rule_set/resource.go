@@ -54,6 +54,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return []*pluginsdk.ResourceData{d}, nil
 		}),
 
-		Schema: cdnFrontdoorRuleSetSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(cdnFrontdoorRuleSetSchema),
 	}
 }

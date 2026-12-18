@@ -34,7 +34,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: proximityPlacementGroupSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(proximityPlacementGroupSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			pluginsdk.ForceNewIfChange("allowed_vm_sizes", func(ctx context.Context, old, new, meta any) bool {

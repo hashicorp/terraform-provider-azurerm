@@ -30,6 +30,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: datadogMonitorSsoConfigurationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(datadogMonitorSsoConfigurationSchema),
 	}
 }

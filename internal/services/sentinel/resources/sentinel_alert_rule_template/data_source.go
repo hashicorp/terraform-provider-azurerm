@@ -33,138 +33,140 @@ func RegisterDataSource() *pluginsdk.Resource {
 			0: migration.SentinelAlertRuleTemplateV0ToV1{},
 		}),
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The name of this Sentinel Alert Rule Template.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ValidateFunc: validation.StringIsNotEmpty,
-				ExactlyOneOf: []string{"name", "display_name"},
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The name of this Sentinel Alert Rule Template.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					Computed:     true, // azignore:AZS007 - pre-existing violation
+					ValidateFunc: validation.StringIsNotEmpty,
+					ExactlyOneOf: []string{"name", "display_name"},
+				},
 
-			"display_name": {
-				Description:  "The display name of this Sentinel Alert Rule Template.",
-				Type:         pluginsdk.TypeString,
-				Optional:     true,
-				Computed:     true, // azignore:AZS007 - pre-existing violation
-				ValidateFunc: validation.StringIsNotEmpty,
-				ExactlyOneOf: []string{"name", "display_name"},
-			},
+				"display_name": {
+					Description:  "The display name of this Sentinel Alert Rule Template.",
+					Type:         pluginsdk.TypeString,
+					Optional:     true,
+					Computed:     true, // azignore:AZS007 - pre-existing violation
+					ValidateFunc: validation.StringIsNotEmpty,
+					ExactlyOneOf: []string{"name", "display_name"},
+				},
 
-			"log_analytics_workspace_id": {
-				Description:  "The ID of the Log Analytics Workspace.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: workspaces.ValidateWorkspaceID,
-			},
+				"log_analytics_workspace_id": {
+					Description:  "The ID of the Log Analytics Workspace.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: workspaces.ValidateWorkspaceID,
+				},
 
-			"scheduled_template": {
-				Description: "This only applies to Sentinel Scheduled Alert Rule Template.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"description": {
-							Description: "The description of this Sentinel Scheduled Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"tactics": {
-							Description: "A list of categories of attacks by which to classify the rule.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"scheduled_template": {
+					Description: "This only applies to Sentinel Scheduled Alert Rule Template.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"description": {
+								Description: "The description of this Sentinel Scheduled Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"tactics": {
+								Description: "A list of categories of attacks by which to classify the rule.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"severity": {
+								Description: "The alert severity of this Sentinel Scheduled Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"query": {
+								Description: "The query of this Sentinel Scheduled Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"query_frequency": {
+								Description: "The ISO 8601 timespan duration between two consecutive queries.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"query_period": {
+								Description: "The ISO 8601 timespan duration, which determines the time period of the data covered by the query.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"trigger_operator": {
+								Description: "The alert trigger operator, combined with `trigger_threshold`, setting alert threshold of this Sentinel Scheduled Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"trigger_threshold": {
+								Description: "The baseline number of query results generated, combined with `trigger_operator`, setting alert threshold of this Sentinel Scheduled Alert Rule Template.",
+								Type:        pluginsdk.TypeInt,
+								Computed:    true,
 							},
 						},
-						"severity": {
-							Description: "The alert severity of this Sentinel Scheduled Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"query": {
-							Description: "The query of this Sentinel Scheduled Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"query_frequency": {
-							Description: "The ISO 8601 timespan duration between two consecutive queries.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"query_period": {
-							Description: "The ISO 8601 timespan duration, which determines the time period of the data covered by the query.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"trigger_operator": {
-							Description: "The alert trigger operator, combined with `trigger_threshold`, setting alert threshold of this Sentinel Scheduled Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"trigger_threshold": {
-							Description: "The baseline number of query results generated, combined with `trigger_operator`, setting alert threshold of this Sentinel Scheduled Alert Rule Template.",
-							Type:        pluginsdk.TypeInt,
-							Computed:    true,
-						},
 					},
 				},
-			},
 
-			"security_incident_template": {
-				Description: "This only applies to Sentinel MS Security Incident Alert Rule Template.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"description": {
-							Description: "The description of this Sentinel MS Security Incident Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"product_filter": {
-							Description: "The Microsoft Security Service from where the alert will be generated.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-					},
-				},
-			},
-
-			"nrt_template": {
-				Description: "This only applies to Sentinel NRT Alert Rule Template.",
-				Type:        pluginsdk.TypeList,
-				Computed:    true,
-				Elem: &pluginsdk.Resource{
-					Schema: map[string]*pluginsdk.Schema{
-						"description": {
-							Description: "The description of this Sentinel NRT Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"tactics": {
-							Description: "A list of categories of attacks by which to classify the rule.",
-							Type:        pluginsdk.TypeList,
-							Computed:    true,
-							Elem: &pluginsdk.Schema{
-								Type: pluginsdk.TypeString,
+				"security_incident_template": {
+					Description: "This only applies to Sentinel MS Security Incident Alert Rule Template.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"description": {
+								Description: "The description of this Sentinel MS Security Incident Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"product_filter": {
+								Description: "The Microsoft Security Service from where the alert will be generated.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
 							},
 						},
-						"severity": {
-							Description: "The alert severity of this Sentinel NRT Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
-						},
-						"query": {
-							Description: "The query of this Sentinel NRT Alert Rule Template.",
-							Type:        pluginsdk.TypeString,
-							Computed:    true,
+					},
+				},
+
+				"nrt_template": {
+					Description: "This only applies to Sentinel NRT Alert Rule Template.",
+					Type:        pluginsdk.TypeList,
+					Computed:    true,
+					Elem: &pluginsdk.Resource{
+						Schema: map[string]*pluginsdk.Schema{
+							"description": {
+								Description: "The description of this Sentinel NRT Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"tactics": {
+								Description: "A list of categories of attacks by which to classify the rule.",
+								Type:        pluginsdk.TypeList,
+								Computed:    true,
+								Elem: &pluginsdk.Schema{
+									Type: pluginsdk.TypeString,
+								},
+							},
+							"severity": {
+								Description: "The alert severity of this Sentinel NRT Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
+							"query": {
+								Description: "The query of this Sentinel NRT Alert Rule Template.",
+								Type:        pluginsdk.TypeString,
+								Computed:    true,
+							},
 						},
 					},
 				},
-			},
-		},
+			}
+		}),
 	}
 }
 

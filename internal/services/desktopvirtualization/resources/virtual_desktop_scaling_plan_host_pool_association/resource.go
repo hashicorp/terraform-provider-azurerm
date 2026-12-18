@@ -34,6 +34,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: virtualDesktopScalingPlanHostPoolAssociationSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(virtualDesktopScalingPlanHostPoolAssociationSchema),
 	}
 }

@@ -42,6 +42,6 @@ func RegisterResource() *pluginsdk.Resource {
 			0: migration.CNAMERecordV0ToV1{},
 		}),
 
-		Schema: dnsCnameRecordSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(dnsCnameRecordSchema),
 	}
 }

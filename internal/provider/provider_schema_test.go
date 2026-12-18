@@ -28,7 +28,7 @@ func TestDataSourcesHaveSensitiveFieldsMarkedAsSensitive(t *testing.T) {
 
 	for _, dataSourceName := range dataSourceNames {
 		dataSource := provider.DataSourcesMap[dataSourceName]
-		if err := schemaContainsSensitiveFieldsNotMarkedAsSensitive(dataSource.Schema); err != nil {
+		if err := schemaContainsSensitiveFieldsNotMarkedAsSensitive(dataSource.SchemaMap()); err != nil {
 			t.Fatalf("the Data Source %q contains a sensitive field which isn't marked as sensitive: %+v", dataSourceName, err)
 		}
 	}
@@ -46,7 +46,7 @@ func TestResourcesHaveSensitiveFieldsMarkedAsSensitive(t *testing.T) {
 
 	for _, resourceName := range resourceNames {
 		resource := provider.ResourcesMap[resourceName]
-		if err := schemaContainsSensitiveFieldsNotMarkedAsSensitive(resource.Schema); err != nil {
+		if err := schemaContainsSensitiveFieldsNotMarkedAsSensitive(resource.SchemaMap()); err != nil {
 			t.Fatalf("the Resource %q contains a sensitive field which isn't marked as sensitive: %+v", resourceName, err)
 		}
 	}
@@ -138,7 +138,7 @@ func TestDataSourcesHaveEnabledFieldsMarkedAsBooleans(t *testing.T) {
 
 	for _, dataSourceName := range dataSourceNames {
 		dataSource := provider.DataSourcesMap[dataSourceName]
-		if err := schemaContainsEnabledFieldsNotDefinedAsABoolean(dataSource.Schema, map[string]struct{}{}); err != nil {
+		if err := schemaContainsEnabledFieldsNotDefinedAsABoolean(dataSource.SchemaMap(), map[string]struct{}{}); err != nil {
 			t.Fatalf("the Data Source %q contains an `_enabled` field which isn't defined as a boolean: %+v", dataSourceName, err)
 		}
 	}
@@ -166,7 +166,7 @@ func TestResourcesHaveEnabledFieldsMarkedAsBooleans(t *testing.T) {
 		resource := provider.ResourcesMap[resourceName]
 		fieldsToBeAddressed := resourceFieldsWhichNeedToBeAddressed[resourceName]
 
-		if err := schemaContainsEnabledFieldsNotDefinedAsABoolean(resource.Schema, fieldsToBeAddressed); err != nil {
+		if err := schemaContainsEnabledFieldsNotDefinedAsABoolean(resource.SchemaMap(), fieldsToBeAddressed); err != nil {
 			t.Fatalf("the Resource %q contains an `_enabled` field which isn't defined as a boolean: %+v", resourceName, err)
 		}
 	}
@@ -232,7 +232,7 @@ func TestDataSourcesDoNotContainANameFieldWithADefaultOfDefault(t *testing.T) {
 
 	for _, dataSourceName := range dataSourceNames {
 		dataSource := provider.DataSourcesMap[dataSourceName]
-		if err := schemaContainsANameFieldWithADefaultValueOfDefault(dataSource.Schema, map[string]struct{}{}); err != nil {
+		if err := schemaContainsANameFieldWithADefaultValueOfDefault(dataSource.SchemaMap(), map[string]struct{}{}); err != nil {
 			t.Fatalf("the Data Source %q contains a `name` field with a default value of `default` - this Data Source should be exposed as part of the parent Data Source it's located within: %+v", dataSourceName, err)
 		}
 	}
@@ -292,7 +292,7 @@ func TestResourcesDoNotContainANameFieldWithADefaultOfDefault(t *testing.T) {
 		resource := provider.ResourcesMap[resourceName]
 		fieldsToBeAddressed := resourceFieldsWhichNeedToBeAddressed[resourceName]
 
-		if err := schemaContainsANameFieldWithADefaultValueOfDefault(resource.Schema, fieldsToBeAddressed); err != nil {
+		if err := schemaContainsANameFieldWithADefaultValueOfDefault(resource.SchemaMap(), fieldsToBeAddressed); err != nil {
 			t.Fatalf("the Resource %q contains a `name` field with a default value of `default` - this Resource should be exposed as part of the parent Resource it's located within: %+v", resourceName, err)
 		}
 	}
@@ -409,7 +409,7 @@ func TestResourcesWithAnEncryptionBlockBehaveConsistently(t *testing.T) {
 	for _, resourceName := range resourceNames {
 		resource := provider.ResourcesMap[resourceName]
 
-		if err := schemaContainsAnEncryptionBlock(resource.Schema, true); err != nil {
+		if err := schemaContainsAnEncryptionBlock(resource.SchemaMap(), true); err != nil {
 			if _, ok := resourcesWhichNeedToBeAddressed[resourceName]; ok {
 				continue
 			}
@@ -488,7 +488,7 @@ func TestDataSourcesDoNotContainLocalAuthenticationDisabled(t *testing.T) {
 	for _, dataSourceName := range dataSourceNames {
 		dataSource := provider.DataSourcesMap[dataSourceName]
 
-		if err := schemaContainsLocalAuthenticationDisabled(dataSource.Schema); err != nil {
+		if err := schemaContainsLocalAuthenticationDisabled(dataSource.SchemaMap()); err != nil {
 			t.Fatalf("the Data Source %q contains a field `local_authentication_disabled` - this should be `local_authentication_enabled` for consistency across the provider: %+v", dataSourceName, err)
 		}
 	}
@@ -514,7 +514,7 @@ func TestResourcesDoNotContainLocalAuthenticationDisabled(t *testing.T) {
 	for _, resourceName := range resourceNames {
 		resource := provider.ResourcesMap[resourceName]
 
-		if err := schemaContainsLocalAuthenticationDisabled(resource.Schema); err != nil {
+		if err := schemaContainsLocalAuthenticationDisabled(resource.SchemaMap()); err != nil {
 			if _, ok := resourcesWhichNeedToBeAddressed[resourceName]; ok {
 				continue
 			}

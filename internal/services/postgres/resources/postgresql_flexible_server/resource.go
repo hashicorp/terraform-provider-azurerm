@@ -42,7 +42,7 @@ func RegisterResource() *pluginsdk.Resource {
 			return err
 		}),
 
-		Schema: postgresqlFlexibleServerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(postgresqlFlexibleServerSchema),
 
 		CustomizeDiff: pluginsdk.CustomDiffWithAll(
 			func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {

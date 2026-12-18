@@ -37,6 +37,6 @@ func RegisterResource() *pluginsdk.Resource {
 			return nil
 		})),
 
-		Schema: digitalTwinsEndpointEventhubSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(digitalTwinsEndpointEventhubSchema),
 	}
 }

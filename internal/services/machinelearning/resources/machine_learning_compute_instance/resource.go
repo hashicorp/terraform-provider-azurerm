@@ -28,7 +28,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: machineLearningComputeInstanceSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(machineLearningComputeInstanceSchema),
 	}
 
 	return &resource

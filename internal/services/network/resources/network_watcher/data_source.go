@@ -28,18 +28,20 @@ func RegisterDataSource() *pluginsdk.Resource {
 			Read: pluginsdk.DefaultTimeout(5 * time.Minute),
 		},
 
-		Schema: map[string]*pluginsdk.Schema{
-			"name": {
-				Description:  "The Name of the Network Watcher.",
-				Type:         pluginsdk.TypeString,
-				Required:     true,
-				ValidateFunc: validation.StringIsNotEmpty,
-			},
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(func() map[string]*pluginsdk.Schema {
+			return map[string]*pluginsdk.Schema{
+				"name": {
+					Description:  "The Name of the Network Watcher.",
+					Type:         pluginsdk.TypeString,
+					Required:     true,
+					ValidateFunc: validation.StringIsNotEmpty,
+				},
 
-			"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
-			"location":            commonschema.LocationComputed(),
-			"tags":                commonschema.TagsDataSource(),
-		},
+				"resource_group_name": commonschema.ResourceGroupNameForDataSource(),
+				"location":            commonschema.LocationComputed(),
+				"tags":                commonschema.TagsDataSource(),
+			}
+		}),
 	}
 }
 

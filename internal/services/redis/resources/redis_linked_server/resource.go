@@ -33,6 +33,6 @@ func RegisterResource() *pluginsdk.Resource {
 		}),
 		SchemaVersion: 1,
 
-		Schema: redisLinkedServerSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(redisLinkedServerSchema),
 	}
 }

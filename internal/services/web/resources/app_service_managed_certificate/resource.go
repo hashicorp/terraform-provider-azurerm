@@ -29,6 +29,6 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema: appServiceManagedCertificateSchema(),
+		SchemaFunc: pluginsdk.SchemaOnFirstUse(appServiceManagedCertificateSchema),
 	}
 }

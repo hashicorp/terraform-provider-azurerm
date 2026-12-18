@@ -40,7 +40,7 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(30 * time.Minute),
 		},
 
-		Schema:        iothubSharedAccessPolicySchema(),
+		SchemaFunc:    pluginsdk.SchemaOnFirstUse(iothubSharedAccessPolicySchema),
 		CustomizeDiff: pluginsdk.CustomizeDiffShim(iothubSharedAccessPolicyCustomizeDiff),
 	}
 }
