@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-mux/tf5muxserver"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mysql/resources/mysql_flexible_server"
 )
 
 // ProtoV5ProviderServerFactory is the MUX provider server constructor
@@ -18,7 +19,9 @@ func ProtoV5ProviderServerFactory(ctx context.Context) (func() tfprotov5.Provide
 	v2Provider := provider.AzureProvider()
 
 	providers := []func() tfprotov5.ProviderServer{
-		v2Provider.GRPCProvider,
+		func() tfprotov5.ProviderServer {
+			return mysql_flexible_server.NewRenameAwareProviderServer(v2Provider.GRPCProvider())
+		},
 		providerserver.NewProtocol5(NewFrameworkProvider(v2Provider)),
 	}
 
@@ -52,7 +55,9 @@ func ProtoV5ProviderServerFactoryWithTestName(ctx context.Context, testName stri
 	v2Provider := provider.AzureProviderWithTestName(testName)
 
 	providers := []func() tfprotov5.ProviderServer{
-		v2Provider.GRPCProvider,
+		func() tfprotov5.ProviderServer {
+			return mysql_flexible_server.NewRenameAwareProviderServer(v2Provider.GRPCProvider())
+		},
 		providerserver.NewProtocol5(NewFrameworkProvider(v2Provider)),
 	}
 
