@@ -6,12 +6,14 @@ package oracle_autonomous_database_clone_from_database_test
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -60,7 +62,24 @@ func TestAccAutonomousDatabaseCloneFromDatabase_complete(t *testing.T) {
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		data.ImportStep("admin_password", "refreshable_model"),
+		data.ImportStep("admin_password"),
+	})
+}
+
+func TestAccAutonomousDatabaseCloneFromDatabase_rejectsRefreshableModel(t *testing.T) {
+	if !features.SixPointOh() {
+		t.Skip("refreshable_model is rejected in AzureRM v6.0")
+	}
+
+	data := acceptance.BuildTestData(t, "azurerm_oracle_autonomous_database_clone_from_database", "test")
+	r := OracleAutonomousDatabaseCloneFromDatabaseResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.basicWithRefreshableModel(data),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile("Oracle Database@Azure does not support refreshable clones"),
+		},
 	})
 }
 
@@ -105,6 +124,40 @@ resource "azurerm_oracle_autonomous_database_clone_from_database" "test" {
 
   source_autonomous_database_id = azurerm_oracle_autonomous_database.test.id
   clone_type                    = "Full"
+
+  admin_password                   = "BEstrO0ng_#11"
+  backup_retention_period_in_days  = 7
+  character_set                    = "AL32UTF8"
+  compute_count                    = 2.0
+  compute_model                    = "ECPU"
+  data_storage_size_in_tb          = 1
+  database_version                 = "19c"
+  database_workload                = "OLTP"
+  display_name                     = "ADB%[2]dclone"
+  license_model                    = "LicenseIncluded"
+  auto_scaling_enabled             = true
+  auto_scaling_for_storage_enabled = false
+  mtls_connection_required         = false
+  national_character_set           = "AL16UTF16"
+  allowed_ip_addresses             = ["140.204.126.129", "140.204.125.0/24"]
+
+  depends_on = [azurerm_oracle_autonomous_database.test]
+}
+`, AdbsRegularResource{}.publicAccess(data), data.RandomInteger)
+}
+
+func (r OracleAutonomousDatabaseCloneFromDatabaseResource) basicWithRefreshableModel(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_oracle_autonomous_database_clone_from_database" "test" {
+  name                = "ADB%[2]dclone"
+  resource_group_name = azurerm_oracle_autonomous_database.test.resource_group_name
+  location            = azurerm_oracle_autonomous_database.test.location
+
+  source_autonomous_database_id = azurerm_oracle_autonomous_database.test.id
+  clone_type                    = "Full"
+  refreshable_model             = "Automatic"
 
   admin_password                   = "BEstrO0ng_#11"
   backup_retention_period_in_days  = 7
@@ -187,8 +240,6 @@ resource "azurerm_oracle_autonomous_database_clone_from_database" "test" {
   subnet_id                        = azurerm_oracle_autonomous_database.test.subnet_id
   virtual_network_id               = azurerm_oracle_autonomous_database.test.virtual_network_id
 
-  # Clone-specific optional fields
-  refreshable_model = "Manual"
   customer_contacts = ["test@example.com"]
 
   tags = {

@@ -23,6 +23,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 120 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			if features.SixPointOh() {
+				// A value unknown during planning can become configured at apply time.
+				config := metadata.ResourceData.GetRawConfig()
+				if config.IsKnown() && !config.IsNull() && !config.GetAttr("refreshable_model").IsNull() {
+					return errRefreshableModelUnsupported
+				}
+			}
+
 			client := oracleclient.From(metadata.Client).OracleClient.AutonomousDatabases
 			subscriptionId := account.From(metadata.Client).SubscriptionId
 
@@ -78,7 +86,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			properties := param.Properties.(*autonomousdatabases.AutonomousDatabaseCloneProperties)
-			if model.RefreshableModel != "" {
+			if !features.SixPointOh() && model.RefreshableModel != "" {
 				properties.RefreshableModel = pointer.ToEnum[autonomousdatabases.RefreshableModelType](model.RefreshableModel)
 			}
 
