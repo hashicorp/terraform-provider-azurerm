@@ -306,9 +306,9 @@ func (gen documentationGenerator) argumentsBlock() string {
 	}
 
 	// first output the Required fields
-	fields := documentationForArguments(gen.resource.Schema, true, false, "")
+	fields := documentationForArguments(gen.resource.SchemaMap(), true, false, "")
 	// then prepare the Optional fields
-	optionalFields := documentationForArguments(gen.resource.Schema, false, true, "")
+	optionalFields := documentationForArguments(gen.resource.SchemaMap(), false, true, "")
 
 	// assuming we have both optional & required fields - let's add a separarer
 	if len(fields) > 0 && len(optionalFields) > 0 {
@@ -319,7 +319,7 @@ func (gen documentationGenerator) argumentsBlock() string {
 	// first list all of the top-level fields / blocks alphabetically
 
 	// then we need to collect a list of all block names, everywhere
-	blockNames, blocks := gen.uniqueBlockNamesForArgument(gen.resource.Schema)
+	blockNames, blocks := gen.uniqueBlockNamesForArgument(gen.resource.SchemaMap())
 
 	var blockFields strings.Builder
 	for _, blockName := range blockNames {
@@ -366,10 +366,10 @@ func (gen documentationGenerator) attributesBlock() string {
 	fields := fmt.Sprintf("* `id` - The ID of the %s.\n\n", gen.brandName)
 
 	// now list all of the top-level fields / blocks alphabetically
-	fields += documentationForAttributes(gen.resource.Schema, true, "")
+	fields += documentationForAttributes(gen.resource.SchemaMap(), true, "")
 
 	// then we need to collect a list of all block names, everywhere
-	blockNames, blocks := gen.uniqueBlockNamesForAttribute(gen.resource.Schema)
+	blockNames, blocks := gen.uniqueBlockNamesForAttribute(gen.resource.SchemaMap())
 
 	var blockFields strings.Builder
 	for _, blockName := range blockNames {
@@ -402,7 +402,7 @@ func (gen documentationGenerator) exampleUsageBlock() string {
 		}
 	}
 
-	requiredFields := gen.requiredFieldsForExampleBlock(gen.resource.Schema, 1)
+	requiredFields := gen.requiredFieldsForExampleBlock(gen.resource.SchemaMap(), 1)
 
 	if gen.isDataSource {
 		return fmt.Sprintf(`data "%s" "example" {

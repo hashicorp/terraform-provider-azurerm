@@ -30,14 +30,14 @@ func main() {
 	f := jen.NewFile("main")
 	f.ImportName("github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk", "")
 
-	f.Var().Id("_").Op("=").Add(SchemaMap(res.Schema))
+	f.Var().Id("_").Op("=").Add(SchemaMap(res.SchemaMap()))
 
 	fmt.Printf("%#v", f)
 }
 
 func ResourceValue(res *pluginsdk.Resource) jen.Dict {
 	return jen.Dict{
-		jen.Id("Schema"): SchemaMap(res.Schema),
+		jen.Id("Schema"): SchemaMap(res.SchemaMap()),
 	}
 }
 
