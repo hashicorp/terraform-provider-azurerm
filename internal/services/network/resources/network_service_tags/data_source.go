@@ -76,13 +76,13 @@ func RegisterDataSource() *pluginsdk.Resource {
 }
 
 func dataSourceNetworkServiceTagsRead(d *pluginsdk.ResourceData, meta any) error {
-	client := networkclient.From(meta).VirtualNetworks
+	client := networkclient.From(meta)
 	subscriptionId := account.From(meta).SubscriptionId
 	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	locationId := virtualnetworks.NewLocationID(subscriptionId, location.Normalize(d.Get("location").(string)))
-	resp, err := client.ServiceTagsList(ctx, locationId)
+	resp, err := client.CachedServiceTagsList(ctx, locationId)
 	if err != nil {
 		return fmt.Errorf("listing network service tags: %+v", err)
 	}
