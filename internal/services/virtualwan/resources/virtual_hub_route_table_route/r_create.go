@@ -51,6 +51,8 @@ func resourceVirtualHubRouteTableRouteCreate(d *pluginsdk.ResourceData, meta any
 	name := d.Get("name").(string)
 	id := parse.NewHubRouteTableRouteID(routeTableId.SubscriptionId, routeTableId.ResourceGroupName, routeTableId.VirtualHubName, routeTableId.HubRouteTableName, name)
 
+	newDestinations := d.Get("destinations").(*pluginsdk.Set)
+
 	routes := make([]virtualwans.HubRoute, 0)
 	exists := false
 	if hubRoutes := props.Routes; hubRoutes != nil {
@@ -59,6 +61,13 @@ func resourceVirtualHubRouteTableRouteCreate(d *pluginsdk.ResourceData, meta any
 				exists = true
 				if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
 					return tf.ImportAsExistsError("azurerm_virtual_hub_route_table_route", id.ID())
+				}
+			}
+
+			// Check for duplicate destinations
+			for _, existingDest := range r.Destinations {
+				if newDestinations.Contains(existingDest) {
+					return fmt.Errorf("creating %s: a route with destination %q already exists in route %q - Azure does not allow duplicate destinations in the same route table", id, existingDest, r.Name)
 				}
 			}
 		}
