@@ -63,6 +63,9 @@ func resourceApiManagementBackendRead(d *pluginsdk.ResourceData, meta any) error
 			if err := d.Set("tls", flattenApiManagementBackendTls(props.Tls)); err != nil {
 				return fmt.Errorf("setting `tls`: %+v", err)
 			}
+			if err := d.Set("pool", flattenApiManagementBackendPool(props.Pool)); err != nil {
+				return fmt.Errorf("setting `pool`: %s", err)
+			}
 		}
 	}
 

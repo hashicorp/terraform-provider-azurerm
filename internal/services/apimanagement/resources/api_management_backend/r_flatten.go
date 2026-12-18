@@ -10,6 +10,38 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/backend"
 )
 
+func expandApiManagementBackendPool(input []any) *backend.BackendBaseParametersPool {
+	if len(input) == 0 || input[0] == nil {
+		return nil
+	}
+
+	v := input[0].(map[string]any)
+	pool := backend.BackendBaseParametersPool{}
+
+	if servicesRaw := v["service"].([]any); len(servicesRaw) > 0 {
+		services := make([]backend.BackendPoolItem, 0)
+		for _, serviceRaw := range servicesRaw {
+			service := serviceRaw.(map[string]any)
+			poolItem := backend.BackendPoolItem{
+				Id: service["id"].(string),
+			}
+
+			if priority, ok := service["priority"].(int); ok {
+				poolItem.Priority = pointer.To(int64(priority))
+			}
+
+			if weight, ok := service["weight"].(int); ok {
+				poolItem.Weight = pointer.To(int64(weight))
+			}
+
+			services = append(services, poolItem)
+		}
+		pool.Services = &services
+	}
+
+	return &pool
+}
+
 func flattenApiManagementBackendCircuitBreaker(input *backend.BackendCircuitBreaker) []any {
 	results := make([]any, 0)
 	if input == nil || input.Rules == nil {
@@ -169,4 +201,37 @@ func flattenApiManagementBackendTls(input *backend.BackendTlsProperties) []any {
 	result["validate_certificate_chain"] = pointer.From(input.ValidateCertificateChain)
 	result["validate_certificate_name"] = pointer.From(input.ValidateCertificateName)
 	return append(results, result)
+}
+
+func flattenApiManagementBackendPool(input *backend.BackendBaseParametersPool) []any {
+	results := make([]any, 0)
+	if input == nil {
+		return results
+	}
+
+	result := make(map[string]any)
+
+	if services := input.Services; services != nil {
+		servicesResult := make([]any, 0)
+
+		for _, service := range *services {
+			serviceResult := make(map[string]any)
+
+			serviceResult["id"] = service.Id
+
+			if service.Priority != nil {
+				serviceResult["priority"] = *service.Priority
+			}
+
+			if service.Weight != nil {
+				serviceResult["weight"] = *service.Weight
+			}
+
+			servicesResult = append(servicesResult, serviceResult)
+		}
+
+		result["service"] = servicesResult
+	}
+
+	return []any{result}
 }

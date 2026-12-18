@@ -30,9 +30,10 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 		"resource_group_name": commonschema.ResourceGroupName(),
 
 		"circuit_breaker_rule": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"pool"},
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"name": {
@@ -123,9 +124,10 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"credentials": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"pool"},
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"authorization": {
@@ -194,16 +196,18 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"protocol": {
-			Description:  "The protocol used by the backend host.",
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ValidateFunc: validation.StringInSlice(backend.PossibleValuesForBackendProtocol(), false),
+			Description:   "The protocol used by the backend host.",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			ConflictsWith: []string{"pool"},
+			ValidateFunc:  validation.StringInSlice(backend.PossibleValuesForBackendProtocol(), false),
 		},
 
 		"proxy": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"pool"},
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"password": {
@@ -230,16 +234,18 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"resource_id": {
-			Description:  "The management URI of the backend host in an external system. This URI can be the ARM Resource ID of Logic Apps, Function Apps or API Apps, or the management endpoint of a Service Fabric Cluster.",
-			Type:         pluginsdk.TypeString,
-			Optional:     true,
-			ValidateFunc: validation.StringLenBetween(1, 2000),
+			Description:   "The management URI of the backend host in an external system. This URI can be the ARM Resource ID of Logic Apps, Function Apps or API Apps, or the management endpoint of a Service Fabric Cluster.",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			ValidateFunc:  validation.StringLenBetween(1, 2000),
+			ConflictsWith: []string{"pool"},
 		},
 
 		"service_fabric_cluster": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"pool"},
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"client_certificate_id": {
@@ -314,9 +320,10 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"tls": {
-			Type:     pluginsdk.TypeList,
-			Optional: true,
-			MaxItems: 1,
+			Type:          pluginsdk.TypeList,
+			Optional:      true,
+			MaxItems:      1,
+			ConflictsWith: []string{"pool"},
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"validate_certificate_chain": {
@@ -336,10 +343,11 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"url": {
-			Description:  "The backend host URL should be specified in the format `\"https://backend.com/api\"`, avoiding trailing slashes (/) to minimize misconfiguration risks. Azure API Management instance will append the backend resource name to this URL. This URL typically serves as the `base-url` in the [`set-backend-service`](https://learn.microsoft.com/azure/api-management/set-backend-service-policy) policy, enabling seamless transitions from frontend to backend.",
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			Description:   "The backend host URL should be specified in the format `\"https://backend.com/api\"`, avoiding trailing slashes (/) to minimize misconfiguration risks. Azure API Management instance will append the backend resource name to this URL. This URL typically serves as the `base-url` in the [`set-backend-service`](https://learn.microsoft.com/azure/api-management/set-backend-service-policy) policy, enabling seamless transitions from frontend to backend.",
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			ValidateFunc:  validation.StringIsNotEmpty,
+			ConflictsWith: []string{"pool"},
 		},
 	}
 }
