@@ -56,6 +56,8 @@ output "elasticpool_id" {
 
 * `tags` - A mapping of tags to assign to the resource.
 
+* `zone` - The Availability Zone preference for the elastic pool's primary replica.
+
 * `zone_redundant` - Whether or not this elastic pool is zone redundant.
 
 ---

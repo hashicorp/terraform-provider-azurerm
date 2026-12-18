@@ -83,7 +83,13 @@ The following arguments are supported:
 
 * `tags` - (Optional) A mapping of tags to assign to the resource.
 
-* `zone_redundant` - (Optional) Whether or not this elastic pool is zone redundant. `tier` needs to be `Premium` for `DTU` based or `BusinessCritical` for `vCore` based `sku`.
+* `zone` - (Optional) The Availability Zone for the elastic pool's primary replica. Possible values are `1`, `2`, and `3`.
+
+-> **Note:** You can use `zone` with `zone_redundant`. Removing `zone` preserves the current zone preference.
+
+* `zone_redundant` - (Optional) Whether to distribute the elastic pool's replicas across multiple Availability Zones.
+
+-> **Note:** In supported regions, [zone redundancy](https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy?view=azuresql#high-availability-through-zone-redundancy) is available for DTU-based pools (`Premium`) and vCore-based pools (`GeneralPurpose`, `BusinessCritical`, `Hyperscale`). For [Hyperscale elastic pools](https://learn.microsoft.com/azure/azure-sql/database/hyperscale-elastic-pool-overview?view=azuresql#limitations), it can only be configured at creation.
 
 * `license_type` - (Optional) Specifies the license type applied to this database. Possible values are `LicenseIncluded` and `BasePrice`.
 

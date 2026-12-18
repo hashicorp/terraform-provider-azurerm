@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/databases"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/elasticpools"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -14,7 +15,7 @@ import (
 )
 
 func mssqlElasticpoolSchema() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	s := map[string]*pluginsdk.Schema{
 		"name": {
 			Description:  "The name of the elastic pool. This needs to be globally unique.",
 			Type:         pluginsdk.TypeString,
@@ -151,8 +152,20 @@ func mssqlElasticpoolSchema() map[string]*pluginsdk.Schema {
 			ConflictsWith: []string{"max_size_bytes"},
 		},
 
+		"zone": {
+			Description: "The Availability Zone the elastic pool's primary replica is pinned to.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			ValidateFunc: validation.StringInSlice([]string{
+				string(elasticpools.AvailabilityZoneTypeOne),
+				string(elasticpools.AvailabilityZoneTypeTwo),
+				string(elasticpools.AvailabilityZoneTypeThree),
+				// NOTE: Whilst the `NoPreference` value exists it is handled in Create/Update and Read.
+			}, false),
+		},
+
 		"zone_redundant": {
-			Description: "Whether this elastic pool is zone redundant. `tier` needs to be `Premium` for `DTU` based or `BusinessCritical` for `vCore` based `sku`.",
+			Description: "Whether to distribute the elastic pool's replicas across multiple Availability Zones. In supported regions, zone redundancy is available for DTU-based pools (`Premium`) and vCore-based pools (`GeneralPurpose`, `BusinessCritical`, `Hyperscale`).",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 		},
@@ -187,4 +200,17 @@ func mssqlElasticpoolSchema() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 	}
+
+	if !features.SixPointOh() {
+		s["zone"] = &pluginsdk.Schema{
+			Description: s["zone"].Description,
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C Preserve zones set outside Terraform when upgrading within 5.x.
+			Computed:     true,
+			ValidateFunc: s["zone"].ValidateFunc,
+		}
+	}
+
+	return s
 }
