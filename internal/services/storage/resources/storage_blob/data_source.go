@@ -5,6 +5,7 @@ package storage_blob
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,6 +19,12 @@ import (
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/accounts"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/blobs"
 )
+
+// Referencing the list from: https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/s3_object
+var HumanReadableContentTypes = map[string][]string{
+	"text":        {},
+	"application": {"json", "ld+json", "x-httpd-php", "xhtml+xml", "x-csh", "x-sh", "xml", "atom+xml", "x-sql", "yaml"},
+}
 
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
@@ -39,6 +46,11 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Description: "The ID of the Storage Container where the Blob exists.",
 				Type:        pluginsdk.TypeString,
 				Required:    true,
+			},
+
+			"is_content_sensitive": {
+				Type:     pluginsdk.TypeBool,
+				Optional: true,
 			},
 
 			"type": {
@@ -87,6 +99,17 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Description: "The URL of the storage blob.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
+			},
+
+			"content": {
+				Type:     pluginsdk.TypeString,
+				Computed: true,
+			},
+
+			"sensitive_content": {
+				Type:      pluginsdk.TypeString,
+				Computed:  true,
+				Sensitive: true,
 			},
 
 			"metadata": helpers.MetaDataComputedSchema(),
@@ -156,6 +179,30 @@ func dataSourceStorageBlobRead(d *pluginsdk.ResourceData, meta any) error {
 	d.Set("access_tier", string(props.AccessTier))
 	d.Set("content_type", props.ContentType)
 	d.Set("cache_control", props.CacheControl)
+
+	contentType, _, _ := strings.Cut(props.ContentType, ";")
+	if typ, subtyp, ok := strings.Cut(strings.TrimSpace(contentType), "/"); ok {
+		if subtypes, ok := HumanReadableContentTypes[strings.ToLower(typ)]; ok {
+			if props.AccessTier != blobs.Archive && (slices.Contains(subtypes, strings.ToLower(subtyp)) || len(subtypes) == 0) {
+				// Populate the human readable content.
+				resp, err := blobsClient.Get(ctx, containerName, name, blobs.GetInput{})
+				if err != nil {
+					return fmt.Errorf("retrieving content for %s: %v", id, err)
+				}
+				var content string
+				if rawContent := resp.Contents; rawContent != nil {
+					content = string(*rawContent)
+				}
+				if d.Get("is_content_sensitive").(bool) {
+					d.Set("content", "")
+					d.Set("sensitive_content", content)
+				} else {
+					d.Set("content", content)
+					d.Set("sensitive_content", "")
+				}
+			}
+		}
+	}
 
 	// Set the ContentMD5 value to md5 hash in hex
 	contentMD5 := ""
