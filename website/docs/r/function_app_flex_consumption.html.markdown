@@ -30,9 +30,17 @@ resource "azurerm_storage_account" "example" {
   account_replication_type = "LRS"
 }
 
+resource "azurerm_storage_account" "example-deployment" {
+  name                     = "exampleappdeploysa"
+  resource_group_name      = azurerm_resource_group.example.name
+  location                 = azurerm_resource_group.example.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+}
+
 resource "azurerm_storage_container" "example" {
   name                  = "example-flexcontainer"
-  storage_account_id    = azurerm_storage_account.example.id
+  storage_account_id    = azurerm_storage_account.example-deployment.id
   container_access_type = "private"
 }
 
@@ -50,14 +58,20 @@ resource "azurerm_function_app_flex_consumption" "example" {
   location            = azurerm_resource_group.example.location
   service_plan_id     = azurerm_service_plan.example.id
 
-  storage_container_type      = "blobContainer"
-  storage_container_endpoint  = "${azurerm_storage_account.example.primary_blob_endpoint}${azurerm_storage_container.example.name}"
-  storage_authentication_type = "StorageAccountConnectionString"
-  storage_access_key          = azurerm_storage_account.example.primary_access_key
-  runtime_name                = "node"
-  runtime_version             = "20"
-  maximum_instance_count      = 50
-  instance_memory_in_mb       = 2048
+  backend_storage {
+    name       = azurerm_storage_account.example.name
+    access_key = azurerm_storage_account.example.primary_access_key
+  }
+
+  deployment_storage {
+    container_endpoint = "${azurerm_storage_account.example-deployment.primary_blob_endpoint}${azurerm_storage_container.example.name}"
+    access_key         = azurerm_storage_account.example-deployment.primary_access_key
+  }
+
+  runtime_name           = "node"
+  runtime_version        = "20"
+  maximum_instance_count = 50
+  instance_memory_in_mb  = 2048
 
   site_config {}
 }
@@ -77,12 +91,6 @@ The following arguments are supported:
 
 * `site_config` - (Required) A `site_config` block as defined below.
 
-* `storage_container_type` - (Required) The storage container type used for the Function App. The current supported type is `blobContainer`.
-
-* `storage_container_endpoint` - (Required) The backend storage container endpoint which will be used by this Function App.
-
-* `storage_authentication_type` - (Required) The authentication type which will be used to access the backend storage account for the Function App. Possible values are `StorageAccountConnectionString`, `SystemAssignedIdentity`, and `UserAssignedIdentity`.
-
 * `runtime_name` - (Required) The Runtime of the Linux Function App. Possible values are `node`, `dotnet-isolated`, `powershell`, `python`, `java` and `custom`.
 
 * `runtime_version` - (Required) The Runtime version of the Linux Function App. Accepted values varies with the value of `runtime_name`.
@@ -93,7 +101,7 @@ The following arguments are supported:
 
 * `app_settings` - (Optional) A map of key-value pairs for [App Settings](https://docs.microsoft.com/azure/azure-functions/functions-app-settings) and custom values.
 
-~> **Note:** For storage related settings, please use related properties that are available such as `storage_access_key`, terraform will assign the value to keys such as `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING`, `AzureWebJobsStorage` in app_setting.
+~> **Note:** For storage related settings, please use the `backend_storage` and `deployment_storage` blocks, terraform will assign the values to keys such as `AzureWebJobsStorage`, `AzureWebJobsStorage__accountName` and `DEPLOYMENT_STORAGE_CONNECTION_STRING` in app_setting.
 
 ~> **Note:** For application insight related settings, please use `application_insights_connection_string` and `application_insights_key`, terraform will assign the value to the key `APPINSIGHTS_INSTRUMENTATIONKEY` and `APPLICATIONINSIGHTS_CONNECTION_STRING` in app setting.
 
@@ -105,7 +113,11 @@ The following arguments are supported:
 
 * `auth_settings_v2` - (Optional) An `auth_settings_v2` block as defined below.
 
-* `client_certificate_enabled` - (Optional) Should the function app use Client Certificates.
+* `backend_storage` - (Optional) A `backend_storage` block as defined below.
+
+~> **Note:** `backend_storage` and `deployment_storage` must be specified together.
+
+* `client_certificate_enabled` - (Optional) Should the Function App use Client Certificates.
 
 * `client_certificate_mode` - (Optional) The mode of the Function App's client certificates requirement for incoming requests. Possible values are `Required`, `Optional`, and `OptionalInteractiveUser`. Defaults to `Optional`.
 
@@ -113,23 +125,19 @@ The following arguments are supported:
 
 * `connection_string` - (Optional) One or more `connection_string` blocks as defined below.
 
+* `deployment_storage` - (Optional) A `deployment_storage` block as defined below.
+
 * `enabled` - (Optional) Is the Function App enabled? Defaults to `true`.
 
 * `public_network_access_enabled` - (Optional) Should public network access be enabled for the Function App. Defaults to `true`.
 
-* `https_only` - (Optional) Is Https Connection enforced to the function app. Defaults to `false`
+* `https_only` - (Optional) Is Https Connection enforced to the Function App. Defaults to `false`
 
 * `identity` - (Optional) A `identity` block as defined below.
 
+* `key_vault_reference_identity_id` - (Optional) The User Assigned Identity ID used for accessing KeyVault secrets. The identity must be assigned to the application in the `identity` block. [For more information see - Access vaults with a user-assigned identity](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references#access-vaults-with-a-user-assigned-identity). When not specified, the Function App's System Assigned Identity is used.
+
 * `sticky_settings` - (Optional) A `sticky_settings` block as defined below.
-
-* `storage_access_key` - (Optional) The access key which will be used to access the backend storage account for the Function App.
-
-~> **Note:** The `storage_access_key` must be specified when `storage_authentication_type` is set to `StorageAccountConnectionString`.
-
-* `storage_user_assigned_identity_id` - (Optional) The user assigned Managed Identity to access the storage account. Conflicts with `storage_access_key`.
-
-~> **Note:** The `storage_user_assigned_identity_id` must be specified when `storage_authentication_type` is set to `UserAssignedIdentity`.
 
 * `always_ready` - (Optional) One or more `always_ready` blocks as defined below.
 
@@ -155,7 +163,41 @@ The following arguments are supported:
 
 * `zip_deploy_file` - (Optional) The local path and filename of the Zip packaged application to deploy to this Linux Function App.
 
-~> **Note:** Using this value requires either `WEBSITE_RUN_FROM_PACKAGE=1` or `SCM_DO_BUILD_DURING_DEPLOYMENT=true` to be set on the App in `app_settings`. Refer to the [Azure docs](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies) for further details.
+~> **Note:** Flex Consumption apps run from the deployment package by default, so `WEBSITE_RUN_FROM_PACKAGE` should not be set in `app_settings`. Refer to the [Azure docs](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies) for further details.
+
+---
+
+A `backend_storage` block supports the following:
+
+* `name` - (Optional) The name of the Storage Account used by the Function App backend runtime.
+
+* `access_key` - (Optional) The access key used by the Function App backend runtime to access the Storage Account specified by `name`. Conflicts with `key_vault_secret_id`.
+
+~> **Note:** When `name` is specified without `access_key`, the Function App connects to the Storage Account using its System Assigned Identity, via the `AzureWebJobsStorage__accountName` App Setting. Enable the System Assigned Identity using the `identity` block and grant it the required Storage Account data-plane roles; these permissions are not created automatically.
+
+~> **Note:** To connect to the Storage Account using a User Assigned Identity instead, assign the identity in the `identity` block and set `AzureWebJobsStorage__credential` to `managedidentity` and `AzureWebJobsStorage__clientId` to the identity's Client ID in `app_settings`.
+
+~> **Note:** Azure Functions does not support `AzureWebJobsStorage__accountName` in sovereign clouds or with a custom DNS. See [Connecting to host storage with an identity](https://learn.microsoft.com/azure/azure-functions/manage-connections?pivots=functions-auth-identity&tabs=host#define-connections) for more information.
+
+* `key_vault_secret_id` - (Optional) The Key Vault Secret ID, optionally including version, that contains the Connection String to connect to the Storage Account. Conflicts with `access_key`.
+
+~> **Note:** Exactly one of `name` or `key_vault_secret_id` must be specified.
+
+~> **Note:** `key_vault_secret_id` used without a version will use the latest version of the secret, however, the service can take up to 24h to pick up a rotation of the latest version. See the [official docs](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references#rotation) for more information.
+
+---
+
+A `deployment_storage` block supports the following:
+
+* `container_endpoint` - (Required) The endpoint of the storage container that hosts the application deployment package.
+
+* `access_key` - (Optional) The storage account access key used to access the deployment storage. Conflicts with `user_assigned_identity_id`.
+
+~> **Note:** When specified, a connection string generated from `access_key` and `container_endpoint` is exposed to the app as the environment variable `DEPLOYMENT_STORAGE_CONNECTION_STRING`.
+
+* `user_assigned_identity_id` - (Optional) The resource ID of the user-assigned managed identity used to access the deployment storage. Conflicts with `access_key`.
+
+~> **Note:** If neither `access_key` nor `user_assigned_identity_id` is specified, the Function App's System Assigned Identity is used to access the deployment storage. Enable the System Assigned Identity using the `identity` block and grant it a role with blob data access on the Storage Account, such as `Storage Blob Data Owner`; these permissions are not created automatically.
 
 ---
 

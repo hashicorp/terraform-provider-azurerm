@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
@@ -99,44 +101,101 @@ func (r Resource) Update() sdk.ResourceFunc {
 				model.Tags = pointer.To(state.Tags)
 			}
 
-			var storageString string
-			if state.StorageContainerEndpoint != "" || metadata.ResourceData.HasChange("storage_container_endpoint") {
-				model.Properties.FunctionAppConfig.Deployment.Storage.Value = pointer.To(state.StorageContainerEndpoint)
-				if storageName, _, ok := strings.Cut(strings.TrimPrefix(state.StorageContainerEndpoint, "https://"), "."); ok {
-					storageString = fmt.Sprintf(StorageStringFmt, storageName, state.StorageAccessKey, *storageDomainSuffix)
-				} else {
-					return fmt.Errorf("retrieving storage container endpoint error, the expected format is https://storagename.blob.core.windows.net/containername, the received value is %s", state.StorageContainerEndpoint)
-				}
+			appSettingsResp, err := client.ListApplicationSettings(ctx, *id)
+			if err != nil {
+				return fmt.Errorf("retrieving App Settings for %s: %+v", id, err)
+			}
+			if appSettingsResp.Model == nil {
+				return fmt.Errorf("retrieving App Settings for %s: `model` was nil", id)
 			}
 
-			storageConnStringForFCApp := "DEPLOYMENT_STORAGE_CONNECTION_STRING"
-			if metadata.ResourceData.HasChange("storage_authentication_type") {
-				storageAuth := webapps.FunctionsDeploymentStorageAuthentication{
-					Type: pointer.ToEnum[webapps.AuthenticationType](state.StorageAuthType),
+			if model.Properties.FunctionAppConfig == nil || model.Properties.FunctionAppConfig.Deployment == nil || model.Properties.FunctionAppConfig.Deployment.Storage == nil {
+				return fmt.Errorf("retrieving %s: `functionAppConfig.deployment.storage` was nil", id)
+			}
+
+			backendSaConStr, backendStorageUseMsi, deploymentSaConStrVal := FlattenStorageConnectionStrings(*appSettingsResp.Model)
+			_, deploymentStorageKey := helpers.ParseWebJobsStorageString(deploymentSaConStrVal)
+			deploymentStorage := model.Properties.FunctionAppConfig.Deployment.Storage
+
+			if !features.SixPointOh() && !metadata.ResourceData.GetRawConfig().AsValueMap()["storage_container_type"].IsNull() {
+				endpoint, err := url.Parse(state.StorageContainerEndpoint)
+				if err != nil {
+					return fmt.Errorf("parsing storage container endpoint error, the expected format is https://storagename.blob.core.windows.net/containername, the received value is %s", state.StorageContainerEndpoint)
 				}
-				if state.StorageAuthType == string(webapps.AuthenticationTypeStorageAccountConnectionString) {
-					if state.StorageAccessKey == "" {
-						return errors.New("the storage account access key must be specified when using the storage key based access")
-					}
-					storageAuth.StorageAccountConnectionStringName = pointer.To(storageConnStringForFCApp)
-				} else {
-					storageConnStringForFCApp = ""
-					if state.StorageAuthType == string(webapps.AuthenticationTypeUserAssignedIdentity) {
+				deploymentStorageName, _, ok := strings.Cut(endpoint.Hostname(), ".")
+				if !ok {
+					return fmt.Errorf("extracting storage account name from endpoint `%s`", state.StorageContainerEndpoint)
+				}
+
+				if metadata.ResourceData.HasChange("storage_container_endpoint") {
+					deploymentStorage.Value = &state.StorageContainerEndpoint
+				}
+
+				if metadata.ResourceData.HasChange("storage_container_type") {
+					deploymentStorage.Type = pointer.ToEnum[webapps.FunctionsDeploymentStorageType](state.StorageContainerType)
+				}
+
+				if metadata.ResourceData.HasChange("storage_authentication_type") {
+					deploymentStorage.Authentication = &webapps.FunctionsDeploymentStorageAuthentication{}
+					storageAuthType := webapps.AuthenticationType(state.StorageAuthType)
+					switch storageAuthType {
+					case webapps.AuthenticationTypeStorageAccountConnectionString:
+						deploymentStorage.Authentication.StorageAccountConnectionStringName = pointer.To(helpers.DeploymentStorageConnStr)
+					case webapps.AuthenticationTypeUserAssignedIdentity:
 						if state.StorageUserAssignedIdentityID == "" {
 							return errors.New("the user assigned identity id must be specified when using the user assigned identity to access the storage account")
 						}
-						storageAuth.UserAssignedIdentityResourceId = &state.StorageUserAssignedIdentityID
+						deploymentStorage.Authentication.UserAssignedIdentityResourceId = pointer.To(state.StorageUserAssignedIdentityID)
+					}
+					deploymentStorage.Authentication.Type = &storageAuthType
+				}
+
+				if metadata.ResourceData.HasChanges("storage_access_key", "storage_container_endpoint", "storage_authentication_type") {
+					if metadata.ResourceData.HasChange("storage_access_key") {
+						deploymentStorageKey = state.StorageAccessKey
+					}
+
+					if webapps.AuthenticationType(state.StorageAuthType) == webapps.AuthenticationTypeStorageAccountConnectionString {
+						if deploymentStorageKey == "" {
+							return errors.New("the storage account access key must be specified when using the storage key based access")
+						}
+						deploymentSaConStrVal = fmt.Sprintf(helpers.StorageStringFmt, deploymentStorageName, deploymentStorageKey, *storageDomainSuffix)
+						backendStorageUseMsi = false
+						backendSaConStr = deploymentSaConStrVal
+					} else {
+						backendStorageUseMsi = true
+						backendSaConStr = deploymentStorageName
+						deploymentSaConStrVal = ""
 					}
 				}
-				model.Properties.FunctionAppConfig.Deployment.Storage.Authentication = &storageAuth
+
+				if metadata.ResourceData.HasChange("storage_user_assigned_identity_id") {
+					deploymentStorage.Authentication.UserAssignedIdentityResourceId = pointer.To(state.StorageUserAssignedIdentityID)
+				}
 			}
 
-			if metadata.ResourceData.HasChange("storage_user_assigned_identity_id") {
-				model.Properties.FunctionAppConfig.Deployment.Storage.Authentication.UserAssignedIdentityResourceId = &state.StorageUserAssignedIdentityID
+			if metadata.ResourceData.HasChange("backend_storage") {
+				backendSaConStr, backendStorageUseMsi = ExpandBackendStorage(state.BackendStorage, storageDomainSuffix)
+			}
+
+			if metadata.ResourceData.HasChange("deployment_storage") {
+				deploymentStorage, deploymentSaConStrVal, err = ExpandDeploymentStorage(state.DeploymentStorage, helpers.DeploymentStorageConnStr, storageDomainSuffix)
+				if err != nil {
+					return err
+				}
+				model.Properties.FunctionAppConfig.Deployment.Storage = deploymentStorage
+			}
+
+			if metadata.ResourceData.HasChange("key_vault_reference_identity_id") {
+				keyVaultReferenceIdentity := "SystemAssigned"
+				if state.KeyVaultReferenceIdentityId != "" {
+					keyVaultReferenceIdentity = state.KeyVaultReferenceIdentityId
+				}
+				model.Properties.KeyVaultReferenceIdentity = pointer.To(keyVaultReferenceIdentity)
 			}
 
 			// Note: We process this regardless to give us a "clean" view of service-side app_settings, so we can reconcile the user-defined entries later
-			siteConfig, err := helpers.ExpandSiteConfigFunctionFlexConsumptionApp(state.SiteConfig, model.Properties.SiteConfig, metadata, false, storageString, storageConnStringForFCApp)
+			siteConfig, err := helpers.ExpandSiteConfigFunctionFlexConsumptionApp(state.SiteConfig, model.Properties.SiteConfig, metadata, backendStorageUseMsi, backendSaConStr, deploymentSaConStrVal)
 			if err != nil {
 				return fmt.Errorf("expanding Site Config for %s: %+v", id, err)
 			}

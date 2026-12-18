@@ -94,6 +94,17 @@ Please follow the format in the example below for listing breaking changes in re
 
 * The deprecated `key_vault_id` property has been removed.
 
+### `azurerm_function_app_flex_consumption`
+
+* The `backend_storage` block is now required.
+* The `deployment_storage` block is now required.
+* The deprecated `storage_access_key` property has been removed in favour of the `deployment_storage.access_key` property.
+* The deprecated `storage_authentication_type` property has been removed. The authentication type is now determined by the `deployment_storage` block: `access_key` uses `StorageAccountConnectionString`, `user_assigned_identity_id` uses `UserAssignedIdentity`, and specifying neither uses `SystemAssignedIdentity`.
+* The deprecated `storage_container_endpoint` property has been removed in favour of the `deployment_storage.container_endpoint` property.
+* The deprecated `storage_container_type` property has been removed. The deployment storage type is now always `blobContainer`.
+* The deprecated `storage_user_assigned_identity_id` property has been removed in favour of the `deployment_storage.user_assigned_identity_id` property.
+* The backend storage App Settings (`AzureWebJobsStorage` and `AzureWebJobsStorage__accountName`) are no longer derived from the deployment storage and are now configured only through the `backend_storage` block.
+
 ### `azurerm_mssql_job_credential`
 
 * The `password_wo_version` property must now be at least `1`.
