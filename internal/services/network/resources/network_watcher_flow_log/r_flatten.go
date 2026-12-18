@@ -30,6 +30,10 @@ func resourceNetworkWatcherFlowLogFlatten(d *pluginsdk.ResourceData, id *flowlog
 
 			d.Set("enabled", props.Enabled)
 
+			if err := d.Set("filtering_criteria", pointer.From(props.EnabledFilteringCriteria)); err != nil {
+				return fmt.Errorf("setting `filtering_criteria`: %+v", err)
+			}
+
 			version := 0
 			if format := props.Format; format != nil {
 				version = int(*format.Version)
