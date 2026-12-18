@@ -17,10 +17,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceadministrators"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -57,13 +59,23 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			isGeneralPurposeV2 := expandMsSqlManagedInstanceGeneralPurposeV2Enabled(model.GeneralPurposeV2Enabled, model.SkuName)
 
+			woAdminLoginPassword, err := pluginsdk.GetWriteOnly(metadata.ResourceData, "administrator_login_password_wo", cty.String)
+			if err != nil {
+				return err
+			}
+
+			adminLoginPassword := model.AdministratorLoginPassword
+			if !woAdminLoginPassword.IsNull() {
+				adminLoginPassword = woAdminLoginPassword.AsString()
+			}
+
 			parameters := managedinstances.ManagedInstance{
 				Sku:      sku,
 				Identity: r.expandIdentity(model.Identity),
 				Location: location.Normalize(model.Location),
 				Properties: &managedinstances.ManagedInstanceProperties{
 					AdministratorLogin:               pointer.To(model.AdministratorLogin),
-					AdministratorLoginPassword:       pointer.To(model.AdministratorLoginPassword),
+					AdministratorLoginPassword:       pointer.To(adminLoginPassword),
 					Collation:                        pointer.To(model.Collation),
 					DnsZonePartner:                   pointer.To(model.DnsZonePartnerId),
 					IsGeneralPurposeV2:               isGeneralPurposeV2,
