@@ -696,6 +696,22 @@ func storageAccountSchema() map[string]*pluginsdk.Schema {
 			},
 		},
 
+		"key_policy": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			MinItems: 1,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"expiration_period_in_days": {
+						Type:         pluginsdk.TypeInt,
+						Required:     true,
+						ValidateFunc: validation.IntAtLeast(1),
+					},
+				},
+			},
+		},
+
 		"allowed_copy_scope": {
 			Description:  "The permitted scope for copy operations between Storage Accounts.",
 			Type:         pluginsdk.TypeString,
