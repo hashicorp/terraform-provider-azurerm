@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managednamespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/snapshots"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/trustedaccess"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2024-11-01/extensions"
@@ -41,6 +42,7 @@ type Client struct {
 	KubernetesClustersClient                    *managedclusters.ManagedClustersClient
 	KubernetesExtensionsClient                  *extensions.ExtensionsClient
 	KubernetesFluxConfigurationClient           *fluxconfiguration.FluxConfigurationClient
+	KubernetesManagedNamespacesClient           *managednamespaces.ManagedNamespacesClient
 	MaintenanceConfigurationsClient             *maintenanceconfigurations.MaintenanceConfigurationsClient
 	ServicesClient                              *containerservices.ContainerServicesClient
 	SnapshotClient                              *snapshots.SnapshotsClient
@@ -130,6 +132,12 @@ func NewContainersClient(o *common.ClientOptions) (*Client, error) {
 	}
 	o.Configure(maintenanceConfigurationsClient.Client, o.Authorizers.ResourceManager)
 
+	kubernetesManagedNamespacesClient, err := managednamespaces.NewManagedNamespacesClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Kubernetes Managed Namespaces Client: %+v", err)
+	}
+	o.Configure(kubernetesManagedNamespacesClient.Client, o.Authorizers.ResourceManager)
+
 	servicesClient, err := containerservices.NewContainerServicesClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
 		return nil, fmt.Errorf("building Services Client: %+v", err)
@@ -162,6 +170,7 @@ func NewContainersClient(o *common.ClientOptions) (*Client, error) {
 		KubernetesExtensionsClient:                  kubernetesExtensionsClient,
 		KubernetesFluxConfigurationClient:           fluxConfigurationClient,
 		MaintenanceConfigurationsClient:             maintenanceConfigurationsClient,
+		KubernetesManagedNamespacesClient:           kubernetesManagedNamespacesClient,
 		ServicesClient:                              servicesClient,
 		SnapshotClient:                              snapshotClient,
 		TrustedAccessClient:                         trustedAccessClient,

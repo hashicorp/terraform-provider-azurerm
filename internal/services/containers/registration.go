@@ -28,6 +28,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_run"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_fleet_update_strategy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_flux_configuration"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_managed_namespace"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_node_pool_snapshot"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/resources/kubernetes_service_versions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -89,6 +90,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 		container_registry_cache_rule.DataSource{},
 		kubernetes_automatic_cluster.DataSource{},
 		kubernetes_fleet_manager.DataSource{},
+		kubernetes_managed_namespace.DataSource{},
 		kubernetes_node_pool_snapshot.DataSource{},
 	}
 	dataSources = append(dataSources, r.autoRegistration.DataSources()...)
@@ -110,6 +112,7 @@ func (r Registration) Resources() []sdk.Resource {
 		kubernetes_fleet_update_run.Resource{},
 		kubernetes_fleet_update_strategy.Resource{},
 		kubernetes_flux_configuration.Resource{},
+		kubernetes_managed_namespace.Resource{},
 	}
 	resources = append(resources, r.autoRegistration.Resources()...)
 	return resources
@@ -135,5 +138,6 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		kubernetes_automatic_cluster.ListResource{},
 		kubernetes_cluster_node_pool.ListResource{},
+		kubernetes_managed_namespace.ListResource{},
 	}
 }
