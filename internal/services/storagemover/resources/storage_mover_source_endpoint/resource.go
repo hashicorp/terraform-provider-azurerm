@@ -15,8 +15,9 @@ import (
 type Resource struct{}
 
 var (
-	_ sdk.ResourceWithIdentity = Resource{}
-	_ sdk.ResourceWithUpdate   = Resource{}
+	_ sdk.ResourceWithIdentity       = Resource{}
+	_ sdk.ResourceWithUpdate         = Resource{}
+	_ sdk.ResourceWithCustomImporter = Resource{}
 )
 
 func (r Resource) Identity() resourceids.ResourceId {
@@ -33,4 +34,8 @@ func (r Resource) Description() string {
 
 func (r Resource) IDValidationFunc() pluginsdk.SchemaValidateFunc {
 	return endpoints.ValidateEndpointID
+}
+
+func (r Resource) CustomImporter() sdk.ResourceRunFunc {
+	return r.Read().Func
 }
