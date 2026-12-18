@@ -62,6 +62,8 @@ func resourceStorageObjectReplicationRead(d *pluginsdk.ResourceData, meta any) e
 	if model := srcResp.Model; model != nil {
 		if props := model.Properties; props != nil {
 			d.Set("metrics_enabled", props.Metrics != nil && pointer.From(props.Metrics.Enabled))
+			d.Set("priority_replication_enabled", props.PriorityReplication != nil && pointer.From(props.PriorityReplication.Enabled))
+			d.Set("tags_replication_enabled", props.TagsReplication != nil && pointer.From(props.TagsReplication.Enabled))
 		}
 	}
 
