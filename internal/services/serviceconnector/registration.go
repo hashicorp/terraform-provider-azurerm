@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/resources/app_service_connection"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/resources/function_app_connection"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/resources/kubernetes_cluster_connection"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/serviceconnector/resources/spring_cloud_connection"
 )
 
@@ -35,6 +36,7 @@ func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		app_service_connection.Resource{},
 		function_app_connection.Resource{},
+		kubernetes_cluster_connection.Resource{},
 		spring_cloud_connection.Resource{},
 	}
 }
