@@ -54,7 +54,10 @@ func resourceVpnGatewayConnectionResourceUpdate(d *pluginsdk.ResourceData, meta 
 	}
 
 	if d.HasChange("vpn_link") {
-		payload.Properties.VpnLinkConnections = expandVpnGatewayConnectionVpnSiteLinkConnections(d.Get("vpn_link").([]any))
+		payload.Properties.VpnLinkConnections, err = expandVpnGatewayConnectionVpnSiteLinkConnections(d.Get("vpn_link").([]any), d)
+		if err != nil {
+			return err
+		}
 	}
 
 	if d.HasChange("traffic_selector_policy") {

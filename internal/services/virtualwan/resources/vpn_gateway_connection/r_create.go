@@ -54,13 +54,17 @@ func resourceVpnGatewayConnectionResourceCreate(d *pluginsdk.ResourceData, meta 
 			RemoteVpnSite: &virtualwans.SubResource{
 				Id: pointer.To(d.Get("remote_vpn_site_id").(string)),
 			},
-			VpnLinkConnections:   expandVpnGatewayConnectionVpnSiteLinkConnections(d.Get("vpn_link").([]any)),
 			RoutingConfiguration: expandVpnGatewayConnectionRoutingConfiguration(d.Get("routing").([]any)),
 		},
 	}
 
 	if v, ok := d.GetOk("traffic_selector_policy"); ok {
 		payload.Properties.TrafficSelectorPolicies = expandVpnGatewayConnectionTrafficSelectorPolicy(v.(*pluginsdk.Set).List())
+	}
+
+	payload.Properties.VpnLinkConnections, err = expandVpnGatewayConnectionVpnSiteLinkConnections(d.Get("vpn_link").([]any), d)
+	if err != nil {
+		return err
 	}
 
 	if err := client.VpnConnectionsCreateOrUpdateCallbackThenPoll(ctx, id, payload, sdk.SetIDCallback(meta, &id, d)); err != nil {
