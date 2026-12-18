@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/subnets"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -66,20 +67,20 @@ func expandSubnetDelegation(input []any) *[]subnets.Delegation {
 		deleData := deleValue.(map[string]any)
 		srvDelegations := deleData["service_delegation"].([]any)
 		srvDelegation := srvDelegations[0].(map[string]any)
-		srvActions := srvDelegation["actions"].(*pluginsdk.Set).List()
-
-		retSrvActions := make([]string, 0)
-		for _, srvAction := range srvActions {
-			srvActionData := srvAction.(string)
-			retSrvActions = append(retSrvActions, srvActionData)
-		}
 
 		retDelegation := subnets.Delegation{
 			Name: pointer.To(deleData["name"].(string)),
 			Properties: &subnets.ServiceDelegationPropertiesFormat{
 				ServiceName: pointer.To(srvDelegation["name"].(string)),
-				Actions:     &retSrvActions,
 			},
+		}
+
+		if !features.SixPointOh() {
+			retSrvActions := make([]string, 0)
+			for _, srvAction := range srvDelegation["actions"].(*pluginsdk.Set).List() {
+				retSrvActions = append(retSrvActions, srvAction.(string))
+			}
+			retDelegation.Properties.Actions = &retSrvActions
 		}
 
 		retDelegations = append(retDelegations, retDelegation)
