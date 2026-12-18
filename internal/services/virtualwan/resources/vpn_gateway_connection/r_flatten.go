@@ -4,14 +4,18 @@
 package vpn_gateway_connection
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualwans"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnSiteLinkConnection) any {
+func flattenVpnGatewayConnectionVpnSiteLinkConnections(ctx context.Context, client *virtualwans.VirtualWANsClient, input *[]virtualwans.VpnSiteLinkConnection) (any, error) {
 	if input == nil {
-		return []any{}
+		return []any{}, nil
 	}
 
 	output := make([]any, 0)
@@ -38,6 +42,22 @@ func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnS
 			vpnSiteLinkId = *props.VpnSiteLink.Id
 		}
 
+		// get shared key from a separate API call as it is not returned in the list call
+		sharedKey := ""
+		linkId, err := virtualwans.ParseVpnLinkConnectionIDInsensitively(pointer.From(item.Id))
+		if err != nil {
+			return nil, fmt.Errorf("parsing vpn link connection id %q: %+v", pointer.From(item.Id), err)
+		}
+
+		resp, err := client.VpnLinkConnectionsListDefaultSharedKey(ctx, *linkId)
+		if err != nil && !response.WasNotFound(resp.HttpResponse) {
+			return nil, fmt.Errorf("retrieving shared key for %s: %+v", *linkId, err)
+		}
+
+		if resp.Model != nil && resp.Model.Properties != nil {
+			sharedKey = pointer.From(resp.Model.Properties.SharedKey)
+		}
+
 		output = append(output, map[string]any{
 			"name":                                  pointer.From(item.Name),
 			"dpd_timeout_seconds":                   int(pointer.From(props.DpdTimeoutSeconds)),
@@ -48,7 +68,7 @@ func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnS
 			"protocol":                              connectionProtocolType,
 			"connection_mode":                       vpnLinkConnectionMode,
 			"bandwidth_mbps":                        int(pointer.From(props.ConnectionBandwidth)),
-			"shared_key":                            pointer.From(props.SharedKey),
+			"shared_key":                            sharedKey,
 			"bgp_enabled":                           pointer.From(props.EnableBgp),
 			"ipsec_policy":                          flattenVpnGatewayConnectionIpSecPolicies(props.IPsecPolicies),
 			"ratelimit_enabled":                     pointer.From(props.EnableRateLimiting),
@@ -58,7 +78,7 @@ func flattenVpnGatewayConnectionVpnSiteLinkConnections(input *[]virtualwans.VpnS
 		})
 	}
 
-	return output
+	return output, nil
 }
 
 func flattenVpnGatewayConnectionIpSecPolicies(input *[]virtualwans.IPsecPolicy) []any {
