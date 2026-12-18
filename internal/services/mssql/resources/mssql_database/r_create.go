@@ -292,6 +292,16 @@ func resourceMsSqlDatabaseCreate(d *pluginsdk.ResourceData, meta any) error {
 		input.Properties.RestorePointInTime = pointer.To(v.(string))
 	}
 
+	useFreeLimit := d.Get("free_limit_enabled").(bool)
+	input.Properties.UseFreeLimit = pointer.To(useFreeLimit)
+	if v, ok := d.GetOk("free_limit_exhaustion_behavior"); ok {
+		input.Properties.FreeLimitExhaustionBehavior = pointer.ToEnum[databases.FreeLimitExhaustionBehavior](v.(string))
+	}
+
+	if !features.SixPointOh() && pluginsdk.IsExplicitlyNullInConfig(d, "free_limit_enabled") {
+		input.Properties.UseFreeLimit = nil
+	}
+
 	if skuName != "" {
 		input.Sku = pointer.To(databases.Sku{
 			Name: skuName,
