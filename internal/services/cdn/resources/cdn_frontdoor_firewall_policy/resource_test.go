@@ -537,6 +537,21 @@ func TestAccCdnFrontDoorFirewallPolicy_complete(t *testing.T) {
 	})
 }
 
+func TestAccCdnFrontDoorFirewallPolicy_unicodeMatchValues(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_firewall_policy", "test")
+	r := CdnFrontDoorFirewallPolicyResource{}
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.unicodeMatchValues(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("custom_rule.0.match_condition.#").HasValue("4"),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func TestAccCdnFrontDoorFirewallPolicy_logScrubbingComplete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_firewall_policy", "test")
 	r := CdnFrontDoorFirewallPolicyResource{}
@@ -1314,6 +1329,70 @@ resource "azurerm_cdn_frontdoor_firewall_policy" "test" {
     type    = "Microsoft_BotManagerRuleSet"
     version = "1.0"
     action  = "Block"
+  }
+}
+`, r.template(data), data.RandomInteger)
+}
+
+func (r CdnFrontDoorFirewallPolicyResource) unicodeMatchValues(data acceptance.TestData) string {
+	// Regression for #34140 using Microsoft's Front Door Standard/Premium mitigation:
+	// https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/addressing-nemesiis-cve-2026-142748-upgrade-guidance-and-azure-waf-mitigations/4580359
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_cdn_frontdoor_firewall_policy" "test" {
+  name                = "accTestWAF%d"
+  resource_group_name = azurerm_resource_group.test.name
+  sku_name            = azurerm_cdn_frontdoor_profile.test.sku_name
+  enabled             = true
+  mode                = "Prevention"
+
+  custom_rule {
+    name     = "CVE2028142748"
+    priority = 17
+    type     = "MatchRule"
+    action   = "Block"
+    enabled  = true
+
+    match_condition {
+      match_variable     = "RequestUri"
+      operator           = "RegEx"
+      negation_condition = false
+      transforms         = ["UrlDecode", "Lowercase"]
+      match_values = [
+        "([\"\\x93\\x94]|\u201c|\u201d|\uff02|%%u(0022|201[cd]|ff02))(\\s|\u0085|\u00a0|\u1680|\\xe2\\x80[\\x80-\\x8b]|\u2028|\u2029|\u202f|\u205f|\u3000|%%u(00(0[9a-d]|20|85|a0)|1680|20(0[\\dab]|2[89f]|5f)|3000)| _(\u2028|%%u2028))*(,|\uff0c|%%u(002|ff0)c)"
+      ]
+    }
+
+    match_condition {
+      match_variable     = "RequestUri"
+      operator           = "RegEx"
+      negation_condition = false
+      transforms         = ["UrlDecode", "Lowercase"]
+      match_values = [
+        "(,|\uff0c|%%u(002|ff0)c)(\\s|\u0085|\u00a0|\u1680|\\xe2\\x80[\\x80-\\x8b]|\u2028|\u2029|\u202f|\u205f|\u3000|%%u(00(0[9a-d]|20|85|a0)|1680|20(0[\\dab]|2[89f]|5f)|3000))*((\\d|\uff10|\uff11|\uff12|\uff13|\uff14|\uff15|\uff16|\uff17|\uff18|\uff19|%%u(003|ff1)\\d)+|(&|\uff06)(h|\uff28|\uff48)(\\d|\uff10|\uff11|\uff12|\uff13|\uff14|\uff15|\uff16|\uff17|\uff18|\uff19|%%u(003|ff1)\\d|[a-f]|\uff21|\uff22|\uff23|\uff24|\uff25|\uff26|\uff41|\uff42|\uff43|\uff44|\uff45|\uff46)+)u?[sil]?($|\\W)"
+      ]
+    }
+
+    match_condition {
+      match_variable     = "RequestUri"
+      operator           = "RegEx"
+      negation_condition = false
+      transforms         = ["UrlDecode", "Lowercase"]
+      match_values = [
+        "\\W(\\w{5})?(\\d|\uff10|\uff11|\uff12|\uff13|\uff14|\uff15|\uff16|\uff17|\uff18|\uff19|%%u(003|ff1)\\d|[a-h]|\uff21|\uff22|\uff23|\uff24|\uff25|\uff26|\uff41|\uff42|\uff43|\uff44|\uff45|\uff46|u?([sil]|\uff2c|\uff4c|%%uff[24]c|%%u00([46][9c]|[57]3))|[%%&]|%%u002[56])+(\\s|\u0085|\u00a0|\u1680|\\xe2\\x80[\\x80-\\x8b]|\u2028|\u2029|\u202f|\u205f|\u3000|%%u(00(0[9a-d]|20|85|a0)|1680|20(0[\\dab]|2[89f]|5f)|3000))*(\\)|\uff09|%%u(002|ff0)9)"
+      ]
+    }
+
+    match_condition {
+      match_variable     = "RequestUri"
+      operator           = "RegEx"
+      negation_condition = false
+      transforms         = ["UrlDecode", "Lowercase"]
+      match_values = [
+        "(\\)|\uff09|%%u(002|ff0)9)(\\s|\u0085|\u00a0|\u1680|\\xe2\\x80[\\x80-\\x8b]|\u2028|\u2029|\u202f|\u205f|\u3000|%%u(00(0[9a-d]|20|85|a0)|1680|20(0[\\dab]|2[89f]|5f)|3000))*(\\x85|((\uff1a)?('|\u2018|\u2019|\uff07|rem |\uff32\uff45\uff4d |\uff52\uff45\uff4d ).*)?([\\0\r\n]|\u0085|\u2028|\u2029|%%u(000[0ad]|0085|202[89])))"
+      ]
+    }
   }
 }
 `, r.template(data), data.RandomInteger)

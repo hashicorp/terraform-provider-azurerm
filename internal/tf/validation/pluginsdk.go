@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf16"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -307,6 +308,28 @@ func StringIsValidRegExp(i any, k string) ([]string, []error) {
 // is of type string and has length between min and max (inclusive)
 func StringLenBetween(min, max int) func(any, string) ([]string, []error) {
 	return validation.StringLenBetween(min, max)
+}
+
+// StringUTF16LenBetween validates string length in UTF-16 code units, inclusive.
+// Use it when an API counts UTF-16 code units rather than UTF-8 bytes.
+func StringUTF16LenBetween(min, max int) func(any, string) ([]string, []error) {
+	return func(i any, k string) ([]string, []error) {
+		v, ok := i.(string)
+		if !ok {
+			return nil, []error{fmt.Errorf("expected type of %s to be string", k)}
+		}
+
+		length := 0
+		for _, r := range v {
+			length += utf16.RuneLen(r)
+		}
+
+		if length < min || length > max {
+			return nil, []error{fmt.Errorf("expected length of %s to be in the range (%d - %d) UTF-16 code units, got %d", k, min, max, length)}
+		}
+
+		return nil, nil
+	}
 }
 
 // StringMatch returns a SchemaValidateFunc which tests if the provided value
