@@ -144,7 +144,7 @@ gencheck: generate ## Check that generated code matches what is committed
 # Its own step, not a golangci linter: make generate brings back the unused parts of generated resource IDs, so they are put back before comparing.
 # TODO: once make generate no longer creates the resource ID parse and validate files, fold this into golangci-lint as the deadcode linter.
 deadcode: $(DEADCODE) $(GOIMPORTS) ## Remove code nothing uses, and fail if any was found
-	@sh "$(CURDIR)/scripts/checks/deadcode.sh"
+	@bash "$(CURDIR)/scripts/checks/deadcode.sh"
 
 ##@ Formatting & Quick Checks
 # All top-level locations containing Go source, excluding vendor.
@@ -220,9 +220,9 @@ actionlint: $(ACTIONLINT) $(SHELLCHECK) ## Check GitHub workflows with actionlin
 	@echo "==> Checking workflows with actionlint..."
 	@$(ACTIONLINT) -shellcheck=$(SHELLCHECK)
 
-zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
+zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor in strict mode (config in .github/zizmor.yml)
 	@echo "==> Auditing workflows with zizmor..."
-	@$(ZIZMOR) .
+	@$(ZIZMOR) --pedantic .
 
 tool-checksums: ## Rewrite the hashes that tool downloads are checked against, after changing a pinned version (needs gh and npm)
 	@echo "==> Rewriting .tools/checksums.txt, .tools/checksums-python.txt and .tools/npm/package-lock.json..."
