@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
@@ -40,9 +41,27 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"service_plan_id": {
 			Description:  "The ID of the App Service Plan within which to create this Function App.",
 			Type:         pluginsdk.TypeString,
-			Required:     true,
+			Optional:     true,
 			ValidateFunc: commonids.ValidateAppServicePlanID,
+			ExactlyOneOf: []string{
+				"service_plan_id",
+				"container_app_environment_id",
+			},
 		},
+
+		"container_app_environment_id": {
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ForceNew:     true,
+			ValidateFunc: managedenvironments.ValidateManagedEnvironmentID,
+			Description:  "The ID of the Container App Environment within which to create this Function App",
+			ExactlyOneOf: []string{
+				"service_plan_id",
+				"container_app_environment_id",
+			},
+		},
+
+		"dapr": helpers.FunctionAppDaprSchema(),
 
 		"storage_account_name": {
 			Description:  "The backend Storage Account name which will be used by this Function App.",
@@ -313,6 +332,51 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			client := appserviceclient.From(metadata.Client).ServicePlanClient
 			rd := metadata.ResourceDiff
+			containerAppEnvironmentConfigured := false
+			rawConfig := rd.GetRawConfig()
+			if !rawConfig.IsNull() && rawConfig.IsKnown() {
+				if value, ok := rawConfig.AsValueMap()["container_app_environment_id"]; ok {
+					containerAppEnvironmentConfigured = !value.IsNull()
+				}
+			}
+			if containerAppEnvironmentConfigured {
+				if connections := rawConfig.GetAttr("connection_string"); !connections.IsNull() {
+					if !connections.IsKnown() || !connections.Length().IsKnown() || connections.LengthInt() > 0 {
+						return fmt.Errorf("`connection_string` cannot be configured when `container_app_environment_id` is configured; use `app_settings` instead")
+					}
+				}
+				if rd.NewValueKnown("name") {
+					if err := helpers.ValidateFunctionAppContainerName(rd.Get("name").(string)); err != nil {
+						return err
+					}
+				}
+				for _, name := range []string{
+					"vnet_image_pull_enabled", "virtual_network_backup_restore_enabled", "virtual_network_subnet_id",
+					"daily_memory_time_quota", "client_certificate_enabled", "client_certificate_mode", "client_certificate_exclusion_paths", "https_only", "enabled",
+					"ftp_publish_basic_authentication_enabled", "webdeploy_publish_basic_authentication_enabled", "zip_deploy_file",
+					"auth_settings", "auth_settings_v2", "backup", "sticky_settings", "storage_account",
+					"end_to_end_tls_encryption_enabled", "content_share_force_disabled",
+				} {
+					if value := rawConfig.GetAttr(name); !value.IsNull() {
+						if value.IsKnown() && (value.Type().IsListType() || value.Type().IsSetType()) && value.Length().IsKnown() && value.LengthInt() == 0 {
+							continue
+						}
+						return fmt.Errorf("`%s` is not supported by this resource when `container_app_environment_id` is configured", name)
+					}
+				}
+				siteConfigs := rawConfig.GetAttr("site_config")
+				if siteConfigs.IsKnown() && !siteConfigs.IsNull() && siteConfigs.LengthInt() > 0 {
+					if err := helpers.ValidateFunctionAppContainerSiteConfig(siteConfigs.AsValueSlice()[0]); err != nil {
+						return err
+					}
+				}
+				if _, ok := rd.GetOk("site_config.0.application_stack.0.docker"); !ok {
+					return fmt.Errorf("a `docker` block must be specified in `site_config.0.application_stack` when `container_app_environment_id` is configured")
+				}
+				if value, ok := rawConfig.AsValueMap()["public_network_access_enabled"]; ok && !value.IsNull() {
+					return fmt.Errorf("`public_network_access_enabled` cannot be configured when `container_app_environment_id` is configured; configure public network access on the Container App Environment instead")
+				}
+			}
 			if rd.HasChange("vnet_image_pull_enabled") {
 				planId := rd.Get("service_plan_id")
 				// the plan id is known after apply during the initial creation

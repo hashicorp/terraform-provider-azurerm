@@ -9,11 +9,12 @@ import (
 )
 
 type LinuxFunctionAppModel struct {
-	Name               string `tfschema:"name"`
-	ResourceGroup      string `tfschema:"resource_group_name"`
-	Location           string `tfschema:"location"`
-	ServicePlanId      string `tfschema:"service_plan_id"`
-	StorageAccountName string `tfschema:"storage_account_name"`
+	Name                      string `tfschema:"name"`
+	ResourceGroup             string `tfschema:"resource_group_name"`
+	Location                  string `tfschema:"location"`
+	ServicePlanId             string `tfschema:"service_plan_id"`
+	ContainerAppEnvironmentId string `tfschema:"container_app_environment_id"`
+	StorageAccountName        string `tfschema:"storage_account_name"`
 
 	StorageAccountKey       string `tfschema:"storage_account_access_key"`
 	StorageUsesMSI          bool   `tfschema:"storage_uses_managed_identity"` // Storage uses MSI not account key
@@ -22,6 +23,7 @@ type LinuxFunctionAppModel struct {
 	AppSettings                        map[string]string                          `tfschema:"app_settings"`
 	StickySettings                     []helpers.StickySettings                   `tfschema:"sticky_settings"`
 	AuthSettings                       []helpers.AuthSettings                     `tfschema:"auth_settings"`
+	Dapr                               []helpers.FunctionAppDapr                  `tfschema:"dapr"`
 	AuthV2Settings                     []helpers.AuthV2Settings                   `tfschema:"auth_settings_v2"`
 	Backup                             []helpers.Backup                           `tfschema:"backup"` // Not supported on Dynamic or Basic plans
 	BuiltinLogging                     bool                                       `tfschema:"builtin_logging_enabled"`

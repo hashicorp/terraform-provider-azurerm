@@ -50,9 +50,12 @@ func (r Resource) Update() sdk.ResourceFunc {
 			}
 			model := *existing.Model
 
-			_, planSKU, err := helpers.ServicePlanInfoForApp(ctx, metadata, *id)
-			if err != nil {
-				return err
+			var planSKU *string
+			if state.ServicePlanId != "" {
+				_, planSKU, err = helpers.ServicePlanInfoForApp(ctx, metadata, *id)
+				if err != nil {
+					return err
+				}
 			}
 
 			// Some service plan updates are allowed - see customiseDiff for exceptions
@@ -213,6 +216,25 @@ func (r Resource) Update() sdk.ResourceFunc {
 				model.Properties.SiteConfig.LinuxFxVersion = helpers.EncodeFunctionAppLinuxFxVersion(state.SiteConfig[0].ApplicationStack)
 			}
 
+			// An existing `daprConfig` is otherwise sent back unchanged, so Dapr is only changed when `dapr` is. Omitting
+			// `daprConfig` is how Azure disables Dapr.
+			if metadata.ResourceData.HasChange("dapr") {
+				model.Properties.DaprConfig = helpers.ExpandFunctionAppDapr(state.Dapr)
+			}
+
+			if state.ContainerAppEnvironmentId != "" {
+				settings, err := client.ListApplicationSettings(ctx, *id)
+				if err != nil {
+					return fmt.Errorf("reading App Settings for Linux %s: %+v", id, err)
+				}
+				if settings.Model == nil || settings.Model.Properties == nil {
+					return fmt.Errorf("reading App Settings for Linux %s: properties were nil", id)
+				}
+				// Preserve the platform-generated key without managing it as a user app setting.
+				if key, ok := (*settings.Model.Properties)["WEBSITE_AUTH_ENCRYPTION_KEY"]; ok {
+					siteConfig.AppSettings = helpers.MergeUserAppSettings(siteConfig.AppSettings, map[string]string{"WEBSITE_AUTH_ENCRYPTION_KEY": key})
+				}
+			}
 			model.Properties.SiteConfig.AppSettings = helpers.MergeUserAppSettings(siteConfig.AppSettings, state.AppSettings)
 
 			if metadata.ResourceData.HasChange("public_network_access_enabled") {
@@ -226,7 +248,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 				model.Properties.SiteConfig.PublicNetworkAccess = model.Properties.PublicNetworkAccess
 			}
 
-			if err := client.CreateOrUpdateThenPoll(ctx, *id, model); err != nil {
+			if err := createOrUpdateLinuxFunctionApp(ctx, client, *id, model, state.ContainerAppEnvironmentId != "", nil); err != nil {
 				return fmt.Errorf("updating Linux %s: %+v", id, err)
 			}
 
@@ -252,8 +274,10 @@ func (r Resource) Update() sdk.ResourceFunc {
 				}
 			}
 
-			if _, err := client.UpdateConfiguration(ctx, *id, webapps.SiteConfigResource{Properties: model.Properties.SiteConfig}); err != nil {
-				return fmt.Errorf("updating Site Config for Linux %s: %+v", id, err)
+			if state.ContainerAppEnvironmentId == "" {
+				if _, err := client.UpdateConfiguration(ctx, *id, webapps.SiteConfigResource{Properties: model.Properties.SiteConfig}); err != nil {
+					return fmt.Errorf("updating Site Config for Linux %s: %+v", id, err)
+				}
 			}
 
 			if metadata.ResourceData.HasChange("connection_string") {

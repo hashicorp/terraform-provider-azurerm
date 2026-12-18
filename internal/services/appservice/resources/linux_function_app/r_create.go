@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-01-01/resourceproviders"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
@@ -49,54 +50,70 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			id := commonids.NewAppServiceID(subscriptionId, functionApp.ResourceGroup, functionApp.Name)
 
-			servicePlanId, err := commonids.ParseAppServicePlanID(functionApp.ServicePlanId)
-			if err != nil {
-				return err
-			}
-
-			servicePlan, err := servicePlanClient.Get(ctx, *servicePlanId)
-			if err != nil {
-				return fmt.Errorf("reading %s: %+v", servicePlanId, err)
-			}
-
 			var planSKU *string
+			var serverFarmId *string
+			var managedEnvironmentId *string
+			kind := "functionapp,linux"
 			availabilityRequest := resourceproviders.ResourceNameAvailabilityRequest{
 				Name: functionApp.Name,
 				Type: resourceproviders.CheckNameResourceTypesMicrosoftPointWebSites,
 			}
-			if servicePlanModel := servicePlan.Model; servicePlanModel != nil {
-				if sku := servicePlanModel.Sku; sku != nil && sku.Name != nil {
-					planSKU = sku.Name
+
+			if functionApp.ContainerAppEnvironmentId != "" {
+				environmentId, err := managedenvironments.ParseManagedEnvironmentID(functionApp.ContainerAppEnvironmentId)
+				if err != nil {
+					return err
 				}
 
-				if ase := servicePlanModel.Properties.HostingEnvironmentProfile; ase != nil {
-					// Attempt to check the ASE for the appropriate suffix for the name availability request.
-					// This varies between internal and external ASE Types, and potentially has other names in other clouds
-					// We use the "internal" as the fallback here, if we can read the ASE, we'll get the full one
-					nameSuffix := "appserviceenvironment.net"
-					if ase.Id != nil {
-						aseId, err := commonids.ParseAppServiceEnvironmentIDInsensitively(*ase.Id)
-						nameSuffix = fmt.Sprintf("%s.%s", aseId.HostingEnvironmentName, nameSuffix)
-						if err != nil {
-							metadata.Logger.Warnf("could not parse App Service Environment ID determine FQDN for name availability check, defaulting to `%s.%s.appserviceenvironment.net`", functionApp.Name, servicePlanId)
-						} else {
-							existingASE, err := aseClient.Get(ctx, *aseId)
-							if err != nil || existingASE.Model == nil {
-								metadata.Logger.Warnf("could not read App Service Environment to determine FQDN for name availability check, defaulting to `%s.%s.appserviceenvironment.net`", functionApp.Name, servicePlanId)
-							} else if props := existingASE.Model.Properties; props != nil && props.DnsSuffix != nil && *props.DnsSuffix != "" {
-								nameSuffix = *props.DnsSuffix
-							}
-						}
+				managedEnvironmentId = pointer.To(environmentId.ID())
+				kind = "functionapp,linux,container,azurecontainerapps"
+			} else {
+				servicePlanId, err := commonids.ParseAppServicePlanID(functionApp.ServicePlanId)
+				if err != nil {
+					return err
+				}
+
+				servicePlan, err := servicePlanClient.Get(ctx, *servicePlanId)
+				if err != nil {
+					return fmt.Errorf("reading %s: %+v", servicePlanId, err)
+				}
+
+				serverFarmId = pointer.To(servicePlanId.ID())
+				if servicePlanModel := servicePlan.Model; servicePlanModel != nil {
+					if sku := servicePlanModel.Sku; sku != nil && sku.Name != nil {
+						planSKU = sku.Name
 					}
 
-					availabilityRequest.Name = fmt.Sprintf("%s.%s", functionApp.Name, nameSuffix)
-					availabilityRequest.IsFqdn = pointer.To(true)
+					if ase := servicePlanModel.Properties.HostingEnvironmentProfile; ase != nil {
+						// Attempt to check the ASE for the appropriate suffix for the name availability request.
+						// This varies between internal and external ASE Types, and potentially has other names in other clouds
+						// We use the "internal" as the fallback here, if we can read the ASE, we'll get the full one
+						nameSuffix := "appserviceenvironment.net"
+						if ase.Id != nil {
+							aseId, err := commonids.ParseAppServiceEnvironmentIDInsensitively(*ase.Id)
+							nameSuffix = fmt.Sprintf("%s.%s", aseId.HostingEnvironmentName, nameSuffix)
+							if err != nil {
+								metadata.Logger.Warnf("could not parse App Service Environment ID determine FQDN for name availability check, defaulting to `%s.%s.appserviceenvironment.net`", functionApp.Name, servicePlanId)
+							} else {
+								existingASE, err := aseClient.Get(ctx, *aseId)
+								if err != nil || existingASE.Model == nil {
+									metadata.Logger.Warnf("could not read App Service Environment to determine FQDN for name availability check, defaulting to `%s.%s.appserviceenvironment.net`", functionApp.Name, servicePlanId)
+								} else if props := existingASE.Model.Properties; props != nil && props.DnsSuffix != nil && *props.DnsSuffix != "" {
+									nameSuffix = *props.DnsSuffix
+								}
+							}
+						}
 
-					if !functionApp.VnetImagePullEnabled {
-						return errors.New("`vnet_image_pull_enabled` cannot be disabled for app running in an app service environment")
+						availabilityRequest.Name = fmt.Sprintf("%s.%s", functionApp.Name, nameSuffix)
+						availabilityRequest.IsFqdn = pointer.To(true)
+
+						if !functionApp.VnetImagePullEnabled {
+							return errors.New("`vnet_image_pull_enabled` cannot be disabled for app running in an app service environment")
+						}
 					}
 				}
 			}
+
 			// Only send for ElasticPremium and Consumption plan
 			elasticOrConsumptionPlan := helpers.PlanIsElastic(planSKU) || helpers.PlanIsConsumption(planSKU)
 			sendContentSettings := elasticOrConsumptionPlan && !functionApp.ForceDisableContentShare
@@ -184,10 +201,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 			siteEnvelope := webapps.Site{
 				Location: location.Normalize(functionApp.Location),
 				Tags:     pointer.To(functionApp.Tags),
-				Kind:     pointer.To("functionapp,linux"),
+				Kind:     pointer.To(kind),
 				Identity: expandedIdentity,
 				Properties: &webapps.SiteProperties{
-					ServerFarmId:              pointer.To(functionApp.ServicePlanId),
+					ServerFarmId:              serverFarmId,
+					ManagedEnvironmentId:      managedEnvironmentId,
+					DaprConfig:                helpers.ExpandFunctionAppDapr(functionApp.Dapr),
 					Enabled:                   pointer.To(functionApp.Enabled),
 					HTTPSOnly:                 pointer.To(functionApp.HttpsOnly),
 					SiteConfig:                siteConfig,
@@ -201,14 +220,16 @@ func (r Resource) Create() sdk.ResourceFunc {
 				},
 			}
 
-			pna := helpers.PublicNetworkAccessEnabled
-			if !functionApp.PublicNetworkAccess {
-				pna = helpers.PublicNetworkAccessDisabled
-			}
+			if managedEnvironmentId == nil {
+				pna := helpers.PublicNetworkAccessEnabled
+				if !functionApp.PublicNetworkAccess {
+					pna = helpers.PublicNetworkAccessDisabled
+				}
 
-			// (@jackofallops) - Values appear to need to be set in both SiteProperties and SiteConfig for now? https://github.com/Azure/azure-rest-api-specs/issues/24681
-			siteEnvelope.Properties.PublicNetworkAccess = pointer.To(pna)
-			siteEnvelope.Properties.SiteConfig.PublicNetworkAccess = siteEnvelope.Properties.PublicNetworkAccess
+				// (@jackofallops) - Values appear to need to be set in both SiteProperties and SiteConfig for now? https://github.com/Azure/azure-rest-api-specs/issues/24681
+				siteEnvelope.Properties.PublicNetworkAccess = pointer.To(pna)
+				siteEnvelope.Properties.SiteConfig.PublicNetworkAccess = siteEnvelope.Properties.PublicNetworkAccess
+			}
 
 			if functionApp.KeyVaultReferenceIdentityID != "" {
 				siteEnvelope.Properties.KeyVaultReferenceIdentity = pointer.To(functionApp.KeyVaultReferenceIdentityID)
@@ -222,7 +243,7 @@ func (r Resource) Create() sdk.ResourceFunc {
 				siteEnvelope.Properties.ClientCertExclusionPaths = pointer.To(functionApp.ClientCertExclusionPaths)
 			}
 
-			if err = client.CreateOrUpdateCallbackThenPoll(ctx, id, siteEnvelope, metadata.SetIDAndIdentityCallback(&id)); err != nil {
+			if err = createOrUpdateLinuxFunctionApp(ctx, client, id, siteEnvelope, managedEnvironmentId != nil, metadata.SetIDAndIdentityCallback(&id)); err != nil {
 				return fmt.Errorf("creating Linux %s: %+v", id, err)
 			}
 
@@ -250,8 +271,10 @@ func (r Resource) Create() sdk.ResourceFunc {
 				}
 			}
 
-			if err = client.CreateOrUpdateThenPoll(ctx, id, siteEnvelope); err != nil {
-				return fmt.Errorf("creating Linux %s: %+v", id, err)
+			if managedEnvironmentId == nil {
+				if err = client.CreateOrUpdateThenPoll(ctx, id, siteEnvelope); err != nil {
+					return fmt.Errorf("creating Linux %s: %+v", id, err)
+				}
 			}
 
 			stickySettings := helpers.ExpandStickySettings(functionApp.StickySettings)

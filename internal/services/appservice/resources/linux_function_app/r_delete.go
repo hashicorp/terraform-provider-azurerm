@@ -13,6 +13,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/web/2023-12-01/webapps"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/helpers"
+	"net/http"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
@@ -29,7 +31,14 @@ func (r Resource) Delete() sdk.ResourceFunc {
 				DeleteEmptyServerFarm: pointer.To(false),
 				DeleteMetrics:         pointer.To(false),
 			}
-			if _, err = client.Delete(ctx, *id, delOptions); err != nil {
+			deleteApp := func() (*http.Response, error) {
+				result, err := client.Delete(ctx, *id, delOptions)
+				return result.HttpResponse, err
+			}
+
+			// Azure keeps modifying a Container Apps-hosted Function App for a while after it has been created, so
+			// a delete straight afterwards can be rejected until that has finished. Only that conflict is retried.
+			if err := helpers.RetryWhileOperationInProgress(ctx, helpers.FunctionAppContainerDeleteRetryInterval, deleteApp); err != nil {
 				return fmt.Errorf("deleting Linux %s: %+v", id, err)
 			}
 			return nil

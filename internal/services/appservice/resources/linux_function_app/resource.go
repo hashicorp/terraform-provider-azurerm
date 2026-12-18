@@ -9,8 +9,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerapps/2025-07-01/managedenvironments"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/resources/linux_function_app/migration"
@@ -63,10 +65,24 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return fmt.Errorf("reading Linux %s: `model` or `properties` was nil", id)
 		}
 		props := *site.Model.Properties
-		if props.ServerFarmId == nil {
-			return fmt.Errorf("determining Service Plan ID for Linux %s: `properties.serverFarmId` was nil", id)
+		serverFarmId := pointer.From(props.ServerFarmId)
+		managedEnvironmentId := pointer.From(props.ManagedEnvironmentId)
+		if serverFarmId != "" && managedEnvironmentId != "" {
+			return fmt.Errorf("determining hosting target for Linux %s: both Service Plan ID and Container App Environment ID were returned", id)
 		}
-		servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(*props.ServerFarmId)
+		if managedEnvironmentId != "" {
+			if _, err := managedenvironments.ParseManagedEnvironmentIDInsensitively(managedEnvironmentId); err != nil {
+				return err
+			}
+			if site.Model.Kind == nil || !strings.Contains(strings.ToLower(*site.Model.Kind), "functionapp") || !strings.Contains(strings.ToLower(*site.Model.Kind), "linux") {
+				return fmt.Errorf("specified site is not a Linux Function App")
+			}
+			return nil
+		}
+		if serverFarmId == "" {
+			return fmt.Errorf("determining hosting target for Linux %s: neither a Service Plan ID nor a Container App Environment ID was returned", id)
+		}
+		servicePlanId, err := commonids.ParseAppServicePlanIDInsensitively(serverFarmId)
 		if err != nil {
 			return err
 		}
