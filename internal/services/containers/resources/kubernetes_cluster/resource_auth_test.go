@@ -15,10 +15,11 @@ import (
 func TestAccKubernetesCluster_apiServerAuthorizedIPRanges(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster", "test")
 	r := KubernetesClusterResource{}
+	config := r.apiServerAuthorizedIPRangesConfig(data, `["8.8.8.8/32", "8.8.4.4/32", "8.8.2.0/24"]`)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.apiServerAuthorizedIPRangesConfig(data),
+			Config: config,
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("kube_config.0.client_key").Exists(),
@@ -30,7 +31,21 @@ func TestAccKubernetesCluster_apiServerAuthorizedIPRanges(t *testing.T) {
 				check.That(data.ResourceName).Key("kube_admin_config.#").HasValue("0"),
 				check.That(data.ResourceName).Key("kube_admin_config_raw").HasValue(""),
 				check.That(data.ResourceName).Key("default_node_pool.0.max_pods").Exists(),
-				check.That(data.ResourceName).Key("api_server_access_profile.0.authorized_ip_ranges.#").HasValue("3"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.apiServerAuthorizedIPRangesConfig(data, "[]"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		// API defaults cannot distinguish a removed block from a retained empty block.
+		data.ImportBlockWithIDStep(true),
+		{
+			Config: config,
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
@@ -433,7 +448,7 @@ func TestAccKubernetesCluster_servicePrincipalToUserAssignedIdentity(t *testing.
 	})
 }
 
-func (KubernetesClusterResource) apiServerAuthorizedIPRangesConfig(data acceptance.TestData) string {
+func (KubernetesClusterResource) apiServerAuthorizedIPRangesTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -457,6 +472,12 @@ resource "azurerm_subnet" "test" {
   virtual_network_name = azurerm_virtual_network.test.name
   address_prefixes     = ["10.1.0.0/24"]
 }
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
+}
+
+func (r KubernetesClusterResource) apiServerAuthorizedIPRangesConfig(data acceptance.TestData, authorizedIPRanges string) string {
+	return fmt.Sprintf(`
+%s
 
 resource "azurerm_kubernetes_cluster" "test" {
   name                = "acctestaks%d"
@@ -467,7 +488,7 @@ resource "azurerm_kubernetes_cluster" "test" {
   default_node_pool {
     name           = "default"
     node_count     = 1
-    vm_size        = "Standard_DS2_v2"
+    vm_size        = "Standard_D2s_v3"
     vnet_subnet_id = azurerm_subnet.test.id
     upgrade_settings {
       max_surge = "10%%"
@@ -489,40 +510,15 @@ resource "azurerm_kubernetes_cluster" "test" {
   }
 
   api_server_access_profile {
-    authorized_ip_ranges = [
-      "8.8.8.8/32",
-      "8.8.4.4/32",
-      "8.8.2.0/24",
-    ]
+    authorized_ip_ranges = %s
   }
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger)
+`, r.apiServerAuthorizedIPRangesTemplate(data), data.RandomInteger, data.RandomInteger, authorizedIPRanges)
 }
 
-func (KubernetesClusterResource) apiServerAuthorizedIPRangesRemovedConfig(data acceptance.TestData) string {
+func (r KubernetesClusterResource) apiServerAuthorizedIPRangesRemovedConfig(data acceptance.TestData) string {
 	return fmt.Sprintf(`
-provider "azurerm" {
-  features {}
-}
-
-resource "azurerm_resource_group" "test" {
-  name     = "acctestRG-aks-%d"
-  location = "%s"
-}
-
-resource "azurerm_virtual_network" "test" {
-  name                = "acctestvirtnet%d"
-  address_space       = ["10.1.0.0/16"]
-  location            = azurerm_resource_group.test.location
-  resource_group_name = azurerm_resource_group.test.name
-}
-
-resource "azurerm_subnet" "test" {
-  name                 = "acctestsubnet%d"
-  resource_group_name  = azurerm_resource_group.test.name
-  virtual_network_name = azurerm_virtual_network.test.name
-  address_prefixes     = ["10.1.0.0/24"]
-}
+%s
 
 resource "azurerm_kubernetes_cluster" "test" {
   name                = "acctestaks%d"
@@ -533,7 +529,7 @@ resource "azurerm_kubernetes_cluster" "test" {
   default_node_pool {
     name           = "default"
     node_count     = 1
-    vm_size        = "Standard_DS2_v2"
+    vm_size        = "Standard_D2s_v3"
     vnet_subnet_id = azurerm_subnet.test.id
     upgrade_settings {
       max_surge = "10%%"
@@ -554,7 +550,7 @@ resource "azurerm_kubernetes_cluster" "test" {
     load_balancer_sku = "standard"
   }
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, data.RandomInteger, data.RandomInteger)
+`, r.apiServerAuthorizedIPRangesTemplate(data), data.RandomInteger, data.RandomInteger)
 }
 
 func (KubernetesClusterResource) managedClusterIdentityConfig(data acceptance.TestData) string {
