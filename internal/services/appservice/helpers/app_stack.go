@@ -123,6 +123,7 @@ func WindowsApplicationStackSchema() *pluginsdk.Schema {
 						"~20",
 						"~22",
 						"~24",
+						"~26",
 					}, false),
 					AtLeastOneOf: WindowsApplicationStackConstraint,
 				},
