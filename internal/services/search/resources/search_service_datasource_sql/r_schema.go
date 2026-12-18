@@ -7,7 +7,7 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/search/schema"
-	searchValidate "github.com/hashicorp/terraform-provider-azurerm/internal/services/search/validate"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/search/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -30,7 +30,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
-			ValidateFunc: searchValidate.SearchServiceEndpoint,
+			ValidateFunc: validate.SearchServiceEndpoint,
 		},
 
 		"table_or_view_name": {
@@ -48,7 +48,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			WriteOnly:    true,
-			ValidateFunc: searchValidate.SearchDatasourceSqlConnectionString,
+			ValidateFunc: validate.SearchDatasourceSqlConnectionString,
 		},
 
 		"connection_string_wo_version": {
@@ -92,7 +92,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sql_integrated_change_tracking_enabled": {
-			Description:   "Specifies whether SQL integrated change tracking is enabled for change detection.",
+			Description:   "Whether SQL integrated change tracking is enabled for change detection.",
 			Type:          pluginsdk.TypeBool,
 			Optional:      true,
 			ConflictsWith: []string{"high_water_mark_column_name", "soft_delete_column_name"},
