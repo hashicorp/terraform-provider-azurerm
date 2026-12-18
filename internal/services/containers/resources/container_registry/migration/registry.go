@@ -53,7 +53,7 @@ func (RegistryV1ToV2) UpgradeFunc() pluginsdk.StateUpgraderFunc {
 			rawVals := raw[0].(map[string]any)
 			storageAccountName := rawVals["name"].(string)
 
-			account, err := storageclient.From(meta).FindAccount(ctx, subscriptionId, storageAccountName)
+			account, err := storageclient.From(meta).FindAccount(ctx, subscriptionId, storageAccountName) //nolint:contextcheck // old state migration, kept as written
 			if err != nil {
 				return nil, fmt.Errorf("finding Storage Account %q: %+v", storageAccountName, err)
 			}

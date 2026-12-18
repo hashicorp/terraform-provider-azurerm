@@ -125,7 +125,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 			}
 			rd.SetId(id.ID())
 
-			if err := resourceMssqlDatabaseSetFlatten(rd, id, &database, metadata.Client); err != nil {
+			if err := resourceMssqlDatabaseSetFlatten(rd, id, &database, metadata.Client); err != nil { //nolint:contextcheck // the flatten makes its own context with the resource's read timeout
 				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", `azurerm_mssql_database`), err)
 				return
 			}

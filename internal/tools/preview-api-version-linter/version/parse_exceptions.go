@@ -106,7 +106,7 @@ func validateVersionException(e versionException, isHistorical bool, validModule
 	}
 
 	if len(errors) > 0 {
-		return
+		return errors
 	}
 
 	if !isHistorical {
@@ -123,7 +123,7 @@ func validateVersionException(e versionException, isHistorical bool, validModule
 		}
 	}
 
-	return
+	return errors
 }
 
 func validRFC3339DateOnly(s string) bool {

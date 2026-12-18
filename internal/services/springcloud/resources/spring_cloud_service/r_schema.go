@@ -4,6 +4,8 @@
 package spring_cloud_service
 
 import (
+	"math"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
@@ -226,7 +228,7 @@ func springCloudServiceSchema() map[string]*pluginsdk.Schema {
 						Description:  "Ingress read time out in seconds.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 
 					"service_runtime_network_resource_group": {

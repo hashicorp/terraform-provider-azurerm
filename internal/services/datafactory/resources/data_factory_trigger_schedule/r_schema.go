@@ -4,6 +4,8 @@
 package data_factory_trigger_schedule
 
 import (
+	"math"
+
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/factories"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -167,7 +169,7 @@ func dataFactoryTriggerScheduleSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      1,
-			ValidateFunc: validation.IntAtLeast(1),
+			ValidateFunc: validation.IntBetween(1, math.MaxInt32),
 		},
 
 		"activated": {

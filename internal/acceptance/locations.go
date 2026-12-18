@@ -33,7 +33,7 @@ func availableLocations() Regions {
 
 	//nolint:staticcheck
 	rand.Seed(time.Now().UnixNano())
-	rand.Shuffle(len(locations), func(i, j int) {
+	rand.Shuffle(len(locations), func(i, j int) { //nolint:gosec // only varies which regions the tests use
 		locations[i], locations[j] = locations[j], locations[i]
 	})
 

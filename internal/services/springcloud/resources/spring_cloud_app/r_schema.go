@@ -4,6 +4,8 @@
 package spring_cloud_app
 
 import (
+	"math"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/springcloud/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -123,7 +125,7 @@ func springCloudAppSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      300,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 
 					"send_timeout_in_seconds": {
@@ -131,7 +133,7 @@ func springCloudAppSchema() map[string]*pluginsdk.Schema {
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
 						Default:      60,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 
 					"session_affinity": {
@@ -146,7 +148,7 @@ func springCloudAppSchema() map[string]*pluginsdk.Schema {
 						Description:  "The time in seconds until the cookie expires.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 				},
 			},

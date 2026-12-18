@@ -5,6 +5,7 @@ package suppress
 
 import (
 	"encoding/xml"
+	"errors"
 	"io"
 	"reflect"
 	"strings"
@@ -33,7 +34,7 @@ func expandXmlTokensFromString(input string) ([]xml.Token, error) {
 	for {
 		token, err := decoder.Token()
 		if err != nil {
-			if err == io.EOF {
+			if errors.Is(err, io.EOF) {
 				break
 			}
 			return nil, err

@@ -73,7 +73,7 @@ func expandSQLPoolSecurityAlertPolicy(d *pluginsdk.ResourceData) *synapse.SQLPoo
 	}
 
 	if v, ok := d.GetOk("retention_days"); ok {
-		props.RetentionDays = pointer.To(int32(v.(int)))
+		props.RetentionDays = pointer.To(int32(v.(int))) //nolint:gosec // the schema limits this to what fits in 32 bits
 	}
 
 	if v, ok := d.GetOk("storage_account_access_key"); ok {

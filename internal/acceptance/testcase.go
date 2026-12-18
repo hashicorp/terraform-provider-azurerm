@@ -75,7 +75,7 @@ func (td TestData) ResourceTestAdditionalCLIOptions(t *testing.T, testResource t
 }
 
 func (td TestData) resourceTest(t *testing.T, testResource types.TestResource, steps []TestStep, cliOpts *resource.AdditionalCLIOptions) {
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	newSteps := make([]TestStep, 0)
 	for _, step := range steps {
@@ -110,7 +110,7 @@ func (td TestData) resourceTest(t *testing.T, testResource types.TestResource, s
 
 // ResourceTestIgnoreRecreate should be used when checking that a resource should be recreated during a test.
 func (td TestData) ResourceTestIgnoreRecreate(t *testing.T, testResource types.TestResource, steps []TestStep) {
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	testCase := resource.TestCase{
 		PreCheck: func() { PreCheck(t) },
@@ -183,7 +183,7 @@ func (td TestData) ResourceRegressionTest(t *testing.T, testResource types.TestR
 		}
 	}
 
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	steps[0].ExternalProviders = td.externalProviders()
 	steps[0].ExternalProviders["azurerm"] = resource.ExternalProvider{
@@ -232,7 +232,7 @@ func (td TestData) ResourceSequentialRegressionTest(t *testing.T, testResource t
 		}
 	}
 
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	steps[0].ExternalProviders = td.externalProviders()
 	steps[0].ExternalProviders["azurerm"] = resource.ExternalProvider{
@@ -282,7 +282,7 @@ func (td TestData) DataSourceRegressionTest(t *testing.T, steps []TestStep, prev
 		}
 	}
 
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	steps[0].ExternalProviders = td.externalProviders()
 	steps[0].ExternalProviders["azurerm"] = resource.ExternalProvider{
@@ -323,7 +323,7 @@ func (td TestData) DataSourceSequentialRegressionTest(t *testing.T, steps []Test
 		}
 	}
 
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	steps[0].ExternalProviders = td.externalProviders()
 	steps[0].ExternalProviders["azurerm"] = resource.ExternalProvider{
@@ -361,7 +361,7 @@ func (td TestData) ResourceRegressionAdditionalStepsTest(t *testing.T, testResou
 		t.Fatalf("expected at least 3 steps, got %d. For tests with less than 3 steps, use `ResourceRegressionTest`", l)
 	}
 
-	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true")
+	os.Setenv("TF_ACC_REFRESH_AFTER_APPLY", "true") //nolint:usetesting // t.Setenv cannot be used as the test goes on to run in parallel
 
 	for i := range steps[:l-1] {
 		steps[i].ExternalProviders = td.externalProviders()

@@ -4,6 +4,8 @@
 package iot_security_device_group
 
 import (
+	"math"
+
 	"github.com/Azure/azure-sdk-for-go/services/preview/security/mgmt/v3.0/security" //nolint:staticcheck
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -112,14 +114,14 @@ func iotSecurityDeviceGroupSchema() map[string]*pluginsdk.Schema {
 						Description:  "The maximum threshold in the given time window.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 
 					"min": {
 						Description:  "The minimum threshold in the given time window.",
 						Type:         pluginsdk.TypeInt,
 						Required:     true,
-						ValidateFunc: validation.IntAtLeast(0),
+						ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 					},
 
 					"duration": {

@@ -4,6 +4,8 @@
 package spring_cloud_gateway_route_config
 
 import (
+	"math"
+
 	appplatform_rm "github.com/hashicorp/go-azure-sdk/resource-manager/appplatform/2024-01-01-preview/appplatform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -83,9 +85,10 @@ func springCloudGatewayRouteConfigSchema() map[string]*pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"order": {
-						Description: "The route processing order.",
-						Type:        pluginsdk.TypeInt,
-						Required:    true,
+						Description:  "The route processing order.",
+						Type:         pluginsdk.TypeInt,
+						Required:     true,
+						ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 					},
 
 					"description": {

@@ -61,7 +61,7 @@ func resourceVirtualMachineDataDiskAttachmentCreateUpdate(d *pluginsdk.ResourceD
 
 	name := *managedDisk.Name
 	resourceId := fmt.Sprintf("%s/dataDisks/%s", parsedVirtualMachineId.ID(), name)
-	lun := int32(d.Get("lun").(int))
+	lun := int32(d.Get("lun").(int)) //nolint:gosec // the schema limits this to what fits in 32 bits
 	caching := d.Get("caching").(string)
 	createOption := virtualmachines.DiskCreateOptionTypes(d.Get("create_option").(string))
 	writeAcceleratorEnabled := d.Get("write_accelerator_enabled").(bool)

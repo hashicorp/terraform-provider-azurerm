@@ -4,6 +4,8 @@
 package eventhub_namespace
 
 import (
+	"math"
+
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2024-01-01/eventhubsclusters"
@@ -37,10 +39,11 @@ func eventhubNamespaceSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"capacity": {
-			Description: "The Capacity / Throughput Units for a `Standard` SKU namespace.",
-			Type:        pluginsdk.TypeInt,
-			Optional:    true,
-			Default:     1,
+			Description:  "The Capacity / Throughput Units for a `Standard` SKU namespace.",
+			Type:         pluginsdk.TypeInt,
+			Optional:     true,
+			Default:      1,
+			ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 		},
 
 		"auto_inflate_enabled": {

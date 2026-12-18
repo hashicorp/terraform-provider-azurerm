@@ -50,7 +50,7 @@ func resourceDataFactoryTriggerScheduleCreate(d *pluginsdk.ResourceData, meta an
 	props := &datafactory.ScheduleTriggerTypeProperties{
 		Recurrence: &datafactory.ScheduleTriggerRecurrence{
 			Frequency: datafactory.RecurrenceFrequency(d.Get("frequency").(string)),
-			Interval:  pointer.To(int32(d.Get("interval").(int))),
+			Interval:  pointer.To(int32(d.Get("interval").(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 			Schedule:  expandDataFactorySchedule(d.Get("schedule").([]any)),
 			TimeZone:  pointer.To(d.Get("time_zone").(string)),
 		},
@@ -136,7 +136,7 @@ func expandDataFactorySchedule(input []any) *datafactory.RecurrenceSchedule {
 		value := v.(map[string]any)
 		monthlyOccurrences = append(monthlyOccurrences, datafactory.RecurrenceScheduleOccurrence{
 			Day:        datafactory.DayOfWeek(value["weekday"].(string)),
-			Occurrence: pointer.To(int32(value["week"].(int))),
+			Occurrence: pointer.To(int32(value["week"].(int))), //nolint:gosec // the schema limits this to -5 to 5
 		})
 	}
 	if len(monthlyOccurrences) > 0 {

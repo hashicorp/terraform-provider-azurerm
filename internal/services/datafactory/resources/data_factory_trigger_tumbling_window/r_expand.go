@@ -15,8 +15,8 @@ func expandDataFactoryTriggerTumblingWindowRetryPolicy(input []any) *datafactory
 
 	raw := input[0].(map[string]any)
 	return &datafactory.RetryPolicy{
-		Count:             pointer.To(int32(raw["count"].(int))),
-		IntervalInSeconds: pointer.To(int32(raw["interval"].(int))),
+		Count:             pointer.To(int32(raw["count"].(int))),    //nolint:gosec // the schema limits this to what fits in 32 bits
+		IntervalInSeconds: pointer.To(int32(raw["interval"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 	}
 }
 

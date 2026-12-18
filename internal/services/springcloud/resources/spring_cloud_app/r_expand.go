@@ -38,7 +38,7 @@ func expandSpringCloudAppPersistentDisk(input []any) *appplatform.PersistentDisk
 	}
 	raw := input[0].(map[string]any)
 	return &appplatform.PersistentDisk{
-		SizeInGB:  pointer.To(int32(raw["size_in_gb"].(int))),
+		SizeInGB:  pointer.To(int32(raw["size_in_gb"].(int))), //nolint:gosec // the schema limits this to 0-50
 		MountPath: pointer.To(raw["mount_path"].(string)),
 	}
 }
@@ -67,10 +67,10 @@ func expandSpringCloudAppIngressSetting(input []any) *appplatform.IngressSetting
 	raw := input[0].(map[string]any)
 
 	return &appplatform.IngressSettings{
-		ReadTimeoutInSeconds: pointer.To(int32(raw["read_timeout_in_seconds"].(int))),
-		SendTimeoutInSeconds: pointer.To(int32(raw["send_timeout_in_seconds"].(int))),
+		ReadTimeoutInSeconds: pointer.To(int32(raw["read_timeout_in_seconds"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
+		SendTimeoutInSeconds: pointer.To(int32(raw["send_timeout_in_seconds"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 		SessionAffinity:      appplatform.SessionAffinity(raw["session_affinity"].(string)),
-		SessionCookieMaxAge:  pointer.To(int32(raw["session_cookie_max_age"].(int))),
+		SessionCookieMaxAge:  pointer.To(int32(raw["session_cookie_max_age"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 		BackendProtocol:      appplatform.BackendProtocol(raw["backend_protocol"].(string)),
 	}
 }

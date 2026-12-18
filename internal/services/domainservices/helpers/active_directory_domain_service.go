@@ -82,5 +82,5 @@ func FlattenDomainServiceReplicaSets(input *[]domainservices.ReplicaSet) (ret []
 		ret = append(ret, repl)
 	}
 
-	return
+	return ret
 }

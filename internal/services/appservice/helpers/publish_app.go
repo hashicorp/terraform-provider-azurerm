@@ -182,7 +182,7 @@ func PublishZipDeployLocalFileKuduPush(ctx context.Context, host string, user st
 
 func CheckZipDeploymentStatusRefresh(r *http.Request) pluginsdk.StateRefreshFunc {
 	return func() (any, string, error) {
-		resp, err := http.DefaultClient.Do(r)
+		resp, err := http.DefaultClient.Do(r) //nolint:gosec // the request is built by the provider for the app's own deployment endpoint
 		if err != nil {
 			return nil, "", err
 		}

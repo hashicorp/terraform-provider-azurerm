@@ -4,6 +4,8 @@
 package synapse_workspace_security_alert_policy
 
 import (
+	"math"
+
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-sdk/resource-manager/synapse/2021-06-01/workspaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -59,7 +61,7 @@ func synapseWorkspaceSecurityAlertPolicySchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      0,
-			ValidateFunc: validation.IntAtLeast(0),
+			ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 		},
 
 		"policy_state": {

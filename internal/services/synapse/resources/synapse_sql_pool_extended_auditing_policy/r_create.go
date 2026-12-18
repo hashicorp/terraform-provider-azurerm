@@ -52,7 +52,7 @@ func resourceSynapseSqlPoolExtendedAuditingPolicyCreateUpdate(d *pluginsdk.Resou
 			State:                       synapse.BlobAuditingPolicyStateEnabled,
 			StorageEndpoint:             pointer.To(d.Get("storage_endpoint").(string)),
 			IsStorageSecondaryKeyInUse:  pointer.To(d.Get("storage_account_access_key_is_secondary").(bool)),
-			RetentionDays:               pointer.To(int32(d.Get("retention_in_days").(int))),
+			RetentionDays:               pointer.To(int32(d.Get("retention_in_days").(int))), //nolint:gosec // the schema limits this to 0-3285
 			IsAzureMonitorTargetEnabled: pointer.To(d.Get("log_monitoring_enabled").(bool)),
 		},
 	}

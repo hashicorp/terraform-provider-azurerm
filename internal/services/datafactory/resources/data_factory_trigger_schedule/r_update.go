@@ -42,7 +42,7 @@ func resourceDataFactoryTriggerScheduleUpdate(d *pluginsdk.ResourceData, meta an
 	props := &datafactory.ScheduleTriggerTypeProperties{
 		Recurrence: &datafactory.ScheduleTriggerRecurrence{
 			Frequency: datafactory.RecurrenceFrequency(d.Get("frequency").(string)),
-			Interval:  pointer.To(int32(d.Get("interval").(int))),
+			Interval:  pointer.To(int32(d.Get("interval").(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 			Schedule:  expandDataFactorySchedule(d.Get("schedule").([]any)),
 			TimeZone:  pointer.To(d.Get("time_zone").(string)),
 		},

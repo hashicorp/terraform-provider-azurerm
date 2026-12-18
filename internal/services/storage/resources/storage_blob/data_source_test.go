@@ -15,7 +15,7 @@ import (
 type StorageBlobDataSource struct{}
 
 func TestAccDataSourceStorageBlob_basic(t *testing.T) {
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}

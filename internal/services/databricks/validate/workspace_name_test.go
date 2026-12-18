@@ -78,6 +78,8 @@ func TestWorkspaceName(t *testing.T) {
 	t.Parallel()
 	for _, tc := range cases {
 		t.Run(tc.Name, func(t *testing.T) {
+			t.Parallel()
+
 			_, errors := WorkspaceName(tc.Input, "azurerm_databricks_workspace.test.name")
 
 			if len(errors) != len(tc.ExpectedErrors) {

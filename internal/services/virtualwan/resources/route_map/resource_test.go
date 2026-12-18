@@ -121,7 +121,7 @@ func randString() string {
 	strlen := 5
 	result := make([]byte, strlen)
 	for i := range strlen {
-		result[i] = charSet[rand.Intn(len(charSet))]
+		result[i] = charSet[rand.Intn(len(charSet))] //nolint:gosec // random characters for a test name, not a secret
 	}
 	return string(result)
 }

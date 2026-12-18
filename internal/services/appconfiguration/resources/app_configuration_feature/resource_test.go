@@ -6,6 +6,7 @@ package app_configuration_feature_test
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -307,7 +308,7 @@ func (t AppConfigurationFeatureResource) Exists(ctx context.Context, clients sdk
 		return nil, fmt.Errorf("while checking for key's %q existence: %+v", nestedItemId.Key, err)
 	}
 
-	return pointer.To(res.StatusCode == 200), nil
+	return pointer.To(res.StatusCode == http.StatusOK), nil
 }
 
 func (t AppConfigurationFeatureResource) basic(data acceptance.TestData) string {

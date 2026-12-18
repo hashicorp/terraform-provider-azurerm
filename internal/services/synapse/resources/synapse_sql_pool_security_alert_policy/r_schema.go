@@ -4,6 +4,8 @@
 package synapse_sql_pool_security_alert_policy
 
 import (
+	"math"
+
 	"github.com/Azure/azure-sdk-for-go/services/preview/synapse/mgmt/v2.0/synapse" //nolint:staticcheck
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/synapse/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -59,7 +61,7 @@ func synapseSqlPoolSecurityAlertPolicySchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			Default:      0,
-			ValidateFunc: validation.IntAtLeast(0),
+			ValidateFunc: validation.IntBetween(0, math.MaxInt32),
 		},
 
 		"policy_state": {

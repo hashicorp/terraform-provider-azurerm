@@ -4,7 +4,7 @@
 package parse
 
 import (
-	"crypto/sha1" // only used for hashing and the API expects sha1
+	"crypto/sha1" //nolint:gosec // only used for hashing and the API expects sha1
 	"encoding/hex"
 	"fmt"
 	"strings"
@@ -40,7 +40,7 @@ func (id StorageTableEntitiesId) ID() string {
 
 func NewStorageTableEntitiesId(accountName, domainSuffix, tableName, filter string) StorageTableEntitiesId {
 	s := base64.EncodeIfNot(filter)
-	sha := sha1.Sum([]byte(s))
+	sha := sha1.Sum([]byte(s)) //nolint:gosec // part of the ID, changing the hash would change the ID
 	filterHash := hex.EncodeToString(sha[:])
 	return StorageTableEntitiesId{
 		AccountName:  accountName,

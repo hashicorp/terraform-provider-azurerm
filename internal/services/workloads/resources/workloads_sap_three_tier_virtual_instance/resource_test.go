@@ -886,5 +886,5 @@ resource "azurerm_workloads_sap_three_tier_virtual_instance" "test" {
 
 func RandomInt() int {
 	rand.NewSource(time.Now().UnixNano())
-	return rand.Intn(90) + 10
+	return rand.Intn(90) + 10 //nolint:gosec // random number for a test name, not a secret
 }

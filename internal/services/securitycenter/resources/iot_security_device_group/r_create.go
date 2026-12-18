@@ -120,8 +120,8 @@ func expandIotSecurityDeviceGroupTimeWindowRule(input []any) (*[]security.BasicT
 		v := item.(map[string]any)
 		t := security.RuleTypeBasicCustomAlertRule(v["type"].(string))
 		duration := v["duration"].(string)
-		min := int32(v["min"].(int))
-		max := int32(v["max"].(int))
+		min := int32(v["min"].(int)) //nolint:gosec // the schema limits this to what fits in 32 bits
+		max := int32(v["max"].(int)) //nolint:gosec // the schema limits this to what fits in 32 bits
 
 		// check duplicate
 		if _, ok := ruleTypeMap[t]; ok {

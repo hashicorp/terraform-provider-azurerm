@@ -57,27 +57,27 @@ func (c DataPlaneClient) GetKeyValues(ctx context.Context, key string, label str
 	req, err := c.client.GetKeyValuesPreparer(ctx, key, label, after, acceptDatetime, selectParameter)
 	if err != nil {
 		err = autorest.NewErrorWithError(err, "appconfiguration.BaseClient", "GetKeyValues", nil, "Failure preparing request")
-		return
+		return result, err
 	}
 
 	resp, err := c.client.GetKeyValuesSender(req)
 	if err != nil {
 		result.kvlr.Response = autorest.Response{Response: resp}
 		err = autorest.NewErrorWithError(err, "appconfiguration.BaseClient", "GetKeyValues", resp, "Failure sending request")
-		return
+		return result, err
 	}
 
 	result.kvlr, err = c.GetKeyValuesResponder(resp)
 	if err != nil {
 		err = autorest.NewErrorWithError(err, "appconfiguration.BaseClient", "GetKeyValues", resp, "Failure responding to request")
-		return
+		return result, err
 	}
 	if result.kvlr.hasNextLink() && result.kvlr.IsEmpty() {
 		err = result.NextWithContext(ctx)
-		return
+		return result, err
 	}
 
-	return
+	return result, err
 }
 
 func (c DataPlaneClient) getKeyValuesNextResults(ctx context.Context, lastResults KeyValueListResult) (result KeyValueListResult, err error) {

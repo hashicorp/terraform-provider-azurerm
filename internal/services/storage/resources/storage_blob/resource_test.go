@@ -227,7 +227,7 @@ func TestAccStorageBlob_blockFromExistingBlob(t *testing.T) {
 }
 
 func TestAccStorageBlob_blockFromLocalFile(t *testing.T) {
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}
@@ -251,7 +251,7 @@ func TestAccStorageBlob_blockFromLocalFile(t *testing.T) {
 }
 
 func TestAccStorageBlob_blockFromLocalFileWithContentMd5(t *testing.T) {
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}
@@ -448,7 +448,7 @@ func TestAccStorageBlob_pageFromExistingBlob(t *testing.T) {
 }
 
 func TestAccStorageBlob_pageFromLocalFile(t *testing.T) {
-	sourceBlob, err := os.CreateTemp("", "")
+	sourceBlob, err := os.CreateTemp(t.TempDir(), "")
 	if err != nil {
 		t.Fatalf("Failed to create local source blob file")
 	}

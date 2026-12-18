@@ -161,7 +161,7 @@ func resourceIotHubUpdate(d *pluginsdk.ResourceData, meta any) error {
 		if eh, ok := prop.EventHubEndpoints["events"]; ok {
 			eh.PartitionCount = nil
 			if partitionOk {
-				eh.PartitionCount = pointer.To(int32(partition.(int)))
+				eh.PartitionCount = pointer.To(int32(partition.(int))) //nolint:gosec // the schema limits this to 2-128
 			}
 		}
 	}

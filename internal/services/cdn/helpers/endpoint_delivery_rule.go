@@ -4,6 +4,8 @@
 package helpers
 
 import (
+	"math"
+
 	"github.com/Azure/azure-sdk-for-go/services/cdn/mgmt/2020-09-01/cdn" //nolint:staticcheck
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/deliveryruleactions"
@@ -31,7 +33,7 @@ func EndpointDeliveryRule() *pluginsdk.Schema {
 					Description:  "The order used for this rule. The order values should be sequential and begin at `1`.",
 					Type:         pluginsdk.TypeInt,
 					Required:     true,
-					ValidateFunc: validation.IntAtLeast(1),
+					ValidateFunc: validation.IntBetween(1, math.MaxInt32),
 				},
 
 				"cookies_condition": {
@@ -168,7 +170,7 @@ func EndpointDeliveryRule() *pluginsdk.Schema {
 func ExpandArmCdnEndpointDeliveryRule(rule map[string]any) (*cdn.DeliveryRule, error) {
 	deliveryRule := cdn.DeliveryRule{
 		Name:  pointer.To(rule["name"].(string)),
-		Order: pointer.To(int32(rule["order"].(int))),
+		Order: pointer.To(int32(rule["order"].(int))), //nolint:gosec // the schema limits this to what fits in 32 bits
 	}
 
 	deliveryRule.Conditions = ExpandDeliveryRuleConditions(rule)

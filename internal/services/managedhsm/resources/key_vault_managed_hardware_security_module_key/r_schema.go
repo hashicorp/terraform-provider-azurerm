@@ -5,6 +5,7 @@ package key_vault_managed_hardware_security_module_key
 
 import (
 	"context"
+	"math"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -50,6 +51,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeInt,
 			Optional:     true,
 			ForceNew:     true,
+			ValidateFunc: validation.IntBetween(math.MinInt32, math.MaxInt32),
 			ExactlyOneOf: []string{"curve"},
 		},
 

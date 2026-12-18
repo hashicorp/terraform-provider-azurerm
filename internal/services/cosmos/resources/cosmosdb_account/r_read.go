@@ -325,7 +325,7 @@ func resourceAzureRMCosmosDBAccountGeoLocationHash(v any) int {
 
 	if m, ok := v.(map[string]any); ok {
 		location := location.Normalize(m["location"].(string))
-		priority := int32(m["failover_priority"].(int))
+		priority := m["failover_priority"].(int)
 		zone_redundant := m["zone_redundant"].(bool)
 
 		fmt.Fprintf(&buf, "%s-%d-%t", location, priority, zone_redundant)

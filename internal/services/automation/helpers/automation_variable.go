@@ -48,7 +48,7 @@ func ParseAzureAutomationVariableValue(resource string, input *string) (any, err
 	} else if value, err = strconv.Unquote(*input); err == nil {
 		actualResource = "azurerm_automation_variable_string"
 	} else if value, err = strconv.ParseInt(*input, 10, 32); err == nil {
-		value = int32(value.(int64))
+		value = int32(value.(int64)) //nolint:gosec // ParseInt above only accepts a value that fits in 32 bits
 		actualResource = "azurerm_automation_variable_int"
 	} else if value, err = strconv.ParseBool(*input); err == nil {
 		actualResource = "azurerm_automation_variable_bool"

@@ -59,7 +59,7 @@ func resourceSpringCloudJavaDeploymentCreate(d *pluginsdk.ResourceData, meta any
 		Sku: &appplatform.Sku{
 			Name:     service.Sku.Name,
 			Tier:     service.Sku.Tier,
-			Capacity: pointer.To(int32(d.Get("instance_count").(int))),
+			Capacity: pointer.To(int32(d.Get("instance_count").(int))), //nolint:gosec // the schema limits this to 1-500
 		},
 		Properties: &appplatform.DeploymentResourceProperties{
 			Source: appplatform.JarUploadedUserSourceInfo{

@@ -94,7 +94,7 @@ func expandIoTHubFileUpload(d *pluginsdk.ResourceData) (map[string]*devices.Stor
 		messagingEndpointProperties["fileNotifications"] = &devices.MessagingEndpointProperties{
 			LockDurationAsIso8601: pointer.To(fileUploadMap["lock_duration"].(string)),
 			TTLAsIso8601:          pointer.To(fileUploadMap["default_ttl"].(string)),
-			MaxDeliveryCount:      pointer.To(int32(fileUploadMap["max_delivery_count"].(int))),
+			MaxDeliveryCount:      pointer.To(int32(fileUploadMap["max_delivery_count"].(int))), //nolint:gosec // the schema limits this to 1-100
 		}
 	}
 
@@ -186,8 +186,8 @@ func expandIoTHubEndpoints(d *pluginsdk.ResourceData, subscriptionId string) (*d
 				ResourceGroup:           &resourceGroup,
 				ContainerName:           &containerName,
 				FileNameFormat:          pointer.To(endpoint["file_name_format"].(string)),
-				BatchFrequencyInSeconds: pointer.To(int32(endpoint["batch_frequency_in_seconds"].(int))),
-				MaxChunkSizeInBytes:     pointer.To(int32(endpoint["max_chunk_size_in_bytes"].(int))),
+				BatchFrequencyInSeconds: pointer.To(int32(endpoint["batch_frequency_in_seconds"].(int))), //nolint:gosec // the schema limits this to 60-720
+				MaxChunkSizeInBytes:     pointer.To(int32(endpoint["max_chunk_size_in_bytes"].(int))),    //nolint:gosec // the schema limits this to 10485760-524288000
 				Encoding:                devices.Encoding(encoding),
 			}
 			storageContainerProperties = append(storageContainerProperties, storageContainer)
@@ -276,7 +276,7 @@ func expandIoTHubCloudToDevice(d *pluginsdk.ResourceData) *devices.CloudToDevice
 	ctdMap := ctdList[0].(map[string]any)
 
 	cloudToDevice.DefaultTTLAsIso8601 = pointer.To(ctdMap["default_ttl"].(string))
-	cloudToDevice.MaxDeliveryCount = pointer.To(int32(ctdMap["max_delivery_count"].(int)))
+	cloudToDevice.MaxDeliveryCount = pointer.To(int32(ctdMap["max_delivery_count"].(int))) //nolint:gosec // the schema limits this to 1-100
 	feedback := ctdMap["feedback"].([]any)
 
 	cloudToDeviceFeedback := devices.FeedbackProperties{}
@@ -285,7 +285,7 @@ func expandIoTHubCloudToDevice(d *pluginsdk.ResourceData) *devices.CloudToDevice
 
 		cloudToDeviceFeedback.TTLAsIso8601 = pointer.To(feedbackMap["time_to_live"].(string))
 		cloudToDeviceFeedback.LockDurationAsIso8601 = pointer.To(feedbackMap["lock_duration"].(string))
-		cloudToDeviceFeedback.MaxDeliveryCount = pointer.To(int32(feedbackMap["max_delivery_count"].(int)))
+		cloudToDeviceFeedback.MaxDeliveryCount = pointer.To(int32(feedbackMap["max_delivery_count"].(int))) //nolint:gosec // the schema limits this to 1-100
 	}
 
 	cloudToDevice.Feedback = &cloudToDeviceFeedback

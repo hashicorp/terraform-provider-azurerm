@@ -66,6 +66,8 @@ func TestValidateAccessConnectorName(t *testing.T) {
 	t.Parallel()
 	for _, tc := range cases {
 		t.Run(tc.Name, func(t *testing.T) {
+			t.Parallel()
+
 			_, errors := AccessConnectorName(tc.Input, "azurerm_databricks_access_connector.test.name")
 
 			if len(errors) != len(tc.ExpectedErrors) {

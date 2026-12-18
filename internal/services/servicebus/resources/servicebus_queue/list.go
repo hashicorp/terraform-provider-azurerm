@@ -101,7 +101,7 @@ func (ListResource) List(ctx context.Context, request list.ListRequest, stream *
 			}
 			rd.SetId(id.ID())
 
-			if err := resourceServiceBusQueueFlatten(listCtx, namespacesClient, rd, id, &item, request.IncludeResource); err != nil {
+			if err := resourceServiceBusQueueFlatten(listCtx, namespacesClient, rd, id, &item, request.IncludeResource); err != nil { //nolint:contextcheck // starts a new context on purpose: the results are read after List has returned
 				sdk.SetErrorDiagnosticAndPushListResult(result, push, fmt.Sprintf("encoding `%s` resource data", serviceBusQueueResourceName), err)
 				return
 			}

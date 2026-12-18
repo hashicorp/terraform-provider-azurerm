@@ -6,7 +6,7 @@ package migration
 import (
 	"bytes"
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // only a fingerprint of the custom data kept in state, not used for security
 	"encoding/hex"
 	"fmt"
 
@@ -722,7 +722,7 @@ func userDataStateFunc(v any) string {
 	switch s := v.(type) {
 	case string:
 		s = base64.EncodeIfNot(s)
-		hash := sha1.Sum([]byte(s))
+		hash := sha1.Sum([]byte(s)) //nolint:gosec // has to match what old state holds
 		return hex.EncodeToString(hash[:])
 	default:
 		return ""

@@ -71,7 +71,7 @@ func (r ListResource) List(ctx context.Context, request list.ListRequest, stream
 		sdk.SetResponseErrorDiagnostic(stream, "internal-error", "context had no deadline")
 	}
 
-	stream.Results = func(push func(list.ListResult) bool) {
+	stream.Results = func(push func(list.ListResult) bool) { //nolint:contextcheck // starts a new context on purpose: the results are read after List has returned
 		ctx, cancel := context.WithDeadline(context.Background(), deadline)
 		defer cancel()
 
