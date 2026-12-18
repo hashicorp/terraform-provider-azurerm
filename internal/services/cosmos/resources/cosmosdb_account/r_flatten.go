@@ -88,6 +88,38 @@ func flattenAzureRmCosmosDBAccountVirtualNetworkRules(rules *[]cosmosdb.VirtualN
 	return &results
 }
 
+func flattenAzureRmCosmosDBAccountVirtualNetworkSubnetIds(rules *[]cosmosdb.VirtualNetworkRule) *pluginsdk.Set {
+	result := pluginsdk.Set{
+		F: resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
+	}
+
+	if rules != nil {
+		for _, r := range *rules {
+			if !pointer.From(r.IgnoreMissingVNetServiceEndpoint) {
+				result.Add(pointer.From(r.Id))
+			}
+		}
+	}
+
+	return &result
+}
+
+func flattenAzureRmCosmosDBAccountVirtualNetworkSubnetIdsIgnoreMissingVnetServiceEndpoint(rules *[]cosmosdb.VirtualNetworkRule) *pluginsdk.Set {
+	result := pluginsdk.Set{
+		F: resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
+	}
+
+	if rules != nil {
+		for _, r := range *rules {
+			if pointer.From(r.IgnoreMissingVNetServiceEndpoint) {
+				result.Add(pointer.From(r.Id))
+			}
+		}
+	}
+
+	return &result
+}
+
 func flattenCosmosdbAccountBackup(input cosmosdb.BackupPolicy) ([]any, error) {
 	if input == nil {
 		return []any{}, nil

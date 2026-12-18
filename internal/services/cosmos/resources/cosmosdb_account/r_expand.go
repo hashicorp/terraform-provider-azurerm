@@ -116,6 +116,28 @@ func expandAzureRmCosmosDBAccountVirtualNetworkRules(d *pluginsdk.ResourceData) 
 	return &s
 }
 
+func expandAzureRmCosmosDBAccountVirtualNetworkSubnetIds(d *pluginsdk.ResourceData) *[]cosmosdb.VirtualNetworkRule {
+	subnetIds := d.Get("virtual_network_subnet_ids").(*pluginsdk.Set).List()
+	subnetIdsIgnoreMissingVnetServiceEndpoint := d.Get("virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint").(*pluginsdk.Set).List()
+
+	s := make([]cosmosdb.VirtualNetworkRule, 0)
+	for _, id := range subnetIds {
+		s = append(s, cosmosdb.VirtualNetworkRule{
+			Id:                               pointer.To(id.(string)),
+			IgnoreMissingVNetServiceEndpoint: pointer.To(false),
+		})
+	}
+
+	for _, id := range subnetIdsIgnoreMissingVnetServiceEndpoint {
+		s = append(s, cosmosdb.VirtualNetworkRule{
+			Id:                               pointer.To(id.(string)),
+			IgnoreMissingVNetServiceEndpoint: pointer.To(true),
+		})
+	}
+
+	return &s
+}
+
 func expandCosmosdbAccountBackup(input []any, backupHasChange bool, createMode string) (cosmosdb.BackupPolicy, error) {
 	if len(input) == 0 || input[0] == nil {
 		return nil, nil
