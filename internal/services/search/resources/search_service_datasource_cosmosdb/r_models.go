@@ -12,6 +12,7 @@ type SearchServiceDatasourceCosmosDBModel struct {
 	ConnectionStringWOVersion int64                                       `tfschema:"connection_string_wo_version"`
 	Description               string                                      `tfschema:"description"`
 	ContainerQuery            string                                      `tfschema:"container_query"`
+	HighWaterMarkColumnName   string                                      `tfschema:"high_water_mark_column_name"`
 	SoftDeleteColumnName      string                                      `tfschema:"soft_delete_column_name"`
 	SoftDeleteMarkerValue     string                                      `tfschema:"soft_delete_marker_value"`
 	EncryptionKey             []schema.SearchDatasourceEncryptionKeyModel `tfschema:"encryption_key"`

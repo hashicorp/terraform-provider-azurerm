@@ -72,6 +72,12 @@ func (r Resource) Create() sdk.ResourceFunc {
 				parameters.Container.Query = pointer.To(model.ContainerQuery)
 			}
 
+			if model.HighWaterMarkColumnName != "" {
+				parameters.DataChangeDetectionPolicy = datasources.HighWaterMarkChangeDetectionPolicy{
+					HighWaterMarkColumnName: model.HighWaterMarkColumnName,
+				}
+			}
+
 			if model.SoftDeleteColumnName != "" {
 				parameters.DataDeletionDetectionPolicy = datasources.SoftDeleteColumnDeletionDetectionPolicy{
 					SoftDeleteColumnName:  pointer.To(model.SoftDeleteColumnName),

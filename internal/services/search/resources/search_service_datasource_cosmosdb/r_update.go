@@ -81,8 +81,14 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			// The SDK populates zero-value RawData*DetectionPolicyImpl structs from the GET response
 			// that serialize to invalid abstract-type payloads the API rejects. Nil them out and
-			// rebuild DataDeletionDetectionPolicy from current state.
+			// rebuild both detection policies from current state.
 			existing.DataChangeDetectionPolicy = nil
+			if state.HighWaterMarkColumnName != "" {
+				existing.DataChangeDetectionPolicy = datasources.HighWaterMarkChangeDetectionPolicy{
+					HighWaterMarkColumnName: state.HighWaterMarkColumnName,
+				}
+			}
+
 			existing.DataDeletionDetectionPolicy = nil
 			if state.SoftDeleteColumnName != "" {
 				existing.DataDeletionDetectionPolicy = datasources.SoftDeleteColumnDeletionDetectionPolicy{

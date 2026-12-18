@@ -302,6 +302,7 @@ resource "azurerm_search_service_datasource_cosmosdb" "test" {
   connection_string_wo         = "AccountEndpoint=${azurerm_cosmosdb_account.test.endpoint};AccountKey=${azurerm_cosmosdb_account.test.primary_key};Database=${azurerm_cosmosdb_sql_database.test.name}"
   connection_string_wo_version = 1
   description                  = "test description"
+  high_water_mark_column_name  = "_ts"
   soft_delete_column_name      = "IsDeleted"
   soft_delete_marker_value     = "true"
 

@@ -94,6 +94,8 @@ The following arguments are supported:
 
 * `encryption_key` - (Optional) An `encryption_key` block as defined below. Changing this forces a new resource to be created.
 
+* `high_water_mark_column_name` - (Optional) The name of the column used for high water mark change detection.
+
 * `soft_delete_column_name` - (Optional) The name of the column that indicates soft deletion of a document.
 
 * `soft_delete_marker_value` - (Optional) The value in the `soft_delete_column_name` column that indicates a soft-deleted document.

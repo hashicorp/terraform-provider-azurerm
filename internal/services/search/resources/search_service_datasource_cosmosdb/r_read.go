@@ -47,6 +47,9 @@ func (r Resource) Read() sdk.ResourceFunc {
 				state.ContainerName = respModel.Container.Name
 				state.ContainerQuery = pointer.From(respModel.Container.Query)
 				state.Description = pointer.From(respModel.Description)
+				if policy, ok := respModel.DataChangeDetectionPolicy.(datasources.HighWaterMarkChangeDetectionPolicy); ok {
+					state.HighWaterMarkColumnName = policy.HighWaterMarkColumnName
+				}
 				if policy, ok := respModel.DataDeletionDetectionPolicy.(datasources.SoftDeleteColumnDeletionDetectionPolicy); ok {
 					state.SoftDeleteColumnName = pointer.From(policy.SoftDeleteColumnName)
 					state.SoftDeleteMarkerValue = pointer.From(policy.SoftDeleteMarkerValue)

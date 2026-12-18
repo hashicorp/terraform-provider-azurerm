@@ -72,6 +72,13 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"encryption_key": schema.SearchDatasourceEncryptionKeySchema(),
 
+		"high_water_mark_column_name": {
+			Description:  "The name of the column used for high water mark change detection.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
+		},
+
 		"soft_delete_column_name": {
 			Description:  "The name of the column that indicates soft deletion of a document.",
 			Type:         pluginsdk.TypeString,
