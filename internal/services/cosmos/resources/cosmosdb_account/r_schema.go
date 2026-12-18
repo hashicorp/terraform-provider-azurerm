@@ -619,6 +619,30 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Sensitive:   true,
 		},
 
+		"primary_table_connection_string": {
+			Type:      pluginsdk.TypeString,
+			Computed:  true,
+			Sensitive: true,
+		},
+
+		"secondary_table_connection_string": {
+			Type:      pluginsdk.TypeString,
+			Computed:  true,
+			Sensitive: true,
+		},
+
+		"primary_readonly_table_connection_string": {
+			Type:      pluginsdk.TypeString,
+			Computed:  true,
+			Sensitive: true,
+		},
+
+		"secondary_readonly_table_connection_string": {
+			Type:      pluginsdk.TypeString,
+			Computed:  true,
+			Sensitive: true,
+		},
+
 		"tags": commonschema.Tags(),
 	}
 }
