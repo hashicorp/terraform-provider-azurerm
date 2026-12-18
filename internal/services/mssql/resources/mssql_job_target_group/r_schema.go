@@ -6,7 +6,6 @@ package mssql_job_target_group
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobcredentials"
@@ -70,8 +69,14 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Default:      string(jobtargetgroups.JobTargetGroupMembershipTypeInclude),
 						ValidateFunc: validation.StringInSlice(jobtargetgroups.PossibleValuesForJobTargetGroupMembershipType(), false),
 					},
+					"shard_map_name": {
+						Description:  "The name of the MS SQL Shard Map.",
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ValidateFunc: validation.StringIsNotEmpty,
+					},
 					"type": {
-						Description: "The job target type. This value is computed based on `server_name`, `database_name`, and `elastic_pool_name`.",
+						Description: "The job target type. This value is computed based on `server_name`, `database_name`, `elastic_pool_name`, and `shard_map_name`.",
 						Type:        pluginsdk.TypeString,
 						Computed:    true,
 					},
@@ -89,14 +94,40 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 10 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			var config MsSqlJobTargetGroupResourceModel
-			if err := metadata.DecodeDiff(&config); err != nil {
-				return fmt.Errorf("decoding: %+v", err)
+			if metadata.ResourceDiff == nil {
+				return nil
 			}
 
-			for _, v := range config.JobTargets {
-				if v.DatabaseName != "" && v.ElasticPoolName != "" {
+			rawConfig := metadata.ResourceDiff.GetRawConfig()
+			if rawConfig.IsNull() || !rawConfig.IsKnown() {
+				return nil
+			}
+
+			rawJobTargets := rawConfig.GetAttr("job_target")
+			if rawJobTargets.IsNull() || !rawJobTargets.IsKnown() {
+				return nil
+			}
+
+			for it := rawJobTargets.ElementIterator(); it.Next(); {
+				_, target := it.Element()
+				if target.IsNull() || !target.IsKnown() {
+					continue
+				}
+
+				hasDatabase := !target.GetAttr("database_name").IsNull()
+				hasElasticPool := !target.GetAttr("elastic_pool_name").IsNull()
+				hasShardMap := !target.GetAttr("shard_map_name").IsNull()
+
+				if hasDatabase && hasElasticPool {
 					return errors.New("`database_name` and `elastic_pool_name` are mutually exclusive")
+				}
+
+				if hasShardMap && hasElasticPool {
+					return errors.New("`shard_map_name` and `elastic_pool_name` are mutually exclusive")
+				}
+
+				if hasShardMap && !hasDatabase {
+					return errors.New("`database_name` must be specified when `shard_map_name` is set")
 				}
 			}
 
