@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/instancefailovergroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedbackupshorttermretentionpolicies"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/manageddatabases"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/manageddatabasesensitivitylabels"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceadministrators"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceazureadonlyauthentications"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceencryptionprotectors"
@@ -24,6 +25,7 @@ import (
 
 type Client struct {
 	ManagedDatabasesClient                           *manageddatabases.ManagedDatabasesClient
+	ManagedDatabaseSensitivityLabelsClient           *manageddatabasesensitivitylabels.ManagedDatabaseSensitivityLabelsClient
 	ManagedInstancesClient                           *managedinstances.ManagedInstancesClient
 	ManagedInstancesLongTermRetentionPoliciesClient  *managedinstancelongtermretentionpolicies.ManagedInstanceLongTermRetentionPoliciesClient
 	ManagedInstancesShortTermRetentionPoliciesClient *managedbackupshorttermretentionpolicies.ManagedBackupShortTermRetentionPoliciesClient
@@ -45,6 +47,12 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		return nil, fmt.Errorf("building Managed Databases Client: %+v", err)
 	}
 	o.Configure(managedDatabasesClient.Client, o.Authorizers.ResourceManager)
+
+	managedDatabaseSensitivityLabelsClient, err := manageddatabasesensitivitylabels.NewManagedDatabaseSensitivityLabelsClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Managed Database Sensitivity Labels Client: %+v", err)
+	}
+	o.Configure(managedDatabaseSensitivityLabelsClient.Client, o.Authorizers.ResourceManager)
 
 	managedInstancesClient, err := managedinstances.NewManagedInstancesClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
@@ -114,6 +122,7 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 
 	return &Client{
 		ManagedDatabasesClient:                           managedDatabasesClient,
+		ManagedDatabaseSensitivityLabelsClient:           managedDatabaseSensitivityLabelsClient,
 		ManagedInstanceAdministratorsClient:              managedInstancesAdministratorsClient,
 		ManagedInstanceAzureADOnlyAuthenticationsClient:  managedInstanceAzureADOnlyAuthenticationsClient,
 		ManagedInstanceEncryptionProtectorClient:         managedInstanceEncryptionProtectorsClient,
