@@ -1156,19 +1156,34 @@ func TestAccKubernetesClusterNodePool_workloadRuntime(t *testing.T) {
 			),
 		},
 		data.ImportStep(),
+		{
+			Config: r.workloadRuntimeOmitted(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("workload_runtime").HasValue("OCIContainer"),
+			),
+		},
+		data.ImportStep(),
 	})
 }
 
 func TestAccKubernetesClusterNodePool_workloadRuntimeKataVmIsolation(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
 	r := KubernetesClusterNodePoolResource{}
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
-			Config: r.workloadRuntimeKataVmIsolation(data),
+			Config: r.workloadRuntimeKataVmIsolation(data, meta.CurrentKubernetesVersion),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
-				check.That(data.ResourceName).Key("os_sku").HasValue("AzureLinux"),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.workloadRuntimeKataVmIsolationOmitted(data, meta.CurrentKubernetesVersion),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
 				check.That(data.ResourceName).Key("workload_runtime").HasValue("KataVmIsolation"),
 			),
 		},
@@ -3465,20 +3480,23 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
 `, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, scaleDownMode)
 }
 
-func (KubernetesClusterNodePoolResource) workloadRuntime(data acceptance.TestData, workloadRuntime string) string {
+func (KubernetesClusterNodePoolResource) workloadRuntimeTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
 }
+
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-aks-%d"
   location = "%s"
 }
+
 resource "azurerm_kubernetes_cluster" "test" {
   name                = "acctestaks%d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
   dns_prefix          = "acctestaks%d"
+
   default_node_pool {
     name       = "default"
     node_count = 1
@@ -3492,38 +3510,65 @@ resource "azurerm_kubernetes_cluster" "test" {
     mode               = "Manual"
     default_node_pools = "Auto"
   }
+
   identity {
     type = "SystemAssigned"
   }
 }
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger)
+}
+
+func (r KubernetesClusterNodePoolResource) workloadRuntime(data acceptance.TestData, workloadRuntime string) string {
+	return fmt.Sprintf(`
+%s
+
 resource "azurerm_kubernetes_cluster_node_pool" "test" {
   name                  = "internal"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   vm_size               = "Standard_D2s_v3"
+  node_count            = 1
   workload_runtime      = "%s"
   upgrade_settings {
     max_surge = "10%%"
   }
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, workloadRuntime)
+`, r.workloadRuntimeTemplate(data), workloadRuntime)
 }
 
-func (KubernetesClusterNodePoolResource) workloadRuntimeKataVmIsolation(data acceptance.TestData) string {
-	meta, _ := testhelpers.ObtainAKSMetadata(data.Locations.Primary)
+func (r KubernetesClusterNodePoolResource) workloadRuntimeOmitted(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "internal"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D2s_v3"
+  node_count            = 1
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.workloadRuntimeTemplate(data))
+}
+
+func (KubernetesClusterNodePoolResource) workloadRuntimeKataVmIsolationTemplate(data acceptance.TestData, kubernetesVersion string) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
 }
+
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-aks-%d"
   location = "%s"
 }
+
 resource "azurerm_kubernetes_cluster" "test" {
   name                = "acctestaks%d"
   location            = azurerm_resource_group.test.location
   resource_group_name = azurerm_resource_group.test.name
   dns_prefix          = "acctestaks%d"
   kubernetes_version  = %q
+
   default_node_pool {
     name       = "default"
     node_count = 1
@@ -3537,21 +3582,47 @@ resource "azurerm_kubernetes_cluster" "test" {
     mode               = "Manual"
     default_node_pools = "Auto"
   }
+
   identity {
     type = "SystemAssigned"
   }
 }
+`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, kubernetesVersion)
+}
+
+func (r KubernetesClusterNodePoolResource) workloadRuntimeKataVmIsolation(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
 resource "azurerm_kubernetes_cluster_node_pool" "test" {
   name                  = "internal"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   vm_size               = "Standard_D4s_v3"
   os_sku                = "AzureLinux"
+  node_count            = 1
   workload_runtime      = "KataVmIsolation"
   upgrade_settings {
     max_surge = "10%%"
   }
 }
-`, data.RandomInteger, data.Locations.Primary, data.RandomInteger, data.RandomInteger, meta.CurrentKubernetesVersion)
+`, r.workloadRuntimeKataVmIsolationTemplate(data, kubernetesVersion))
+}
+
+func (r KubernetesClusterNodePoolResource) workloadRuntimeKataVmIsolationOmitted(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "internal"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D4s_v3"
+  os_sku                = "AzureLinux"
+  node_count            = 1
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.workloadRuntimeKataVmIsolationTemplate(data, kubernetesVersion))
 }
 
 func (KubernetesClusterNodePoolResource) windowsProfileOutboundNatEnabled(data acceptance.TestData) string {
