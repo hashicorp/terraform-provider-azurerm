@@ -17,10 +17,12 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/maintenance/2023-04-01/publicmaintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstanceadministrators"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlmanagedinstanceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -57,13 +59,18 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			isGeneralPurposeV2 := expandMsSqlManagedInstanceGeneralPurposeV2Enabled(model.GeneralPurposeV2Enabled, model.SkuName)
 
+			password, err := administratorLoginPassword(metadata.ResourceData, model.AdministratorLoginPassword)
+			if err != nil {
+				return err
+			}
+
 			parameters := managedinstances.ManagedInstance{
 				Sku:      sku,
 				Identity: r.expandIdentity(model.Identity),
 				Location: location.Normalize(model.Location),
 				Properties: &managedinstances.ManagedInstanceProperties{
 					AdministratorLogin:               pointer.To(model.AdministratorLogin),
-					AdministratorLoginPassword:       pointer.To(model.AdministratorLoginPassword),
+					AdministratorLoginPassword:       password,
 					Collation:                        pointer.To(model.Collation),
 					DnsZonePartner:                   pointer.To(model.DnsZonePartnerId),
 					IsGeneralPurposeV2:               isGeneralPurposeV2,
@@ -112,6 +119,19 @@ func (r Resource) Create() sdk.ResourceFunc {
 			return nil
 		},
 	}
+}
+
+func administratorLoginPassword(d *pluginsdk.ResourceData, legacyPassword string) (*string, error) {
+	password, err := pluginsdk.GetWriteOnly(d, "administrator_login_password_wo", cty.String)
+	if err != nil {
+		return nil, err
+	}
+
+	if !password.IsNull() {
+		return pointer.To(password.AsString()), nil
+	}
+
+	return pointer.ToOrNil(legacyPassword), nil
 }
 
 func (r Resource) expandIdentity(input []identity.SystemOrUserAssignedList) *identity.LegacySystemAndUserAssignedMap {

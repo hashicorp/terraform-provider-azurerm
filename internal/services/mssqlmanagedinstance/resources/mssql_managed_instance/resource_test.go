@@ -5,6 +5,7 @@ package mssql_managed_instance_test
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
 	"regexp"
 	"testing"
@@ -13,6 +14,11 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/managedinstances"
+	"github.com/hashicorp/go-version"
+	"github.com/hashicorp/terraform-plugin-testing/config"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
@@ -52,6 +58,73 @@ func TestAccMsSqlManagedInstance_complete(t *testing.T) {
 			),
 		},
 		data.ImportStep("administrator_login_password"),
+	})
+}
+
+func TestAccMsSqlManagedInstance_writeOnlyPassword(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_mssql_managed_instance", "test")
+	r := MsSqlManagedInstanceResource{}
+	first := config.Variables{"password": config.StringVariable("Aa1!" + rand.Text())}
+	second := config.Variables{"password": config.StringVariable("Aa1!" + rand.Text())}
+
+	writeOnlyImport := data.ImportStep("administrator_login_password_wo_version")
+	writeOnlyImport.ConfigVariables = second
+	legacyImport := data.ImportStep("administrator_login_password")
+	legacyImport.ConfigVariables = first
+	update := resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate)},
+	}
+	writeOnlyState := func(version string) resource.TestCheckFunc {
+		return acceptance.ComposeTestCheckFunc(
+			check.That(data.ResourceName).Key("administrator_login_password_wo").DoesNotExist(),
+			check.That(data.ResourceName).Key("administrator_login_password_wo_version").HasValue(version),
+		)
+	}
+
+	acceptance.ParallelTest(t, resource.TestCase{
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.SkipBelow(version.Must(version.NewVersion("1.11.0"))),
+		},
+		ExternalProviders: map[string]resource.ExternalProvider{
+			"time": {
+				Source:            "registry.terraform.io/hashicorp/time",
+				VersionConstraint: "=0.13.1",
+			},
+		},
+		Steps: []resource.TestStep{
+			{
+				Config:          r.password(data, 1),
+				ConfigVariables: first,
+				Check:           writeOnlyState("1"),
+			},
+			writeOnlyImport,
+			{
+				Config:          r.password(data, 1),
+				ConfigVariables: second,
+				PlanOnly:        true,
+			},
+			{
+				Config:           r.password(data, 2),
+				ConfigVariables:  second,
+				ConfigPlanChecks: update,
+				Check:            writeOnlyState("2"),
+			},
+			writeOnlyImport,
+			{
+				Config:           r.password(data, 0),
+				ConfigVariables:  first,
+				ConfigPlanChecks: update,
+				Check:            check.That(data.ResourceName).Key("administrator_login_password").IsSet(),
+			},
+			legacyImport,
+			{
+				Config:           r.password(data, 3),
+				ConfigVariables:  second,
+				ConfigPlanChecks: update,
+				Check:            writeOnlyState("3"),
+			},
+			writeOnlyImport,
+		},
 	})
 }
 
@@ -571,6 +644,26 @@ func (r MsSqlManagedInstanceResource) Exists(ctx context.Context, client sdk.Cli
 }
 
 func (r MsSqlManagedInstanceResource) basic(data acceptance.TestData) string {
+	return r.basicWithPassword(data, "BasePrice", `administrator_login_password = "NCC-1701-D"`)
+}
+
+func (r MsSqlManagedInstanceResource) password(data acceptance.TestData, version int) string {
+	password := "administrator_login_password = var.password"
+	if version > 0 {
+		password = fmt.Sprintf(`administrator_login_password_wo         = var.password
+  administrator_login_password_wo_version = %d`, version)
+	}
+
+	return fmt.Sprintf(`
+variable "password" {
+  type      = string
+  sensitive = true
+  ephemeral = %t
+}
+`, version > 0) + r.basicWithPassword(data, "LicenseIncluded", password)
+}
+
+func (r MsSqlManagedInstanceResource) basicWithPassword(data acceptance.TestData, licenseType, password string) string {
 	return fmt.Sprintf(`
 %[1]s
 
@@ -592,14 +685,14 @@ resource "azurerm_mssql_managed_instance" "test" {
   resource_group_name = azurerm_resource_group.test.name
   location            = azurerm_resource_group.test.location
 
-  license_type       = "BasePrice"
+  license_type       = "%[3]s"
   sku_name           = "GP_Gen5"
   storage_size_in_gb = 32
   subnet_id          = azurerm_subnet.test.id
   vcores             = 4
 
-  administrator_login          = "missadministrator"
-  administrator_login_password = "NCC-1701-D"
+  administrator_login = "missadministrator"
+  %[4]s
 
   depends_on = [
     azurerm_subnet_network_security_group_association.test,
@@ -612,7 +705,7 @@ resource "azurerm_mssql_managed_instance" "test" {
     database    = "test"
   }
 }
-`, r.template(data, data.Locations.Primary), data.RandomInteger)
+`, r.template(data, data.Locations.Primary), data.RandomInteger, licenseType, password)
 }
 
 func (r MsSqlManagedInstanceResource) complete(data acceptance.TestData) string {
