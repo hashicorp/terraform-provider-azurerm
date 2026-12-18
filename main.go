@@ -7,6 +7,9 @@ import (
 	"context"
 	"flag"
 	"log"
+	"os"
+	"runtime/debug"
+	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov5/tf5server"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/provider/framework"
@@ -20,6 +23,17 @@ func main() {
 
 	flag.BoolVar(&debugMode, "debuggable", false, "set to true to run the provider with support for debuggers like delve")
 	flag.Parse()
+
+	// ARM_GOGC sets how often memory is cleaned up, as GOGC does, but for this provider only: lower uses less memory and more CPU. It is read before
+	// anything else so it also covers start-up, when the provider uses the most memory.
+	if v := os.Getenv("ARM_GOGC"); v != "" {
+		percent, err := strconv.Atoi(v)
+		if err != nil {
+			log.Printf("[WARN] ignoring `ARM_GOGC`, which must be a whole number: %+v", err)
+		} else {
+			debug.SetGCPercent(percent)
+		}
+	}
 
 	providerServer, _, err := framework.ProtoV5ProviderServerFactory(context.Background())
 	if err != nil {
