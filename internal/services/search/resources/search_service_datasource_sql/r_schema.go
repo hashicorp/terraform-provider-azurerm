@@ -34,13 +34,10 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"table_or_view_name": {
-			Description: "The name of the Azure SQL table or view from which to read data.",
-			Type:        pluginsdk.TypeString,
-			Required:    true,
-			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z0-9_.\-\[\]]+$`),
-				"The `table_or_view_name` must contain only letters, numbers, underscores, dots, dashes, and square brackets",
-			),
+			Description:  "The name of the Azure SQL table or view from which to read data.",
+			Type:         pluginsdk.TypeString,
+			Required:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"connection_string_wo": {
@@ -68,19 +65,17 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		"encryption_key": schema.SearchDatasourceEncryptionKeySchema(),
 
 		"high_water_mark_column_name": {
-			Description:   "The name of the high water mark column used for change detection.",
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ValidateFunc:  validation.StringIsNotEmpty,
-			ConflictsWith: []string{"sql_integrated_change_tracking_enabled"},
+			Description:  "The name of the high water mark column used for change detection.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"soft_delete_column_name": {
-			Description:   "The name of the column that indicates soft deletion of a row.",
-			Type:          pluginsdk.TypeString,
-			Optional:      true,
-			ValidateFunc:  validation.StringIsNotEmpty,
-			ConflictsWith: []string{"sql_integrated_change_tracking_enabled"},
+			Description:  "The name of the column that indicates soft deletion of a row.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
 		"soft_delete_marker_value": {
@@ -92,10 +87,9 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sql_integrated_change_tracking_enabled": {
-			Description:   "Whether SQL integrated change tracking is enabled for change detection.",
-			Type:          pluginsdk.TypeBool,
-			Optional:      true,
-			ConflictsWith: []string{"high_water_mark_column_name", "soft_delete_column_name"},
+			Description: "Whether SQL integrated change tracking is enabled for change detection.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
 		},
 	}
 }

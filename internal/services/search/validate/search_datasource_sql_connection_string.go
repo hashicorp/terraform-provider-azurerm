@@ -15,9 +15,10 @@ func SearchDatasourceSqlConnectionString(v any, k string) (warnings []string, er
 		return warnings, errors
 	}
 
-	hasDatabase := strings.Contains(value, "Database=") || strings.Contains(value, "Initial Catalog=")
-	isManagedIdentity := strings.Contains(value, "ResourceId=") && hasDatabase
-	isAdoNet := (strings.Contains(value, "Server=") || strings.Contains(value, "Data Source=")) && hasDatabase
+	normalized := strings.ToLower(value)
+	hasDatabase := strings.Contains(normalized, "database=") || strings.Contains(normalized, "initial catalog=")
+	isManagedIdentity := strings.Contains(normalized, "resourceid=") && hasDatabase
+	isAdoNet := (strings.Contains(normalized, "server=") || strings.Contains(normalized, "data source=")) && hasDatabase
 
 	if !isManagedIdentity && !isAdoNet {
 		errors = append(errors, fmt.Errorf("`%s` must be in one of the following formats: "+

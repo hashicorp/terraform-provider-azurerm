@@ -77,10 +77,13 @@ func (r Resource) Create() sdk.ResourceFunc {
 			}
 
 			if model.SoftDeleteColumnName != "" {
-				parameters.DataDeletionDetectionPolicy = datasources.SoftDeleteColumnDeletionDetectionPolicy{
-					SoftDeleteColumnName:  pointer.To(model.SoftDeleteColumnName),
-					SoftDeleteMarkerValue: pointer.To(model.SoftDeleteMarkerValue),
+				deletionPolicy := datasources.SoftDeleteColumnDeletionDetectionPolicy{
+					SoftDeleteColumnName: pointer.To(model.SoftDeleteColumnName),
 				}
+				if model.SoftDeleteMarkerValue != "" {
+					deletionPolicy.SoftDeleteMarkerValue = pointer.To(model.SoftDeleteMarkerValue)
+				}
+				parameters.DataDeletionDetectionPolicy = deletionPolicy
 			}
 
 			if _, err = client.CreateOrUpdate(ctx, id, parameters, datasources.DefaultCreateOrUpdateOperationOptions()); err != nil {
