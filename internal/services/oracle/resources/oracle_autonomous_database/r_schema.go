@@ -7,13 +7,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	args := map[string]*pluginsdk.Schema{
 		"location": commonschema.Location(),
 
 		"name": {
@@ -65,11 +66,11 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validate.AdbsComputeModel,
 		},
 
-		"data_storage_size_in_tbs": {
-			Description:  "The maximum storage that can be allocated for the database, in terabytes.",
+		"data_storage_size_in_gb": {
+			Description:  "The maximum storage that can be allocated for the database, in gigabytes.",
 			Type:         pluginsdk.TypeInt,
 			Required:     true,
-			ValidateFunc: validation.IntBetween(1, 384),
+			ValidateFunc: validation.IntBetween(20, 393216),
 		},
 
 		"db_version": {
@@ -213,6 +214,32 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 	}
+
+	if !features.SixPointOh() {
+		args["data_storage_size_in_gb"] = &pluginsdk.Schema{
+			Description: "The maximum storage that can be allocated for the database, in gigabytes.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			// NOTE: O+C _tbs is deprecated in favour of _gb per guide-breaking-changes.md. The API accepts either unit,
+			// so both fields are computed during the transition and responses are coalesced into GB state.
+			Computed:     true,
+			ValidateFunc: validation.IntBetween(20, 393216),
+			ExactlyOneOf: []string{"data_storage_size_in_gb", "data_storage_size_in_tbs"},
+		}
+		args["data_storage_size_in_tbs"] = &pluginsdk.Schema{
+			Description: "The maximum storage that can be allocated for the database, in terabytes.",
+			Type:        pluginsdk.TypeInt,
+			Optional:    true,
+			// NOTE: O+C _tbs is deprecated in favour of _gb per guide-breaking-changes.md. The API accepts either unit,
+			// so both fields are computed during the transition and responses are coalesced into GB state.
+			Computed:     true,
+			ValidateFunc: validation.IntBetween(1, 384),
+			ExactlyOneOf: []string{"data_storage_size_in_gb", "data_storage_size_in_tbs"},
+			Deprecated:   "`data_storage_size_in_tbs` has been deprecated in favour of `data_storage_size_in_gb` and will be removed in v6.0 of the AzureRM Provider",
+		}
+	}
+
+	return args
 }
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {

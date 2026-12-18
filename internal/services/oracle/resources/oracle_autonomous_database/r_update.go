@@ -10,8 +10,10 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/oracledatabase/2025-09-01/autonomousdatabases"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	oracleclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/oracle/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -49,8 +51,13 @@ func (r Resource) Update() sdk.ResourceFunc {
 				if metadata.ResourceData.HasChange("tags") {
 					generalUpdate.Tags = pointer.To(model.Tags)
 				}
-				if metadata.ResourceData.HasChange("data_storage_size_in_tbs") {
-					generalUpdate.Properties.DataStorageSizeInTbs = pointer.To(model.DataStorageSizeInTbs)
+				// Only send the configured unit: the other value may have been computed from the previous state.
+				if !features.SixPointOh() && !pluginsdk.IsExplicitlyNullInConfig(metadata.ResourceData, "data_storage_size_in_tbs") {
+					if metadata.ResourceData.HasChange("data_storage_size_in_tbs") {
+						generalUpdate.Properties.DataStorageSizeInTbs = pointer.To(model.DataStorageSizeInTbs)
+					}
+				} else if metadata.ResourceData.HasChange("data_storage_size_in_gb") {
+					generalUpdate.Properties.DataStorageSizeInGbs = pointer.To(model.DataStorageSizeInGb)
 				}
 				if metadata.ResourceData.HasChange("compute_count") {
 					generalUpdate.Properties.ComputeCount = pointer.To(model.ComputeCount)
