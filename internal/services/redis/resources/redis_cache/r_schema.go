@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redis/2024-11-01/redisresources"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/suppress"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -125,11 +124,20 @@ func redisCacheSchema() map[string]*pluginsdk.Schema {
 					},
 
 					"maxmemory_policy": {
-						Description:  "How Redis will select what to remove when `maxmemory` is reached.",
-						Type:         pluginsdk.TypeString,
-						Optional:     true,
-						Default:      "volatile-lru",
-						ValidateFunc: validate.MaxMemoryPolicy,
+						Description: "How Redis will select what to remove when `maxmemory` is reached.",
+						Type:        pluginsdk.TypeString,
+						Optional:    true,
+						Default:     "volatile-lru",
+						ValidateFunc: validation.StringInSlice([]string{
+							"allkeys-lfu",
+							"allkeys-lru",
+							"allkeys-random",
+							"noeviction",
+							"volatile-lru",
+							"volatile-lfu",
+							"volatile-random",
+							"volatile-ttl",
+						}, false),
 					},
 
 					"maxfragmentationmemory_reserved": {
@@ -160,7 +168,7 @@ func redisCacheSchema() map[string]*pluginsdk.Schema {
 						Description:  "The Backup Frequency in Minutes. Only supported on Premium SKUs.",
 						Type:         pluginsdk.TypeInt,
 						Optional:     true,
-						ValidateFunc: validate.CacheBackupFrequency,
+						ValidateFunc: validation.IntInSlice([]int{15, 30, 60, 360, 720, 1440}),
 					},
 
 					"rdb_backup_max_snapshot_count": {
