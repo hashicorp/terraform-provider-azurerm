@@ -132,10 +132,61 @@ func resourceLinuxVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 
 		"edge_zone": commonschema.EdgeZoneOptionalForceNew(),
 
-		"encryption_at_host_enabled": {
-			Description: "Whether all of the disks (including the temp disk) attached to this Virtual Machine should be encrypted by enabling Encryption at Host.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
+		"security_profile": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"host_encryption_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+					"security_type": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.StringInSlice(virtualmachinescalesets.PossibleValuesForSecurityTypes(), false),
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+					"secure_boot_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+						ForceNew: true,
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+					"vtpm_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+						ForceNew: true,
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+				},
+			},
 		},
 
 		"eviction_policy": {
@@ -263,13 +314,6 @@ func resourceLinuxVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 
 		"secret": helpers.LinuxSecretSchema(),
 
-		"secure_boot_enabled": {
-			Description: "Whether secure boot should be enabled on the Virtual Machine.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
-			ForceNew:    true,
-		},
-
 		"single_placement_group": {
 			Description: "Whether this Virtual Machine Scale Set should be limited to a Single Placement Group, which means the number of instances will be capped at 100 Virtual Machines.",
 			Type:        pluginsdk.TypeBool,
@@ -314,13 +358,6 @@ func resourceLinuxVirtualMachineScaleSetSchema() map[string]*pluginsdk.Schema {
 			Type:         pluginsdk.TypeString,
 			Optional:     true,
 			ValidateFunc: validation.StringIsBase64,
-		},
-
-		"vtpm_enabled": {
-			Description: "Whether vTPM should be enabled on the Virtual Machine.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"zone_balance": {

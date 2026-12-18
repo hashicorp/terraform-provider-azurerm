@@ -252,58 +252,15 @@ func resourceLinuxVirtualMachineCreate(d *pluginsdk.ResourceData, meta any) erro
 		params.Properties.StorageProfile.DiskControllerType = pointer.ToEnum[virtualmachines.DiskControllerTypes](diskControllerType.(string))
 	}
 
-	if encryptionAtHostEnabled, ok := d.GetOk("encryption_at_host_enabled"); ok {
-		params.Properties.SecurityProfile = &virtualmachines.SecurityProfile{
-			EncryptionAtHost: pointer.To(encryptionAtHostEnabled.(bool)),
-		}
+	securityProfile, err := helpers.ExpandVirtualMachineSecurityProfile(d.Get("security_profile").([]any), securityEncryptionType)
+	if err != nil {
+		return err
 	}
+
+	params.Properties.SecurityProfile = securityProfile
 
 	if v, ok := d.GetOk("license_type"); ok {
 		params.Properties.LicenseType = pointer.To(v.(string))
-	}
-
-	secureBootEnabled := d.Get("secure_boot_enabled").(bool)
-	vtpmEnabled := d.Get("vtpm_enabled").(bool)
-	if securityEncryptionType != "" {
-		if virtualmachines.SecurityEncryptionTypesDiskWithVMGuestState == virtualmachines.SecurityEncryptionTypes(securityEncryptionType) && !secureBootEnabled {
-			return errors.New("`secure_boot_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is set to `DiskWithVMGuestState`")
-		}
-		if !vtpmEnabled {
-			return errors.New("`vtpm_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is specified")
-		}
-
-		if params.Properties.SecurityProfile == nil {
-			params.Properties.SecurityProfile = &virtualmachines.SecurityProfile{}
-		}
-		params.Properties.SecurityProfile.SecurityType = pointer.To(virtualmachines.SecurityTypesConfidentialVM)
-
-		if params.Properties.SecurityProfile.UefiSettings == nil {
-			params.Properties.SecurityProfile.UefiSettings = &virtualmachines.UefiSettings{}
-		}
-		params.Properties.SecurityProfile.UefiSettings.SecureBootEnabled = pointer.To(secureBootEnabled)
-		params.Properties.SecurityProfile.UefiSettings.VTpmEnabled = pointer.To(vtpmEnabled)
-	} else {
-		if secureBootEnabled {
-			if params.Properties.SecurityProfile == nil {
-				params.Properties.SecurityProfile = &virtualmachines.SecurityProfile{}
-			}
-			if params.Properties.SecurityProfile.UefiSettings == nil {
-				params.Properties.SecurityProfile.UefiSettings = &virtualmachines.UefiSettings{}
-			}
-			params.Properties.SecurityProfile.SecurityType = pointer.To(virtualmachines.SecurityTypesTrustedLaunch)
-			params.Properties.SecurityProfile.UefiSettings.SecureBootEnabled = pointer.To(secureBootEnabled)
-		}
-
-		if vtpmEnabled {
-			if params.Properties.SecurityProfile == nil {
-				params.Properties.SecurityProfile = &virtualmachines.SecurityProfile{}
-			}
-			if params.Properties.SecurityProfile.UefiSettings == nil {
-				params.Properties.SecurityProfile.UefiSettings = &virtualmachines.UefiSettings{}
-			}
-			params.Properties.SecurityProfile.SecurityType = pointer.To(virtualmachines.SecurityTypesTrustedLaunch)
-			params.Properties.SecurityProfile.UefiSettings.VTpmEnabled = pointer.To(vtpmEnabled)
-		}
 	}
 
 	var osImageNotificationProfile *virtualmachines.OSImageNotificationProfile

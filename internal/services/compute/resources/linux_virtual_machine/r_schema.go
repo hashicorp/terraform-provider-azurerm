@@ -220,10 +220,61 @@ func linuxVirtualMachineSchema() map[string]*pluginsdk.Schema {
 
 		"edge_zone": commonschema.EdgeZoneOptionalForceNew(),
 
-		"encryption_at_host_enabled": {
-			Description: "Whether all of the disks (including the temp disk) attached to this Virtual Machine should be encrypted by enabling Encryption at Host.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
+		"security_profile": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			MaxItems: 1,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"host_encryption_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+					"security_type": {
+						Type:         pluginsdk.TypeString,
+						Optional:     true,
+						ForceNew:     true,
+						ValidateFunc: validation.StringInSlice(virtualmachines.PossibleValuesForSecurityTypes(), false),
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+					"secure_boot_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+						ForceNew: true,
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+					"vtpm_enabled": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+						ForceNew: true,
+						AtLeastOneOf: []string{
+							"security_profile.0.host_encryption_enabled",
+							"security_profile.0.security_type",
+							"security_profile.0.secure_boot_enabled",
+							"security_profile.0.vtpm_enabled",
+						},
+					},
+				},
+			},
 		},
 
 		"eviction_policy": {
@@ -352,13 +403,6 @@ func linuxVirtualMachineSchema() map[string]*pluginsdk.Schema {
 
 		"secret": helpers.LinuxSecretSchema(),
 
-		"secure_boot_enabled": {
-			Description: "Whether secure boot should be enabled on the Virtual Machine.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
-			ForceNew:    true,
-		},
-
 		"source_image_id": {
 			Description: "The ID of the Image which this Virtual Machine should be created from. Possible Image ID types include `Image ID`s, `Shared Image ID`s, `Shared Image Version ID`s, `Community Gallery Image ID`s, `Community Gallery Image Version ID`s, `Shared Gallery Image ID`s and `Shared Gallery Image Version ID`s.",
 			Type:        pluginsdk.TypeString,
@@ -390,13 +434,6 @@ func linuxVirtualMachineSchema() map[string]*pluginsdk.Schema {
 			ConflictsWith: []string{
 				"availability_set_id",
 			},
-		},
-
-		"vtpm_enabled": {
-			Description: "Whether vTPM should be enabled on the Virtual Machine.",
-			Type:        pluginsdk.TypeBool,
-			Optional:    true,
-			ForceNew:    true,
 		},
 
 		"platform_fault_domain": {
