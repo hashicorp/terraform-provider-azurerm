@@ -30,25 +30,37 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			parameters := ipampools.IPamPoolUpdate{
-				Properties: &ipampools.IPamPoolUpdateProperties{},
+			existing, err := client.Get(ctx, *id)
+			if err != nil {
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
-			if metadata.ResourceData.HasChange("tags") {
-				parameters.Tags = pointer.To(model.Tags)
+			if existing.Model == nil {
+				return fmt.Errorf("retrieving %s: `model` was nil", id)
+			}
+
+			payload := *existing.Model
+
+			if metadata.ResourceData.HasChange("address_prefixes") {
+				payload.Properties.AddressPrefixes = model.AddressPrefixes
 			}
 
 			if metadata.ResourceData.HasChange("description") {
-				parameters.Properties.Description = pointer.To(model.Description)
+				payload.Properties.Description = pointer.To(model.Description)
 			}
 
 			if metadata.ResourceData.HasChange("display_name") {
-				parameters.Properties.DisplayName = pointer.To(model.DisplayName)
+				payload.Properties.DisplayName = pointer.To(model.DisplayName)
 			}
 
-			if _, err := client.Update(ctx, *id, parameters, ipampools.DefaultUpdateOperationOptions()); err != nil {
+			if metadata.ResourceData.HasChange("tags") {
+				payload.Tags = pointer.To(model.Tags)
+			}
+
+			if err := client.CreateThenPoll(ctx, *id, payload, ipampools.DefaultCreateOperationOptions()); err != nil {
 				return fmt.Errorf("updating %s: %+v", id, err)
 			}
+
 			return nil
 		},
 	}

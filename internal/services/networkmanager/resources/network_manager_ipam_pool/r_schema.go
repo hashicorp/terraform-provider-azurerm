@@ -4,10 +4,15 @@
 package network_manager_ipam_pool
 
 import (
+	"context"
+	"fmt"
 	"regexp"
+	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/ipampools"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -33,7 +38,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description: "A list of IPv4 or IPv6 IP address prefixes.",
 			Type:        pluginsdk.TypeList,
 			Required:    true,
-			ForceNew:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.IsCIDR,
@@ -74,4 +78,36 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 
 func (Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
+}
+
+func (Resource) CustomizeDiff() sdk.ResourceFunc {
+	return sdk.ResourceFunc{
+		Timeout: 5 * time.Minute,
+		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
+			rd := metadata.ResourceDiff
+			if rd.Id() == "" || !rd.HasChange("address_prefixes") {
+				return nil
+			}
+
+			// Terraform rejects an update planned with unknown values that becomes a replacement at apply time, so unknown values replace the pool.
+			if !rd.GetRawConfig().AsValueMap()["address_prefixes"].IsWhollyKnown() {
+				return rd.ForceNew("address_prefixes")
+			}
+
+			oldPrefixes, newPrefixes := rd.GetChange("address_prefixes")
+			inPlace, err := addressPrefixesUpdatableInPlace(
+				pointer.From(pluginsdk.ExpandStringSlice(oldPrefixes.([]any))),
+				pointer.From(pluginsdk.ExpandStringSlice(newPrefixes.([]any))),
+			)
+			if err != nil {
+				return fmt.Errorf("comparing `address_prefixes`: %+v", err)
+			}
+
+			if !inPlace {
+				return rd.ForceNew("address_prefixes")
+			}
+
+			return nil
+		},
+	}
 }
