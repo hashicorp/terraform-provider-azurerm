@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/resources/extended_locations"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/resources/location"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/resources/subscription"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/resources/subscription_zone_peers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/subscription/resources/subscriptions"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -57,6 +58,7 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 func (r Registration) DataSources() []sdk.DataSource {
 	return []sdk.DataSource{
 		location.DataSource{},
+		subscription_zone_peers.DataSource{},
 	}
 }
 
