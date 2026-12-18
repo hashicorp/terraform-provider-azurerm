@@ -19,6 +19,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobagents"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobcredentials"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobexecutions"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobprivateendpoints"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobs"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobstepexecutions"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobsteps"
@@ -59,6 +60,7 @@ type Client struct {
 	JobAgentsClient                                    *jobagents.JobAgentsClient
 	JobCredentialsClient                               *jobcredentials.JobCredentialsClient
 	JobExecutionsClient                                *jobexecutions.JobExecutionsClient
+	JobPrivateEndpointsClient                          *jobprivateendpoints.JobPrivateEndpointsClient
 	JobsClient                                         *jobs.JobsClient
 	JobStepExecutionsClient                            *jobstepexecutions.JobStepExecutionsClient
 	JobStepsClient                                     *jobsteps.JobStepsClient
@@ -162,6 +164,12 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		return nil, fmt.Errorf("building Job Executions Client: %+v", err)
 	}
 	o.Configure(jobExecutionsClient.Client, o.Authorizers.ResourceManager)
+
+	jobPrivateEndpointsClient, err := jobprivateendpoints.NewJobPrivateEndpointsClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Job Private Endpoints Client: %+v", err)
+	}
+	o.Configure(jobPrivateEndpointsClient.Client, o.Authorizers.ResourceManager)
 
 	jobsClient, err := jobs.NewJobsClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
@@ -310,6 +318,7 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		JobAgentsClient:                                    jobAgentsClient,
 		JobCredentialsClient:                               jobCredentialsClient,
 		JobExecutionsClient:                                jobExecutionsClient,
+		JobPrivateEndpointsClient:                          jobPrivateEndpointsClient,
 		OutboundFirewallRulesClient:                        outboundFirewallRulesClient,
 		ServerDNSAliasClient:                               serverDNSAliasClient,
 		ServerDevOpsAuditSettingsClient:                    serverDevOpsAuditSettingsClient,
