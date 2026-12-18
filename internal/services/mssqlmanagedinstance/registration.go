@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_active_directory_administrator"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_failover_group"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_security_alert_policy"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_server_trust_group"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_start_stop_schedule"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_transparent_data_encryption"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssqlmanagedinstance/resources/mssql_managed_instance_vulnerability_assessment"
@@ -71,6 +72,7 @@ func (r Registration) Resources() []sdk.Resource {
 		mssql_managed_instance_active_directory_administrator.Resource{},
 		mssql_managed_instance_failover_group.Resource{},
 		mssql_managed_instance.Resource{},
+		mssql_managed_instance_server_trust_group.Resource{},
 		mssql_managed_instance_start_stop_schedule.Resource{},
 	}
 }
@@ -92,5 +94,7 @@ func (r Registration) EphemeralResources() []func() ephemeral.EphemeralResource 
 }
 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
-	return []sdk.FrameworkListWrappedResource{}
+	return []sdk.FrameworkListWrappedResource{
+		mssql_managed_instance_server_trust_group.ListResource{},
+	}
 }
