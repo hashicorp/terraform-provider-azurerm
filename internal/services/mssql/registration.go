@@ -62,9 +62,8 @@ func (r Registration) WebsiteCategories() []string {
 // SupportedDataSources returns the supported Data Sources supported by this Service
 func (r Registration) SupportedDataSources() map[string]*pluginsdk.Resource {
 	return map[string]*pluginsdk.Resource{
-		"azurerm_mssql_database":    mssql_database.RegisterDataSource(),
-		"azurerm_mssql_elasticpool": mssql_elasticpool.RegisterDataSource(),
-		"azurerm_mssql_server":      mssql_server.RegisterDataSource(),
+		"azurerm_mssql_database": mssql_database.RegisterDataSource(),
+		"azurerm_mssql_server":   mssql_server.RegisterDataSource(),
 	}
 }
 
@@ -74,7 +73,6 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 		"azurerm_mssql_database":                                        mssql_database.RegisterResource(),
 		"azurerm_mssql_database_extended_auditing_policy":               mssql_database_extended_auditing_policy.RegisterResource(),
 		"azurerm_mssql_database_vulnerability_assessment_rule_baseline": mssql_database_vulnerability_assessment_rule_baseline.RegisterResource(),
-		"azurerm_mssql_elasticpool":                                     mssql_elasticpool.RegisterResource(),
 		"azurerm_mssql_firewall_rule":                                   mssql_firewall_rule.RegisterResource(),
 		"azurerm_mssql_job_agent":                                       mssql_job_agent.RegisterResource(),
 		"azurerm_mssql_job_credential":                                  mssql_job_credential.RegisterResource(),
@@ -93,6 +91,7 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 // DataSources returns the typed DataSources supported by this service
 func (r Registration) DataSources() []sdk.DataSource {
 	return []sdk.DataSource{
+		mssql_elasticpool.DataSource{},
 		mssql_failover_group.DataSource{},
 	}
 }
@@ -100,6 +99,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 // Resources returns the typed Resources supported by this service
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
+		mssql_elasticpool.Resource{},
 		mssql_failover_group.Resource{},
 		mssql_job.Resource{},
 		mssql_job_schedule.Resource{},
