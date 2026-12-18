@@ -4,8 +4,6 @@
 package monitor_aad_diagnostic_setting
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/eventhub/2021-11-01/authorizationrulesnamespaces"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/operationalinsights/2020-08-01/workspaces"
@@ -31,7 +29,7 @@ func monitorAadDiagnosticSettingSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[a-zA-Z0-9]([-._a-zA-Z0-9]{0,48}[a-zA-Z0-9])?$"),
+				"^[a-zA-Z0-9]([-._a-zA-Z0-9]{0,48}[a-zA-Z0-9])?$",
 				"The event hub name can contain only letters, numbers, periods (.), hyphens (-),and underscores (_), up to 50 characters, and it must begin and end with a letter or number.",
 			),
 		},

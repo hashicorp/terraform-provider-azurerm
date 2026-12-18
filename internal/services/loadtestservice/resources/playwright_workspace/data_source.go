@@ -6,7 +6,6 @@ package playwright_workspace
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -41,7 +40,7 @@ func (DataSource) Arguments() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z0-9-]{3,24}$`),
+				`^[a-zA-Z0-9-]{3,24}$`,
 				"length of `name` must be between 3 and 24 characters (inclusive) and contain only numbers, letters, and hyphens (-)"),
 		},
 

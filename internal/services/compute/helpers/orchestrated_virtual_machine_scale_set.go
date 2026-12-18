@@ -817,7 +817,7 @@ func ValidateAdminUsernameWindows(input any, key string) (warnings []string, err
 
 	return validation.All(
 		validation.StringNotInSlice(invalidUserNames, true),
-		validation.StringDoesNotMatch(regexp.MustCompile(`\.$`), "cannot end with a '.'"),
+		validation.StringDoesNotMatch(`\.$`, "cannot end with a '.'"),
 		validation.StringLenBetween(1, 20),
 	)(input, key)
 }

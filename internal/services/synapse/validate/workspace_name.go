@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -16,7 +14,7 @@ func WorkspaceName(i any, k string) ([]string, []error) {
 	// 3. must not contain the string '-ondemand'
 	// 4. The value must be between 1 and 50 characters long
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,48}[a-z0-9])?$`), "must start and end with a letter or number, can contain only lowercase letters, numbers or hyphens, and be between 1 and 50 characters long"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`-ondemand`), "must not contain the string '-ondemand'"),
+		validation.StringMatch(`^[a-z0-9]([a-z0-9-]{0,48}[a-z0-9])?$`, "must start and end with a letter or number, can contain only lowercase letters, numbers or hyphens, and be between 1 and 50 characters long"),
+		validation.StringDoesNotMatch(`-ondemand`, "must not contain the string '-ondemand'"),
 	)(i, k)
 }

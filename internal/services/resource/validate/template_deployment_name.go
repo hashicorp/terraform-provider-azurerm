@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func TemplateDeploymentName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^([a-zA-Z0-9-._\(\)]){1,}?$`), "may only contain alphanumeric characters, dashes, full-stops and underscores")(i, k)
+	return validation.StringMatch(`^([a-zA-Z0-9-._\(\)]){1,}?$`, "may only contain alphanumeric characters, dashes, full-stops and underscores")(i, k)
 }

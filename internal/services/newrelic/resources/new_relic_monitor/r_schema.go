@@ -4,8 +4,6 @@
 package new_relic_monitor
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/newrelic/2024-03-01/monitors"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -21,7 +19,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[\w\-]{1,32}$`),
+				`^[\w\-]{1,32}$`,
 				`name must be between 1 and 32 characters in length and may contain only letters, numbers, hyphens and underscores`,
 			),
 		},

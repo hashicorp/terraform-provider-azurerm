@@ -6,22 +6,21 @@ package validate
 import (
 	"context"
 	"errors"
-	"regexp"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func DataFactoryPipelineAndTriggerName() pluginsdk.SchemaValidateFunc {
-	return validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9_][^<>*#.%&:\\+?/]*$`), "invalid name, see https://learn.microsoft.com/azure/data-factory/naming-rules")
+	return validation.StringMatch(`^[A-Za-z0-9_][^<>*#.%&:\\+?/]*$`, "invalid name, see https://learn.microsoft.com/azure/data-factory/naming-rules")
 }
 
 func DataFactoryName() pluginsdk.SchemaValidateFunc {
-	return validation.StringMatch(regexp.MustCompile(`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`), "invalid data_factory_name, see https://learn.microsoft.com/azure/data-factory/naming-rules")
+	return validation.StringMatch(`^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`, "invalid data_factory_name, see https://learn.microsoft.com/azure/data-factory/naming-rules")
 }
 
 func DataFactoryManagedPrivateEndpointName() pluginsdk.SchemaValidateFunc {
-	return validation.StringMatch(regexp.MustCompile(`^([[:alnum:]][-._[:alnum:]]{0,78}[_[:alnum:]])$`), "invalid Data Factory Managed Private Endpoint name, must match the regular expression ^^([[:alnum:]][-._[:alnum:]]{0,78}[_[:alnum:]])$")
+	return validation.StringMatch(`^([[:alnum:]][-._[:alnum:]]{0,78}[_[:alnum:]])$`, "invalid Data Factory Managed Private Endpoint name, must match the regular expression ^^([[:alnum:]][-._[:alnum:]]{0,78}[_[:alnum:]])$")
 }
 
 func CMKIdentityIdRequiredAtCreation(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {

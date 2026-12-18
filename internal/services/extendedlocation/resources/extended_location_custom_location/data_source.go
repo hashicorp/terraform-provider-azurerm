@@ -6,7 +6,6 @@ package extended_location_custom_location
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -43,7 +42,7 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[A-Za-z\d.\-_]*[A-Za-z\d]$`),
+				`^[A-Za-z\d.\-_]*[A-Za-z\d]$`,
 				"supported alphanumeric characters and periods, underscores, hyphens. Name should end with an alphanumeric character.",
 			),
 		},

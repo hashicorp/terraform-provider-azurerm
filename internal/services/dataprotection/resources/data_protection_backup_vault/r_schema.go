@@ -4,8 +4,6 @@
 package data_protection_backup_vault
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/backupvaultresources"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
@@ -21,7 +19,7 @@ func dataProtectionBackupVaultSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[-a-zA-Z0-9]{2,50}$"),
+				"^[-a-zA-Z0-9]{2,50}$",
 				"DataProtection BackupVault name must be 2 - 50 characters long, contain only letters, numbers and hyphens.).",
 			),
 		},

@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func IotHubSharedAccessPolicyName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`[a-zA-Z0-9!._-]{1,64}`), "must not be empty, and must not exceed 64 characters in length, and can only contain alphanumeric characters, exclamation marks, periods, underscores and hyphens")(i, k)
+	return validation.StringMatch(`[a-zA-Z0-9!._-]{1,64}`, "must not be empty, and must not exceed 64 characters in length, and can only contain alphanumeric characters, exclamation marks, periods, underscores and hyphens")(i, k)
 }

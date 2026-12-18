@@ -6,7 +6,6 @@ package managed_devops_pool
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -30,7 +29,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ForceNew:    true,
 			ValidateFunc: validation.All(
 				validation.StringMatch(
-					regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9-.]{1,42}[a-zA-Z0-9-]$`),
+					`^[a-zA-Z0-9][a-zA-Z0-9-.]{1,42}[a-zA-Z0-9-]$`,
 					"`name` can only include alphanumeric characters, periods (.) and hyphens (-). It must also start with alphanumeric characters and cannot end with periods (.) and length between 3 and 44.",
 				),
 			),
@@ -58,7 +57,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 									ValidateFunc: validation.All(
 										validation.IsURLWithHTTPS,
 										validation.StringMatch(
-											regexp.MustCompile(`[a-zA-Z0-9]$`),
+											`[a-zA-Z0-9]$`,
 											"url must end with a letter or number",
 										),
 									),
@@ -179,7 +178,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 									Optional:    true,
 									Default:     "*",
 									ValidateFunc: validation.StringMatch(
-										regexp.MustCompile(`^(?:\*|[0-9][0-9]?|100)$`),
+										`^(?:\*|[0-9][0-9]?|100)$`,
 										`Buffer must be "*" or value between 0 and 100.`,
 									),
 								},
@@ -307,7 +306,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 									Type:        pluginsdk.TypeString,
 									Optional:    true,
 									ValidateFunc: validation.StringMatch(
-										regexp.MustCompile(`^[FGHIJKLMNOPQRSTUVWXYZfghijklmnopqrstuvwxyz]$`),
+										`^[FGHIJKLMNOPQRSTUVWXYZfghijklmnopqrstuvwxyz]$`,
 										"drive_letter must be a single letter and cannot be A, C, D, or E (case insensitive)",
 									),
 								},

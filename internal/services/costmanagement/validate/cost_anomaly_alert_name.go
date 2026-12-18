@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func CostAnomalyAlertName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^([a-z\d-]*)$`), "must contain only lowercase letters, numbers and hyphens")(i, k)
+	return validation.StringMatch(`^([a-z\d-]*)$`, "must contain only lowercase letters, numbers and hyphens")(i, k)
 }

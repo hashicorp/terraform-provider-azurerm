@@ -4,8 +4,6 @@
 package role_assignment
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/billing/validate"
@@ -33,10 +31,10 @@ func roleAssignmentSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.Any(
 				// Elevated access (aka User Access Administrator role) is needed to assign roles in the following scopes:
 				// https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin#azure-cli
-				validation.StringMatch(regexp.MustCompile("/"), "Root scope (/) is invalid"),
-				validation.StringMatch(regexp.MustCompile("/providers/Microsoft.Subscription.*"), "Subscription scope is invalid"),
-				validation.StringMatch(regexp.MustCompile("/providers/Microsoft.Capacity"), "Capacity scope is invalid"),
-				validation.StringMatch(regexp.MustCompile("/providers/Microsoft.BillingBenefits"), "BillingBenefits scope is invalid"),
+				validation.StringMatch("/", "Root scope (/) is invalid"),
+				validation.StringMatch("/providers/Microsoft.Subscription.*", "Subscription scope is invalid"),
+				validation.StringMatch("/providers/Microsoft.Capacity", "Capacity scope is invalid"),
+				validation.StringMatch("/providers/Microsoft.BillingBenefits", "BillingBenefits scope is invalid"),
 
 				validate.EnrollmentID,
 				commonids.ValidateManagementGroupID,

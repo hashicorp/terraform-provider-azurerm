@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func CdnEndpointCustomDomainName() func(i any, k string) (warnings []string, errors []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9]+(-*[a-zA-Z0-9])*$`), "")
+	return validation.StringMatch(`^[a-zA-Z0-9]+(-*[a-zA-Z0-9])*$`, "")
 }

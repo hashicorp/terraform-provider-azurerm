@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -26,7 +25,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[a-zA-Z0-9-]{3,24}$"),
+				"^[a-zA-Z0-9-]{3,24}$",
 				"name must be between 3 and 24 characters in length and may contain only letters, numbers and hyphens (-).",
 			),
 		},

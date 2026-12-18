@@ -4,16 +4,14 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func StorageShareDirectoryName(v any, k string) ([]string, []error) {
 	// Per: https://learn.microsoft.com/rest/api/storageservices/naming-and-referencing-shares--directories--files--and-metadata#directory-and-file-names
 	return validation.All(
-		validation.StringDoesNotMatch(regexp.MustCompile(`^\.+$`), "must not only contain dots"),
+		validation.StringDoesNotMatch(`^\.+$`, "must not only contain dots"),
 		// Note that we didn't forbid the forward slash in the non-head segment here as it seems to be allowed as the directory name for constructing directory hierarchy.
-		validation.StringMatch(regexp.MustCompile(`^[^"/\:|<>*?]+(/[^"\:|<>*?]+)*$`), `must not contain following characters: "\:|<>*?`),
+		validation.StringMatch(`^[^"/\:|<>*?]+(/[^"\:|<>*?]+)*$`, `must not contain following characters: "\:|<>*?`),
 	)(v, k)
 }

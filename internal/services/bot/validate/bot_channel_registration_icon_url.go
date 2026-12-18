@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func BotChannelRegistrationIconUrl(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`\.png$`), "only png is supported")(i, k)
+	return validation.StringMatch(`\.png$`, "only png is supported")(i, k)
 }

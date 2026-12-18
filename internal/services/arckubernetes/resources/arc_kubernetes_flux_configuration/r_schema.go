@@ -4,8 +4,6 @@
 package arc_kubernetes_flux_configuration
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridkubernetes/2024-01-01/connectedclusters"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/kubernetesconfiguration/2025-04-01/fluxconfiguration"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
@@ -22,7 +20,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-z\d]([-a-z\d]{0,28}[a-z\d])?$`),
+				`^[a-z\d]([-a-z\d]{0,28}[a-z\d])?$`,
 				"`name` must be between 1 and 30 characters. It can contain only lowercase letters, numbers, and hyphens (-). It must start and end with a lowercase letter or number.",
 			),
 		},
@@ -46,7 +44,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^[a-z\d]([-a-z\d]{0,28}[a-z\d])?$`),
+							`^[a-z\d]([-a-z\d]{0,28}[a-z\d])?$`,
 							"`name` of `kustomizations` must be between 1 and 30 characters. It can contain only lowercase letters, numbers, and hyphens (-). It must start and end with a lowercase letter or number.",
 						),
 					},
@@ -114,7 +112,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-z\d]([-a-z\d]{0,61}[a-z\d])?$`),
+				`^[a-z\d]([-a-z\d]{0,61}[a-z\d])?$`,
 				"`name` must be between 1 and 63 characters. It can contain only lowercase letters, numbers, and hyphens (-). It must start and end with a lowercase letter or number.",
 			),
 		},
@@ -248,7 +246,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^[a-z\d]([-a-z\d]{0,61}[a-z\d])?$`),
+							`^[a-z\d]([-a-z\d]{0,61}[a-z\d])?$`,
 							"`bucket_name` must be between 1 and 63 characters. It can contain only lowercase letters, numbers, and hyphens (-). It must start and end with a lowercase letter or number.",
 						),
 					},

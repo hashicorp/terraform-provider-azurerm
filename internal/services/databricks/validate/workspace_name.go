@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -15,6 +13,6 @@ func WorkspaceName(i any, k string) ([]string, []error) {
 	// handles workspace names >30 characters just fine
 	return validation.All(
 		validation.StringLenBetween(3, 64),
-		validation.StringMatch(regexp.MustCompile("^[a-zA-Z0-9_-]*$"), "can contain only alphanumeric characters, underscores, and hyphens"),
+		validation.StringMatch("^[a-zA-Z0-9_-]*$", "can contain only alphanumeric characters, underscores, and hyphens"),
 	)(i, k)
 }

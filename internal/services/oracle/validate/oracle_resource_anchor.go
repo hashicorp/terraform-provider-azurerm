@@ -4,14 +4,12 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ResourceAnchorName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[\p{L}\p{N}-]*$`), "must contain only letters , numbers and hyphens"),
+		validation.StringMatch(`^[\p{L}\p{N}-]*$`, "must contain only letters , numbers and hyphens"),
 		validation.StringLenBetween(0, 24),
 	)(i, k)
 }

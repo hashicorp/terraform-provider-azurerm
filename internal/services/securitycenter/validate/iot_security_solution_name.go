@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func IotSecuritySolutionName(input any, key string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^([-a-zA-Z0-9_.])+$`), "can only contain letter, digit, '-', '.' or '_'")(input, key)
+	return validation.StringMatch(`^([-a-zA-Z0-9_.])+$`, "can only contain letter, digit, '-', '.' or '_'")(input, key)
 }

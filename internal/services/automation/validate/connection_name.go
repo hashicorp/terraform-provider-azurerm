@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ConnectionName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[\w\-]{1,128}$`), "contain only letters, numbers hyphens and underscore. The value must be between 1 and 128 characters long")(i, k)
+	return validation.StringMatch(`^[\w\-]{1,128}$`, "contain only letters, numbers hyphens and underscore. The value must be between 1 and 128 characters long")(i, k)
 }

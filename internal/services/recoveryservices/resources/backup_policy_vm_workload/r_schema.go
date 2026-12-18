@@ -4,8 +4,6 @@
 package backup_policy_vm_workload
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/recoveryservicesbackup/2024-10-01/protectionpolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/recoveryservices/validate"
@@ -89,7 +87,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Type:        pluginsdk.TypeString,
 									Optional:    true,
 									ValidateFunc: validation.StringMatch(
-										regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"),
+										"^([01][0-9]|[2][0-3]):([03][0])$",
 										"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 									),
 								},

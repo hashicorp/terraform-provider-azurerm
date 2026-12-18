@@ -6,7 +6,6 @@ package role_management_policy
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -108,7 +107,7 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 			Description:  "The scoped Role Definition ID of the role for which this policy applies.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: validation.StringMatch(regexp.MustCompile("/providers/Microsoft.Authorization/roleDefinitions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), "should be in the format /providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000000"),
+			ValidateFunc: validation.StringMatch("/providers/Microsoft.Authorization/roleDefinitions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "should be in the format /providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000000"),
 		},
 
 		"scope": {
@@ -119,7 +118,7 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 				// Elevated access for a global admin is needed to assign roles in this scope:
 				// https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin#azure-cli
 				// It seems only user account is allowed to be elevated access.
-				validation.StringMatch(regexp.MustCompile("/providers/Microsoft.Subscription.*"), "Subscription scope is invalid"),
+				validation.StringMatch("/providers/Microsoft.Subscription.*", "Subscription scope is invalid"),
 
 				validate.EnrollmentID,
 				commonids.ValidateManagementGroupID,

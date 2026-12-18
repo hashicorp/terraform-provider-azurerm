@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func DevCenterNetworkConnectionDomainUsername(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$`), "is not a valid email")(i, k)
+	return validation.StringMatch(`^\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$`, "is not a valid email")(i, k)
 }

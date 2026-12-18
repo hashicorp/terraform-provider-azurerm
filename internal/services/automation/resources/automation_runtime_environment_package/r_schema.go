@@ -4,8 +4,6 @@
 package automation_runtime_environment_package
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-sdk/resource-manager/automation/2024-10-23/packageresource"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -43,7 +41,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[0-9]+\.[0-9]+(\.[0-9]+){0,2}$`),
+				`^[0-9]+\.[0-9]+(\.[0-9]+){0,2}$`,
 				"The `content_version` must be with 2 to 4 segments (e.g. `1.0`, `1.0.0`, or `1.0.0.0`).",
 			),
 		},

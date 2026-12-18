@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func TemplateSpecVersionName(input any, key string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[\w\.\-\(\)]{1,64}$`), "must only contain alpha-numeric characters, parenthesis, underscores, dashes and periods and be between 1 and 64 characters in length")(input, key)
+	return validation.StringMatch(`^[\w\.\-\(\)]{1,64}$`, "must only contain alpha-numeric characters, parenthesis, underscores, dashes and periods and be between 1 and 64 characters in length")(input, key)
 }

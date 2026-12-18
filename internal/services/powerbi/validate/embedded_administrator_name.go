@@ -4,15 +4,13 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func EmbeddedAdministratorName(v any, k string) (warnings []string, errors []error) {
 	// a UUID is valid in addition to an email address
 	return validation.Any(
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$`), "isn't a valid email address"),
+		validation.StringMatch(`^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$`, "isn't a valid email address"),
 		validation.IsUUID,
 	)(v, k)
 }

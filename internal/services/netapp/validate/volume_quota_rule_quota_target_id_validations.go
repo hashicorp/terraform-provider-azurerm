@@ -48,5 +48,5 @@ func ValidateUnixUserIDOrGroupID(v any, k string) (warnings []string, errors []e
 }
 
 func ValidateWindowsSID(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^S-1-5-(0|18|\d{1,9})(-\d{1,10}){0,14}$`), "must be a valid Windows security identifier (SID)")(v, k)
+	return validation.StringMatch(`^S-1-5-(0|18|\d{1,9})(-\d{1,10}){0,14}$`, "must be a valid Windows security identifier (SID)")(v, k)
 }

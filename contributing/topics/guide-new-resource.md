@@ -646,7 +646,7 @@ For example, in this case:
 	Required: true,
 	ForceNew: true,
 	ValidateFunc: validation.StringMatch(
-		regexp.MustCompile("^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$"),
+		"^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$",
 		"The `name` can only contain alphanumeric characters, underscores and dashes up to 80 characters in length.",
 	),
 },

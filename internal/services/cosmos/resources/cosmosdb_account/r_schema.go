@@ -5,7 +5,6 @@ package cosmosdb_account
 
 import (
 	"math"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
@@ -26,7 +25,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[-a-z0-9]{3,50}$"),
+				"^[-a-z0-9]{3,50}$",
 				"Cosmos DB Account name must be 3 - 50 characters long, contain only lowercase letters, numbers and hyphens.",
 			),
 		},
@@ -105,7 +104,7 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Optional:    true,
 			Default:     "FirstPartyIdentity",
 			ValidateFunc: validation.Any(
-				validation.StringMatch(regexp.MustCompile(`^UserAssignedIdentity(.)+$`), "user assigned identity must be in the format of: 'UserAssignedIdentity=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{userAssignedIdentityName}'"),
+				validation.StringMatch(`^UserAssignedIdentity(.)+$`, "user assigned identity must be in the format of: 'UserAssignedIdentity=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{userAssignedIdentityName}'"),
 				validation.StringInSlice([]string{
 					"FirstPartyIdentity",
 					"SystemAssignedIdentity",

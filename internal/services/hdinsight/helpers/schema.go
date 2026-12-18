@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"regexp"
 	"strings"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -1262,7 +1261,7 @@ func SchemaHDInsightNodeDefinition(schemaLocation string, definition HDInsightNo
 											Type:     pluginsdk.TypeString,
 											Required: true,
 											ValidateFunc: validation.StringMatch(
-												regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"), // time must be on the hour or half past
+												"^([01][0-9]|[2][0-3]):([03][0])$", // time must be on the hour or half past
 												"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 											),
 										},
@@ -1445,7 +1444,7 @@ func SchemaHDInsightNodeDefinitionKafka(schemaLocation string, definition HDInsi
 											Type:     pluginsdk.TypeString,
 											Required: true,
 											ValidateFunc: validation.StringMatch(
-												regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"), // time must be on the hour or half past
+												"^([01][0-9]|[2][0-3]):([03][0])$", // time must be on the hour or half past
 												"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 											),
 										},

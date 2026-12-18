@@ -6,7 +6,6 @@ package site_recovery_vmware_replicated_vm
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 	"time"
 
@@ -179,7 +178,7 @@ func resourceSiteRecoveryVMWareReplicatedVMNetworkInterfaceSchema() *pluginsdk.R
 				Description:  "Mac address of the network interface of source VM.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
-				ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[a-fA-F0-9]{2}(:[a-fA-F0-9]{2}){5}$`), "The `source_mac_address` must be in format `00:00:00:00:00:00`"),
+				ValidateFunc: validation.StringMatch(`^[a-fA-F0-9]{2}(:[a-fA-F0-9]{2}){5}$`, "The `source_mac_address` must be in format `00:00:00:00:00:00`"),
 			},
 
 			"target_static_ip": {

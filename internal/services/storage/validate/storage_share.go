@@ -5,7 +5,6 @@ package validate
 
 import (
 	"fmt"
-	"regexp"
 
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -33,9 +32,9 @@ func StorageShareDataPlaneID(input any, key string) (warnings []string, errors [
 // StorageShareName follows the naming convention as laid out in the docs https://msdn.microsoft.com/library/azure/dn167011.aspx
 func StorageShareName(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[0-9a-z-]+$`), "only lowercase alphanumeric characters and hyphens allowed"),
+		validation.StringMatch(`^[0-9a-z-]+$`, "only lowercase alphanumeric characters and hyphens allowed"),
 		validation.StringLenBetween(3, 63),
-		validation.StringDoesNotMatch(regexp.MustCompile(`^-`), "cannot begin with a hyphen"),
-		validation.StringDoesNotMatch(regexp.MustCompile(`[-]{2,}`), "does not allow consecutive hyphens"),
+		validation.StringDoesNotMatch(`^-`, "cannot begin with a hyphen"),
+		validation.StringDoesNotMatch(`[-]{2,}`, "does not allow consecutive hyphens"),
 	)(v, k)
 }

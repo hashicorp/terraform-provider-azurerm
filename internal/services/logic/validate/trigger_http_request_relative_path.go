@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func TriggerHttpRequestRelativePath(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile("^[A-Za-z0-9_/}{]+$"), "can only contain alphanumeric characters, underscores, forward slashes and curly braces")(v, k)
+	return validation.StringMatch("^[A-Za-z0-9_/}{]+$", "can only contain alphanumeric characters, underscores, forward slashes and curly braces")(v, k)
 }

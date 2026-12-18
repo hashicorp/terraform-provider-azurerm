@@ -4,8 +4,6 @@
 package data_protection_backup_policy_data_lake_storage
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dataprotection/2025-07-01/basebackuppolicyresources"
@@ -22,7 +20,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[a-zA-Z][-a-zA-Z0-9]{2,149}$"),
+				"^[a-zA-Z][-a-zA-Z0-9]{2,149}$",
 				"`name` must be 3 - 150 characters long, contain only letters, numbers and hyphens(-), and cannot start with a number or hyphen.",
 			),
 		},

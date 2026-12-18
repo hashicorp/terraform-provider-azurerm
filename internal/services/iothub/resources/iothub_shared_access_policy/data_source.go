@@ -5,7 +5,6 @@ package iothub_shared_access_policy
 
 import (
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -32,7 +31,7 @@ func RegisterDataSource() *pluginsdk.Resource {
 				Description: "The name of the IotHub Shared Access Policy resource.",
 				Type:        pluginsdk.TypeString,
 				Required:    true,
-				ValidateFunc: validation.StringMatch(regexp.MustCompile(`[a-zA-Z0-9!._-]{1,64}`), ""+
+				ValidateFunc: validation.StringMatch(`[a-zA-Z0-9!._-]{1,64}`, ""+
 					"The shared access policy key name must not be empty, and must not exceed 64 characters in length.  The shared access policy key name can only contain alphanumeric characters, exclamation marks, periods, underscores and hyphens."),
 			},
 

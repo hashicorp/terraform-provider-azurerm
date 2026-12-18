@@ -4,14 +4,12 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ApplicationName(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[-_\da-zA-Z]+$`), "can contain any combination of alphanumeric characters, hyphens, and underscores"),
+		validation.StringMatch(`^[-_\da-zA-Z]+$`, "can contain any combination of alphanumeric characters, hyphens, and underscores"),
 		validation.StringLenBetween(1, 64),
 	)(v, k)
 }

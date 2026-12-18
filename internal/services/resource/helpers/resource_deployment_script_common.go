@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 	"time"
 
@@ -74,7 +73,7 @@ func GetDeploymentScriptArguments(kind DeploymentScriptKind) map[string]*plugins
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z0-9_()-.]{0,259}[a-zA-Z0-9_()-]$`),
+				`^[a-zA-Z0-9_()-.]{0,259}[a-zA-Z0-9_()-]$`,
 				`The name length must be from 1 to 260 characters. The name can only contain alphanumeric, underscore, parentheses, hyphen and period, and it cannot end with a period.`,
 			),
 		},

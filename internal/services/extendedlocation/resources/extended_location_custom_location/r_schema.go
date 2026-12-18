@@ -4,8 +4,6 @@
 package extended_location_custom_location
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/extendedlocation/2021-08-15/customlocations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridkubernetes/2021-10-01/connectedclusters"
@@ -22,7 +20,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[A-Za-z\d.\-_]*[A-Za-z\d]$`),
+				`^[A-Za-z\d.\-_]*[A-Za-z\d]$`,
 				"supported alphanumeric characters and periods, underscores, hyphens. Name should end with an alphanumeric character.",
 			),
 		},
@@ -37,7 +35,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9-.]{0,252}$"),
+				"^[a-zA-Z0-9][a-zA-Z0-9-.]{0,252}$",
 				"namespace must be between 1 and 253 characters in length and may contain only letters, numbers, periods (.), hyphens (-), and must begin with a letter or number.",
 			),
 		},

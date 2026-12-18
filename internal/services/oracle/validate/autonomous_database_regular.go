@@ -5,7 +5,6 @@ package validate
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 	"unicode"
 
@@ -15,8 +14,8 @@ import (
 
 func AutonomousDatabaseName(i any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^\p{L}`), "must start with a letter"),
-		validation.StringMatch(regexp.MustCompile(`^[\p{L}\p{N}]*$`), "must contain only letters and numbers"),
+		validation.StringMatch(`^\p{L}`, "must start with a letter"),
+		validation.StringMatch(`^[\p{L}\p{N}]*$`, "must contain only letters and numbers"),
 		validation.StringLenBetween(0, 30),
 	)(i, k)
 }

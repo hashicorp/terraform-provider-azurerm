@@ -4,16 +4,14 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func RuleName(v any, k string) ([]string, []error) {
 	return validation.All(
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z_0-9.-]+$`), "only word characters, numbers, underscores, periods, and hyphens allowed"),
+		validation.StringMatch(`^[a-zA-Z_0-9.-]+$`, "only word characters, numbers, underscores, periods, and hyphens allowed"),
 		validation.StringLenBetween(1, 80),
-		validation.StringMatch(regexp.MustCompile(`[a-zA-Z0-9_]$`), "must end with a word character, number, or underscore"),
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9]`), "must start with a word character or number"),
+		validation.StringMatch(`[a-zA-Z0-9_]$`, "must end with a word character, number, or underscore"),
+		validation.StringMatch(`^[a-zA-Z0-9]`, "must start with a word character or number"),
 	)(v, k)
 }

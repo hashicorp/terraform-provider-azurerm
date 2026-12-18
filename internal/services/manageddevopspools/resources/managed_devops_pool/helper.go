@@ -5,7 +5,6 @@ package managed_devops_pool
 
 import (
 	"encoding/json"
-	"regexp"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/devopsinfrastructure/2025-09-20/pools"
@@ -112,7 +111,7 @@ func dayScheduleSchemaOptional(atLeastOneOf []string, conflictsWith ...string) *
 					Type:        pluginsdk.TypeString,
 					Required:    true,
 					ValidateFunc: validation.StringMatch(
-						regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$`),
+						`^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$`,
 						"must be a valid 24-hour time in format HH:MM:SS",
 					),
 				},

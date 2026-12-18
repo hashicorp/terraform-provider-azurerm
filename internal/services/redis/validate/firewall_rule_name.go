@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func FirewallRuleName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^\w+$`), "may only contain alphanumeric characters and underscores")(v, k)
+	return validation.StringMatch(`^\w+$`, "may only contain alphanumeric characters and underscores")(v, k)
 }

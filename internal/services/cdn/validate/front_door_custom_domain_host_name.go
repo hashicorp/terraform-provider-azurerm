@@ -5,7 +5,6 @@ package validate
 
 import (
 	"fmt"
-	"regexp"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -18,6 +17,6 @@ func FrontDoorCustomDomainHostName(i any, k string) (_ []string, errors []error)
 
 	return validation.All(
 		validation.StringLenBetween(1, 253),
-		validation.StringMatch(regexp.MustCompile(fqdn), "must be a valid fully qualified domain name"),
+		validation.StringMatch(fqdn, "must be a valid fully qualified domain name"),
 	)(i, k)
 }

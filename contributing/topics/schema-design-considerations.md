@@ -410,7 +410,7 @@ Before writing a new validator, look for an existing one in `commonids`, `intern
     Required: true,
     ForceNew: true,
     ValidateFunc: validation.StringMatch(
-        regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9.\-_]{0,79}$`),
+        `^[a-zA-Z0-9][a-zA-Z0-9.\-_]{0,79}$`,
         "`name` must be between 1 and 80 characters, start with an alphanumeric character and contain only alphanumeric characters, dots (.), hyphens (-) and underscores (_)",
     ),
 },

@@ -4,8 +4,6 @@
 package automation_dsc_configuration
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/automation/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -20,7 +18,7 @@ func automationDscConfigurationSchema() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ForceNew:    true,
 			ValidateFunc: validation.StringMatch(
-				regexp.MustCompile(`^[a-zA-Z0-9_]{1,64}$`),
+				`^[a-zA-Z0-9_]{1,64}$`,
 				`The name length must be from 1 to 64 characters. The name can only contain letters, numbers and underscores.`,
 			),
 		},

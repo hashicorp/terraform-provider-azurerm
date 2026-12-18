@@ -4,8 +4,6 @@
 package automanage_configuration
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -155,7 +153,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 						Description:  "The name of the backup policy.",
 						Type:         pluginsdk.TypeString,
 						Optional:     true,
-						ValidateFunc: validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9-]{2,149}$`), "Policy name must be 3 - 150 characters long, begin with an alphanumeric character, and only contain alphanumeric characters and hyphens."),
+						ValidateFunc: validation.StringMatch(`^[a-zA-Z0-9][a-zA-Z0-9-]{2,149}$`, "Policy name must be 3 - 150 characters long, begin with an alphanumeric character, and only contain alphanumeric characters and hyphens."),
 					},
 					"time_zone": {
 						Description: "The timezone of the backup policy.",
@@ -194,7 +192,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 									Elem: &pluginsdk.Schema{
 										Type: pluginsdk.TypeString,
 										ValidateFunc: validation.StringMatch(
-											regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"), // time must be on the hour or half past
+											"^([01][0-9]|[2][0-3]):([03][0])$", // time must be on the hour or half past
 											"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 										),
 									},
@@ -256,7 +254,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 													ValidateFunc: validation.StringMatch(
-														regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"), // time must be on the hour or half past
+														"^([01][0-9]|[2][0-3]):([03][0])$", // time must be on the hour or half past
 														"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 													),
 												},
@@ -301,7 +299,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 												Elem: &pluginsdk.Schema{
 													Type: pluginsdk.TypeString,
 													ValidateFunc: validation.StringMatch(
-														regexp.MustCompile("^([01][0-9]|[2][0-3]):([03][0])$"), // time must be on the hour or half past
+														"^([01][0-9]|[2][0-3]):([03][0])$", // time must be on the hour or half past
 														"Time of day must match the format HH:mm where HH is 00-23 and mm is 00 or 30",
 													),
 												},

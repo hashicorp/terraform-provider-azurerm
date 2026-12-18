@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ProjectName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^^[a-zA-Z0-9][a-zA-Z0-9\-_.]+$*$`), "must start with letters/numbers and can contain letters, numbers, underscores, dashes and periods")(i, k)
+	return validation.StringMatch(`^^[a-zA-Z0-9][a-zA-Z0-9\-_.]+$*$`, "must start with letters/numbers and can contain letters, numbers, underscores, dashes and periods")(i, k)
 }

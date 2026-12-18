@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func ApplicationTemplateName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^.{1,50}$`), "length should between 1~50")(v, k)
+	return validation.StringMatch(`^.{1,50}$`, "length should between 1~50")(v, k)
 }

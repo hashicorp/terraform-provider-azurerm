@@ -4,8 +4,6 @@
 package eventgrid_partner_registration
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
@@ -21,7 +19,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.All(
 				validation.StringIsNotEmpty,
 				validation.StringMatch(
-					regexp.MustCompile("^[-a-zA-Z0-9]{3,50}$"),
+					"^[-a-zA-Z0-9]{3,50}$",
 					"EventGrid partner registration name must be 3 - 50 characters long, contain only letters, numbers and hyphens.",
 				),
 			),

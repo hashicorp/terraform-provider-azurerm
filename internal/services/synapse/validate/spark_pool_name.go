@@ -4,11 +4,9 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 func SparkPoolName(i any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile(`^[a-zA-Z][a-zA-Z\d]{0,14}$`), "can contain only letters or numbers, must start with a letter, and be between 1 and 15 characters long")(i, k)
+	return validation.StringMatch(`^[a-zA-Z][a-zA-Z\d]{0,14}$`, "can contain only letters or numbers, must start with a letter, and be between 1 and 15 characters long")(i, k)
 }

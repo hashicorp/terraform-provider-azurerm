@@ -6,7 +6,6 @@ package arc_resource_bridge_appliance
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -58,7 +57,7 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 			Required:    true,
 			ValidateFunc: validation.All(
 				validation.StringLenBetween(1, 260),
-				validation.StringMatch(regexp.MustCompile(`[^+#%&'?/,%\\]+$`), "any of '+', '#', '%', '&', ''', '?', '/', ',', '%', '&', '\\', are not allowed"),
+				validation.StringMatch(`[^+#%&'?/,%\\]+$`, "any of '+', '#', '%', '&', ''', '?', '/', ',', '%', '&', '\\', are not allowed"),
 			),
 		},
 

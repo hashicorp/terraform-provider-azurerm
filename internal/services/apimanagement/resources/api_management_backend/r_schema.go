@@ -4,8 +4,6 @@
 package api_management_backend
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/certificate"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/backend"
@@ -40,7 +38,7 @@ func apiManagementBackendSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,78}[a-zA-Z0-9])?$`),
+							`^[a-zA-Z0-9]([a-zA-Z0-9-]{0,78}[a-zA-Z0-9])?$`,
 							"`name` must be between 1 and 80 characters in length and may contain only numbers, letters, and hyphens (-) sign when preceded and followed by number or a letter.",
 						),
 					},

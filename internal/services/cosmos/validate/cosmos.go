@@ -4,14 +4,12 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 // Portal: The value must contain only alphanumeric characters or the following: -
 func CosmosAccountName(v any, k string) ([]string, []error) {
-	return validation.StringMatch(regexp.MustCompile("^[-a-z0-9]{3,50}$"), "must be 3 - 50 characters long, and contain only letters, numbers and hyphens")(v, k)
+	return validation.StringMatch("^[-a-z0-9]{3,50}$", "must be 3 - 50 characters long, and contain only letters, numbers and hyphens")(v, k)
 }
 
 func CosmosEntityName(v any, k string) ([]string, []error) {

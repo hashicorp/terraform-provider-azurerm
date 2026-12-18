@@ -4,8 +4,6 @@
 package netapp_account
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -48,7 +46,7 @@ func netappAccountSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^[(\da-zA-Z-).]{1,255}$`),
+							`^[(\da-zA-Z-).]{1,255}$`,
 							`The domain name must end with a letter or number before dot and start with a letter or number after dot and can not be longer than 255 characters in length.`,
 						),
 					},
@@ -57,7 +55,7 @@ func netappAccountSchema() map[string]*pluginsdk.Schema {
 						Type:        pluginsdk.TypeString,
 						Required:    true,
 						ValidateFunc: validation.StringMatch(
-							regexp.MustCompile(`^[\da-zA-Z\-]{1,10}$`),
+							`^[\da-zA-Z\-]{1,10}$`,
 							`smb_server_name can contain a mix of numbers, upper/lowercase letters, dashes, and be no longer than 10 characters.`,
 						),
 					},

@@ -4,8 +4,6 @@
 package logic_app_workflow
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/integrationaccounts"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/logic/2019-05-01/integrationserviceenvironments"
@@ -23,7 +21,7 @@ func logicAppWorkflowSchema() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.All(
 				validation.StringIsNotEmpty,
 				validation.StringMatch(
-					regexp.MustCompile("^[-()_.A-Za-z0-9]{1,80}$"),
+					"^[-()_.A-Za-z0-9]{1,80}$",
 					"The Logic app name can contain only letters, numbers, periods (.), hyphens (-), brackets (()) and underscores (_), up to 80 characters",
 				),
 			),

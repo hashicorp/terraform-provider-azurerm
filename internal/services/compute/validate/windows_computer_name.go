@@ -4,8 +4,6 @@
 package validate
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
@@ -24,12 +22,12 @@ func windowsComputerName(i any, k string, maxLength int, allowDashSuffix bool) (
 		validation.StringIsNotWhiteSpace,
 		validation.StringLenBetween(1, maxLength),
 		// A windows computer name can only contain alphanumeric characters and hyphens
-		validation.StringMatch(regexp.MustCompile(`^[a-zA-Z0-9-]+$`), "may only contain alphanumeric characters and dashes"),
+		validation.StringMatch(`^[a-zA-Z0-9-]+$`, "may only contain alphanumeric characters and dashes"),
 		// Windows computer name cannot contain only numbers
-		validation.StringDoesNotMatch(regexp.MustCompile(`^\d+$`), "cannot contain only numbers"),
+		validation.StringDoesNotMatch(`^\d+$`, "cannot contain only numbers"),
 	)
 	if !allowDashSuffix {
-		validator = validation.All(validator, validation.StringDoesNotMatch(regexp.MustCompile(`-$`), "cannot end with a dash"))
+		validator = validation.All(validator, validation.StringDoesNotMatch(`-$`, "cannot end with a dash"))
 	}
 
 	return validator(i, k)

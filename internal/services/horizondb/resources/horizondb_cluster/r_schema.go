@@ -5,7 +5,6 @@ package horizondb_cluster
 
 import (
 	"context"
-	"regexp"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
@@ -26,7 +25,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ForceNew:    true,
 			ValidateFunc: validation.All(
 				validation.StringLenBetween(1, 63),
-				validation.StringMatch(regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`), "must contain only lowercase letters, numbers and hyphens and start and end with a letter or number"),
+				validation.StringMatch(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`, "must contain only lowercase letters, numbers and hyphens and start and end with a letter or number"),
 			),
 		},
 
@@ -56,7 +55,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 						ForceNew:    true,
 						ValidateFunc: validation.All(
 							validation.StringLenBetween(1, 63),
-							validation.StringMatch(regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`), "must contain only lowercase letters, numbers and hyphens and start and end with a letter or number"),
+							validation.StringMatch(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`, "must contain only lowercase letters, numbers and hyphens and start and end with a letter or number"),
 						),
 					},
 

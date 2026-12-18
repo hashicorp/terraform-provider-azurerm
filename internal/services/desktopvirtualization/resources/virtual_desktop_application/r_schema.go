@@ -4,8 +4,6 @@
 package virtual_desktop_application
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/application"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/desktopvirtualization/2025-10-10/applicationgroup"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -23,7 +21,7 @@ func virtualDesktopApplicationSchema() map[string]*pluginsdk.Schema {
 				// NOTE: name string length is incorrect in the API specs, see: https://github.com/Azure/azure-rest-api-specs/issues/46813
 				validation.StringLenBetween(1, 260),
 				validation.StringMatch(
-					regexp.MustCompile(`^[A-Za-z0-9@._ -]*$`),
+					`^[A-Za-z0-9@._ -]*$`,
 					"Virtual desktop application name must be 1 - 260 characters long and may only contain letters, numbers, spaces, periods, underscores, hyphens, and @.",
 				),
 			),
