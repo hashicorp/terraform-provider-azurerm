@@ -8,7 +8,6 @@ import (
 	"log"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/datafactory/2018-06-01/linkedservices"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/datafactory/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -34,10 +33,8 @@ func (V0ToV1) Schema() map[string]*pluginsdk.Schema {
 		},
 
 		"type_properties_json": {
-			Type:             pluginsdk.TypeString,
-			Required:         true,
-			StateFunc:        pluginsdk.NormalizeJson,
-			DiffSuppressFunc: helpers.SuppressJsonOrderingDifference,
+			Type:     pluginsdk.TypeString,
+			Required: true,
 		},
 
 		"description": {

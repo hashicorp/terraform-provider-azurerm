@@ -98,7 +98,7 @@ func TestAccDataFactoryLinkedCustomService_update(t *testing.T) {
 		},
 		data.ImportStep("type_properties_json"),
 		{
-			Config: fmt.Sprintf("%s\n%s", r.integrationRuntime(), r.basic(data)),
+			Config: r.basicWithStandaloneIntegrationRuntime(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -253,6 +253,25 @@ JSON
     "foo" : "bar"
     "Env" : "Test"
   }
+}
+`, r.template(data), r.integrationRuntime(), data.RandomInteger)
+}
+
+func (r DataFactoryLinkedCustomServiceResource) basicWithStandaloneIntegrationRuntime(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%s
+
+%s
+
+resource "azurerm_data_factory_linked_custom_service" "test" {
+  name                 = "acctestls%d"
+  data_factory_id      = azurerm_data_factory.test.id
+  type                 = "AzureBlobStorage"
+  type_properties_json = <<JSON
+{
+  "connectionString": "${azurerm_storage_account.test.primary_connection_string}"
+}
+JSON
 }
 `, r.template(data), r.integrationRuntime(), data.RandomInteger)
 }
