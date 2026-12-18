@@ -187,6 +187,38 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 				return nil
 			},
+
+			pluginsdk.ForceNewIf("private_cluster_enabled", func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) bool {
+				privateClusterEnabled := d.Get("private_cluster_enabled")
+				if !privateClusterEnabled.(bool) {
+					return true
+				}
+
+				rawProfile := d.GetRawConfig().AsValueMap()["api_server_access_profile"]
+				if !rawProfile.IsKnown() || rawProfile.IsNull() || rawProfile.LengthInt() == 0 {
+					return true
+				}
+
+				profile := rawProfile.AsValueSlice()[0]
+				if !profile.IsKnown() || profile.IsNull() {
+					return true
+				}
+				vnetIntegration := profile.AsValueMap()["virtual_network_integration_enabled"]
+
+				return !vnetIntegration.IsKnown() || vnetIntegration.IsNull() || !vnetIntegration.True()
+			}),
+
+			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
+				if !d.HasChange("private_cluster_enabled") {
+					return nil
+				}
+
+				if err := d.SetNewComputed("fqdn"); err != nil {
+					return err
+				}
+
+				return d.SetNewComputed("private_fqdn")
+			},
 		),
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),
