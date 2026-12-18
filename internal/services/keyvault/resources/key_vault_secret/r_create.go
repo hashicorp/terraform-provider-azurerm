@@ -18,8 +18,10 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/helpers"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/parse"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -44,8 +46,9 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 	secretId := secrets.NewSecretID(*keyVaultBaseUrl, name)
 	secretVersionId := secrets.NewSecretversionID(secretId.BaseURI, secretId.SecretName, "")
 
+	resourceVersionlessId := parse.NewSecretVersionlessID(keyVaultId.SubscriptionId, keyVaultId.ResourceGroupName, keyVaultId.VaultName, name).ID()
 	if !features.From(meta).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
-		existing, err := client.GetSecret(ctx, secretVersionId)
+		existing, err := getLatestSecret(ctx, d, meta.(sdk.ClientProvider), secretVersionId, resourceVersionlessId)
 		if err != nil {
 			if !response.WasNotFound(existing.HttpResponse) {
 				return fmt.Errorf("checking for presence of existing Secret %q (Key Vault %q): %+v", name, *keyVaultBaseUrl, err)
@@ -128,8 +131,7 @@ func resourceKeyVaultSecretCreate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
-	// "" indicates the latest version
-	read, err := client.GetSecret(ctx, secretVersionId)
+	read, err := getLatestSecret(ctx, d, meta, secretVersionId, resourceVersionlessId)
 	if err != nil {
 		return err
 	}

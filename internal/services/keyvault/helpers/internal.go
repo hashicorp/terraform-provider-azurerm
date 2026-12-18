@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	keyvaultclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/keyvault/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -156,6 +157,10 @@ func NestedItemResourceImporter(ctx context.Context, d *pluginsdk.ResourceData, 
 		return []*pluginsdk.ResourceData{d}, fmt.Errorf("retrieving the Resource ID the Key Vault at URL %q: %+v", id.KeyVaultBaseURL, err)
 	}
 	d.Set("key_vault_id", keyVaultId)
+
+	if features.From(meta).KeyVault.SetValueWoVersionOnImport && d.GetRawConfig().Type().HasAttribute("value_wo_version") {
+		d.Set("value_wo_version", 1)
+	}
 
 	return []*pluginsdk.ResourceData{d}, nil
 }
