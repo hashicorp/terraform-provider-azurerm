@@ -35,7 +35,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"storage_table_name": {
-			Description:  "The name of the Azure Table Storage table from which to read data.",
+			Description:  "The name of the Azure Storage Table from which to read data.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: storageValidate.StorageTableName,
