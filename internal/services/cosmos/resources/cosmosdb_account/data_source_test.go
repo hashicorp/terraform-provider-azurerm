@@ -62,6 +62,20 @@ func TestAccDataSourceCosmosDBAccount_globalDocumentDBConnectionString(t *testin
 	})
 }
 
+func TestAccDataSourceCosmosDBAccount_cassandraDBConnectionString(t *testing.T) {
+	data := acceptance.BuildTestData(t, "data.azurerm_cosmosdb_account", "test")
+	r := CosmosDBAccountDataSourceResource{}
+
+	data.DataSourceTest(t, []acceptance.TestStep{
+		{
+			Config: r.cassandra(data),
+			Check: acceptance.ComposeAggregateTestCheckFunc(
+				checkAccCosmosDBAccount_cassandra(data),
+			),
+		},
+	})
+}
+
 func TestAccDataSourceCosmosDBAccount_mongoDBConnectionString(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_cosmosdb_account", "test")
 	r := CosmosDBAccountDataSourceResource{}
@@ -89,6 +103,10 @@ func (c CosmosDBAccountDataSourceResource) complete(data acceptance.TestData) st
 
 func (c CosmosDBAccountDataSourceResource) globalDocumentDB(data acceptance.TestData) string {
 	return c.dataConfig(CosmosDBAccountResource{}.basic(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, cosmosdb.DefaultConsistencyLevelBoundedStaleness))
+}
+
+func (c CosmosDBAccountDataSourceResource) cassandra(data acceptance.TestData) string {
+	return c.dataConfig(CosmosDBAccountResource{}.capabilities(data, cosmosdb.DatabaseAccountKindGlobalDocumentDB, []string{"EnableCassandra"}))
 }
 
 func (c CosmosDBAccountDataSourceResource) mongoDB(data acceptance.TestData) string {
