@@ -45,10 +45,6 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			payload := existing.Model
 
-			if metadata.ResourceData.HasChange("cdn_frontdoor_edge_action_version_id") {
-				payload.Properties.VersionId = config.CdnFrontDoorEdgeActionVersionId
-			}
-
 			if metadata.ResourceData.HasChange("header_name") {
 				payload.Properties.ExecutionFilterIdentifierHeaderName = config.HeaderName
 			}

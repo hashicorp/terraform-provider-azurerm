@@ -111,21 +111,34 @@ func TestAccCdnFrontdoorEdgeActionExecutionFilter_replaceReferencedVersion(t *te
 	data := acceptance.BuildTestData(t, "azurerm_cdn_frontdoor_edge_action_execution_filter", "test")
 	r := CdnFrontdoorEdgeActionExecutionFilterResource{}
 
-	// renaming the referenced version replaces it, which the API only allows once the execution filter no longer
-	// references it - `replace_triggered_by` recreates the execution filter together with the version
+	// `cdn_frontdoor_edge_action_version_id` is ForceNew, so pointing the execution filter at another version, or
+	// replacing the referenced version (here by renaming it), replaces the execution filter - the API only allows
+	// a version to be deleted once no execution filter references it
 	data.ResourceTestIgnoreRecreate(t, r, []acceptance.TestStep{
 		{
-			Config: r.replaceTriggeredByVersion(data, "canary"),
+			Config: r.replaceReferencedVersion(data, "canary", "canary"),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
 		data.ImportStep(),
 		{
-			Config: r.replaceTriggeredByVersion(data, "canaryrenamed"),
+			Config: r.replaceReferencedVersion(data, "canaryrenamed", "canary"),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction("azurerm_cdn_frontdoor_edge_action_version.canary", plancheck.ResourceActionDestroyBeforeCreate),
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionDestroyBeforeCreate),
+				},
+			},
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+			),
+		},
+		data.ImportStep(),
+		{
+			Config: r.replaceReferencedVersion(data, "canaryrenamed", "default"),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionDestroyBeforeCreate),
 				},
 			},
@@ -183,13 +196,6 @@ resource "azurerm_cdn_frontdoor_edge_action_version" "first" {
   depends_on = [azurerm_cdn_frontdoor_edge_action_version.default]
 }
 
-resource "azurerm_cdn_frontdoor_edge_action_version" "second" {
-  name                         = "second%[1]d"
-  cdn_frontdoor_edge_action_id = azurerm_cdn_frontdoor_edge_action.test.id
-  deployment_type              = "file"
-
-  depends_on = [azurerm_cdn_frontdoor_edge_action_version.default]
-}
 `, data.RandomInteger, data.Locations.Primary)
 }
 
@@ -228,7 +234,7 @@ func (r CdnFrontdoorEdgeActionExecutionFilterResource) complete(data acceptance.
 resource "azurerm_cdn_frontdoor_edge_action_execution_filter" "test" {
   name                                 = "acctesteaf%d"
   cdn_frontdoor_edge_action_id         = azurerm_cdn_frontdoor_edge_action.test.id
-  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.second.id
+  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.first.id
   header_name                          = "x-test"
   header_value                         = "execution"
 
@@ -258,9 +264,9 @@ resource "azurerm_cdn_frontdoor_edge_action_execution_filter" "test" {
 `, r.template(data), data.RandomInteger)
 }
 
-func (r CdnFrontdoorEdgeActionExecutionFilterResource) replaceTriggeredByVersion(data acceptance.TestData, versionName string) string {
+func (r CdnFrontdoorEdgeActionExecutionFilterResource) replaceReferencedVersion(data acceptance.TestData, versionName, referencedVersion string) string {
 	// an Edge Action can have at most 3 versions, so this test uses its own Edge Action with only 2 versions
-	// rather than the template, leaving room for the replacement version which is created before the old one is deleted
+	// rather than the template
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -293,13 +299,9 @@ resource "azurerm_cdn_frontdoor_edge_action_version" "canary" {
 resource "azurerm_cdn_frontdoor_edge_action_execution_filter" "test" {
   name                                 = "acctesteaf%[1]d"
   cdn_frontdoor_edge_action_id         = azurerm_cdn_frontdoor_edge_action.test.id
-  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.canary.id
+  cdn_frontdoor_edge_action_version_id = azurerm_cdn_frontdoor_edge_action_version.%[4]s.id
   header_name                          = "x-canary"
   header_value                         = "true"
-
-  lifecycle {
-    replace_triggered_by = [azurerm_cdn_frontdoor_edge_action_version.canary.id]
-  }
 }
-`, data.RandomInteger, data.Locations.Primary, versionName)
+`, data.RandomInteger, data.Locations.Primary, versionName, referencedVersion)
 }

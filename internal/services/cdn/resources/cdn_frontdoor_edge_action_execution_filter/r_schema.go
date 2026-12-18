@@ -37,9 +37,12 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			ValidateFunc: edgeactionexecutionfilters.ValidateEdgeActionID,
 		},
 
+		// ForceNew so that replacing the referenced version also replaces this execution filter: the API can't
+		// delete a version while an execution filter references it, so the filter must be deleted first
 		"cdn_frontdoor_edge_action_version_id": {
 			Type:         pluginsdk.TypeString,
 			Required:     true,
+			ForceNew:     true,
 			ValidateFunc: edgeactionversions.ValidateVersionID,
 		},
 
