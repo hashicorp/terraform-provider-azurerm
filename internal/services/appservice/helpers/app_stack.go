@@ -57,7 +57,7 @@ var WindowsApplicationStackConstraint = []string{
 	"site_config.0.application_stack.0.python",
 }
 
-func WindowsApplicationStackSchema() *pluginsdk.Schema {
+var WindowsApplicationStackSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -228,7 +228,7 @@ func WindowsApplicationStackSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func WindowsApplicationStackSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -347,7 +347,7 @@ var LinuxApplicationStackConstraint = []string{
 	"site_config.0.application_stack.0.go_version",
 }
 
-func LinuxApplicationStackSchema() *pluginsdk.Schema {
+var LinuxApplicationStackSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -493,7 +493,7 @@ func LinuxApplicationStackSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func LinuxApplicationStackSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{

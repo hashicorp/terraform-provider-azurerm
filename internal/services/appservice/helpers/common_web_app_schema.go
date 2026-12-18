@@ -20,7 +20,7 @@ type HandlerMappings struct {
 	Arguments           string `tfschema:"arguments"`
 }
 
-func HandlerMappingSchema() *pluginsdk.Schema {
+var HandlerMappingSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeSet,
 		Optional: true,
@@ -44,7 +44,7 @@ func HandlerMappingSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func HandlerMappingSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -81,7 +81,7 @@ type VirtualDirectory struct {
 	PhysicalPath string `tfschema:"physical_path"`
 }
 
-func VirtualApplicationsSchema() *pluginsdk.Schema {
+var VirtualApplicationsSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeSet,
 		Optional: true,
@@ -126,7 +126,7 @@ func VirtualApplicationsSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func VirtualApplicationsSchemaComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
@@ -180,7 +180,7 @@ type StorageAccount struct {
 	MountPath   string `tfschema:"mount_path"`
 }
 
-func StorageAccountSchema() *pluginsdk.Schema {
+var StorageAccountSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeSet,
 		Optional: true,
@@ -224,9 +224,9 @@ func StorageAccountSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func StorageAccountSchemaWindows() *pluginsdk.Schema {
+var StorageAccountSchemaWindows = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeSet,
 		Optional: true,
@@ -272,9 +272,9 @@ func StorageAccountSchemaWindows() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func StorageAccountSchemaComputed() *pluginsdk.Schema {
+var StorageAccountSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -313,7 +313,7 @@ func StorageAccountSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 type Backup struct {
 	Name              string           `tfschema:"name"`
@@ -331,7 +331,7 @@ type BackupSchedule struct {
 	LastExecutionTime    string `tfschema:"last_execution_time"`
 }
 
-func BackupSchema() *pluginsdk.Schema {
+var BackupSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -417,9 +417,9 @@ func BackupSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func BackupSchemaComputed() *pluginsdk.Schema {
+var BackupSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -490,7 +490,7 @@ func BackupSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 type ConnectionString struct {
 	Name  string `tfschema:"name"`
@@ -498,7 +498,7 @@ type ConnectionString struct {
 	Value string `tfschema:"value"`
 }
 
-func ConnectionStringSchema() *pluginsdk.Schema {
+var ConnectionStringSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeSet,
 		Optional: true,
@@ -527,9 +527,9 @@ func ConnectionStringSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func ConnectionStringSchemaComputed() *pluginsdk.Schema {
+var ConnectionStringSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeSet,
 		Computed: true,
@@ -556,7 +556,7 @@ func ConnectionStringSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 type LogsConfig struct {
 	ApplicationLogs       []ApplicationLog `tfschema:"application_logs"`
@@ -591,7 +591,7 @@ type LogsFileSystem struct {
 	RetentionDays int64 `tfschema:"retention_in_days"`
 }
 
-func LogsConfigSchema() *pluginsdk.Schema {
+var LogsConfigSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -616,9 +616,9 @@ func LogsConfigSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func LogsConfigSchemaComputed() *pluginsdk.Schema {
+var LogsConfigSchemaComputed = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -640,7 +640,7 @@ func LogsConfigSchemaComputed() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func ApplicationLogSchema() *pluginsdk.Schema {
 	return &pluginsdk.Schema{

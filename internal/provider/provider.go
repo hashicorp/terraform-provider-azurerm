@@ -53,13 +53,37 @@ func ValidatePartnerID(i any, k string) ([]string, []error) {
 }
 
 func azureProvider(supportLegacyTestSuite bool, testName string) *schema.Provider {
-	dataSources := make(map[string]*schema.Resource)
-	resources := make(map[string]*schema.Resource)
+	typedServices := SupportedTypedServices()
+	untypedServices := SupportedUntypedServices()
+
+	// each service's data sources and resources are listed once up front and counted, so the maps below are made the right size and never grow
+	typedDataSources := make([][]sdk.DataSource, len(typedServices))
+	typedResources := make([][]sdk.Resource, len(typedServices))
+	untypedDataSources := make([]map[string]*schema.Resource, len(untypedServices))
+	untypedResources := make([]map[string]*schema.Resource, len(untypedServices))
+	dataSourceCount, resourceCount := 0, 0
+
+	for i, service := range typedServices {
+		typedDataSources[i] = service.DataSources()
+		typedResources[i] = service.Resources()
+		dataSourceCount += len(typedDataSources[i])
+		resourceCount += len(typedResources[i])
+	}
+
+	for i, service := range untypedServices {
+		untypedDataSources[i] = service.SupportedDataSources()
+		untypedResources[i] = service.SupportedResources()
+		dataSourceCount += len(untypedDataSources[i])
+		resourceCount += len(untypedResources[i])
+	}
+
+	dataSources := make(map[string]*schema.Resource, dataSourceCount)
+	resources := make(map[string]*schema.Resource, resourceCount)
 
 	// first handle the typed services
-	for _, service := range SupportedTypedServices() {
+	for i, service := range typedServices {
 		logEntry("[DEBUG] Registering Data Sources for %q..", service.Name())
-		for _, ds := range service.DataSources() {
+		for _, ds := range typedDataSources[i] {
 			key := ds.ResourceType()
 			if existing := dataSources[key]; existing != nil {
 				panic(fmt.Sprintf("An existing Data Source exists for %q", key))
@@ -75,7 +99,7 @@ func azureProvider(supportLegacyTestSuite bool, testName string) *schema.Provide
 		}
 
 		logEntry("[DEBUG] Registering Resources for %q..", service.Name())
-		for _, r := range service.Resources() {
+		for _, r := range typedResources[i] {
 			key := r.ResourceType()
 			if existing := resources[key]; existing != nil {
 				panic(fmt.Sprintf("An existing Resource exists for %q", key))
@@ -91,9 +115,9 @@ func azureProvider(supportLegacyTestSuite bool, testName string) *schema.Provide
 	}
 
 	// then handle the untyped services
-	for _, service := range SupportedUntypedServices() {
+	for i, service := range untypedServices {
 		logEntry("[DEBUG] Registering Data Sources for %q..", service.Name())
-		for k, v := range service.SupportedDataSources() {
+		for k, v := range untypedDataSources[i] {
 			if existing := dataSources[k]; existing != nil {
 				panic(fmt.Sprintf("An existing Data Source exists for %q", k))
 			}
@@ -102,7 +126,7 @@ func azureProvider(supportLegacyTestSuite bool, testName string) *schema.Provide
 		}
 
 		logEntry("[DEBUG] Registering Resources for %q..", service.Name())
-		for k, v := range service.SupportedResources() {
+		for k, v := range untypedResources[i] {
 			if existing := resources[k]; existing != nil {
 				panic(fmt.Sprintf("An existing Resource exists for %q", k))
 			}

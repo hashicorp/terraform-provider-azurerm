@@ -44,7 +44,7 @@ type AuthV2Settings struct {
 	ForwardProxyCustomSchemeHeaderName string `tfschema:"forward_proxy_custom_scheme_header_name"`
 }
 
-func AuthV2SettingsSchema() *pluginsdk.Schema {
+var AuthV2SettingsSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -191,9 +191,9 @@ func AuthV2SettingsSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
-func AuthV2SettingsComputedSchema() *pluginsdk.Schema {
+var AuthV2SettingsComputedSchema = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Computed: true,
@@ -295,7 +295,7 @@ func AuthV2SettingsComputedSchema() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 type AuthV2Login struct {
 	LogoutEndpoint                string   `tfschema:"logout_endpoint"`

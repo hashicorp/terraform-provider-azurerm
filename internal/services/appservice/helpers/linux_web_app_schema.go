@@ -288,7 +288,7 @@ type AutoHealActionLinux struct {
 	MinimumProcessTime string `tfschema:"minimum_process_execution_time"` // Minimum uptime for process before action will trigger
 }
 
-func AutoHealSettingSchemaLinux() *pluginsdk.Schema {
+var AutoHealSettingSchemaLinux = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -301,7 +301,7 @@ func AutoHealSettingSchemaLinux() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func AutoHealActionSchemaLinux() *pluginsdk.Schema {
 	return &pluginsdk.Schema{

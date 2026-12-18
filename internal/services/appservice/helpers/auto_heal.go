@@ -65,7 +65,7 @@ type AutoHealCustomAction struct {
 	Parameters string `tfschema:"parameters"`
 }
 
-func AutoHealSettingSchemaWindows() *pluginsdk.Schema {
+var AutoHealSettingSchemaWindows = shared(func() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
 		Type:     pluginsdk.TypeList,
 		Optional: true,
@@ -78,7 +78,7 @@ func AutoHealSettingSchemaWindows() *pluginsdk.Schema {
 			},
 		},
 	}
-}
+})
 
 func AutoHealSettingSchemaWindowsComputed() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
