@@ -1234,7 +1234,10 @@ func CustomOIDCAuthV2SettingsSchema() *pluginsdk.Schema {
 				"client_secret_setting_name": {
 					Description: "The App Setting name that contains the secret for this Custom OIDC Client.",
 					Type:        pluginsdk.TypeString,
-					Computed:    true,
+					Optional:    true,
+					// Note: O+C because users may provide a value, but when omitted the provider
+					// continues to generate one to preserve historical behavior and backward compatibility.
+					Computed: true,
 				},
 
 				"authorisation_endpoint": {
@@ -1353,13 +1356,20 @@ func ExpandCustomOIDCAuthV2Settings(input []CustomOIDCAuthV2Settings) map[string
 		if v.Name == "" {
 			continue
 		}
+
+		// For backward compatibility, set the generated name if the incoming value is empty
+		var clientSecretSettingName string
+		if clientSecretSettingName = v.ClientSecretSettingName; clientSecretSettingName == "" {
+			clientSecretSettingName = strings.ToUpper(v.Name) + "_PROVIDER_AUTHENTICATION_SECRET"
+		}
+
 		provider := webapps.CustomOpenIdConnectProvider{
 			Enabled: pointer.To(true),
 			Registration: &webapps.OpenIdConnectRegistration{
 				ClientId: pointer.To(v.ClientId),
 				ClientCredential: &webapps.OpenIdConnectClientCredential{
 					Method:                  pointer.To(webapps.ClientCredentialMethodClientSecretPost),
-					ClientSecretSettingName: pointer.To(strings.ToUpper(v.Name) + "_PROVIDER_AUTHENTICATION_SECRET"),
+					ClientSecretSettingName: pointer.To(clientSecretSettingName),
 				},
 				OpenIdConnectConfiguration: &webapps.OpenIdConnectConfig{
 					WellKnownOpenIdConfiguration: pointer.To(v.OpenIDConfigurationEndpoint),
