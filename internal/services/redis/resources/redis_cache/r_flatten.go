@@ -265,8 +265,11 @@ func flattenRedisPatchSchedules(schedule redispatchschedules.RedisPatchSchedule)
 
 // The API returns `preferred-data-persistence-auth-method` as `sas`, normalise it to the casing accepted by the schema.
 func normalizeDataPersistenceAuthenticationMethod(input string) string {
-	if strings.EqualFold(input, "SAS") {
+	switch strings.ToLower(input) {
+	case "sas":
 		return "SAS"
+	case "managedidentity":
+		return "ManagedIdentity"
 	}
 
 	return input
