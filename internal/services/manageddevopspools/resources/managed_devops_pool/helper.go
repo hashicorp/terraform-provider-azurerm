@@ -561,27 +561,11 @@ func flattenDaySchedule(input map[string]int64) []helpers.DayScheduleModel {
 }
 
 func flattenAzureDevOpsOrganizationToModel(input pools.AzureDevOpsOrganizationProfile) []helpers.AzureDevOpsOrganizationModel {
-	organizationModel := helpers.AzureDevOpsOrganizationModel{
-		Organizations: flattenOrganizationsToModel(input.Organizations),
+	return []helpers.AzureDevOpsOrganizationModel{
+		{
+			Organizations: flattenOrganizationsToModel(input.Organizations),
+		},
 	}
-
-	if input.PermissionProfile != nil {
-		permission := helpers.AzureDevOpsPermissionModel{
-			Kind: string(input.PermissionProfile.Kind),
-		}
-
-		if input.PermissionProfile.Kind == pools.AzureDevOpsPermissionTypeSpecificAccounts {
-			adminAccounts := helpers.AzureDevOpsAdministratorAccountsModel{
-				Groups: pointer.From(input.PermissionProfile.Groups),
-				Users:  pointer.From(input.PermissionProfile.Users),
-			}
-			permission.AdministratorAccounts = []helpers.AzureDevOpsAdministratorAccountsModel{adminAccounts}
-		}
-
-		organizationModel.Permission = []helpers.AzureDevOpsPermissionModel{permission}
-	}
-
-	return []helpers.AzureDevOpsOrganizationModel{organizationModel}
 }
 
 func flattenOrganizationsToModel(input []pools.Organization) []helpers.OrganizationModel {
