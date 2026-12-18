@@ -6,6 +6,7 @@ package storage_share_directory
 import (
 	"fmt"
 
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -37,7 +38,11 @@ func resourceStorageShareDirectoryDelete(d *pluginsdk.ResourceData, meta any) er
 		return fmt.Errorf("building File Share Client: %+v", err)
 	}
 
-	if _, err = client.Delete(ctx, id.ShareName, id.DirectoryPath); err != nil {
+	resp, err := client.Delete(ctx, id.ShareName, id.DirectoryPath)
+	if err != nil {
+		if response.WasNotFound(resp.HttpResponse) {
+			return nil
+		}
 		return fmt.Errorf("deleting %s: %+v", id, err)
 	}
 
