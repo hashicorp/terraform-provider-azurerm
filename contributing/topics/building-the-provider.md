@@ -89,6 +89,34 @@ For more information on the environment variables above, see [Azure Provider: Au
 
 ---
 
+## Running Linting and Validation Locally
+
+Run `make help` for all formatting, generation, linting and documentation targets. Caveats not covered there:
+
+- `make pr-check` runs only `generate`, `build`, `test`, `lint` and `website-lint`. CI also runs `gencheck`, `depscheck`, `copyright`, `document-validate`, `linkcheck-local`, `markdownlint` and `typos`, among others.
+- `make lint-diff` only lints packages with committed changes relative to `origin/main` (keep it up to date in forks). To lint uncommitted or new packages:
+
+  ```sh
+  make golangci-with-modules
+  .tools/bin/golangci-with-modules run ./internal/services/<service>/...
+  ```
+
+- The schema linter (`pr-guide-suggestions`) has no `make` target. `bash ./scripts/checks/pr-guide-suggestions.sh` reproduces the CI run against properties added since `origin/main`. For per-entity subpackages, run it on the directory and only act on findings for properties you added:
+
+  ```sh
+  go run ./internal/tools/pr-guide-suggestions check -disable SL001 ./internal/services/<service>/resources/<name>
+  ```
+
+- Whole-repo `make document-lint` can fail on legacy docs, and `make document-fix` exits `0` even when manual fixes remain. Scope both to what you touched, then re-validate:
+
+  ```sh
+  ONLY_RESOURCE=azurerm_<name> make document-lint
+  go run ./internal/tools/document-fmt/main.go fix -s <service>
+  go run ./internal/tools/document-fmt/main.go validate -s <service>
+  ```
+
+---
+
 ## Using the locally compiled provider
 
 After successfully compiling the Azure Provider, you must [instruct Terraform to use your locally compiled provider binary](https://developer.hashicorp.com/terraform/cli/config/config-file#development-overrides-for-provider-developers) instead of the official binary from the Terraform Registry.
