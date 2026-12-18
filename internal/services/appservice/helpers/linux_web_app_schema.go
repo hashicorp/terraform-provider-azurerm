@@ -52,6 +52,7 @@ type SiteConfigLinux struct {
 	DetailedErrorLogging          bool                    `tfschema:"detailed_error_logging_enabled"`
 	LinuxFxVersion                string                  `tfschema:"linux_fx_version"`
 	VnetRouteAllEnabled           bool                    `tfschema:"vnet_route_all_enabled"`
+	MainSiteContainer             []MainSiteContainer     `tfschema:"main_site_container"`
 	// SiteLimits []SiteLimitsSettings `tfschema:"site_limits"` // TODO - New block to (possibly) support? No way to configure this in the portal?
 }
 
@@ -85,7 +86,11 @@ func SiteConfigSchemaLinux() *pluginsdk.Schema {
 					Optional: true,
 				},
 
-				"application_stack": LinuxApplicationStackSchema(),
+				"application_stack": func() *pluginsdk.Schema {
+					applicationStack := LinuxApplicationStackSchema()
+					applicationStack.ConflictsWith = []string{"site_config.0.main_site_container"}
+					return applicationStack
+				}(),
 
 				"auto_heal_setting": AutoHealSettingSchemaLinux(),
 
@@ -266,6 +271,8 @@ func SiteConfigSchemaLinux() *pluginsdk.Schema {
 					Type:     pluginsdk.TypeString,
 					Computed: true,
 				},
+
+				"main_site_container": MainSiteContainerSchema(),
 			},
 		},
 	}
@@ -505,6 +512,7 @@ func (s *SiteConfigLinux) ExpandForCreate(appSettings map[string]string) (*webap
 
 	if len(s.ApplicationStack) == 1 {
 		linuxAppStack := s.ApplicationStack[0]
+
 		if linuxAppStack.NetFrameworkVersion != "" {
 			expanded.LinuxFxVersion = pointer.To(fmt.Sprintf("%s|%s", FxStringPrefixDotNetCore, linuxAppStack.NetFrameworkVersion))
 		}
@@ -542,6 +550,8 @@ func (s *SiteConfigLinux) ExpandForCreate(appSettings map[string]string) (*webap
 			appSettings["DOCKER_REGISTRY_SERVER_USERNAME"] = linuxAppStack.DockerRegistryUsername
 			appSettings["DOCKER_REGISTRY_SERVER_PASSWORD"] = linuxAppStack.DockerRegistryPassword
 		}
+	} else if len(s.MainSiteContainer) == 1 {
+		expanded.LinuxFxVersion = pointer.To(LinuxFxVersionSiteContainers)
 	}
 
 	expanded.AppSettings = ExpandAppSettingsForCreate(appSettings)
@@ -625,8 +635,10 @@ func (s *SiteConfigLinux) ExpandForUpdate(metadata sdk.ResourceMetaData, existin
 		expanded.AppCommandLine = pointer.To(s.AppCommandLine)
 	}
 
-	if len(s.ApplicationStack) == 1 {
+	switch {
+	case len(s.ApplicationStack) == 1 && len(s.MainSiteContainer) == 0:
 		linuxAppStack := s.ApplicationStack[0]
+
 		if linuxAppStack.NetFrameworkVersion != "" {
 			expanded.LinuxFxVersion = pointer.To("DOTNETCORE|" + linuxAppStack.NetFrameworkVersion)
 		}
@@ -664,7 +676,9 @@ func (s *SiteConfigLinux) ExpandForUpdate(metadata sdk.ResourceMetaData, existin
 			appSettings["DOCKER_REGISTRY_SERVER_USERNAME"] = linuxAppStack.DockerRegistryUsername
 			appSettings["DOCKER_REGISTRY_SERVER_PASSWORD"] = linuxAppStack.DockerRegistryPassword
 		}
-	} else {
+	case len(s.MainSiteContainer) == 1:
+		expanded.LinuxFxVersion = pointer.To(LinuxFxVersionSiteContainers)
+	default:
 		expanded.LinuxFxVersion = pointer.To("")
 	}
 

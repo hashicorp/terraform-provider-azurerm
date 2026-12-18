@@ -26,6 +26,8 @@ const (
 	FxStringPrefixTomcat         FxStringPrefix = "TOMCAT"
 )
 
+const LinuxFxVersionSiteContainers = "sitecontainers"
+
 type FxStringPrefix string
 
 var UrlSchemes = []string{
@@ -34,8 +36,9 @@ var UrlSchemes = []string{
 }
 
 func DecodeApplicationStackLinux(fxString string) ApplicationStackLinux {
-	parts := strings.Split(fxString, "|")
 	result := ApplicationStackLinux{}
+
+	parts := strings.Split(fxString, "|")
 	if len(parts) != 2 {
 		return result
 	}

@@ -197,6 +197,8 @@ func SiteConfigSchemaLinuxComputed() *pluginsdk.Schema {
 					Type:        pluginsdk.TypeBool,
 					Computed:    true,
 				},
+
+				"main_site_container": helpers.MainSiteContainerSchemaComputed(),
 			},
 		},
 	}

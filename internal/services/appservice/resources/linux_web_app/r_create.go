@@ -169,6 +169,13 @@ func (r Resource) Create() sdk.ResourceFunc {
 
 			metadata.SetID(id)
 
+			if mainSiteContainerProps := helpers.ExpandMainSiteContainer(sc.MainSiteContainer); mainSiteContainerProps != nil {
+				sitecontainerId := webapps.NewSitecontainerID(id.SubscriptionId, id.ResourceGroupName, id.SiteName, helpers.MainSiteContainerName)
+				if _, err := client.CreateOrUpdateSiteContainer(ctx, sitecontainerId, webapps.SiteContainer{Properties: mainSiteContainerProps}); err != nil {
+					return fmt.Errorf("creating main Site Container for Linux %s: %+v", id, err)
+				}
+			}
+
 			appSettingsUpdate := helpers.ExpandAppSettingsForUpdate(siteConfig.AppSettings)
 			appSettingsProps := *appSettingsUpdate.Properties
 			if metadata.ResourceData.HasChange("site_config.0.health_check_eviction_time_in_min") {
