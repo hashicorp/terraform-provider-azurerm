@@ -81,5 +81,8 @@ func (r Registration) EphemeralResources() []func() ephemeral.EphemeralResource 
 }
 
 func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
-	return []sdk.FrameworkListWrappedResource{}
+	return []sdk.FrameworkListWrappedResource{
+		vmware_netapp_volume_attachment.ListResource{},
+		vmware_private_cloud.ListResource{},
+	}
 }
