@@ -8,6 +8,7 @@ type MsSqlFailoverGroupModel struct {
 	Name                                 string               `tfschema:"name"`
 	PartnerServers                       []PartnerServerModel `tfschema:"partner_server"`
 	ReadonlyEndpointFailurePolicyEnabled bool                 `tfschema:"readonly_endpoint_failover_policy_enabled"`
+	ReadonlyEndpointTargetServerId       string               `tfschema:"readonly_endpoint_target_server_id"`
 	ServerId                             string               `tfschema:"server_id"`
 	Tags                                 map[string]string    `tfschema:"tags"`
 

@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/failovergroups"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	mssqlclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Update() sdk.ResourceFunc {
@@ -47,6 +48,11 @@ func (r Resource) Update() sdk.ResourceFunc {
 					PartnerServers: r.expandPartnerServers(state.PartnerServers),
 				},
 				Tags: pointer.To(state.Tags),
+			}
+
+			useDefaultTarget := metadata.ResourceData.HasChange("partner_server") && pluginsdk.IsExplicitlyNullInConfig(metadata.ResourceData, "readonly_endpoint_target_server_id")
+			if state.ReadonlyEndpointTargetServerId != "" && !useDefaultTarget {
+				properties.Properties.ReadOnlyEndpoint.TargetServer = pointer.To(state.ReadonlyEndpointTargetServerId)
 			}
 
 			if state.ReadWriteEndpointFailurePolicy[0].Mode == string(failovergroups.ReadWriteEndpointFailoverPolicyAutomatic) {

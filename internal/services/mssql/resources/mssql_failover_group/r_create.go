@@ -61,12 +61,17 @@ func (r Resource) Create() sdk.ResourceFunc {
 				readOnlyFailoverPolicy = failovergroups.ReadOnlyEndpointFailoverPolicyEnabled
 			}
 
+			readOnlyEndpoint := &failovergroups.FailoverGroupReadOnlyEndpoint{
+				FailoverPolicy: pointer.To(readOnlyFailoverPolicy),
+			}
+			if model.ReadonlyEndpointTargetServerId != "" {
+				readOnlyEndpoint.TargetServer = pointer.To(model.ReadonlyEndpointTargetServerId)
+			}
+
 			properties := failovergroups.FailoverGroup{
 				Properties: &failovergroups.FailoverGroupProperties{
-					Databases: &model.Databases,
-					ReadOnlyEndpoint: &failovergroups.FailoverGroupReadOnlyEndpoint{
-						FailoverPolicy: &readOnlyFailoverPolicy,
-					},
+					Databases:         pointer.To(model.Databases),
+					ReadOnlyEndpoint:  readOnlyEndpoint,
 					ReadWriteEndpoint: failovergroups.FailoverGroupReadWriteEndpoint{},
 					PartnerServers:    r.expandPartnerServers(model.PartnerServers),
 				},

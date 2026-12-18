@@ -27,6 +27,7 @@ type MsSqlFailoverGroupDataSourceModel struct {
 	Name                                 string                                          `tfschema:"name"`
 	PartnerServers                       []PartnerServerDataSourceModel                  `tfschema:"partner_server"`
 	ReadonlyEndpointFailurePolicyEnabled bool                                            `tfschema:"readonly_endpoint_failover_policy_enabled"`
+	ReadonlyEndpointTargetServerId       string                                          `tfschema:"readonly_endpoint_target_server_id"`
 	ServerId                             string                                          `tfschema:"server_id"`
 	Tags                                 map[string]string                               `tfschema:"tags"`
 	ReadWriteEndpointFailurePolicy       []ReadWriteEndpointFailurePolicyDataSourceModel `tfschema:"read_write_endpoint_failover_policy"`
@@ -117,6 +118,12 @@ func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Computed:    true,
 		},
 
+		"readonly_endpoint_target_server_id": {
+			Description: "The ID of the partner SQL server targeted by the read-only endpoint.",
+			Type:        pluginsdk.TypeString,
+			Computed:    true,
+		},
+
 		"read_write_endpoint_failover_policy": {
 			Type:     pluginsdk.TypeList,
 			Computed: true,
@@ -179,8 +186,18 @@ func (d DataSource) Read() sdk.ResourceFunc {
 					state.Databases = pointer.From(props.Databases)
 					state.PartnerServers = flattenPartnerServers(props.PartnerServers)
 
-					if props.ReadOnlyEndpoint != nil && pointer.From(props.ReadOnlyEndpoint.FailoverPolicy) == failovergroups.ReadOnlyEndpointFailoverPolicyEnabled {
-						state.ReadonlyEndpointFailurePolicyEnabled = true
+					if props.ReadOnlyEndpoint != nil {
+						if pointer.From(props.ReadOnlyEndpoint.FailoverPolicy) == failovergroups.ReadOnlyEndpointFailoverPolicyEnabled {
+							state.ReadonlyEndpointFailurePolicyEnabled = true
+						}
+
+						if targetServer := pointer.From(props.ReadOnlyEndpoint.TargetServer); targetServer != "" {
+							targetServerId, err := commonids.ParseSqlServerIDInsensitively(targetServer)
+							if err != nil {
+								return err
+							}
+							state.ReadonlyEndpointTargetServerId = targetServerId.ID()
+						}
 					}
 
 					state.ReadWriteEndpointFailurePolicy = []ReadWriteEndpointFailurePolicyDataSourceModel{{

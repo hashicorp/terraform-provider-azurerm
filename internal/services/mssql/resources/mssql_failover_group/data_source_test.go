@@ -23,6 +23,7 @@ func TestAccMsSqlFailoverGroupDataSource_automaticFailover(t *testing.T) {
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).Key("partner_server.#").HasValue("1"),
 				check.That(data.ResourceName).Key("partner_server.0.id").Exists(),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
 				check.That(data.ResourceName).Key("read_write_endpoint_failover_policy.#").HasValue("1"),
 				check.That(data.ResourceName).Key("read_write_endpoint_failover_policy.0.mode").HasValue("Automatic"),
 				check.That(data.ResourceName).Key("read_write_endpoint_failover_policy.0.grace_minutes").HasValue("60"),
@@ -41,6 +42,7 @@ func TestAccMsSqlFailoverGroupDataSource_automaticFailoverWithDatabases(t *testi
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).Key("partner_server.#").HasValue("1"),
 				check.That(data.ResourceName).Key("partner_server.0.id").Exists(),
+				check.That(data.ResourceName).Key("readonly_endpoint_target_server_id").MatchesOtherKey(check.That("azurerm_mssql_server.test_secondary").Key("id")),
 				check.That(data.ResourceName).Key("read_write_endpoint_failover_policy.#").HasValue("1"),
 				check.That(data.ResourceName).Key("read_write_endpoint_failover_policy.0.mode").HasValue("Automatic"),
 				check.That(data.ResourceName).Key("read_write_endpoint_failover_policy.0.grace_minutes").HasValue("80"),

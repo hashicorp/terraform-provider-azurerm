@@ -86,6 +86,10 @@ The following arguments are supported:
 
 * `readonly_endpoint_failover_policy_enabled` - (Optional) Whether failover is enabled for the readonly endpoint. Defaults to `false`.
 
+* `readonly_endpoint_target_server_id` - (Optional) The ID of the partner SQL server targeted by the read-only endpoint.
+
+~> **Note:** `readonly_endpoint_target_server_id` must match the `id` of one of the configured `partner_server` blocks and must be in a different region from the primary server. For more information, see [Microsoft's documentation on multiple secondaries](https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db?view=azuresql#multiple-secondaries).
+
 * `read_write_endpoint_failover_policy` - (Required) A `read_write_endpoint_failover_policy` block as defined below.
 
 * `tags` - (Optional) A mapping of tags to assign to the resource.
