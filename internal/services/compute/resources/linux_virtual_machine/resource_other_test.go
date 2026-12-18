@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2024-03-01/virtualmachines"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 )
@@ -828,6 +830,11 @@ func TestAccLinuxVirtualMachine_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.otherTrustedLaunch(data, true, true),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -835,6 +842,11 @@ func TestAccLinuxVirtualMachine_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.otherTrustedLaunch(data, false, true),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -842,6 +854,11 @@ func TestAccLinuxVirtualMachine_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.otherTrustedLaunch(data, true, false),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -849,6 +866,11 @@ func TestAccLinuxVirtualMachine_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep(),
 		{
 			Config: r.otherTrustedLaunch(data, false, false),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),

@@ -201,6 +201,8 @@ The following arguments are supported:
 
 * `secure_boot_enabled` - (Optional) Specifies if Secure Boot and Trusted Launch is enabled for the Virtual Machine.
 
+~> **Note:** Changing `secure_boot_enabled` or `vtpm_enabled` requires the Virtual Machine to be deallocated and restarted. Disabling both `secure_boot_enabled` and `vtpm_enabled` does not change the Virtual Machine back to the `Standard` security type.
+
 * `source_image_id` - (Optional) The ID of the Image which this Virtual Machine should be created from. Changing this forces a new resource to be created. Possible Image ID types include `Image ID`s, `Shared Image ID`s, `Shared Image Version ID`s, `Community Gallery Image ID`s, `Community Gallery Image Version ID`s, `Shared Gallery Image ID`s and `Shared Gallery Image Version ID`s.
 
 -> **Note:** One of either `source_image_id` or `source_image_reference` must be set.

@@ -36,6 +36,8 @@ func RegisterResource() *pluginsdk.Resource {
 			Delete: pluginsdk.DefaultTimeout(45 * time.Minute),
 		},
 
+		CustomizeDiff: pluginsdk.CustomizeDiffShim(helpers.VirtualMachineConfidentialVMCustomizeDiff),
+
 		Schema: windowsVirtualMachineSchema(),
 	}
 }

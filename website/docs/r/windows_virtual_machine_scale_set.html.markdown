@@ -205,6 +205,8 @@ resource "azurerm_windows_virtual_machine_scale_set" "example" {
 
 * `secure_boot_enabled` - (Optional) Specifies if Secure Boot and Trusted Launch is enabled for the Virtual Machine.
 
+~> **Note:** Changing `secure_boot_enabled` or `vtpm_enabled` updates the existing instances in the Scale Set to the latest model, depending on the `upgrade_mode`. Disabling both `secure_boot_enabled` and `vtpm_enabled` does not change the Scale Set back to the `Standard` security type.
+
 * `single_placement_group` - (Optional) Should this Virtual Machine Scale Set be limited to a Single Placement Group, which means the number of instances will be capped at 100 Virtual Machines. Defaults to `true`.
 
 * `source_image_id` - (Optional) The ID of an Image which each Virtual Machine in this Scale Set should be based on. Possible Image ID types include `Image ID`, `Shared Image ID`, `Shared Image Version ID`, `Community Gallery Image ID`, `Community Gallery Image Version ID`, `Shared Gallery Image ID` and `Shared Gallery Image Version ID`.

@@ -484,7 +484,7 @@ func resourceLinuxVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) erro
 
 	if d.HasChanges("encryption_at_host_enabled", "secure_boot_enabled", "vtpm_enabled") {
 		shouldUpdate = true
-		shouldDeallocate = true // API returns the following error if not deallocate: 'securityProfile.encryptionAtHost' can be updated only when VM is in deallocated state
+		shouldDeallocate = true // the security profile can only be updated when the VM is deallocated, e.g. the API returns: 'securityProfile.encryptionAtHost' can be updated only when VM is in deallocated state
 
 		securityProfile := &virtualmachines.SecurityProfile{}
 
@@ -501,14 +501,6 @@ func resourceLinuxVirtualMachineUpdate(d *pluginsdk.ResourceData, meta any) erro
 
 			osDiskRaw := d.Get("os_disk").([]any)
 			if securityEncryptionType := osDiskRaw[0].(map[string]any)["security_encryption_type"].(string); securityEncryptionType != "" {
-				if virtualmachines.SecurityEncryptionTypesDiskWithVMGuestState == virtualmachines.SecurityEncryptionTypes(securityEncryptionType) && !secureBootEnabled {
-					return errors.New("`secure_boot_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is set to `DiskWithVMGuestState`")
-				}
-
-				if !vtpmEnabled {
-					return errors.New("`vtpm_enabled` must be set to `true` when `os_disk.0.security_encryption_type` is specified")
-				}
-
 				securityType = virtualmachines.SecurityTypesConfidentialVM
 			}
 

@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
 )
@@ -265,6 +267,11 @@ func TestAccWindowsVirtualMachineScaleSet_disksOSDiskConfidentialVmWithGuestStat
 		data.ImportStep("admin_password"),
 		{
 			Config: r.disksOSDiskConfidentialVmWithGuestStateOnly(data, true, true),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -272,6 +279,11 @@ func TestAccWindowsVirtualMachineScaleSet_disksOSDiskConfidentialVmWithGuestStat
 		data.ImportStep("admin_password"),
 		{
 			Config: r.disksOSDiskConfidentialVmWithGuestStateOnly(data, true, false),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),

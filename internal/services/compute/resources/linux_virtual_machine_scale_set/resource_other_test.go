@@ -12,6 +12,8 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/compute/2025-04-01/virtualmachinescalesets"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
@@ -713,6 +715,11 @@ func TestAccLinuxVirtualMachineScaleSet_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep("admin_password"),
 		{
 			Config: r.otherTrustedLaunch(data, true, true),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -720,6 +727,11 @@ func TestAccLinuxVirtualMachineScaleSet_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep("admin_password"),
 		{
 			Config: r.otherTrustedLaunch(data, false, true),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -727,6 +739,11 @@ func TestAccLinuxVirtualMachineScaleSet_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep("admin_password"),
 		{
 			Config: r.otherTrustedLaunch(data, true, false),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
@@ -734,6 +751,11 @@ func TestAccLinuxVirtualMachineScaleSet_otherTrustedLaunchUpdate(t *testing.T) {
 		data.ImportStep("admin_password"),
 		{
 			Config: r.otherTrustedLaunch(data, false, false),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(data.ResourceName, plancheck.ResourceActionUpdate),
+				},
+			},
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
