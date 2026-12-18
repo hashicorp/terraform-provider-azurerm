@@ -62,12 +62,10 @@ func publicIpSchema() map[string]*pluginsdk.Schema {
 		},
 
 		"sku": {
-			Description: "The SKU of the Public IP.",
-			Type:        pluginsdk.TypeString,
-			Optional:    true,
-			ForceNew:    true,
-			Default:     string(publicipaddresses.PublicIPAddressSkuNameStandard),
-			// https://azure.microsoft.com/en-us/updates/upgrade-to-standard-sku-public-ip-addresses-in-azure-by-30-september-2025-basic-sku-will-be-retired/
+			Description:  "The SKU of the Public IP.",
+			Type:         pluginsdk.TypeString,
+			Optional:     true,
+			Default:      string(publicipaddresses.PublicIPAddressSkuNameStandard),
 			ValidateFunc: validation.StringInSlice(publicipaddresses.PossibleValuesForPublicIPAddressSkuName(), false),
 		},
 

@@ -41,6 +41,15 @@ func resourcePublicIpUpdate(d *pluginsdk.ResourceData, meta any) error {
 
 	payload := existing.Model
 
+	if d.HasChange("sku") {
+		if payload.Sku == nil {
+			payload.Sku = &publicipaddresses.PublicIPAddressSku{
+				Tier: pointer.ToEnum[publicipaddresses.PublicIPAddressSkuTier](d.Get("sku_tier").(string)),
+			}
+		}
+		payload.Sku.Name = pointer.ToEnum[publicipaddresses.PublicIPAddressSkuName](d.Get("sku").(string))
+	}
+
 	if d.HasChange("allocation_method") {
 		payload.Properties.PublicIPAllocationMethod = pointer.ToEnum[publicipaddresses.IPAllocationMethod](d.Get("allocation_method").(string))
 	}
