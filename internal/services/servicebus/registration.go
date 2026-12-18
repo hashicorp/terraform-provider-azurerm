@@ -107,5 +107,6 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		servicebus_namespace_customer_managed_key.ListResource{},
 		servicebus_namespace.ListResource{},
 		servicebus_queue.ListResource{},
+		servicebus_subscription_rule.ListResource{},
 	}
 }
