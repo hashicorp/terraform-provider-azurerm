@@ -96,7 +96,7 @@ See [Resource IDs](guide-resource-ids.md) for the details.
 
 Since we're creating a Resource for a Resource Group, which is a part of the Resources API - we'll want to create a new resource package under `./internal/services/resource/resources/resource_group_example/`.
 
-In this case, we'll start with `resource.go` (splitting `r_schema.go`, `r_models.go`, `r_create.go`, `r_read.go`, `r_update.go`, `r_delete.go`, and `resource_test.go` as the resource grows):
+In this case, we'll start with `resource.go` (splitting `r_schema.go`, `r_models.go`, `r_create.go`, `r_read.go`, `r_update.go`, `r_delete.go`, `r_expand.go`, `r_flatten.go`, and `resource_test.go` as the resource grows):
 
 > **Note:** We'd normally name this package `resource_group` - but there's an existing Resource for Resource Groups, so we're appending `example` to the name throughout this guide.
 

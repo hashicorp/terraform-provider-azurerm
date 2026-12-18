@@ -56,6 +56,8 @@ Inside each `./resources/{resource_name}` package, files follow a consistent spl
 | `r_schema.go`                                            | `Arguments()` and `Attributes()` schema definitions.                                                      |
 | `r_models.go`                                            | Terraform state model structs (sometimes in `resource.go` for smaller resources).                         |
 | `r_create.go`, `r_read.go`, `r_update.go`, `r_delete.go` | CRUD methods (`Create`, `Read`, `Update`, `Delete`).                                                      |
+| `r_expand.go`                                            | Helpers that convert the Terraform model into the Azure API payload.                                      |
+| `r_flatten.go`                                           | The flatten function that sets state, shared by `Read` and the List Resource.                             |
 | `resource_test.go`                                       | Acceptance tests for the Resource (in `package {resource_name}_test`).                                    |
 | `data_source.go`, `data_source_test.go`                  | Data Source implementation and acceptance tests, if one exists for the resource.                          |
 | `list.go`, `list_test.go`                                | List Resource implementation and acceptance tests, if one exists for the resource.                        |

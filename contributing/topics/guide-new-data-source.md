@@ -114,6 +114,7 @@ In this case the interface `sdk.DataSource` defines all of the methods required 
 type DataSource interface {
     Arguments() map[string]*pluginsdk.Schema
     Attributes() map[string]*pluginsdk.Schema
+	Description() string
     ModelObject() any
     ResourceType() string
 	Read() ResourceFunc
@@ -124,6 +125,7 @@ To go through these in turn:
 
 * `Arguments` returns a list of schema fields which are user-specifiable - either Required or Optional.
 * `Attributes` returns a list of schema fields which are Computed (read-only).
+* `Description` returns a short summary of what this Data Source does.
 * `ModelObject` returns a reference to a Go struct which is used as the Model for this Data Source.
 * `ResourceType` returns the name of this resource within the Provider (for example `azurerm_resource_group_example`).
 * `Read` returns a function defining both the Timeout and the Read function (which retrieves information from the Azure API) for this Data Source.
@@ -138,6 +140,7 @@ type ResourceGroupExampleDataSourceModel struct {
 func (ResourceGroupExampleDataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Resource Group",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -151,6 +154,10 @@ func (ResourceGroupExampleDataSource) Attributes() map[string]*pluginsdk.Schema 
 
 		"tags": commonschema.TagsDataSource(),
 	}
+}
+
+func (ResourceGroupExampleDataSource) Description() string {
+	return “Use this data source to access information about an existing Resource Group.”
 }
 
 func (ResourceGroupExampleDataSource) ModelObject() any {

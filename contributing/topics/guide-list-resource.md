@@ -2,7 +2,7 @@
 
 This guide covers how to add a List Resource for an existing resource, using `azurerm_network_profile` as an example. For more information on Lists, see [Resources - List](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/list).
 
-Every new resource needs one, and CI checks for the `*_resource_list.go` file. If the API has no list operation, say so in the PR and a maintainer will add the `list-not-supported` label.
+Every new resource needs one, and CI checks for the `list.go` file. If the API has no list operation, say so in the PR and a maintainer will add the `list-not-supported` label.
 
 ## Prerequisites
 
@@ -69,7 +69,7 @@ Before adding a List Resource, the resource must have Resource Identity implemen
     }
     ```
 
-2. Create a new file for the List Resource (for example, `network_profile_resource_list.go`) and scaffold the empty resource:<br><br>
+2. Create a new file for the List Resource (for example, `list.go`) and scaffold the empty resource:<br><br>
 
     For untyped resources:
 
@@ -326,7 +326,7 @@ Before adding a List Resource, the resource must have Resource Identity implemen
 
 6. Add Acceptance Tests for this List Resource
 
-    Create a new acceptance test file for the List Resource (for example, `network_profile_resource_list_test.go`) and add tests to cover the List Resource functionality. The test should provision any prerequisite resources and multiple resources of the type of List Resource we want to test.
+    Create a new acceptance test file for the List Resource (for example, `list_test.go`) and add tests to cover the List Resource functionality. The test should provision any prerequisite resources and multiple resources of the type of List Resource we want to test.
 
     The test should look something like this:
 
@@ -489,7 +489,7 @@ For these sub-resources:
 * Parse that parent ID and call the API that lists directly beneath that parent.
 * Apply the same rule to deeper hierarchies by taking the ID of the immediate parent resource at each level.
 
-Example: see [mysql_flexible_database_resource_list.go](../../internal/services/mysql/resources/mysql_flexible_database/list.go) and [mysql_flexible_database.html.markdown](../../website/docs/list-resources/mysql_flexible_database.html.markdown).
+Example: see [list.go](../../internal/services/mysql/resources/mysql_flexible_database/list.go) and [mysql_flexible_database.html.markdown](../../website/docs/list-resources/mysql_flexible_database.html.markdown).
 
 ## Known Issues and Considerations
 
