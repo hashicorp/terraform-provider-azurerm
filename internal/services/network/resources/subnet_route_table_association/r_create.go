@@ -112,10 +112,13 @@ func resourceSubnetRouteTableAssociationCreate(d *pluginsdk.ResourceData, meta a
 	}
 
 	// TODO: migrate this to a Composite ID
-	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *id, *subnet.Model, sdk.SetIDCallback(meta, id, d)); err != nil {
+	if err := client.CreateOrUpdateCallbackThenPoll(ctx, *id, *subnet.Model, sdk.SetIDAndIdentityCallback(meta, id, d)); err != nil {
 		return fmt.Errorf("updating Route Table Association for %s: %+v", id, err)
 	}
 	d.SetId(id.ID())
+	if err := pluginsdk.SetResourceIdentityData(d, id); err != nil {
+		return err
+	}
 
 	timeout, _ := ctx.Deadline()
 
