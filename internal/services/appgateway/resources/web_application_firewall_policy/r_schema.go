@@ -359,6 +359,13 @@ func webApplicationFirewallPolicySchema() map[string]*pluginsdk.Schema {
 															Optional:     true,
 															ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForActionType(), false),
 														},
+
+														// Although "None" is in the api list, it will be omitted.
+														"sensitivity_level": {
+															Type:         pluginsdk.TypeString,
+															Optional:     true,
+															ValidateFunc: validation.StringInSlice(webapplicationfirewallpolicies.PossibleValuesForSensitivityType(), false),
+														},
 													},
 												},
 											},

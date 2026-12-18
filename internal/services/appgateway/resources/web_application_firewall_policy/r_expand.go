@@ -347,6 +347,11 @@ func expandWebApplicationFirewallPolicyOverrideRules(input []any) *[]webapplicat
 			result.Action = pointer.ToEnum[webapplicationfirewallpolicies.ActionType](action)
 		}
 
+		sensitivityLevel := v["sensitivity_level"].(string)
+		if sensitivityLevel != "" {
+			result.Sensitivity = pointer.ToEnum[webapplicationfirewallpolicies.SensitivityType](sensitivityLevel)
+		}
+
 		results = append(results, result)
 	}
 

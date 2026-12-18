@@ -312,6 +312,8 @@ func flattenWebApplicationFirewallPolicyOverrideRules(input *[]webapplicationfir
 
 		v["action"] = pointer.FromEnum(item.Action)
 
+		v["sensitivity_level"] = pointer.FromEnum(item.Sensitivity)
+
 		results = append(results, v)
 	}
 

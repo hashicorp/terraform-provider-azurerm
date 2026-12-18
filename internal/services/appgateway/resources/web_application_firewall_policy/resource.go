@@ -115,7 +115,51 @@ func RegisterResource() *pluginsdk.Resource {
 				}
 			}
 
-			return nil
+			return resourceWebApplicationFirewallPolicyCustomizeDiff(ctx, diff, meta)
 		}),
 	}
+}
+
+func resourceWebApplicationFirewallPolicyCustomizeDiff(_ context.Context, d *pluginsdk.ResourceDiff, _ any) error {
+	managedRules := d.GetRawConfig().GetAttr("managed_rules")
+	if !managedRules.IsKnown() || managedRules.IsNull() {
+		return nil
+	}
+
+	for _, managedRule := range managedRules.AsValueSlice() {
+		managedRuleSets := managedRule.GetAttr("managed_rule_set")
+		if !managedRuleSets.IsKnown() || managedRuleSets.IsNull() {
+			continue
+		}
+
+		for _, managedRuleSet := range managedRuleSets.AsValueSlice() {
+			ruleSetType := managedRuleSet.GetAttr("type")
+			if !ruleSetType.IsKnown() {
+				continue
+			}
+			if !ruleSetType.IsNull() && ruleSetType.AsString() == "Microsoft_HTTPDDoSRuleSet" {
+				continue
+			}
+
+			ruleGroupOverrides := managedRuleSet.GetAttr("rule_group_override")
+			if !ruleGroupOverrides.IsKnown() || ruleGroupOverrides.IsNull() {
+				continue
+			}
+
+			for _, ruleGroupOverride := range ruleGroupOverrides.AsValueSlice() {
+				rules := ruleGroupOverride.GetAttr("rule")
+				if !rules.IsKnown() || rules.IsNull() {
+					continue
+				}
+
+				for _, rule := range rules.AsValueSlice() {
+					if !rule.GetAttr("sensitivity_level").IsNull() {
+						return errors.New("`sensitivity_level` can only be set when `type` of the `managed_rule_set` is `Microsoft_HTTPDDoSRuleSet`")
+					}
+				}
+			}
+		}
+	}
+
+	return nil
 }
