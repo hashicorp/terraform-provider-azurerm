@@ -115,6 +115,11 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 	if v := d.Get("allowed_copy_scope").(string); v != "" {
 		payload.Properties.AllowedCopyScope = pointer.ToEnum[storageaccounts.AllowedCopyScope](v)
 	}
+	if v := d.Get("zone_placement_policy").(string); v != "" {
+		payload.Placement = &storageaccounts.Placement{
+			ZonePlacementPolicy: pointer.ToEnum[storageaccounts.ZonePlacementPolicy](v),
+		}
+	}
 	azureFilesAuthenticationRaw := d.Get("azure_files_authentication").([]any)
 	smbOAuthEnabled := d.Get("smb_oauth_enabled").(bool)
 	if len(azureFilesAuthenticationRaw) > 0 || smbOAuthEnabled {

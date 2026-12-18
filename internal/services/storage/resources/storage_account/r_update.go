@@ -218,6 +218,7 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 		Kind:             *existing.Model.Kind,
 		Location:         existing.Model.Location,
 		Identity:         existing.Model.Identity,
+		Placement:        existing.Model.Placement,
 		Properties:       &props,
 		Sku:              *existing.Model.Sku,
 		Tags:             existing.Model.Tags,
@@ -255,6 +256,15 @@ func resourceStorageAccountUpdate(d *pluginsdk.ResourceData, meta any) error {
 	}
 	if d.HasChange("tags") {
 		payload.Tags = tags.Expand(d.Get("tags").(map[string]any))
+	}
+	if d.HasChange("zone_placement_policy") {
+		if v := d.Get("zone_placement_policy").(string); v != "" {
+			payload.Placement = &storageaccounts.Placement{
+				ZonePlacementPolicy: pointer.ToEnum[storageaccounts.ZonePlacementPolicy](v),
+			}
+		} else {
+			payload.Placement = nil
+		}
 	}
 
 	if updateRequired {
