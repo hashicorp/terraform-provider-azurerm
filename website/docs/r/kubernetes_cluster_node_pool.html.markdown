@@ -162,7 +162,7 @@ The following arguments are supported:
 
 ~> **Note:** A route table must be configured on this Subnet.
 
-* `windows_profile` - (Optional) A `windows_profile` block as defined below. Changing this forces a new resource to be created.
+* `windows_profile` - (Optional) A `windows_profile` block as defined below. Omitting or removing this block retains the Windows profile returned by Azure; set `outbound_nat_enabled` explicitly to change it. Changing this forces a new resource to be created.
 
 * `workload_runtime` - (Optional) Used to specify the workload runtime. Allowed values are `KataVmIsolation`, `OCIContainer` and `WasmWasi`.
 

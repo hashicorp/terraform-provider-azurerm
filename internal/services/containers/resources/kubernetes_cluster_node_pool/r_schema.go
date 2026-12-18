@@ -318,6 +318,8 @@ func resourceKubernetesClusterNodePoolSchema() map[string]*pluginsdk.Schema {
 		"windows_profile": {
 			Type:     pluginsdk.TypeList,
 			Optional: true,
+			// NOTE: O+C Azure returns windowsProfile after updates even when never configured; retaining the API value prevents forced replacement on omit or import.
+			Computed: true,
 			ForceNew: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
