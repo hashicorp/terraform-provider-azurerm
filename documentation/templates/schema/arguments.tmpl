@@ -1,0 +1,12 @@
+{{ with inputs .EntriesWithoutTimeout -}}
+{{- $separator := "" }}{{ if and (required .) (optional .) }}{{ $separator = "---" }}{{ end -}}
+## Arguments Reference
+
+{{ paragraphs
+    (render "schema/arguments/introduction" .)
+    (renderEntries "entry" (pinFirst (sortByName (required .)) "name" "resource_group_name" "location"))
+    $separator
+    (renderEntries "entry" (sortByName (optional .)))
+    (render "schema/nested" .)
+}}
+{{- end -}}
