@@ -17,6 +17,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
+const serviceBusTopicAuthorizationRuleResourceName = "azurerm_servicebus_topic_authorization_rule"
+
 func RegisterDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Use this data source to access information about a ServiceBus Topic Authorization Rule within a ServiceBus Topic.",
