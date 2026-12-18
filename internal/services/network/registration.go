@@ -50,6 +50,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/virtual_network"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/virtual_network_dns_servers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/virtual_network_peering"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/resources/virtual_network_routing_appliance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -87,6 +88,7 @@ func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		custom_ip_prefix.Resource{},
 		private_endpoint_application_security_group_association.Resource{},
+		virtual_network_routing_appliance.Resource{},
 	}
 }
 
@@ -181,6 +183,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 		subnet.ListResource{},
 		virtual_network.ListResource{},
 		virtual_network_peering.ListResource{},
+		virtual_network_routing_appliance.ListResource{},
 	}
 }
 
