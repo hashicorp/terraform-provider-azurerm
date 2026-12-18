@@ -218,6 +218,13 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 			Default:     true,
 		},
 
+		"data_access_authentication_enabled": {
+			Description: "Whether Microsoft Entra ID authentication is required when exporting or uploading to the disk.",
+			Type:        pluginsdk.TypeBool,
+			Optional:    true,
+			Default:     false,
+		},
+
 		"tier": {
 			Description: "The disk performance tier to use. This feature is currently supported only for premium SSDs.",
 			Type:        pluginsdk.TypeString,

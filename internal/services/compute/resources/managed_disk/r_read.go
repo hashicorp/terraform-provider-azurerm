@@ -92,6 +92,7 @@ func resourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("max_shares", props.MaxShares)
 			d.Set("hyper_v_generation", pointer.FromEnum(props.HyperVGeneration))
 			d.Set("network_access_policy", pointer.FromEnum(props.NetworkAccessPolicy))
+			d.Set("data_access_authentication_enabled", pointer.From(props.DataAccessAuthMode) == disks.DataAccessAuthModeAzureActiveDirectory)
 			d.Set("disk_access_id", props.DiskAccessId)
 			d.Set("public_network_access_enabled", *props.PublicNetworkAccess == disks.PublicNetworkAccessEnabled)
 

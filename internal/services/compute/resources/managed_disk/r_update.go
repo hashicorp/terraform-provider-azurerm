@@ -184,6 +184,10 @@ func resourceManagedDiskUpdate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
+	if d.HasChange("data_access_authentication_enabled") {
+		diskUpdate.Properties.DataAccessAuthMode = expandDataAccessAuthMode(d.Get("data_access_authentication_enabled").(bool))
+	}
+
 	if d.HasChange("network_access_policy") {
 		diskUpdate.Properties.NetworkAccessPolicy = pointer.ToEnum[disks.NetworkAccessPolicy](d.Get("network_access_policy").(string))
 	}

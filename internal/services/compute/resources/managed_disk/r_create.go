@@ -178,6 +178,7 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 		}
 	}
 
+	props.DataAccessAuthMode = expandDataAccessAuthMode(d.Get("data_access_authentication_enabled").(bool))
 	props.NetworkAccessPolicy = pointer.ToEnum[disks.NetworkAccessPolicy](d.Get("network_access_policy").(string))
 
 	if diskAccessID := d.Get("disk_access_id").(string); d.HasChange("disk_access_id") {
@@ -295,4 +296,12 @@ func resourceManagedDiskCreate(d *pluginsdk.ResourceData, meta any) error {
 	}
 
 	return resourceManagedDiskRead(d, meta)
+}
+
+func expandDataAccessAuthMode(enabled bool) *disks.DataAccessAuthMode {
+	if enabled {
+		return pointer.To(disks.DataAccessAuthModeAzureActiveDirectory)
+	}
+
+	return pointer.To(disks.DataAccessAuthModeNone)
 }
