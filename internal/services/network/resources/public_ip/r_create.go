@@ -120,6 +120,10 @@ func resourcePublicIpCreate(d *pluginsdk.ResourceData, meta any) error {
 		publicIp.Properties.DnsSettings = &dnsSettings
 	}
 
+	if v, ok := d.GetOk("ip_address"); ok {
+		publicIp.Properties.IPAddress = pointer.To(v.(string))
+	}
+
 	if v, ok := d.GetOk("ip_tags"); ok {
 		ipTags := v.(map[string]any)
 		newIpTags := []publicipaddresses.IPTag{}

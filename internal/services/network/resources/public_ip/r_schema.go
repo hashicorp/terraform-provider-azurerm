@@ -117,7 +117,12 @@ func publicIpSchema() map[string]*pluginsdk.Schema {
 		"ip_address": {
 			Description: "The IP address value that was allocated.",
 			Type:        pluginsdk.TypeString,
-			Computed:    true,
+			Optional:    true,
+			// NOTE: O+C Azure assigns an IP address when one is not specified
+			Computed:     true,
+			ForceNew:     true,
+			RequiredWith: []string{"public_ip_prefix_id"},
+			ValidateFunc: validation.IsIPAddress,
 		},
 
 		"public_ip_prefix_id": {
