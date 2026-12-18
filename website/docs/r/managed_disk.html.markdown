@@ -177,6 +177,10 @@ The following arguments are supported:
 
 ~> **Note:** Availability Zones are [only supported in select regions at this time](https://docs.microsoft.com/azure/availability-zones/az-overview).
 
+* `data_access_authentication_mode` - (Optional) The authentication mode for exporting or uploading the Managed Disk. Possible values are `AzureActiveDirectory` and `None`. When omitted, the existing setting is preserved; set `None` explicitly to disable the additional authentication requirement.
+
+~> **Note:** Azure Backup and Azure Site Recovery do not currently support disks secured with Microsoft Entra ID. See [Secure downloads and uploads of Azure managed disks](https://learn.microsoft.com/azure/virtual-machines/disks-secure-upload-download) for permissions and limitations.
+
 * `network_access_policy` - (Optional) Policy for accessing the disk via network. Allowed values are `AllowAll`, `AllowPrivate`, and `DenyAll`. Defaults to `AllowAll`.
 
 * `disk_access_id` - (Optional) The ID of the disk access resource for using private endpoints on disks.

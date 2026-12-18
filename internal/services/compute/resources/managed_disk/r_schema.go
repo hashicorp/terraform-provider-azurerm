@@ -201,6 +201,14 @@ func managedDiskSchema() map[string]*pluginsdk.Schema {
 			Default:      disks.NetworkAccessPolicyAllowAll,
 			ValidateFunc: validation.StringInSlice(disks.PossibleValuesForNetworkAccessPolicy(), false),
 		},
+		"data_access_authentication_mode": {
+			Description: "The authentication mode for exporting or uploading the Managed Disk.",
+			Type:        pluginsdk.TypeString,
+			Optional:    true,
+			// NOTE: O+C preserves authentication on disks configured outside the provider.
+			Computed:     true, // azignore:AZS007 - preserve existing Azure settings when omitted
+			ValidateFunc: validation.StringInSlice(disks.PossibleValuesForDataAccessAuthMode(), false),
+		},
 		"disk_access_id": {
 			Description:  "The ID of the Disk Access resource for using Private Endpoints on disks.",
 			Type:         pluginsdk.TypeString,

@@ -91,6 +91,9 @@ func resourceManagedDiskRead(d *pluginsdk.ResourceData, meta any) error {
 			d.Set("tier", props.Tier)
 			d.Set("max_shares", props.MaxShares)
 			d.Set("hyper_v_generation", pointer.FromEnum(props.HyperVGeneration))
+			if err := d.Set("data_access_authentication_mode", pointer.FromEnum(props.DataAccessAuthMode)); err != nil {
+				return fmt.Errorf("setting `data_access_authentication_mode`: %+v", err)
+			}
 			d.Set("network_access_policy", pointer.FromEnum(props.NetworkAccessPolicy))
 			d.Set("disk_access_id", props.DiskAccessId)
 			d.Set("public_network_access_enabled", *props.PublicNetworkAccess == disks.PublicNetworkAccessEnabled)
