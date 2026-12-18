@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
@@ -482,6 +483,13 @@ func (r KeyVaultCertificateResource) Exists(ctx context.Context, clients sdk.Cli
 }
 
 func (KeyVaultCertificateResource) destroyParentKeyVault(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) error {
+	if _, ok := ctx.Deadline(); !ok {
+		// set timeout if not already set because the new client requires deadline on the ctx
+		ctx2, cancel := context.WithTimeout(ctx, time.Minute*5)
+		defer cancel()
+		ctx = ctx2
+	}
+
 	ok, err := KeyVaultResource{}.Destroy(ctx, client, state)
 	if err != nil {
 		return err
