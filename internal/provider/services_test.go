@@ -154,7 +154,7 @@ func TestTypedResourcesUsePointersForOptionalProperties(t *testing.T) {
 
 			var walkModel func(reflect.Type, map[string]*pluginsdk.Schema)
 			walkModel = func(modelType reflect.Type, schema map[string]*pluginsdk.Schema) {
-				for field := range modelType.Fields() {
+				for _, field := range reflect.VisibleFields(modelType) {
 					property, ok := field.Tag.Lookup("tfschema")
 					if !ok || property == "" {
 						// This is tested for elsewhere, so we can ignore it here

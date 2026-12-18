@@ -1035,6 +1035,254 @@ func TestResourceDecode_NestedThreeLevelsDeepMultipleOptionalItems(t *testing.T)
 	}.test(t)
 }
 
+func TestResourceDecode_EmbeddedTopLevel(t *testing.T) {
+	type Inner struct {
+		Value string `tfschema:"value"`
+	}
+
+	type Embedded struct {
+		EmbeddedString string  `tfschema:"embedded_string"`
+		EmbeddedInt64  *int64  `tfschema:"embedded_int64"`
+		EmbeddedList   []Inner `tfschema:"embedded_list"`
+	}
+
+	type Type struct {
+		String string `tfschema:"string"`
+
+		Embedded
+	}
+
+	decodeTestData{
+		State: map[string]any{
+			"string":          "world",
+			"embedded_string": "hello",
+			"embedded_int64":  42,
+			"embedded_list": []any{
+				map[string]any{
+					"value": "first",
+				},
+				map[string]any{
+					"value": "second",
+				},
+			},
+		},
+		Input: &Type{},
+		Expected: &Type{
+			String: "world",
+			Embedded: Embedded{
+				EmbeddedString: "hello",
+				EmbeddedInt64:  pointer.To(int64(42)),
+				EmbeddedList: []Inner{
+					{
+						Value: "first",
+					},
+					{
+						Value: "second",
+					},
+				},
+			},
+		},
+	}.test(t)
+}
+
+func TestResourceDecode_EmbeddedNestedOneLevelDeep(t *testing.T) {
+	type Embedded struct {
+		EmbeddedString string `tfschema:"embedded_string"`
+		EmbeddedBool   bool   `tfschema:"embedded_bool"`
+	}
+
+	type Inner struct {
+		Value string `tfschema:"value"`
+
+		Embedded
+	}
+
+	type Type struct {
+		NestedObject []Inner `tfschema:"inner"`
+	}
+
+	decodeTestData{
+		State: map[string]any{
+			"inner": []any{
+				map[string]any{
+					"value":           "first",
+					"embedded_string": "hello",
+					"embedded_bool":   true,
+				},
+				map[string]any{
+					"value":           "second",
+					"embedded_string": "world",
+				},
+			},
+		},
+		Input: &Type{},
+		Expected: &Type{
+			NestedObject: []Inner{
+				{
+					Value: "first",
+					Embedded: Embedded{
+						EmbeddedString: "hello",
+						EmbeddedBool:   true,
+					},
+				},
+				{
+					Value: "second",
+					Embedded: Embedded{
+						EmbeddedString: "world",
+					},
+				},
+			},
+		},
+	}.test(t)
+}
+
+func TestResourceDecode_EmbeddedNestedOneLevelDeepOptional(t *testing.T) {
+	type Embedded struct {
+		EmbeddedString *string `tfschema:"embedded_string"`
+	}
+
+	type Inner struct {
+		Value *string `tfschema:"value"`
+
+		Embedded
+	}
+
+	type Type struct {
+		NestedObject *[]Inner `tfschema:"inner"`
+	}
+
+	decodeTestData{
+		State: map[string]any{
+			"inner": []any{
+				map[string]any{
+					"value":           "first",
+					"embedded_string": "hello",
+				},
+			},
+		},
+		Input: &Type{},
+		Expected: &Type{
+			NestedObject: &[]Inner{
+				{
+					Value: pointer.To("first"),
+					Embedded: Embedded{
+						EmbeddedString: pointer.To("hello"),
+					},
+				},
+			},
+		},
+	}.test(t)
+}
+
+func TestResourceDecode_EmbeddedNestedThreeLevelsDeep(t *testing.T) {
+	type BaseEmbedded struct {
+		Base string `tfschema:"base"`
+	}
+
+	type ThirdEmbedded struct {
+		Extra string `tfschema:"extra"`
+
+		BaseEmbedded
+	}
+
+	type ThirdInner struct {
+		Value string `tfschema:"value"`
+
+		ThirdEmbedded
+	}
+
+	type SecondEmbedded struct {
+		Third []ThirdInner `tfschema:"third"`
+	}
+
+	type SecondInner struct {
+		Value string `tfschema:"value"`
+
+		SecondEmbedded
+	}
+
+	type FirstEmbedded struct {
+		Enabled bool `tfschema:"enabled"`
+	}
+
+	type FirstInner struct {
+		Value  string        `tfschema:"value"`
+		Second []SecondInner `tfschema:"second"`
+
+		FirstEmbedded
+	}
+
+	type Type struct {
+		First []FirstInner `tfschema:"first"`
+	}
+
+	decodeTestData{
+		State: map[string]any{
+			"first": []any{
+				map[string]any{
+					"value":   "first - 1",
+					"enabled": true,
+					"second": []any{
+						map[string]any{
+							"value": "second - 1",
+							"third": []any{
+								map[string]any{
+									"value": "third - 1",
+									"extra": "extra - 1",
+									"base":  "base - 1",
+								},
+								map[string]any{
+									"value": "third - 2",
+									"extra": "extra - 2",
+									"base":  "base - 2",
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		Input: &Type{},
+		Expected: &Type{
+			First: []FirstInner{
+				{
+					Value: "first - 1",
+					Second: []SecondInner{
+						{
+							Value: "second - 1",
+							SecondEmbedded: SecondEmbedded{
+								Third: []ThirdInner{
+									{
+										Value: "third - 1",
+										ThirdEmbedded: ThirdEmbedded{
+											Extra: "extra - 1",
+											BaseEmbedded: BaseEmbedded{
+												Base: "base - 1",
+											},
+										},
+									},
+									{
+										Value: "third - 2",
+										ThirdEmbedded: ThirdEmbedded{
+											Extra: "extra - 2",
+											BaseEmbedded: BaseEmbedded{
+												Base: "base - 2",
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+					FirstEmbedded: FirstEmbedded{
+						Enabled: true,
+					},
+				},
+			},
+		},
+	}.test(t)
+}
+
 func (testData decodeTestData) test(t *testing.T) {
 	debugLogger := ConsoleLogger{}
 	state := testData.stateWrapper()
