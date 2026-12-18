@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.2.1] - 2026-10-06
+
+### Added
+
+- Implemented `Decimal.MarshalGQL`, `Decimal.UnmarshalGQL`, `NullDecimal.MarshalGQL`,
+  `NullDecimal.UnmarshalGQL` (`github.com/99designs/gqlgen`).
+  Decimals are marshaled as quoted strings, numeric variables are parsed without loss of precision.
+
+## [0.2.0] - 2026-10-06
+
+### Added
+
+- Implemented `Decimal.MarshalJSONTo`, `NullDecimal.MarshalJSONTo` (`encoding/json/v2`).
+
+### Changed
+
+- Changed module path to `github.com/asp24/decimal`.
+- Bumped go version to 1.27.
+- Migrated linter configuration to golangci-lint v2.
+- Improved performance of `Decimal.Quo` for inexact quotients (about 10 times faster),
+  `Decimal.Sqrt` (about 50 times faster), `Decimal.Log`, `Decimal.Log2`, `Decimal.Log10`,
+  `Decimal.Log1p` (about 30–60 times faster), `Decimal.Exp`, `Decimal.Expm1`
+  (about 5–10 times faster) and `Decimal.Pow` (about 25 times faster).
+  Square roots, inexact quotients, logarithms and exponentials no longer allocate
+  or allocate much less.
+- Improved performance of `Decimal.Add`, `Decimal.Sub`, `Decimal.Mul` (about 2.5 times faster),
+  `Decimal.Quo`, `Decimal.Trim` (about 2 times faster), `New`, `Parse` and `Decimal.String`
+  for small integers.
+- Improved performance of `Decimal.Float64` for coefficients up to 2^53.
+
+### Fixed
+
+- `Decimal.Format` corrupted non-ASCII verbs in the `%!verb(decimal.Decimal=...)` error output.
+
 ## [0.1.36] - 2025-01-19
 
 ### Added

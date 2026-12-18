@@ -7,7 +7,7 @@ package period
 import (
 	"fmt"
 
-	"github.com/govalues/decimal"
+	"github.com/asp24/decimal"
 )
 
 // MustParse is as per [period.Parse] except that it panics if the string cannot be parsed.

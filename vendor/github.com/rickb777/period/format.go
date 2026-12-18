@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/govalues/decimal"
+	"github.com/asp24/decimal"
 	"github.com/rickb777/plural/v2"
 )
 
@@ -32,7 +32,7 @@ func (period Period) String() string {
 func (period Period) WriteTo(w io.Writer) (int64, error) {
 	aw := adapt(w)
 
-	if period == Zero {
+	if period.IsZero() {
 		_, _ = aw.WriteString(string(CanonicalZero))
 		return uwSum(aw)
 	}
