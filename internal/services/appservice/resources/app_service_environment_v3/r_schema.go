@@ -116,7 +116,7 @@ func (r Resource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (r Resource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	schema := map[string]*pluginsdk.Schema{
 		"dns_suffix": {
 			Description: "The DNS suffix for this App Service Environment V3.",
 			Type:        pluginsdk.TypeString,
@@ -129,38 +129,6 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
-			},
-		},
-
-		"inbound_network_dependencies": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"description": {
-						Description: "A short description of the purpose of the network traffic.",
-						Type:        pluginsdk.TypeString,
-						Computed:    true,
-					},
-
-					"ip_addresses": {
-						Description: "A list of IP addresses that network traffic will originate from in CIDR notation.",
-						Type:        pluginsdk.TypeList,
-						Computed:    true,
-						Elem: &pluginsdk.Schema{
-							Type: pluginsdk.TypeString,
-						},
-					},
-
-					"ports": {
-						Description: "The ports that network traffic will arrive to the App Service Environment V3 on.",
-						Type:        pluginsdk.TypeList,
-						Computed:    true,
-						Elem: &pluginsdk.Schema{
-							Type: pluginsdk.TypeString,
-						},
-					},
-				},
 			},
 		},
 
@@ -209,6 +177,38 @@ func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 			},
 		},
 	}
+	if !features.SixPointOh() {
+		schema["inbound_network_dependencies"] = &pluginsdk.Schema{
+			Deprecated: "The `inboundNetworkDependenciesEndpoints` API is not supported on App Service Environment v3 - the `inbound_network_dependencies` attribute has been deprecated and will be removed in v6.0 of the AzureRM Provider",
+			Type:       pluginsdk.TypeList,
+			Computed:   true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"description": {
+						Type:     pluginsdk.TypeString,
+						Computed: true,
+					},
+
+					"ip_addresses": {
+						Type:     pluginsdk.TypeList,
+						Computed: true,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
+						},
+					},
+
+					"ports": {
+						Type:     pluginsdk.TypeList,
+						Computed: true,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
+						},
+					},
+				},
+			},
+		}
+	}
+	return schema
 }
 
 func (r Resource) CustomizeDiff() sdk.ResourceFunc {

@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	appserviceclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/appservice/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/web/validate"
@@ -37,7 +38,7 @@ type AppServiceEnvironmentV3DataSourceModel struct {
 	Tags                               map[string]string                 `tfschema:"tags"`
 	DnsSuffix                          string                            `tfschema:"dns_suffix"`
 	ExternalInboundIPAddresses         []string                          `tfschema:"external_inbound_ip_addresses"`
-	InboundNetworkDependencies         []AppServiceV3InboundDependencies `tfschema:"inbound_network_dependencies"`
+	InboundNetworkDependencies         []AppServiceV3InboundDependencies `tfschema:"inbound_network_dependencies,removedInNextMajorVersion"`
 	InternalInboundIPAddresses         []string                          `tfschema:"internal_inbound_ip_addresses"`
 	IpSSLAddressCount                  int64                             `tfschema:"ip_ssl_address_count"`
 	LinuxOutboundIPAddresses           []string                          `tfschema:"linux_outbound_ip_addresses"`
@@ -60,7 +61,7 @@ func (r DataSource) Arguments() map[string]*pluginsdk.Schema {
 }
 
 func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	schema := map[string]*pluginsdk.Schema{
 		"allow_new_private_endpoint_connections": {
 			Description: "Whether new Private Endpoint Connections are allowed.",
 			Type:        pluginsdk.TypeBool,
@@ -105,38 +106,6 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
-			},
-		},
-
-		"inbound_network_dependencies": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"description": {
-						Description: "A short description of the purpose of the network traffic.",
-						Type:        pluginsdk.TypeString,
-						Computed:    true,
-					},
-
-					"ip_addresses": {
-						Description: "A list of IP addresses that network traffic will originate from in CIDR notation.",
-						Type:        pluginsdk.TypeList,
-						Computed:    true,
-						Elem: &pluginsdk.Schema{
-							Type: pluginsdk.TypeString,
-						},
-					},
-
-					"ports": {
-						Description: "The ports that network traffic will arrive to the App Service Environment V3 on.",
-						Type:        pluginsdk.TypeList,
-						Computed:    true,
-						Elem: &pluginsdk.Schema{
-							Type: pluginsdk.TypeString,
-						},
-					},
-				},
 			},
 		},
 
@@ -209,6 +178,38 @@ func (r DataSource) Attributes() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.TagsDataSource(),
 	}
+	if !features.SixPointOh() {
+		schema["inbound_network_dependencies"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeList,
+			Computed: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"description": {
+						Type:     pluginsdk.TypeString,
+						Computed: true,
+					},
+
+					"ip_addresses": {
+						Type:     pluginsdk.TypeList,
+						Computed: true,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
+						},
+					},
+
+					"ports": {
+						Type:     pluginsdk.TypeList,
+						Computed: true,
+						Elem: &pluginsdk.Schema{
+							Type: pluginsdk.TypeString,
+						},
+					},
+				},
+			},
+			Deprecated: "The `inboundNetworkDependenciesEndpoints` API is not supported on App Service Environment v3 - the `inbound_network_dependencies` attribute has been deprecated and will be removed in v6.0 of the AzureRM Provider",
+		}
+	}
+	return schema
 }
 
 func (r DataSource) ModelObject() any {
@@ -275,12 +276,17 @@ func (r DataSource) Read() sdk.ResourceFunc {
 					}
 				}
 
-				inboundNetworkDependencies, err := flattenInboundNetworkDependencies(ctx, client, &id)
-				if err != nil {
-					return err
+				if !features.SixPointOh() {
+					// The `inboundNetworkDependenciesEndpoints` API is not supported on App Service Environment v3 and
+					// returns an error for `ASEV3` resources, so we log and continue rather than failing the Read.
+					inboundNetworkDependencies, err := flattenInboundNetworkDependencies(ctx, client, &id)
+					if err != nil {
+						// azignore:AZR009 - logging the dependent network configuration retrieval error rather than failing the read
+						metadata.Logger.Warnf("retrieving Inbound Network Dependencies for %s: %+v", id, err)
+					} else {
+						state.InboundNetworkDependencies = *inboundNetworkDependencies
+					}
 				}
-				state.InboundNetworkDependencies = *inboundNetworkDependencies
-
 				state.Tags = pointer.From(model.Tags)
 			}
 
