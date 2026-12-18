@@ -272,11 +272,11 @@ A `cluster` block supports the following:
 
 -> **Note:** The maximum supported cluster size is currently 20 nodes. Support for up to 32 nodes will be available in the near future.
 
-~> **Note:** The `cluster` block requires PostgreSQL version `17` or `18`. If `create_mode` is set, it must be `Default`.
-
 -> **Note:** The cluster `size` can only be increased, not decreased. Attempting to reduce the cluster size will result in an error.
 
 * `default_database_name` - (Optional) The default database name to be created. Changing this forces a new PostgreSQL Flexible Server to be created.
+
+~> **Note:** The `cluster` block requires PostgreSQL version `17` or `18`. If `create_mode` is set, it must be `Default`.
 
 ---
 
