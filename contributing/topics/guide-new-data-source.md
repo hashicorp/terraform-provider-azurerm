@@ -114,6 +114,7 @@ In this case the interface `sdk.DataSource` defines all of the methods required 
 type DataSource interface {
     Arguments() map[string]*pluginsdk.Schema
     Attributes() map[string]*pluginsdk.Schema
+	Description() string
     ModelObject() any
     ResourceType() string
 	Read() ResourceFunc
@@ -138,6 +139,7 @@ type ResourceGroupExampleDataSourceModel struct {
 func (ResourceGroupExampleDataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Resource Group"
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
@@ -155,6 +157,10 @@ func (ResourceGroupExampleDataSource) Attributes() map[string]*pluginsdk.Schema 
 
 func (ResourceGroupExampleDataSource) ModelObject() any {
 	return &ResourceGroupExampleDataSourceModel{}
+}
+
+func (ResourceGroupExampleDataSource) Description() string {
+	return “Use this data source to access information about an existing Resource Group.”
 }
 
 func (ResourceGroupExampleDataSource) ResourceType() string {
