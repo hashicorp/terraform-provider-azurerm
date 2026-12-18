@@ -18,10 +18,10 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/client/pollers"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/tf"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/edgezones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	networkclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/network/client"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
@@ -60,7 +60,7 @@ func resourcePrivateEndpointCreate(d *pluginsdk.ResourceData, meta any) error {
 
 	parameters := privateendpoints.PrivateEndpoint{
 		Location:         pointer.To(location.Normalize(d.Get("location").(string))),
-		ExtendedLocation: helpers.ExpandEdgeZoneModel(d.Get("edge_zone").(string)),
+		ExtendedLocation: edgezones.Expand(d.Get("edge_zone").(string)),
 		Properties: &privateendpoints.PrivateEndpointProperties{
 			PrivateLinkServiceConnections:       privateLinkServiceConnections,
 			ManualPrivateLinkServiceConnections: manualPrivateLinkServiceConnections,

@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/tags"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/routetables"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/network/2025-07-01/virtualnetworks"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/edgezones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/network/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -23,7 +24,7 @@ func resourceVirtualNetworkFlatten(d *pluginsdk.ResourceData, id commonids.Virtu
 
 	if vnet != nil {
 		d.Set("location", location.NormalizeNilable(vnet.Location))
-		d.Set("edge_zone", helpers.FlattenEdgeZoneModel(vnet.ExtendedLocation))
+		d.Set("edge_zone", edgezones.Flatten(vnet.ExtendedLocation))
 
 		if props := vnet.Properties; props != nil {
 			d.Set("guid", props.ResourceGuid)

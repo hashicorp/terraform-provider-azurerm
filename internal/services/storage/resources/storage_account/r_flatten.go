@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/go-azure-helpers/resourcemanager/edgezones"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/identity"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
@@ -22,6 +21,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccountmigrations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/storage/2025-08-01/storageaccounts"
 	clientsaccount "github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/edgezones"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/helpers"
@@ -81,7 +81,7 @@ func resourceStorageAccountFlatten(ctx context.Context, d *pluginsdk.ResourceDat
 	d.Set("account_replication_type", accountReplicationType)
 	d.Set("provisioned_billing_model_version", provisionBillingModelVer)
 
-	d.Set("edge_zone", flattenEdgeZone(account.ExtendedLocation))
+	d.Set("edge_zone", edgezones.Flatten(account.ExtendedLocation))
 	d.Set("location", location.Normalize(account.Location))
 
 	if props := account.Properties; props != nil {
@@ -627,13 +627,5 @@ func flattenAccountSASPolicy(input *storageaccounts.SasPolicy) []any {
 		})
 	}
 
-	return output
-}
-
-func flattenEdgeZone(input *edgezones.Model) string {
-	output := ""
-	if input != nil {
-		output = edgezones.Normalize(input.Name)
-	}
 	return output
 }
