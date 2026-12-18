@@ -1129,7 +1129,7 @@ func ExpandDefaultNodePool(d *pluginsdk.ResourceData) (*[]managedclusters.Manage
 	}
 
 	if linuxOSConfig := raw["linux_os_config"].([]any); len(linuxOSConfig) > 0 {
-		linuxOSConfig, err := ExpandClusterNodePoolLinuxOSConfig(linuxOSConfig)
+		linuxOSConfig, err := ExpandClusterNodePoolLinuxOSConfig(d, "default_node_pool.0.linux_os_config.0.", linuxOSConfig)
 		if err != nil {
 			return nil, err
 		}
@@ -1190,12 +1190,12 @@ func ExpandClusterNodePoolKubeletConfig(input []any) *managedclusters.KubeletCon
 	return result
 }
 
-func ExpandClusterNodePoolLinuxOSConfig(input []any) (*managedclusters.LinuxOSConfig, error) {
+func ExpandClusterNodePoolLinuxOSConfig(d *pluginsdk.ResourceData, prefix string, input []any) (*managedclusters.LinuxOSConfig, error) {
 	if len(input) == 0 || input[0] == nil {
 		return nil, nil
 	}
 	raw := input[0].(map[string]any)
-	sysctlConfig, err := ExpandClusterNodePoolSysctlConfig(raw["sysctl_config"].([]any))
+	sysctlConfig, err := ExpandClusterNodePoolSysctlConfig(d, prefix+"sysctl_config.0.", raw["sysctl_config"].([]any))
 	if err != nil {
 		return nil, err
 	}
@@ -1217,7 +1217,7 @@ func ExpandClusterNodePoolLinuxOSConfig(input []any) (*managedclusters.LinuxOSCo
 	return result, nil
 }
 
-func ExpandClusterNodePoolSysctlConfig(input []any) (*managedclusters.SysctlConfig, error) {
+func ExpandClusterNodePoolSysctlConfig(d *pluginsdk.ResourceData, prefix string, input []any) (*managedclusters.SysctlConfig, error) {
 	if len(input) == 0 || input[0] == nil {
 		return nil, nil
 	}
@@ -1308,12 +1308,9 @@ func ExpandClusterNodePoolSysctlConfig(input []any) (*managedclusters.SysctlConf
 	if v := raw["vm_max_map_count"].(int); v != 0 {
 		result.VMMaxMapCount = pointer.To(int64(v))
 	}
-	if v := raw["vm_swappiness"].(int); v != 0 {
-		result.VMSwappiness = pointer.To(int64(v))
-	}
-	if v := raw["vm_vfs_cache_pressure"].(int); v != 0 {
-		result.VMVfsCachePressure = pointer.To(int64(v))
-	}
+	result.VMSwappiness = pluginsdk.ExpandOptionalIntWithZero(d, prefix+"vm_swappiness", raw["vm_swappiness"].(int))
+	result.VMVfsCachePressure = pluginsdk.ExpandOptionalIntWithZero(d, prefix+"vm_vfs_cache_pressure", raw["vm_vfs_cache_pressure"].(int))
+
 	return result, nil
 }
 
