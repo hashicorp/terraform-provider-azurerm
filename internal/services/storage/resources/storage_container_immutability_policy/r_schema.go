@@ -79,7 +79,7 @@ func (r Resource) CustomizeDiff() sdk.ResourceFunc {
 
 			if lockedOld.(bool) {
 				if diff.HasChange("immutability_period_in_days") {
-					if periodOld, periodNew := diff.GetChange("immutability_period_in_days"); periodOld.(int) < periodNew.(int) {
+					if periodOld, periodNew := diff.GetChange("immutability_period_in_days"); periodOld.(int) > periodNew.(int) {
 						return errors.New("`immutability_period_in_days` cannot be decreased once an immutability policy has been locked")
 					}
 				}
