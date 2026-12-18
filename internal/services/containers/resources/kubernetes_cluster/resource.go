@@ -192,33 +192,14 @@ func RegisterResource() *pluginsdk.Resource {
 					new == string(managedclusters.ManagedClusterNATGatewaySkuStandard)
 			}),
 			func(ctx context.Context, d *pluginsdk.ResourceDiff, meta any) error {
-				networkProfiles := d.GetRawConfig().GetAttr("network_profile")
-				if !networkProfiles.IsKnown() || networkProfiles.IsNull() || networkProfiles.LengthInt() == 0 {
-					return nil
-				}
-				networkProfile := networkProfiles.AsValueSlice()[0]
+				sku := d.Get("network_profile.0.nat_gateway_profile.0.sku").(string)
+				outboundType := d.Get("network_profile.0.outbound_type").(string)
 
-				natGatewayProfile := networkProfile.GetAttr("nat_gateway_profile")
-				if !natGatewayProfile.IsKnown() || natGatewayProfile.IsNull() || natGatewayProfile.LengthInt() == 0 {
+				if sku == "" || outboundType == "" {
 					return nil
 				}
 
-				sku := natGatewayProfile.AsValueSlice()[0].GetAttr("sku")
-				if sku.IsNull() || !sku.IsKnown() {
-					return nil
-				}
-
-				outboundType := networkProfile.GetAttr("outbound_type")
-				if !outboundType.IsKnown() {
-					return nil
-				}
-
-				outboundTypeValue := string(managedclusters.OutboundTypeLoadBalancer)
-				if !outboundType.IsNull() {
-					outboundTypeValue = outboundType.AsString()
-				}
-
-				if outboundTypeValue != string(managedclusters.OutboundTypeManagedNATGateway) {
+				if outboundType != string(managedclusters.OutboundTypeManagedNATGateway) {
 					return errors.New("`network_profile.0.nat_gateway_profile.0.sku` may only be set when `network_profile.0.outbound_type` is `managedNATGateway`")
 				}
 
