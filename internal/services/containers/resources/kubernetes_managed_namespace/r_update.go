@@ -32,27 +32,19 @@ func (r Resource) Update() sdk.ResourceFunc {
 
 			existing, err := client.Get(ctx, *id)
 			if err != nil {
-				return fmt.Errorf("retrieving existing %s: %+v", *id, err)
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
 			}
 			if existing.Model == nil {
-				return fmt.Errorf("retrieving existing %s: properties was nil", *id)
+				return fmt.Errorf("retrieving existing %s: `model` was nil", *id)
 			}
 
 			payload := *existing.Model
 			if payload.Properties == nil {
-				payload.Properties = &managednamespaces.NamespaceProperties{}
-			}
-
-			if metadata.ResourceData.HasChange("adoption_policy") {
-				payload.Properties.AdoptionPolicy = pointer.ToEnum[managednamespaces.AdoptionPolicy](config.AdoptionPolicy)
+				return fmt.Errorf("retrieving %s: `properties` were nil", *id)
 			}
 
 			if metadata.ResourceData.HasChange("annotations") {
 				payload.Properties.Annotations = pointer.To(config.Annotations)
-			}
-
-			if metadata.ResourceData.HasChange("delete_policy") {
-				payload.Properties.DeletePolicy = pointer.ToEnum[managednamespaces.DeletePolicy](config.DeletePolicy)
 			}
 
 			if metadata.ResourceData.HasChange("network_policy") {

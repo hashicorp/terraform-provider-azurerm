@@ -113,7 +113,6 @@ resource "azurerm_kubernetes_managed_namespace" "test" {
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   location              = azurerm_resource_group.test.location
 
-
   resource_quota {
     cpu_request    = "2000m"
     cpu_limit      = "4000m"
@@ -132,8 +131,6 @@ resource "azurerm_kubernetes_managed_namespace" "test" {
   name                  = "acctestns%[2]d"
   kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
   location              = azurerm_resource_group.test.location
-  adoption_policy       = "Never"
-  delete_policy         = "Delete"
 
   annotations = {
     purpose = "acctest"

@@ -138,5 +138,6 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		kubernetes_automatic_cluster.ListResource{},
 		kubernetes_cluster_node_pool.ListResource{},
+		kubernetes_managed_namespace.ListResource{},
 	}
 }

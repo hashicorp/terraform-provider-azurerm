@@ -77,20 +77,20 @@ The following arguments are supported:
 
 A `resource_quota` block supports the following:
 
-* `cpu_limit` - (Required) The CPU limit for the Managed Namespace.
+* `cpu_limit` - (Required) The CPU limit for the Managed Namespace, in milliCPU form for example `2000m`.
 
-* `cpu_request` - (Required) The CPU request for the Managed Namespace.
+* `cpu_request` - (Required) The CPU request for the Managed Namespace, in milliCPU form for example `1000m`.
 
-* `memory_limit` - (Required) The memory limit for the Managed Namespace.
+* `memory_limit` - (Required) The memory limit for the Managed Namespace, in Power-of-two form or example `2Gi`.
 
-* `memory_request` - (Required) The memory request for the Managed Namespace.
+* `memory_request` - (Required) The memory request for the Managed Namespace, in Power-of-two for example `1Gi`.
 
 ---
 
 A `network_policy` block supports the following:
 
-`egress` - (Optional) The egress policy for the namespace. Possible values are `AllowAll`, `AllowSameNamespace`, and `DenyAll`. Defaults to `AllowAll`.
-`ingress` - (Optional) The ingress policy for the namespace. Possible values are `AllowAll`, `AllowSameNamespace`, and `DenyAll`. Defaults to `AllowSameNamespace`.
+`egress` - (Required) The egress policy for the namespace. Possible values are `AllowAll`, `AllowSameNamespace`, and `DenyAll`. Defaults to `AllowAll`.
+`ingress` - (Required) The ingress policy for the namespace. Possible values are `AllowAll`, `AllowSameNamespace`, and `DenyAll`. Defaults to `AllowSameNamespace`.
 
 ## Attributes Reference
 

@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) Create() sdk.ResourceFunc {
@@ -60,19 +61,14 @@ func (r Resource) Create() sdk.ResourceFunc {
 				},
 			}
 
-			if model.AdoptionPolicy != "" {
-				payload.Properties.AdoptionPolicy = pointer.ToEnum[managednamespaces.AdoptionPolicy](model.AdoptionPolicy)
-			}
-
-			if model.DeletePolicy != "" {
-				payload.Properties.DeletePolicy = pointer.ToEnum[managednamespaces.DeletePolicy](model.DeletePolicy)
-			}
-
-			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, metadata.SetIDCallback(&id)); err != nil {
+			if err := client.CreateOrUpdateCallbackThenPoll(ctx, id, payload, metadata.SetIDAndIdentityCallback(&id)); err != nil {
 				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			metadata.SetID(id)
+			if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id); err != nil {
+				return err
+			}
 			return nil
 		},
 	}

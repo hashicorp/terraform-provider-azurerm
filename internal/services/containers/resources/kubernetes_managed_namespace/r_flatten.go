@@ -9,14 +9,13 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/location"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managednamespaces"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (r Resource) flatten(metadata sdk.ResourceMetaData, id managednamespaces.ManagedNamespaceId, model *managednamespaces.ManagedNamespace, config KubernetesManagedNamespaceResourceModel) error {
-	kubernetesClusterId := commonids.NewKubernetesClusterID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName)
-
 	state := KubernetesManagedNamespaceResourceModel{
 		Name:                id.ManagedNamespaceName,
-		KubernetesClusterID: kubernetesClusterId.ID(),
+		KubernetesClusterID: commonids.NewKubernetesClusterID(id.SubscriptionId, id.ResourceGroupName, id.ManagedClusterName).ID(),
 	}
 
 	if model != nil {
@@ -25,11 +24,13 @@ func (r Resource) flatten(metadata sdk.ResourceMetaData, id managednamespaces.Ma
 
 		if props := model.Properties; props != nil {
 			state.ResourceQuota = flattenDefaultResourceQuota(props.DefaultResourceQuota)
-			state.AdoptionPolicy = pointer.FromEnum(props.AdoptionPolicy)
 			state.Annotations = pointer.From(props.Annotations)
-			state.DeletePolicy = pointer.FromEnum(props.DeletePolicy)
 			state.NetworkPolicy = flattenNetworkPolicy(props.DefaultNetworkPolicy)
 		}
+	}
+
+	if err := pluginsdk.SetResourceIdentityData(metadata.ResourceData, &id); err != nil {
+		return err
 	}
 
 	return metadata.Encode(&state)

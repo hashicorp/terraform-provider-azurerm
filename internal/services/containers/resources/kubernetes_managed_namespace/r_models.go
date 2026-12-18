@@ -8,9 +8,7 @@ type KubernetesManagedNamespaceResourceModel struct {
 	Location            string            `tfschema:"location"`
 	KubernetesClusterID string            `tfschema:"kubernetes_cluster_id"`
 	ResourceQuota       []ResourceQuota   `tfschema:"resource_quota"`
-	AdoptionPolicy      string            `tfschema:"adoption_policy"`
 	Annotations         map[string]string `tfschema:"annotations"`
-	DeletePolicy        string            `tfschema:"delete_policy"`
 	NetworkPolicy       []NetworkPolicy   `tfschema:"network_policy"`
 	Tags                map[string]string `tfschema:"tags"`
 }

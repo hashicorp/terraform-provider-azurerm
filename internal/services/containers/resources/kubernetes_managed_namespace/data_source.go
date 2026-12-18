@@ -17,8 +17,8 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
 var _ sdk.DataSource = DataSource{}
@@ -30,9 +30,7 @@ type KubernetesManagedNamespaceDataSourceModel struct {
 	Location            string            `tfschema:"location"`
 	KubernetesClusterID string            `tfschema:"kubernetes_cluster_id"`
 	ResourceQuota       []ResourceQuota   `tfschema:"resource_quota"`
-	AdoptionPolicy      string            `tfschema:"adoption_policy"`
 	Annotations         map[string]string `tfschema:"annotations"`
-	DeletePolicy        string            `tfschema:"delete_policy"`
 	NetworkPolicy       []NetworkPolicy   `tfschema:"network_policy"`
 	Tags                map[string]string `tfschema:"tags"`
 }
@@ -40,78 +38,74 @@ type KubernetesManagedNamespaceDataSourceModel struct {
 func (d DataSource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description:  "The name of this Kubernetes Managed Namespace.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
-			ValidateFunc: validation.StringIsNotEmpty,
+			ValidateFunc: validate.KubernetesManagedNamespaceName,
 		},
 
-		"kubernetes_cluster_id": {
-			Type:         pluginsdk.TypeString,
-			Required:     true,
-			ValidateFunc: commonids.ValidateKubernetesClusterID,
-		},
+		"kubernetes_cluster_id": commonschema.ResourceIDReferenceRequired(&commonids.KubernetesClusterId{}, "Kubernetes Cluster"),
 	}
 }
 
 func (d DataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
-		"adoption_policy": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
-		},
-
 		"annotations": {
-			Type:     pluginsdk.TypeMap,
-			Computed: true,
+			Description: "A mapping of annotations assigned to the Kubernetes Managed Namespace.",
+			Type:        pluginsdk.TypeMap,
+			Computed:    true,
 			Elem: &pluginsdk.Schema{
 				Type: pluginsdk.TypeString,
 			},
 		},
 
-		"delete_policy": {
-			Type:     pluginsdk.TypeString,
-			Computed: true,
-		},
-
 		"location": commonschema.LocationComputed(),
 
 		"network_policy": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "The default network policy for the Kubernetes Managed Namespace.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"egress": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The egress policy for the namespace.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"ingress": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The ingress policy for the namespace.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
 		},
 
 		"resource_quota": {
-			Type:     pluginsdk.TypeList,
-			Computed: true,
+			Description: "The default resource quota for the Kubernetes Managed Namespace.",
+			Type:        pluginsdk.TypeList,
+			Computed:    true,
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"cpu_request": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The CPU request for the Managed Namespace.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"cpu_limit": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The CPU limit for the Managed Namespace.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"memory_request": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The memory request for the Managed Namespace.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 					"memory_limit": {
-						Type:     pluginsdk.TypeString,
-						Computed: true,
+						Description: "The memory limit for the Managed Namespace.",
+						Type:        pluginsdk.TypeString,
+						Computed:    true,
 					},
 				},
 			},
@@ -167,9 +161,7 @@ func (d DataSource) Read() sdk.ResourceFunc {
 				state.Tags = pointer.From(model.Tags)
 
 				if props := model.Properties; props != nil {
-					state.AdoptionPolicy = pointer.FromEnum(props.AdoptionPolicy)
 					state.Annotations = pointer.From(props.Annotations)
-					state.DeletePolicy = pointer.FromEnum(props.DeletePolicy)
 					state.NetworkPolicy = flattenNetworkPolicy(props.DefaultNetworkPolicy)
 					state.ResourceQuota = flattenDefaultResourceQuota(props.DefaultResourceQuota)
 				}

@@ -21,9 +21,7 @@ func TestAccKubernetesManagedNamespaceDataSource_basic(t *testing.T) {
 		{
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
-				check.That(data.ResourceName).Key("adoption_policy").HasValue("Never"),
 				check.That(data.ResourceName).Key("annotations.purpose").HasValue("acctest"),
-				check.That(data.ResourceName).Key("delete_policy").HasValue("Delete"),
 				check.That(data.ResourceName).Key("location").HasValue(location.Normalize(data.Locations.Primary)),
 				check.That(data.ResourceName).Key("network_policy.0.egress").HasValue("AllowAll"),
 				check.That(data.ResourceName).Key("network_policy.0.ingress").HasValue("AllowSameNamespace"),
