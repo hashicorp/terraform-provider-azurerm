@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/failovergroups"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/firewallrules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/geobackuppolicies"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/ipv6firewallrules"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobagents"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobcredentials"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/sql/2025-01-01/jobexecutions"
@@ -56,6 +57,7 @@ type Client struct {
 	FailoverGroupsClient                               *failovergroups.FailoverGroupsClient
 	FirewallRulesClient                                *firewallrules.FirewallRulesClient
 	GeoBackupPoliciesClient                            *geobackuppolicies.GeoBackupPoliciesClient
+	IPv6FirewallRulesClient                            *ipv6firewallrules.IPv6FirewallRulesClient
 	JobAgentsClient                                    *jobagents.JobAgentsClient
 	JobCredentialsClient                               *jobcredentials.JobCredentialsClient
 	JobExecutionsClient                                *jobexecutions.JobExecutionsClient
@@ -144,6 +146,12 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		return nil, fmt.Errorf("building Geo Backup Policies Client: %+v", err)
 	}
 	o.Configure(geoBackupPoliciesClient.Client, o.Authorizers.ResourceManager)
+
+	ipv6FirewallRulesClient, err := ipv6firewallrules.NewIPv6FirewallRulesClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building IPv6 Firewall Rules Client: %+v", err)
+	}
+	o.Configure(ipv6FirewallRulesClient.Client, o.Authorizers.ResourceManager)
 
 	jobAgentsClient, err := jobagents.NewJobAgentsClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
@@ -307,6 +315,7 @@ func NewClient(o *common.ClientOptions) (*Client, error) {
 		EncryptionProtectorClient:                          encryptionProtectorClient,
 		FailoverGroupsClient:                               failoverGroupsClient,
 		FirewallRulesClient:                                firewallRulesClient,
+		IPv6FirewallRulesClient:                            ipv6FirewallRulesClient,
 		JobAgentsClient:                                    jobAgentsClient,
 		JobCredentialsClient:                               jobCredentialsClient,
 		JobExecutionsClient:                                jobExecutionsClient,

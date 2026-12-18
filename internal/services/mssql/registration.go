@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_elasticpool"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_failover_group"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_firewall_rule"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_ipv6_firewall_rule"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_agent"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/mssql/resources/mssql_job_credential"
@@ -101,6 +102,7 @@ func (r Registration) DataSources() []sdk.DataSource {
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
 		mssql_failover_group.Resource{},
+		mssql_ipv6_firewall_rule.Resource{},
 		mssql_job.Resource{},
 		mssql_job_schedule.Resource{},
 		mssql_job_step.Resource{},
@@ -133,6 +135,7 @@ func (r Registration) ListResources() []sdk.FrameworkListWrappedResource {
 	return []sdk.FrameworkListWrappedResource{
 		mssql_database.ListResource{},
 		mssql_elasticpool.ListResource{},
+		mssql_ipv6_firewall_rule.ListResource{},
 		mssql_job_agent.ListResource{},
 		mssql_server.ListResource{},
 		mssql_virtual_machine.ListResource{},
