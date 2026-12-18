@@ -47,7 +47,7 @@ The following arguments are supported:
 
 * `network_manager_id` - (Required) The ID of the parent Network Manager. Changing this forces a new Network Manager IPAM Pool to be created.
 
-* `address_prefixes` - (Required) Specifies a list of IPv4 or IPv6 IP address prefixes. Changing this forces a new Network Manager IPAM Pool to be created.
+* `address_prefixes` - (Required) Specifies a list of IPv4 or IPv6 IP address prefixes.
 
 * `location` - (Required) The Azure Region where the Network Manager IPAM Pool should exist. Changing this forces a new Network Manager IPAM Pool to be created.
 

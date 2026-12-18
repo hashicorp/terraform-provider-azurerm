@@ -33,7 +33,6 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Description: "A list of IPv4 or IPv6 IP address prefixes.",
 			Type:        pluginsdk.TypeList,
 			Required:    true,
-			ForceNew:    true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.IsCIDR,
