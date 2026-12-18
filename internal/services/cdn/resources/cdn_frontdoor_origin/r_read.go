@@ -1,0 +1,37 @@
+// Copyright IBM Corp. 2014, 2026
+// SPDX-License-Identifier: MPL-2.0
+
+package cdn_frontdoor_origin
+
+import (
+	"fmt"
+
+	"github.com/hashicorp/go-azure-helpers/lang/response"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/afdorigins"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
+)
+
+func resourceCdnFrontDoorOriginRead(d *pluginsdk.ResourceData, meta any) error {
+	client := cdnclient.From(meta).FrontDoorOriginsClient
+
+	ctx, cancel := timeouts.ForRead(meta, d)
+	defer cancel()
+
+	id, err := afdorigins.ParseOriginGroupOriginID(d.Id())
+	if err != nil {
+		return err
+	}
+
+	resp, err := client.Get(ctx, *id)
+	if err != nil {
+		if response.WasNotFound(resp.HttpResponse) {
+			d.SetId("")
+			return nil
+		}
+		return fmt.Errorf("retrieving %s: %+v", *id, err)
+	}
+
+	return resourceCdnFrontDoorOriginFlatten(d, id, resp.Model)
+}

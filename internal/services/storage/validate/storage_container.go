@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
+	storageclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/storage/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 	"github.com/jackofallops/giovanni/storage/2023-11-03/blob/containers"
 )
@@ -27,11 +27,11 @@ func StorageContainerDataPlaneID(input any, key string) (warnings []string, erro
 		return
 	}
 
-	if client.StorageDomainSuffix == nil {
+	if storageclient.StorageDomainSuffix == nil {
 		return validation.IsURLWithPath(input, key)
 	}
 
-	if _, err := containers.ParseContainerID(v, *client.StorageDomainSuffix); err != nil {
+	if _, err := containers.ParseContainerID(v, *storageclient.StorageDomainSuffix); err != nil {
 		errors = append(errors, err)
 	}
 

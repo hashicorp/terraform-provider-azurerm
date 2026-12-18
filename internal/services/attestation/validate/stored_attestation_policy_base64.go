@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -38,7 +38,7 @@ func ContainsABase64UriEncodedJWTOfAStoredAttestationPolicy(value any, key strin
 		return
 	}
 	if result.AttestationPolicy == nil {
-		errs = append(errs, errors.New("expected a key for AttestationPolicy but didn't get one - see https://learn.microsoft.com/azure/attestation/author-sign-policy for more information"))
+		errs = append(errs, errors.New("expected a key for AttestationPolicy but did not get one - see https://learn.microsoft.com/azure/attestation/author-sign-policy for more information"))
 		return
 	}
 

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2014, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 // Package rules implements the pr-guide-suggestions checks (SL001-SL013) as
@@ -55,16 +55,6 @@ type Rule struct {
 var Registry = []*Rule{
 	sl001, sl002, sl003, sl004, sl005, sl006, sl007,
 	sl008, sl009, sl010, sl011, sl012, sl013,
-}
-
-// ByID returns the rule with the given ID, or nil.
-func ByID(id string) *Rule {
-	for _, r := range Registry {
-		if r.ID == id {
-			return r
-		}
-	}
-	return nil
 }
 
 // schema.Schema field names.
