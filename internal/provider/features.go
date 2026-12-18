@@ -406,10 +406,10 @@ func schemaFeatures(supportLegacyTestSuite bool) *pluginsdk.Schema {
 			Elem: &pluginsdk.Resource{
 				Schema: map[string]*pluginsdk.Schema{
 					"recreate_resource_after_failover": {
+						Description: "When enabled, the `azurerm_postgresql_flexible_server_virtual_endpoint` will be recreated after a failover is detected, restoring the pre-v4.15.0 behavior. Defaults to `false`.",
 						Type:        pluginsdk.TypeBool,
 						Optional:    true,
 						Default:     false,
-						Description: "When enabled, the `azurerm_postgresql_flexible_server_virtual_endpoint` will be recreated after a failover is detected, restoring the pre-v4.15.0 behavior. Defaults to `false`.",
 					},
 				},
 			},
