@@ -77,13 +77,18 @@ A `credentials` block supports the following:
 
 * `header` - (Optional) A mapping of header parameters to pass to the backend host. The keys are the header names and the values are a comma separated string of header values. This is converted to a list before being passed to the API.
 
+~> **Note:** The Azure API returns the keys of `header` but not their values, so Terraform cannot detect changes made to the values outside of Terraform and they will be empty when importing this resource.
+
 * `query` - (Optional) A mapping of query parameters to pass to the backend host. The keys are the query names and the values are a comma separated string of query values. This is converted to a list before being passed to the API.
 
+~> **Note:** The Azure API returns the keys of `query` but not their values, so Terraform cannot detect changes made to the values outside of Terraform and they will be empty when importing this resource.
 ---
 
 An `authorization` block supports the following:
 
 * `parameter` - (Optional) The authentication Parameter value.
+
+~> **Note:** The Azure API does not return the values of `parameter`, so Terraform cannot detect changes made to them outside of Terraform and they will not be set when importing this resource.
 
 * `scheme` - (Optional) The authentication Scheme name.
 
@@ -92,6 +97,8 @@ An `authorization` block supports the following:
 A `proxy` block supports the following:
 
 * `password` - (Optional) The password to connect to the proxy server.
+
+~> **Note:** The Azure API does not return the values of `password`, so Terraform cannot detect changes made to them outside of Terraform and they will not be set when importing this resource.
 
 * `url` - (Required) The URL of the proxy server.
 
