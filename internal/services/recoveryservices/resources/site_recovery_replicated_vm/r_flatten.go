@@ -237,7 +237,7 @@ func flattenSiteRecoveryReplicatedItem(d *pluginsdk.ResourceData, model *replica
 				}
 
 				if err := d.Set("network_interface", nicsOutput); err != nil {
-					return fmt.Errorf("setting `network_interface`: %v", err)
+					return fmt.Errorf("setting `network_interface`: %+v", err)
 				}
 			}
 		}

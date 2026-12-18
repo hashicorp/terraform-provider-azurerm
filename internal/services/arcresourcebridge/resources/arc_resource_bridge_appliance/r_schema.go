@@ -8,13 +8,12 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/resourceconnector/2022-10-27/appliances"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
 
-func (r Resource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r Resource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The Name which should be used for this Arc Resource Bridge Appliance.",
 			Type:        pluginsdk.TypeString,
@@ -59,6 +58,6 @@ func (r Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (r Resource) Attributes() map[string]*schema.Schema {
+func (r Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
 }

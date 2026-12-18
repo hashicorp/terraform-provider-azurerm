@@ -5,13 +5,13 @@ package palo_alto_local_rulestack_outbound_trust_certificate_association
 
 import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/paloaltonetworks/2025-10-08/certificateobjectlocalrulestackresources"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-func (l Resource) Arguments() map[string]*schema.Schema {
+func (l Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"certificate_id": {
+			Description:  "The ID of the Certificate to use as the Outbound Trust Certificate.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -20,6 +20,6 @@ func (l Resource) Arguments() map[string]*schema.Schema {
 	}
 }
 
-func (l Resource) Attributes() map[string]*schema.Schema {
+func (l Resource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{}
 }

@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2022-08-01/subscription"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -81,6 +82,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("secondary_key").Exists(),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "active", true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -88,6 +90,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("active"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "suspended", true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -95,6 +98,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("suspended"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "cancelled", true),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -102,6 +106,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("state").HasValue("cancelled"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.update(data, "active", false),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -109,6 +114,7 @@ func TestAccApiManagementSubscription_update(t *testing.T) {
 				check.That(data.ResourceName).Key("allow_tracing").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 
@@ -188,13 +194,13 @@ func TestAccApiManagementSubscription_allApis(t *testing.T) {
 	})
 }
 
-func (ApiManagementSubscriptionResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementSubscriptionResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := subscription.ParseSubscriptions2ID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.SubscriptionsClient.Get(ctx, *id)
+	resp, err := apimanagementclient.From(clients).SubscriptionsClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

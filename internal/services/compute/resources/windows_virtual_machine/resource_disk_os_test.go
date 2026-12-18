@@ -398,7 +398,7 @@ func TestAccWindowsVirtualMachine_diskOSImportManagedDisk(t *testing.T) {
 			),
 		},
 		data.ImportStep("admin_password"),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.osDiskImportTemplateWithProvider(data), // Remove the initial VM
 		},
 		{
@@ -432,7 +432,7 @@ func TestAccWindowsVirtualMachine_diskOSImportManagedDiskUpdateSize(t *testing.T
 			),
 		},
 		data.ImportStep("admin_password"),
-		{
+		{ // azignore:AZT012 - the resource is gone by this step
 			Config: r.osDiskImportTemplateWithProvider(data), // Remove the initial VM
 		},
 		{

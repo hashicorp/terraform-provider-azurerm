@@ -10,14 +10,14 @@ import (
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/applicationinsights/2015-05-01/componentproactivedetectionapis"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	applicationinsightsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/applicationinsights/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApplicationInsightsSmartDetectionRuleRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).AppInsights.SmartDetectionRuleClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := applicationinsightsclient.From(meta).SmartDetectionRuleClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 
 	id, err := componentproactivedetectionapis.ParseProactiveDetectionConfigID(d.Id())

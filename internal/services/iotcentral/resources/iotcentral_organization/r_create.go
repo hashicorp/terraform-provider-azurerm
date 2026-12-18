@@ -8,8 +8,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/iotcentral/2021-11-01-preview/apps"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iotcentralclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/iotcentral/parse"
 	"github.com/jackofallops/kermit/sdk/iotcentral/2022-10-31-preview/iotcentral"
 )
@@ -17,7 +20,7 @@ import (
 func (r Resource) Create() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.IoTCentral
+			client := iotcentralclient.From(metadata.Client)
 			var state IotCentralOrganizationModel
 			if err := metadata.Decode(&state); err != nil {
 				return err
@@ -28,16 +31,31 @@ func (r Resource) Create() sdk.ResourceFunc {
 				return err
 			}
 
-			// TODO: import check
-
 			app, err := client.AppsClient.Get(ctx, *appId)
-			if err != nil || app.Model == nil {
+			if err != nil {
 				return fmt.Errorf("checking for the presence of existing %q: %+v", appId, err)
+			}
+
+			if app.Model == nil {
+				return fmt.Errorf("checking for the presence of existing %q: `model` was nil", appId)
 			}
 
 			orgClient, err := client.OrganizationsClient(ctx, *app.Model.Properties.Subdomain)
 			if err != nil {
 				return fmt.Errorf("creating organization client: %+v", err)
+			}
+
+			id := parse.NewOrganizationID(appId.SubscriptionId, appId.ResourceGroupName, appId.IotAppName, state.OrganizationId)
+
+			if !features.From(metadata.Client).SkipImportCheckOnCreateAndAllowOverwritingExistingResources {
+				existing, err := orgClient.Get(ctx, state.OrganizationId)
+				if err != nil && !response.WasNotFound(existing.Response.Response) {
+					return fmt.Errorf("checking for presence of existing %s: %+v", id, err)
+				}
+
+				if !response.WasNotFound(existing.Response.Response) {
+					return metadata.ResourceRequiresImport(r.ResourceType(), id)
+				}
 			}
 
 			model := iotcentral.Organization{

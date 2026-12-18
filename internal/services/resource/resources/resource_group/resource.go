@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -17,11 +16,12 @@ const resourceGroupResourceName = "azurerm_resource_group"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create:   resourceResourceGroupCreate,
-		Read:     resourceResourceGroupRead,
-		Update:   resourceResourceGroupUpdate,
-		Delete:   resourceResourceGroupDelete,
-		Importer: pluginsdk.ImporterValidatingIdentity(&commonids.ResourceGroupId{}),
+		Description: "Manages a Resource Group.",
+		Create:      resourceResourceGroupCreate,
+		Read:        resourceResourceGroupRead,
+		Update:      resourceResourceGroupUpdate,
+		Delete:      resourceResourceGroupDelete,
+		Importer:    pluginsdk.ImporterValidatingIdentity(&commonids.ResourceGroupId{}),
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(90 * time.Minute),
@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Schema: resourceGroupSchema(),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&commonids.ResourceGroupId{}),
 		},
 	}

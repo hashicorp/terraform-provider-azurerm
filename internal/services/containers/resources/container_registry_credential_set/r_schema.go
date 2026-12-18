@@ -7,17 +7,16 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01/registries"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
 func (Resource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"name": {
+			Description: "The name which should be used for this Container Registry Credential Set.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
-			Description: "The name which should be used for this Container Registry Credential Set.",
 		},
 		"container_registry_id": {
 			Description:  "The ID of the Container Registry.",
@@ -37,7 +36,7 @@ func (Resource) Arguments() map[string]*pluginsdk.Schema {
 			Required: true,
 			MaxItems: 1,
 			Elem: &pluginsdk.Resource{
-				Schema: map[string]*schema.Schema{
+				Schema: map[string]*pluginsdk.Schema{
 					"username_secret_id": {
 						Description:  "The URI of the secret containing the username in a Key Vault.",
 						Type:         pluginsdk.TypeString,

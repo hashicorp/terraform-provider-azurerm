@@ -12,14 +12,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type Properties struct {
-	Output Output `tfschema:"output"`
-}
-
-type Output struct {
-	AccessSAS string `tfschema:"accessSAS"`
-}
-
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Description: "Manages a Disk Encryption Set.",

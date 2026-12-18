@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/hybridcompute/2024-07-10/machines"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	hybridcomputeclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/hybridcompute/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -77,13 +78,13 @@ func TestAccArcMachineResource_update(t *testing.T) {
 	})
 }
 
-func (r ArcMachineResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r ArcMachineResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := machines.ParseMachineID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.HybridCompute.HybridComputeClient_v2024_07_10.Machines.Get(ctx, *id, machines.DefaultGetOperationOptions())
+	resp, err := hybridcomputeclient.From(clients).HybridComputeClient_v2024_07_10.Machines.Get(ctx, *id, machines.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}

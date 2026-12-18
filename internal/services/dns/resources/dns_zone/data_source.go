@@ -13,7 +13,9 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/dns/2018-05-01/zones"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/clients/account"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	dnsclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/dns/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -73,8 +75,8 @@ func (DataSource) Attributes() map[string]*pluginsdk.Schema {
 			Description: "A list of values that make up the NS record for the zone.",
 			Type:        pluginsdk.TypeSet,
 			Computed:    true,
-			Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 			Set:         pluginsdk.HashString,
+			Elem:        &pluginsdk.Schema{Type: pluginsdk.TypeString},
 		},
 
 		"tags": commonschema.TagsDataSource(),
@@ -94,8 +96,8 @@ func (DataSource) Read() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 5 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := metadata.Client.Dns.Zones
-			subscriptionId := metadata.Client.Account.SubscriptionId
+			client := dnsclient.From(metadata.Client).Zones
+			subscriptionId := account.From(metadata.Client).SubscriptionId
 
 			var state DnsZoneDataResourceModel
 			if err := metadata.Decode(&state); err != nil {
@@ -171,7 +173,7 @@ func findZone(ctx context.Context, client *zones.ZonesClient, subscriptionId, na
 
 	id, err := zones.ParseDnsZoneIDInsensitively(*found.Id)
 	if err != nil {
-		return nil, nil, fmt.Errorf("parsing %q as a DNS Zone ID: %+v", *found.Id, err)
+		return nil, nil, err
 	}
 	return &found, &id.ResourceGroupName, nil
 }

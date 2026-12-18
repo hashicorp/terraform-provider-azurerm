@@ -12,7 +12,8 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	iothubclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/iothub/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -142,6 +143,7 @@ func TestAccIotHubDPS_ipFilterRules(t *testing.T) {
 				check.That(data.ResourceName).Key("ip_filter_rule.1.target").HasValue("serviceApi"),
 			),
 		},
+		data.ImportStep(),
 		{
 			Config: r.ipFilterRulesUpdated(data),
 			Check: acceptance.ComposeTestCheckFunc(
@@ -161,13 +163,13 @@ func TestAccIotHubDPS_ipFilterRules(t *testing.T) {
 	})
 }
 
-func (t IotHubDPSResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (t IotHubDPSResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := commonids.ParseProvisioningServiceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.IoTHub.DPSResourceClient.Get(ctx, *id)
+	resp, err := iothubclient.From(clients).DPSResourceClient.Get(ctx, *id)
 	if err != nil {
 		return nil, fmt.Errorf("reading %s: %+v", id, err)
 	}

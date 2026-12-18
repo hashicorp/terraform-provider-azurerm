@@ -721,6 +721,7 @@ func TestAccLinuxVirtualMachine_otherUltraSsdEmptyToUpdate(t *testing.T) {
 				check.That(data.ResourceName).Key("additional_capabilities.0.ultra_ssd_enabled").HasValue("false"),
 			),
 		},
+		data.ImportStep(),
 	})
 }
 

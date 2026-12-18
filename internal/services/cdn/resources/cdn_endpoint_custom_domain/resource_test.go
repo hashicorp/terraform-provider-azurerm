@@ -14,7 +14,8 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cdn/2026-10-01/customdomains"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	cdnclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cdn/helpers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
@@ -228,12 +229,12 @@ func (r CdnEndpointCustomDomainResource) preCheckUserManagedCertificate(t *testi
 	}
 }
 
-func (r CdnEndpointCustomDomainResource) Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CdnEndpointCustomDomainResource) Exists(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := customdomains.ParseEndpointCustomDomainID(state.ID)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Cdn.CustomDomainsClient.Get(ctx, id.ResourceGroupName, id.ProfileName, id.EndpointName, id.CustomDomainName)
+	resp, err := cdnclient.From(client).CustomDomainsClient.Get(ctx, id.ResourceGroupName, id.ProfileName, id.EndpointName, id.CustomDomainName)
 	if err != nil {
 		if response.WasNotFound(resp.Response.Response) {
 			return pointer.To(false), nil
@@ -243,13 +244,13 @@ func (r CdnEndpointCustomDomainResource) Exists(ctx context.Context, client *cli
 	return pointer.To(true), nil
 }
 
-func (r CdnEndpointCustomDomainResource) Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (r CdnEndpointCustomDomainResource) Destroy(ctx context.Context, client sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := customdomains.ParseEndpointCustomDomainID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	c := client.Cdn.CustomDomainsClient
+	c := cdnclient.From(client).CustomDomainsClient
 	future, err := c.Delete(ctx, id.ResourceGroupName, id.ProfileName, id.EndpointName, id.CustomDomainName)
 	if err != nil {
 		return nil, fmt.Errorf("deleting %q: %+v", id, err)

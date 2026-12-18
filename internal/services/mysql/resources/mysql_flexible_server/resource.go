@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/mysql/2023-12-30/servers"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -18,10 +17,11 @@ var mysqlFlexibleServerResourceName = "azurerm_mysql_flexible_server"
 
 func RegisterResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
-		Create: resourceMysqlFlexibleServerCreate,
-		Read:   resourceMysqlFlexibleServerRead,
-		Update: resourceMysqlFlexibleServerUpdate,
-		Delete: resourceMysqlFlexibleServerDelete,
+		Description: "Manages a MySQL Flexible Server.",
+		Create:      resourceMysqlFlexibleServerCreate,
+		Read:        resourceMysqlFlexibleServerRead,
+		Update:      resourceMysqlFlexibleServerUpdate,
+		Delete:      resourceMysqlFlexibleServerDelete,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
 			Create: pluginsdk.DefaultTimeout(2 * time.Hour),
@@ -32,7 +32,7 @@ func RegisterResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingIdentity(&servers.FlexibleServerId{}),
 
-		Identity: &schema.ResourceIdentity{
+		Identity: &pluginsdk.ResourceIdentity{
 			SchemaFunc: pluginsdk.GenerateIdentitySchema(&servers.FlexibleServerId{}),
 		},
 

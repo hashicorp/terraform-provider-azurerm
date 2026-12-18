@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
@@ -43,10 +44,14 @@ func (r Resource) CustomImporter() sdk.ResourceRunFunc {
 			return err
 		}
 
-		client := metadata.Client.Containers.KubernetesClustersClient
+		client := containersclient.From(metadata.Client).KubernetesClustersClient
 		resp, err := client.Get(ctx, *id)
-		if err != nil || resp.Model == nil {
+		if err != nil {
 			return fmt.Errorf("retrieving %s: %+v", *id, err)
+		}
+
+		if resp.Model == nil {
+			return fmt.Errorf("retrieving %s: `model` was nil", *id)
 		}
 
 		if resp.Model.Sku == nil || resp.Model.Sku.Name == nil {

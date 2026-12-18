@@ -10,14 +10,14 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/backend"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceApiManagementBackendRead(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).ApiManagement.BackendClient
-	ctx, cancel := timeouts.ForRead(meta.(*clients.Client).StopContext, d)
+	client := apimanagementclient.From(meta).BackendClient
+	ctx, cancel := timeouts.ForRead(meta, d)
 	defer cancel()
 	id, err := backend.ParseBackendID(d.Id())
 	if err != nil {
@@ -47,21 +47,21 @@ func resourceApiManagementBackendRead(d *pluginsdk.ResourceData, meta any) error
 			d.Set("title", pointer.From(props.Title))
 			d.Set("url", props.Url)
 			if err := d.Set("circuit_breaker_rule", flattenApiManagementBackendCircuitBreaker(props.CircuitBreaker)); err != nil {
-				return fmt.Errorf("setting `circuit_breaker_rule`: %s", err)
+				return fmt.Errorf("setting `circuit_breaker_rule`: %+v", err)
 			}
 			if err := d.Set("credentials", flattenApiManagementBackendCredentials(props.Credentials)); err != nil {
-				return fmt.Errorf("setting `credentials`: %s", err)
+				return fmt.Errorf("setting `credentials`: %+v", err)
 			}
 			if err := d.Set("proxy", flattenApiManagementBackendProxy(props.Proxy)); err != nil {
-				return fmt.Errorf("setting `proxy`: %s", err)
+				return fmt.Errorf("setting `proxy`: %+v", err)
 			}
 			if properties := props.Properties; properties != nil {
 				if err := d.Set("service_fabric_cluster", flattenApiManagementBackendServiceFabricCluster(properties.ServiceFabricCluster)); err != nil {
-					return fmt.Errorf("setting `service_fabric_cluster`: %s", err)
+					return fmt.Errorf("setting `service_fabric_cluster`: %+v", err)
 				}
 			}
 			if err := d.Set("tls", flattenApiManagementBackendTls(props.Tls)); err != nil {
-				return fmt.Errorf("setting `tls`: %s", err)
+				return fmt.Errorf("setting `tls`: %+v", err)
 			}
 		}
 	}

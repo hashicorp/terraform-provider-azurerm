@@ -5,7 +5,6 @@ package proximity_placement_group
 
 import (
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/validation"
 )
@@ -37,11 +36,11 @@ func proximityPlacementGroupSchema() map[string]*pluginsdk.Schema {
 
 		"zone": {
 			Description:  "The supported zone of the Proximity Placement Group.",
-			Type:         schema.TypeString,
+			Type:         pluginsdk.TypeString,
 			Optional:     true,
-			RequiredWith: []string{"allowed_vm_sizes"},
 			ForceNew:     true,
 			ValidateFunc: validation.StringIsNotEmpty,
+			RequiredWith: []string{"allowed_vm_sizes"},
 		},
 
 		"tags": commonschema.Tags(),

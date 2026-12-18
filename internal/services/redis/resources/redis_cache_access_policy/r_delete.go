@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/redis/2024-11-01/rediscacheaccesspolicies"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/locks"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	redisclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/redis/client"
 )
 
 func (r Resource) Delete() sdk.ResourceFunc {
@@ -21,17 +22,17 @@ func (r Resource) Delete() sdk.ResourceFunc {
 			if err := metadata.Decode(&model); err != nil {
 				return fmt.Errorf("decoding %+v", err)
 			}
-			client := metadata.Client.Redis.CacheAccessPoliciesClient
+			client := redisclient.From(metadata.Client).CacheAccessPoliciesClient
 			id, err := rediscacheaccesspolicies.ParseAccessPolicyID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("while parsing resource ID: %+v", err)
+				return err
 			}
 
 			locks.ByID(model.RedisCacheID)
 			defer locks.UnlockByID(model.RedisCacheID)
 
 			if err := client.AccessPolicyDeleteThenPoll(ctx, *id); err != nil {
-				return fmt.Errorf("deleting Redis Cache Access Policy %s in Redis Cache %s in resource group %s: %s", id.AccessPolicyName, id.RedisName, id.ResourceGroupName, err)
+				return fmt.Errorf("deleting Redis Cache Access Policy %s in Redis Cache %s in resource group %s: %+v", id.AccessPolicyName, id.RedisName, id.ResourceGroupName, err)
 			}
 
 			return nil

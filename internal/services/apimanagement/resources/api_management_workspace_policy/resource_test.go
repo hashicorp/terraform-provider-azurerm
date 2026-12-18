@@ -12,15 +12,16 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/apimanagement/2024-05-01/workspacepolicy"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/check"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
+	apimanagementclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/apimanagement/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 )
 
-type ApiManagementWorkspacePolicyTestResource struct{}
+type ApiManagementWorkspacePolicyResource struct{}
 
 func TestAccApiManagementWorkspacePolicy_regressionTest(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_management_workspace_policy", "test")
-	r := ApiManagementWorkspacePolicyTestResource{}
+	r := ApiManagementWorkspacePolicyResource{}
 	data.ResourceRegressionTest(t, r, []acceptance.TestStep{
 		{
 			Config: r.complete(data),
@@ -30,7 +31,7 @@ func TestAccApiManagementWorkspacePolicy_regressionTest(t *testing.T) {
 
 func TestAccApiManagementWorkspacePolicy_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_management_workspace_policy", "test")
-	r := ApiManagementWorkspacePolicyTestResource{}
+	r := ApiManagementWorkspacePolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -45,7 +46,7 @@ func TestAccApiManagementWorkspacePolicy_basic(t *testing.T) {
 
 func TestAccApiManagementWorkspacePolicy_complete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_management_workspace_policy", "test")
-	r := ApiManagementWorkspacePolicyTestResource{}
+	r := ApiManagementWorkspacePolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -60,7 +61,7 @@ func TestAccApiManagementWorkspacePolicy_complete(t *testing.T) {
 
 func TestAccApiManagementWorkspacePolicy_update(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_api_management_workspace_policy", "test")
-	r := ApiManagementWorkspacePolicyTestResource{}
+	r := ApiManagementWorkspacePolicyResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{
@@ -94,13 +95,13 @@ func TestAccApiManagementWorkspacePolicy_update(t *testing.T) {
 	})
 }
 
-func (ApiManagementWorkspacePolicyTestResource) Exists(ctx context.Context, clients *clients.Client, state *pluginsdk.InstanceState) (*bool, error) {
+func (ApiManagementWorkspacePolicyResource) Exists(ctx context.Context, clients sdk.ClientProvider, state *pluginsdk.InstanceState) (*bool, error) {
 	id, err := workspacepolicy.ParseWorkspaceID(state.ID)
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := clients.ApiManagement.WorkspacePolicyClient.Get(ctx, *id, workspacepolicy.DefaultGetOperationOptions())
+	resp, err := apimanagementclient.From(clients).WorkspacePolicyClient.Get(ctx, *id, workspacepolicy.DefaultGetOperationOptions())
 	if err != nil {
 		return nil, fmt.Errorf("retrieving %s: %+v", *id, err)
 	}
@@ -108,7 +109,7 @@ func (ApiManagementWorkspacePolicyTestResource) Exists(ctx context.Context, clie
 	return pointer.To(resp.Model != nil), nil
 }
 
-func (r ApiManagementWorkspacePolicyTestResource) basic(data acceptance.TestData) string {
+func (r ApiManagementWorkspacePolicyResource) basic(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -130,7 +131,7 @@ XML
 `, r.template(data))
 }
 
-func (r ApiManagementWorkspacePolicyTestResource) complete(data acceptance.TestData) string {
+func (r ApiManagementWorkspacePolicyResource) complete(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -145,7 +146,7 @@ resource "azurerm_api_management_workspace_policy" "test" {
 `, r.template(data))
 }
 
-func (r ApiManagementWorkspacePolicyTestResource) updated(data acceptance.TestData) string {
+func (r ApiManagementWorkspacePolicyResource) updated(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {}
@@ -160,7 +161,7 @@ resource "azurerm_api_management_workspace_policy" "test" {
 `, r.template(data))
 }
 
-func (ApiManagementWorkspacePolicyTestResource) template(data acceptance.TestData) string {
+func (ApiManagementWorkspacePolicyResource) template(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 resource "azurerm_resource_group" "test" {
   name     = "acctestRG-%d"

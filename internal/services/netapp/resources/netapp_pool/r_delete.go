@@ -4,19 +4,20 @@
 package netapp_pool
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/hashicorp/go-azure-sdk/resource-manager/netapp/2026-05-01/capacitypools"
-	"github.com/hashicorp/terraform-provider-azurerm/internal/clients"
+	netappclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/netapp/client"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/timeouts"
 )
 
 func resourceNetAppPoolDelete(d *pluginsdk.ResourceData, meta any) error {
-	client := meta.(*clients.Client).NetApp.PoolClient
-	ctx, cancel := timeouts.ForDelete(meta.(*clients.Client).StopContext, d)
+	client := netappclient.From(meta).PoolClient
+	ctx, cancel := timeouts.ForDelete(meta, d)
 	defer cancel()
 
 	id, err := capacitypools.ParseCapacityPoolID(d.Id())
@@ -36,7 +37,7 @@ func resourceNetAppPoolDelete(d *pluginsdk.ResourceData, meta any) error {
 	log.Printf("[DEBUG] Waiting for %s to be deleted", *id)
 	deadline, ok := ctx.Deadline()
 	if !ok {
-		return fmt.Errorf("context has no deadline")
+		return errors.New("context has no deadline")
 	}
 	stateConf := &pluginsdk.StateChangeConf{
 		ContinuousTargetOccurence: 5,
