@@ -51,7 +51,10 @@ func resourceNatGatewayUpdate(d *pluginsdk.ResourceData, meta any) error {
 		Properties: &natgateways.NatGatewayPropertiesFormat{
 			IdleTimeoutInMinutes: props.IdleTimeoutInMinutes,
 			PublicIPAddresses:    props.PublicIPAddresses, // note: these can be managed via the separate resource
+			PublicIPAddressesV6:  props.PublicIPAddressesV6,
 			PublicIPPrefixes:     props.PublicIPPrefixes,
+			PublicIPPrefixesV6:   props.PublicIPPrefixesV6,
+			SourceVirtualNetwork: props.SourceVirtualNetwork,
 		},
 		Sku:   existing.Model.Sku,
 		Tags:  existing.Model.Tags,
