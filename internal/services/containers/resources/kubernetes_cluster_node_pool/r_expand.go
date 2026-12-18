@@ -241,11 +241,20 @@ func expandAgentPoolNetworkProfile(input []any) *agentpools.AgentPoolNetworkProf
 		return nil
 	}
 	v := input[0].(map[string]any)
-	return &agentpools.AgentPoolNetworkProfile{
+
+	networkProfile := &agentpools.AgentPoolNetworkProfile{
 		AllowedHostPorts:          expandAgentPoolNetworkProfileAllowedHostPorts(v["allowed_host_ports"].([]any)),
 		ApplicationSecurityGroups: pluginsdk.ExpandStringSlice(v["application_security_group_ids"].([]any)),
 		NodePublicIPTags:          expandAgentPoolNetworkProfileNodePublicIPTags(v["node_public_ip_tags"].(map[string]any)),
 	}
+
+	if v["dranet_managed_enabled"].(bool) {
+		networkProfile.Dranet = &agentpools.DRANETProfile{
+			Mode: pointer.To(agentpools.DRANETModeManaged),
+		}
+	}
+
+	return networkProfile
 }
 
 func expandAgentPoolNetworkProfileAllowedHostPorts(input []any) *[]agentpools.PortRange {

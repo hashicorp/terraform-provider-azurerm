@@ -1206,6 +1206,39 @@ func TestAccKubernetesClusterNodePool_nodeIPTags(t *testing.T) {
 	})
 }
 
+func TestAccKubernetesClusterNodePool_dranet(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
+	r := KubernetesClusterNodePoolResource{}
+	meta := testhelpers.GetAKSTestMetadata(t, data.Locations.Primary)
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config:      r.dranetWindows(data, meta.CurrentKubernetesVersionAlias),
+			ExpectError: regexp.MustCompile("`node_network_profile.0.dranet_managed_enabled` cannot be set to `true` when `os_type` is set to `Windows`"),
+		},
+		data.ApplyStep(func(data acceptance.TestData) string {
+			return r.dranetUnmanaged(data, meta.CurrentKubernetesVersionAlias)
+		}, r),
+		data.ImportStep(),
+		data.ApplyStep(func(data acceptance.TestData) string {
+			return r.dranetManagedWithAllowedHostPorts(data, meta.CurrentKubernetesVersionAlias)
+		}, r),
+		data.ImportStep(),
+		data.ApplyStep(func(data acceptance.TestData) string {
+			return r.dranetUnmanagedWithAllowedHostPorts(data, meta.CurrentKubernetesVersionAlias)
+		}, r),
+		data.ImportStep(),
+		data.ApplyStep(func(data acceptance.TestData) string {
+			return r.dranetManaged(data, meta.CurrentKubernetesVersionAlias)
+		}, r),
+		data.ImportStep(),
+		data.ApplyStep(func(data acceptance.TestData) string {
+			return r.dranetUnmanaged(data, meta.CurrentKubernetesVersionAlias)
+		}, r),
+		data.ImportStep(),
+	})
+}
+
 func TestAccKubernetesClusterNodePool_networkProfileComplete(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_kubernetes_cluster_node_pool", "test")
 	r := KubernetesClusterNodePoolResource{}
@@ -3663,6 +3696,159 @@ resource "azurerm_kubernetes_cluster_node_pool" "test" {
   }
 }
  `, data.Locations.Primary, data.RandomInteger)
+}
+
+func (KubernetesClusterNodePoolResource) dranetTemplate(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-dranet-%[1]d"
+  location = "%[2]s"
+}
+
+resource "azurerm_kubernetes_cluster" "test" {
+  name                = "acctestaks%[1]d"
+  location            = azurerm_resource_group.test.location
+  resource_group_name = azurerm_resource_group.test.name
+  dns_prefix          = "acctestaks%[1]d"
+  kubernetes_version  = "%[3]s"
+
+  default_node_pool {
+    name       = "default"
+    node_count = 1
+    vm_size    = "Standard_D2s_v4"
+
+    upgrade_settings {
+      max_surge = "10%%"
+    }
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  node_provisioning_profile {
+    mode = "Manual"
+  }
+}
+`, data.RandomInteger, data.Locations.Primary, kubernetesVersion)
+}
+
+func (r KubernetesClusterNodePoolResource) dranetUnmanaged(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "dranet"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D2s_v4"
+  node_count            = 1
+
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.dranetTemplate(data, kubernetesVersion))
+}
+
+func (r KubernetesClusterNodePoolResource) dranetManaged(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "dranet"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D2s_v4"
+  node_count            = 1
+
+  node_network_profile {
+    dranet_managed_enabled = true
+  }
+
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.dranetTemplate(data, kubernetesVersion))
+}
+
+func (r KubernetesClusterNodePoolResource) dranetManagedWithAllowedHostPorts(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "dranet"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D2s_v4"
+  node_count            = 1
+
+  node_network_profile {
+    dranet_managed_enabled = true
+
+    allowed_host_ports {
+      port_start = 8001
+      port_end   = 8002
+      protocol   = "UDP"
+    }
+  }
+
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.dranetTemplate(data, kubernetesVersion))
+}
+
+func (r KubernetesClusterNodePoolResource) dranetUnmanagedWithAllowedHostPorts(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "dranet"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D2s_v4"
+  node_count            = 1
+
+  node_network_profile {
+    dranet_managed_enabled = false
+
+    allowed_host_ports {
+      port_start = 8001
+      port_end   = 8002
+      protocol   = "UDP"
+    }
+  }
+
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.dranetTemplate(data, kubernetesVersion))
+}
+
+func (r KubernetesClusterNodePoolResource) dranetWindows(data acceptance.TestData, kubernetesVersion string) string {
+	return fmt.Sprintf(`
+%s
+
+resource "azurerm_kubernetes_cluster_node_pool" "test" {
+  name                  = "dranet"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.test.id
+  vm_size               = "Standard_D2s_v4"
+  node_count            = 1
+  os_type               = "Windows"
+
+  node_network_profile {
+    dranet_managed_enabled = true
+  }
+
+  upgrade_settings {
+    max_surge = "10%%"
+  }
+}
+`, r.dranetTemplate(data, kubernetesVersion))
 }
 
 func (KubernetesClusterNodePoolResource) networkProfileComplete(data acceptance.TestData) string {
