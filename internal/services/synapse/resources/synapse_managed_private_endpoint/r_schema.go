@@ -49,7 +49,9 @@ func synapseManagedPrivateEndpointSchema() map[string]*pluginsdk.Schema {
 			Description: "A list of fully qualified domain names to assign to the Synapse Private Endpoint.",
 			Type:        pluginsdk.TypeList,
 			Optional:    true,
-			ForceNew:    true,
+			// Note: O+C because Azure can return FQDNs when none are configured.
+			Computed: true,
+			ForceNew: true,
 			Elem: &pluginsdk.Schema{
 				Type:         pluginsdk.TypeString,
 				ValidateFunc: validation.StringIsNotEmpty,
