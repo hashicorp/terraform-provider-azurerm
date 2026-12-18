@@ -150,6 +150,20 @@ func RegisterResource() *pluginsdk.Resource {
 					keys := sortedKeysFromSlice(storageKindsSupportHns)
 					return fmt.Errorf("`is_hns_enabled` can only be used for accounts with `account_kind` set to one of: %+v", strings.Join(keys, " / "))
 				}
+
+				// Based on portal
+				accountTier := d.Get("account_tier").(string)
+				nfsEncryptionInTransitEnabled := d.Get("share_properties.0.nfs_encryption_in_transit_enabled").(bool)
+				if (accountKind != storageaccounts.KindFileStorage || accountTier != string(storageaccounts.SkuTierPremium)) && nfsEncryptionInTransitEnabled {
+					return fmt.Errorf("`share_properties.0.nfs_encryption_in_transit_enabled` can only be set to `true` when `account_kind` is `%s` and `account_tier` is `%s`", storageaccounts.KindFileStorage, storageaccounts.SkuTierPremium)
+				}
+
+				// Based on portal
+				smbEncryptionInTransitEnabled := d.Get("share_properties.0.smb.0.encryption_in_transit_enabled").(bool)
+				if accountKind == storageaccounts.KindBlockBlobStorage && accountTier == string(storageaccounts.SkuTierPremium) && smbEncryptionInTransitEnabled {
+					return fmt.Errorf("`share_properties.0.smb.0.encryption_in_transit_enabled` cannot be set to `true` when `account_kind` is `%s` and `account_tier` is `%s`", storageaccounts.KindBlockBlobStorage, storageaccounts.SkuTierPremium)
+				}
+
 				return nil
 			}),
 			pluginsdk.CustomizeDiffShim(func(ctx context.Context, d *pluginsdk.ResourceDiff, v any) error {

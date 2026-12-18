@@ -412,7 +412,7 @@ func expandAccountBlobPropertiesCors(input []any) *blobservices.CorsRules {
 	return &blobCorsRules
 }
 
-func expandAccountShareProperties(input []any) fileservices.FileServiceProperties {
+func expandAccountShareProperties(input []any, accountTier storageaccounts.SkuTier) fileservices.FileServiceProperties {
 	props := fileservices.FileServiceProperties{
 		Properties: &fileservices.FileServicePropertiesProperties{
 			Cors: &fileservices.CorsRules{
@@ -433,6 +433,14 @@ func expandAccountShareProperties(input []any) fileservices.FileServicePropertie
 
 		props.Properties.ProtocolSettings = &fileservices.ProtocolSettings{
 			Smb: expandAccountSharePropertiesSMB(v["smb"].([]any)),
+		}
+		// REST API returns error for specifying `Nfs.EncryptionInTransit.Required` when `accountTier` is `SkuTierStandard`
+		if accountTier == storageaccounts.SkuTierPremium {
+			props.Properties.ProtocolSettings.Nfs = &fileservices.NfsSetting{
+				EncryptionInTransit: &fileservices.EncryptionInTransit{
+					Required: pointer.To(v["nfs_encryption_in_transit_enabled"].(bool)),
+				},
+			}
 		}
 	}
 
@@ -483,8 +491,11 @@ func expandAccountShareDeleteRetentionPolicy(input []any) *fileservices.DeleteRe
 func expandAccountSharePropertiesSMB(input []any) *fileservices.SmbSetting {
 	if len(input) == 0 || input[0] == nil {
 		return &fileservices.SmbSetting{
-			AuthenticationMethods:    pointer.To(""),
-			ChannelEncryption:        pointer.To(""),
+			AuthenticationMethods: pointer.To(""),
+			ChannelEncryption:     pointer.To(""),
+			EncryptionInTransit: &fileservices.EncryptionInTransit{
+				Required: pointer.To(false),
+			},
 			KerberosTicketEncryption: pointer.To(""),
 			Versions:                 pointer.To(""),
 		}
@@ -493,8 +504,11 @@ func expandAccountSharePropertiesSMB(input []any) *fileservices.SmbSetting {
 	v := input[0].(map[string]any)
 
 	return &fileservices.SmbSetting{
-		AuthenticationMethods:    pluginsdk.ExpandStringSliceWithDelimiter(v["authentication_types"].(*pluginsdk.Set).List(), ";"),
-		ChannelEncryption:        pluginsdk.ExpandStringSliceWithDelimiter(v["channel_encryption_type"].(*pluginsdk.Set).List(), ";"),
+		AuthenticationMethods: pluginsdk.ExpandStringSliceWithDelimiter(v["authentication_types"].(*pluginsdk.Set).List(), ";"),
+		ChannelEncryption:     pluginsdk.ExpandStringSliceWithDelimiter(v["channel_encryption_type"].(*pluginsdk.Set).List(), ";"),
+		EncryptionInTransit: &fileservices.EncryptionInTransit{
+			Required: pointer.To(v["encryption_in_transit_enabled"].(bool)),
+		},
 		KerberosTicketEncryption: pluginsdk.ExpandStringSliceWithDelimiter(v["kerberos_ticket_encryption_type"].(*pluginsdk.Set).List(), ";"),
 		Versions:                 pluginsdk.ExpandStringSliceWithDelimiter(v["versions"].(*pluginsdk.Set).List(), ";"),
 		Multichannel: &fileservices.Multichannel{

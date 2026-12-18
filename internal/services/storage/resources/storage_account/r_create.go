@@ -292,7 +292,7 @@ func resourceStorageAccountCreate(d *pluginsdk.ResourceData, meta any) error {
 			return fmt.Errorf("`share_properties` are not supported for account kind %q in sku tier %q", accountKind, accountTier)
 		}
 
-		sharePayload := expandAccountShareProperties(val.([]any))
+		sharePayload := expandAccountShareProperties(val.([]any), accountTier)
 
 		// The API complains if any multichannel info is sent on non premium fileshares. Even if multichannel is set to false
 		if accountTier != storageaccounts.SkuTierPremium && sharePayload.Properties != nil && sharePayload.Properties.ProtocolSettings != nil {
