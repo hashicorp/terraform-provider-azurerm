@@ -37,7 +37,7 @@ func kustoClusterSchema() map[string]*pluginsdk.Schema {
 						Description: "The name of the SKU.",
 						Type:        pluginsdk.TypeString,
 						Required:    true,
-						// the API spec is missing these SKUs, see https://github.com/Azure/azure-rest-api-specs/issues/49057
+						// the API spec is missing these SKUs
 						ValidateFunc: validation.StringInSlice(append(clusters.PossibleValuesForAzureSkuName(),
 							"Standard_D16ads_v6",
 							"Standard_D16ds_v6",
