@@ -12,9 +12,13 @@ import (
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2023-07-01/credentialsets"
 	containerregistry "github.com/hashicorp/go-azure-sdk/resource-manager/containerregistry/2025-11-01"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2019-08-01/containerservices"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/fleetupdatestrategies"
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-03-01/updateruns"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2025-07-01/deploymentsafeguards"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/autoupgradeprofiles"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetmanagednamespaces"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetmembers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetupdatestrategies"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/gates"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/updateruns"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/agentpools"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/maintenanceconfigurations"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-07-01/managedclusters"
@@ -36,6 +40,10 @@ type Client struct {
 	// v2019_06_01_preview is needed for container registry agent pools and tasks
 	ContainerRegistryClient_v2019_06_01_preview *containerregistry_v2019_06_01_preview.Client
 	DeploymentSafeguardsClient                  *deploymentsafeguards.DeploymentSafeguardsClient
+	FleetAutoUpgradeProfilesClient              *autoupgradeprofiles.AutoUpgradeProfilesClient
+	FleetManagedNamespacesClient                *fleetmanagednamespaces.FleetManagedNamespacesClient
+	FleetGatesClient                            *gates.GatesClient
+	FleetMembersClient                          *fleetmembers.FleetMembersClient
 	FleetUpdateRunsClient                       *updateruns.UpdateRunsClient
 	FleetUpdateStrategiesClient                 *fleetupdatestrategies.FleetUpdateStrategiesClient
 	KubernetesClustersClient                    *managedclusters.ManagedClustersClient
@@ -87,6 +95,30 @@ func NewContainersClient(o *common.ClientOptions) (*Client, error) {
 		return nil, fmt.Errorf("building Deployment Safeguards Client: %+v", err)
 	}
 	o.Configure(deploymentSafeguardsClient.Client, o.Authorizers.ResourceManager)
+
+	fleetAutoUpgradeProfilesClient, err := autoupgradeprofiles.NewAutoUpgradeProfilesClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Fleet Auto Upgrade Profiles Client: %+v", err)
+	}
+	o.Configure(fleetAutoUpgradeProfilesClient.Client, o.Authorizers.ResourceManager)
+
+	fleetManagedNamespacesClient, err := fleetmanagednamespaces.NewFleetManagedNamespacesClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Fleet Managed Namespaces Client: %+v", err)
+	}
+	o.Configure(fleetManagedNamespacesClient.Client, o.Authorizers.ResourceManager)
+
+	fleetGatesClient, err := gates.NewGatesClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Fleet Gates Client: %+v", err)
+	}
+	o.Configure(fleetGatesClient.Client, o.Authorizers.ResourceManager)
+
+	fleetMembersClient, err := fleetmembers.NewFleetMembersClientWithBaseURI(o.Environment.ResourceManager)
+	if err != nil {
+		return nil, fmt.Errorf("building Fleet Members Client: %+v", err)
+	}
+	o.Configure(fleetMembersClient.Client, o.Authorizers.ResourceManager)
 
 	fleetUpdateRunsClient, err := updateruns.NewUpdateRunsClientWithBaseURI(o.Environment.ResourceManager)
 	if err != nil {
@@ -156,6 +188,10 @@ func NewContainersClient(o *common.ClientOptions) (*Client, error) {
 		ContainerRegistryClient:                     containerRegistryClient,
 		ContainerRegistryClient_v2019_06_01_preview: containerRegistryClient_v2019_06_01_preview,
 		DeploymentSafeguardsClient:                  deploymentSafeguardsClient,
+		FleetAutoUpgradeProfilesClient:              fleetAutoUpgradeProfilesClient,
+		FleetManagedNamespacesClient:                fleetManagedNamespacesClient,
+		FleetGatesClient:                            fleetGatesClient,
+		FleetMembersClient:                          fleetMembersClient,
 		FleetUpdateRunsClient:                       fleetUpdateRunsClient,
 		FleetUpdateStrategiesClient:                 fleetUpdateStrategiesClient,
 		KubernetesClustersClient:                    kubernetesClustersClient,

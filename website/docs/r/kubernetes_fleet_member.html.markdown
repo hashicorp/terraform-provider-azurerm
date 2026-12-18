@@ -60,6 +60,8 @@ The following arguments are supported:
 
 * `group` - (Optional) The group this member belongs to for multi-cluster update management.
 
+* `labels` - (Optional) A map of labels assigned to this Fleet Member.
+
 ## Attributes Reference
 
 In addition to the Arguments listed above - the following Attributes are exported:
@@ -96,4 +98,4 @@ terraform import azurerm_kubernetes_fleet_member.example /subscriptions/{subscri
 <!-- This section is generated, changes will be overwritten -->
 This resource uses the following Azure API Providers:
 
-* `Microsoft.ContainerService` - 2024-04-01
+* `Microsoft.ContainerService` - 2026-06-01

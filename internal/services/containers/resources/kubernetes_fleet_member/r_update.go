@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2024-04-01/fleetmembers"
+	"github.com/hashicorp/go-azure-sdk/resource-manager/containerservice/2026-06-01/fleetmembers"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/sdk"
 	containersclient "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/client"
 )
@@ -17,7 +17,7 @@ func (r Resource) Update() sdk.ResourceFunc {
 	return sdk.ResourceFunc{
 		Timeout: 30 * time.Minute,
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
-			client := containersclient.AutoFrom(metadata.Client).V20240401.FleetMembers
+			client := containersclient.From(metadata.Client).FleetMembersClient
 
 			id, err := fleetmembers.ParseMemberID(metadata.ResourceData.Id())
 			if err != nil {
@@ -29,10 +29,32 @@ func (r Resource) Update() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			var payload fleetmembers.FleetMemberUpdate
-			r.mapKubernetesFleetMemberResourceSchemaToFleetMemberUpdate(config, &payload)
+			existing, err := client.Get(ctx, *id)
+			if err != nil {
+				return fmt.Errorf("retrieving %s: %+v", *id, err)
+			}
+			if existing.Model == nil || existing.Model.Properties == nil {
+				return fmt.Errorf("retrieving %s: model or properties was nil", *id)
+			}
 
-			if err := client.UpdateThenPoll(ctx, *id, payload, fleetmembers.DefaultUpdateOperationOptions()); err != nil {
+			payload := fleetmembers.FleetMember{
+				Properties: existing.Model.Properties,
+			}
+			payload.Properties.ProvisioningState = nil
+			payload.Properties.Status = nil
+
+			if metadata.ResourceData.HasChange("group") {
+				payload.Properties.Group = &config.Group
+			}
+			if metadata.ResourceData.HasChange("labels") {
+				labels := config.Labels
+				if labels == nil {
+					labels = map[string]string{}
+				}
+				payload.Properties.Labels = &labels
+			}
+
+			if err := client.CreateThenPoll(ctx, *id, payload, fleetmembers.DefaultCreateOperationOptions()); err != nil {
 				return fmt.Errorf("updating %s: %+v", *id, err)
 			}
 
