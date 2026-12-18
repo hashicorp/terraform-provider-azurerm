@@ -5,14 +5,10 @@
 
 package client
 
-import (
-	storagecache_2024_07_01 "github.com/hashicorp/go-azure-sdk/resource-manager/storagecache/2024-07-01"
-)
-
 type Provider interface {
-	StorageCacheClient() *storagecache_2024_07_01.Client
+	StorageCacheClient() *Client
 }
 
-func From(meta any) *storagecache_2024_07_01.Client {
+func From(meta any) *Client {
 	return meta.(Provider).StorageCacheClient()
 }
