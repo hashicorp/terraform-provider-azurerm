@@ -7,11 +7,13 @@ import (
 	"math"
 	"regexp"
 
+	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonids"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/commonschema"
 	"github.com/hashicorp/go-azure-helpers/resourcemanager/keyvault"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/cosmosdb"
 	"github.com/hashicorp/go-azure-sdk/resource-manager/cosmosdb/2024-08-15/restorables"
 	"github.com/hashicorp/terraform-provider-azurerm/helpers/azure"
+	"github.com/hashicorp/terraform-provider-azurerm/internal/features"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/common"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/services/cosmos/validate"
 	"github.com/hashicorp/terraform-provider-azurerm/internal/tf/pluginsdk"
@@ -19,7 +21,7 @@ import (
 )
 
 func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
-	return map[string]*pluginsdk.Schema{
+	schema := map[string]*pluginsdk.Schema{
 		"name": {
 			Description: "The name of the CosmosDB Account.",
 			Type:        pluginsdk.TypeString,
@@ -283,25 +285,23 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 			Default:     false,
 		},
 
-		"virtual_network_rule": {
+		"virtual_network_subnet_ids": {
 			Type:     pluginsdk.TypeSet,
 			Optional: true,
-			Set:      resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
-			Elem: &pluginsdk.Resource{
-				Schema: map[string]*pluginsdk.Schema{
-					"id": {
-						Description:  "The ID of the Virtual Network subnet.",
-						Type:         pluginsdk.TypeString,
-						Required:     true,
-						ValidateFunc: azure.ValidateResourceID,
-					},
-					"ignore_missing_vnet_service_endpoint": {
-						Description: "Whether to add the specified subnet as a Virtual Network rule even if its CosmosDB service endpoint is not active.",
-						Type:        pluginsdk.TypeBool,
-						Optional:    true,
-						Default:     false,
-					},
-				},
+			Set:      pluginsdk.HashStringInsensitively,
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
+				ValidateFunc: commonids.ValidateSubnetID,
+			},
+		},
+
+		"virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint": {
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			Set:      pluginsdk.HashStringInsensitively,
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
+				ValidateFunc: commonids.ValidateSubnetID,
 			},
 		},
 
@@ -621,4 +621,61 @@ func cosmosdbAccountSchema() map[string]*pluginsdk.Schema {
 
 		"tags": commonschema.Tags(),
 	}
+	if !features.SixPointOh() {
+		schema["virtual_network_subnet_ids"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			// Note: O+C because of temporary schema migration
+			Computed:      true,
+			Set:           resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
+			ConflictsWith: []string{"virtual_network_rule"},
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
+				ValidateFunc: azure.ValidateResourceID,
+			},
+		}
+
+		schema["virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			// Note: O+C because of temporary schema migration
+			Computed:      true,
+			Set:           resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
+			ConflictsWith: []string{"virtual_network_rule"},
+			Elem: &pluginsdk.Schema{
+				Type:         pluginsdk.TypeString,
+				ValidateFunc: azure.ValidateResourceID,
+			},
+		}
+
+		schema["virtual_network_rule"] = &pluginsdk.Schema{
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			// Note: O+C because of temporary schema migration
+			Computed:   true,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
+			Set:        resourceAzureRMCosmosDBAccountVirtualNetworkRuleHash,
+			ConflictsWith: []string{
+				"virtual_network_subnet_ids",
+				"virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint",
+			},
+			Deprecated: "`virtual_network_rule` has been deprecated in favour of `virtual_network_subnet_ids` and `virtual_network_subnet_ids_ignore_missing_vnet_service_endpoint` and will be removed in v6.0 of the AzureRM Provider.",
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"id": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						ValidateFunc: azure.ValidateResourceID,
+					},
+					"ignore_missing_vnet_service_endpoint": {
+						Type:     pluginsdk.TypeBool,
+						Optional: true,
+						Default:  false,
+					},
+				},
+			},
+		}
+	}
+
+	return schema
 }
